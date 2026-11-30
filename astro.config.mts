@@ -1,6 +1,7 @@
 import { defineConfig, envField } from "astro/config"
 import starlight from "@astrojs/starlight"
 import react from "@astrojs/react"
+import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
@@ -384,6 +385,9 @@ export default defineConfig({
       ],
     }),
     react(),
+    // Replaces Starlight's built-in sitemap so the noindex /view/ preview
+    // frames stay out of it.
+    sitemap({ filter: page => !page.startsWith(`${SERVER_URL}/view/`) }),
   ],
   vite: {
     plugins: [tailwindcss()],

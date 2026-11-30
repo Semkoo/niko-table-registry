@@ -62,13 +62,21 @@ const websiteSchema = {
 const softwareSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareSourceCode",
-  name: title ?? "Niko Table",
+  name: isHomePage ? "Niko Table" : (title ?? "Niko Table"),
   description: description ?? "Data table component for React",
   url: canonicalUrl,
   codeRepository: "https://github.com/Semkoo/niko-table-registry",
   programmingLanguage: ["TypeScript", "React"],
   runtimePlatform: "Node.js",
   license: "https://opensource.org/licenses/MIT",
+  isAccessibleForFree: true,
+  keywords:
+    "react data table, shadcn/ui, TanStack Table, data grid, virtualization, tailwind css",
+  author: {
+    "@type": "Person",
+    name: "Semir N.",
+    url: "https://github.com/Semkoo",
+  },
 }
 
 const techArticleSchema = {
@@ -118,10 +126,15 @@ function primarySchema() {
   return webPageSchema
 }
 
-const jsonLd =
-  isHomePage || breadcrumbItems.length === 0
+const jsonLd = isHomePage
+  ? JSON.stringify([websiteSchema, softwareSchema])
+  : breadcrumbItems.length === 0
     ? JSON.stringify(primarySchema())
     : JSON.stringify([primarySchema(), breadcrumbSchema])
+
+const ogImageAlt = isHomePage
+  ? "Niko Table: shadcn-compatible React data tables"
+  : `${title} | Niko Table`
 ---
 
 {processedHead.map(({ tag: Tag, attrs, content }) => (
@@ -129,6 +142,8 @@ const jsonLd =
 ))}
 
 <link rel="canonical" href={canonicalUrl} />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
 <link rel="manifest" href="/site.webmanifest" />
 <script is:inline type="application/ld+json" set:html={jsonLd} />
 {/*

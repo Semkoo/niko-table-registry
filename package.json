@@ -8,6 +8,18 @@
   },
   "description": "Niko Table - Nobody's table, everyone's solution. Advanced React table components built for use with Shadcn",
   "author": "Semir N. <https://github.com/Semkoo>",
+  "license": "MIT",
+  "homepage": "https://niko-table.com",
+  "keywords": [
+    "react",
+    "data-table",
+    "data-grid",
+    "shadcn",
+    "shadcn-ui",
+    "tanstack-table",
+    "tailwindcss",
+    "typescript"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/Semkoo/niko-table-registry"
@@ -40,6 +52,7 @@
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
     "@astrojs/react": "7.1.9",
+    "@astrojs/sitemap": "3.7.4",
     "@astrojs/starlight": "0.43.1",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@dnd-kit/core": "^6.3.1",
