@@ -318,6 +318,7 @@ export function DataTableDndColumnBody<TData extends RowData>({
         ?.id,
     // `columns` keeps the memo in sync when consumers swap column sets —
     // `table` alone is too stable (TanStack reuses the same instance).
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],
   )
 
