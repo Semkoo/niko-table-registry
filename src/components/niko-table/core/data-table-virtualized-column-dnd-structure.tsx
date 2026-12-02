@@ -385,6 +385,7 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     () =>
       table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],
   )
 
