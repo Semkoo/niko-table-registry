@@ -79,10 +79,10 @@ which check the Radix build.
 ## How it ships
 
 `pnpm run registry:build` runs `shadcn build` (the default build in `public/r`)
-and then `scripts/build-registry-aria.mjs`, which writes `public/r-aria/` with
+and then `scripts/build-registry-variants.mjs`, which writes `public/r-aria/` with
 these files swapped in, niko-table dependencies pointed at `/r-aria/`, and the
 npm packages they import. `public/_redirects` serves
-`/r/{style}/{name}.json`: `aria-*` styles get `/r-aria/`, every other style
+`/r/{style}/{name}.json`: `aria-*` styles get `/r-aria/`, `radix-*` styles `/r-radix/`, every other style
 `/r/`. React Aria users register
 `"@niko-table": "https://niko-table.com/r/{style}/{name}.json"`. A new `aria-*`
 style from shadcn needs one more `_redirects` line.

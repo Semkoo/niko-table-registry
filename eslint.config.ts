@@ -20,6 +20,7 @@ export default defineConfig([
     "**/.vscode/",
     "**/dist/",
     "**/public/r/",
+    "**/public/r-radix/",
     "**/public/r-aria/",
     "**/package-lock.json",
     "**/scripts/fixtures/",

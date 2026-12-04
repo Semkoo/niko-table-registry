@@ -1,7 +1,9 @@
 /**
- * Triggers take a `render` element (the Base UI spelling) in every base. On
- * Radix the primitive translates it to `asChild`, so the element becomes the
- * trigger instead of being nested inside a second button.
+ * Triggers take a `render` element (the Base UI spelling) in every base: the
+ * element becomes the trigger instead of being nested inside a second button.
+ * Runs against the source primitives (Base UI). The Radix build's primitives
+ * (registry-radix, `render` -> `asChild`) get the same assertions in the
+ * install smoke test, scripts/fixtures/smoke/smoke.test.tsx.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"

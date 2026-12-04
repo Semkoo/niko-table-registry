@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 /**
- * Builds the React Aria variant of every registry item, after `shadcn build`.
+ * Builds each base's variant of every registry item, after `shadcn build`.
  *
- * Reads public/r/<name>.json (the default build, Radix-shaped, untouched) and
- * writes public/r-aria/<name>.json with:
+ * Reads public/r/<name>.json (the default build, Base UI, untouched) and, for
+ * every entry in VARIANTS, writes public/<out>/<name>.json with:
  * - each niko-table/primitives/<x>.tsx file's content replaced by
- *   registry-aria/niko-table/primitives/<x>.tsx;
- * - niko-table registryDependencies pointed at https://niko-table.com/r-aria/;
+ *   <primitives>/<x>.tsx (`complete: false` keeps the source file when the
+ *   variant has none; `complete: true` fails instead);
+ * - niko-table registryDependencies pointed at https://niko-table.com/<out>/;
  * - shadcn registryDependencies matched to what the swapped files import
- *   (a primitive-covered component stays only if a swapped file imports it);
- * - npm dependencies the React Aria primitives import
- *   (@internationalized/date, react-aria, react-aria-components).
+ *   (a swapped primitive's component stays only if an item file imports it);
+ * - npm dependencies the swapped primitives import.
  *
- * public/_redirects serves it at /r/aria-<style>/<name>.json, so a registry
- * URL of https://niko-table.com/r/{style}/{name}.json picks the right build
- * for every shadcn style. Deterministic: a second run writes the same bytes.
+ * public/_redirects serves each at /r/<base>-<style>/<name>.json, so a
+ * registry URL of https://niko-table.com/r/{style}/{name}.json picks the right
+ * build for every shadcn style. Deterministic: a second run writes the same
+ * bytes.
  */
 import {
   existsSync,
@@ -27,22 +28,29 @@ import {
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
+/** One build per base whose primitives differ from the default (Base UI). */
+export const VARIANTS = [
+  {
+    base: "radix",
+    out: "r-radix",
+    primitives: "registry-radix/niko-table/primitives",
+    complete: false,
+  },
+  {
+    base: "aria",
+    out: "r-aria",
+    primitives: "registry-aria/niko-table/primitives",
+    complete: true,
+  },
+]
+
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const DEFAULT_DIR = join(repo, "public", "r")
-const ARIA_DIR = join(repo, "public", "r-aria")
-const PRIMITIVES_DIR = join(repo, "registry-aria", "niko-table", "primitives")
 const LIVE = "https://niko-table.com/r/"
-const LIVE_ARIA = "https://niko-table.com/r-aria/"
 const PRIMITIVE_PATH =
   /^src\/components\/niko-table\/primitives\/([a-z-]+\.tsx)$/
 // Peers every React app already has.
 const PEERS = new Set(["react", "react-dom"])
-// shadcn components with a React Aria primitive (one file per name).
-const ARIA_PRIMITIVES = new Set(
-  readdirSync(PRIMITIVES_DIR)
-    .filter(file => file.endsWith(".tsx"))
-    .map(file => file.replace(/\.tsx$/, "")),
-)
 
 /**
  * Bare npm packages a source imports or re-exports at runtime. One statement
@@ -75,18 +83,22 @@ function uiImports(source) {
 
 const packageName = dep => dep.replace(/(?!^)@.*$/, "")
 
-function ariaItem(item) {
+function variantItem(item, variant, dir, swapped) {
   const files = item.files.map(file => {
     const match = PRIMITIVE_PATH.exec(file.path)
     if (!match) return file
-    const source = join(PRIMITIVES_DIR, match[1])
-    if (!existsSync(source))
-      throw new Error(`${item.name}: no React Aria build of ${file.path}`)
-    return { ...file, content: readFileSync(source, "utf8") }
+    if (!swapped.has(match[1].replace(/\.tsx$/, ""))) {
+      if (variant.complete)
+        throw new Error(
+          `${item.name}: no ${variant.base} build of ${file.path}`,
+        )
+      return file
+    }
+    return { ...file, content: readFileSync(join(dir, match[1]), "utf8") }
   })
 
   // ui components the item needs: whatever its files import, but only the
-  // swapped primitives may add one (e.g. data-table keeps relying on
+  // primitives may add one (e.g. data-table keeps relying on
   // data-table-ui for table.tsx rather than a bare `table`).
   const imported = new Set(files.flatMap(file => [...uiImports(file.content)]))
   const primitiveImports = new Set(
@@ -96,10 +108,12 @@ function ariaItem(item) {
   )
   const registryDependencies = (item.registryDependencies ?? [])
     .map(dep =>
-      dep.startsWith(LIVE) ? LIVE_ARIA + dep.slice(LIVE.length) : dep,
+      dep.startsWith(LIVE)
+        ? `https://niko-table.com/${variant.out}/${dep.slice(LIVE.length)}`
+        : dep,
     )
-    // Drop a primitive-covered component none of the React Aria files import.
-    .filter(dep => !ARIA_PRIMITIVES.has(dep) || imported.has(dep))
+    // Drop a swapped primitive's component none of the item's files import.
+    .filter(dep => !swapped.has(dep) || imported.has(dep))
   for (const name of primitiveImports)
     if (!registryDependencies.includes(name)) registryDependencies.push(name)
 
@@ -122,27 +136,37 @@ function ariaItem(item) {
   }
 }
 
-function main() {
-  const index = JSON.parse(
-    readFileSync(join(DEFAULT_DIR, "registry.json"), "utf8"),
+function buildVariant(index, variant) {
+  const dir = join(repo, variant.primitives)
+  const out = join(repo, "public", variant.out)
+  // shadcn components this variant has a primitive for (one file per name).
+  const swapped = new Set(
+    readdirSync(dir)
+      .filter(file => file.endsWith(".tsx"))
+      .map(file => file.replace(/\.tsx$/, "")),
   )
-  rmSync(ARIA_DIR, { recursive: true, force: true })
-  mkdirSync(ARIA_DIR, { recursive: true })
+  rmSync(out, { recursive: true, force: true })
+  mkdirSync(out, { recursive: true })
   // Driven by the index (not the folder), so a stale public/r file is never
-  // republished as a React Aria item.
+  // republished in a variant.
   const items = index.items.map(({ name }) => {
     const path = join(DEFAULT_DIR, `${name}.json`)
     if (!existsSync(path)) throw new Error(`public/r/${name}.json is missing`)
-    const aria = ariaItem(JSON.parse(readFileSync(path, "utf8")))
-    writeFileSync(
-      join(ARIA_DIR, `${name}.json`),
-      JSON.stringify(aria, null, 2) + "\n",
+    const item = variantItem(
+      JSON.parse(readFileSync(path, "utf8")),
+      variant,
+      dir,
+      swapped,
     )
-    return aria
+    writeFileSync(
+      join(out, `${name}.json`),
+      JSON.stringify(item, null, 2) + "\n",
+    )
+    return item
   })
-  // Namespace index for `shadcn search / list / view` on aria-* styles: the
-  // same entries, with each item's React Aria dependencies.
-  const ariaIndex = {
+  // Namespace index for `shadcn search / list / view` on <base>-* styles:
+  // the same entries, with each item's variant dependencies.
+  const variantIndex = {
     ...index,
     items: index.items.map((entry, i) => ({
       ...entry,
@@ -153,12 +177,19 @@ function main() {
     })),
   }
   writeFileSync(
-    join(ARIA_DIR, "registry.json"),
-    JSON.stringify(ariaIndex, null, 2) + "\n",
+    join(out, "registry.json"),
+    JSON.stringify(variantIndex, null, 2) + "\n",
   )
   console.log(
-    `✔ Built ${items.length} React Aria items and registry.json in public/r-aria.`,
+    `✔ Built ${items.length} ${variant.base} items and registry.json in public/${variant.out}.`,
   )
+}
+
+function main() {
+  const index = JSON.parse(
+    readFileSync(join(DEFAULT_DIR, "registry.json"), "utf8"),
+  )
+  for (const variant of VARIANTS) buildVariant(index, variant)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()
