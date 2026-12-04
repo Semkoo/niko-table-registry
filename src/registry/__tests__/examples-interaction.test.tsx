@@ -176,13 +176,13 @@ describe("example interactions", () => {
       name: /select row/i,
     })
     await user.click(rowCheckboxes[0]!)
-    expect(rowCheckboxes[0]!.dataset.state).toBe("checked")
+    expect(rowCheckboxes[0]!.getAttribute("aria-checked")).toBe("true")
 
     await user.click(screen.getByRole("checkbox", { name: /select all/i }))
     for (const checkbox of screen.getAllByRole("checkbox", {
       name: /select row/i,
     })) {
-      expect(checkbox.dataset.state).toBe("checked")
+      expect(checkbox.getAttribute("aria-checked")).toBe("true")
     }
   })
 

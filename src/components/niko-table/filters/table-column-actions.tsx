@@ -18,6 +18,7 @@ import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/niko-table/primitives/dropdown-menu"
@@ -97,9 +98,11 @@ export function TableColumnActions({
         }
       />
       <DropdownMenuContent align={align} className="w-48">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-          {label}
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+            {label}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         {children}
       </DropdownMenuContent>
     </DropdownMenu>

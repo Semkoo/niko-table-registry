@@ -4,39 +4,15 @@
  * here, never from `@/components/ui/sheet` directly, so a base whose
  * component has a different shape (React Aria) swaps only this file.
  */
-import * as React from "react"
-
 import {
   Sheet,
-  SheetClose as RadixSheetClose,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
-
-/*
- * Triggers take `render`, the Base UI spelling, so Niko Table writes one
- * source for every base. Radix has no `render`, so it becomes `asChild` on
- * the given element; children passed beside `render` become its children.
- */
-function SheetClose({
-  render,
-  children,
-  ...props
-}: Omit<React.ComponentProps<typeof RadixSheetClose>, "asChild"> & {
-  render?: React.ReactElement
-}) {
-  if (!render) return <RadixSheetClose {...props}>{children}</RadixSheetClose>
-  return (
-    <RadixSheetClose asChild {...props}>
-      {children === undefined
-        ? render
-        : React.cloneElement(render, undefined, children)}
-    </RadixSheetClose>
-  )
-}
 
 export {
   Sheet,

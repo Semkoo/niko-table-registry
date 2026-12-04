@@ -18,6 +18,7 @@ import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -59,48 +60,50 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <span>Column Pin</span>
-        <Tooltip>
-          <TooltipTrigger
-            render={<CircleHelp className="size-3.5 cursor-help" />}
-          />
-          <TooltipContent side="right">
-            Pin column to left or right side
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      <DropdownMenuItem
-        onClick={() => column.pin("start")}
-        className={cn(
-          "flex items-center",
-          isPinned === "start" && "bg-accent text-accent-foreground",
-        )}
-      >
-        <Pin className="mr-2 size-4 -rotate-45" />
-        <span className="flex-1">Pin to Left</span>
-        {isPinned === "start" && <Check className="ml-2 size-4" />}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onClick={() => column.pin("end")}
-        className={cn(
-          "flex items-center",
-          isPinned === "end" && "bg-accent text-accent-foreground",
-        )}
-      >
-        <Pin className="mr-2 size-4 rotate-45" />
-        <span className="flex-1">Pin to Right</span>
-        {isPinned === "end" && <Check className="ml-2 size-4" />}
-      </DropdownMenuItem>
-      {isPinned && (
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <span>Column Pin</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              Pin column to left or right side
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={() => column.pin(false)}
-          className="flex items-center"
+          onClick={() => column.pin("start")}
+          className={cn(
+            "flex items-center",
+            isPinned === "start" && "bg-accent text-accent-foreground",
+          )}
         >
-          <PinOff className="mr-2 size-4" />
-          <span className="flex-1">Unpin</span>
+          <Pin className="mr-2 size-4 -rotate-45" />
+          <span className="flex-1">Pin to Left</span>
+          {isPinned === "start" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
-      )}
+        <DropdownMenuItem
+          onClick={() => column.pin("end")}
+          className={cn(
+            "flex items-center",
+            isPinned === "end" && "bg-accent text-accent-foreground",
+          )}
+        >
+          <Pin className="mr-2 size-4 rotate-45" />
+          <span className="flex-1">Pin to Right</span>
+          {isPinned === "end" && <Check className="ml-2 size-4" />}
+        </DropdownMenuItem>
+        {isPinned && (
+          <DropdownMenuItem
+            onClick={() => column.pin(false)}
+            className="flex items-center"
+          >
+            <PinOff className="mr-2 size-4" />
+            <span className="flex-1">Unpin</span>
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuGroup>
     </>
   )
 }
@@ -146,46 +149,48 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
         <span className="sr-only">Pin column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-          <span>Column Pin</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
-            />
-            <TooltipContent side="right">
-              Pin column to left or right side
-            </TooltipContent>
-          </Tooltip>
-        </DropdownMenuLabel>
-        <DropdownMenuItem
-          onClick={() => column.pin("start")}
-          className={cn(
-            "flex items-center",
-            isPinned === "start" && "bg-accent text-accent-foreground",
-          )}
-        >
-          <Pin className="mr-2 size-4 -rotate-45" />
-          <span className="flex-1">Pin to Left</span>
-          {isPinned === "start" && <Check className="ml-2 size-4" />}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => column.pin("end")}
-          className={cn(
-            "flex items-center",
-            isPinned === "end" && "bg-accent text-accent-foreground",
-          )}
-        >
-          <Pin className="mr-2 size-4 rotate-45" />
-          <span className="flex-1">Pin to Right</span>
-          {isPinned === "end" && <Check className="ml-2 size-4" />}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => column.pin(false)}
-          className="flex items-center"
-        >
-          <PinOff className="mr-2 size-4" />
-          <span className="flex-1">Unpin</span>
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+            <span>Column Pin</span>
+            <Tooltip>
+              <TooltipTrigger
+                render={<CircleHelp className="size-3.5 cursor-help" />}
+              />
+              <TooltipContent side="right">
+                Pin column to left or right side
+              </TooltipContent>
+            </Tooltip>
+          </DropdownMenuLabel>
+          <DropdownMenuItem
+            onClick={() => column.pin("start")}
+            className={cn(
+              "flex items-center",
+              isPinned === "start" && "bg-accent text-accent-foreground",
+            )}
+          >
+            <Pin className="mr-2 size-4 -rotate-45" />
+            <span className="flex-1">Pin to Left</span>
+            {isPinned === "start" && <Check className="ml-2 size-4" />}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => column.pin("end")}
+            className={cn(
+              "flex items-center",
+              isPinned === "end" && "bg-accent text-accent-foreground",
+            )}
+          >
+            <Pin className="mr-2 size-4 rotate-45" />
+            <span className="flex-1">Pin to Right</span>
+            {isPinned === "end" && <Check className="ml-2 size-4" />}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => column.pin(false)}
+            className="flex items-center"
+          >
+            <PinOff className="mr-2 size-4" />
+            <span className="flex-1">Unpin</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

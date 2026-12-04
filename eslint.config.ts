@@ -26,6 +26,8 @@ export default defineConfig([
     // React Aria primitives import React Aria-shaped modules; checked by
     // `pnpm test:install:aria` in a React Aria app, not by this repo.
     "registry-aria/",
+    // Radix primitives (render -> asChild); same arrangement as registry-aria.
+    "registry-radix/",
   ]),
   {
     files: ["**/*.{md}"], // ,mdx

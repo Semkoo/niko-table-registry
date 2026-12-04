@@ -38,7 +38,9 @@ export function CliCommandCodeInternal({
   }
 
   return (
-    <Card className="not-content bg-code p-0">
+    // text-[length:inherit] drops the text-sm that shadcn's Card and
+    // TabsContent set, so the command keeps the page's type size.
+    <Card className="not-content bg-code p-0 text-[length:inherit]">
       <CardContent className="p-0">
         <Tabs
           value={selectedTab}
@@ -61,20 +63,22 @@ export function CliCommandCodeInternal({
               ))}
             </TabsList>
             <Tooltip open={copyState !== "idle"}>
-              <TooltipTrigger asChild>
-                <Button
-                  onClick={handleCopy}
-                  variant="ghost"
-                  className="ml-auto size-8 text-muted-foreground"
-                >
-                  {copyState === "idle" ? (
-                    <ClipboardIcon />
-                  ) : copyState === "copied" ? (
-                    <CheckIcon />
-                  ) : (
-                    <XIcon className="text-destructive" />
-                  )}
-                </Button>
+              <TooltipTrigger
+                render={
+                  <Button
+                    onClick={handleCopy}
+                    variant="ghost"
+                    className="ml-auto size-8 text-muted-foreground"
+                  />
+                }
+              >
+                {copyState === "idle" ? (
+                  <ClipboardIcon />
+                ) : copyState === "copied" ? (
+                  <CheckIcon />
+                ) : (
+                  <XIcon className="text-destructive" />
+                )}
               </TooltipTrigger>
               <TooltipContent side="left">
                 {copyState === "error" ? "Error!" : "Copied"}
@@ -86,7 +90,7 @@ export function CliCommandCodeInternal({
               <TabsContent
                 key={command.label}
                 value={command.label}
-                className="py-3.5 text-muted-foreground"
+                className="py-3.5 text-[length:inherit] text-muted-foreground"
               >
                 {/* Long multi-item commands wrap at spaces instead of running off
                     the edge; copy still copies the one-line command. */}

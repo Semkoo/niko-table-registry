@@ -5,7 +5,7 @@
  * directly, so a base whose component has a different shape (React Aria)
  * swaps only this file.
  */
-import * as React from "react"
+import type * as React from "react"
 
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger as RadixDropdownMenuTrigger,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
 /**
@@ -30,31 +30,6 @@ import {
  */
 function DropdownMenuPanel({ children }: { children: React.ReactNode }) {
   return children
-}
-
-/*
- * Triggers take `render`, the Base UI spelling, so Niko Table writes one
- * source for every base. Radix has no `render`, so it becomes `asChild` on
- * the given element; children passed beside `render` become its children.
- */
-function DropdownMenuTrigger({
-  render,
-  children,
-  ...props
-}: Omit<React.ComponentProps<typeof RadixDropdownMenuTrigger>, "asChild"> & {
-  render?: React.ReactElement
-}) {
-  if (!render)
-    return (
-      <RadixDropdownMenuTrigger {...props}>{children}</RadixDropdownMenuTrigger>
-    )
-  return (
-    <RadixDropdownMenuTrigger asChild {...props}>
-      {children === undefined
-        ? render
-        : React.cloneElement(render, undefined, children)}
-    </RadixDropdownMenuTrigger>
-  )
 }
 
 export {

@@ -141,32 +141,34 @@ function SwatchEditor({
         if (!open) onEditingChange(false)
       }}
     >
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          aria-invalid={cell.status === "invalid"}
-          className={cn(
-            cellTriggerClass({
-              status: cell.status,
-              isFocused: true,
-              isSelected,
-              isEmpty: cell.status === "empty",
-            }),
-            "gap-2",
-          )}
-        >
-          {cell.value ? (
-            <>
-              <ColorDot name={cell.value} />
-              <span className="flex-1 truncate text-left">{cell.value}</span>
-            </>
-          ) : (
-            <span className="flex-1 truncate text-left text-muted-foreground">
-              Pick a color
-            </span>
-          )}
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            aria-invalid={cell.status === "invalid"}
+            className={cn(
+              cellTriggerClass({
+                status: cell.status,
+                isFocused: true,
+                isSelected,
+                isEmpty: cell.status === "empty",
+              }),
+              "gap-2",
+            )}
+          />
+        }
+      >
+        {cell.value ? (
+          <>
+            <ColorDot name={cell.value} />
+            <span className="flex-1 truncate text-left">{cell.value}</span>
+          </>
+        ) : (
+          <span className="flex-1 truncate text-left text-muted-foreground">
+            Pick a color
+          </span>
+        )}
       </PopoverTrigger>
 
       {/*

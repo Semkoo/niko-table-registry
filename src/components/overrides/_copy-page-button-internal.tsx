@@ -119,59 +119,69 @@ export function CopyPageButtonInternal({
         Copy Page
       </Button>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-l-none border-l-0 px-2 shadow-none"
-          >
-            <ChevronDownIcon className="size-3.5" />
-          </Button>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-l-none border-l-0 px-2 shadow-none"
+            />
+          }
+        >
+          <ChevronDownIcon className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => copyToClipboard(rawMarkdown)}>
             <MarkdownIcon className="size-4" />
             View as Markdown
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href={getPromptUrl("https://v0.dev/chat", pageUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <V0Icon className="size-4" />
-              Open in v0
-            </a>
+          <DropdownMenuItem
+            render={
+              <a
+                href={getPromptUrl("https://v0.dev/chat", pageUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <V0Icon className="size-4" />
+            Open in v0
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href={getPromptUrl("https://chatgpt.com", pageUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ChatGPTIcon className="size-4" />
-              Open in ChatGPT
-            </a>
+          <DropdownMenuItem
+            render={
+              <a
+                href={getPromptUrl("https://chatgpt.com", pageUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <ChatGPTIcon className="size-4" />
+            Open in ChatGPT
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href={getPromptUrl("https://claude.ai/new", pageUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <ClaudeIcon className="size-4" />
-              Open in Claude
-            </a>
+          <DropdownMenuItem
+            render={
+              <a
+                href={getPromptUrl("https://claude.ai/new", pageUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <ClaudeIcon className="size-4" />
+            Open in Claude
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a
-              href={getPromptUrl("https://scira.ai", pageUrl)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <SciraIcon className="size-4" />
-              Open in Scira
-            </a>
+          <DropdownMenuItem
+            render={
+              <a
+                href={getPromptUrl("https://scira.ai", pageUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <SciraIcon className="size-4" />
+            Open in Scira
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

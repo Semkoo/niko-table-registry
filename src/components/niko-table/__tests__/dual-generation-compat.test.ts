@@ -14,7 +14,7 @@
  * fires), so the only reliable place to catch it is the spelling itself.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join, sep } from "node:path"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 const ROOT = join(__dirname, "..")
@@ -166,8 +166,8 @@ describe("dual-generation (Radix + Base UI) compatibility", () => {
   })
 
   /**
-   * Triggers take `render`, the Base UI spelling; the Radix primitives
-   * translate it to `asChild`, so they are the one place it may appear.
+   * Triggers take `render`, the Base UI spelling. The Radix translation to
+   * `asChild` lives in `registry-radix/`, outside this source.
    * `DataTableAsideTrigger` keeps its own `asChild` prop: that is Niko
    * Table's API, not a primitive's.
    */
@@ -175,7 +175,6 @@ describe("dual-generation (Radix + Base UI) compatibility", () => {
     const violations: string[] = []
     for (const { path, text } of FILES) {
       if (path === join("components", "data-table-aside.tsx")) continue
-      if (path.startsWith(`primitives${sep}`)) continue
       const code = text
         .replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ""))
         .replace(/\/\/.*$/gm, "")

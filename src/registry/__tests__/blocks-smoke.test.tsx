@@ -574,7 +574,7 @@ describe("shipments-table", () => {
   async function openColumnMenu(th: HTMLElement) {
     const trigger = th.querySelector("button") as HTMLElement
     await act(async () => {
-      fireEvent.keyDown(trigger, { key: "Enter" })
+      fireEvent.click(trigger)
     })
   }
 

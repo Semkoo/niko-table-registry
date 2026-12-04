@@ -727,12 +727,9 @@ function GridAllFeaturesInner({
           <div className="size-3.5 shrink-0" aria-hidden />
           <div className="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
-              checked={
-                table.getIsAllRowsSelected()
-                  ? true
-                  : table.getIsSomeRowsSelected()
-                    ? "indeterminate"
-                    : false
+              checked={table.getIsAllRowsSelected()}
+              indeterminate={
+                table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
               }
               onCheckedChange={v => table.toggleAllRowsSelected(!!v)}
               aria-label="Select all rows"
