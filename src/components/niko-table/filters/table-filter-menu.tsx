@@ -965,19 +965,25 @@ export function TableFilterMenu<TData extends RowData>({
         getItemValue={item => item.filterId}
       >
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" title="Open filter menu (F)">
-              <ListFilter />
-              Filter
-              {filters.length > 0 && (
-                <Badge
-                  variant="secondary"
-                  className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono text-[10.4px] font-normal"
-                >
-                  {filters.length}
-                </Badge>
-              )}
-            </Button>
+          <PopoverTrigger
+            render={
+              <Button
+                variant="outline"
+                size="sm"
+                title="Open filter menu (F)"
+              />
+            }
+          >
+            <ListFilter />
+            Filter
+            {filters.length > 0 && (
+              <Badge
+                variant="secondary"
+                className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono text-[10.4px] font-normal"
+              >
+                {filters.length}
+              </Badge>
+            )}
           </PopoverTrigger>
           <PopoverContent
             aria-describedby={descriptionId}
@@ -1377,24 +1383,25 @@ function FilterFacetedSelect<TData extends RowData>({
       }}
       multiple={multiple}
     >
-      <FacetedTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          aria-label={`${columnMeta?.label} filter value${multiple ? "s" : ""}`}
-          variant="outline"
-          size="sm"
-          className="w-full rounded font-normal"
-          title={`Select ${columnMeta?.label?.toLowerCase() ?? "option"}${multiple ? "s" : ""}`}
-        >
-          <FacetedBadgeList
-            options={options}
-            placeholder={
-              columnMeta?.placeholder ??
-              `Select option${multiple ? "s" : ""}...`
-            }
+      <FacetedTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            aria-label={`${columnMeta?.label} filter value${multiple ? "s" : ""}`}
+            variant="outline"
+            size="sm"
+            className="w-full rounded font-normal"
+            title={`Select ${columnMeta?.label?.toLowerCase() ?? "option"}${multiple ? "s" : ""}`}
           />
-        </Button>
+        }
+      >
+        <FacetedBadgeList
+          options={options}
+          placeholder={
+            columnMeta?.placeholder ?? `Select option${multiple ? "s" : ""}...`
+          }
+        />
       </FacetedTrigger>
       <FacetedContent
         id={inputListboxId}
@@ -1467,22 +1474,24 @@ function FilterDatePicker<TData extends RowData>({
 
   return (
     <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-      <PopoverTrigger asChild>
-        <Button
-          id={inputId}
-          aria-controls={inputListboxId}
-          aria-label={`${columnMeta?.label} date filter`}
-          variant="outline"
-          size="sm"
-          className={cn(
-            "w-full justify-start rounded text-left font-normal",
-            !filter.value && "text-muted-foreground",
-          )}
-          title={`Select ${columnMeta?.label?.toLowerCase() ?? FILTER_VARIANTS.DATE}${filter.operator === FILTER_OPERATORS.BETWEEN ? " range" : ""}`}
-        >
-          <CalendarIcon />
-          <span className="truncate">{displayValue}</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            aria-label={`${columnMeta?.label} date filter`}
+            variant="outline"
+            size="sm"
+            className={cn(
+              "w-full justify-start rounded text-left font-normal",
+              !filter.value && "text-muted-foreground",
+            )}
+            title={`Select ${columnMeta?.label?.toLowerCase() ?? FILTER_VARIANTS.DATE}${filter.operator === FILTER_OPERATORS.BETWEEN ? " range" : ""}`}
+          />
+        }
+      >
+        <CalendarIcon />
+        <span className="truncate">{displayValue}</span>
       </PopoverTrigger>
       <PopoverContent
         id={inputListboxId}
@@ -1683,20 +1692,22 @@ function FilterFieldSelector<TData extends RowData>({
 
   return (
     <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-      <PopoverTrigger asChild>
-        <Button
-          aria-controls={fieldListboxId}
-          variant="outline"
-          size="sm"
-          className="w-32 justify-between rounded font-normal"
-          title="Select field to filter"
-        >
-          <span className="truncate">
-            {columns.find(column => column.id === filter.id)?.columnDef.meta
-              ?.label ?? "Select field"}
-          </span>
-          <ChevronsUpDown className="opacity-50" />
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-controls={fieldListboxId}
+            variant="outline"
+            size="sm"
+            className="w-32 justify-between rounded font-normal"
+            title="Select field to filter"
+          />
+        }
+      >
+        <span className="truncate">
+          {columns.find(column => column.id === filter.id)?.columnDef.meta
+            ?.label ?? "Select field"}
+        </span>
+        <ChevronsUpDown className="opacity-50" />
       </PopoverTrigger>
       <PopoverContent
         id={fieldListboxId}

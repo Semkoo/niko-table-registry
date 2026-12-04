@@ -170,9 +170,9 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
         <span>{labelText}</span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             {tooltipText}
             {derivedTitle && ` - ${derivedTitle}`}
@@ -182,18 +182,20 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuPanel>
         <div className="px-2 py-2">
           <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className={cn(
-                  "w-full justify-start rounded text-left font-normal",
-                  !columnFilterValue && "text-muted-foreground",
-                )}
-              >
-                <CalendarIcon />
-                <span className="truncate">{displayValue}</span>
-              </Button>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "w-full justify-start rounded text-left font-normal",
+                    !columnFilterValue && "text-muted-foreground",
+                  )}
+                />
+              }
+            >
+              <CalendarIcon />
+              <span className="truncate">{displayValue}</span>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-0">
               {multiple ? (
@@ -256,23 +258,25 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
 }) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity dark:text-muted-foreground",
-            column.getIsFiltered() && "text-primary",
-            className,
-          )}
-        >
-          {column.getIsFiltered() ? (
-            <CalendarX2 className="size-3.5" />
-          ) : (
-            <CalendarIcon className="size-3.5" />
-          )}
-          <span className="sr-only">Filter by date</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity dark:text-muted-foreground",
+              column.getIsFiltered() && "text-primary",
+              className,
+            )}
+          />
+        }
+      >
+        {column.getIsFiltered() ? (
+          <CalendarX2 className="size-3.5" />
+        ) : (
+          <CalendarIcon className="size-3.5" />
+        )}
+        <span className="sr-only">Filter by date</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-auto p-0">
         <TableColumnDateFilterOptions

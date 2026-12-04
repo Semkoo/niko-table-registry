@@ -195,26 +195,30 @@ export function TableDateFilter<TData extends RowData>({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        {trigger || (
-          <Button variant="outline" size="sm" className="h-8 border-dashed">
-            {hasValue ? (
-              <div
-                role="button"
-                aria-label={`Clear ${title} filter`}
-                tabIndex={0}
-                onClick={onReset}
-                className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <XCircle className="size-4" />
-              </div>
-            ) : (
-              <CalendarIcon className="size-4" />
-            )}
-            {label}
-          </Button>
-        )}
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          React.isValidElement(trigger) ? (
+            trigger
+          ) : (
+            <Button variant="outline" size="sm" className="h-8 border-dashed">
+              {hasValue ? (
+                <div
+                  role="button"
+                  aria-label={`Clear ${title} filter`}
+                  tabIndex={0}
+                  onClick={onReset}
+                  className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <XCircle className="size-4" />
+                </div>
+              ) : (
+                <CalendarIcon className="size-4" />
+              )}
+              {label}
+            </Button>
+          )
+        }
+      />
       <PopoverContent className="w-auto p-0" align="start">
         {multiple ? (
           <Calendar

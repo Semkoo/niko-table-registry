@@ -74,7 +74,7 @@ export function DataTableRowContextMenu({
 
   return (
     <ContextMenu onOpenChange={setOpen}>
-      <ContextMenuTrigger asChild>{anchoredTrigger}</ContextMenuTrigger>
+      <ContextMenuTrigger render={anchoredTrigger} />
       <ContextMenuContent className={className}>
         <DataTableRowMenuScope row={row} surface="context">
           {children}

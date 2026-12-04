@@ -125,20 +125,22 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
         if (!open) onEditingChange(false)
       }}
     >
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          aria-invalid={cell.status === "invalid"}
-          className={cellTriggerClass({
-            status: cell.status,
-            isFocused: true,
-            isSelected,
-            isEmpty: cell.status === "empty",
-          })}
-        >
-          <span className="flex-1 truncate">{triggerText}</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            aria-invalid={cell.status === "invalid"}
+            className={cellTriggerClass({
+              status: cell.status,
+              isFocused: true,
+              isSelected,
+              isEmpty: cell.status === "empty",
+            })}
+          />
+        }
+      >
+        <span className="flex-1 truncate">{triggerText}</span>
       </PopoverTrigger>
       <PopoverContent
         data-grid-cell-editor=""

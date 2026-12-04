@@ -59,9 +59,9 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
       <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
         <span>Column Group</span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             Group rows by this column&apos;s values. Nested groups follow the
             order you group columns.
@@ -111,27 +111,29 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
-            isGrouped ? "text-primary opacity-100" : "opacity-0",
-            className,
-          )}
-        >
-          <Group className="size-4" />
-          <span className="sr-only">Group column</span>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
+              isGrouped ? "text-primary opacity-100" : "opacity-0",
+              className,
+            )}
+          />
+        }
+      >
+        <Group className="size-4" />
+        <span className="sr-only">Group column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Group</span>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <CircleHelp className="size-3.5 cursor-help" />
-            </TooltipTrigger>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
             <TooltipContent side="right">
               Group rows by this column&apos;s values. Nested groups follow the
               order you group columns.

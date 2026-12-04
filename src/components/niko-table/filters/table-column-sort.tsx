@@ -131,10 +131,12 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           <span>Column Sort</span>
           {showSortBadge && (
             <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
-                  {sortIndex + 1}
-                </span>
+              <TooltipTrigger
+                render={
+                  <span className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground" />
+                }
+              >
+                {sortIndex + 1}
               </TooltipTrigger>
               <TooltipContent side="right">
                 Sort priority (order in which columns are sorted)
@@ -143,9 +145,9 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           )}
         </div>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             TIP: Hold &apos;shift&apos; key to enable multi sort
           </TooltipContent>
@@ -235,26 +237,28 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity dark:text-muted-foreground",
-            sortState && "text-primary",
-            className,
-          )}
-        >
-          <div className="relative flex items-center justify-center">
-            <SortIcon className="size-4" />
-            {showSortBadge && (
-              <span className="absolute -top-1 -right-2 flex size-3 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
-                {sortIndex + 1}
-              </span>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity dark:text-muted-foreground",
+              sortState && "text-primary",
+              className,
             )}
-          </div>
-          <span className="sr-only">Sort column</span>
-        </Button>
+          />
+        }
+      >
+        <div className="relative flex items-center justify-center">
+          <SortIcon className="size-4" />
+          {showSortBadge && (
+            <span className="absolute -top-1 -right-2 flex size-3 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
+              {sortIndex + 1}
+            </span>
+          )}
+        </div>
+        <span className="sr-only">Sort column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <TableColumnSortOptions

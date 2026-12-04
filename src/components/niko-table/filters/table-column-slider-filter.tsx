@@ -242,9 +242,9 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
         <span>{labelText}</span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             {tooltipText}
             {derivedTitle && ` - ${derivedTitle}`}
@@ -370,19 +370,21 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
 }) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity dark:text-muted-foreground",
-            column.getIsFiltered() && "text-primary",
-            className,
-          )}
-        >
-          <SlidersHorizontal className="size-3.5" />
-          <span className="sr-only">Filter by range</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity dark:text-muted-foreground",
+              column.getIsFiltered() && "text-primary",
+              className,
+            )}
+          />
+        }
+      >
+        <SlidersHorizontal className="size-3.5" />
+        <span className="sr-only">Filter by range</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-52 p-0">
         <TableColumnSliderFilterOptions

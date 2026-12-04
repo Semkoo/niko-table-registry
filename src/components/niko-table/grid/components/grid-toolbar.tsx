@@ -28,17 +28,19 @@ export function DataGridUndo() {
   const { grid } = useDataGridContext<GridRow>()
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={() => grid.undo()}
-          disabled={!grid.canUndo}
-          aria-label="Undo"
-        >
-          <Undo2 className="size-4" />
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => grid.undo()}
+            disabled={!grid.canUndo}
+            aria-label="Undo"
+          />
+        }
+      >
+        <Undo2 className="size-4" />
       </TooltipTrigger>
       <TooltipContent>Undo the last change (Cmd/Ctrl+Z)</TooltipContent>
     </Tooltip>
@@ -50,17 +52,19 @@ export function DataGridRedo() {
   const { grid } = useDataGridContext<GridRow>()
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          onClick={() => grid.redo()}
-          disabled={!grid.canRedo}
-          aria-label="Redo"
-        >
-          <Redo2 className="size-4" />
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => grid.redo()}
+            disabled={!grid.canRedo}
+            aria-label="Redo"
+          />
+        }
+      >
+        <Redo2 className="size-4" />
       </TooltipTrigger>
       <TooltipContent>
         Redo the last undone change (Cmd/Ctrl+Shift+Z)

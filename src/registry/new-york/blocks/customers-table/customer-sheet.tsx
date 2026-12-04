@@ -3,7 +3,10 @@
 import * as React from "react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import {
+  Button,
+  buttonVariants,
+} from "@/components/niko-table/primitives/button"
 import { Progress } from "@/components/ui/progress"
 import {
   Sheet,
@@ -155,12 +158,13 @@ export function CustomerSheet({
               >
                 Cancel subscription
               </Button>
-              <Button size="sm" asChild>
-                <a href={`mailto:${customer.email}`}>
-                  <Mail className="size-4" aria-hidden="true" />
-                  Email
-                </a>
-              </Button>
+              <a
+                href={`mailto:${customer.email}`}
+                className={buttonVariants({ size: "sm" })}
+              >
+                <Mail className="size-4" aria-hidden="true" />
+                Email
+              </a>
             </SheetFooter>
           </>
         )}

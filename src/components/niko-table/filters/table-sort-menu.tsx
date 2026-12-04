@@ -136,16 +136,18 @@ function TableSortItem({
       onKeyDown={onItemKeyDown}
     >
       <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-        <PopoverTrigger asChild>
-          <Button
-            id={fieldTriggerId}
-            aria-controls={fieldListboxId}
-            variant="outline"
-            className="w-44 justify-between rounded font-normal"
-          >
-            <span className="truncate">{columnLabels.get(sort.id)}</span>
-            <ChevronsUpDown className="opacity-50" />
-          </Button>
+        <PopoverTrigger
+          render={
+            <Button
+              id={fieldTriggerId}
+              aria-controls={fieldListboxId}
+              variant="outline"
+              className="w-44 justify-between rounded font-normal"
+            />
+          }
+        >
+          <span className="truncate">{columnLabels.get(sort.id)}</span>
+          <ChevronsUpDown className="opacity-50" />
         </PopoverTrigger>
         <PopoverContent
           id={fieldListboxId}
@@ -395,24 +397,26 @@ export function TableSortMenu<TData extends RowData>({
       getItemValue={item => item.id}
     >
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            onKeyDown={onTriggerKeyDown}
-            className={className}
-          >
-            <ArrowDownUp />
-            Sort
-            {sorting.length > 0 && (
-              <Badge
-                variant="secondary"
-                className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono text-[10.4px] font-normal"
-              >
-                {sorting.length}
-              </Badge>
-            )}
-          </Button>
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              size="sm"
+              onKeyDown={onTriggerKeyDown}
+              className={className}
+            />
+          }
+        >
+          <ArrowDownUp />
+          Sort
+          {sorting.length > 0 && (
+            <Badge
+              variant="secondary"
+              className="h-[18.24px] rounded-[3.2px] px-[5.12px] font-mono text-[10.4px] font-normal"
+            >
+              {sorting.length}
+            </Badge>
+          )}
         </PopoverTrigger>
         <PopoverContent
           aria-labelledby={labelId}
@@ -427,9 +431,11 @@ export function TableSortMenu<TData extends RowData>({
               </h4>
               {sorting.length > 1 && (
                 <Tooltip>
-                  <TooltipTrigger asChild>
-                    <CircleHelp className="size-3.5 cursor-help text-muted-foreground" />
-                  </TooltipTrigger>
+                  <TooltipTrigger
+                    render={
+                      <CircleHelp className="size-3.5 cursor-help text-muted-foreground" />
+                    }
+                  />
                   <TooltipContent side="right">
                     The order of fields determines sort priority
                   </TooltipContent>

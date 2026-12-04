@@ -62,9 +62,9 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
       <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
         <span>Column Pin</span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             Pin column to left or right side
           </TooltipContent>
@@ -129,27 +129,29 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
-            isPinned ? "text-primary opacity-100" : "opacity-0",
-            className,
-          )}
-        >
-          <Pin className="size-4" />
-          <span className="sr-only">Pin column</span>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
+              isPinned ? "text-primary opacity-100" : "opacity-0",
+              className,
+            )}
+          />
+        }
+      >
+        <Pin className="size-4" />
+        <span className="sr-only">Pin column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Pin</span>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <CircleHelp className="size-3.5 cursor-help" />
-            </TooltipTrigger>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
             <TooltipContent side="right">
               Pin column to left or right side
             </TooltipContent>

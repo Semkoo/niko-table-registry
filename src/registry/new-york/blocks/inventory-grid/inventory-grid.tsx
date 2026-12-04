@@ -259,15 +259,17 @@ function useInventoryColumns(rowMenu: React.ReactNode) {
         cell: ({ row }) => (
           <div className="flex justify-center">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8"
-                  aria-label={`Open actions for ${row.original.id}`}
-                >
-                  <MoreHorizontal className="size-4" />
-                </Button>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label={`Open actions for ${row.original.id}`}
+                  />
+                }
+              >
+                <MoreHorizontal className="size-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">

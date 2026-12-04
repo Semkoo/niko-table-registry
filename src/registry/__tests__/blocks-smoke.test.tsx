@@ -82,6 +82,7 @@ describe("blocks", () => {
         const container = await mount(name)
         expect(container.querySelectorAll("tbody tr").length).toBeGreaterThan(0)
         expect(errors).toEqual([])
+        expect(document.querySelectorAll("button button")).toHaveLength(0)
       } finally {
         consoleError.mockRestore()
       }

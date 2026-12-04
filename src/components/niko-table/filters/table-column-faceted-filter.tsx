@@ -120,9 +120,9 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
         <span>{labelText}</span>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
+          <TooltipTrigger
+            render={<CircleHelp className="size-3.5 cursor-help" />}
+          />
           <TooltipContent side="right">
             {tooltipText}
             {derivedTitle && ` - ${derivedTitle}`}
