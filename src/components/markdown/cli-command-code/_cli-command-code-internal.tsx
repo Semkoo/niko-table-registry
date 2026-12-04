@@ -56,7 +56,7 @@ export function CliCommandCodeInternal({
                 <TabsTrigger
                   key={index}
                   value={command.label}
-                  className="data-[state=active]:border-input data-[state=active]:bg-muted/50"
+                  className="data-active:border-input data-active:bg-muted/50"
                 >
                   {command.label}
                 </TabsTrigger>

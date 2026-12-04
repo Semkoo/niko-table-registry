@@ -266,8 +266,8 @@
 /*
  * Demo chrome shared by the home showcase, every CodePreview and every block
  * page: a segmented switch and a rounded frame with the demo on the page
- * background. Works for shadcn Tabs (data-state) and plain tab buttons
- * (aria-selected).
+ * background. The active tab is marked by aria-selected (shadcn Tabs and
+ * plain tab buttons alike).
  */
 .nt-switch {
   display: inline-flex;
@@ -295,8 +295,7 @@
 .nt-switch > button:hover {
   color: var(--foreground);
 }
-.nt-switch > button[aria-selected="true"],
-.nt-switch > button[data-state="active"] {
+.nt-switch > button[aria-selected="true"] {
   background: var(--background);
   color: var(--foreground);
   box-shadow: 0 0 0 1px var(--border);
