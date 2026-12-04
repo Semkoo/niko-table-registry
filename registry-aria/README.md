@@ -3,12 +3,11 @@
 Experimental. Installable from the registry through the `{style}` URL (see How it ships).
 
 shadcn/ui ships three bases: Radix, Base UI and React Aria. Niko Table's source
-(`src/components/niko-table`) is Radix-shaped. The shadcn CLI rewrites it for
-Base UI on install; nothing does that for React Aria. Instead, every shadcn
-component whose React Aria version has a different shape is imported through one
-small file in `src/components/niko-table/primitives/`, and this folder holds the
-React Aria version of each of those files. Everything else is the same source on
-every base.
+(`src/components/niko-table`) is Base UI-shaped. Every shadcn component whose
+version on another base has a different shape is imported through one small file
+in `src/components/niko-table/primitives/`; this folder holds the React Aria
+version of each of those files (`registry-radix/` holds the Radix ones).
+Everything else is the same source on every base.
 
 ## Swapped files
 
@@ -22,26 +21,29 @@ Niko Table uses.
 | `tooltip.tsx`             | shadcn aria `TooltipTrigger` + `Tooltip`         | `TooltipProvider`'s `delayDuration` (or `delay`), or a `Tooltip`'s own `delayDuration`, goes to shadcn's `delay` prop. React Aria has no provider; ours only carries the delay.                                                                                                                                                                            |
 | `dropdown-menu.tsx`       | `MenuTrigger` + shadcn aria dropdown-menu        | Items take `onClick(pressEvent)` / `disabled`. Radio groups are single-select sections. `DropdownMenuPanel` renders free-form content inside the menu.                                                                                                                                                                                                     |
 | `context-menu.tsx`        | `MenuTrigger` + shadcn aria context-menu         | Opens on `contextmenu` at the pointer; the row is not made pressable.                                                                                                                                                                                                                                                                                      |
-| `dialog.tsx`, `sheet.tsx` | shadcn aria `DialogTrigger` + `Dialog` / `Sheet` | `open` / `onOpenChange` map to `isOpen` / `onOpenChange`. A controlled dialog with no `DialogTrigger` written inside it, and every sheet (no trigger part), uses shadcn's `Dialog` / `Sheet` in its controlled form. `Close asChild` gives a component child `slot="close"`.                                                                               |
+| `dialog.tsx`, `sheet.tsx` | shadcn aria `DialogTrigger` + `Dialog` / `Sheet` | `open` / `onOpenChange` map to `isOpen` / `onOpenChange`. A controlled dialog with no `DialogTrigger` written inside it, and every sheet (no trigger part), uses shadcn's `Dialog` / `Sheet` in its controlled form. `Close render` gives a component element `slot="close"`.                                                                              |
 | `select.tsx`              | shadcn aria `Select`                             | `value` / `onValueChange`; the trigger's `aria-label` labels the select (direct-child `SelectTrigger` only).                                                                                                                                                                                                                                               |
 | `checkbox.tsx`            | shadcn aria `Checkbox`                           | `checked` (incl. `"indeterminate"`) / `onCheckedChange`; `tabIndex={-1}` leaves the tab order.                                                                                                                                                                                                                                                             |
 | `slider.tsx`              | shadcn aria `Slider`                             | Array `value` / `onValueChange`, `min` / `max`.                                                                                                                                                                                                                                                                                                            |
 | `calendar.tsx`            | shadcn aria `Calendar` / `RangeCalendar`         | react-day-picker style `mode` / `selected` / `onSelect` with JS `Date`s. Needs `@internationalized/date`.                                                                                                                                                                                                                                                  |
 | `command.tsx`             | shadcn aria `command` (Autocomplete + Menu)      | `CommandInput` `value` / `onValueChange` drive the Autocomplete input (direct child of `Command` or in a fragment); `shouldFilter={false}` keeps every item; `CommandEmpty` becomes the empty state; items filter on `value` or their text plus `keywords` and call `onSelect(value)`. Substring match, not fuzzy. `CommandPanel` holds free-form content. |
-| `button.tsx`              | shadcn aria `Button`                             | `onClick` -> React Aria's press alias (a real MouseEvent on click, a synthesized one for keyboard), `disabled` -> `isDisabled`. Other attributes and key / mousedown handlers go on the `<button>` through `render`, so they behave as on a native button (mousedown bubbles; the grid needs it). `asChild` is a Slot.                                     |
+| `button.tsx`              | shadcn aria `Button`                             | `onClick` -> React Aria's press alias (a real MouseEvent on click, a synthesized one for keyboard), `disabled` -> `isDisabled`. Other attributes and key / mousedown handlers go on the `<button>` through `render`, so they behave as on a native button (mousedown bubbles; the grid needs it). `render` replaces the button element.                    |
 
 ## Rules for Niko Table source
 
 - Import these components from `@/components/niko-table/primitives/<name>`,
   never from `@/components/ui/<name>`.
-- `asChild` triggers merge their own props (className, aria-_, data-_, handlers, ref) onto the child, as Radix Slot does.
-- An `asChild` overlay trigger or close (popover, dialog, sheet, dropdown
-  menu) hands React Aria's press to its child. A plain HTML element gets it
+- Triggers take Base UI's `render`: `<PopoverTrigger render={<Button />}>label</PopoverTrigger>`,
+  or `render={element}` with no children when the element brings its own
+  label. Children given beside `render` go inside it. The trigger's own props
+  (className, aria-_, data-_, handlers, ref) merge onto the element.
+- A `render` overlay trigger or close (popover, dialog, sheet, dropdown
+  menu) hands React Aria's press to that element. A plain HTML element gets it
   through `Pressable`; a component must call `usePress` itself (the Button
   primitive, shadcn's Button). A custom component that renders a plain
   `<button>` does not open the overlay.
-- React 19 is required: refs reach the Slots as a prop, as in shadcn's own
-  React Aria components.
+- React 19 is required: refs reach the `render` element as a prop, as in
+  shadcn's own React Aria components.
 - Inside a menu, wrap anything that is not an item, label, separator, group or
   submenu in `DropdownMenuPanel` (a passthrough on Radix and Base UI).
 - Inside a `CommandList`, wrap anything that is not an item, group, separator
@@ -60,8 +62,7 @@ Niko Table uses.
 - `DropdownMenuPanel` and `CommandPanel` have no shadcn counterpart: React
   Aria menus drop anything that is not a menu node.
 - Prop adapters only (shadcn's components underneath): select, checkbox,
-  slider, calendar, command, and the Radix-shaped button / trigger / tooltip
-  calls above.
+  slider, calendar, command, and the button / trigger / tooltip calls above.
 - React Aria behaviour that differs from Radix: a Button press does not bubble
   `click` to its parent, and Enter / Space key events stop at the button.
   Command lists match by substring (cmdk scores fuzzy matches and reorders),
@@ -73,8 +74,8 @@ Niko Table uses.
 
 `pnpm test:install:aria --app <react-aria app>` installs the locally built
 registry into a shadcn `aria-*` app through the `{style}` URL (as a user would),
-then type-checks, builds and runs the app's tests. This folder is excluded from this repo's `astro check` and ESLint,
-which check the Radix build.
+then type-checks, builds, runs the smoke test and the app's tests. This folder is excluded from this repo's `astro check` and ESLint,
+which check the default (Base UI) source.
 
 ## How it ships
 
@@ -82,7 +83,8 @@ which check the Radix build.
 and then `scripts/build-registry-variants.mjs`, which writes `public/r-aria/` with
 these files swapped in, niko-table dependencies pointed at `/r-aria/`, and the
 npm packages they import. `public/_redirects` serves
-`/r/{style}/{name}.json`: `aria-*` styles get `/r-aria/`, `radix-*` styles `/r-radix/`, every other style
+`/r/{style}/{name}.json`: `aria-*` styles get `/r-aria/`; `radix-*`, `new-york`,
+`new-york-v4` and `default` get `/r-radix/`; every other style (`base-*`)
 `/r/`. React Aria users register
 `"@niko-table": "https://niko-table.com/r/{style}/{name}.json"`. A new `aria-*`
 style from shadcn needs one more `_redirects` line.

@@ -58,6 +58,8 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
       if (!match || (!variant.complete && !swapped(match[1])))
         return expect(file.content).toBe(item.files[i].content)
       expect(file.content).toBe(read(`${variant.primitives}/${match[1]}`))
+      // A swap identical to the source file swaps nothing.
+      expect(file.content, `${file.path} is swapped`).not.toBe(read(file.path))
     })
     for (const dep of out.registryDependencies ?? [])
       expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)

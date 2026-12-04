@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Niko Table's context-menu primitive, React Aria build. Radix-shaped API
- * (`ContextMenu onOpenChange`, `ContextMenuTrigger asChild`,
+ * Niko Table's context-menu primitive, React Aria build. Base UI-shaped API
+ * (`ContextMenu onOpenChange`, `ContextMenuTrigger render`,
  * `ContextMenuContent`, items with `onClick` / `disabled` / `variant`,
  * submenus) on top of `react-aria-components` `MenuTrigger` and the React Aria
  * shadcn context-menu pieces (a React Aria `Menu` in a `Popover`).
@@ -80,22 +80,27 @@ function ContextMenu({
 }
 
 function ContextMenuTrigger({
-  asChild = false,
+  render,
   children,
   ...props
-}: React.ComponentProps<"span"> & { asChild?: boolean }) {
+}: React.ComponentProps<"span"> & {
+  render?: React.ReactElement
+}) {
   const { point, setPoint } = useContextMenu("ContextMenuTrigger")
-  const child =
-    asChild &&
-    React.isValidElement<React.HTMLAttributes<HTMLElement>>(children) ? (
-      // Slot: the trigger's own props (refs, handlers, classes) merge onto the child.
-      React.cloneElement(
-        children,
-        mergeProps(children.props, props) as React.HTMLAttributes<HTMLElement>,
-      )
-    ) : (
-      <span {...props}>{children}</span>
+  const element = (
+    render && children !== undefined
+      ? React.cloneElement(render, undefined, children)
+      : render
+  ) as React.ReactElement<React.HTMLAttributes<HTMLElement>> | undefined
+  const child = element ? (
+    // The trigger's own props (refs, handlers, classes) merge onto `render`.
+    React.cloneElement(
+      element,
+      mergeProps(element.props, props) as React.HTMLAttributes<HTMLElement>,
     )
+  ) : (
+    <span {...props}>{children}</span>
+  )
   return React.cloneElement(
     child,
     mergeProps(child.props, {

@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Niko Table's tooltip primitive, React Aria build. Radix-shaped API
- * (`TooltipProvider`, `Tooltip`, `TooltipTrigger asChild`, `TooltipContent
+ * Niko Table's tooltip primitive, React Aria build. Base UI-shaped API
+ * (`TooltipProvider`, `Tooltip`, `TooltipTrigger render`, `TooltipContent
  * side`) on shadcn's React Aria `TooltipTrigger` (which makes the first child
  * focusable) and `Tooltip` popup.
  */
@@ -74,14 +74,19 @@ function Tooltip({
   )
 }
 
-/** Slot: shadcn's TooltipTrigger passes its focus props and ref here. */
+/** shadcn's TooltipTrigger passes its focus props and ref to `render` here. */
 function TooltipTrigger({
-  asChild = false,
+  render,
   children,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
-  if (asChild && React.isValidElement<object>(children))
-    return React.cloneElement(children, mergeProps(children.props, props))
+}: React.ComponentProps<"button"> & { render?: React.ReactElement }) {
+  const element = (
+    render && children !== undefined
+      ? React.cloneElement(render, undefined, children)
+      : render
+  ) as React.ReactElement<object> | undefined
+  if (element)
+    return React.cloneElement(element, mergeProps(element.props, props))
   return (
     <button type="button" {...props}>
       {children}

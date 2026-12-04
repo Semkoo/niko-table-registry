@@ -1,13 +1,13 @@
 "use client"
 
 /**
- * Niko Table's sheet primitive, React Aria build. Radix-shaped API
- * (`Sheet open onOpenChange`, `SheetClose asChild`, `SheetContent`) on
+ * Niko Table's sheet primitive, React Aria build. Base UI-shaped API
+ * (`Sheet open onOpenChange`, `SheetClose render`, `SheetContent`) on
  * shadcn's React Aria `Sheet` (a React Aria modal, which owns focus and
  * dismissal) in its controlled form. Niko Table opens sheets only through
  * `open`, so there is no `SheetTrigger` and no React Aria `DialogTrigger`.
  *
- * `SheetClose asChild`: the Button primitive (or shadcn's Button) closes
+ * `SheetClose render`: the Button primitive (or shadcn's Button) closes
  * through React Aria's `slot="close"`, a plain element through `Pressable`.
  */
 import * as React from "react"
@@ -45,24 +45,28 @@ function Sheet({
   )
 }
 
-/** Slot for a close button: React Aria's Dialog closes on `slot="close"`. */
+/** A close button: React Aria's Dialog closes on `slot="close"`. */
 function SheetClose({
-  asChild = false,
+  render,
   children,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+}: React.ComponentProps<"button"> & { render?: React.ReactElement }) {
   const state = React.useContext(OverlayTriggerStateContext)
-  const child =
-    asChild && React.isValidElement<object>(children) ? (
-      React.cloneElement(
-        children,
-        mergeProps(children.props, props, { slot: "close" }),
-      )
-    ) : (
-      <button type="button" {...props}>
-        {children}
-      </button>
+  const element = (
+    render && children !== undefined
+      ? React.cloneElement(render, undefined, children)
+      : render
+  ) as React.ReactElement<object> | undefined
+  const child = element ? (
+    React.cloneElement(
+      element,
+      mergeProps(element.props, props, { slot: "close" }),
     )
+  ) : (
+    <button type="button" {...props}>
+      {children}
+    </button>
+  )
   // A host element cannot take React Aria's press itself; Pressable gives it
   // one. A component child closes through `slot="close"`.
   return typeof child.type === "string" ? (
