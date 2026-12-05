@@ -236,6 +236,14 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   const filteredRows = table?.getFilteredRowModel().rows
 
   // Fallback: generate options from row data for any variant (text, boolean, etc.)
+  // Kept separate on purpose (#314): this is one of three faceted-option
+  // builders, and they differ on purpose. buildFacetedOptions (toolbar filter)
+  // counts without the column's own filter; useGeneratedOptions builds the
+  // select/multiSelect options for many columns at once (filter menu, inline
+  // filter, header filter); the column-header filter's fallback counts WITH its
+  // own filter, hides caller options with count 0 (server-side narrowing) and
+  // honours mergeStrategy "augment". Merging them changes what users see, so
+  // change one only with a test that pins the behavior you mean to change.
   const fallbackOptions = React.useMemo((): Option[] => {
     if (!coreRows || !column) return []
 

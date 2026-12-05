@@ -56,6 +56,14 @@ export interface BuildFacetedOptionsConfig {
   formatOptionLabel?: (value: string) => string
 }
 
+// Kept separate on purpose (#314): this is one of three faceted-option
+// builders, and they differ on purpose. buildFacetedOptions (toolbar filter)
+// counts without the column's own filter; useGeneratedOptions builds the
+// select/multiSelect options for many columns at once (filter menu, inline
+// filter, header filter); the column-header filter's fallback counts WITH its
+// own filter, hides caller options with count 0 (server-side narrowing) and
+// honours mergeStrategy "augment". Merging them changes what users see, so
+// change one only with a test that pins the behavior you mean to change.
 /**
  * Pure builder for the option list surfaced by a faceted filter. Handles
  * both explicit `staticOptions` (narrow + enrich with counts) and
