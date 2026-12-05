@@ -4,6 +4,7 @@ import react from "@astrojs/react"
 import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
+import { execFileSync } from "node:child_process"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
 
@@ -19,6 +20,41 @@ const SERVER_URL =
   process.env.NODE_ENV === "production" ? URL : DEPLOY_PRIME_URL
 
 if (SERVER_URL === undefined) throw new Error("SERVER_URL is not set.")
+
+/**
+ * Last commit date of every docs page, by URL path ("/examples/basic-table/"),
+ * for the sitemap's <lastmod>. Empty when git history is missing or shallow,
+ * where every page would get the same (wrong) date.
+ */
+function readDocsLastmod(): Map<string, string> {
+  const dates = new Map<string, string>()
+  try {
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { encoding: "utf8" }).trim()
+    if (git("rev-parse", "--is-shallow-repository") !== "false") return dates
+    let date = ""
+    for (const line of git(
+      "log",
+      "--format=%cI",
+      "--name-only",
+      "--",
+      "src/content/docs",
+    ).split("\n")) {
+      if (/^\d{4}-/.test(line)) date = line
+      else if (line) {
+        const path = line
+          .replace(/^src\/content\/docs\//, "/")
+          .replace(/(index)?\.mdx?$/, "")
+          .replace(/([^/])$/, "$1/")
+        if (!dates.has(path)) dates.set(path, date)
+      }
+    }
+  } catch {
+    // No git (e.g. a tarball build): leave <lastmod> out.
+  }
+  return dates
+}
+const docsLastmod = readDocsLastmod()
 
 // https://astro.build/config
 export default defineConfig({
@@ -388,7 +424,14 @@ export default defineConfig({
     react(),
     // Replaces Starlight's built-in sitemap so the noindex /view/ preview
     // frames stay out of it.
-    sitemap({ filter: page => !page.startsWith(`${SERVER_URL}/view/`) }),
+    sitemap({
+      filter: page => !page.startsWith(`${SERVER_URL}/view/`),
+      serialize: item => ({
+        ...item,
+        // `URL` is shadowed by the site URL from loadEnv above.
+        lastmod: docsLastmod.get(new globalThis.URL(item.url).pathname),
+      }),
+    }),
   ],
   vite: {
     // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
