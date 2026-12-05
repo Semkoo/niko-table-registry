@@ -1,30 +1,35 @@
 #!/usr/bin/env node
 /**
  * Local install test: installs the locally built registry into a real shadcn
- * app the way a user does, then type-checks, builds and (if the app has a
- * `test` script) runs its tests.
+ * app the way a user does, then type-checks, builds, runs the smoke test
+ * (scripts/fixtures/smoke) and (if the app has a `test` script) its tests.
  *
- * It copies public/r and public/r-aria to a temp dir, rewrites every
+ * It copies public/r and every variant build (public/r-radix, public/r-aria;
+ * VARIANTS in build-registry-variants.mjs) to a temp dir, rewrites every
  * https://niko-table.com/ URL in them to a local static server, and serves
  * them with the 200 rewrites from public/_redirects (the same routing Cloudflare
  * Pages applies; `astro dev` does not run _redirects). The app's
  * components.json gets `"@niko-table": "<server>/r/{style}/{name}.json"` for
  * the run, and the items are installed with `shadcn add @niko-table/<name>`,
- * so the CLI's own {style} substitution picks the build (aria-* styles get
- * public/r-aria, every other style public/r). No request goes to
+ * so the CLI's own {style} substitution picks the build (radix-* and the
+ * older Radix styles get public/r-radix, aria-* public/r-aria, every other
+ * style public/r). No request goes to
  * niko-table.com (shadcn's own ui components still come from ui.shadcn.com).
  *
  * Usage:
- *   node scripts/test-install-local.mjs --app <dir> [--base radix|base|aria]
+ *   node scripts/test-install-local.mjs --app <dir> [--base radix|base|aria|ui-sdk]
  *     [--items data-table,data-table-pagination] [--skip-install]
- *     [--skip-build] [--skip-tests]
+ *     [--skip-build] [--skip-smoke] [--skip-tests]
  *
  *   --app    target app (or NIKO_TEST_APP). Must already be a shadcn app
  *            (components.json); its style decides which build it gets.
  *   --base   what the run is meant to test; checked against the app's style.
  *   --items  comma-separated item names (default: every item in registry.json).
+ *   --skip-smoke  skip the smoke test (it needs the orders, team and tickets
+ *            blocks; it installs vitest, jsdom and Testing Library into the app).
  *
- * Run `pnpm run registry:build` first so public/r and public/r-aria are current.
+ * Run `pnpm run registry:build` first so public/r and the variant builds are
+ * current.
  *
  * Use a throwaway app: `--overwrite` replaces its components/ui/* files.
  */
@@ -44,10 +49,18 @@ import { createServer } from "node:http"
 import os from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import { VARIANTS } from "./build-registry-variants.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const LIVE = "https://niko-table.com/"
-const BUILDS = ["r", "r-aria"]
+const BUILDS = ["r", ...VARIANTS.map(variant => variant.out)]
+const SMOKE = join(repo, "scripts", "fixtures", "smoke")
+const SMOKE_DEPS = [
+  "vitest",
+  "jsdom",
+  "@testing-library/react",
+  "@testing-library/user-event",
+]
 
 const UPSTREAM_FIXES = [
   {
@@ -59,7 +72,12 @@ const UPSTREAM_FIXES = [
   },
 ]
 
-const STYLE_PREFIX = { radix: null, base: "base-", aria: "aria-" }
+const STYLE_PREFIX = {
+  radix: null,
+  base: "base-",
+  aria: "aria-",
+  "ui-sdk": "ui-sdk-",
+}
 
 function parseArgs(argv) {
   const args = { base: "radix" }
@@ -67,6 +85,7 @@ function parseArgs(argv) {
     const key = argv[i]
     if (key === "--skip-install") args.skipInstall = true
     else if (key === "--skip-build") args.skipBuild = true
+    else if (key === "--skip-smoke") args.skipSmoke = true
     else if (key === "--skip-tests") args.skipTests = true
     else if (key.startsWith("--")) args[key.slice(2)] = argv[++i]
   }
@@ -75,12 +94,12 @@ function parseArgs(argv) {
 }
 
 /** Runs a command without blocking the event loop (the local server must answer). */
-function run(cmd, cmdArgs, cwd, { capture = false } = {}) {
+function run(cmd, cmdArgs, cwd, { capture = false, env = {} } = {}) {
   return new Promise(resolvePromise => {
     const child = spawn(cmd, cmdArgs, {
       cwd,
       stdio: capture ? ["ignore", "pipe", "pipe"] : "inherit",
-      env: { ...process.env, CI: "1" },
+      env: { ...process.env, CI: "1", ...env },
     })
     let output = ""
     if (capture) {
@@ -179,7 +198,9 @@ async function main() {
   const configText = readFileSync(configPath, "utf8")
   const style = String(JSON.parse(configText).style)
   if (!(args.base in STYLE_PREFIX)) {
-    console.error(`Unknown --base ${args.base} (radix | base | aria).`)
+    console.error(
+      `Unknown --base ${args.base} (${Object.keys(STYLE_PREFIX).join(" | ")}).`,
+    )
     process.exit(2)
   }
   const prefix = STYLE_PREFIX[args.base]
@@ -288,6 +309,22 @@ async function main() {
     if (!args.skipBuild) {
       const build = await run(pm, ["run", "build"], app)
       results.push(["build", build.code === 0])
+    }
+
+    if (!args.skipSmoke) {
+      // Outside src/, so the app's own typecheck and build never see it.
+      const dir = join(app, "niko-table-smoke")
+      cpSync(SMOKE, dir, { recursive: true })
+      const add = pm === "npm" ? ["install", "-D"] : ["add", "-D"]
+      const deps = await run(pm, [...add, ...SMOKE_DEPS], app)
+      results.push(["install smoke test deps", deps.code === 0])
+      const smoke = await run(
+        "npx",
+        ["vitest", "run", "niko-table-smoke", "--environment", "jsdom"],
+        app,
+        { env: { TZ: "America/New_York" } },
+      )
+      results.push(["smoke test", smoke.code === 0])
     }
 
     const scripts = JSON.parse(

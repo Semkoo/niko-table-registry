@@ -175,21 +175,25 @@ export function TableViewMenu<TData extends RowData>({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        {trigger ?? (
-          <Button
-            aria-label="Toggle columns"
-            role="combobox"
-            variant="outline"
-            size="sm"
-            className="ml-auto hidden h-8 lg:flex"
-          >
-            <Settings2 />
-            View
-            <ChevronsUpDown className="ml-auto opacity-50" />
-          </Button>
-        )}
-      </PopoverTrigger>
+      <PopoverTrigger
+        render={
+          React.isValidElement(trigger) ? (
+            trigger
+          ) : (
+            <Button
+              aria-label="Toggle columns"
+              role="combobox"
+              variant="outline"
+              size="sm"
+              className="ml-auto hidden h-8 lg:flex"
+            >
+              <Settings2 />
+              View
+              <ChevronsUpDown className="ml-auto opacity-50" />
+            </Button>
+          )
+        }
+      />
       <PopoverContent align="end" className="w-fit p-0">
         <Command shouldFilter={false}>
           <CommandInput

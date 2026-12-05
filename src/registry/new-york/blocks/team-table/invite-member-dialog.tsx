@@ -50,11 +50,9 @@ export function InviteMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm">
-          <UserPlus className="size-4" aria-hidden="true" />
-          Invite member
-        </Button>
+      <DialogTrigger render={<Button size="sm" />}>
+        <UserPlus className="size-4" aria-hidden="true" />
+        Invite member
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -90,6 +88,7 @@ export function InviteMemberDialog({
               <FieldLabel htmlFor="invite-role">Role</FieldLabel>
               <Select
                 value={role}
+                {...{ items: assignableRoles }}
                 onValueChange={(value: string | null) =>
                   value && setRole(value as MemberRole)
                 }
@@ -109,10 +108,8 @@ export function InviteMemberDialog({
           </FieldGroup>
         </form>
         <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline" size="sm">
-              Cancel
-            </Button>
+          <DialogClose render={<Button variant="outline" size="sm" />}>
+            Cancel
           </DialogClose>
           <Button type="submit" form="invite-member" size="sm">
             Send invite

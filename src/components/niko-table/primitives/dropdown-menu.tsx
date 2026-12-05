@@ -24,7 +24,7 @@ import {
 
 /**
  * Marks free-form content (inputs, a command list, a date picker) placed in a
- * menu between its items. Radix renders menu children as-is, so this is a
+ * menu between its items. Base UI renders menu children as-is, so this is a
  * passthrough here; collection-based menus (React Aria) need the marker to
  * render the content instead of dropping it.
  */

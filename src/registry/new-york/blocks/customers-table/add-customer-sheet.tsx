@@ -109,6 +109,7 @@ export function AddCustomerSheet({
                 <FieldLabel htmlFor="customer-plan">Plan</FieldLabel>
                 <Select
                   value={plan}
+                  {...{ items: planOptions }}
                   onValueChange={(value: string | null) =>
                     value && setPlan(value as CustomerPlan)
                   }
@@ -160,10 +161,8 @@ export function AddCustomerSheet({
           </FieldGroup>
         </form>
         <SheetFooter className="flex-row justify-end border-t">
-          <SheetClose asChild>
-            <Button variant="outline" size="sm">
-              Cancel
-            </Button>
+          <SheetClose render={<Button variant="outline" size="sm" />}>
+            Cancel
           </SheetClose>
           <Button type="submit" form="add-customer" size="sm">
             <UserPlus className="size-4" aria-hidden="true" />

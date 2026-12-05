@@ -1,4 +1,5 @@
 dist/
 public/r/
+public/r-radix/
 public/r-aria/
 pnpm-lock.yaml

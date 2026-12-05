@@ -90,7 +90,7 @@ export function GridCellDisplay({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipTrigger render={button} />
       <TooltipContent>{error}</TooltipContent>
     </Tooltip>
   )

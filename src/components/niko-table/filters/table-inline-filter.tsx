@@ -534,7 +534,7 @@ export function TableInline<TData extends RowData>({
               <Select
                 value={filter.joinOperator || JOIN_OPERATORS.AND}
                 onValueChange={(value: string | null) =>
-                  // Base UI selects pass null on clear; Radix never does
+                  // The value type allows null (Base UI); skip null and empty
                   value &&
                   onFilterUpdate(filter.filterId, {
                     joinOperator: value as JoinOperator,
@@ -582,18 +582,20 @@ export function TableInline<TData extends RowData>({
           </Button>
         )}
         <Popover open={open} onOpenChange={onOpenChange}>
-          <PopoverTrigger asChild>
-            <Button
-              aria-label="Open filter command menu"
-              title="Add filter (Press F)"
-              variant="outline"
-              size="sm"
-              ref={triggerRef}
-              onKeyDown={onTriggerKeyDown}
-            >
-              <ListFilter />
-              Add filter
-            </Button>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label="Open filter command menu"
+                title="Add filter (Press F)"
+                variant="outline"
+                size="sm"
+                ref={triggerRef}
+                onKeyDown={onTriggerKeyDown}
+              />
+            }
+          >
+            <ListFilter />
+            Add filter
           </PopoverTrigger>
           <PopoverContent
             align="start"
@@ -734,18 +736,20 @@ function TableInlineFilterItem<TData extends RowData>({
       onKeyDown={onItemKeyDown}
     >
       <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-        <PopoverTrigger asChild>
-          <Button
-            title="Change field"
-            variant="ghost"
-            size="sm"
-            className="rounded-none rounded-l-md border border-r-0 font-normal dark:bg-input/30"
-          >
-            {columnMeta?.icon && (
-              <columnMeta.icon className="text-muted-foreground" />
-            )}
-            {columnMeta?.label ?? column.id}
-          </Button>
+        <PopoverTrigger
+          render={
+            <Button
+              title="Change field"
+              variant="ghost"
+              size="sm"
+              className="rounded-none rounded-l-md border border-r-0 font-normal dark:bg-input/30"
+            />
+          }
+        >
+          {columnMeta?.icon && (
+            <columnMeta.icon className="text-muted-foreground" />
+          )}
+          {columnMeta?.label ?? column.id}
         </PopoverTrigger>
         <PopoverContent
           align="start"
@@ -803,7 +807,7 @@ function TableInlineFilterItem<TData extends RowData>({
         // trigger's label only from `items`, Radix ignores the prop.
         {...{ items: filterOperators }}
         onValueChange={(value: string | null) => {
-          // Base UI selects pass null on clear; Radix never does
+          // The value type allows null (Base UI); skip null and empty
           if (!value) return
           const operator = value as FilterOperator
           onFilterUpdate(filter.filterId, {
@@ -1041,7 +1045,7 @@ function onFilterInputRender<TData extends RowData>({
           onOpenChange={setShowValueSelector}
           value={typeof filter.value === "string" ? filter.value : "true"}
           onValueChange={(value: string | null) =>
-            // Base UI selects pass null on clear; Radix never does
+            // The value type allows null (Base UI); skip null and empty
             value && onFilterUpdate(filter.filterId, { value })
           }
           // Spread so it type-checks against Radix too: Base UI reads the
@@ -1081,42 +1085,44 @@ function onFilterInputRender<TData extends RowData>({
 
       return (
         <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-          <PopoverTrigger asChild>
-            <Button
-              id={inputId}
-              aria-controls={inputListboxId}
-              variant="ghost"
-              size="sm"
-              className="h-full min-w-16 rounded-none border px-1.5 font-normal dark:bg-input/30"
-            >
-              {selectedOptions.length === 0 ? (
-                filter.variant === FILTER_VARIANTS.MULTI_SELECT ? (
-                  "Select options..."
-                ) : (
-                  "Select option..."
-                )
+          <PopoverTrigger
+            render={
+              <Button
+                id={inputId}
+                aria-controls={inputListboxId}
+                variant="ghost"
+                size="sm"
+                className="h-full min-w-16 rounded-none border px-1.5 font-normal dark:bg-input/30"
+              />
+            }
+          >
+            {selectedOptions.length === 0 ? (
+              filter.variant === FILTER_VARIANTS.MULTI_SELECT ? (
+                "Select options..."
               ) : (
-                <>
-                  <div className="flex items-center -space-x-2 rtl:space-x-reverse">
-                    {selectedOptions.map((selectedOption: Option) =>
-                      selectedOption.icon ? (
-                        <div
-                          key={selectedOption.value}
-                          className="rounded-full border bg-background p-0.5"
-                        >
-                          <selectedOption.icon className="size-3.5" />
-                        </div>
-                      ) : null,
-                    )}
-                  </div>
-                  <span className="truncate">
-                    {selectedOptions.length > 1
-                      ? `${selectedOptions.length} selected`
-                      : selectedOptions[0]?.label}
-                  </span>
-                </>
-              )}
-            </Button>
+                "Select option..."
+              )
+            ) : (
+              <>
+                <div className="flex items-center -space-x-2 rtl:space-x-reverse">
+                  {selectedOptions.map((selectedOption: Option) =>
+                    selectedOption.icon ? (
+                      <div
+                        key={selectedOption.value}
+                        className="rounded-full border bg-background p-0.5"
+                      >
+                        <selectedOption.icon className="size-3.5" />
+                      </div>
+                    ) : null,
+                  )}
+                </div>
+                <span className="truncate">
+                  {selectedOptions.length > 1
+                    ? `${selectedOptions.length} selected`
+                    : selectedOptions[0]?.label}
+                </span>
+              </>
+            )}
           </PopoverTrigger>
           <PopoverContent
             id={inputListboxId}
@@ -1183,20 +1189,22 @@ function onFilterInputRender<TData extends RowData>({
 
       return (
         <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-          <PopoverTrigger asChild>
-            <Button
-              id={inputId}
-              aria-controls={inputListboxId}
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
-                !filter.value && "text-muted-foreground",
-              )}
-            >
-              <CalendarIcon className="size-3.5" />
-              <span className="truncate">{displayValue}</span>
-            </Button>
+          <PopoverTrigger
+            render={
+              <Button
+                id={inputId}
+                aria-controls={inputListboxId}
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
+                  !filter.value && "text-muted-foreground",
+                )}
+              />
+            }
+          >
+            <CalendarIcon className="size-3.5" />
+            <span className="truncate">{displayValue}</span>
           </PopoverTrigger>
           <PopoverContent
             id={inputListboxId}

@@ -19,6 +19,7 @@ import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -126,59 +127,63 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <span>Column Sort</span>
-          {showSortBadge && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground">
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <span>Column Sort</span>
+            {showSortBadge && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground" />
+                  }
+                >
                   {sortIndex + 1}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                Sort priority (order in which columns are sorted)
-              </TooltipContent>
-            </Tooltip>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  Sort priority (order in which columns are sorted)
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              TIP: Hold &apos;shift&apos; key to enable multi sort
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
+        <DropdownMenuItem
+          onClick={e => handleSort("asc", e)}
+          className={cn(
+            "flex items-center",
+            sortState === "asc" && "bg-accent text-accent-foreground",
           )}
-        </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            TIP: Hold &apos;shift&apos; key to enable multi sort
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      <DropdownMenuItem
-        onClick={e => handleSort("asc", e)}
-        className={cn(
-          "flex items-center",
-          sortState === "asc" && "bg-accent text-accent-foreground",
-        )}
-      >
-        <icons.asc className="mr-2 size-4 text-muted-foreground/70" />
-        <span className="flex-1">{labels.asc}</span>
-        {sortState === "asc" && <Check className="ml-2 size-4" />}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onClick={e => handleSort("desc", e)}
-        className={cn(
-          "flex items-center",
-          sortState === "desc" && "bg-accent text-accent-foreground",
-        )}
-      >
-        <icons.desc className="mr-2 size-4 text-muted-foreground/70" />
-        <span className="flex-1">{labels.desc}</span>
-        {sortState === "desc" && <Check className="ml-2 size-4" />}
-      </DropdownMenuItem>
-      {sortState && (
-        <DropdownMenuItem onClick={() => column.clearSorting()}>
-          <icons.unsorted className="mr-2 size-4 text-muted-foreground/70" />
-          Clear Sort
+        >
+          <icons.asc className="mr-2 size-4 text-muted-foreground/70" />
+          <span className="flex-1">{labels.asc}</span>
+          {sortState === "asc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
-      )}
+        <DropdownMenuItem
+          onClick={e => handleSort("desc", e)}
+          className={cn(
+            "flex items-center",
+            sortState === "desc" && "bg-accent text-accent-foreground",
+          )}
+        >
+          <icons.desc className="mr-2 size-4 text-muted-foreground/70" />
+          <span className="flex-1">{labels.desc}</span>
+          {sortState === "desc" && <Check className="ml-2 size-4" />}
+        </DropdownMenuItem>
+        {sortState && (
+          <DropdownMenuItem onClick={() => column.clearSorting()}>
+            <icons.unsorted className="mr-2 size-4 text-muted-foreground/70" />
+            Clear Sort
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuGroup>
     </>
   )
 }
@@ -235,26 +240,28 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity dark:text-muted-foreground",
-            sortState && "text-primary",
-            className,
-          )}
-        >
-          <div className="relative flex items-center justify-center">
-            <SortIcon className="size-4" />
-            {showSortBadge && (
-              <span className="absolute -top-1 -right-2 flex size-3 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
-                {sortIndex + 1}
-              </span>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity dark:text-muted-foreground",
+              sortState && "text-primary",
+              className,
             )}
-          </div>
-          <span className="sr-only">Sort column</span>
-        </Button>
+          />
+        }
+      >
+        <div className="relative flex items-center justify-center">
+          <SortIcon className="size-4" />
+          {showSortBadge && (
+            <span className="absolute -top-1 -right-2 flex size-3 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
+              {sortIndex + 1}
+            </span>
+          )}
+        </div>
+        <span className="sr-only">Sort column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <TableColumnSortOptions

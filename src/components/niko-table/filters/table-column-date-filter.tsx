@@ -17,6 +17,7 @@ import { CircleHelp, CalendarIcon, CalendarX2 } from "lucide-react"
 
 import {
   DropdownMenuSeparator,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuPanel,
 } from "@/components/niko-table/primitives/dropdown-menu"
@@ -167,62 +168,69 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <span>{labelText}</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            {tooltipText}
-            {derivedTitle && ` - ${derivedTitle}`}
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      <DropdownMenuPanel>
-        <div className="px-2 py-2">
-          <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                size="sm"
-                className={cn(
-                  "w-full justify-start rounded text-left font-normal",
-                  !columnFilterValue && "text-muted-foreground",
-                )}
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <span>{labelText}</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              {tooltipText}
+              {derivedTitle && ` - ${derivedTitle}`}
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
+        <DropdownMenuPanel>
+          <div className="px-2 py-2">
+            <Popover
+              open={showValueSelector}
+              onOpenChange={setShowValueSelector}
+            >
+              <PopoverTrigger
+                render={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={cn(
+                      "w-full justify-start rounded text-left font-normal",
+                      !columnFilterValue && "text-muted-foreground",
+                    )}
+                  />
+                }
               >
                 <CalendarIcon />
                 <span className="truncate">{displayValue}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-0">
-              {multiple ? (
-                <Calendar
-                  mode="range"
-                  captionLayout="dropdown"
-                  selected={selectedDates as DateRange}
-                  onSelect={onSelect as (date: DateRange | undefined) => void}
-                />
-              ) : (
-                <Calendar
-                  mode="single"
-                  captionLayout="dropdown"
-                  selected={(selectedDates as Date[])[0]}
-                  onSelect={onSelect as (date: Date | undefined) => void}
-                />
-              )}
-            </PopoverContent>
-          </Popover>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onReset}
-            className="mt-2 w-full"
-          >
-            Clear
-          </Button>
-        </div>
-      </DropdownMenuPanel>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-auto p-0">
+                {multiple ? (
+                  <Calendar
+                    mode="range"
+                    captionLayout="dropdown"
+                    selected={selectedDates as DateRange}
+                    onSelect={onSelect as (date: DateRange | undefined) => void}
+                  />
+                ) : (
+                  <Calendar
+                    mode="single"
+                    captionLayout="dropdown"
+                    selected={(selectedDates as Date[])[0]}
+                    onSelect={onSelect as (date: Date | undefined) => void}
+                  />
+                )}
+              </PopoverContent>
+            </Popover>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onReset}
+              className="mt-2 w-full"
+            >
+              Clear
+            </Button>
+          </div>
+        </DropdownMenuPanel>
+      </DropdownMenuGroup>
     </>
   )
 }
@@ -256,23 +264,25 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
 }) {
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity dark:text-muted-foreground",
-            column.getIsFiltered() && "text-primary",
-            className,
-          )}
-        >
-          {column.getIsFiltered() ? (
-            <CalendarX2 className="size-3.5" />
-          ) : (
-            <CalendarIcon className="size-3.5" />
-          )}
-          <span className="sr-only">Filter by date</span>
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity dark:text-muted-foreground",
+              column.getIsFiltered() && "text-primary",
+              className,
+            )}
+          />
+        }
+      >
+        {column.getIsFiltered() ? (
+          <CalendarX2 className="size-3.5" />
+        ) : (
+          <CalendarIcon className="size-3.5" />
+        )}
+        <span className="sr-only">Filter by date</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-auto p-0">
         <TableColumnDateFilterOptions

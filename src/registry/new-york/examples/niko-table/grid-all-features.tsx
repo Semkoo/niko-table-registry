@@ -633,7 +633,7 @@ function CurrentTableStatePanel({
         </div>
 
         <Collapsible>
-          <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-90">
+          <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground data-panel-open:[&>svg]:rotate-90">
             <ChevronRight className="size-3.5 transition-transform" />
             View Full State Object
           </CollapsibleTrigger>
@@ -727,12 +727,9 @@ function GridAllFeaturesInner({
           <div className="size-3.5 shrink-0" aria-hidden />
           <div className="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
-              checked={
-                table.getIsAllRowsSelected()
-                  ? true
-                  : table.getIsSomeRowsSelected()
-                    ? "indeterminate"
-                    : false
+              checked={table.getIsAllRowsSelected()}
+              indeterminate={
+                table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
               }
               onCheckedChange={v => table.toggleAllRowsSelected(!!v)}
               aria-label="Select all rows"

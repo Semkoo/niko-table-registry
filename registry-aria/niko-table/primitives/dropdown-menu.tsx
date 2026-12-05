@@ -1,8 +1,8 @@
 "use client"
 
 /**
- * Niko Table's dropdown-menu primitive, React Aria build. Radix-shaped API
- * (`DropdownMenuTrigger asChild`, `DropdownMenuContent align side`, items with
+ * Niko Table's dropdown-menu primitive, React Aria build. Base UI-shaped API
+ * (`DropdownMenuTrigger render`, `DropdownMenuContent align side`, items with
  * `onClick` / `disabled` / `variant`, submenus, radio groups) on top of
  * `react-aria-components` `MenuTrigger` / `Pressable` and the React Aria shadcn
  * dropdown-menu pieces (a React Aria `Menu` in a `Popover`).
@@ -77,22 +77,34 @@ function DropdownMenu({
 }
 
 function DropdownMenuTrigger({
-  asChild = false,
+  render,
+  asChild,
   children,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+}: React.ComponentProps<"button"> & {
+  render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
+}) {
   const isOpen = React.useContext(OverlayTriggerStateContext)?.isOpen ?? false
   const state = { "data-state": isOpen ? "open" : "closed" }
-  // Slot: MenuTrigger hands its press, keyboard and aria props to the child;
-  // the trigger's own props merge onto it.
-  const child =
-    asChild && React.isValidElement<object>(children) ? (
-      React.cloneElement(children, mergeProps(children.props, props, state))
-    ) : (
-      <button type="button" {...props} {...state}>
-        {children}
-      </button>
-    )
+  // MenuTrigger hands its press, keyboard and aria props to the `render`
+  // element; the trigger's own props merge onto it.
+  // `asChild` (the old spelling): the child element is the trigger.
+  const element = (
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
+  ) as React.ReactElement<object> | undefined
+  const child = element ? (
+    React.cloneElement(element, mergeProps(element.props, props, state))
+  ) : (
+    <button type="button" {...props} {...state}>
+      {children}
+    </button>
+  )
   // A host element (a plain <button>, <a>) cannot take React Aria's press
   // itself, so Pressable gives it one. A component child (the Button
   // primitive, shadcn's Button) takes it directly; wrapping it too would

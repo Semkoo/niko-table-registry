@@ -84,17 +84,21 @@ export function DataGridShortcutsButton({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <DialogTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Keyboard shortcuts"
-            >
-              <Keyboard className="size-4" />
-            </Button>
-          </DialogTrigger>
+        <TooltipTrigger
+          render={
+            <DialogTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  aria-label="Keyboard shortcuts"
+                />
+              }
+            />
+          }
+        >
+          <Keyboard className="size-4" />
         </TooltipTrigger>
         <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
       </Tooltip>

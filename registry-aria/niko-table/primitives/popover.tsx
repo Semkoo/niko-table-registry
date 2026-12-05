@@ -1,13 +1,14 @@
 "use client"
 
 /**
- * Niko Table's popover primitive, React Aria build. Radix-shaped API
- * (`Popover open onOpenChange`, `PopoverTrigger asChild`, `PopoverContent
+ * Niko Table's popover primitive, React Aria build. Base UI-shaped API
+ * (`Popover open onOpenChange`, `PopoverTrigger render`, `PopoverContent
  * align side sideOffset`) on shadcn's React Aria `PopoverTrigger` (React Aria
  * `DialogTrigger`, which owns the open state) and `Popover`.
  *
- * `PopoverTrigger asChild` hands the press to its child: the Button primitive
- * (or shadcn's Button) takes it directly, a plain element through `Pressable`.
+ * `PopoverTrigger render` hands the press to that element (with the trigger's
+ * children inside it when given): the Button primitive (or shadcn's Button)
+ * takes it directly, a plain element through `Pressable`.
  */
 import * as React from "react"
 import { mergeProps } from "react-aria"
@@ -62,20 +63,32 @@ function Popover({
 }
 
 function PopoverTrigger({
-  asChild = false,
+  render,
+  asChild,
   children,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+}: React.ComponentProps<"button"> & {
+  render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
+}) {
   const state = { "data-state": useDataState() }
-  // Slot: the trigger's own props (refs, handlers, classes) merge onto the child.
-  const child =
-    asChild && React.isValidElement<object>(children) ? (
-      React.cloneElement(children, mergeProps(children.props, props, state))
-    ) : (
-      <button type="button" {...props} {...state}>
-        {children}
-      </button>
-    )
+  // The trigger's own props (refs, handlers, classes) merge onto `render`.
+  // `asChild` (the old spelling): the child element is the trigger.
+  const element = (
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
+  ) as React.ReactElement<object> | undefined
+  const child = element ? (
+    React.cloneElement(element, mergeProps(element.props, props, state))
+  ) : (
+    <button type="button" {...props} {...state}>
+      {children}
+    </button>
+  )
   // A host element (a plain <button>, <a>) cannot take React Aria's press
   // itself, so Pressable gives it one. A component child (the Button
   // primitive, shadcn's Button) takes it directly; wrapping it too would

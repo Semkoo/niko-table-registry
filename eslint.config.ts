@@ -20,12 +20,15 @@ export default defineConfig([
     "**/.vscode/",
     "**/dist/",
     "**/public/r/",
+    "**/public/r-radix/",
     "**/public/r-aria/",
     "**/package-lock.json",
     "**/scripts/fixtures/",
     // React Aria primitives import React Aria-shaped modules; checked by
     // `pnpm test:install:aria` in a React Aria app, not by this repo.
     "registry-aria/",
+    // Radix primitives (render -> asChild); same arrangement as registry-aria.
+    "registry-radix/",
   ]),
   {
     files: ["**/*.{md}"], // ,mdx

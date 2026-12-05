@@ -16,6 +16,7 @@ import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -56,35 +57,37 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <span>Column Group</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            Group rows by this column&apos;s values. Nested groups follow the
-            order you group columns.
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      {isGrouped ? (
-        <DropdownMenuItem
-          onClick={() => column.toggleGrouping()}
-          className="flex items-center"
-        >
-          <Ungroup className="mr-2 size-4" />
-          <span className="flex-1">Stop grouping by</span>
-        </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem
-          onClick={() => column.toggleGrouping()}
-          className="flex items-center"
-        >
-          <Group className="mr-2 size-4" />
-          <span className="flex-1">Group by</span>
-        </DropdownMenuItem>
-      )}
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <span>Column Group</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              Group rows by this column&apos;s values. Nested groups follow the
+              order you group columns.
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
+        {isGrouped ? (
+          <DropdownMenuItem
+            onClick={() => column.toggleGrouping()}
+            className="flex items-center"
+          >
+            <Ungroup className="mr-2 size-4" />
+            <span className="flex-1">Stop grouping by</span>
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            onClick={() => column.toggleGrouping()}
+            className="flex items-center"
+          >
+            <Group className="mr-2 size-4" />
+            <span className="flex-1">Group by</span>
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuGroup>
     </>
   )
 }
@@ -111,50 +114,54 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
-            isGrouped ? "text-primary opacity-100" : "opacity-0",
-            className,
-          )}
-        >
-          <Group className="size-4" />
-          <span className="sr-only">Group column</span>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
+              isGrouped ? "text-primary opacity-100" : "opacity-0",
+              className,
+            )}
+          />
+        }
+      >
+        <Group className="size-4" />
+        <span className="sr-only">Group column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-          <span>Column Group</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <CircleHelp className="size-3.5 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              Group rows by this column&apos;s values. Nested groups follow the
-              order you group columns.
-            </TooltipContent>
-          </Tooltip>
-        </DropdownMenuLabel>
-        {isGrouped ? (
-          <DropdownMenuItem
-            onClick={() => column.toggleGrouping()}
-            className="flex items-center"
-          >
-            <Ungroup className="mr-2 size-4" />
-            <span className="flex-1">Stop grouping by</span>
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem
-            onClick={() => column.toggleGrouping()}
-            className="flex items-center"
-          >
-            <Group className="mr-2 size-4" />
-            <span className="flex-1">Group by</span>
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+            <span>Column Group</span>
+            <Tooltip>
+              <TooltipTrigger
+                render={<CircleHelp className="size-3.5 cursor-help" />}
+              />
+              <TooltipContent side="right">
+                Group rows by this column&apos;s values. Nested groups follow
+                the order you group columns.
+              </TooltipContent>
+            </Tooltip>
+          </DropdownMenuLabel>
+          {isGrouped ? (
+            <DropdownMenuItem
+              onClick={() => column.toggleGrouping()}
+              className="flex items-center"
+            >
+              <Ungroup className="mr-2 size-4" />
+              <span className="flex-1">Stop grouping by</span>
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem
+              onClick={() => column.toggleGrouping()}
+              className="flex items-center"
+            >
+              <Group className="mr-2 size-4" />
+              <span className="flex-1">Group by</span>
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

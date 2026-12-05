@@ -18,6 +18,7 @@ import { CircleHelp, Filter, FilterX } from "lucide-react"
 import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenuSeparator,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuPanel,
 } from "@/components/niko-table/primitives/dropdown-menu"
@@ -117,28 +118,30 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <span>{labelText}</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            {tooltipText}
-            {derivedTitle && ` - ${derivedTitle}`}
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      <DropdownMenuPanel>
-        <TableFacetedFilterContent
-          title={derivedTitle}
-          options={options}
-          selectedValues={selectedValues}
-          onItemSelect={onItemSelect}
-          onReset={onReset}
-          multiple={multiple}
-        />
-      </DropdownMenuPanel>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <span>{labelText}</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              {tooltipText}
+              {derivedTitle && ` - ${derivedTitle}`}
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
+        <DropdownMenuPanel>
+          <TableFacetedFilterContent
+            title={derivedTitle}
+            options={options}
+            selectedValues={selectedValues}
+            onItemSelect={onItemSelect}
+            onReset={onReset}
+            multiple={multiple}
+          />
+        </DropdownMenuPanel>
+      </DropdownMenuGroup>
     </>
   )
 }

@@ -2,8 +2,8 @@
 
 /**
  * Niko Table's button primitive, React Aria build: shadcn's React Aria
- * `Button` behind the Radix `Button` API Niko Table calls it with (native
- * `<button>` props, `variant`, `size`, `asChild`).
+ * `Button` behind the `Button` API Niko Table calls it with (native
+ * `<button>` props, `variant`, `size`, and Base UI's `render`).
  *
  * - `onClick` goes to React Aria's `onClick`, its alias of `onPress`: a real
  *   MouseEvent on click and a synthesized click for keyboard and screen-reader
@@ -13,8 +13,8 @@
  *   on the `<button>` through React Aria's `render`, as on a native button.
  *   React Aria's Button would drop those attributes and stop key events.
  *
- * Overlay triggers (`PopoverTrigger asChild` and the rest) hand their press to
- * this button, so an `asChild` trigger's child must be this Button (or
+ * Overlay triggers (`PopoverTrigger render` and the rest) hand their press to
+ * this button, so a trigger's `render` element must be this Button (or
  * shadcn's), as with shadcn's own React Aria triggers.
  */
 import * as React from "react"
@@ -33,27 +33,38 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
-  children,
+  render: renderProp,
+  asChild,
+  children: childrenProp,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
+    render?: React.ReactElement
+    /** @deprecated Pass `render` instead. Still works as before. */
     asChild?: boolean
   }) {
-  if (
-    asChild &&
-    React.isValidElement<React.HTMLAttributes<HTMLElement>>(children)
-  ) {
-    // Slot: the child element is the button (e.g. a link styled as one); its
-    // own handlers and refs compose with the button's.
-    return React.cloneElement(children, {
-      ...mergeProps(children.props, { "data-slot": "button" }, props),
-      className: cn(
-        buttonVariants({ variant, size }),
-        className,
-        children.props.className,
-      ),
-    } as React.HTMLAttributes<HTMLElement>)
+  // `asChild` (the old spelling): the child element is the button.
+  const legacy = asChild && React.isValidElement(childrenProp)
+  const render = legacy ? childrenProp : renderProp
+  const children = legacy ? undefined : childrenProp
+  if (render) {
+    const element = render as React.ReactElement<
+      React.HTMLAttributes<HTMLElement>
+    >
+    // `render` is the button (e.g. a link styled as one); its own handlers and
+    // refs compose with the button's, and `children` go inside it when given.
+    return React.cloneElement(
+      element,
+      {
+        ...mergeProps(element.props, { "data-slot": "button" }, props),
+        className: cn(
+          buttonVariants({ variant, size }),
+          className,
+          element.props.className,
+        ),
+      } as React.HTMLAttributes<HTMLElement>,
+      ...(children === undefined ? [] : [children]),
+    )
   }
 
   const { ref, id, type, slot, disabled, onClick, onMouseDown, ...native } =

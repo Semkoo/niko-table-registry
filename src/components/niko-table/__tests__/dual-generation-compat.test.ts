@@ -35,6 +35,16 @@ const FILES = sourceFiles().map(path => ({
   text: readFileSync(path, "utf8"),
 }))
 
+/** niko-table plus the blocks and examples the registry also ships. */
+const REGISTRY = join(__dirname, "../../../registry/new-york")
+const SHIPPED_FILES = [
+  ...FILES,
+  ...sourceFiles(REGISTRY).map(path => ({
+    path: `registry/new-york/${path.slice(REGISTRY.length + 1)}`,
+    text: readFileSync(path, "utf8"),
+  })),
+]
+
 /**
  * The JSX element an attribute sits inside, found by walking back to the
  * nearest opening tag. Good enough for this codebase's formatting, where an
@@ -133,7 +143,7 @@ describe("dual-generation (Radix + Base UI) compatibility", () => {
         .replace(/^`\$\{(.+)\}`$/, "$1")
         .trim()
     const violations: string[] = []
-    for (const { path, text } of FILES) {
+    for (const { path, text } of SHIPPED_FILES) {
       for (const match of text.matchAll(/<Select\b[\s\S]*?<\/Select>/g)) {
         const block = match[0]
         if (!/<SelectValue\b[^>]*\/>/.test(block)) continue
@@ -161,6 +171,26 @@ describe("dual-generation (Radix + Base UI) compatibility", () => {
           violations.push(`${path}:${line} <Select> — pass items`)
         }
       }
+    }
+    expect(violations).toEqual([])
+  })
+
+  /**
+   * Triggers take `render`, the Base UI spelling. The Radix translation to
+   * `asChild` lives in `registry-radix/`, outside this source.
+   * `DataTableAsideTrigger` keeps its own `asChild` prop: that is Niko
+   * Table's API, not a primitive's.
+   */
+  it("never uses asChild", () => {
+    const violations: string[] = []
+    for (const { path, text } of FILES) {
+      if (path === join("components", "data-table-aside.tsx")) continue
+      const code = text
+        .replace(/\/\*[\s\S]*?\*\//g, match => match.replace(/[^\n]/g, ""))
+        .replace(/\/\/.*$/gm, "")
+      code.split("\n").forEach((line, i) => {
+        if (/\basChild\b/.test(line)) violations.push(`${path}:${i + 1}`)
+      })
     }
     expect(violations).toEqual([])
   })

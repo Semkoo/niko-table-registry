@@ -1,14 +1,14 @@
 "use client"
 
 /**
- * Niko Table's dialog primitive, React Aria build. Radix-shaped API
- * (`Dialog open onOpenChange`, `DialogTrigger asChild`, `DialogClose asChild`,
+ * Niko Table's dialog primitive, React Aria build. Base UI-shaped API
+ * (`Dialog open onOpenChange`, `DialogTrigger render`, `DialogClose render`,
  * `DialogContent`) on shadcn's React Aria `DialogTrigger` (React Aria
  * `DialogTrigger`, which owns the open state) and `Dialog` (a React Aria
  * modal, which owns focus and dismissal). A dialog with no `DialogTrigger`
  * (opened only through `open`) uses shadcn's `Dialog` in its controlled form.
  *
- * `asChild` hands the press to the child: the Button primitive (or shadcn's
+ * `render` hands the press to that element: the Button primitive (or shadcn's
  * Button) takes it directly, a plain element through `Pressable`.
  */
 import * as React from "react"
@@ -24,7 +24,30 @@ import {
   DialogTrigger as DialogRoot,
 } from "@/components/ui/dialog"
 
-type TriggerProps = React.ComponentProps<"button"> & { asChild?: boolean }
+type TriggerProps = React.ComponentProps<"button"> & {
+  render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
+}
+
+/**
+ * `render` with the trigger's `children` inside it when given; with `asChild`
+ * (the old spelling), the child element itself.
+ */
+function withChildren(
+  render: React.ReactElement | undefined,
+  children: React.ReactNode,
+  asChild?: boolean,
+) {
+  return (
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
+  ) as React.ReactElement<object> | undefined
+}
+
 type PressableChild = React.ComponentProps<typeof Pressable>["children"]
 type OpenProps = {
   open?: boolean
@@ -83,8 +106,8 @@ function withPress(child: React.ReactElement, onPress?: () => void) {
   )
 }
 
-/** Slot for the trigger: React Aria's DialogTrigger presses the child. */
-function DialogTrigger({ asChild = false, children, ...props }: TriggerProps) {
+/** React Aria's DialogTrigger presses the `render` element. */
+function DialogTrigger({ render, asChild, children, ...props }: TriggerProps) {
   const standalone = React.useContext(StandaloneContext)
   // A trigger the root could not see (rendered by another component inside a
   // controlled dialog) toggles through the root's own `onOpenChange`.
@@ -92,14 +115,15 @@ function DialogTrigger({ asChild = false, children, ...props }: TriggerProps) {
     ? () => standalone.onOpenChange?.(!standalone.open)
     : undefined
   const own = toggle ? mergeProps(props, { onClick: toggle }) : props
+  const element = withChildren(render, children, asChild)
   return withPress(
-    asChild && React.isValidElement<object>(children) ? (
+    element ? (
       React.cloneElement(
-        children,
-        // A host child gets the toggle through Pressable instead.
+        element,
+        // A host element gets the toggle through Pressable instead.
         mergeProps(
-          children.props,
-          typeof children.type === "string" ? props : own,
+          element.props,
+          typeof element.type === "string" ? props : own,
         ),
       )
     ) : (
@@ -111,14 +135,15 @@ function DialogTrigger({ asChild = false, children, ...props }: TriggerProps) {
   )
 }
 
-/** Slot for a close button: React Aria's Dialog closes on `slot="close"`. */
-function DialogClose({ asChild = false, children, ...props }: TriggerProps) {
+/** A close button: React Aria's Dialog closes on `slot="close"`. */
+function DialogClose({ render, asChild, children, ...props }: TriggerProps) {
   const state = React.useContext(OverlayTriggerStateContext)
+  const element = withChildren(render, children, asChild)
   return withPress(
-    asChild && React.isValidElement<object>(children) ? (
+    element ? (
       React.cloneElement(
-        children,
-        mergeProps(children.props, props, { slot: "close" }),
+        element,
+        mergeProps(element.props, props, { slot: "close" }),
       )
     ) : (
       <button type="button" {...props}>

@@ -243,34 +243,36 @@ export function TableSliderFilter<TData extends RowData>({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="border-dashed">
-          {columnFilterValue ? (
-            <div
-              role="button"
-              aria-label={`Clear ${label} filter`}
-              tabIndex={0}
-              className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-              onClick={onReset}
-            >
-              <XCircle />
-            </div>
-          ) : (
-            <PlusCircle />
-          )}
-          <span>{label}</span>
-          {columnFilterValue ? (
-            <>
-              <Separator
-                orientation="vertical"
-                className="mx-0.5 data-[orientation=vertical]:h-4"
-              />
-              {formatValue(columnFilterValue[0])} -{" "}
-              {formatValue(columnFilterValue[1])}
-              {unit ? ` ${unit}` : ""}
-            </>
-          ) : null}
-        </Button>
+      <PopoverTrigger
+        render={
+          <Button variant="outline" size="sm" className="border-dashed" />
+        }
+      >
+        {columnFilterValue ? (
+          <div
+            role="button"
+            aria-label={`Clear ${label} filter`}
+            tabIndex={0}
+            className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            onClick={onReset}
+          >
+            <XCircle />
+          </div>
+        ) : (
+          <PlusCircle />
+        )}
+        <span>{label}</span>
+        {columnFilterValue ? (
+          <>
+            <Separator
+              orientation="vertical"
+              className="mx-0.5 data-[orientation=vertical]:h-4"
+            />
+            {formatValue(columnFilterValue[0])} -{" "}
+            {formatValue(columnFilterValue[1])}
+            {unit ? ` ${unit}` : ""}
+          </>
+        ) : null}
       </PopoverTrigger>
       <PopoverContent
         align="start"

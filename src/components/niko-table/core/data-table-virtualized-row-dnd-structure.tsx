@@ -102,7 +102,7 @@ function VirtualizedDraggableRow({
   columnLayoutSignature,
   rowMemoKey,
   ref,
-  // Props a `ContextMenuTrigger asChild` hands down (onContextMenu, style, ...).
+  // Props a `ContextMenuTrigger render={row}` merges in (onContextMenu, style, ...).
   style: styleProp,
   ...rest
 }: VirtualizedDraggableRowProps) {
@@ -255,7 +255,7 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
               "flex items-center truncate",
               isClickable && "cursor-pointer",
               cell.column.getIsPinned() &&
-                "bg-background group-hover:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
+                "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
             )}
             style={cellStyle}
           >

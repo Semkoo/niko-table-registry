@@ -495,10 +495,8 @@ export default function TreeTable() {
         header: () => (
           <div className="flex items-center gap-2">
             <Checkbox
-              checked={
-                areAllTopLevelSelected ||
-                (areSomeTopLevelSelected && "indeterminate")
-              }
+              checked={areAllTopLevelSelected}
+              indeterminate={areSomeTopLevelSelected && !areAllTopLevelSelected}
               onCheckedChange={value => {
                 const newSelection: RowSelectionState = {}
 
@@ -590,7 +588,8 @@ export default function TreeTable() {
 
               {/* Checkbox */}
               <Checkbox
-                checked={getCheckboxState(project)}
+                checked={getCheckboxState(project) === true}
+                indeterminate={getCheckboxState(project) === "indeterminate"}
                 onCheckedChange={value =>
                   handleCheckboxChange(project, !!value)
                 }

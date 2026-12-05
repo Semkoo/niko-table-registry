@@ -18,6 +18,7 @@ import { Button } from "@/components/niko-table/primitives/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -58,21 +59,23 @@ export function TableColumnHideOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-        <span>Column Hide</span>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <CircleHelp className="size-3.5 cursor-help" />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            Hide this column from view
-          </TooltipContent>
-        </Tooltip>
-      </DropdownMenuLabel>
-      <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-        <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
-        Hide Column
-      </DropdownMenuItem>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+          <span>Column Hide</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={<CircleHelp className="size-3.5 cursor-help" />}
+            />
+            <TooltipContent side="right">
+              Hide this column from view
+            </TooltipContent>
+          </Tooltip>
+        </DropdownMenuLabel>
+        <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+          <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
+          Hide Column
+        </DropdownMenuItem>
+      </DropdownMenuGroup>
     </>
   )
 }
@@ -100,36 +103,40 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
-            !column.getIsVisible() ? "text-primary opacity-100" : "opacity-0",
-            className,
-          )}
-        >
-          <EyeOff className="size-4" />
-          <span className="sr-only">Hide column</span>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
+              !column.getIsVisible() ? "text-primary opacity-100" : "opacity-0",
+              className,
+            )}
+          />
+        }
+      >
+        <EyeOff className="size-4" />
+        <span className="sr-only">Hide column</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-          <span>Column Hide</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <CircleHelp className="size-3.5 cursor-help" />
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              Hide this column from view
-            </TooltipContent>
-          </Tooltip>
-        </DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-          <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
-          Hide Column
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+            <span>Column Hide</span>
+            <Tooltip>
+              <TooltipTrigger
+                render={<CircleHelp className="size-3.5 cursor-help" />}
+              />
+              <TooltipContent side="right">
+                Hide this column from view
+              </TooltipContent>
+            </Tooltip>
+          </DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+            <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
+            Hide Column
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

@@ -9,7 +9,8 @@ import {
 } from "lucide-react"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 const TABS = ["preview", "code"] as const
 const VIEWPORTS = ["desktop", "tablet", "mobile"] as const
@@ -60,10 +61,11 @@ function BlockToolbarInner({ viewHref }: { viewHref: string }) {
       <div className="ml-auto flex items-center gap-2">
         {tab === "preview" && (
           <ToggleGroup
-            type="single"
             variant="outline"
-            value={viewport}
-            onValueChange={value => value && setViewport(value as Viewport)}
+            value={[viewport]}
+            onValueChange={value =>
+              value[0] && setViewport(value[0] as Viewport)
+            }
             aria-label="Preview width"
           >
             <ToggleGroupItem value="desktop" aria-label="Desktop width">
@@ -78,12 +80,15 @@ function BlockToolbarInner({ viewHref }: { viewHref: string }) {
           </ToggleGroup>
         )}
         {/* mt-0!: Starlight's article spacing adds margin-top to a following sibling. */}
-        <Button variant="outline" className="mt-0!" asChild>
-          <a href={viewHref} target="_blank" rel="noreferrer">
-            <ExternalLinkIcon aria-hidden="true" />
-            Open in new tab
-          </a>
-        </Button>
+        <a
+          href={viewHref}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(buttonVariants({ variant: "outline" }), "mt-0!")}
+        >
+          <ExternalLinkIcon aria-hidden="true" />
+          Open in new tab
+        </a>
       </div>
     </div>
   )

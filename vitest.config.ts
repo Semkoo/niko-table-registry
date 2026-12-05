@@ -2,17 +2,58 @@ import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import path from "node:path"
 
+const src = path.resolve(import.meta.dirname, "./src")
+const radix = path.resolve(import.meta.dirname, "./registry-radix")
+
+/** Swapped by the Radix build (scripts/build-registry-variants.mjs). */
+const RADIX_PRIMITIVES = [
+  "context-menu",
+  "dialog",
+  "dropdown-menu",
+  "popover",
+  "sheet",
+  "tooltip",
+]
+/** Stock shadcn Radix components the swapped primitives wrap (test-only). */
+const RADIX_UI = [...RADIX_PRIMITIVES, "button"]
+
 export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
     globals: true,
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
-  },
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    projects: [
+      {
+        extends: true,
+        test: { name: "base", include: ["src/**/*.{test,spec}.{ts,tsx}"] },
+        resolve: { alias: { "@": src } },
+      },
+      {
+        // The Radix build's primitives (render -> asChild) on stock shadcn
+        // Radix components, so a broken translator fails `pnpm test`.
+        extends: true,
+        test: {
+          name: "radix",
+          include: [
+            "src/components/niko-table/__tests__/primitives-render.test.tsx",
+            "registry-radix/__tests__/**/*.test.tsx",
+          ],
+        },
+        resolve: {
+          alias: [
+            ...RADIX_PRIMITIVES.map(name => ({
+              find: `@/components/niko-table/primitives/${name}`,
+              replacement: `${radix}/niko-table/primitives/${name}.tsx`,
+            })),
+            ...RADIX_UI.map(name => ({
+              find: `@/components/ui/${name}`,
+              replacement: `${radix}/__tests__/ui/${name}.tsx`,
+            })),
+            { find: "@", replacement: src },
+          ],
+        },
+      },
+    ],
   },
 })

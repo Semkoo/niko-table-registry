@@ -66,6 +66,8 @@ Start with a table that has row selection.
 
 First, add a select column to the definitions.
 
+These examples use Base UI's `indeterminate` prop. On Radix, pass `checked="indeterminate"` instead.
+
 ```tsx showLineNumbers title="columns.tsx"
 "use client"
 
@@ -88,9 +90,10 @@ export const columns: DataTableColumnDef<Customer>[] = [
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
+        checked={table.getIsAllPageRowsSelected()}
+        indeterminate={
+          table.getIsSomePageRowsSelected() &&
+          !table.getIsAllPageRowsSelected()
         }
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
@@ -196,9 +199,10 @@ const columns: DataTableColumnDef<Customer>[] = [
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
+        checked={table.getIsAllPageRowsSelected()}
+        indeterminate={
+          table.getIsSomePageRowsSelected() &&
+          !table.getIsAllPageRowsSelected()
         }
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
@@ -288,15 +292,17 @@ export function RowSelectionTable({ data }: { data: Customer[] }) {
               <Badge variant="secondary">{selectedRows.length} selected</Badge>
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearSelection}
-                      className="h-8 px-2"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearSelection}
+                        className="h-8 px-2"
+                      />
+                    }
+                  >
+                    <X className="h-4 w-4" />
                   </TooltipTrigger>
                   <TooltipContent>Clear selection</TooltipContent>
                 </Tooltip>
@@ -343,9 +349,10 @@ The table detects the select column when you use `id: "select"`:
   id: "select",
   header: ({ table }) => (
     <Checkbox
-      checked={
-        table.getIsAllPageRowsSelected() ||
-        (table.getIsSomePageRowsSelected() && "indeterminate")
+      checked={table.getIsAllPageRowsSelected()}
+      indeterminate={
+        table.getIsSomePageRowsSelected() &&
+        !table.getIsAllPageRowsSelected()
       }
       onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
       aria-label="Select all"

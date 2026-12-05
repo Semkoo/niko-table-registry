@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # Weekly, so a new shadcn aria-* style is flagged even without a push.
+  # Weekly, so a new shadcn radix-* or aria-* style is flagged even without a push.
   schedule:
     - cron: "0 6 * * 1"
 
@@ -27,8 +27,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Every shadcn aria-* style is routed to the React Aria build
-        run: node scripts/check-aria-styles.mjs
+      - name: Every shadcn radix-* and aria-* style is routed to its build
+        run: node scripts/check-styles.mjs
 
       - name: Test registry URLs
         run: pnpm test:registry

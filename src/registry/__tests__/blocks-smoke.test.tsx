@@ -82,6 +82,7 @@ describe("blocks", () => {
         const container = await mount(name)
         expect(container.querySelectorAll("tbody tr").length).toBeGreaterThan(0)
         expect(errors).toEqual([])
+        expect(document.querySelectorAll("button button")).toHaveLength(0)
       } finally {
         consoleError.mockRestore()
       }
@@ -573,7 +574,7 @@ describe("shipments-table", () => {
   async function openColumnMenu(th: HTMLElement) {
     const trigger = th.querySelector("button") as HTMLElement
     await act(async () => {
-      fireEvent.keyDown(trigger, { key: "Enter" })
+      fireEvent.click(trigger)
     })
   }
 
