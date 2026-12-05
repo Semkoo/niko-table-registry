@@ -30,6 +30,11 @@ import type { RowData } from "@tanstack/react-table"
 export interface TablePaginationProps<TData extends RowData> {
   table: DataTableInstance<TData>
   pageSizeOptions?: number[]
+  /**
+   * Page size to switch to on mount. Leave it out when the page size comes
+   * from the URL or controlled state, so a restored size isn't overwritten
+   * (set `config.initialPageSize` on the root instead).
+   */
   defaultPageSize?: number
   /**
    * External loading state (e.g., from API)
@@ -68,7 +73,7 @@ export interface TablePaginationProps<TData extends RowData> {
 export function TablePagination<TData extends RowData>({
   table,
   pageSizeOptions = [10, 25, 50, 100],
-  defaultPageSize = pageSizeOptions[0] ?? 10,
+  defaultPageSize: defaultPageSizeProp,
   isLoading,
   isFetching,
   disableNextPage,
@@ -81,6 +86,7 @@ export function TablePagination<TData extends RowData>({
   onPaginationReady,
 }: TablePaginationProps<TData>) {
   const { pageIndex, pageSize } = table.state.pagination
+  const defaultPageSize = defaultPageSizeProp ?? pageSizeOptions[0] ?? 10
 
   // Use totalCount if provided (server-side), otherwise use filtered row model (client-side)
   const totalRows = totalCount ?? table.getFilteredRowModel().rows.length
@@ -100,10 +106,11 @@ export function TablePagination<TData extends RowData>({
   const canGoPrevious =
     !disablePreviousPage && !isDisabled && table.getCanPreviousPage()
 
-  // Set default page size on initial render
+  // Apply an explicit `defaultPageSize` on mount. Without one, keep whatever
+  // size the table starts with (it may come from the URL).
   React.useEffect(() => {
-    if (pageSize !== defaultPageSize) {
-      table.setPageSize(defaultPageSize)
+    if (defaultPageSizeProp !== undefined && pageSize !== defaultPageSizeProp) {
+      table.setPageSize(defaultPageSizeProp)
     }
     onPaginationReady?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
