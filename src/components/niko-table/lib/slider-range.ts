@@ -26,8 +26,9 @@ export function getSliderRange({
     (size <= 20 ? 1 : size <= 100 ? Math.ceil(size / 20) : Math.ceil(size / 50))
   if (!fromData) return { min, max, step: resolvedStep }
   return {
-    min: clean(Math.floor(min / resolvedStep) * resolvedStep),
-    max: clean(Math.ceil(max / resolvedStep) * resolvedStep),
+    // Clean before rounding too: 0.3 / 0.1 is 2.9999999999999996.
+    min: clean(Math.floor(clean(min / resolvedStep)) * resolvedStep),
+    max: clean(Math.ceil(clean(max / resolvedStep)) * resolvedStep),
     step: resolvedStep,
   }
 }

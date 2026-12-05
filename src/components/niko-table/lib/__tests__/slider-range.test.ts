@@ -33,4 +33,14 @@ describe("getSliderRange", () => {
       step: 1,
     })
   })
+
+  it("keeps bounds that sit on a step despite float noise", () => {
+    // 0.3 / 0.1 and 1.1 / 0.1 are a hair off 3 and 11.
+    expect(
+      getSliderRange({ min: 0.3, max: 0.6, step: 0.1, fromData: true }),
+    ).toEqual({ min: 0.3, max: 0.6, step: 0.1 })
+    expect(
+      getSliderRange({ min: 0.2, max: 1.1, step: 0.1, fromData: true }),
+    ).toEqual({ min: 0.2, max: 1.1, step: 0.1 })
+  })
 })
