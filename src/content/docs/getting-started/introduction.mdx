@@ -17,7 +17,7 @@ Like shadcn, this is **not a component library**. It is a registry of **`DataTab
 - **Registry name:** `niko-table` (`@niko-table/...`).
 - **What you use:** `DataTable`, `DataTableRoot` and related components.
 
-## Why Use This DataTable?
+## Why Use Niko Table?
 
 ### Production-Ready
 
@@ -71,7 +71,7 @@ We do not claim WCAG certification from a third party. Complex tables (virtualiz
 
 ## How It Works
 
-DataTable has **two layers**:
+Niko Table has **two layers**:
 
 **Components** (`data-table-*.tsx` in `/components`): wrappers that get the table from `DataTableRoot` context through `useDataTable()`. You do not pass props down. This is the recommended layer:
 
@@ -165,7 +165,7 @@ This project follows the shadcn approach:
 
 ### Copy, Don't Install
 
-You copy the DataTable code into your project. It is not a package. You still install its dependencies:
+You copy the Niko Table code into your project. It is not a package. You still install its dependencies:
 
 **Required Dependencies:**
 
@@ -175,7 +175,7 @@ You copy the DataTable code into your project. It is not a package. You still in
 
 **What You Copy:**
 
-- All DataTable component files from `/components/niko-table/`
+- All Niko Table component files from `/components/niko-table/`
 - Source code you can read and change
 
 **Benefits:**
@@ -268,16 +268,16 @@ const columns: DataTableColumnDef<User>[] = [
 
 ## At a glance
 
-| Question                     | Answer                                                                                                                                        |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| How do I install it?         | With the shadcn CLI (`@niko-table/...` items), or by copying the files by hand ([Manual Installation](/getting-started/manual-installation))  |
-| Where does the code live?    | In your project, under `components/niko-table/`                                                                                               |
-| What does it depend on?      | `@tanstack/react-table` v9 and your shadcn/ui components. Optional: `@tanstack/react-virtual`, `nuqs`, `@dnd-kit/*`                           |
-| Which shadcn/ui bases?       | Base UI, Radix UI, React Aria (experimental), UI SDK (experimental)                                                                           |
-| License                      | MIT                                                                                                                                           |
-| Server-side data?            | Yes: pagination, sorting and filtering through one request to your API ([Server-Side Table](/examples/server-side-table))                     |
-| How many rows?               | The home page stress tests load 1,000,000 rows in the browser, for both DataTable and Niko Grid ([Performance](/getting-started/performance)) |
-| Who decides when it updates? | You. The code in your project only changes when you change it                                                                                 |
+| Question                     | Answer                                                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| How do I install it?         | With the shadcn CLI (`@niko-table/...` items), or by copying the files by hand ([Manual Installation](/getting-started/manual-installation))   |
+| Where does the code live?    | In your project, under `components/niko-table/`                                                                                                |
+| What does it depend on?      | `@tanstack/react-table` v9 and your shadcn/ui components. Optional: `@tanstack/react-virtual`, `nuqs`, `@dnd-kit/*`                            |
+| Which shadcn/ui bases?       | Base UI, Radix UI, React Aria (experimental), UI SDK (experimental)                                                                            |
+| License                      | MIT                                                                                                                                            |
+| Server-side data?            | Yes: pagination, sorting and filtering through one request to your API ([Server-Side Table](/examples/server-side-table))                      |
+| How many rows?               | The home page stress tests load 1,000,000 rows in the browser, for both Niko Table and Niko Grid ([Performance](/getting-started/performance)) |
+| Who decides when it updates? | You. The code in your project only changes when you change it                                                                                  |
 
 ## Next Steps
 

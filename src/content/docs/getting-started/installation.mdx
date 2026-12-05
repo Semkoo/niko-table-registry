@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: "Install Niko Table with the shadcn CLI: add the @niko-table registry to components.json, install DataTable, then add only the features you need."
+description: "Install Niko Table with the shadcn CLI: add the @niko-table registry to components.json, install the table, then add only the features you need."
 ---
 
 import { Steps } from "@astrojs/starlight/components"
@@ -221,7 +221,7 @@ Add only what you need. Each component installs on its own:
 
 <Installation registryItem="data-table-virtualized" />
 
-**DataGrid (editable spreadsheet):**
+**Niko Grid (editable spreadsheet):**
 
 Turns the virtualized table into an editable grid with keyboard navigation and clipboard support. See the [Niko Grid docs](/data-grid/introduction).
 
@@ -263,7 +263,7 @@ Optional change tracking for saves (`useGridChanges`):
 
 ## Architecture Note
 
-DataTable has two layers:
+Niko Table has two layers:
 
 - **Components** (`data-table-*.tsx` in `/components`): wrappers that get the table from `DataTableRoot` context through `useDataTable()`. You do not pass props down. This is the recommended layer.
   - Examples: `DataTableSearchFilter`, `DataTableFilterMenu`, `DataTableSortMenu`, `DataTablePagination`.
@@ -282,7 +282,7 @@ Learn more in the [Introduction](/getting-started/introduction#state-management-
 
 `@niko-table/data-table` pulls in `@niko-table/data-table-ui`. That installs a custom `components/ui/table.tsx`, which adds these to the default Shadcn table:
 
-- **`TableComponent` export.** A plain `<table>` without the scroll wrapper. DataTable uses it internally.
+- **`TableComponent` export.** A plain `<table>` without the scroll wrapper. Niko Table uses it internally.
 - **`data-slot` attributes** on all elements.
 - **A focusable scroll container** (`tabIndex={0}`). Keyboard users can focus it and scroll with the arrow keys (WCAG 2.1.1).
 
@@ -391,7 +391,7 @@ Build a simple table first. Add features later.
 
 3. **Build your table**
 
-   Put the table together with DataTable components.
+   Put the table together with Niko Table components.
 
    ```tsx title="components/example-table.tsx"
    import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
@@ -470,7 +470,7 @@ Each example needs different dependencies. Here is the list:
 
 - `@tanstack/react-table@^9`
 - Shadcn: `table`, `button`, `input`, `dropdown-menu`, `popover`, `command`, `checkbox`, `select`, `scroll-area`, `separator`, `skeleton`, `tooltip`
-- **Inline Filters**: included in DataTable components (no extra dependencies)
+- **Inline Filters**: included in Niko Table components (no extra dependencies)
 - **Sortable Rows** (optional): `@niko-table/data-table-row-dnd`. It installs its `@dnd-kit` dependencies for you (built on [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns).
 
 ### Advanced Table with URL State (nuqs)
@@ -478,7 +478,7 @@ Each example needs different dependencies. Here is the list:
 - `@tanstack/react-table@^9`
 - `nuqs` ([nuqs.dev](https://nuqs.dev/)): type-safe URL state
 - Shadcn: All components from Advanced Table
-- **Inline Filters**: included in DataTable components (no extra dependencies)
+- **Inline Filters**: included in Niko Table components (no extra dependencies)
 - **Sortable Rows** (optional): `@niko-table/data-table-row-dnd`. It installs its `@dnd-kit` dependencies for you (built on [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns).
 
 ## Optional Dependencies
@@ -559,7 +559,7 @@ export function TestTable() {
 
 ## Next Steps
 
-DataTable is installed. Try the examples:
+Niko Table is installed. Try the examples:
 
 - [Simple Table](/examples/simple-table) - Basic table, no pagination
 - [Basic Table](/examples/basic-table) - Add pagination and sorting

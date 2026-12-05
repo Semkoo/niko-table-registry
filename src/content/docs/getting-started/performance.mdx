@@ -3,7 +3,7 @@ title: Performance
 description: "Measured speed of Niko Table and Niko Grid with 500,000 and 1,000,000 rows in the browser: click, edit, sort, filter, search and memory, and how we test."
 ---
 
-With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The DataTable stress test builds 1,000,000 rows in under a second. This page lists the measured numbers and how they were taken, so you can run the same test yourself.
+With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The Niko Table stress test builds 1,000,000 rows in under a second. This page lists the measured numbers and how they were taken, so you can run the same test yourself.
 
 ## How we measured
 
@@ -11,7 +11,7 @@ With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an 
 - **Browser:** headless Chromium, driven by Playwright.
 - **Metric:** time from the input event to the next paint, read with the Event Timing API (the same number as Interaction to Next Paint). The browser reports it in 8ms steps.
 - **Samples:** the median of 5 runs per interaction.
-- **Page:** the stress tests on the [home page](/): the Grid tab (Niko Grid) and the Table tab (DataTable with pagination, filters and search).
+- **Page:** the stress tests on the [home page](/): the Grid tab (Niko Grid) and the Table tab (Niko Table with pagination, filters and search).
 - **Script:** `pnpm test:grid-perf` in the [repository](https://github.com/Semkoo/niko-table-registry). Timing depends on the machine, so treat the numbers as a guide and measure on your own hardware.
 
 ## Niko Grid with 500,000 rows
@@ -43,7 +43,7 @@ Same test, median of 5. Building the rows takes about 1.1s and the page uses abo
 - **Every row is reachable.** The test drags the scrollbar to the bottom and edits the last row, and presses Ctrl+End and Ctrl+Home, on every base.
 - **Scrollbar thumb drag** drops frames the same way it does at 500,000 rows.
 
-## DataTable with 1,000,000 rows
+## Niko Table with 1,000,000 rows
 
 Measured on the home page Table tab with Base UI.
 
