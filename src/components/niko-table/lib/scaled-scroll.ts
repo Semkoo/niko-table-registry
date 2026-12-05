@@ -138,6 +138,10 @@ export function useScaledScroll(
   React.useEffect(() => {
     if (!enabled || !scrollElement) return
     prevTopRef.current = scrollElement.scrollTop
+    // A shift change moves every row inside the scroller. Browser scroll
+    // anchoring would "correct" scrollTop for that and undo wheel steps.
+    const prevAnchor = scrollElement.style.overflowAnchor
+    scrollElement.style.overflowAnchor = "none"
 
     // Compare thumb positions, not shifts: a shift rounds to whole pixels of
     // list offset, which can be many pixels of shift per pixel of thumb.
@@ -178,7 +182,7 @@ export function useScaledScroll(
     const hasScrollEnd = "onscrollend" in window
     const onScrollWithIdle = () => {
       onScroll()
-      if (hasScrollEnd) return
+      // Always armed: Firefox does not fire `scrollend` after every wheel step.
       clearTimeout(idleTimer)
       idleTimer = setTimeout(onIdle, 150)
     }
@@ -188,6 +192,7 @@ export function useScaledScroll(
     })
     if (hasScrollEnd) scrollElement.addEventListener("scrollend", onIdle)
     return () => {
+      scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
       if (hasScrollEnd) scrollElement.removeEventListener("scrollend", onIdle)
