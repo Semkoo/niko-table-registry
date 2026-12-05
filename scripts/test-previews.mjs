@@ -6,7 +6,12 @@
  * preview on the page:
  *
  * - it shows a table or a grid;
- * - its root carries `data-preview-base=<base>` (the base really runs);
+ * - its root carries `data-preview-base=<base>`, and its DOM carries that
+ *   base's own markers and none of another base's (`fingerprint`), so the
+ *   base really runs;
+ * - its View menu and each kind of column-header popup open and close again
+ *   (click, popup shows, Escape, popup goes);
+ * - afterwards it still runs that base and shows no fallback note;
  * - the page logs no console error and throws no page error meanwhile.
  *
  * Prints one row per page with a column per base, and exits non-zero on any
@@ -32,6 +37,24 @@ const BASES = [
 ]
 const CONCURRENCY = 4
 const TIMEOUT = 60_000
+const POPUP_TIMEOUT = 5_000
+/** What an opened trigger shows, on every base. */
+const POPUP =
+  "[role=menu],[role=listbox],[role=dialog],[data-slot=popover-content],[data-slot=dropdown-menu-content],[data-slot=select-content]"
+/**
+ * Pages whose previews carry no marker of a base at all (no popup trigger,
+ * no checkbox; Base UI's and Radix's closed context menu triggers carry
+ * none): only `data-preview-base` proves those bases there. Keep it short;
+ * any other page without its base's markers fails.
+ */
+const NO_FINGERPRINT = new Map([
+  // Plain table: no popup, no checkbox.
+  ["/examples/simple-table/", ["base", "radix", "aria", "ui-sdk"]],
+  // Only row drag handles and closed context menu triggers.
+  ["/examples/row-dnd-table/", ["base", "radix", "ui-sdk"]],
+  ["/examples/basic-grid/", ["base"]],
+  ["/examples/persistence-grid/", ["base"]],
+])
 
 function arg(name) {
   const i = process.argv.indexOf(`--${name}`)
@@ -134,6 +157,8 @@ async function check(page, path, base) {
           roots.every(
             el =>
               el.dataset.previewBase === want &&
+              // Hydrated: Astro drops `ssr` from the island once React runs.
+              el.closest("astro-island[ssr]") == null &&
               el.querySelector("table, [role=grid]"),
           )
         )
@@ -141,6 +166,221 @@ async function check(page, path, base) {
       base,
       { timeout: TIMEOUT },
     )
+}
+
+/**
+ * Which bases' own DOM markers a preview root carries (runs in the browser):
+ * - Base UI: `data-base-ui-*` attributes or `base-ui-` ids;
+ * - Radix UI: `radix-` ids, or Radix's `data-state` values, with no React
+ *   Aria marker (the React Aria menu trigger sets `data-state` too);
+ * - React Aria: `data-rac`, `data-react-aria-pressable`, `react-aria` ids;
+ * - UI SDK: its own slot names (`menu-*`, `checkbox-input`,
+ *   `select-form-input`), a closed tooltip kept in place, or a trigger with
+ *   `data-open`/`data-closed` and no other base's marker.
+ */
+function fingerprint(root) {
+  const all = [root, ...root.querySelectorAll("*")]
+  const attr = (el, test) => [...el.attributes].some(test)
+  const base = all.some(el =>
+    attr(
+      el,
+      a =>
+        a.name.startsWith("data-base-ui") ||
+        (["id", "aria-controls"].includes(a.name) &&
+          a.value.startsWith("base-ui-")),
+    ),
+  )
+  const aria =
+    root.querySelector(
+      "[data-rac],[data-react-aria-pressable],[id^=react-aria]",
+    ) != null
+  const radix =
+    !aria &&
+    root.querySelector(
+      "[id^=radix-],[aria-controls^=radix-],[data-state=open],[data-state=closed],[data-state=checked],[data-state=unchecked],[data-state=indeterminate],[data-state=on],[data-state=off],[data-state=active],[data-state=inactive]",
+    ) != null
+  const uiSdk =
+    root.querySelector(
+      "[data-slot^=menu-],[data-slot=checkbox-input],[data-slot=select-form-input],[data-slot=tooltip-content][data-closed]",
+    ) != null ||
+    [
+      ...root.querySelectorAll(
+        "[data-slot$=-trigger],button[aria-haspopup],button[aria-expanded]",
+      ),
+    ].some(
+      t =>
+        (t.hasAttribute("data-closed") || t.hasAttribute("data-open")) &&
+        !t.hasAttribute("data-state") &&
+        !t.hasAttribute("data-rac") &&
+        !t.id.startsWith("base-ui-"),
+    )
+  return { base, radix, aria, "ui-sdk": uiSdk }
+}
+
+/** The visible preview roots' fingerprints (runs in the browser). */
+function fingerprints(src) {
+  const fp = new Function(`return (${src})`)()
+  return [...document.querySelectorAll("[data-preview-base]")]
+    .filter(el => el.closest("[hidden]") == null)
+    .map(el => fp(el))
+}
+
+/**
+ * Fails unless the previews carry `want`'s markers (on at least one
+ * preview; waits for data that loads late) and no preview carries another
+ * base's.
+ */
+async function checkFingerprint(doc, want, path) {
+  // Both functions go to the page as source.
+  const read = ([fps, fp]) => new Function(`return (${fps})`)()(fp)
+  const args = [fingerprints.toString(), fingerprint.toString()]
+  if (!NO_FINGERPRINT.get(path)?.includes(want))
+    try {
+      await doc.waitForFunction(
+        ([read, args, want]) =>
+          new Function(`return (${read})`)()(args).some(fp => fp[want]),
+        [read.toString(), args, want],
+        { timeout: POPUP_TIMEOUT },
+      )
+    } catch {
+      throw new Error(`fingerprint: no ${want} markers`)
+    }
+  for (const fp of await doc.evaluate(read, args)) {
+    const others = Object.keys(fp).filter(b => b !== want && fp[b])
+    if (others.length)
+      throw new Error(`fingerprint: also carries ${others.join(", ")} markers`)
+  }
+}
+
+/** Fails if any preview shows the fallback note (a base failed). */
+async function checkNoFallback(doc, want) {
+  const problem = await doc.evaluate(want => {
+    for (const el of document.querySelectorAll("[data-preview-base]")) {
+      if (el.closest("[hidden]")) continue
+      if (el.dataset.previewBase !== want)
+        return `preview runs ${el.dataset.previewBase}, not ${want}`
+      const note = el.querySelector("[data-preview-fallback]")
+      if (note || /Couldn.t load|hit an error/.test(el.textContent))
+        return `fallback: ${(note ?? el).textContent.trim().slice(0, 120)}`
+    }
+    return null
+  }, want)
+  if (problem) throw new Error(problem)
+}
+
+/**
+ * Opens and closes the View menu and one column-header popup of each kind
+ * (sort, filter, range, date) in every preview: the parts most likely to
+ * break on one base only.
+ */
+async function exercisePopups(doc, page) {
+  // Wait for data that loads late (server-side examples show skeletons).
+  await doc.waitForFunction(
+    () =>
+      ![...document.querySelectorAll("[data-preview-base]")].some(
+        root =>
+          root.closest("[hidden]") == null &&
+          root.querySelector("[data-slot=skeleton],[aria-busy=true]"),
+      ),
+    null,
+    { timeout: TIMEOUT },
+  )
+  // Found again by name before every click: a preview can re-render (and
+  // replace its triggers) while it settles. No marker attributes: React
+  // would report any attribute it did not render as a hydration mismatch.
+  const find = name => {
+    const found = []
+    for (const root of document.querySelectorAll("[data-preview-base]")) {
+      if (root.closest("[hidden]")) continue
+      const triggers = root.querySelectorAll(
+        // The View menu, and the column headers' menus and filters.
+        'button[aria-label="Toggle columns"], thead button[aria-expanded]',
+      )
+      for (const t of triggers) {
+        // A toolbar can keep a second, hidden copy for small screens.
+        if (!t.checkVisibility()) continue
+        const label = t.getAttribute("aria-label") ?? t.textContent.trim()
+        if (name === undefined) found.push(label)
+        else if (label === name) return t
+      }
+    }
+    return name === undefined ? [...new Set(found)] : null
+  }
+  const names = await doc.evaluate(
+    src => new Function(`return (${src})`)()(),
+    find.toString(),
+  )
+  for (const name of names) {
+    let lastError
+    // One retry: a re-render can close a popup the moment it opens.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await openAndClose(doc, page, find, name)
+        lastError = undefined
+        break
+      } catch (error) {
+        lastError = error
+      }
+    }
+    if (lastError) throw lastError
+  }
+}
+
+/** Clicks the trigger called `name`, waits for its popup, closes it with Escape. */
+async function openAndClose(doc, page, find, name) {
+  const handle = await doc.evaluateHandle(
+    ([src, name]) => new Function(`return (${src})`)()(name),
+    [find.toString(), name],
+  )
+  const trigger = handle.asElement()
+  if (!trigger) throw new Error(`"${name}" went away`)
+  // Hydrated: React has attached its props to the element.
+  await doc.waitForFunction(
+    t => Object.keys(t).some(key => key.startsWith("__reactProps")),
+    trigger,
+    { timeout: POPUP_TIMEOUT },
+  )
+  // Popups already in the document (closed, kept mounted) don't count.
+  await doc.evaluate(sel => {
+    window.__prePopups = new Set(document.querySelectorAll(sel))
+  }, POPUP)
+  // A new popup shows (runs in the page; `want` false waits for it to go).
+  const shown = ([sel, want]) =>
+    [...document.querySelectorAll(sel)].some(
+      el =>
+        !window.__prePopups.has(el) &&
+        el.getBoundingClientRect().height > 0 &&
+        getComputedStyle(el).visibility !== "hidden",
+    ) === want
+  await trigger.scrollIntoViewIfNeeded({ timeout: POPUP_TIMEOUT })
+  await trigger.click({ timeout: POPUP_TIMEOUT })
+  try {
+    await doc.waitForFunction(shown, [POPUP, true], {
+      timeout: POPUP_TIMEOUT,
+    })
+  } catch {
+    throw new Error(`"${name}" did not open`)
+  }
+  await page.keyboard.press("Escape")
+  try {
+    await doc.waitForFunction(shown, [POPUP, false], {
+      timeout: POPUP_TIMEOUT,
+    })
+  } catch {
+    throw new Error(`"${name}" did not close on Escape`)
+  }
+}
+
+/** Waits until the base switch has hydrated, so a click on it registers. */
+async function waitForSwitch(page) {
+  await page.waitForFunction(
+    () => {
+      const toggles = document.querySelector('[aria-label="Component base"]')
+      return toggles != null && !toggles.closest("astro-island[ssr]")
+    },
+    null,
+    { timeout: TIMEOUT },
+  )
 }
 
 async function pick(page, label) {
@@ -166,11 +406,17 @@ async function visit(browser, baseUrl, path) {
   page.on("pageerror", error => onError(error.message))
   try {
     await page.goto(baseUrl + path, { waitUntil: "load", timeout: TIMEOUT })
+    await waitForSwitch(page)
     for (const { value, label } of BASES) {
       errors = []
       try {
         if (value !== "base") await pick(page, label)
         await check(page, path, value)
+        for (const doc of await previewDocs(page, path)) {
+          await checkFingerprint(doc, value, path)
+          await exercisePopups(doc, page)
+          await checkNoFallback(doc, value)
+        }
         // Let effects and late errors settle.
         await page.waitForTimeout(300)
         result[value] = errors.length ? `console: ${errors[0]}` : "pass"
@@ -195,10 +441,12 @@ async function main() {
   const server = arg("url")
     ? { url: arg("url"), stop() {} }
     : await startPreview()
-  const browser = await chromium.launch()
+  let browser
   const results = new Map()
   const start = Date.now()
   try {
+    // Inside the try: a failed launch still stops `astro preview`.
+    browser = await chromium.launch()
     const queue = [...list]
     await Promise.all(
       Array.from({ length: CONCURRENCY }, async () => {
@@ -209,7 +457,7 @@ async function main() {
       }),
     )
   } finally {
-    await browser.close()
+    await browser?.close()
     server.stop()
   }
   process.stdout.write("\n\n")
