@@ -176,27 +176,36 @@ export function useScaledScroll(
     }
 
     // When scrolling stops, line the thumb up with the content again.
+    // Writing scrollTop cancels a smooth wheel scroll still in flight, and the
+    // rest of that wheel step is lost. Firefox and WebKit can start a step's
+    // scroll before the page sees a scroll event, so a wheel event restarts
+    // the wait too: only a pause in both resyncs.
     let idleTimer: ReturnType<typeof setTimeout> | undefined
     const onIdle = () => {
       const metrics = getMetrics()
       if (metrics) resyncIfDrifted(scrollElement.scrollTop, metrics)
     }
+    const armIdle = () => {
+      clearTimeout(idleTimer)
+      idleTimer = setTimeout(onIdle, 150)
+    }
     const hasScrollEnd = "onscrollend" in window
     const onScrollWithIdle = () => {
       onScroll()
       // Always armed: Firefox does not fire `scrollend` after every wheel step.
-      clearTimeout(idleTimer)
-      idleTimer = setTimeout(onIdle, 150)
+      armIdle()
     }
 
     scrollElement.addEventListener("scroll", onScrollWithIdle, {
       passive: true,
     })
+    scrollElement.addEventListener("wheel", armIdle, { passive: true })
     if (hasScrollEnd) scrollElement.addEventListener("scrollend", onIdle)
     return () => {
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
+      scrollElement.removeEventListener("wheel", armIdle)
       if (hasScrollEnd) scrollElement.removeEventListener("scrollend", onIdle)
     }
   }, [enabled, scrollElement, getMetrics, anchorAt])
