@@ -9,8 +9,11 @@
  * - its root carries `data-preview-base=<base>`, and its DOM carries that
  *   base's own markers and none of another base's (`fingerprint`), so the
  *   base really runs;
- * - its View menu and each kind of column-header popup open and close again
- *   (click, popup shows, Escape, popup goes);
+ * - its View, Sort, Filter and inline filter menus and each kind of
+ *   column-header popup open and close again (click, popup shows, Escape,
+ *   popup goes), and each popup sits by its trigger at its own width, inside
+ *   the viewport (`checkAnchored`); the filter-heavy pages (PHONE_PAGES) are
+ *   checked at 390px wide too;
  * - afterwards it still runs that base and shows no fallback note;
  * - the page logs no console error and throws no page error meanwhile.
  *
@@ -36,6 +39,16 @@ const BASES = [
   { value: "ui-sdk", label: "UI SDK" },
 ]
 const CONCURRENCY = 4
+const DESKTOP = { width: 1280, height: 900 }
+const PHONE = { width: 390, height: 844 }
+/** Pages whose popups are checked on a phone too: the filter-heavy ones. */
+const PHONE_PAGES = new Set([
+  "/",
+  "/examples/advanced-table/",
+  "/examples/advanced-inline-table/",
+  "/examples/faceted-filter-table/",
+  "/examples/advanced-nuqs-table/",
+])
 const TIMEOUT = 60_000
 const POPUP_TIMEOUT = 5_000
 /** What an opened trigger shows, on every base. */
@@ -292,14 +305,21 @@ async function exercisePopups(doc, page) {
     const found = []
     for (const root of document.querySelectorAll("[data-preview-base]")) {
       if (root.closest("[hidden]")) continue
-      const triggers = root.querySelectorAll(
-        // The View menu, and the column headers' menus and filters.
-        'button[aria-label="Toggle columns"], thead button[aria-expanded]',
+      // The View menu, the toolbar's Sort, Filter and inline filter menus,
+      // and the column headers' menus and filters.
+      const triggers = [...root.querySelectorAll("button")].filter(
+        t =>
+          t.matches(
+            '[aria-label="Toggle columns"], [aria-label="Open filter command menu"], thead [aria-expanded]',
+          ) || /^(Sort|Filter)\d*$/.test(t.textContent.trim()),
       )
       for (const t of triggers) {
         // A toolbar can keep a second, hidden copy for small screens.
         if (!t.checkVisibility()) continue
-        const label = t.getAttribute("aria-label") ?? t.textContent.trim()
+        // Sort and Filter without their count badge, which changes.
+        const label =
+          t.getAttribute("aria-label") ??
+          t.textContent.trim().replace(/^(Sort|Filter)\d+$/, "$1")
         if (name === undefined) found.push(label)
         else if (label === name) return t
       }
@@ -324,6 +344,71 @@ async function exercisePopups(doc, page) {
     }
     if (lastError) throw lastError
   }
+}
+
+/** How far a popup may sit from its trigger, in px. */
+const ANCHOR_GAP = 16
+/** The widest a popup may be: min(viewport - 2 × this, POPUP_MAX_WIDTH). */
+const VIEWPORT_MARGIN = 16
+const POPUP_MAX_WIDTH = 600
+
+/**
+ * Fails unless the popup that just opened sits by its trigger (within
+ * ANCHOR_GAP of it, above or below, and overlapping it sideways), fits the
+ * viewport and is no wider than min(viewport - 32px, 600px). Catches a popup
+ * sized against the viewport instead of its content (a `w-full` with no
+ * positioner around it).
+ */
+async function checkAnchored(doc, trigger, name) {
+  const box = await doc.evaluate(
+    async ([sel, trigger]) => {
+      const popups = [...document.querySelectorAll(sel)].filter(
+        el =>
+          !window.__prePopups.has(el) &&
+          el.getBoundingClientRect().height > 0 &&
+          getComputedStyle(el).visibility !== "hidden",
+      )
+      // The outermost: a popover's dialog or a menu's list sits inside it.
+      const popup = popups.find(
+        el => !popups.some(o => o !== el && o.contains(el)),
+      )
+      // Measure once the open animation (a zoom) and repositioning are done.
+      await Promise.all(
+        popup
+          .getAnimations({ subtree: true })
+          .map(a => a.finished.catch(() => {})),
+      )
+      await new Promise(r =>
+        requestAnimationFrame(() => requestAnimationFrame(r)),
+      )
+      const rect = el => {
+        const { left, right, top, bottom, width } = el.getBoundingClientRect()
+        return { left, right, top, bottom, width }
+      }
+      return {
+        popup: rect(popup),
+        trigger: rect(trigger),
+        viewport: document.documentElement.clientWidth,
+      }
+    },
+    [POPUP, trigger],
+  )
+  const { popup: p, trigger: t, viewport } = box
+  const px = n => Math.round(n)
+  const where = `popup ${px(p.left)}–${px(p.right)} × ${px(p.top)}–${px(p.bottom)}, trigger ${px(t.left)}–${px(t.right)} × ${px(t.top)}–${px(t.bottom)}, viewport ${viewport}`
+  const maxWidth = Math.min(viewport - 2 * VIEWPORT_MARGIN, POPUP_MAX_WIDTH)
+  const gap = Math.max(p.top - t.bottom, t.top - p.bottom)
+  const problem =
+    gap > ANCHOR_GAP
+      ? `${px(gap)}px from its trigger`
+      : p.left > t.right + ANCHOR_GAP || p.right < t.left - ANCHOR_GAP
+        ? "beside, not under or over, its trigger"
+        : p.width > maxWidth
+          ? `${px(p.width)}px wide (max ${maxWidth})`
+          : p.left < 0 || p.right > viewport
+            ? "outside the viewport"
+            : null
+  if (problem) throw new Error(`"${name}" popup ${problem}: ${where}`)
 }
 
 /** Clicks the trigger called `name`, waits for its popup, closes it with Escape. */
@@ -361,6 +446,11 @@ async function openAndClose(doc, page, find, name) {
   } catch {
     throw new Error(`"${name}" did not open`)
   }
+  // Closed again before a misplaced popup fails the check.
+  const misplaced = await checkAnchored(doc, trigger, name).then(
+    () => null,
+    error => error,
+  )
   await page.keyboard.press("Escape")
   try {
     await doc.waitForFunction(shown, [POPUP, false], {
@@ -369,6 +459,7 @@ async function openAndClose(doc, page, find, name) {
   } catch {
     throw new Error(`"${name}" did not close on Escape`)
   }
+  if (misplaced) throw misplaced
 }
 
 /** Waits until the base switch has hydrated, so a click on it registers. */
@@ -393,7 +484,7 @@ async function pick(page, label) {
 
 async function visit(browser, baseUrl, path) {
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 },
+    viewport: DESKTOP,
   })
   const page = await context.newPage()
   const result = {}
@@ -416,6 +507,19 @@ async function visit(browser, baseUrl, path) {
           await checkFingerprint(doc, value, path)
           await exercisePopups(doc, page)
           await checkNoFallback(doc, value)
+        }
+        if (PHONE_PAGES.has(path)) {
+          await page.setViewportSize(PHONE)
+          try {
+            for (const doc of await previewDocs(page, path))
+              await exercisePopups(doc, page)
+          } catch (error) {
+            throw new Error(`at ${PHONE.width}px: ${error.message}`, {
+              cause: error,
+            })
+          } finally {
+            await page.setViewportSize(DESKTOP)
+          }
         }
         // Let effects and late errors settle.
         await page.waitForTimeout(300)
