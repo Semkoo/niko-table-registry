@@ -28,8 +28,7 @@ import {
   closestCenter,
   DndContext,
   KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
+  PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -143,7 +142,7 @@ function SortableMenuRow({
         aria-label="Reorder column"
         {...attributes}
         {...listeners}
-        className="flex cursor-grab items-center rounded-sm px-2 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+        className="flex cursor-grab touch-none items-center rounded-sm px-2 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
       >
         <GripVertical className="size-4" />
       </button>
@@ -269,8 +268,10 @@ export function TableViewDndMenu<TData extends RowData>({
   // 8px drag threshold so clicks on the row chrome land as clicks, not
   // drag starts. Matches the column-header DnD primitive convention.
   const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
+    // Pointer, not Mouse + Touch: UI SDK's command list cancels pointerdown
+    // to keep focus in the search box, and the browser then never sends the
+    // mousedown that MouseSensor waits for.
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
