@@ -147,7 +147,9 @@ export function useScaledScroll(
     // list offset, which can be many pixels of shift per pixel of thumb.
     const resyncIfDrifted = (top: number, metrics: ScaledScrollMetrics) => {
       const offset = top + shiftRef.current
-      if (Math.abs(getScrollTopForOffset(offset, metrics) - top) < 1) return
+      // Firefox can land a written scrollTop 1px off: retrying that forever
+      // would cancel every wheel step in between.
+      if (Math.abs(getScrollTopForOffset(offset, metrics) - top) <= 1) return
       anchorAt(offset, metrics, true)
     }
 
