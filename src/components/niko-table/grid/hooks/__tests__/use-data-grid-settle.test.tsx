@@ -84,7 +84,7 @@ test("settle that changes a row bumps lastCommit once", () => {
   expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("1")
 })
 
-test("settle that adds rows clears history so undo cannot drop them", () => {
+test("rows loaded after an edit survive undo, and undo/redo still work", () => {
   const { result } = renderHook(() =>
     useDataGrid<GridRow>({
       columnIds: ["a"],
@@ -107,8 +107,16 @@ test("settle that adds rows clears history so undo cannot drop them", () => {
     result.current.undo()
   })
 
-  expect(result.current.rows.map(r => r.id)).toEqual(["r1", "r2"])
+  // Undo reverts the edit and keeps the loaded row.
+  const raw = () =>
+    result.current.rows.map(r => `${r.id}=${(r.a as CellState<string>).raw}`)
+  expect(raw()).toEqual(["r1=1", "r2=2"])
   expect(result.current.canUndo).toBe(false)
+
+  act(() => {
+    result.current.redo()
+  })
+  expect(raw()).toEqual(["r1=edited", "r2=2"])
 })
 
 test("typing into the focused cell keeps the selected range", () => {

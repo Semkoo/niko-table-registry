@@ -57,8 +57,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Pagination added after load.** A pager that appears after your data loads now turns pagination on.
 - **Row menus stay up to date.** A [row right-click menu](/examples/row-context-menu-table) shows its current items, not the ones from an earlier render.
 - **Row drag on very long lists.** Virtualized drag tables reach their last rows on lists of a million rows, and scrolling to a row finds it in the right table.
-- **Grid undo after loading more rows.** In the [server-side grid](/examples/server-side-grid), undo no longer drops rows that loaded after your edit.
-  - Loading new rows clears the undo history.
+- **Grid undo after loading more rows.** In the [server-side grid](/examples/server-side-grid), undo no longer drops rows that loaded after your edit. Undo and redo keep working.
 - **Grid saves an edit made while saving.** Pass the change set you saved to `reconcile` as `sent`, and an edit made while the save runs stays marked unsaved. See [Persistence](/examples/persistence-grid).
 - **Grid paste with stray quotes.** Pasting text with a quote mark inside a cell keeps the text as is.
 - **Grid range kept while editing.** Starting to edit the focused cell keeps your selected range.

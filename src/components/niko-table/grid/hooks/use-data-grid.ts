@@ -144,12 +144,14 @@ function historyReducer<TRow extends { id: string }>(
       if (isSameRowList(state.rows, next)) return state // converged → no change, no seq bump
       // …unless the settle added or removed rows (e.g. a server page load):
       // older snapshots lack those rows, so undoing into one would drop them
-      // and a change tracker would report them deleted.
+      // and a change tracker would report them deleted. Apply the same
+      // settle to every snapshot instead, so undo keeps the user's edits AND
+      // the loaded rows. Cost: one pass per snapshot, on id changes only.
       if (!hasSameIds(state.rows, next)) {
         return {
           rows: next,
-          past: [],
-          future: [],
+          past: state.past.map(action.updater),
+          future: state.future.map(action.updater),
           lastCommit: { kind: "bulk", seq },
         }
       }
@@ -230,7 +232,9 @@ export interface UseDataGrid<TRow extends GridRow> {
   /**
    * Replace the whole rows array (paste expand + fill, sort, etc.). Undoable by
    * default; pass `{ history: false }` to re-settle derived state (validation)
-   * without pushing an undo entry or clearing the redo stack.
+   * without pushing an undo entry or clearing the redo stack. If such an
+   * update adds or removes rows (a server page load), the updater also runs on
+   * every undo/redo snapshot, so keep it a pure function of the rows it gets.
    */
   updateRows: (
     updater: (rows: TRow[]) => TRow[],
