@@ -217,6 +217,17 @@
   }
 }
 
+/*
+ * starlight-theme-black sets every element in the page content to 15px
+ * (.sl-markdown-content *, layer black). Previews size their own text, like
+ * the app they show; utilities (text-xs, text-sm) still win.
+ */
+@layer components {
+  [data-preview-base] * {
+    font-size: inherit;
+  }
+}
+
 /* Dual-theme markup from highlightFile (lib/manual-installation-files.ts) */
 [data-theme="light"] .dark-only,
 [data-theme="dark"] .light-only,

@@ -245,7 +245,7 @@ export function TableSliderFilter<TData extends RowData>({
     <Popover>
       <PopoverTrigger
         render={
-          <Button variant="outline" size="sm" className="border-dashed" />
+          <Button variant="outline" size="sm" className="h-8 border-dashed" />
         }
       >
         {columnFilterValue ? (
