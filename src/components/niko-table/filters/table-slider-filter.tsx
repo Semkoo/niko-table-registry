@@ -28,6 +28,7 @@ import {
 } from "@/components/niko-table/primitives/popover"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/niko-table/primitives/slider"
+import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
 import type { DataTableColumn } from "../types"
@@ -116,6 +117,7 @@ export function TableSliderFilter<TData extends RowData>({
   const { min, max, step } = React.useMemo<Range & { step: number }>(() => {
     let minValue = 0
     let maxValue = 100
+    let fromData = false
 
     // Priority 1: Manual range prop (highest priority)
     if (manualRange && getIsValidRange(manualRange)) {
@@ -137,22 +139,15 @@ export function TableSliderFilter<TData extends RowData>({
     else if (facetedMin != null && facetedMax != null) {
       minValue = Number(facetedMin)
       maxValue = Number(facetedMax)
+      fromData = true
     }
 
-    // Calculate appropriate step size based on range
-    const rangeSize = maxValue - minValue
-    const calculatedStep =
-      rangeSize <= 20
-        ? 1
-        : rangeSize <= 100
-          ? Math.ceil(rangeSize / 20)
-          : Math.ceil(rangeSize / 50)
-
-    return {
+    return getSliderRange({
       min: minValue,
       max: maxValue,
-      step: manualStep ?? calculatedStep,
-    }
+      step: manualStep,
+      fromData,
+    })
   }, [
     defaultRange,
     manualRange,
@@ -347,11 +342,20 @@ export function TableSliderFilter<TData extends RowData>({
               )}
             </div>
           </div>
-          <Label htmlFor={`${id}-slider`} className="sr-only">
+          <Label
+            id={`${id}-slider-label`}
+            htmlFor={`${id}-slider`}
+            className="sr-only"
+          >
             {label} slider
           </Label>
           <Slider
             id={`${id}-slider`}
+            // Names the thumbs: a label's `for` can't point at a slider. Base UI
+            // passes aria-labelledby on to each thumb; React Aria points each
+            // thumb at the group, which only its aria-label names.
+            aria-labelledby={`${id}-slider-label`}
+            aria-label={`${label} slider`}
             min={min}
             max={max}
             step={step}
