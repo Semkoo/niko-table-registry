@@ -80,6 +80,16 @@ describe("pagination page size", () => {
     expect(screen.getByTestId("size").textContent).toBe("25")
   })
 
+  it("uses the first option when the table's size is not an option", () => {
+    render(
+      <DataTableRoot data={rows} columns={columns} getRowId={r => r.id}>
+        <DataTablePagination pageSizeOptions={[50, 100]} />
+        <PageSizeProbe />
+      </DataTableRoot>,
+    )
+    expect(screen.getByTestId("size").textContent).toBe("50")
+  })
+
   it("applies an explicit defaultPageSize", () => {
     render(
       <DataTableRoot data={rows} columns={columns} getRowId={r => r.id}>

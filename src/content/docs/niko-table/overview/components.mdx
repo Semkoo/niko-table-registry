@@ -53,16 +53,16 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 
 #### Props
 
-| Name                  | Type       | Default             | Description                                                                                                  |
-| --------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `pageSizeOptions`     | `number[]` | `[10, 25, 50, 100]` | Available page size options.                                                                                 |
-| `defaultPageSize`     | `number`   | -                   | Page size to start with. Leave it out to keep the size the table already has, such as one read from the URL. |
-| `totalCount`          | `number`   | -                   | Total count of items (for server-side pagination).                                                           |
-| `isLoading`           | `boolean`  | -                   | Loading state (overrides context loading).                                                                   |
-| `isFetching`          | `boolean`  | -                   | Fetching state (for TanStack Query).                                                                         |
-| `disableNextPage`     | `boolean`  | -                   | Explicitly disable next page button.                                                                         |
-| `disablePreviousPage` | `boolean`  | -                   | Explicitly disable previous page button.                                                                     |
-| `className`           | `string`   | -                   | Additional CSS classes.                                                                                      |
+| Name                  | Type       | Default             | Description                                                                                                                                                                           |
+| --------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pageSizeOptions`     | `number[]` | `[10, 25, 50, 100]` | Available page size options.                                                                                                                                                          |
+| `defaultPageSize`     | `number`   | -                   | Page size to start with. Leave it out to keep the size the table already has (such as one read from the URL) when it is one of `pageSizeOptions`; otherwise the first option is used. |
+| `totalCount`          | `number`   | -                   | Total count of items (for server-side pagination).                                                                                                                                    |
+| `isLoading`           | `boolean`  | -                   | Loading state (overrides context loading).                                                                                                                                            |
+| `isFetching`          | `boolean`  | -                   | Fetching state (for TanStack Query).                                                                                                                                                  |
+| `disableNextPage`     | `boolean`  | -                   | Explicitly disable next page button.                                                                                                                                                  |
+| `disablePreviousPage` | `boolean`  | -                   | Explicitly disable previous page button.                                                                                                                                              |
+| `className`           | `string`   | -                   | Additional CSS classes.                                                                                                                                                               |
 
 #### Event Handlers
 

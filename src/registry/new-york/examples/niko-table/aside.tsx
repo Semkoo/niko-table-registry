@@ -388,7 +388,7 @@ export default function AsideTableExample() {
         </DataTableAside>
       </div>
 
-      <DataTablePagination pageSizeOptions={[5, 10, 20]} />
+      <DataTablePagination pageSizeOptions={[5, 10, 20]} defaultPageSize={5} />
     </DataTableRoot>
   )
 }

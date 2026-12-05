@@ -296,7 +296,7 @@ export default function RowSelectionExample() {
           </DataTableEmptyBody>
         </DataTableBody>
       </DataTable>
-      <DataTablePagination pageSizeOptions={[5, 10, 20]} />
+      <DataTablePagination pageSizeOptions={[5, 10, 20]} defaultPageSize={5} />
     </DataTableRoot>
   )
 }

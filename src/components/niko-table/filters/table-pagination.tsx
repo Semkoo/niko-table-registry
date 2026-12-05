@@ -106,12 +106,14 @@ export function TablePagination<TData extends RowData>({
   const canGoPrevious =
     !disablePreviousPage && !isDisabled && table.getCanPreviousPage()
 
-  // Apply an explicit `defaultPageSize` on mount. Without one, keep whatever
-  // size the table starts with (it may come from the URL).
+  // On mount: an explicit `defaultPageSize` wins. Without one, keep the size
+  // the table starts with (it may come from the URL) when it is one of the
+  // options; otherwise use the first option, so the dropdown shows it.
   React.useEffect(() => {
-    if (defaultPageSizeProp !== undefined && pageSize !== defaultPageSizeProp) {
-      table.setPageSize(defaultPageSizeProp)
-    }
+    const start =
+      defaultPageSizeProp ??
+      (pageSizeOptions.includes(pageSize) ? pageSize : pageSizeOptions[0])
+    if (start !== undefined && pageSize !== start) table.setPageSize(start)
     onPaginationReady?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
