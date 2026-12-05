@@ -6,7 +6,6 @@ import InstallBar from "@/components/markdown/install-bar.astro"
 import { BlockToolbar } from "@/components/blocks/block-toolbar"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
-import BasePreviewNote from "@/components/markdown/base-switch/base-preview-note.astro"
 import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
 import { blocks } from "@/data/blocks"
 
@@ -64,8 +63,12 @@ const sources = await Promise.all(
     data-viewport="desktop"
   >
     <BlockToolbar viewHref={viewHref} client:load />
-    <div class="block-preview-panel nt-frame">
-      <InstallBar command={urlInstallCommands([name], "npx")} label={title} />
+    <div class="block-preview-panel nt-frame" data-preview-frame>
+      <InstallBar
+        command={urlInstallCommands([name], "npx")}
+        label={title}
+        previewBase
+      />
       <iframe
         class="block-preview-iframe mx-auto block w-full bg-background"
         src={viewHref}
@@ -74,10 +77,6 @@ const sources = await Promise.all(
         style="height: 640px"
       ></iframe>
     </div>
-    <BasePreviewNote
-      subject="block"
-      class="block-preview-note text-sm text-muted-foreground"
-    />
     <div class="block-code-panel flex flex-col gap-4">
       {sources.map(({ file, code }) => (
         <Code
@@ -106,8 +105,7 @@ const sources = await Promise.all(
 
 <style>
   [data-block-preview][data-state="preview"] .block-code-panel,
-  [data-block-preview][data-state="code"] .block-preview-panel,
-  [data-block-preview][data-state="code"] :global(.block-preview-note) {
+  [data-block-preview][data-state="code"] .block-preview-panel {
     display: none;
   }
   [data-viewport="tablet"] .block-preview-iframe {

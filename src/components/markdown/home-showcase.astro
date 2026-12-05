@@ -51,6 +51,7 @@ const views = [
   {views.map((view, i) => (
     <div
       class="showcase-frame nt-frame"
+      data-preview-frame
       role="tabpanel"
       id={`showcase-panel-${view.id}`}
       aria-labelledby={`showcase-tab-${view.id}`}
@@ -59,6 +60,7 @@ const views = [
       <InstallBar
         command={`npx shadcn@latest add @niko-table/${view.item}`}
         label={view.label}
+        previewBase
       />
 
       <div class="showcase-stage nt-stage">

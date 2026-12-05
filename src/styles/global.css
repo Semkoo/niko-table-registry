@@ -363,6 +363,18 @@
   background: none;
   padding: 0;
 }
+/* The base a live preview runs on, at the end of its top bar. */
+.nt-bar-base {
+  flex: none;
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
 .nt-bar-command {
   color: var(--foreground);
   /* The command never cuts off: it scrolls inside the bar instead. */

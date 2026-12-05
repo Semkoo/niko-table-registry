@@ -11,9 +11,11 @@ type Props = {
   command: string | Record<Base, string>
   /** What the command installs, for the copy button's accessible name. */
   label: string
+  /** Above a live preview: show the base it runs (BasePreview writes it). */
+  previewBase?: boolean
 }
 
-const { command, label } = Astro.props
+const { command, label, previewBase } = Astro.props
 const variants =
   typeof command === "string"
     ? [{ base: undefined, command }]
@@ -43,6 +45,15 @@ const variants =
       </button>
     </>
   ))}
+  {previewBase && (
+    <span
+      class="nt-bar-base"
+      data-preview-base-label
+      title="The base this preview runs on"
+    >
+      Base UI
+    </span>
+  )}
 </div>
 
 <script>
