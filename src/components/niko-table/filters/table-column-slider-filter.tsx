@@ -322,7 +322,10 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                 id={`${id}-slider`}
                 // Names the thumbs: a label's `for` can't point at a slider. Base UI
                 // passes aria-labelledby on to each thumb; React Aria points each
-                // thumb at the group, which only its aria-label names.
+                // thumb at the group, which only its aria-label names. The group role
+                // lets the root carry a name on Radix UI, whose root has no role (the
+                // other bases' roots are groups already).
+                role="group"
                 aria-labelledby={`${id}-slider-label`}
                 aria-label={`${derivedTitle} slider`}
                 min={min}

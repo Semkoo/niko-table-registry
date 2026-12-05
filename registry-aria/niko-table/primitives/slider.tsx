@@ -17,6 +17,8 @@ function Slider({
   min,
   max,
   disabled,
+  // React Aria's slider is a group already and doesn't take a role.
+  role: _role,
   ...props
 }: Omit<
   React.ComponentProps<typeof SliderPrimitive>,
@@ -35,6 +37,8 @@ function Slider({
   min?: number
   max?: number
   disabled?: boolean
+  /** Accepted for the other bases' roots; React Aria's is a group. */
+  role?: "group"
 }) {
   const toArray = (next: number | number[]) =>
     Array.isArray(next) ? next : [next]
