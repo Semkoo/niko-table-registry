@@ -1,4 +1,5 @@
-@layer base, starlight, black, theme, components, utilities;
+/* ui-sdk first: UI SDK injects its styles into it, so they lose to the site's (live previews on UI SDK). */
+@layer ui-sdk, base, starlight, black, theme, components, utilities;
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -7,6 +8,12 @@
 @import "@astrojs/starlight-tailwind";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/* Live previews on every base: each base's shadcn ui and Niko Table swaps. */
+@source "../previews";
+@source "../../registry-radix/niko-table";
+@source "../../registry-aria/niko-table";
+@source "../../registry-ui-sdk/niko-table";
 
 /* @custom-variant dark (&:where(.dark *)); */
 @custom-variant dark (&:where([data-theme="dark"] *));
