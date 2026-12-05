@@ -146,6 +146,23 @@ interface TableRootProps<TData extends RowData> extends Omit<
   onRowSelection?: (selectedRows: TData[]) => void
 }
 
+/**
+ * Latest-ref: a wrapper with a stable identity around a callback prop that
+ * may be a new function every render. It calls the latest one; its identity
+ * changes only when the prop is added or removed (undefined stays undefined).
+ */
+function useLatestCallback<TArgs extends unknown[], TReturn>(
+  fn: ((...args: TArgs) => TReturn) | undefined,
+): ((...args: TArgs) => TReturn) | undefined {
+  const ref = React.useRef(fn)
+  ref.current = fn
+  const has = fn !== undefined
+  return React.useMemo(
+    () => (has ? (...args: TArgs) => ref.current!(...args) : undefined),
+    [has],
+  )
+}
+
 // Internal component that handles hooks for direct props mode
 function DataTableRootInternal<TData extends RowData>({
   columns,
@@ -153,20 +170,21 @@ function DataTableRootInternal<TData extends RowData>({
   children,
   className,
   config,
-  getRowId,
   isLoading,
-  onGlobalFilterChange,
-  onPaginationChange,
-  onSortingChange,
-  onColumnVisibilityChange,
-  onColumnFiltersChange,
-  onRowSelectionChange,
-  onExpandedChange,
-  onGroupingChange,
-  onColumnOrderChange,
-  onColumnPinningChange,
-  onColumnSizingChange,
-  onRowSelection,
+  // Callback props, read through `useLatestCallback` below.
+  getRowId: getRowIdProp,
+  onGlobalFilterChange: onGlobalFilterChangeProp,
+  onPaginationChange: onPaginationChangeProp,
+  onSortingChange: onSortingChangeProp,
+  onColumnVisibilityChange: onColumnVisibilityChangeProp,
+  onColumnFiltersChange: onColumnFiltersChangeProp,
+  onRowSelectionChange: onRowSelectionChangeProp,
+  onExpandedChange: onExpandedChangeProp,
+  onGroupingChange: onGroupingChangeProp,
+  onColumnOrderChange: onColumnOrderChangeProp,
+  onColumnPinningChange: onColumnPinningChangeProp,
+  onColumnSizingChange: onColumnSizingChangeProp,
+  onRowSelection: onRowSelectionProp,
   // Destructured by name so the `tableOptions` memo depends on stable values
   // — depending on the whole `rest` bag invalidated the memo every render
   // and triggered the "state update on a component that hasn't mounted yet"
@@ -186,6 +204,26 @@ function DataTableRootInternal<TData extends RowData>({
   columns: DataTableColumns<TData>
   data: TData[]
 }) {
+  // Callers usually pass these inline (`getRowId={r => r.id}`), so each is a
+  // new function every render. They feed `tableOptions`; as memo deps they
+  // rebuilt it on every parent render, `useTable` then returned a new `table`,
+  // and every memo keyed on it re-ran (~400ms per grid click at 500k rows).
+  const getRowId = useLatestCallback(getRowIdProp)
+  const onGlobalFilterChange = useLatestCallback(onGlobalFilterChangeProp)
+  const onPaginationChange = useLatestCallback(onPaginationChangeProp)
+  const onSortingChange = useLatestCallback(onSortingChangeProp)
+  const onColumnVisibilityChange = useLatestCallback(
+    onColumnVisibilityChangeProp,
+  )
+  const onColumnFiltersChange = useLatestCallback(onColumnFiltersChangeProp)
+  const onRowSelectionChange = useLatestCallback(onRowSelectionChangeProp)
+  const onExpandedChange = useLatestCallback(onExpandedChangeProp)
+  const onGroupingChange = useLatestCallback(onGroupingChangeProp)
+  const onColumnOrderChange = useLatestCallback(onColumnOrderChangeProp)
+  const onColumnPinningChange = useLatestCallback(onColumnPinningChangeProp)
+  const onColumnSizingChange = useLatestCallback(onColumnSizingChangeProp)
+  const onRowSelection = useLatestCallback(onRowSelectionProp)
+
   // Memoize so `columns.some()` only runs when the columns array changes.
   const hasSelectColumn = React.useMemo(
     () => columns?.some(col => col.id === SYSTEM_COLUMN_IDS.SELECT) ?? false,
@@ -378,21 +416,6 @@ function DataTableRootInternal<TData extends RowData>({
     [onGlobalFilterChange],
   )
 
-  // Latest-ref: an inline `getRowId={r => r.id}` is a new function every
-  // render. As a memo dep it rebuilt `tableOptions`, so `table` changed
-  // identity on every parent render and every memo keyed on it re-ran — the
-  // faceted options walk ALL rows (~400ms per grid click at 500k rows).
-  const getRowIdRef = React.useRef(getRowId)
-  getRowIdRef.current = getRowId
-  const hasGetRowId = getRowId !== undefined
-  const stableGetRowId = React.useMemo(
-    () =>
-      hasGetRowId
-        ? (row: TData, index: number) => getRowIdRef.current!(row, index)
-        : undefined,
-    [hasGetRowId],
-  )
-
   // O(1) row-by-id lookup; Array.find()-per-selection is O(n × m) — ~500ms lag
   // at 10k rows × 100 selected. Built only when `onRowSelection` reads it: it
   // walks every row on each data change.
@@ -402,13 +425,13 @@ function DataTableRootInternal<TData extends RowData>({
     const map = new Map<string, TData>()
     data?.forEach((row, idx) => {
       const rowId =
-        stableGetRowId?.(row, idx) ??
+        getRowId?.(row, idx) ??
         (row as { id?: string | number }).id?.toString() ??
         String(idx)
       map.set(rowId, row)
     })
     return map
-  }, [data, stableGetRowId, hasOnRowSelection])
+  }, [data, getRowId, hasOnRowSelection])
 
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
@@ -753,7 +776,7 @@ function DataTableRootInternal<TData extends RowData>({
         (globalFilterFn as unknown as FilterFn<DataTableFeatures, TData>),
       // Use provided getRowId or fallback to checking for 'id' property, then index
       getRowId:
-        stableGetRowId ??
+        getRowId ??
         ((originalRow, index) => {
           // Try to use 'id' property if it exists
           const rowWithId = originalRow as { id?: string | number }
@@ -805,7 +828,7 @@ function DataTableRootInternal<TData extends RowData>({
       handleGroupingChange,
       onPaginationChange,
       handlePaginationChange,
-      stableGetRowId,
+      getRowId,
       manualGroupingProp,
       manualExpandingProp,
       // Use controlled state values - these update when either external or local state changes
