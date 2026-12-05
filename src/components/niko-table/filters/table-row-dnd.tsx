@@ -72,12 +72,6 @@ export function TableRowDndProvider<TData extends RowData>({
   // Stable across SSR + hydration — see TableColumnDndProvider.
   const dndContextId = React.useId()
 
-  const rows = table.getRowModel().rows
-  const dataIds = React.useMemo<UniqueIdentifier[]>(
-    () => rows.map(row => row.id),
-    [rows],
-  )
-
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
     useSensor(TouchSensor, {}),
@@ -88,15 +82,23 @@ export function TableRowDndProvider<TData extends RowData>({
     (event: DragEndEvent) => {
       const { active, over } = event
       if (active && over && active.id !== over.id) {
-        const oldIndex = dataIds.indexOf(active.id)
-        const newIndex = dataIds.indexOf(over.id)
+        // Look the rows up in `data` itself: their position on screen differs
+        // from their position in `data` once rows are filtered, sorted or paged.
+        const indexInData = (id: UniqueIdentifier) => {
+          const original =
+            table.getCoreRowModel().rowsById[String(id)]?.original
+          return original === undefined ? -1 : data.indexOf(original)
+        }
+        const oldIndex = indexInData(active.id)
+        const newIndex = indexInData(over.id)
+        if (oldIndex < 0 || newIndex < 0) return
         onReorder(arrayMove(data, oldIndex, newIndex), {
           activeId: active.id,
           overId: over.id,
         })
       }
     },
-    [dataIds, data, onReorder],
+    [table, data, onReorder],
   )
 
   return (

@@ -102,15 +102,17 @@ Comparing against the new baseline marks the kept rows as dirty again automatica
 
 ```tsx showLineNumbers
 const onSave = async () => {
-  const { created, updated, deleted } = changes.getChangeSet()
+  const sent = changes.getChangeSet()
+  const { created, updated, deleted } = sent
   const result = await saveEmployees({
     created: created.map(toEmployee),
     updated: updated.map(toEmployee),
     deleted,
   })
   // succeeded rows become clean; failed rows stay dirty (highlight them
-  // via changes.failedRowIds in getRowClassName)
-  changes.reconcile(result)
+  // via changes.failedRowIds in getRowClassName). `sent` keeps an edit
+  // typed while the save was running unsaved.
+  changes.reconcile({ ...result, sent })
   // mirror the successful writes into the local server snapshot
   // (or refetch) — the sync effect re-baselines from it
   setLoaded(applySuccessfulWrites)

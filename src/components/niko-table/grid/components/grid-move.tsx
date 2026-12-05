@@ -23,7 +23,9 @@ import {
   type MoveFeature,
 } from "../core/data-grid-features"
 import {
+  applyRowPatches,
   emptyCell,
+  sameBounds,
   type CellPosition,
   type CellState,
   type SelectionBounds,
@@ -110,12 +112,7 @@ export function DataGridMove() {
         }
       }
       if (patch.size === 0) return
-      env.grid.updateRows(rows =>
-        rows.map(row => {
-          const p = patch.get(row.id)
-          return p ? { ...row, ...p } : row
-        }),
-      )
+      env.grid.updateRows(rows => applyRowPatches(rows, patch))
       selectRange({
         minRow: source.minRow + dr,
         maxRow: source.maxRow + dr,
@@ -174,12 +171,14 @@ export function DataGridMove() {
           maxCol - source.maxColIndex,
         )
         moveOffsetRef.current = { dr, dc }
-        setMoveBounds({
+        const next = {
           minRow: source.minRow + dr,
           maxRow: source.maxRow + dr,
           minColIndex: source.minColIndex + dc,
           maxColIndex: source.maxColIndex + dc,
-        })
+        }
+        // Runs every frame: keep the old object when nothing moved.
+        setMoveBounds(prev => (sameBounds(prev, next) ? prev : next))
       }
     }
     moveRafRef.current = requestAnimationFrame(moveStep)

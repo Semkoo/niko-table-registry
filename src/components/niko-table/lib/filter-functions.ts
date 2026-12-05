@@ -89,11 +89,7 @@ export const extendedFilter: AnyFilterFn = (
     filterValue.value !== undefined
   ) {
     const filter = filterValue as ExtendedColumnFilter<RowData>
-    return applyFilterOperator(
-      row.getValue(columnId),
-      filter.operator,
-      filter.value,
-    )
+    return applyFilter(filter, row.getValue(columnId))
   }
 
   // Handle raw array filter values
@@ -222,24 +218,14 @@ const matchesGlobalFilter: AnyFilterFn = (
     if (filterValue.joinOperator === "or") {
       // Pure OR logic: at least one filter must match
       return filters.some((filter: ExtendedColumnFilter<RowData>) => {
-        const cellValue = row.getValue(filter.id)
-        return applyFilterOperator(
-          cellValue as string | number | boolean | null | undefined,
-          filter.operator,
-          filter.value as string | number | boolean | null | undefined,
-        )
+        return applyFilter(filter, row.getValue(filter.id))
       })
     } else if (filterValue.joinOperator === JOIN_OPERATORS.MIXED) {
       // Mixed logic: process with proper operator precedence (AND before OR)
       if (filters.length === 0) return true
       if (filters.length === 1) {
         const filter = filters[0]
-        const cellValue = row.getValue(filter.id)
-        return applyFilterOperator(
-          cellValue as string | number | boolean | null | undefined,
-          filter.operator,
-          filter.value as string | number | boolean | null | undefined,
-        )
+        return applyFilter(filter, row.getValue(filter.id))
       }
 
       // Apply mathematical precedence: AND has higher precedence than OR
@@ -270,12 +256,7 @@ const matchesGlobalFilter: AnyFilterFn = (
       // Evaluate each OR group (AND logic within each group)
       const groupResults = orGroups.map(andGroup => {
         return andGroup.every((filter: ExtendedColumnFilter<RowData>) => {
-          const cellValue = row.getValue(filter.id)
-          return applyFilterOperator(
-            cellValue as string | number | boolean | null | undefined,
-            filter.operator,
-            filter.value as string | number | boolean | null | undefined,
-          )
+          return applyFilter(filter, row.getValue(filter.id))
         })
       })
 
@@ -285,12 +266,7 @@ const matchesGlobalFilter: AnyFilterFn = (
 
     // Default to AND logic for other cases
     return filters.every((filter: ExtendedColumnFilter<RowData>) => {
-      const cellValue = row.getValue(filter.id)
-      return applyFilterOperator(
-        cellValue as string | number | boolean | null | undefined,
-        filter.operator,
-        filter.value as string | number | boolean | null | undefined,
-      )
+      return applyFilter(filter, row.getValue(filter.id))
     })
   }
 
@@ -327,19 +303,48 @@ const matchesGlobalFilter: AnyFilterFn = (
  * Apply filter operator to a cell value
  */
 function applyFilterOperator(
-  cellValue: string | number | boolean | null | undefined,
+  cellValue: string | number | boolean | null | undefined | readonly unknown[],
   operator: FilterOperator,
   filterValue: string | number | boolean | null | undefined | string[],
 ): boolean {
-  // Handle null/undefined cell values
+  // Handle null/undefined cell values. An empty cell is "not X" for every X,
+  // so the negative operators keep it.
   if (cellValue == null) {
     switch (operator) {
       case FILTER_OPERATORS.EMPTY:
+      case FILTER_OPERATORS.NEQ:
+      case FILTER_OPERATORS.NOT_IN:
+      case FILTER_OPERATORS.NOT_ILIKE:
         return true
-      case FILTER_OPERATORS.NOT_EMPTY:
-        return false
       default:
         return false
+    }
+  }
+
+  // Array cells (tags): the faceted options list each value on its own, so
+  // "is" / "has any of" match when ANY value matches, and the negative
+  // operators match when NONE does.
+  if (Array.isArray(cellValue)) {
+    const anyMatches = (op: FilterOperator) =>
+      cellValue.some(v =>
+        applyFilterOperator(
+          v as string | number | boolean | null | undefined,
+          op,
+          filterValue,
+        ),
+      )
+    switch (operator) {
+      case FILTER_OPERATORS.EQ:
+      case FILTER_OPERATORS.IN:
+        return anyMatches(operator)
+      case FILTER_OPERATORS.NEQ:
+        return !anyMatches(FILTER_OPERATORS.EQ)
+      case FILTER_OPERATORS.NOT_IN:
+        return !anyMatches(FILTER_OPERATORS.IN)
+      case FILTER_OPERATORS.EMPTY:
+        return cellValue.length === 0
+      case FILTER_OPERATORS.NOT_EMPTY:
+        return cellValue.length > 0
     }
   }
 
@@ -562,6 +567,55 @@ function applyFilterOperator(
 }
 
 /**
+ * A cell or filter value as a timestamp, or NaN. Accepts a Date, a number, a
+ * numeric string (what the date pickers store) or a date string. A bare
+ * "YYYY-MM-DD" is read as a local date, like the calendar, not UTC midnight.
+ */
+function toTimestamp(value: unknown): number {
+  if (value instanceof Date) return value.getTime()
+  if (typeof value === "number") return value
+  if (typeof value !== "string" || value.trim() === "") return NaN
+  if (/^-?\d+$/.test(value)) return Number(value)
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (ymd) return new Date(+ymd[1]!, +ymd[2]! - 1, +ymd[3]!).getTime()
+  return Date.parse(value)
+}
+
+/** Local midnight of a timestamp (NaN stays NaN). */
+function startOfDay(timestamp: number): number {
+  return isNaN(timestamp) ? NaN : new Date(timestamp).setHours(0, 0, 0, 0)
+}
+
+/**
+ * Apply one filter row to a cell. Date filters compare whole days: the
+ * calendar picks local midnight while cells usually carry a time, so "on or
+ * before Jul 10" must keep a Jul 10 noon row, and "after Jul 10" must not.
+ */
+function applyFilter(
+  filter: ExtendedColumnFilter<RowData>,
+  cellValue: unknown,
+  isDate = filter.variant === FILTER_VARIANTS.DATE ||
+    filter.variant === FILTER_VARIANTS.DATE_RANGE,
+): boolean {
+  const needsValue =
+    filter.operator !== FILTER_OPERATORS.EMPTY &&
+    filter.operator !== FILTER_OPERATORS.NOT_EMPTY
+  if (isDate && needsValue && cellValue != null) {
+    const day = startOfDay(toTimestamp(cellValue))
+    if (isNaN(day)) return false
+    const days = Array.isArray(filter.value)
+      ? filter.value.map(v => String(startOfDay(toTimestamp(v))))
+      : startOfDay(toTimestamp(filter.value))
+    return applyFilterOperator(day, filter.operator, days)
+  }
+  return applyFilterOperator(
+    cellValue as string | number | boolean | null | undefined,
+    filter.operator,
+    filter.value as string | number | boolean | null | undefined | string[],
+  )
+}
+
+/**
  * Filter function for number range (slider) filters
  * Handles array values [min, max] for range filtering
  */
@@ -622,53 +676,32 @@ export const dateRangeFilter: AnyFilterFn = (
     filterValue.operator &&
     filterValue.value !== undefined
   ) {
+    // A date column: compare whole days whatever the filter's variant says.
     const filter = filterValue as ExtendedColumnFilter<RowData>
-    return applyFilterOperator(
-      row.getValue(columnId),
-      filter.operator,
-      filter.value,
-    )
+    return applyFilter(filter, row.getValue(columnId), true)
   }
 
-  const rowValue = row.getValue(columnId)
-  if (!rowValue) return false
+  // Compare whole days: the picker gives local midnight, cells carry a time.
+  const rowDay = startOfDay(toTimestamp(row.getValue(columnId)))
+  if (isNaN(rowDay)) return false
 
-  // Handle Date objects - convert to timestamp
-  const rowTimestamp =
-    rowValue instanceof Date
-      ? rowValue.getTime()
-      : typeof rowValue === "number"
-        ? rowValue
-        : new Date(rowValue as string).getTime()
-
-  if (isNaN(rowTimestamp)) return false
-
-  // Handle array format [from, to] from date range picker
+  // Handle array format [from, to] from date range picker (both ends kept)
   if (Array.isArray(filterValue)) {
     if (filterValue.length === 2) {
-      const [from, to] = filterValue
-      const fromTime = Number(from)
-      const toTime = Number(to)
-      if (isNaN(fromTime) || isNaN(toTime)) return false
-      return rowTimestamp >= fromTime && rowTimestamp <= toTime
+      const fromDay = startOfDay(toTimestamp(filterValue[0]))
+      const toDay = startOfDay(toTimestamp(filterValue[1]))
+      if (isNaN(fromDay) || isNaN(toDay)) return false
+      return rowDay >= fromDay && rowDay <= toDay
     }
     // Single date in array
     if (filterValue.length === 1) {
-      const dateTime = Number(filterValue[0])
-      if (isNaN(dateTime)) return false
-      // Compare dates at day level (midnight to midnight)
-      const rowDate = new Date(rowTimestamp).setHours(0, 0, 0, 0)
-      const filterDate = new Date(dateTime).setHours(0, 0, 0, 0)
-      return rowDate === filterDate
+      return rowDay === startOfDay(toTimestamp(filterValue[0]))
     }
   }
 
   // Handle single timestamp
   if (typeof filterValue === "number") {
-    // Compare dates at day level (midnight to midnight)
-    const rowDate = new Date(rowTimestamp).setHours(0, 0, 0, 0)
-    const filterDate = new Date(filterValue).setHours(0, 0, 0, 0)
-    return rowDate === filterDate
+    return rowDay === startOfDay(filterValue)
   }
 
   // Fallback to extendedFilter for other formats

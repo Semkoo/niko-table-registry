@@ -132,8 +132,10 @@ import {
   JOIN_OPERATORS,
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
-import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
-import { serializeFiltersForUrl } from "@/components/niko-table/filters/table-filter-menu"
+import {
+  processFiltersForLogic,
+  serializeFiltersForUrl,
+} from "@/components/niko-table/lib/data-table"
 import type {
   DataTableColumnDef,
   ExtendedColumnFilter,

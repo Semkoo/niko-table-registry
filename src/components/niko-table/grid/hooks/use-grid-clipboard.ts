@@ -41,43 +41,55 @@ function encodeTsvCell(raw: string): string {
  * Split clipboard text into a matrix: rows on newlines, cells on tabs.
  * Quote-aware: a cell wrapped in double quotes may contain literal tabs and
  * newlines, and `""` escapes a quote (Excel/Sheets clipboard convention).
+ * A cell only counts as quoted when its closing quote is followed by a tab, a
+ * newline or the end of the text; otherwise its quotes are literal text, so
+ * plain-text sources (`"Best" seller`, a lone `"`) paste as typed.
  */
 export function parseTsv(text: string): string[][] {
   // Strip only ONE trailing newline (the terminator external editors append) —
   // NOT all of them, so a selection ending in blank rows round-trips.
-  const normalized = text.replace(/\r\n?/g, "\n").replace(/\n$/, "")
+  const s = text.replace(/\r\n?/g, "\n").replace(/\n$/, "")
   const rows: string[][] = []
   let row: string[] = []
-  let cell = ""
-  let inQuotes = false
-  for (let i = 0; i < normalized.length; i++) {
-    const ch = normalized[i]!
-    if (inQuotes) {
-      if (ch === '"') {
-        if (normalized[i + 1] === '"') {
-          cell += '"'
-          i++
+  let i = 0
+  for (;;) {
+    let cell: string | null = null
+    if (s[i] === '"') {
+      // Try to read a quoted cell; give up on a stray quote.
+      let value = ""
+      let j = i + 1
+      while (j < s.length) {
+        if (s[j] !== '"') {
+          value += s[j]
+          j++
+        } else if (s[j + 1] === '"') {
+          value += '"'
+          j += 2
         } else {
-          inQuotes = false
+          const next = s[j + 1]
+          if (next === undefined || next === "\t" || next === "\n") {
+            cell = value
+            i = j + 1
+          }
+          break
         }
-      } else {
-        cell += ch
       }
-    } else if (ch === '"' && cell === "") {
-      inQuotes = true
-    } else if (ch === "\t") {
-      row.push(cell)
-      cell = ""
-    } else if (ch === "\n") {
-      row.push(cell)
+    }
+    if (cell === null) {
+      // Literal cell: everything up to the next tab or newline.
+      let j = i
+      while (j < s.length && s[j] !== "\t" && s[j] !== "\n") j++
+      cell = s.slice(i, j)
+      i = j
+    }
+    row.push(cell)
+    if (i >= s.length) break
+    if (s[i] === "\n") {
       rows.push(row)
       row = []
-      cell = ""
-    } else {
-      cell += ch
     }
+    i++ // skip the tab or newline
   }
-  row.push(cell)
   rows.push(row)
   return rows
 }

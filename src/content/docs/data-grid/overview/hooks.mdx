@@ -62,7 +62,7 @@ const grid = useDataGrid<TRow extends GridRow>({
 | `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                          |
 | `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                           |
 
-`updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid).
+`updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid). Rows it adds, like a loaded page, are kept when you undo: the function also runs on the undo history, so keep it pure (no side effects, same output for the same rows).
 
 ### useGridColumns
 
@@ -91,7 +91,7 @@ Separate install: `@niko-table/data-table-grid-changes`. It reads `grid.lastComm
 const changes = useGridChanges(grid, { initialRows })
 changes.isDirty
 changes.getChangeSet() // { created, updated, deleted }
-changes.reconcile({ succeededIds, failedIds })
+changes.reconcile({ succeededIds, failedIds, sent }) // sent = the change set you saved
 ```
 
 ### Internal hooks

@@ -20,6 +20,7 @@ import {
   type ClipboardFeature,
 } from "../core/data-grid-features"
 import { parseTsv, serializeSelection } from "../hooks/use-grid-clipboard"
+import { applyRowPatches } from "../types/grid-cell"
 import type {
   CellState,
   CopiedRange,
@@ -193,12 +194,7 @@ export function DataGridClipboard({ resolveCell }: DataGridClipboardProps) {
         patchById.set(rowId, patch)
       }
       if (patchById.size === 0) return
-      grid.updateRows(rows =>
-        rows.map(row => {
-          const patch = patchById.get(row.id)
-          return patch ? { ...row, ...patch } : row
-        }),
-      )
+      grid.updateRows(rows => applyRowPatches(rows, patchById))
       setCopiedRange(null)
       // Flash the specific cells that received pasted values (cell-level for
       // value changes, the standard behavior), not whole rows. No scroll — user is here.

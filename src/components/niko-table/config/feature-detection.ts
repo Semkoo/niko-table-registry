@@ -118,6 +118,27 @@ const COMPONENT_FEATURES: Record<string, FeatureRequirements> = {
 }
 
 /**
+ * The displayName of a component element type, looking through `React.memo`
+ * (`type.type`) and `forwardRef` (`type.render`) wrappers, which are objects.
+ */
+function componentDisplayName(type: unknown): string | undefined {
+  if (typeof type === "function") {
+    return (type as ComponentType<unknown>).displayName
+  }
+  if (type === null || typeof type !== "object") return undefined
+  const wrapper = type as {
+    displayName?: string
+    type?: unknown
+    render?: unknown
+  }
+  return (
+    wrapper.displayName ??
+    componentDisplayName(wrapper.type) ??
+    componentDisplayName(wrapper.render)
+  )
+}
+
+/**
  * Walks the React tree to aggregate feature requirements declared by child
  * components (via displayName) and column header functions.
  */
@@ -145,11 +166,8 @@ export function detectFeaturesFromChildren(
     for (const child of childrenArray) {
       if (isValidElement(child)) {
         // Check if this component has feature requirements
-        if (typeof child.type === "function") {
-          const componentType = child.type as ComponentType<unknown> & {
-            displayName?: string
-          }
-          const displayName = componentType.displayName
+        const displayName = componentDisplayName(child.type)
+        if (displayName) {
           const componentFeatures = displayName
             ? COMPONENT_FEATURES[displayName]
             : undefined

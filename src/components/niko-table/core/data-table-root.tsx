@@ -34,7 +34,10 @@ import {
 import { TooltipProvider } from "@/components/niko-table/primitives/tooltip"
 import { cn } from "@/lib/utils"
 import React from "react"
-import { detectFeaturesFromChildren } from "../config/feature-detection"
+import {
+  detectFeaturesFromChildren,
+  type FeatureRequirements,
+} from "../config/feature-detection"
 import {
   DEFAULT_MIN_COLUMN_SIZE,
   FILTER_VARIANTS,
@@ -163,6 +166,46 @@ function useLatestCallback<TArgs extends unknown[], TReturn>(
   )
 }
 
+/**
+ * Keep the previous object while every key holds the same value (`===`).
+ * Callers pass `state={{ sorting, columnSizing }}` inline: a new object each
+ * render that would rebuild the table options, the table and every memoized
+ * row even when nothing in it changed.
+ */
+function useShallowStable<T extends object>(
+  value: T | undefined,
+): T | undefined {
+  const ref = React.useRef(value)
+  const prev = ref.current
+  const same =
+    prev === value ||
+    (prev !== undefined &&
+      value !== undefined &&
+      Object.keys(prev).length === Object.keys(value).length &&
+      (Object.keys(value) as (keyof T)[]).every(k => prev[k] === value[k]))
+  if (!same) ref.current = value
+  return ref.current
+}
+
+/**
+ * `current` plus any feature `found` turns on that `current` lacks. Returns
+ * `current` itself when nothing is new, so memos keyed on it stay put.
+ */
+function addNewFeatures(
+  current: FeatureRequirements,
+  found: FeatureRequirements,
+): FeatureRequirements {
+  const added = (Object.keys(found) as (keyof FeatureRequirements)[]).filter(
+    key => found[key] && !current[key],
+  )
+  if (added.length === 0) return current
+  const next = { ...current }
+  for (const key of added) {
+    ;(next as Record<string, unknown>)[key] = found[key]
+  }
+  return next
+}
+
 // Internal component that handles hooks for direct props mode
 function DataTableRootInternal<TData extends RowData>({
   columns,
@@ -189,7 +232,7 @@ function DataTableRootInternal<TData extends RowData>({
   // — depending on the whole `rest` bag invalidated the memo every render
   // and triggered the "state update on a component that hasn't mounted yet"
   // warning under React 19 + Strict Mode + Turbopack HMR.
-  state: restState,
+  state: restStateProp,
   initialState: restInitialState,
   globalFilterFn: restGlobalFilterFn,
   // Lifted out of the passthrough bag: these are emitted after the spread in
@@ -208,6 +251,7 @@ function DataTableRootInternal<TData extends RowData>({
   // new function every render. They feed `tableOptions`; as memo deps they
   // rebuilt it on every parent render, `useTable` then returned a new `table`,
   // and every memo keyed on it re-ran (~400ms per grid click at 500k rows).
+  const restState = useShallowStable(restStateProp)
   const getRowId = useLatestCallback(getRowIdProp)
   const onGlobalFilterChange = useLatestCallback(onGlobalFilterChangeProp)
   const onPaginationChange = useLatestCallback(onPaginationChangeProp)
@@ -297,15 +341,21 @@ function DataTableRootInternal<TData extends RowData>({
     typeof detectFeaturesFromChildren
   > | null>(null)
 
-  // Only detect features once on mount (children structure is stable)
+  // Columns (header functions, the costly part) are checked once on mount.
   if (detectedFeaturesRef.current === null) {
     detectedFeaturesRef.current = detectFeaturesFromChildren(children, columns)
   }
+  // Children are walked again when they change (cheap; cached by identity),
+  // so a piece rendered later, like `{rows.length > 0 && <DataTablePagination/>}`,
+  // still turns its feature on. Features only ever turn on.
+  detectedFeaturesRef.current = addNewFeatures(
+    detectedFeaturesRef.current,
+    detectFeaturesFromChildren(children),
+  )
+  const detectedFeatures = detectedFeaturesRef.current
 
   // Memoize merged feature object so tableOptions stays stable.
   const detectFeatures = React.useMemo(() => {
-    const detectedFeatures = detectedFeaturesRef.current ?? {}
-
     const features = {
       // Use config first, then explicit props, then detected features, then defaults
       enablePagination:
@@ -348,7 +398,7 @@ function DataTableRootInternal<TData extends RowData>({
     }
 
     return features
-  }, [finalConfig])
+  }, [finalConfig, detectedFeatures])
 
   // State management
   const [globalFilter, setGlobalFilter] = React.useState<GlobalFilter>(
@@ -415,23 +465,6 @@ function DataTableRootInternal<TData extends RowData>({
     },
     [onGlobalFilterChange],
   )
-
-  // O(1) row-by-id lookup; Array.find()-per-selection is O(n × m) — ~500ms lag
-  // at 10k rows × 100 selected. Built only when `onRowSelection` reads it: it
-  // walks every row on each data change.
-  const hasOnRowSelection = onRowSelection !== undefined
-  const rowIdMap = React.useMemo(() => {
-    if (!hasOnRowSelection) return null
-    const map = new Map<string, TData>()
-    data?.forEach((row, idx) => {
-      const rowId =
-        getRowId?.(row, idx) ??
-        (row as { id?: string | number }).id?.toString() ??
-        String(idx)
-      map.set(rowId, row)
-    })
-    return map
-  }, [data, getRowId, hasOnRowSelection])
 
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
@@ -527,22 +560,6 @@ function DataTableRootInternal<TData extends RowData>({
     },
     [],
   )
-
-  // Fire `onRowSelection` only on user-driven changes — skip the initial mount.
-  const skipInitialRowSelectionRef = React.useRef(true)
-  React.useEffect(() => {
-    if (!isMountedRef.current) return
-    if (skipInitialRowSelectionRef.current) {
-      skipInitialRowSelectionRef.current = false
-      return
-    }
-    if (!onRowSelection) return
-    const selectedRows = Object.keys(rowSelection)
-      .filter(key => rowSelection[key])
-      .map(key => rowIdMap?.get(key))
-      .filter((row): row is TData => row !== undefined)
-    onRowSelection(selectedRows)
-  }, [rowSelection, rowIdMap, onRowSelection])
 
   /**
    * Auto-apply filterFn based on meta.variant if not explicitly provided
@@ -851,6 +868,28 @@ function DataTableRootInternal<TData extends RowData>({
   // incompatible-library here — TanStack manages its own memoization (expected).
 
   const table = useTable<DataTableFeatures, TData>(tableOptions)
+
+  // Fire `onRowSelection` when the selection changes (not on mount). Watch
+  // the selection the table actually uses, so it fires in controlled mode
+  // too, and resolve ids through the table so selected sub-rows are found.
+  const lastRowSelectionRef = React.useRef(controlledRowSelection)
+  React.useEffect(() => {
+    // Same object as last time (mount, or a Strict Mode re-run): no change.
+    if (lastRowSelectionRef.current === controlledRowSelection) return
+    lastRowSelectionRef.current = controlledRowSelection
+    if (!onRowSelection) return
+    // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
+    // `data` (a server page that moved on), and a selection can keep such ids.
+    const rowsById = table.getCoreRowModel().rowsById
+    const selectedRows = Object.keys(controlledRowSelection)
+      .filter(id => controlledRowSelection[id])
+      .map(id => rowsById[id]?.original)
+      .filter((row): row is TData => row !== undefined)
+    onRowSelection(selectedRows)
+    // `table` changes identity on every state change; the selection is the
+    // trigger, and this render's `table` already holds it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlledRowSelection, onRowSelection])
 
   return (
     <DataTableProvider

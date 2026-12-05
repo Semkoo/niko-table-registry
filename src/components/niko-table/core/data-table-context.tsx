@@ -235,7 +235,7 @@ export function useDataTable<
 }
 
 // A const object, not an enum: Vite's default tsconfig sets erasableSyntaxOnly, which rejects enums.
-export const DataTableActions = {
+const DataTableActions = {
   SET: 0,
   SET_IS_LOADING: 1,
 } as const
@@ -352,12 +352,18 @@ export function DataTableProvider<TData extends RowData>({
     (el: HTMLElement | null) => setScrollContainer(el),
     [],
   )
+  // Read by `scrollRowIntoView` (stable) so it searches this table only.
+  const scrollContainerRef = React.useRef(scrollContainer)
+  scrollContainerRef.current = scrollContainer
   const scrollRowIntoView = useCallback<ScrollRowIntoView>((index, opts) => {
     if (rowScrollerRef.current) {
       rowScrollerRef.current(index, opts)
       return
     }
-    if (typeof document !== "undefined") {
+    // Search this table's own container: a page-wide query would scroll the
+    // first table on the page that has a row at this index.
+    const root = scrollContainerRef.current
+    if (root) {
       // Virtualized rows carry `data-index`; plain body rows carry
       // `data-row-index` — match either so the DOM fallback works for both.
       // Map the virtualizer-style `align` onto scrollIntoView's `block`.
@@ -365,7 +371,7 @@ export function DataTableProvider<TData extends RowData>({
         opts?.align === undefined || opts.align === "auto"
           ? "nearest"
           : opts.align
-      document
+      root
         .querySelector(`[data-index="${index}"], [data-row-index="${index}"]`)
         ?.scrollIntoView({ block })
     }

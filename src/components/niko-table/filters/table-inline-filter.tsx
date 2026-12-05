@@ -50,12 +50,16 @@ import {
   SelectValue,
 } from "@/components/niko-table/primitives/select"
 import {
+  createFilterId,
   getDefaultFilterOperator,
   getFilterOperators,
-  processFiltersForLogic,
 } from "../lib/data-table"
 import { formatDate } from "../lib/format"
 import { useKeyboardShortcut } from "../hooks/use-keyboard-shortcut"
+import {
+  useInitialFilters,
+  useSyncFiltersWithTable,
+} from "../hooks/use-sync-filters-with-table"
 import { cn } from "@/lib/utils"
 import {
   FILTER_OPERATORS,
@@ -73,248 +77,6 @@ import type {
   Option,
 } from "../types"
 import { TableRangeFilter } from "./table-range-filter"
-
-// Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
-declare const process: { env: { NODE_ENV?: string } }
-
-/* --------------------------------- Utilities -------------------------------- */
-
-/**
- * Create a deterministic filter ID based on filter properties
- * This ensures filters can be shared via URL and will have consistent IDs
- */
-function createFilterId<TData extends RowData>(
-  filter: Omit<ExtendedColumnFilter<TData>, "filterId">,
-  index?: number,
-): string {
-  // Create a deterministic ID based on filter properties
-  // Using a combination that should be unique for each filter configuration
-  const valueStr =
-    typeof filter.value === "string"
-      ? filter.value
-      : JSON.stringify(filter.value)
-
-  // Include index as a fallback to ensure uniqueness for URL sharing
-  const indexSuffix = typeof index === "number" ? `-${index}` : ""
-
-  return `${filter.id}-${filter.operator}-${filter.variant}-${valueStr}${indexSuffix}`
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .replace(/-+/g, "-")
-    .substring(0, 100) // Limit length to avoid extremely long IDs
-}
-
-/**
- * Type for filters without filterId (for URL serialization)
- */
-type FilterWithoutId<TData extends RowData> = Omit<
-  ExtendedColumnFilter<TData>,
-  "filterId"
->
-
-/**
- * Normalize filters loaded from URL by ensuring they have filterId
- * If filterId is missing, generate it deterministically
- *
- * This allows filters to be stored in URL without filterId, making URLs shorter
- * and more robust. The filterId is auto-generated when filters are loaded.
- *
- * @param filters - Filters that may or may not have filterId
- * @returns Filters with guaranteed filterId values
- */
-function normalizeFiltersFromUrl<TData extends RowData>(
-  filters: (FilterWithoutId<TData> | ExtendedColumnFilter<TData>)[],
-): ExtendedColumnFilter<TData>[] {
-  return filters.map((filter, index) => {
-    // If filterId is missing, generate it
-    if (!("filterId" in filter) || !filter.filterId) {
-      return {
-        ...filter,
-        filterId: createFilterId(filter, index),
-      } as ExtendedColumnFilter<TData>
-    }
-    return filter as ExtendedColumnFilter<TData>
-  })
-}
-
-/* -------------------------------- Custom Hooks ------------------------------ */
-
-/**
- * Hook to initialize filters from table state (for URL restoration)
- * Replaces the initialization useEffect with derived state
- *
- * @description This hook runs ONCE on mount to extract initial filter state from:
- * 1. Controlled filters (if provided via props)
- * 2. Table's globalFilter (for OR logic filters)
- * 3. Table's columnFilters (for AND logic filters)
- *
- * @debug Check React DevTools > Components > useInitialFilters to see returned value
- */
-function useInitialFilters<TData extends RowData>(
-  table: DataTableInstance<TData>,
-  controlledFilters?: ExtendedColumnFilter<TData>[],
-): ExtendedColumnFilter<TData>[] {
-  const initialFilters = React.useMemo(() => {
-    if (controlledFilters) {
-      const normalized = normalizeFiltersFromUrl(controlledFilters)
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[TableInline useInitialFilters] Using controlled filters:",
-          normalized,
-        )
-      }
-      return normalized
-    }
-
-    const globalFilter = table.state.globalFilter
-    if (
-      globalFilter &&
-      typeof globalFilter === "object" &&
-      "filters" in globalFilter
-    ) {
-      const filterObj = globalFilter as {
-        filters: (FilterWithoutId<TData> | ExtendedColumnFilter<TData>)[]
-      }
-      const normalized = normalizeFiltersFromUrl(filterObj.filters)
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[TableInline useInitialFilters] Extracted from globalFilter:",
-          normalized,
-        )
-      }
-      return normalized
-    }
-
-    const columnFilters = table.state.columnFilters
-    if (columnFilters && columnFilters.length > 0) {
-      const extractedFilters = columnFilters
-        .map(cf => cf.value)
-        .filter(
-          (v): v is FilterWithoutId<TData> | ExtendedColumnFilter<TData> =>
-            v !== null && typeof v === "object" && "id" in v,
-        )
-      if (extractedFilters.length > 0) {
-        const normalized = normalizeFiltersFromUrl(extractedFilters)
-        if (process.env.NODE_ENV === "development") {
-          console.log(
-            "[TableInline useInitialFilters] Extracted from columnFilters:",
-            normalized,
-          )
-        }
-        return normalized
-      }
-    }
-
-    if (process.env.NODE_ENV === "development") {
-      console.log("[TableInline useInitialFilters] No initial filters found")
-    }
-    return []
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return initialFilters
-}
-
-/**
- * Hook to sync filters with table state
- * Replaces multiple useEffect hooks with a single focused effect
- *
- * @description Manages synchronization between filter state and TanStack Table:
- * - Updates table.meta.joinOperator for the global filter function
- * - In uncontrolled mode: updates table's globalFilter or columnFilters based on join operators
- * - In controlled mode: only updates table.meta (parent handles table state)
- *
- * @debug
- * - Check table.state.globalFilter to see OR filters
- * - Check table.state.columnFilters to see AND filters
- * - Check table.options.meta.joinOperator to see current join logic
- */
-function useSyncFiltersWithTable<TData extends RowData>(
-  table: DataTableInstance<TData>,
-  filters: ExtendedColumnFilter<TData>[],
-  isControlled: boolean,
-) {
-  // Use core utility to process filters and determine logic
-  const filterLogic = React.useMemo(
-    () => processFiltersForLogic(filters),
-    [filters],
-  )
-
-  // Update table meta (happens during render, safe mutation)
-  if (table.options.meta) {
-    table.options.meta.hasIndividualJoinOperators = true
-
-    table.options.meta.joinOperator = filterLogic.joinOperator
-  }
-
-  // Read the latest table inside the effect without depending on it:
-  // TanStack v9 hands out a new table object on every state change, so a
-  // `table` dependency would re-run this write forever (two filters on one
-  // column write a fresh globalFilter object each time).
-  const tableRef = React.useRef(table)
-  React.useLayoutEffect(() => {
-    tableRef.current = table
-  })
-
-  // Sync with table state only when filters change (and not in controlled mode)
-  React.useEffect(() => {
-    const table = tableRef.current
-    if (isControlled) {
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[TableInline useSyncFiltersWithTable] Controlled mode - skipping table sync",
-        )
-      }
-      return
-    }
-
-    if (process.env.NODE_ENV === "development") {
-      console.log("[TableInline useSyncFiltersWithTable] Syncing filters:", {
-        filterCount: filters.length,
-        hasOrFilters: filterLogic.hasOrFilters,
-        hasSameColumnFilters: filterLogic.hasSameColumnFilters,
-        joinOperator: filterLogic.joinOperator,
-      })
-    }
-
-    // Use core utility to determine routing
-    if (filterLogic.shouldUseGlobalFilter) {
-      table.resetColumnFilters()
-
-      table.setGlobalFilter({
-        filters: filterLogic.processedFilters,
-        joinOperator: filterLogic.joinOperator,
-      })
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[TableInline useSyncFiltersWithTable] Set globalFilter (OR/MIXED logic)",
-          {
-            hasOrFilters: filterLogic.hasOrFilters,
-            hasSameColumnFilters: filterLogic.hasSameColumnFilters,
-          },
-        )
-      }
-    } else {
-      table.setGlobalFilter("")
-      const columnFilters = filterLogic.processedFilters.map(filter => ({
-        id: filter.id,
-        value: {
-          operator: filter.operator,
-          value: filter.value,
-          id: filter.id,
-          filterId: filter.filterId,
-          joinOperator: filter.joinOperator,
-        },
-      }))
-      table.setColumnFilters(columnFilters)
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[TableInline useSyncFiltersWithTable] Set columnFilters (AND logic)",
-        )
-      }
-    }
-  }, [filters, filterLogic, isControlled])
-}
 
 export interface TableInlineProps<
   TData extends RowData,
@@ -742,7 +504,7 @@ function TableInlineFilterItem<TData extends RowData>({
               title="Change field"
               variant="ghost"
               size="sm"
-              className="rounded-none rounded-l-md border border-r-0 font-normal dark:bg-input/30"
+              className="rounded-none rounded-l-md border border-r-0 border-input font-normal dark:bg-input/30"
             />
           }
         >
@@ -824,7 +586,7 @@ function TableInlineFilterItem<TData extends RowData>({
           title="Change operator"
           aria-controls={operatorListboxId}
           size="sm"
-          className="rounded-none border-r-0 px-2.5 lowercase [&_svg]:hidden"
+          className="rounded-none border-r-0 px-2.5 lowercase shadow-none [&_svg]:hidden"
         >
           <SelectValue placeholder={filter.operator} />
         </SelectTrigger>
@@ -856,7 +618,7 @@ function TableInlineFilterItem<TData extends RowData>({
         title={`Remove ${columnMeta?.label ?? column.id} filter`}
         variant="ghost"
         size="sm"
-        className="h-full rounded-none rounded-r-md border border-l-0 px-1.5 font-normal dark:bg-input/30"
+        className="h-full rounded-none rounded-r-md border border-l-0 border-input px-1.5 font-normal dark:bg-input/30"
         onClick={() => onFilterRemove(filter.filterId)}
       >
         <X className="size-3.5" />
@@ -992,7 +754,7 @@ function onFilterInputRender<TData extends RowData>({
           filter.operator === FILTER_OPERATORS.EMPTY ? "empty" : "not empty"
         }`}
         aria-live="polite"
-        className="h-full w-16 rounded-none border bg-transparent px-1.5 py-0.5 text-muted-foreground dark:bg-input/30"
+        className="h-full w-16 rounded-none border border-input bg-transparent px-1.5 py-0.5 text-muted-foreground dark:bg-input/30"
       />
     )
   }
@@ -1092,7 +854,7 @@ function onFilterInputRender<TData extends RowData>({
                 aria-controls={inputListboxId}
                 variant="ghost"
                 size="sm"
-                className="h-full min-w-16 rounded-none border px-1.5 font-normal dark:bg-input/30"
+                className="h-full min-w-16 rounded-none border border-input px-1.5 font-normal dark:bg-input/30"
               />
             }
           >
@@ -1197,7 +959,7 @@ function onFilterInputRender<TData extends RowData>({
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  "h-full rounded-none border px-1.5 font-normal dark:bg-input/30",
+                  "h-full rounded-none border border-input px-1.5 font-normal dark:bg-input/30",
                   !filter.value && "text-muted-foreground",
                 )}
               />

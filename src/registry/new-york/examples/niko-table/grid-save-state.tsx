@@ -144,7 +144,8 @@ function GridSaveStateInner({ onReset }: { onReset: () => void }) {
   const [save, setSave] = React.useState<SaveState>({ phase: "idle" })
 
   const onSave = React.useCallback(async () => {
-    const { created, updated, deleted } = changes.getChangeSet()
+    const sent = changes.getChangeSet()
+    const { created, updated, deleted } = sent
     setSave({ phase: "saving" })
 
     await new Promise(r => setTimeout(r, 700))
@@ -156,7 +157,7 @@ function GridSaveStateInner({ onReset }: { onReset: () => void }) {
       ...deleted,
     ]
 
-    changes.reconcile({ succeededIds, failedIds })
+    changes.reconcile({ succeededIds, failedIds, sent })
     setSave({
       phase: "saved",
       createdOk: succeededIds.filter(id => created.some(r => r.id === id))

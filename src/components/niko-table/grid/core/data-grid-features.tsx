@@ -121,6 +121,45 @@ export function useDataGridFeatures(): GridFeatures {
   return ctx
 }
 
+type Fields = Record<string, unknown>
+const isFn = (v: unknown): v is (...args: unknown[]) => unknown =>
+  typeof v === "function"
+
+/** True when `a` and `b` have the same keys, the same data values, and a
+ *  function in the same places (function identity is ignored). */
+function sameData(a: Fields, b: Fields): boolean {
+  const keys = Object.keys(b)
+  if (Object.keys(a).length !== keys.length) return false
+  return keys.every(k =>
+    isFn(b[k]) ? isFn(a[k]) : !isFn(a[k]) && a[k] === b[k],
+  )
+}
+
+/**
+ * Feature handlers often close over the selection, so their identity changes
+ * on every move. Registering each new payload would re-render the whole grid
+ * a second time per move. This returns a payload whose handlers are stable
+ * wrappers calling the latest handler, and whose identity changes only when
+ * a data field (bounds, flags) changes.
+ */
+function useStablePayload<T extends object>(payload: T): T {
+  const latestRef = React.useRef<Fields>(payload as Fields)
+  latestRef.current = payload as Fields
+  const stableRef = React.useRef<Fields | null>(null)
+
+  const next = payload as Fields
+  if (stableRef.current === null || !sameData(stableRef.current, next)) {
+    const stable: Fields = {}
+    for (const [k, v] of Object.entries(next)) {
+      stable[k] = isFn(v)
+        ? (...args: unknown[]) => (latestRef.current[k] as typeof v)(...args)
+        : v
+    }
+    stableRef.current = stable
+  }
+  return stableRef.current as T
+}
+
 /**
  * Publish a feature payload while mounted; unregisters on unmount. Feature
  * components memoize their payload and call this once.
@@ -135,10 +174,11 @@ export function useRegisterGridFeature<K extends keyof GridFeatures>(
       "Grid feature components (DataGridClipboard, DataGridFillHandle, …) must be placed inside <DataGrid>",
     )
   }
+  const stablePayload = useStablePayload(payload)
   React.useEffect(() => {
-    register(key, payload)
+    register(key, stablePayload)
     return () => register(key, undefined)
-  }, [register, key, payload])
+  }, [register, key, stablePayload])
 }
 
 // ---------------------------------------------------------------------------

@@ -60,7 +60,7 @@ export function getScrollTopForOffset(
   return Math.round(Math.min(maxScroll, Math.max(0, top)))
 }
 
-export function getJumpThreshold(clientHeight: number) {
+function getJumpThreshold(clientHeight: number) {
   return Math.max(JUMP_VIEWPORTS * clientHeight, MIN_JUMP_PX)
 }
 

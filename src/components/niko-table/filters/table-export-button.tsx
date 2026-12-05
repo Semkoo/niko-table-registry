@@ -99,8 +99,9 @@ export function escapeCsvValue(value: unknown): string {
 
   // Default: treat as string, neutralise formulas, then escape quotes
   const str = neutralizeFormula(String(value))
-  // Wrap in quotes if the value contains commas, quotes, or newlines
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  // Wrap in quotes if the value contains commas, quotes, or line breaks
+  // (a lone \r also ends a row in Excel)
+  if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`
   }
   return str
@@ -153,9 +154,11 @@ export function exportTableToCSV<TData extends RowData>(
     useHeaderLabels = false,
   } = opts
 
-  // Retrieve columns, filtering out excluded ones
+  // Data columns only: display columns (select, actions) have no value and
+  // would export as empty columns. Then drop the excluded ones.
   const columns = table
     .getAllLeafColumns()
+    .filter(column => column.accessorFn !== undefined)
     .filter(column => !excludeColumns.includes(column.id as keyof TData))
 
   // Build header row — use meta.label when available and useHeaderLabels is true
@@ -174,10 +177,11 @@ export function exportTableToCSV<TData extends RowData>(
   // Column IDs for value lookup
   const columnIds = columns.map(column => column.id)
 
-  // Build data rows
+  // Build data rows: every filtered, sorted row on every page, not just the
+  // current page (`getRowModel` is paginated)
   const rows = onlySelected
     ? table.getFilteredSelectedRowModel().rows
-    : table.getRowModel().rows
+    : table.getPrePaginatedRowModel().rows
 
   const dataRows = rows.map(row =>
     columnIds.map(id => escapeCsvValue(row.getValue(id))).join(","),

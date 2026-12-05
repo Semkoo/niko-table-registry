@@ -4,7 +4,9 @@ import { codeToHtml } from "shiki"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
-const EXCLUDED_FILES = ["README.md"]
+// Tests are ours, not part of what users copy: they import vitest and
+// testing-library, which the user's app may not have.
+const EXCLUDED_FILES = ["README.md", "__tests__"]
 
 export type ManualInstallationFile = {
   /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */

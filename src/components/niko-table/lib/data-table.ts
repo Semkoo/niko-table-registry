@@ -318,3 +318,74 @@ export function processFiltersForLogic<TData>(
     joinOperator,
   }
 }
+
+/* ----------------------------- URL filter state ----------------------------- */
+
+/** A filter as stored in a URL: `filterId` is optional (regenerated on load). */
+export type FilterWithoutId<TData> = Omit<
+  ExtendedColumnFilter<TData>,
+  "filterId"
+>
+
+/**
+ * Create a deterministic filter ID based on filter properties, so filters
+ * shared via URL get consistent IDs.
+ */
+export function createFilterId<TData>(
+  filter: FilterWithoutId<TData>,
+  index?: number,
+): string {
+  const valueStr =
+    typeof filter.value === "string"
+      ? filter.value
+      : JSON.stringify(filter.value)
+  // Include index as a fallback to ensure uniqueness for URL sharing
+  const indexSuffix = typeof index === "number" ? `-${index}` : ""
+  return `${filter.id}-${filter.operator}-${filter.variant}-${valueStr}${indexSuffix}`
+}
+
+/** True for an object with the string `id` and `operator` every filter needs. */
+function isFilterLike<TData>(value: unknown): value is FilterWithoutId<TData> {
+  if (value === null || typeof value !== "object") return false
+  const { id, operator } = value as Record<string, unknown>
+  return typeof id === "string" && typeof operator === "string"
+}
+
+/**
+ * Normalize filters loaded from a URL (or any untrusted source): drop entries
+ * that aren't filter objects and generate a `filterId` where it's missing.
+ * Anything other than an array yields `[]`, so a hand-edited URL can't crash
+ * the page. Returns the input array as-is when every entry is already valid.
+ */
+export function normalizeFiltersFromUrl<TData>(
+  filters: unknown,
+): ExtendedColumnFilter<TData>[] {
+  if (!Array.isArray(filters)) return []
+  const valid = filters.filter(isFilterLike<TData>)
+  const hasAllIds = valid.every(
+    (f): f is ExtendedColumnFilter<TData> => "filterId" in f && !!f.filterId,
+  )
+  // Keep the caller's array reference when nothing needs changing.
+  if (hasAllIds && valid.length === filters.length) {
+    return filters as ExtendedColumnFilter<TData>[]
+  }
+  return valid.map((filter, index) =>
+    "filterId" in filter && filter.filterId
+      ? (filter as ExtendedColumnFilter<TData>)
+      : { ...filter, filterId: createFilterId(filter, index) },
+  )
+}
+
+/**
+ * Serialize filters for a URL without `filterId` (shorter URLs);
+ * `normalizeFiltersFromUrl` regenerates it on load.
+ */
+export function serializeFiltersForUrl<TData>(
+  filters: ExtendedColumnFilter<TData>[],
+): FilterWithoutId<TData>[] {
+  return filters.map(filter => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { filterId, ...filterWithoutId } = filter
+    return filterWithoutId
+  })
+}

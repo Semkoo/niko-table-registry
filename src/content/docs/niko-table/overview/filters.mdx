@@ -99,13 +99,13 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
 #### URL serialization helpers
 
-The module also exports two helpers to save menu filters (URL params, controlled state):
+`lib/data-table` exports two helpers to save menu filters (URL params, controlled state). `normalizeFiltersFromUrl` also drops anything that isn't a filter, so a hand-edited URL can't crash the page:
 
 ```tsx showLineNumbers
 import {
   normalizeFiltersFromUrl,
   serializeFiltersForUrl,
-} from "@/components/niko-table/filters/table-filter-menu"
+} from "@/components/niko-table/lib/data-table"
 
 // Writing: strip filterId to keep URLs short
 const urlFilters = serializeFiltersForUrl(filters)
@@ -446,7 +446,7 @@ import { TableClearFilter } from "@/components/niko-table/filters/table-clear-fi
 
 ### TableExportButton
 
-The core CSV export button.
+The core CSV export button. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions. `exportTableToCSV` below does the same.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-export-button.tsx`} external>Source Code ↗</DocsLink>

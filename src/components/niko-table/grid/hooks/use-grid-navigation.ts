@@ -105,6 +105,9 @@ export function useGridNavigation<TRow extends GridRow>({
       } else {
         nextCol = 0
         if (rowDisp + 1 >= orderedRows.length) {
+          // Under a filter a new blank row would be filtered out, so it
+          // would vanish and take the focus with it: stay put instead.
+          if (orderedRows.length !== grid.rows.length) return
           // Tab off the last cell → append a row and land on it.
           const created = grid.addRows(1)
           if (created.length > 0) {

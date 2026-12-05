@@ -21,7 +21,7 @@ import {
   useRegisterGridFeature,
   type FillFeature,
 } from "../core/data-grid-features"
-import { emptyCell } from "../types/grid-cell"
+import { applyRowPatches, emptyCell, sameBounds } from "../types/grid-cell"
 import type { CellState, SelectionBounds } from "../types/grid-cell"
 
 /**
@@ -119,12 +119,7 @@ export function DataGridFillHandle() {
         }
       }
       if (patch.size === 0) return
-      env.grid.updateRows(rows =>
-        rows.map(row => {
-          const pp = patch.get(row.id)
-          return pp ? { ...row, ...pp } : row
-        }),
-      )
+      env.grid.updateRows(rows => applyRowPatches(rows, patch))
       flashCells(flashed, { scrollIntoView: false })
     },
     [envRef, flashCells],
@@ -162,7 +157,10 @@ export function DataGridFillHandle() {
       const tRow = env.displayIndexOf(attr.slice(0, sep))
       const tCol = env.columnIds.indexOf(attr.slice(sep + 1))
       if (tRow !== undefined && tCol >= 0) {
-        setFillBounds(computeFillBounds(source, tRow, tCol))
+        // Runs every frame: keep the old object when nothing moved, so the
+        // feature payload (and the grid) doesn't re-render 60×/s.
+        const next = computeFillBounds(source, tRow, tCol)
+        setFillBounds(prev => (sameBounds(prev, next) ? prev : next))
       }
     }
     fillRafRef.current = requestAnimationFrame(fillStep)
