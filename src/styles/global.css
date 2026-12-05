@@ -305,6 +305,20 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/*
+ * The phone base dropdown reads as a pair with the .nt-switch beside it: same
+ * look, and the same height (it fills its stretched row; alone, its padding
+ * gives the 42px a .nt-switch has).
+ */
+.nt-switch-select {
+  height: auto;
+  min-height: 2rem;
+  padding-block: 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--muted);
+  box-shadow: none;
+}
 .nt-frame {
   overflow: hidden;
   border: 1px solid var(--border);
