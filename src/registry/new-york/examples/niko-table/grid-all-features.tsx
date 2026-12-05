@@ -728,7 +728,9 @@ function GridAllFeaturesInner({
           <div className="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
               checked={table.getIsAllRowsSelected()}
-              // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
+              indeterminate={
+                table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
+              }
               onCheckedChange={v => table.toggleAllRowsSelected(!!v)}
               aria-label="Select all rows"
             />

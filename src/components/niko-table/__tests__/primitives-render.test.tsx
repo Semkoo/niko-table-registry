@@ -9,6 +9,7 @@ import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
 import { Button } from "@/components/niko-table/primitives/button"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -122,5 +123,25 @@ describe("primitive triggers take render", () => {
     const area = screen.getByTestId("area")
     expect(area.dataset.slot).toBe("context-menu-trigger")
     expect(area.textContent).toBe("Area")
+  })
+})
+
+describe("checkbox takes indeterminate", () => {
+  it("shows the partly checked state", () => {
+    render(<Checkbox checked={false} indeterminate aria-label="Select all" />)
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select all" })
+        .getAttribute("aria-checked"),
+    ).toBe("mixed")
+  })
+
+  it("follows checked when not indeterminate", () => {
+    render(<Checkbox checked indeterminate={false} aria-label="Select all" />)
+    expect(
+      screen
+        .getByRole("checkbox", { name: "Select all" })
+        .getAttribute("aria-checked"),
+    ).toBe("true")
   })
 })

@@ -7,7 +7,7 @@ import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-Shows nested rows (`subRows`) with collapsible parents and optional cascading selection. Checking a parent selects all its children. Use it for parent and child data. It uses TanStack Table's expanded-row model, so your column definitions need no recursive code.
+Shows nested rows (`subRows`) with collapsible parents and optional cascading selection. Checking a parent selects all its children, and a partly selected parent shows as indeterminate. Use it for parent and child data. It uses TanStack Table's expanded-row model, so your column definitions need no recursive code.
 
 <CodePreview demo="niko-table/tree-table" />
 

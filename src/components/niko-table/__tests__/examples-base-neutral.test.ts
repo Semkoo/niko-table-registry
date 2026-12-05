@@ -7,7 +7,8 @@
  * - a trigger-bearing shadcn component imported from `@/components/ui/<name>`
  *   instead of `@/components/niko-table/primitives/<name>` (each base's build
  *   swaps the primitives, so `render` works everywhere);
- * - `indeterminate` on a checkbox (Base UI only; Radix takes it on `checked`);
+ * - `indeterminate` on shadcn's checkbox (Base UI only; Radix takes it on
+ *   `checked`). Niko Table's checkbox primitive takes it on every base;
  * - a state attribute only one base sets (`data-panel-open` is Base UI,
  *   `data-[state=open]` is Radix) without the other beside it.
  */
@@ -56,8 +57,15 @@ describe("examples are base-neutral", () => {
     expect(offenders(line => direct.test(line))).toEqual([])
   })
 
-  it("never pass indeterminate to a checkbox", () => {
-    expect(offenders(line => /\bindeterminate=\{/.test(line))).toEqual([])
+  it("pass indeterminate only to Niko Table's checkbox", () => {
+    const niko = 'from "@/components/niko-table/primitives/checkbox"'
+    expect(
+      FILES.filter(
+        ({ lines }) =>
+          lines.some(line => /\bindeterminate=\{/.test(line)) &&
+          !lines.some(line => line.includes(niko)),
+      ).map(({ name }) => name),
+    ).toEqual([])
   })
 
   it("style open state for both Base UI and Radix", () => {

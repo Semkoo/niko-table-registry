@@ -336,6 +336,17 @@ export default function TreeTable() {
     })
   }, [rowSelection, areAllChildrenSelected])
 
+  const areSomeTopLevelSelected = React.useMemo(() => {
+    return data.some(project => {
+      if (project.subRows && project.subRows.length > 0) {
+        return (
+          areAllChildrenSelected(project) || areSomeChildrenSelected(project)
+        )
+      }
+      return rowSelection[project.id]
+    })
+  }, [rowSelection, areAllChildrenSelected, areSomeChildrenSelected])
+
   const clearSelection = React.useCallback(() => {
     setRowSelection({})
   }, [])
@@ -485,7 +496,7 @@ export default function TreeTable() {
           <div className="flex items-center gap-2">
             <Checkbox
               checked={areAllTopLevelSelected}
-              // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
+              indeterminate={areSomeTopLevelSelected && !areAllTopLevelSelected}
               onCheckedChange={value => {
                 const newSelection: RowSelectionState = {}
 
@@ -578,7 +589,7 @@ export default function TreeTable() {
               {/* Checkbox */}
               <Checkbox
                 checked={getCheckboxState(project) === true}
-                // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
+                indeterminate={getCheckboxState(project) === "indeterminate"}
                 onCheckedChange={value =>
                   handleCheckboxChange(project, !!value)
                 }
@@ -638,6 +649,7 @@ export default function TreeTable() {
     ],
     [
       areAllTopLevelSelected,
+      areSomeTopLevelSelected,
       getAllLeafIds,
       updateParentSelection,
       getCheckboxState,

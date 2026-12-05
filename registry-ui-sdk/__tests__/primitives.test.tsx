@@ -7,6 +7,7 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 import {
   Command,
   CommandEmpty,
@@ -299,5 +300,18 @@ describe("Tooltip", () => {
   it("leaves delay to shadcn's default without a provider", () => {
     render(<Tooltip />)
     expect(lastProps("Tooltip")).not.toHaveProperty("delay")
+  })
+})
+
+describe("Checkbox", () => {
+  it('turns indeterminate into checked="indeterminate"', () => {
+    render(<Checkbox checked={false} indeterminate aria-label="All" />)
+    expect(lastProps("Checkbox").checked).toBe("indeterminate")
+    expect(lastProps("Checkbox")).not.toHaveProperty("indeterminate")
+  })
+
+  it("passes checked through otherwise", () => {
+    render(<Checkbox checked aria-label="All" />)
+    expect(lastProps("Checkbox").checked).toBe(true)
   })
 })

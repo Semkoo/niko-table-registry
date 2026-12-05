@@ -6,6 +6,16 @@ description: Install DataTable with the shadcn CLI, then add only the features y
 import { Steps } from "@astrojs/starlight/components"
 import Installation from "@/components/markdown/installation-tabs/installation-tabs.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import { BASES } from "@/components/markdown/base-switch/bases"
+
+export const ALL_ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd", "data-table-grid", "data-table-grid-changes"]
+
+export const installAllUrls = Object.fromEntries(
+  BASES.map(({ value, urlStyle }) => [
+    value,
+    `shadcn@latest add ${ALL_ITEMS.map(name => `"https://niko-table.com/r/${urlStyle ? `${urlStyle}/` : ""}${name}.json"`).join(" ")}`,
+  ]),
+)
 
 ## Prerequisites
 
@@ -108,12 +118,9 @@ npx shadcn@latest search @niko-table
 
 ### Install everything (via URLs)
 
-Skip the registry setup by passing full URLs. They install the Base UI version. On Radix UI, React Aria or UI SDK, replace `/r/` with `/r/<your style>/` in each URL (for example `/r/new-york/data-table.json` or `/r/ui-sdk-nova/data-table.json`):
+Skip the registry setup by passing full URLs. The command follows the base you pick above (Base UI uses `/r/`, the others `/r/<style>/`). If your `style` is different, put yours in each URL:
 
-<CliCommandCode
-  action="run"
-  command={'shadcn@latest add "https://niko-table.com/r/data-table.json" "https://niko-table.com/r/data-table-virtualized.json" "https://niko-table.com/r/data-table-pagination.json" "https://niko-table.com/r/data-table-search-filter.json" "https://niko-table.com/r/data-table-sort-menu.json" "https://niko-table.com/r/data-table-view-menu.json" "https://niko-table.com/r/data-table-view-dnd-menu.json" "https://niko-table.com/r/data-table-clear-filter.json" "https://niko-table.com/r/data-table-filter-menu.json" "https://niko-table.com/r/data-table-faceted-filter.json" "https://niko-table.com/r/data-table-inline-filter.json" "https://niko-table.com/r/data-table-slider-filter.json" "https://niko-table.com/r/data-table-date-filter.json" "https://niko-table.com/r/data-table-export-button.json" "https://niko-table.com/r/data-table-aside.json" "https://niko-table.com/r/data-table-selection-bar.json" "https://niko-table.com/r/data-table-column-sort.json" "https://niko-table.com/r/data-table-column-hide.json" "https://niko-table.com/r/data-table-column-pin.json" "https://niko-table.com/r/data-table-column-group.json" "https://niko-table.com/r/data-table-column-resize.json" "https://niko-table.com/r/data-table-column-auto-fit.json" "https://niko-table.com/r/data-table-column-sizing-persistence.json" "https://niko-table.com/r/data-table-column-faceted-filter.json" "https://niko-table.com/r/data-table-column-slider-filter.json" "https://niko-table.com/r/data-table-column-date-filter.json" "https://niko-table.com/r/data-table-row-dnd.json" "https://niko-table.com/r/data-table-column-dnd.json" "https://niko-table.com/r/data-table-virtualized-row-dnd.json" "https://niko-table.com/r/data-table-virtualized-column-dnd.json" "https://niko-table.com/r/data-table-grid.json" "https://niko-table.com/r/data-table-grid-changes.json"'}
-/>
+<CliCommandCode action="run" command={installAllUrls} />
 
 ## Optional Components
 
