@@ -29,3 +29,8 @@ export function ogImagePath(pathname: string) {
     ? "/og.webp"
     : `/og/${slug}.webp`
 }
+
+/** Headline size on the share image: long titles shrink to stay in 3 lines. */
+export function ogTitleSize(title: string) {
+  return title.length <= 18 ? 76 : title.length <= 34 ? 62 : 52
+}
