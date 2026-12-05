@@ -21,7 +21,7 @@ import {
   useRegisterGridFeature,
   type FillFeature,
 } from "../core/data-grid-features"
-import { emptyCell, sameBounds } from "../types/grid-cell"
+import { applyRowPatches, emptyCell, sameBounds } from "../types/grid-cell"
 import type { CellState, SelectionBounds } from "../types/grid-cell"
 
 /**
@@ -119,12 +119,7 @@ export function DataGridFillHandle() {
         }
       }
       if (patch.size === 0) return
-      env.grid.updateRows(rows =>
-        rows.map(row => {
-          const pp = patch.get(row.id)
-          return pp ? { ...row, ...pp } : row
-        }),
-      )
+      env.grid.updateRows(rows => applyRowPatches(rows, patch))
       flashCells(flashed, { scrollIntoView: false })
     },
     [envRef, flashCells],

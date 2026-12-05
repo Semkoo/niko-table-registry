@@ -23,6 +23,7 @@ import {
   type MoveFeature,
 } from "../core/data-grid-features"
 import {
+  applyRowPatches,
   emptyCell,
   sameBounds,
   type CellPosition,
@@ -111,12 +112,7 @@ export function DataGridMove() {
         }
       }
       if (patch.size === 0) return
-      env.grid.updateRows(rows =>
-        rows.map(row => {
-          const p = patch.get(row.id)
-          return p ? { ...row, ...p } : row
-        }),
-      )
+      env.grid.updateRows(rows => applyRowPatches(rows, patch))
       selectRange({
         minRow: source.minRow + dr,
         maxRow: source.maxRow + dr,

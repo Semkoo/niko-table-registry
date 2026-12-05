@@ -69,6 +69,17 @@ export interface SelectionBounds {
   maxColIndex: number
 }
 
+/** `rows` with each patch merged into the row of that id; others kept as is. */
+export function applyRowPatches<TRow extends GridRow>(
+  rows: TRow[],
+  patchById: ReadonlyMap<string, Partial<TRow>>,
+): TRow[] {
+  return rows.map(row => {
+    const patch = patchById.get(row.id)
+    return patch ? { ...row, ...patch } : row
+  })
+}
+
 /** True when two bounds cover the same cells (both null counts as equal). */
 export function sameBounds(
   a: SelectionBounds | null,

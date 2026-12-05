@@ -252,23 +252,6 @@ export function DataGrid<TRow extends GridRow>({
     return ids
   }, [selectionBounds, orderedRows])
 
-  const clearSelection = React.useCallback(() => {
-    if (!selectionBounds) return
-    const ids = new Set(selectedRowIds())
-    const { minColIndex, maxColIndex } = selectionBounds
-    grid.updateRows(rows =>
-      rows.map(row => {
-        if (!ids.has(row.id)) return row
-        const patched = { ...row } as TRow
-        for (let c = minColIndex; c <= maxColIndex; c++) {
-          const col = columnIds[c]
-          if (col) (patched as GridRow)[col] = emptyCell<string>()
-        }
-        return patched
-      }),
-    )
-  }, [selectionBounds, selectedRowIds, columnIds, grid])
-
   const deleteSelectedRows = React.useCallback(() => {
     const ids = selectedRowIds()
     if (ids.length > 0) grid.removeRows(ids)
@@ -360,6 +343,10 @@ export function DataGrid<TRow extends GridRow>({
       )
     },
     [selectionBounds, selectedRowIds, columnIds, grid],
+  )
+  const clearSelection = React.useCallback(
+    () => fillSelectionWith(emptyCell<string>()),
+    [fillSelectionWith],
   )
 
   // Latest values once-subscribed listeners / rAF loops read (shared with
