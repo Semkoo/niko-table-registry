@@ -21,6 +21,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
+- **One name for the table.** The docs now say Niko Table where they used to say DataTable, to match Niko Grid. Component names in code, such as `DataTable` and `DataTableRoot`, are unchanged, so nothing in your project changes.
 - **Better for search engines and AI assistants.** The sitemap now says when each page last changed. [llms.txt](/llms.txt) lists every page, Niko Grid included, and [llms-full.txt](/llms-full.txt) has every docs page in one file. AI agents may now read the registry files. `niko-table.com/docs` and `niko-table.com/sitemap.xml` take you to the right place.
 - **Shorter page addresses.** Docs pages no longer end with a slash: `niko-table.com/examples/basic-table` instead of `niko-table.com/examples/basic-table/`. Old links and bookmarks still work and take you straight to the page.
 - **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation) before your next install or update. Tables already in your project keep working.

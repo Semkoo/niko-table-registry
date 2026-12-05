@@ -35,9 +35,9 @@ export const faq = [
       'Yes, with nuqs. See <a href="/examples/advanced-nuqs-table">Advanced Filter + Nuqs</a> and <a href="/examples/server-side-nuqs-table">Server-Side + Nuqs</a>.',
   },
   {
-    question: "Should I use DataTable or Niko Grid?",
+    question: "Should I use Niko Table or Niko Grid?",
     answer:
-      'Use DataTable when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/getting-started/table-or-grid">Table or Grid?</a>.',
+      'Use Niko Table when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/getting-started/table-or-grid">Table or Grid?</a>.',
   },
   {
     question: "Does it work with Next.js?",

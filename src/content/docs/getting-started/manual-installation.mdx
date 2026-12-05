@@ -1,6 +1,6 @@
 ---
 title: Manual Installation
-description: "Install Niko Table without the shadcn CLI: copy the DataTable files into your React project by hand, then add the dependencies they need."
+description: "Install Niko Table without the shadcn CLI: copy the component files into your React project by hand, then add the dependencies they need."
 ---
 
 import { Steps } from "@astrojs/starlight/components"
@@ -23,7 +23,7 @@ You need:
 
 ## Architecture Note
 
-DataTable has two layers:
+Niko Table has two layers:
 
 - **Components** (`data-table-*.tsx` in `/components`): wrappers that get the table from `DataTableRoot` context through `useDataTable()`. You do not pass props down. This is the recommended layer:
   - `DataTableSearchFilter`, `DataTableFilterMenu`, `DataTableSortMenu`, `DataTablePagination`, etc.
@@ -55,9 +55,9 @@ DataTable has two layers:
 
 3.  **Copy the custom table component**
 
-    DataTable needs a custom `components/ui/table.tsx` that exports `TableComponent`. Copy it from the [files below](#all-components), or install it with the registry CLI (see the [Installation Guide](/getting-started/installation)).
+    Niko Table needs a custom `components/ui/table.tsx` that exports `TableComponent`. Copy it from the [files below](#all-components), or install it with the registry CLI (see the [Installation Guide](/getting-started/installation)).
 
-4.  **Copy all DataTable components**
+4.  **Copy all Niko Table components**
 
     Copy [all the files below](#all-components) into your project. Keep the folder structure shown.
 
@@ -65,7 +65,7 @@ DataTable has two layers:
 
     Change the import paths in the copied files to match your project. The components use:
     - `@/components/ui/` for Shadcn UI components
-    - `@/components/niko-table/` for DataTable components
+    - `@/components/niko-table/` for Niko Table components
     - `@/lib/` for utility functions
 
     - Make sure the `@/` path alias points at your `src/` directory. Or replace `@/` with your own alias in the copied code.
