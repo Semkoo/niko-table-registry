@@ -202,9 +202,13 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
 
   // A column's own selected values must never be narrowed or count-0 hidden
   // away — otherwise a selection excluded by another filter disappears from
-  // its own facet and can't be un-checked. Recomputed on every render so it
-  // tracks the current selection.
-  const selectedValues = extractFilterSelectedValues(column.getFilterValue())
+  // its own facet and can't be un-checked. Memoized on the filter value: a
+  // fresh Set every render re-ran the row walks below on any table change.
+  const filterValue = column.getFilterValue()
+  const selectedValues = React.useMemo(
+    () => extractFilterSelectedValues(filterValue),
+    [filterValue],
+  )
 
   const derivedTitle = useDerivedColumnTitle(column, column.id, title)
 
@@ -223,13 +227,17 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
    * async data arrives, the new rows array reference triggers memo recomputation.
    * Without this, `table` reference is stable across data changes and memos
    * would return stale (empty) results after initial render with no data.
+   *
+   * The memos below key on these rows, never on `table`: `table` changes
+   * identity on every state change (row selection, sizing, pinning), and
+   * keying on it re-walked every row each time.
    */
   const coreRows = table?.getCoreRowModel().rows
   const filteredRows = table?.getFilteredRowModel().rows
 
   // Fallback: generate options from row data for any variant (text, boolean, etc.)
   const fallbackOptions = React.useMemo((): Option[] => {
-    if (!table || !column) return []
+    if (!coreRows || !column) return []
 
     const meta = column.columnDef.meta
     const autoOptionsFormat =
@@ -313,7 +321,6 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [
-    table,
     column,
     limitToFilteredRows,
     dynamicCounts,
@@ -333,7 +340,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     if (!options) return null
     // Preserve the original `options ?? ...` semantics: an explicit empty
     // array still wins over generated/fallback options.
-    if (options.length === 0 || !table || !column) return options
+    if (options.length === 0 || !coreRows || !column) return options
 
     const showCounts =
       (column.columnDef.meta as Record<string, unknown>)?.showCounts ?? true
@@ -378,15 +385,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
         count: opt.count ?? valueCounts.get(opt.value) ?? 0,
       }))
       .filter(opt => opt.count !== 0 || selectedValues.has(opt.value))
-  }, [
-    options,
-    table,
-    column,
-    dynamicCounts,
-    coreRows,
-    filteredRows,
-    selectedValues,
-  ])
+  }, [options, column, dynamicCounts, coreRows, filteredRows, selectedValues])
 
   const resolvedOptions =
     enrichedCallerOptions ??
