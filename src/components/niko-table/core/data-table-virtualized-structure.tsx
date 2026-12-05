@@ -37,6 +37,7 @@ import {
   type ScrollEvent,
 } from "../lib/create-scroll-handler"
 import { measureRowWithExpansion } from "../lib/measure-row-with-expansion"
+import { MAX_SCROLL_HEIGHT, useScaledScroll } from "../lib/scaled-scroll"
 import { renderCellContent } from "../lib/render-cell-content"
 import { resolveColumnWidth, resolveFlexColumnIds } from "../lib/flex-columns"
 import { isInteractiveClickTarget } from "../lib/row-click"
@@ -836,6 +837,11 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     setColumnsLocked(true)
   })
 
+  // Past MAX_SCROLL_HEIGHT the browser clamps the spacer, so the list is
+  // rendered capped and scrolled through a shift (see `useScaledScroll`).
+  const scaled = rows.length * estimateSize > MAX_SCROLL_HEIGHT
+  const scaledScroll = useScaledScroll(scrollElement, scaled, rows.length)
+
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollElement,
@@ -845,17 +851,20 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     // Fixed-height mode: no measurement — every row is exactly `estimateSize`,
     // so the virtualizer never measures/corrects and scroll stays jitter-free.
     measureElement: fixedRowHeight ? undefined : measureRowWithExpansion,
+    ...(scaled && { scrollMargin: -scaledScroll.shift }),
   })
+  scaledScroll.virtualizerRef.current = rowVirtualizer
 
   // Register this body's scroll capability with the table context so consumers
   // (e.g. an editable grid's keyboard engine) can scroll a row into view via the
   // stable `scrollRowIntoView` handle without touching the virtualizer directly.
+  const scaledScrollToIndex = scaledScroll.scrollToIndex
   React.useEffect(() => {
     registerRowScroller((index, opts) =>
-      rowVirtualizer.scrollToIndex(index, { align: opts?.align ?? "auto" }),
+      scaledScrollToIndex(index, opts?.align ?? "auto"),
     )
     return () => registerRowScroller(null)
-  }, [registerRowScroller, rowVirtualizer])
+  }, [registerRowScroller, scaledScrollToIndex])
 
   // Passive scroll listener — shared `createScrollHandler` across all body variants.
   React.useEffect(() => {
@@ -878,7 +887,16 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     scrollThreshold,
   ])
 
-  const virtualItems = rowVirtualizer.getVirtualItems()
+  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  const totalSize = rowVirtualizer.getTotalSize()
+  // Scaled: the content is capped, and overscan rows shifted past either end
+  // of it are off screen anyway.
+  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const virtualItems = scaled
+    ? allVirtualItems.filter(
+        item => item.start >= 0 && item.end <= renderedHeight,
+      )
+    : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
   // Calculate spacer heights for virtual scrolling
@@ -887,8 +905,8 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     ? virtualItems[virtualItems.length - 1]!
     : null
   const bottomSpacerHeight = lastItem
-    ? rowVirtualizer.getTotalSize() - lastItem.end
-    : 0
+    ? (scaled ? renderedHeight : totalSize) - lastItem.end
+    : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   // Virtualizer-index-driven prefetch: fires once on false→true transition,
   // catching fast scrolls, scrollbar drags, and short initial pages that

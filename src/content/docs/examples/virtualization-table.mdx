@@ -17,7 +17,7 @@ Uses `@tanstack/react-virtual` to keep only the rows in the viewport in the DOM,
 
 ## Introduction
 
-The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [Niko Grid stress test](/data-grid/introduction) pushes the same approach to 500,000.
+The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [Niko Grid stress test](/data-grid/introduction) pushes the same approach to 1,000,000.
 
 ## Installation
 
@@ -276,6 +276,8 @@ The virtualized version of the table header.
 ### DataTableVirtualizedBody
 
 The virtualized version of the table body. It renders only visible rows.
+
+Browsers cap how tall a scroll area can be (about 33 million pixels in Chrome, 18 million in Firefox). When your rows add up to more than 15 million pixels (about 400,000 rows at 37px), the body scrolls scaled: the scroll area stays 15 million pixels tall and every row is still reachable. Wheel, keys and drags move the rows pixel for pixel; the scrollbar thumb still shows where you are.
 
 ```tsx
 <DataTableVirtualizedBody>

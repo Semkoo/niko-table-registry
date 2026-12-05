@@ -29,6 +29,20 @@ Milliseconds from the input to the next paint. Lower is better.
 - **Fill handle release** takes about 250ms, down from 936ms.
 - **Scrollbar thumb drag** still drops frames. This is a known gap.
 
+## Niko Grid with 1,000,000 rows
+
+Same test, median of 5. Building the rows takes about 1.1s and the page uses about 1GB of JavaScript heap.
+
+| Base       | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter | Ctrl+End to the last row |
+| ---------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ | ------------------------ |
+| Base UI    | 24           | 16         | 808         | 32         | 712        | 880  | 488    | 96                       |
+| Radix UI   | 16           | 16         | 680         | 16         | 688        | 864  | 448    | 104                      |
+| React Aria | 24           | 24         | 664         | 32         | 688        | 880  | 432    | 120                      |
+| UI SDK     | 16           | 16         | 928         | 24         | 680        | 864  | 424    | 96                       |
+
+- **Every row is reachable.** The test drags the scrollbar to the bottom and edits the last row, and presses Ctrl+End and Ctrl+Home, on every base.
+- **Scrollbar thumb drag** drops frames the same way it does at 500,000 rows.
+
 ## DataTable with 1,000,000 rows
 
 Measured on the home page Table tab with Base UI.
@@ -44,9 +58,9 @@ Measured on the home page Table tab with Base UI.
 
 One search over 500,000 rows used to keep about 860MB of memory. It now keeps about 430MB.
 
-## Why Niko Grid stops at 500,000 rows
+## How Niko Grid scrolls past 1,000,000 rows
 
-Chrome caps the height of one element at about 33,554,430 pixels. With 37px rows that is about 906,876 rows, so rows past that point could not be scrolled to. The Niko Grid stress test stops at 500,000 rows. For more data, load it page by page from your server, as in the [Server-Side Grid](/examples/server-side-grid) and [Server-Side Table](/examples/server-side-table) examples.
+Browsers cap the height of one element: about 33.5 million pixels in Chrome and about 17.9 million in Firefox. With 37px rows, Chrome would stop at about 906,876 rows and Firefox at about 483,000. Past 15 million pixels of rows, the virtualized body scales its scroll range: the scroll area stays 15 million pixels tall, the scrollbar still shows where you are, and wheel, keys and drags still move the rows pixel for pixel. So the Niko Grid stress test goes to 1,000,000 rows and every row can be scrolled to and edited. For really large data, load it page by page from your server, as in the [Server-Side Grid](/examples/server-side-grid) and [Server-Side Table](/examples/server-side-table) examples.
 
 ## Where the speed comes from
 

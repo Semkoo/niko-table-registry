@@ -414,7 +414,7 @@ import {
 
 #### DataTableVirtualizedBody
 
-Body for virtualized tables. Handles thousands of rows.
+Body for virtualized tables. Handles thousands of rows, up to a million and more: past 15 million pixels of rows (`MAX_SCROLL_HEIGHT` in `lib/scaled-scroll.ts`) it scrolls scaled, so browser height caps never hide the last rows.
 
 #### Props
 

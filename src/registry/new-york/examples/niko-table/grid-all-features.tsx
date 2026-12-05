@@ -212,9 +212,8 @@ const INITIAL_COLUMN_SPECS: GridColumnSpec[] = COLUMNS.map(c => ({
 }))
 
 const DEFAULT_ROW_COUNT = 500
-const MAX_ROWS = 500_000
-// No 1M here: Chrome caps an element at ~33.5M px, about 906k rows at 37px.
-const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000] as const
+const MAX_ROWS = 1_000_000
+const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000, 1_000_000] as const
 const ROW_HEIGHT = 37
 const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact" })
 
@@ -229,8 +228,8 @@ const gridCellClassName = (_row: GridRow, columnId: string) =>
       "border-border border-r last:border-r-0",
   )
 
-/** Gutter width — grip (14) + checkbox (16) + padding (8) + breathing room. */
-const GUTTER_SIZE = 52
+/** Gutter width: grip (14) + checkbox (16) + padding (8), plus room for a 7-digit row number (1,000,000) centered on the checkbox slot. */
+const GUTTER_SIZE = 64
 
 /**
  * Exact same chrome for header + body: fill the sticky cell (ignores TableHead
@@ -343,7 +342,7 @@ function GutterCell({
       tabIndex={0}
       aria-label={`Select row ${displayIndex + 1}`}
       // No positioned wrapper — GutterFrame anchors to the sticky td padding
-      // box so header + body share the same 52px coordinate space.
+      // box so header + body share the same coordinate space.
       className={cn(
         "block h-9 w-full cursor-pointer group-data-[active-row=true]:bg-primary/15",
         isDragging && "opacity-50",

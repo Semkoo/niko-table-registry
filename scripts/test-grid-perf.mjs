@@ -18,7 +18,14 @@
  * - search: one keystroke in the global search (worst of the keystrokes);
  * - scroll: drag the scrollbar from top to bottom over ~1.5s: the longest
  *   frame and the frames over 50ms, then the last row must render and take
- *   an edit.
+ *   an edit;
+ * - keys: Ctrl/Cmd+End must put the last row on screen (and take an edit),
+ *   Ctrl/Cmd+Home row 0 (`keyEnd` is the keypress to next paint);
+ * - wheel: a 300px wheel step in the middle moves the rows by at most that
+ *   much (no jump; two rows of slack for height corrections).
+ *
+ * Past 15M px of rows (about 405k rows at 37px) the body scrolls scaled, so
+ * these reach checks fail the run, at any row count.
  *
  * `--views table` measures the homepage "Table" tab (the paginated advanced
  * table) the same way where it applies: next page (`click`), sort, faceted
@@ -156,12 +163,15 @@ const now = page => page.evaluate(() => performance.now())
 const median = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 
 const fmt = n => n.toLocaleString("en-US")
+const compact = n =>
+  new Intl.NumberFormat("en-US", { notation: "compact" }).format(n)
 const panel = (page, view) => page.locator(`#showcase-panel-${view}`)
 
 /** Builds `rows` rows with the stress test; returns build (ms) and heap (MB). */
 async function setRows(page, view, rows) {
+  // The buttons use compact labels ("1M rows"), like the examples.
   const button = panel(page, view).getByRole("button", {
-    name: `${fmt(rows)} rows`,
+    name: `${compact(rows)} rows`,
     exact: true,
   })
   const t = await now(page)
@@ -473,6 +483,10 @@ async function measureGridMore(page, rows) {
   }
   await toTop()
   await page.waitForTimeout(300)
+  const keys = await checkKeyboardEnds(page, rows)
+  const wheel = await checkWheelStep(page)
+  await toTop()
+  await page.waitForTimeout(300)
 
   // Select all, and its count.
   const all = g.getByRole("checkbox", { name: "Select all rows" })
@@ -534,7 +548,107 @@ async function measureGridMore(page, rows) {
     scrollLongTasks: frames.longTasks,
     lastRow: lastId === wantLast ? "ok" : `FAILED (${lastId})`,
     lastEdit,
+    ...keys,
+    wheel,
   }
+}
+
+/** Is `row-<index>` rendered and fully inside the scroll viewport? */
+async function rowOnScreen(page, index) {
+  const g = grid(page)
+  const row = g.locator(`tbody tr[data-row-id="row-${index}"]`)
+  if ((await row.count()) === 0) return false
+  const box = await row.boundingBox()
+  const view = await g.locator('[data-slot="table-container"]').boundingBox()
+  return (
+    box !== null &&
+    view !== null &&
+    box.y >= view.y - 1 &&
+    box.y + box.height <= view.y + view.height + 1
+  )
+}
+
+/**
+ * Keyboard reach: Ctrl/Cmd+End from the first cell lands on the last row
+ * (rendered and on screen), the row takes an edit, and Ctrl/Cmd+Home goes
+ * back to row 0. Past MAX_SCROLL_HEIGHT this goes through scaled scrolling.
+ */
+async function checkKeyboardEnds(page, rows) {
+  const g = grid(page)
+  const first = g.locator('tbody tr[data-row-id="row-0"] [data-cell]').nth(2)
+  await first.click()
+  const t = await now(page)
+  await page.keyboard.press("ControlOrMeta+End")
+  const keyEnd = await latency(page, ["keydown"], t)
+  await page.waitForTimeout(500)
+  let keyLast = (await rowOnScreen(page, rows - 1)) ? "ok" : "FAILED"
+  if (keyLast === "ok") {
+    const cell = g
+      .locator(`tbody tr[data-row-id="row-${rows - 1}"] [data-cell]`)
+      .nth(3)
+    await cell.click()
+    await page.keyboard.press("Enter")
+    await page.keyboard.type("y")
+    await page.keyboard.press("Enter")
+    await page.waitForTimeout(200)
+    if (!(await cell.innerText()).trim().endsWith("y")) keyLast = "FAILED edit"
+    // A few rows up by key stays on screen (1:1 near the end).
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowUp")
+    await page.waitForTimeout(200)
+    if (!(await rowOnScreen(page, rows - 3))) keyLast = "FAILED ArrowUp"
+  }
+  await page.keyboard.press("ControlOrMeta+Home")
+  await page.waitForTimeout(500)
+  const keyFirst = (await rowOnScreen(page, 0)) ? "ok" : "FAILED"
+  await page.keyboard.press("Escape")
+  return { keyEnd, keyLast, keyFirst }
+}
+
+/**
+ * Wheel in the middle of the list moves the rows by exactly the wheel delta
+ * (no jump), even when the list is scaled.
+ */
+async function checkWheelStep(page) {
+  const g = grid(page)
+  const scroller = g.locator('[data-slot="table-container"]')
+  await scroller.scrollIntoViewIfNeeded()
+  await scroller.evaluate(el => {
+    el.scrollTop = Math.round((el.scrollHeight - el.clientHeight) / 2)
+  })
+  await page.waitForTimeout(400)
+  // Row positions relative to the scroll box, so a page scroll can't count.
+  const pick = id =>
+    scroller.evaluate((el, id) => {
+      const view = el.getBoundingClientRect().top
+      const row = id
+        ? el.querySelector(`tbody tr[data-row-id="${id}"]`)
+        : [...el.querySelectorAll("tbody tr[data-row-id]")].find(
+            r => r.getBoundingClientRect().top > view + 100,
+          )
+      return row
+        ? {
+            id: row.dataset.rowId,
+            y: row.getBoundingClientRect().top - view,
+            top: el.scrollTop,
+          }
+        : null
+    }, id)
+  const before = await pick()
+  const box = await scroller.boundingBox()
+  if (!before || !box) return "FAILED (no row)"
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  const STEP = 300
+  await page.mouse.wheel(0, STEP)
+  await page.waitForTimeout(800)
+  const after = await pick(before.id)
+  if (!after) return `FAILED (${before.id} gone)`
+  const moved = before.y - after.y
+  // Scaled, the thumb is re-synced under the rows when scrolling stops, so
+  // compare the rows with the wheel step, not with scrollTop. A scaled jump
+  // would move them thousands of pixels; allow two rows for corrections.
+  return moved > 0 && moved <= STEP + 2 * ROW_HEIGHT
+    ? "ok"
+    : `FAILED (rows moved ${moved}px for a ${STEP}px wheel step)`
 }
 
 /** Table tab (paginated): next page, sort, faceted filter, search. */
@@ -669,6 +783,15 @@ async function main() {
       if (!VIEWS.includes("grid")) continue
       const result = await run(browser, server.url, base, "grid")
       for (const [rows, r] of Object.entries(result)) {
+        for (const kind of [
+          "lastRow",
+          "lastEdit",
+          "keyLast",
+          "keyFirst",
+          "wheel",
+        ])
+          if (String(r[kind]).startsWith("FAILED"))
+            failures.push(`${LABELS[base]} ${rows} rows: ${kind} ${r[kind]}`)
         for (const [kind, budget] of Object.entries(BUDGETS)) {
           if (r[kind] > budget)
             failures.push(
