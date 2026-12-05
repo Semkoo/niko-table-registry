@@ -69,6 +69,22 @@ export interface SelectionBounds {
   maxColIndex: number
 }
 
+/** True when two bounds cover the same cells (both null counts as equal). */
+export function sameBounds(
+  a: SelectionBounds | null,
+  b: SelectionBounds | null,
+): boolean {
+  return (
+    a === b ||
+    (!!a &&
+      !!b &&
+      a.minRow === b.minRow &&
+      a.maxRow === b.maxRow &&
+      a.minColIndex === b.minColIndex &&
+      a.maxColIndex === b.maxColIndex)
+  )
+}
+
 /**
  * A grid row: a client-only id (React key, never a persisted id) plus one
  * `CellState` per editable column. The index signature is permissive so

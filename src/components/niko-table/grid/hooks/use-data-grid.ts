@@ -23,7 +23,14 @@
  * state + id-keyed setters.
  */
 
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react"
 
 import {
   type CellPosition,
@@ -31,9 +38,24 @@ import {
   type GridRow,
 } from "../types/grid-cell"
 
-/** Max undo/redo depth. Snapshots share unchanged row objects, so memory is
- *  roughly O(changes), not O(rows × history). */
+/** Max undo/redo depth. */
 const MAX_HISTORY = 100
+/**
+ * Each snapshot is a full rows array (one pointer per row; row objects are
+ * shared), so memory is O(rows × depth). Cap the total row slots kept across
+ * the undo stack: the full 100 steps up to 100k rows, 10 steps at 1M.
+ */
+const HISTORY_ROW_BUDGET = 10_000_000
+
+function historyDepth(rowCount: number): number {
+  return Math.max(
+    1,
+    Math.min(
+      MAX_HISTORY,
+      Math.floor(HISTORY_ROW_BUDGET / Math.max(1, rowCount)),
+    ),
+  )
+}
 
 /**
  * A general "what changed last commit" signal (see `UseDataGrid.lastCommit`).
@@ -103,10 +125,9 @@ function historyReducer<TRow extends { id: string }>(
     case "commit": {
       const next = action.updater(state.rows)
       if (isSameRowList(state.rows, next)) return state // no-op → no history entry, seq unchanged
-      const past =
-        state.past.length >= MAX_HISTORY
-          ? [...state.past.slice(1), state.rows]
-          : [...state.past, state.rows]
+      const past = [...state.past, state.rows].slice(
+        -historyDepth(state.rows.length),
+      )
       return {
         rows: next,
         past,
@@ -204,7 +225,7 @@ export interface UseDataGrid<TRow extends GridRow> {
   /** Open the editor for a cell, optionally seeding it with a typed char. */
   startEditing: (pos: CellPosition, seed?: string | null) => void
   stopEditing: () => void
-  /** Set a single resolved cell by row id (O(1): only that row's ref changes). */
+  /** Set a single resolved cell by row id (only that row's ref changes). */
   setCell: (rowId: string, columnId: string, next: CellState<string>) => void
   /**
    * Replace the whole rows array (paste expand + fill, sort, etc.). Undoable by
@@ -304,10 +325,19 @@ export function useDataGrid<TRow extends GridRow>(
     [focusedCell],
   )
 
+  // Read by `startEditing` without making its identity change on every move.
+  const focusedCellRef = useRef(focusedCell)
+  focusedCellRef.current = focusedCell
+
   const startEditing = useCallback(
     (pos: CellPosition, seed: string | null = null) => {
+      const focused = focusedCellRef.current
+      const isFocused =
+        focused?.rowId === pos.rowId && focused.columnId === pos.columnId
       setFocusedCell(pos)
-      setSelectionAnchor(pos)
+      // Typing into the focused cell keeps the selected range, so
+      // Ctrl/Cmd+Enter can fill it. Editing another cell collapses it.
+      if (!isFocused) setSelectionAnchor(pos)
       setEditingCell(pos)
       setEditSeed(seed)
     },
@@ -319,7 +349,7 @@ export function useDataGrid<TRow extends GridRow>(
     setEditSeed(null)
   }, [])
 
-  // O(1) commit: only the matching row's object identity changes. All row
+  // One O(rows) pass; only the matching row's object identity changes. All row
   // mutations flow through `dispatch({ type: "commit" })` so each is undoable.
   const setCell = useCallback(
     (rowId: string, columnId: string, next: CellState<string>) => {
@@ -469,10 +499,13 @@ export function useDataGrid<TRow extends GridRow>(
 
   // Undo/redo can restore or drop rows without going through removeRow —
   // drop focus/anchor/edit that point at ids no longer in `rows`.
+  // Only bulk/reset commits can drop rows here (set/add never do, remove
+  // releases its own ids), so skip the O(rows) scan on every keystroke.
   useEffect(() => {
+    if (lastCommit?.kind !== "bulk" && lastCommit?.kind !== "reset") return
     const present = new Set(rows.map(r => r.id))
     releaseRemovedRows(id => !present.has(id))
-  }, [rows, releaseRemovedRows])
+  }, [rows, lastCommit, releaseRemovedRows])
 
   return useMemo(
     () => ({

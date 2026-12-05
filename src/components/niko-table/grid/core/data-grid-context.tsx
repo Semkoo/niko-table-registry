@@ -101,7 +101,7 @@ export function useDataGridContext<
 }
 
 // ---------------------------------------------------------------------------
-// useGridCell — derive a cell's editor + wrapper props. Addressed by row id;
+// Cell state — derive a cell's editor + wrapper props. Addressed by row id;
 // selection membership tested against the display-space rectangle. Overlay
 // geometry for OPT-IN features (copy outline, fill preview, move ghost) is
 // derived only when the matching feature component is mounted.
@@ -127,72 +127,6 @@ function edgesOf(
     bottom: displayIndex === bounds.maxRow,
     left: colIndex === bounds.minColIndex,
     right: colIndex === bounds.maxColIndex,
-  }
-}
-
-export interface GridCellRender {
-  editorProps: CellEditorProps
-  wrapperProps: {
-    "data-cell": string
-    onMouseDown: (e: React.MouseEvent) => void
-    onMouseEnter: () => void
-    onDoubleClick: () => void
-  }
-  /** Copy-outline edges for this cell, or null (requires `<DataGridClipboard>`). */
-  copyEdges: CopyEdges | null
-  /** Bottom-right corner of the selection (requires `<DataGridFillHandle>`). */
-  isFillCorner: boolean
-  /** Fill-preview edges, or null (requires `<DataGridFillHandle>`). */
-  fillEdges: CopyEdges | null
-  /** Selection-perimeter grab edges, or null (requires `<DataGridMove>`). */
-  selectionEdges: CopyEdges | null
-  /** Drag-to-move ghost edges, or null (requires `<DataGridMove>`). */
-  moveEdges: CopyEdges | null
-}
-
-export function useGridCell(
-  row: GridRow,
-  columnId: string,
-  displayIndex?: number,
-): GridCellRender {
-  const {
-    grid,
-    onCellMouseDown,
-    onCellMouseEnter,
-    moveFocus,
-    fillSelectionWith,
-    displayIndexOf,
-  } = useDataGridContext()
-  const resolvedDisplayIndex = displayIndexOf(row.id) ?? displayIndex ?? 0
-  const state = useGridCellState(row, columnId, resolvedDisplayIndex)
-  const pos: CellPosition = { rowId: row.id, columnId }
-
-  const editorProps: CellEditorProps = {
-    cell: state.cell,
-    isFocused: state.isFocused,
-    isSelected: state.isSelected,
-    isEditing: state.isEditing,
-    editSeed: state.editSeed,
-    onEditingChange: editing =>
-      editing ? grid.startEditing(pos) : grid.stopEditing(),
-    onCommit: next => grid.setCell(row.id, columnId, next),
-    onFillSelection: fillSelectionWith,
-    onMoveFocus: moveFocus,
-  }
-
-  return {
-    editorProps,
-    wrapperProps: {
-      "data-cell": `${row.id}:${columnId}`,
-      onMouseDown: e => onCellMouseDown(pos, e),
-      onMouseEnter: () => onCellMouseEnter(pos),
-      onDoubleClick: () => grid.startEditing(pos),
-    },
-    copyEdges: state.copyEdges,
-    isFillCorner: state.isFillCorner,
-    fillEdges: state.fillEdges,
-    selectionEdges: state.selectionEdges,
-    moveEdges: state.moveEdges,
   }
 }
 

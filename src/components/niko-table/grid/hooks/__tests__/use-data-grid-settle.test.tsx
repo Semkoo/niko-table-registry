@@ -110,3 +110,65 @@ test("settle that adds rows clears history so undo cannot drop them", () => {
   expect(result.current.rows.map(r => r.id)).toEqual(["r1", "r2"])
   expect(result.current.canUndo).toBe(false)
 })
+
+test("typing into the focused cell keeps the selected range", () => {
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: [
+        { id: "r1", a: cell("1") },
+        { id: "r2", a: cell("2") },
+        { id: "r3", a: cell("3") },
+      ],
+      initialRowCount: 0,
+    }),
+  )
+  act(() => {
+    result.current.selectCell({ rowId: "r1", columnId: "a" })
+  })
+  act(() => {
+    result.current.extendSelectionTo({ rowId: "r2", columnId: "a" })
+  })
+  // Typing starts the editor on the focused (moving) corner.
+  act(() => {
+    result.current.startEditing({ rowId: "r2", columnId: "a" }, "x")
+  })
+  expect(result.current.selectionAnchor).toEqual({ rowId: "r1", columnId: "a" })
+
+  // Editing a different cell collapses the range onto it.
+  act(() => {
+    result.current.startEditing({ rowId: "r3", columnId: "a" })
+  })
+  expect(result.current.selectionAnchor).toEqual({ rowId: "r3", columnId: "a" })
+})
+
+test("undo depth shrinks for very large grids", () => {
+  const rows = Array.from({ length: 200_000 }, (_, i) => ({
+    id: `r${i}`,
+    a: cell(String(i)),
+  }))
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: rows,
+      initialRowCount: 0,
+      maxRows: 1_000_000,
+    }),
+  )
+  for (let i = 0; i < 60; i++) {
+    act(() => {
+      result.current.setCell("r0", "a", cell(`e${i}`))
+    })
+  }
+  // 10M row budget / 200k rows = 50 steps.
+  let undos = 0
+  while (result.current.canUndo) {
+    act(() => {
+      result.current.undo()
+    })
+    undos++
+  }
+  expect(undos).toBe(50)
+})

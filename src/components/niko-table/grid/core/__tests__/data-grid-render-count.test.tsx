@@ -8,6 +8,9 @@ import { DataTableBody } from "../../../core/data-table-structure"
 import { FILTER_VARIANTS } from "../../../lib/constants"
 import type { DataTableColumnDef } from "../../../types"
 import type { CellEditorProps } from "../../cells/cell-props"
+import { DataGridClipboard } from "../../components/grid-clipboard"
+import { DataGridFillHandle } from "../../components/grid-fill-handle"
+import { DataGridMove } from "../../components/grid-move"
 import { useDataGrid } from "../../hooks/use-data-grid"
 import type { GridRow } from "../../types/grid-cell"
 import { DataGrid } from "../data-grid"
@@ -95,4 +98,67 @@ test("moving the selection re-renders only the changed cells", () => {
   })
   expect(cellEl("r11:status").querySelector("[tabindex='0']")).not.toBeNull()
   expect(editors).toBeLessThanOrEqual(2)
+})
+
+/**
+ * Feature handlers close over the selection. If the grid re-registered them on
+ * every move, each click would commit twice: once for the move, once more for
+ * the new feature payload.
+ */
+test("moving the selection commits once with clipboard, fill and move mounted", () => {
+  let commits = 0
+
+  function Grid() {
+    const grid = useDataGrid<GridRow>({
+      columnIds: COLUMN_IDS,
+      createEmptyRow: id => ({ id }),
+      initialRows,
+    })
+    const columns = React.useMemo<DataTableColumnDef<GridRow>[]>(
+      () =>
+        COLUMN_IDS.map(id => ({
+          id,
+          accessorKey: id,
+          header: id,
+          cell: ctx => (
+            <DataGridCell row={ctx.row.original} columnId={id}>
+              {(p: CellEditorProps) => <div>{p.cell.raw}</div>}
+            </DataGridCell>
+          ),
+        })),
+      [],
+    )
+    return (
+      <DataTableRoot data={grid.rows} columns={columns} getRowId={r => r.id}>
+        <DataGrid grid={grid}>
+          <DataGridClipboard
+            resolveCell={(_, raw) => ({ raw, value: raw, status: "valid" })}
+          />
+          <DataGridFillHandle />
+          <DataGridMove />
+          <DataTable>
+            <DataTableBody />
+          </DataTable>
+        </DataGrid>
+      </DataTableRoot>
+    )
+  }
+
+  const { container } = render(
+    <React.Profiler id="grid" onRender={() => commits++}>
+      <Grid />
+    </React.Profiler>,
+  )
+  const cellEl = (id: string) =>
+    container.querySelector(`[data-cell="${id}"]`) as HTMLElement
+
+  act(() => {
+    fireEvent.mouseDown(cellEl("r3:name"), { button: 0 })
+    fireEvent.mouseUp(window)
+  })
+  commits = 0
+  act(() => {
+    fireEvent.keyDown(cellEl("r3:name"), { key: "ArrowDown" })
+  })
+  expect(commits).toBe(1)
 })
