@@ -9,9 +9,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { Calendar } from "@/components/niko-table/primitives/calendar"
 import {
   Command,
+  CommandEmpty,
   CommandInput,
   CommandItem,
 } from "@/components/niko-table/primitives/command"
+import { ContextMenuContent } from "@/components/niko-table/primitives/context-menu"
+import { PopoverContent } from "@/components/niko-table/primitives/popover"
 import { Select } from "@/components/niko-table/primitives/select"
 import {
   Tooltip,
@@ -187,6 +190,33 @@ describe("Command", () => {
       new Event("click"),
     )
     expect(onSelect).toHaveBeenCalledWith("Due date")
+  })
+
+  it("leaves no gap for the empty message while items match", () => {
+    render(<CommandEmpty className="text-xs" />)
+    expect(lastProps("CommandEmpty").className).toBe("empty:py-0 text-xs")
+  })
+})
+
+describe("PopoverContent", () => {
+  it("holds the closed style until it unmounts", () => {
+    render(<PopoverContent className="w-60" />)
+    expect(lastProps("PopoverContent").className).toBe(
+      "data-closed:fill-mode-forwards w-60",
+    )
+  })
+})
+
+describe("ContextMenuContent", () => {
+  it("renders into the body, out of the table", () => {
+    render(<ContextMenuContent />)
+    expect(lastProps("ContextMenuContent").container).toBe(document.body)
+  })
+
+  it("keeps a container the caller gives", () => {
+    const container = document.createElement("div")
+    render(<ContextMenuContent container={container} />)
+    expect(lastProps("ContextMenuContent").container).toBe(container)
   })
 })
 

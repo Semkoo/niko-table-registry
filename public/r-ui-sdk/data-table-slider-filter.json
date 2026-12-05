@@ -30,7 +30,7 @@
     },
     {
       "path": "src/components/niko-table/primitives/popover.tsx",
-      "content": "/**\n * Niko Table's popover primitive: the members of the shadcn `popover` Niko Table\n * uses, re-exported under the same names. Niko Table imports overlays from\n * here, never from `@/components/ui/popover` directly, so a base whose\n * component has a different shape (React Aria) swaps only this file.\n */\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\n\nexport { Popover, PopoverContent, PopoverTrigger }\n",
+      "content": "\"use client\"\n\n/**\n * Niko Table's popover primitive, UI SDK build: shadcn's UI SDK popover, with\n * the content held at its closed style until it unmounts.\n */\nimport * as React from \"react\"\n\nimport {\n  Popover,\n  PopoverContent as PopoverContentPrimitive,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\nimport { cn } from \"@/lib/utils\"\n\nfunction PopoverContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof PopoverContentPrimitive>) {\n  // shadcn's UI SDK popover fades out without `fill-mode-forwards`, so the\n  // content shows again at full opacity for a frame before it unmounts.\n  return (\n    <PopoverContentPrimitive\n      {...props}\n      className={cn(\"data-closed:fill-mode-forwards\", className)}\n    />\n  )\n}\n\nexport { Popover, PopoverContent, PopoverTrigger }\n",
       "type": "registry:component",
       "target": "components/niko-table/primitives/popover.tsx"
     },

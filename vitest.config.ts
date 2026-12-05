@@ -18,7 +18,14 @@ const RADIX_PRIMITIVES = [
 /** Stock shadcn Radix components the swapped primitives wrap (test-only). */
 const RADIX_UI = [...RADIX_PRIMITIVES, "button"]
 /** Swapped by the UI SDK build; tested on recording stand-ins. */
-const UI_SDK_PRIMITIVES = ["calendar", "command", "select", "tooltip"]
+const UI_SDK_PRIMITIVES = [
+  "calendar",
+  "command",
+  "context-menu",
+  "popover",
+  "select",
+  "tooltip",
+]
 
 export default defineConfig({
   plugins: [react()],

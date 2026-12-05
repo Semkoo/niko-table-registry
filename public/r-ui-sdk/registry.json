@@ -1073,8 +1073,7 @@
         "https://niko-table.com/r-ui-sdk/data-table-faceted-filter.json",
         "button",
         "dropdown-menu",
-        "tooltip",
-        "popover"
+        "tooltip"
       ],
       "files": [
         {

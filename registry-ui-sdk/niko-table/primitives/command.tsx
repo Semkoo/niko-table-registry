@@ -11,13 +11,14 @@
  * - `CommandItem` `onSelect` receives the item's value (or its text, as cmdk
  *   does), not UI SDK's event. Its `value` also goes in the search keywords,
  *   since cmdk matches on it.
+ * - `CommandEmpty` takes no room while items match.
  * - `CommandPanel` is a passthrough: UI SDK lists render any content.
  */
 import * as React from "react"
 
 import {
   Command as CommandRoot,
-  CommandEmpty,
+  CommandEmpty as CommandEmptyPrimitive,
   CommandGroup,
   CommandInput as CommandInputPrimitive,
   CommandItem as CommandItemPrimitive,
@@ -116,6 +117,17 @@ function CommandItem({
     >
       {children}
     </CommandItemPrimitive>
+  )
+}
+
+function CommandEmpty({
+  className,
+  ...props
+}: React.ComponentProps<typeof CommandEmptyPrimitive>) {
+  // UI SDK keeps the empty message mounted (a live region) and only drops its
+  // text while items match; without this its padding leaves a gap.
+  return (
+    <CommandEmptyPrimitive {...props} className={cn("empty:py-0", className)} />
   )
 }
 
