@@ -1,7 +1,9 @@
 ---
-import { getBreadcrumbs } from "@/lib/breadcrumbs"
+import { getBreadcrumbs, getStructuredBreadcrumbs } from "@/lib/breadcrumbs"
+import { docsDates } from "@/lib/docs-dates"
 import { ogImagePath } from "@/lib/og-image"
 import { pagePath } from "@/lib/page-path"
+import { buildGraph } from "@/lib/structured-data"
 const { head } = Astro.locals.starlightRoute
 const { title, description } = Astro.locals.starlightRoute.entry.data
 const pathname = pagePath(Astro.url.pathname)
@@ -11,10 +13,6 @@ const isNotFound = Astro.locals.starlightRoute.entry.id === "404"
 const isHomePage = pathname === "/"
 const ogImageUrl = new URL(ogImagePath(pathname), Astro.site).href
 const ogImageKeys = ["og:image", "og:image:secure_url", "twitter:image"]
-const isExamplePage = pathname.startsWith("/examples/")
-const isInstallationPage =
-  pathname.includes("/getting-started/installation") ||
-  pathname.includes("/getting-started/manual-installation")
 
 // By default, Astro renders the default favicon before the media specific favicons which results in the media specific favicons not being used.
 // This code forces the default favicon to only be used when the user has no preference for light or dark mode instead of always being used.
@@ -57,87 +55,31 @@ const processedHead = head
 
 const siteUrl = Astro.site?.href ?? "https://niko-table.com/"
 
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Niko Table",
-  description:
-    "Composable, shadcn-compatible React data table components built with TanStack Table. Copy source via the registry CLI.",
-  url: siteUrl,
-}
-
-const softwareSchema = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  name: isHomePage ? "Niko Table" : (title ?? "Niko Table"),
-  description: description ?? "Data table component for React",
-  url: canonicalUrl,
-  codeRepository: "https://github.com/Semkoo/niko-table-registry",
-  programmingLanguage: ["TypeScript", "React"],
-  runtimePlatform: "Node.js",
-  license: "https://opensource.org/licenses/MIT",
-  isAccessibleForFree: true,
-  keywords:
-    "react data table, shadcn/ui, TanStack Table, data grid, virtualization, tailwind css",
-  author: {
-    "@type": "Person",
-    name: "Semir N.",
-    url: "https://github.com/Semkoo",
-  },
-}
-
-const techArticleSchema = {
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  headline: title ?? "Niko Table",
-  description: description ?? "Niko Table documentation",
-  url: canonicalUrl,
-  author: {
-    "@type": "Organization",
-    name: "Niko Table",
-    url: siteUrl,
-  },
-}
-
-const webPageSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  name: title ?? "Niko Table",
-  description: description ?? "Niko Table documentation",
-  url: canonicalUrl,
-}
-
-// Same trail as the visible breadcrumb (src/lib/breadcrumbs.ts), plus this page.
-const breadcrumbItems = isHomePage
-  ? []
-  : [
-      ...getBreadcrumbs(Astro.locals.starlightRoute.sidebar, pathname, title),
-      { label: title, href: pathname },
-    ].map((crumb, index) => ({
-      "@type": "ListItem" as const,
-      position: index + 1,
-      name: crumb.label,
-      item: new URL(crumb.href, Astro.site).href,
-    }))
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: breadcrumbItems,
-}
-
-function primarySchema() {
-  if (isHomePage) return websiteSchema
-  if (isInstallationPage) return softwareSchema
-  if (isExamplePage) return techArticleSchema
-  return webPageSchema
-}
-
-const jsonLd = isHomePage
-  ? JSON.stringify([websiteSchema, softwareSchema])
-  : breadcrumbItems.length === 0
-    ? JSON.stringify(primarySchema())
-    : JSON.stringify([primarySchema(), breadcrumbSchema])
+// 404 is noindex: no structured data.
+const jsonLd = isNotFound
+  ? undefined
+  : JSON.stringify(
+      buildGraph({
+        site: siteUrl,
+        path: pathname,
+        title: title ?? "Niko Table",
+        description: description ?? "Niko Table documentation",
+        image: ogImageUrl,
+        // Same trail as the visible breadcrumb (src/lib/breadcrumbs.ts), from Home to this page.
+        crumbs: isHomePage
+          ? []
+          : getStructuredBreadcrumbs(
+              getBreadcrumbs(
+                Astro.locals.starlightRoute.sidebar,
+                pathname,
+                title,
+              ),
+              pathname,
+              title,
+            ),
+        dates: docsDates().get(pathname),
+      }),
+    )
 
 const ogImageAlt = isHomePage
   ? "Niko Table: data tables for shadcn/ui, beside a preview of a data table"
@@ -156,7 +98,7 @@ const ogImageAlt = isHomePage
 <meta property="og:image:alt" content={ogImageAlt} />
 <meta name="twitter:image:alt" content={ogImageAlt} />
 <link rel="manifest" href="/site.webmanifest" />
-<script is:inline type="application/ld+json" set:html={jsonLd} />
+{jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
 {/* Before first paint: the picked base (see base-switch/bases.ts) picks which static text shows. */}
 <script is:inline>
   try {
