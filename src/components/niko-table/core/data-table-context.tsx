@@ -235,7 +235,7 @@ export function useDataTable<
 }
 
 // A const object, not an enum: Vite's default tsconfig sets erasableSyntaxOnly, which rejects enums.
-export const DataTableActions = {
+const DataTableActions = {
   SET: 0,
   SET_IS_LOADING: 1,
 } as const

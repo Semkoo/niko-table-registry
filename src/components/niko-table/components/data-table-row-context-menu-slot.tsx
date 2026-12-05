@@ -58,7 +58,7 @@ DataTableRowContextMenuSlot.displayName = "DataTableRowContextMenuSlot"
  * `<DataTableRowContextMenuSlot>` child (declarative node or function),
  * honouring its optional `enabledFor` predicate.
  */
-export function resolveRowContextMenuRenderer<TData extends RowData>(
+function resolveRowContextMenuRenderer<TData extends RowData>(
   prop: ((row: TData) => React.ReactNode) | undefined,
   children: React.ReactNode,
 ): ((row: TData) => React.ReactNode) | undefined {
