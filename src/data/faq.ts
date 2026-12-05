@@ -55,3 +55,10 @@ export const faq = [
       "It uses the accessible primitives of your shadcn base, keyboard-friendly menus and ARIA labels, and the source is linted with jsx-a11y. There is no third-party WCAG certification, so test complex tables in your own app.",
   },
 ] as const
+
+/** The heading id of a question, shared by the page and its "On this page" list. */
+export const faqSlug = (question: string) =>
+  question
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")

@@ -60,6 +60,7 @@ export default defineConfig({
   },
   integrations: [
     starlight({
+      routeMiddleware: "./src/route-data.ts",
       components: {
         Head: "./src/components/overrides/head.astro",
         PageTitle: "./src/components/overrides/page-title.astro",

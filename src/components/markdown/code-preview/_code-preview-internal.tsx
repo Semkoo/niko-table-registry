@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { Tabs, TabsList } from "@/components/ui/tabs"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
 import {
   EXAMPLE_MODULES,
@@ -96,8 +97,21 @@ export function CodePreviewTabBar() {
         className="gap-0"
       >
         <TabsList className="nt-switch">
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-          <TabsTrigger value="code">Code</TabsTrigger>
+          {/* .nt-switch-tab: shadcn's TabsTrigger class list, once in global.css. */}
+          <TabsPrimitive.Tab
+            data-slot="tabs-trigger"
+            className="nt-switch-tab"
+            value="preview"
+          >
+            Preview
+          </TabsPrimitive.Tab>
+          <TabsPrimitive.Tab
+            data-slot="tabs-trigger"
+            className="nt-switch-tab"
+            value="code"
+          >
+            Code
+          </TabsPrimitive.Tab>
         </TabsList>
       </Tabs>
     </div>
