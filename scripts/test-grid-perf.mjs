@@ -131,8 +131,15 @@ function installObserver() {
 
 /** The longest Event Timing entry of the given types since `since`. */
 async function latency(page, types, since) {
-  // Entries arrive after the paint; give the observer a frame or two.
-  await page.waitForTimeout(150)
+  // Entries arrive after the paint: wait until the main thread is free (a
+  // long task delays them past any fixed wait), then a little more.
+  await page.evaluate(
+    () =>
+      new Promise(r =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))),
+      ),
+  )
+  await page.waitForTimeout(100)
   return page.evaluate(
     ({ types, since }) =>
       Math.max(
