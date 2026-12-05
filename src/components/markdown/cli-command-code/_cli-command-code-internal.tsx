@@ -54,7 +54,10 @@ export function CliCommandCodeInternal({
         >
           <div className="flex items-center border-b border-input px-3 py-1">
             <div className="mr-2 flex size-4 items-center justify-center bg-foreground/70">
-              <TerminalIcon className="size-3 text-code" />
+              {/* No xmlns on these icons: Starlight's <Steps> rewrites it to
+                  `:xmlns` in the server HTML, a hydration mismatch. Inline SVG
+                  does not need it. */}
+              <TerminalIcon className="size-3 text-code" xmlns={undefined} />
             </div>
             <TabsList className="font-mono">
               {commands.map((command, index) => (
@@ -78,11 +81,11 @@ export function CliCommandCodeInternal({
                 }
               >
                 {copyState === "idle" ? (
-                  <ClipboardIcon />
+                  <ClipboardIcon xmlns={undefined} />
                 ) : copyState === "copied" ? (
-                  <CheckIcon />
+                  <CheckIcon xmlns={undefined} />
                 ) : (
-                  <XIcon className="text-destructive" />
+                  <XIcon className="text-destructive" xmlns={undefined} />
                 )}
               </TooltipTrigger>
               <TooltipContent side="left">

@@ -5,6 +5,7 @@ import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
+import { baseVariants } from "./scripts/vite-base-variants.mjs"
 
 if (process.env.NODE_ENV == null) throw new Error("NODE_ENV is not set.")
 
@@ -390,7 +391,8 @@ export default defineConfig({
     sitemap({ filter: page => !page.startsWith(`${SERVER_URL}/view/`) }),
   ],
   vite: {
-    plugins: [tailwindcss()],
+    // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
+    plugins: [baseVariants({ repo: import.meta.dirname }), tailwindcss()],
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,
     // which rejects some valid-in-browser selectors emitted by dependencies.
     // Keep esbuild (Astro 6 / Vite 7 behavior) to avoid breaking the build.

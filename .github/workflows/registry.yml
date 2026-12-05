@@ -32,3 +32,8 @@ jobs:
 
       - name: Test registry URLs
         run: pnpm test:registry
+
+      - name: Preview ui matches the shadcn CLI
+        # src/previews/<base>/ui is shadcn's own code; weekly, so an upstream
+        # change is flagged without failing unrelated pull requests.
+        run: node scripts/sync-preview-ui.mjs --check

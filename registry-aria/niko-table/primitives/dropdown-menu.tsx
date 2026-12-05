@@ -10,6 +10,12 @@
  * A React Aria menu is a collection: only items, labels, separators, groups
  * and submenus render inside it. Wrap any other content in
  * `DropdownMenuPanel`, which renders it as a non-focusable menu node.
+ *
+ * `DropdownMenuGroup`, `DropdownMenuLabel`, `DropdownMenuSeparator` and
+ * `DropdownMenuPanel` render plain markup outside a menu's content (and inside
+ * a panel, which is plain content too). React Aria's collection parts throw
+ * there, and a column's standalone date and range filters show the menu's own
+ * options in a popover.
  */
 import * as React from "react"
 import { mergeProps } from "react-aria"
@@ -24,14 +30,18 @@ import {
 
 import {
   DropdownMenu as MenuPopover,
-  DropdownMenuGroup,
+  DropdownMenuGroup as MenuSection,
   DropdownMenuItem as MenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
+  DropdownMenuLabel as MenuHeader,
+  DropdownMenuSeparator as MenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent as SubmenuPopover,
   DropdownMenuSubTrigger as SubmenuItem,
 } from "@/components/ui/dropdown-menu"
+import { cn } from "@/lib/utils"
+
+/** True inside a menu's content, where collection parts may render. */
+const InMenu = React.createContext(false)
 
 type Side = "top" | "right" | "bottom" | "left"
 type Align = "start" | "center" | "end"
@@ -138,7 +148,7 @@ function DropdownMenuContent({
       crossOffset={alignOffset}
       className={className}
     >
-      {children}
+      <InMenu.Provider value={true}>{children}</InMenu.Provider>
     </MenuPopover>
   )
 }
@@ -213,6 +223,55 @@ function DropdownMenuSubContent({
   )
 }
 
+/** A collection part's props as plain markup: its class, content and the rest. */
+function plain(props: {
+  className?: unknown
+  children?: unknown
+  inset?: unknown
+}) {
+  const { className, children, inset, ...rest } = props
+  return {
+    ...(rest as React.HTMLAttributes<HTMLDivElement>),
+    "data-inset": inset ? true : undefined,
+    className: typeof className === "string" ? className : "",
+    children:
+      typeof children === "function" ? null : (children as React.ReactNode),
+  }
+}
+
+function DropdownMenuGroup(props: React.ComponentProps<typeof MenuSection>) {
+  if (React.useContext(InMenu)) return <MenuSection {...props} />
+  return <div role="group" {...plain(props)} />
+}
+
+function DropdownMenuLabel(props: React.ComponentProps<typeof MenuHeader>) {
+  if (React.useContext(InMenu)) return <MenuHeader {...props} />
+  const { className, ...rest } = plain(props)
+  return (
+    <div
+      {...rest}
+      className={cn(
+        "px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7",
+        className,
+      )}
+    />
+  )
+}
+
+function DropdownMenuSeparator(
+  props: React.ComponentProps<typeof MenuSeparator>,
+) {
+  if (React.useContext(InMenu)) return <MenuSeparator {...props} />
+  const { className, children: _children, ...rest } = plain(props)
+  return (
+    <div
+      role="separator"
+      {...rest}
+      className={cn("-mx-1 my-1 h-px bg-border", className)}
+    />
+  )
+}
+
 function DropdownMenuRadioGroup({
   value,
   onValueChange,
@@ -263,6 +322,9 @@ function stopMenuKeys(event: React.KeyboardEvent) {
 }
 
 function DropdownMenuPanel({ children }: { children: React.ReactNode }) {
+  // A panel's content is plain markup, not menu nodes.
+  const content = <InMenu.Provider value={false}>{children}</InMenu.Provider>
+  if (!React.useContext(InMenu)) return content
   return (
     <Header
       role="presentation"
@@ -271,7 +333,7 @@ function DropdownMenuPanel({ children }: { children: React.ReactNode }) {
       // The menu moves focus to its first item when focus enters it.
       onFocus={event => event.stopPropagation()}
     >
-      {children}
+      {content}
     </Header>
   )
 }
