@@ -36,7 +36,8 @@ The short version of each release. For every technical detail, see the [full cha
   - A row whose menu is open or that is expanded gets a muted background.
 - **React Aria buttons.** Menu, popover and tooltip buttons in the React Aria build now take `render`, like Base UI.
   - `asChild` still works but is deprecated.
-- **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl`, `serializeFiltersForUrl` and `createFilterId` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
+- **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl` and `serializeFiltersForUrl` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
+  - Updating the filter menu or inline filter? Update `data-table` in the same command, or the build fails: `npx shadcn add @niko-table/data-table @niko-table/data-table-filter-menu --overwrite`.
 - **Deleting the last grid row.** In the [Niko Grid](/data-grid/introduction), deleting the last row now leaves one blank row, whether you delete one row or many.
 
 ### Removed
