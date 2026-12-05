@@ -1,3 +1,10 @@
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   BASES,
@@ -6,40 +13,92 @@ import {
   type Base,
 } from "@/components/markdown/base-switch/bases"
 
-/** Base UI | Radix UI | React Aria | UI SDK. Every switch on the site moves together. */
+// Closed dropdown on a phone: short names, so it fits beside Preview | Code at 320px.
+const SHORT_LABELS: Record<Base, string> = {
+  base: "Base UI",
+  radix: "Radix",
+  aria: "Aria",
+  "ui-sdk": "UI SDK",
+}
+
+function ExperimentalMark({ long }: { long?: boolean }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="text-[0.625rem] text-muted-foreground uppercase"
+      >
+        {long ? "Experimental" : "Exp"}
+      </span>
+      <span className="sr-only">(experimental)</span>
+    </>
+  )
+}
+
+/**
+ * Base UI | Radix UI | React Aria | UI SDK. Toggles from `sm` up, a compact
+ * dropdown below it so the picker shares the row with Preview | Code on a
+ * phone. One store, so every picker on the site moves together.
+ */
 export function BaseSwitch() {
   const base = useBase()
   return (
-    <ToggleGroup
-      aria-label="Component base"
-      value={[base]}
-      // Single choice: pressing the picked base again keeps it picked.
-      onValueChange={value => {
-        if (value[0]) setBase(value[0] as Base)
-      }}
-      spacing={0}
-      className="nt-switch nt-switch-scroll"
-    >
-      {BASES.map(({ value, label, experimental }) => (
-        <ToggleGroupItem
-          key={value}
-          value={value}
-          title={experimental ? `${label} support is experimental` : undefined}
+    <>
+      {/* Wrappers carry the breakpoint: `.nt-switch` sets its own display. */}
+      <div className="max-sm:hidden">
+        <ToggleGroup
+          aria-label="Component base"
+          value={[base]}
+          // Single choice: pressing the picked base again keeps it picked.
+          onValueChange={value => {
+            if (value[0]) setBase(value[0] as Base)
+          }}
+          spacing={0}
+          className="nt-switch"
         >
-          {label}
-          {experimental ? (
-            <>
-              <span
-                aria-hidden
-                className="text-[0.625rem] text-muted-foreground uppercase"
-              >
-                Exp
-              </span>
-              <span className="sr-only">(experimental)</span>
-            </>
-          ) : null}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+          {BASES.map(({ value, label, experimental }) => (
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              title={
+                experimental ? `${label} support is experimental` : undefined
+              }
+            >
+              {label}
+              {experimental ? <ExperimentalMark /> : null}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+      <div className="sm:hidden">
+        <Select
+          items={SHORT_LABELS}
+          value={base}
+          onValueChange={value => {
+            if (value) setBase(value as Base)
+          }}
+        >
+          <SelectTrigger
+            size="sm"
+            aria-label="Component base"
+            className="gap-1 pr-1.5 pl-2"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            align="end"
+            alignItemWithTrigger={false}
+            className="w-auto"
+          >
+            {BASES.map(({ value, label, experimental }) => (
+              <SelectItem key={value} value={value} className="min-h-8">
+                {label}
+                {experimental ? <ExperimentalMark long /> : null}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </>
   )
 }

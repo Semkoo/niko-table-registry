@@ -20,7 +20,7 @@ export function InstallationTabsInternal({
       onValueChange={setSelectedTab}
       className="not-content"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2 sm:gap-x-2">
         <TabsList className="nt-switch">
           <TabsTrigger value="cli">CLI</TabsTrigger>
           <TabsTrigger value="manual">Manual</TabsTrigger>

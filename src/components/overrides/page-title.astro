@@ -149,6 +149,13 @@ const crumbs = getBreadcrumbs(starlightRoute.sidebar, Astro.url.pathname, title)
     color: var(--foreground);
   }
 
+  /* A long one-word title and Copy Page do not fit side by side at 320px. */
+  @media (max-width: 359px) {
+    .page-title-wrapper {
+      flex-wrap: wrap;
+    }
+  }
+
   .page-title-wrapper {
     display: flex;
     align-items: flex-start;

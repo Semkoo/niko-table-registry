@@ -365,17 +365,6 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-/* The base switch scrolls inside its own box on a phone, never the page. */
-.nt-switch-scroll {
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-@media (max-width: 40rem) {
-  .nt-switch-scroll > button {
-    padding-inline: 0.625rem;
-  }
-}
 /*
  * Static text for one base (`data-base-only="radix"`) shows only when that
  * base is picked; `<html data-base>` comes from the base switch store.
