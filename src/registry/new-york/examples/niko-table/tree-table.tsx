@@ -29,7 +29,7 @@ import type {
   DataTableColumnDef,
   DataTableRow,
 } from "@/components/niko-table/types"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/niko-table/primitives/button"
 import { Badge } from "@/components/ui/badge"
 import {
   ChevronRight,
@@ -40,7 +40,7 @@ import {
   SearchX,
   UserSearch,
 } from "lucide-react"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 
 type Project = {
   id: string
@@ -336,17 +336,6 @@ export default function TreeTable() {
     })
   }, [rowSelection, areAllChildrenSelected])
 
-  const areSomeTopLevelSelected = React.useMemo(() => {
-    return data.some(project => {
-      if (project.subRows && project.subRows.length > 0) {
-        return (
-          areAllChildrenSelected(project) || areSomeChildrenSelected(project)
-        )
-      }
-      return rowSelection[project.id]
-    })
-  }, [rowSelection, areAllChildrenSelected, areSomeChildrenSelected])
-
   const clearSelection = React.useCallback(() => {
     setRowSelection({})
   }, [])
@@ -496,7 +485,7 @@ export default function TreeTable() {
           <div className="flex items-center gap-2">
             <Checkbox
               checked={areAllTopLevelSelected}
-              indeterminate={areSomeTopLevelSelected && !areAllTopLevelSelected}
+              // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
               onCheckedChange={value => {
                 const newSelection: RowSelectionState = {}
 
@@ -589,7 +578,7 @@ export default function TreeTable() {
               {/* Checkbox */}
               <Checkbox
                 checked={getCheckboxState(project) === true}
-                indeterminate={getCheckboxState(project) === "indeterminate"}
+                // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
                 onCheckedChange={value =>
                   handleCheckboxChange(project, !!value)
                 }
@@ -649,7 +638,6 @@ export default function TreeTable() {
     ],
     [
       areAllTopLevelSelected,
-      areSomeTopLevelSelected,
       getAllLeafIds,
       updateParentSelection,
       getCheckboxState,

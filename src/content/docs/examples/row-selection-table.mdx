@@ -7,7 +7,7 @@ import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-Adds a checkbox column tied to the table's `rowSelection` state. It includes a header "select all" with an indeterminate state for partial selection. Add `DataTableSelectionBar` to show bulk actions (export, delete, update) only when at least one row is checked.
+Adds a checkbox column tied to the table's `rowSelection` state. It includes a header "select all" checkbox. Add `DataTableSelectionBar` to show bulk actions (export, delete, update) only when at least one row is checked.
 
 <CodePreview demo="niko-table/row-selection" />
 
@@ -66,7 +66,7 @@ Start with a table that has row selection.
 
 First, add a select column to the definitions.
 
-These examples use Base UI's `indeterminate` prop. On Radix, pass `checked="indeterminate"` instead.
+The header checkbox takes a plain boolean, so the same code works on every base.
 
 ```tsx showLineNumbers title="columns.tsx"
 "use client"
@@ -75,7 +75,7 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 
 export type Customer = {
   id: string
@@ -91,10 +91,6 @@ export const columns: DataTableColumnDef<Customer>[] = [
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          table.getIsSomePageRowsSelected() &&
-          !table.getIsAllPageRowsSelected()
-        }
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
       />
@@ -175,8 +171,8 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Button } from "@/components/niko-table/primitives/button"
 import { Badge } from "@/components/ui/badge"
 import { Trash2, X } from "lucide-react"
 import {
@@ -184,7 +180,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/components/niko-table/primitives/tooltip"
 
 type Customer = {
   id: string
@@ -200,10 +196,6 @@ const columns: DataTableColumnDef<Customer>[] = [
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
-        indeterminate={
-          table.getIsSomePageRowsSelected() &&
-          !table.getIsAllPageRowsSelected()
-        }
         onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
       />
@@ -350,10 +342,6 @@ The table detects the select column when you use `id: "select"`:
   header: ({ table }) => (
     <Checkbox
       checked={table.getIsAllPageRowsSelected()}
-      indeterminate={
-        table.getIsSomePageRowsSelected() &&
-        !table.getIsAllPageRowsSelected()
-      }
       onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
       aria-label="Select all"
     />

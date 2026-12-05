@@ -81,8 +81,8 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/niko-table/primitives/button"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 import { SearchX, UserSearch } from "lucide-react"
 import {
   Card,
@@ -106,7 +106,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/niko-table/primitives/dropdown-menu"
 
 type Product = {
   id: string
@@ -755,10 +755,7 @@ export default function AllFeaturesTableExample() {
         header: ({ table }) => (
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
-              table.getIsSomePageRowsSelected() &&
-              !table.getIsAllPageRowsSelected()
-            }
+            // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
             onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
           />

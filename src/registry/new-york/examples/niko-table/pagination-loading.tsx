@@ -25,7 +25,7 @@ import { DataTableViewMenu } from "@/components/niko-table/components/data-table
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/niko-table/primitives/button"
 import { Badge } from "@/components/ui/badge"
 import { Loader2, ShoppingCart, SearchX } from "lucide-react"
 

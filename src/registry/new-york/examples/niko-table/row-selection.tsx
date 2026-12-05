@@ -30,8 +30,8 @@ import {
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { exportTableToCSV } from "@/components/niko-table/filters/table-export-button"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Button } from "@/components/niko-table/primitives/button"
 import { Download, Trash2, UserSearch, SearchX } from "lucide-react"
 
 type Customer = {
@@ -181,10 +181,7 @@ export default function RowSelectionExample() {
         header: ({ table }) => (
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
-              table.getIsSomePageRowsSelected() &&
-              !table.getIsAllPageRowsSelected()
-            }
+            // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
             onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
           />
