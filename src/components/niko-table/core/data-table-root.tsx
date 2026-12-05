@@ -163,6 +163,27 @@ function useLatestCallback<TArgs extends unknown[], TReturn>(
   )
 }
 
+/**
+ * Keep the previous object while every key holds the same value (`===`).
+ * Callers pass `state={{ sorting, columnSizing }}` inline: a new object each
+ * render that would rebuild the table options, the table and every memoized
+ * row even when nothing in it changed.
+ */
+function useShallowStable<T extends object>(
+  value: T | undefined,
+): T | undefined {
+  const ref = React.useRef(value)
+  const prev = ref.current
+  const same =
+    prev === value ||
+    (prev !== undefined &&
+      value !== undefined &&
+      Object.keys(prev).length === Object.keys(value).length &&
+      (Object.keys(value) as (keyof T)[]).every(k => prev[k] === value[k]))
+  if (!same) ref.current = value
+  return ref.current
+}
+
 // Internal component that handles hooks for direct props mode
 function DataTableRootInternal<TData extends RowData>({
   columns,
@@ -189,7 +210,7 @@ function DataTableRootInternal<TData extends RowData>({
   // — depending on the whole `rest` bag invalidated the memo every render
   // and triggered the "state update on a component that hasn't mounted yet"
   // warning under React 19 + Strict Mode + Turbopack HMR.
-  state: restState,
+  state: restStateProp,
   initialState: restInitialState,
   globalFilterFn: restGlobalFilterFn,
   // Lifted out of the passthrough bag: these are emitted after the spread in
@@ -208,6 +229,7 @@ function DataTableRootInternal<TData extends RowData>({
   // new function every render. They feed `tableOptions`; as memo deps they
   // rebuilt it on every parent render, `useTable` then returned a new `table`,
   // and every memo keyed on it re-ran (~400ms per grid click at 500k rows).
+  const restState = useShallowStable(restStateProp)
   const getRowId = useLatestCallback(getRowIdProp)
   const onGlobalFilterChange = useLatestCallback(onGlobalFilterChangeProp)
   const onPaginationChange = useLatestCallback(onPaginationChangeProp)
@@ -416,23 +438,6 @@ function DataTableRootInternal<TData extends RowData>({
     [onGlobalFilterChange],
   )
 
-  // O(1) row-by-id lookup; Array.find()-per-selection is O(n × m) — ~500ms lag
-  // at 10k rows × 100 selected. Built only when `onRowSelection` reads it: it
-  // walks every row on each data change.
-  const hasOnRowSelection = onRowSelection !== undefined
-  const rowIdMap = React.useMemo(() => {
-    if (!hasOnRowSelection) return null
-    const map = new Map<string, TData>()
-    data?.forEach((row, idx) => {
-      const rowId =
-        getRowId?.(row, idx) ??
-        (row as { id?: string | number }).id?.toString() ??
-        String(idx)
-      map.set(rowId, row)
-    })
-    return map
-  }, [data, getRowId, hasOnRowSelection])
-
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
   // Honors the full TanStack `Updater<T> = T | ((old: T) => T)` contract.
@@ -527,22 +532,6 @@ function DataTableRootInternal<TData extends RowData>({
     },
     [],
   )
-
-  // Fire `onRowSelection` only on user-driven changes — skip the initial mount.
-  const skipInitialRowSelectionRef = React.useRef(true)
-  React.useEffect(() => {
-    if (!isMountedRef.current) return
-    if (skipInitialRowSelectionRef.current) {
-      skipInitialRowSelectionRef.current = false
-      return
-    }
-    if (!onRowSelection) return
-    const selectedRows = Object.keys(rowSelection)
-      .filter(key => rowSelection[key])
-      .map(key => rowIdMap?.get(key))
-      .filter((row): row is TData => row !== undefined)
-    onRowSelection(selectedRows)
-  }, [rowSelection, rowIdMap, onRowSelection])
 
   /**
    * Auto-apply filterFn based on meta.variant if not explicitly provided
@@ -851,6 +840,25 @@ function DataTableRootInternal<TData extends RowData>({
   // incompatible-library here — TanStack manages its own memoization (expected).
 
   const table = useTable<DataTableFeatures, TData>(tableOptions)
+
+  // Fire `onRowSelection` when the selection changes (not on mount). Watch
+  // the selection the table actually uses, so it fires in controlled mode
+  // too, and resolve ids through the table so selected sub-rows are found.
+  const lastRowSelectionRef = React.useRef(controlledRowSelection)
+  React.useEffect(() => {
+    // Same object as last time (mount, or a Strict Mode re-run): no change.
+    if (lastRowSelectionRef.current === controlledRowSelection) return
+    lastRowSelectionRef.current = controlledRowSelection
+    if (!onRowSelection) return
+    const selectedRows = Object.keys(controlledRowSelection)
+      .filter(id => controlledRowSelection[id])
+      .map(id => table.getRow(id, true)?.original)
+      .filter((row): row is TData => row !== undefined)
+    onRowSelection(selectedRows)
+    // `table` changes identity on every state change; the selection is the
+    // trigger, and this render's `table` already holds it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [controlledRowSelection, onRowSelection])
 
   return (
     <DataTableProvider

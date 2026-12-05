@@ -1,0 +1,78 @@
+/**
+ * `onRowSelection` reports the selected rows' data: also when the caller
+ * controls `rowSelection`, and for selected sub-rows.
+ */
+import * as React from "react"
+import { act, render, screen } from "@testing-library/react"
+import { expect, test, vi } from "vitest"
+
+import type { RowSelectionState } from "@tanstack/react-table"
+import { useDataTable } from "../core/data-table-context"
+import { DataTableRoot } from "../core/data-table-root"
+import type { DataTableColumnDef } from "../types"
+
+type Row = { id: string; name: string; children?: Row[] }
+const data: Row[] = [
+  { id: "a", name: "A", children: [{ id: "a1", name: "A1" }] },
+  { id: "b", name: "B" },
+]
+const columns: DataTableColumnDef<Row>[] = [
+  { accessorKey: "name", header: "Name" },
+]
+
+function SelectButton({ id }: { id: string }) {
+  const { table } = useDataTable<Row>()
+  return (
+    <button onClick={() => table.getRow(id, true).toggleSelected(true)}>
+      select {id}
+    </button>
+  )
+}
+
+test("fires with controlled rowSelection and finds sub-rows", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
+      {},
+    )
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        getSubRows={r => r.children}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection }}
+        onRowSelectionChange={setRowSelection}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="a1" />
+      </DataTableRoot>
+    )
+  }
+  render(<Parent />)
+  expect(onRowSelection).not.toHaveBeenCalled()
+
+  act(() => screen.getByText("select a1").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "a1", name: "A1" }])
+})
+
+test("fires in uncontrolled mode, not on mount", () => {
+  const onRowSelection = vi.fn()
+  render(
+    <React.StrictMode>
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="b" />
+      </DataTableRoot>
+    </React.StrictMode>,
+  )
+  expect(onRowSelection).not.toHaveBeenCalled()
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
