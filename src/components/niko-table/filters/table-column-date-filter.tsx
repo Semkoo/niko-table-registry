@@ -173,7 +173,9 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
           <span>{labelText}</span>
           <Tooltip>
             <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
+              render={
+                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              }
             />
             <TooltipContent side="right">
               {tooltipText}

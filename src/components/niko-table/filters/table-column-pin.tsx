@@ -65,7 +65,9 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
           <span>Column Pin</span>
           <Tooltip>
             <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
+              render={
+                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              }
             />
             <TooltipContent side="right">
               Pin column to left or right side
@@ -154,7 +156,9 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             <span>Column Pin</span>
             <Tooltip>
               <TooltipTrigger
-                render={<CircleHelp className="size-3.5 cursor-help" />}
+                render={
+                  <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+                }
               />
               <TooltipContent side="right">
                 Pin column to left or right side
