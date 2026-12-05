@@ -22,7 +22,7 @@ export const faq = [
   {
     question: "How many rows can it handle?",
     answer:
-      'The home page stress tests load up to 1,000,000 rows on the Table tab and 500,000 rows on the Grid tab, all in the browser. With virtual scrolling only the visible rows are in the DOM. For larger data, use server-side pagination. See <a href="/getting-started/performance">Performance</a> for measured numbers.',
+      'The home page stress tests load up to 1,000,000 rows on both the Table tab and the Grid tab, all in the browser. With virtual scrolling only the visible rows are in the DOM. For larger data, use server-side pagination. See <a href="/getting-started/performance">Performance</a> for measured numbers.',
   },
   {
     question: "Does it support server-side pagination, sorting and filtering?",
