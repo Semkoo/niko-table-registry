@@ -5,6 +5,8 @@ const { head } = Astro.locals.starlightRoute
 const { title, description } = Astro.locals.starlightRoute.entry.data
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
 const pathname = Astro.url.pathname
+// Served for every missing URL with status 404: no canonical, never indexed.
+const isNotFound = Astro.locals.starlightRoute.entry.id === "404"
 const isHomePage = pathname === "/" || pathname === ""
 const ogImageUrl = new URL(ogImagePath(pathname), Astro.site).href
 const ogImageKeys = ["og:image", "og:image:secure_url", "twitter:image"]
@@ -141,7 +143,11 @@ const ogImageAlt = isHomePage
   <Tag {...attrs} set:html={content} />
 ))}
 
-<link rel="canonical" href={canonicalUrl} />
+{isNotFound ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <link rel="canonical" href={canonicalUrl} />
+)}
 <meta property="og:image:alt" content={ogImageAlt} />
 <meta name="twitter:image:alt" content={ogImageAlt} />
 <link rel="manifest" href="/site.webmanifest" />
