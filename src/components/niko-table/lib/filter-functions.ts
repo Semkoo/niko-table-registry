@@ -600,6 +600,19 @@ function applyFilter(
   const needsValue =
     filter.operator !== FILTER_OPERATORS.EMPTY &&
     filter.operator !== FILTER_OPERATORS.NOT_EMPTY
+  if (
+    isDate &&
+    needsValue &&
+    typeof cellValue === "string" &&
+    cellValue.trim() === ""
+  ) {
+    // A blank date is an empty cell, like null: only negative operators keep it.
+    return (
+      filter.operator === FILTER_OPERATORS.NEQ ||
+      filter.operator === FILTER_OPERATORS.NOT_IN ||
+      filter.operator === FILTER_OPERATORS.NOT_ILIKE
+    )
+  }
   if (isDate && needsValue && cellValue != null) {
     const day = startOfDay(toTimestamp(cellValue))
     if (isNaN(day)) return false

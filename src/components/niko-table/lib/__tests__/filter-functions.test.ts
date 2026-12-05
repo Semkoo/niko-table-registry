@@ -87,6 +87,22 @@ describe("date filters compare whole days", () => {
     expect(run(dateRangeFilter, jul11Noon, [jul10, jul10])).toBe(false)
   })
 
+  it("a blank date cell is empty: only negative operators keep it", () => {
+    const blank = (operator: FilterOperator) =>
+      run(dateRangeFilter, "", date(operator, String(jul10)))
+    expect(blank(FILTER_OPERATORS.NEQ)).toBe(true)
+    expect(blank(FILTER_OPERATORS.EQ)).toBe(false)
+    expect(blank(FILTER_OPERATORS.GTE)).toBe(false)
+    // Spaces only count as blank too.
+    expect(
+      run(dateRangeFilter, "  ", date(FILTER_OPERATORS.NEQ, String(jul10))),
+    ).toBe(true)
+    // Same answer as a null cell.
+    expect(
+      run(dateRangeFilter, null, date(FILTER_OPERATORS.NEQ, String(jul10))),
+    ).toBe(true)
+  })
+
   it("matches string date cells", () => {
     expect(
       run(

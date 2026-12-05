@@ -149,6 +149,16 @@ interface TableRootProps<TData extends RowData> extends Omit<
   onRowSelection?: (selectedRows: TData[]) => void
 }
 
+/** True when both selections hold the same selected row ids. */
+function hasSameSelectedIds(
+  a: RowSelectionState,
+  b: RowSelectionState,
+): boolean {
+  const selectedA = Object.keys(a).filter(id => a[id])
+  const selectedB = Object.keys(b).filter(id => b[id])
+  return selectedA.length === selectedB.length && selectedA.every(id => b[id])
+}
+
 /**
  * Latest-ref: a wrapper with a stable identity around a callback prop that
  * may be a new function every render. It calls the latest one; its identity
@@ -875,8 +885,12 @@ function DataTableRootInternal<TData extends RowData>({
   const lastRowSelectionRef = React.useRef(controlledRowSelection)
   React.useEffect(() => {
     // Same object as last time (mount, or a Strict Mode re-run): no change.
-    if (lastRowSelectionRef.current === controlledRowSelection) return
+    const previous = lastRowSelectionRef.current
+    if (previous === controlledRowSelection) return
     lastRowSelectionRef.current = controlledRowSelection
+    // A new object with the same selected ids is not a change: a caller that
+    // rebuilds its selection object each render must not be notified in a loop.
+    if (hasSameSelectedIds(previous, controlledRowSelection)) return
     if (!onRowSelection) return
     // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
     // `data` (a server page that moved on), and a selection can keep such ids.
