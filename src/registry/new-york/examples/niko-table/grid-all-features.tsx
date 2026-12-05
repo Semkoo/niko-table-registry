@@ -216,6 +216,7 @@ const MAX_ROWS = 500_000
 // No 1M here: Chrome caps an element at ~33.5M px, about 906k rows at 37px.
 const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000] as const
 const ROW_HEIGHT = 37
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact" })
 
 /**
  * Tight cell matrix. Skip `border-r` on the pinned select gutter — the pin
@@ -835,7 +836,7 @@ function GridAllFeaturesInner({
                 : "bg-background hover:bg-muted",
             )}
           >
-            {count.toLocaleString("en-US")} rows
+            {COMPACT.format(count)} rows
           </button>
         ))}
         {genMs != null && (

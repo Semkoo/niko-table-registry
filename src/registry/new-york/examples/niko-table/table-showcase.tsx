@@ -52,9 +52,7 @@ export function TableShowcase() {
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">
-          Stress test (rows):
-        </span>
+        <span className="text-sm text-muted-foreground">Stress test:</span>
         {ROW_COUNT_OPTIONS.map(count => (
           <button
             key={count}
@@ -67,7 +65,7 @@ export function TableShowcase() {
                 : "bg-background hover:bg-muted",
             )}
           >
-            {COMPACT.format(count)}
+            {COMPACT.format(count)} rows
           </button>
         ))}
         {genMs != null && rows && (
