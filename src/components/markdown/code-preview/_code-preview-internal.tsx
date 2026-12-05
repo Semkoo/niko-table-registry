@@ -53,6 +53,7 @@ export type Demo =
   | "niko-table/inline-edit-state"
   | "niko-table/grid-all-features"
   | "niko-table/grid-showcase"
+  | "niko-table/table-showcase"
   | "niko-table/grid-basic"
   | "niko-table/grid-basic-state"
   | "niko-table/grid-cell-types"

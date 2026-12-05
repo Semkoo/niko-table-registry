@@ -212,8 +212,8 @@ const INITIAL_COLUMN_SPECS: GridColumnSpec[] = COLUMNS.map(c => ({
 }))
 
 const DEFAULT_ROW_COUNT = 500
-const MAX_ROWS = 500_000
-const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000] as const
+const MAX_ROWS = 1_000_000
+const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000, 1_000_000] as const
 const ROW_HEIGHT = 37
 
 /**
