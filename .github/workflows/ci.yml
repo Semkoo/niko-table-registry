@@ -41,6 +41,9 @@ jobs:
         # directly without --fix so a lint regression breaks the build.
         run: pnpm exec eslint .
 
+      - name: Test (vitest)
+        run: pnpm test
+
       - name: Build (astro check · shadcn build · astro build)
         run: pnpm build
 
