@@ -165,7 +165,43 @@ export function isGlobalFilterActive(value: unknown): boolean {
   return Boolean(value)
 }
 
+/**
+ * TanStack calls the global filter once per globally filterable column of a
+ * row, in column order, until one returns true. Ours checks the whole row on
+ * every call, so a row that matches nothing was checked columns x cells times
+ * (10s per keystroke at 500k rows x 11 columns). The last row's answer is
+ * reused for the rest of that row's calls; a call for the first column again
+ * means a new filter pass, so it always recomputes. The memo lives for one
+ * synchronous filter pass only: it is dropped on the next microtask.
+ */
+let lastGlobalMatch: {
+  row: unknown
+  filterValue: unknown
+  firstColumnId: string
+  result: boolean
+} | null = null
+
 export const globalFilter: AnyFilterFn = (
+  row,
+  columnId,
+  filterValue,
+  addMeta,
+) => {
+  const last = lastGlobalMatch
+  if (
+    last &&
+    last.row === row &&
+    last.filterValue === filterValue &&
+    last.firstColumnId !== columnId
+  )
+    return last.result
+  const result = matchesGlobalFilter(row, columnId, filterValue, addMeta)
+  if (!last) queueMicrotask(() => (lastGlobalMatch = null))
+  lastGlobalMatch = { row, filterValue, firstColumnId: columnId, result }
+  return result
+}
+
+const matchesGlobalFilter: AnyFilterFn = (
   row,
   _columnId,
   filterValue,
@@ -269,28 +305,21 @@ export const globalFilter: AnyFilterFn = (
   // Whitespace-only: nothing was really searched for, so nothing is filtered.
   if (searchValue === "") return true
 
-  // Search across all columns that have filtering enabled
-  return row.getAllCells().some(cell => {
-    const column = cell.column
-
+  // Search across all columns that have filtering enabled. Read values by
+  // column, not through `row.getAllCells()`: that builds and keeps a cell
+  // object per column on every row searched (~500MB at 500k rows x 11).
+  return row.table.getAllLeafColumns().some(column => {
     // Skip columns that have filtering disabled
     if (column.getCanFilter() === false) return false
 
-    const cellValue = cell.getValue()
+    const cellValue = row.getValue(column.id)
 
     // Skip null/undefined values
     if (cellValue == null) return false
 
-    try {
-      // Convert cell value to string and search using regex
-      const cellStr = String(cellValue).toLowerCase()
-      const escapedFilter = searchValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-      const regex = getOrCreateRegex(escapedFilter, "i") // ✅ Use cached regex
-      return regex.test(cellStr)
-    } catch {
-      // Fallback to simple includes if regex fails
-      return String(cellValue).toLowerCase().includes(searchValue)
-    }
+    // Both sides lowercased: a plain substring test (an escaped literal
+    // regex per cell did the same work far slower).
+    return String(cellValue).toLowerCase().includes(searchValue)
   })
 }
 

@@ -76,8 +76,10 @@ export function useGeneratedOptions<TData extends RowData>(
 
   // Pull state slices to use as memo deps (stable values)
   const state = table.state
-  const columnFilters = state.columnFilters
-  const globalFilter = state.globalFilter
+  // Deferred like the rows below: a search keystroke or filter pick paints the
+  // filtered table first; each facet re-walks every row (seconds at 500k).
+  const columnFilters = React.useDeferredValue(state.columnFilters)
+  const globalFilter = React.useDeferredValue(state.globalFilter)
 
   // Deps are what option generation READS, never `table` itself: `useTable`
   // returns a new `table` on every state change (row selection, sizing,
@@ -91,7 +93,10 @@ export function useGeneratedOptions<TData extends RowData>(
 
   // Extract `coreRows` so async-data row-array identity changes drive recompute;
   // the `table` ref is stable and would otherwise hold stale (empty) results.
-  const coreRows = table.getCoreRowModel().rows
+  // Deferred: a data edit (a grid cell save or fill) paints first and the
+  // counts follow in a background render, instead of the edit waiting on a
+  // walk over every row (~300ms at 500k rows). Filter changes stay urgent.
+  const coreRows = React.useDeferredValue(table.getCoreRowModel().rows)
 
   // Normalize array deps to stable strings for React hook linting
   const includeKey = includeColumns?.join(",") ?? ""

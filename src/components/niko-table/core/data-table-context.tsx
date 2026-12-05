@@ -488,63 +488,6 @@ export function DataTableProvider<TData extends RowData>({
   const columnOrder = tableState.columnOrder
   const columnSizing = tableState.columnSizing
 
-  // Lightweight state hash beats JSON.stringify for large selections
-  // (~0.1ms vs 20-50ms at 1k rows) while still triggering consumer updates.
-  const tableStateKey = React.useMemo(() => {
-    // Full sorted-keys hash — a "first 3 keys" signature collided on
-    // sequential row IDs (`r1,r2,r3` vs `r1,r2,r4`).
-    const getObjectHash = (
-      obj: Record<string, unknown> | undefined,
-    ): string => {
-      if (!obj) return "0"
-      const keys = Object.keys(obj)
-      if (keys.length === 0) return "0"
-      return keys.sort().join(",")
-    }
-
-    const paginationKey = `${pagination.pageIndex ?? 0}:${pagination.pageSize ?? 0}`
-
-    // Handle globalFilter - can be string or object (for complex filters)
-    const globalFilterHash =
-      typeof globalFilter === "string"
-        ? globalFilter
-        : globalFilter && typeof globalFilter === "object"
-          ? getObjectHash(globalFilter)
-          : ""
-
-    return {
-      globalFilter: globalFilterHash,
-      sortingHash: JSON.stringify(sorting),
-      columnFiltersHash: JSON.stringify(columnFilters),
-      columnVisibilityHash: getObjectHash(
-        columnVisibility as Record<string, unknown> | undefined,
-      ),
-      expandedHash: getObjectHash(
-        expanded as Record<string, unknown> | undefined,
-      ),
-      rowSelectionHash: getObjectHash(
-        rowSelection as Record<string, unknown> | undefined,
-      ),
-      paginationKey,
-      columnPinningHash: JSON.stringify(columnPinning),
-      columnOrderHash: JSON.stringify(columnOrder),
-      // Column widths — so a resize re-runs the context value memo and the
-      // memoized header/body pick up the new `column.getSize()`.
-      columnSizingHash: JSON.stringify(columnSizing),
-    }
-  }, [
-    globalFilter,
-    sorting,
-    columnFilters,
-    columnVisibility,
-    expanded,
-    rowSelection,
-    pagination,
-    columnPinning,
-    columnOrder,
-    columnSizing,
-  ])
-
   // Generate options for all select/multiSelect columns in a single pass.
   // This replaces N separate per-column scans in faceted filter consumers.
   const generatedOptionsMap = useGeneratedOptions(table)
@@ -601,7 +544,7 @@ export function DataTableProvider<TData extends RowData>({
         flashCells,
         toggleRowSelection,
       }) as DataTableContextProps<TData>,
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- tableStateKey is load-bearing for reactivity (see block comment above)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the state slices are load-bearing for reactivity: `table` alone is not (see above)
     [
       table,
       columns,
@@ -619,7 +562,19 @@ export function DataTableProvider<TData extends RowData>({
       flashRows,
       flashCells,
       toggleRowSelection,
-      tableStateKey,
+      // Each slice by identity. These were hashed (keys sorted and joined)
+      // into a key object that was rebuilt whenever a slice changed anyway,
+      // so the hash bought nothing and cost ~60ms per select-all at 500k rows.
+      globalFilter,
+      sorting,
+      columnFilters,
+      columnVisibility,
+      expanded,
+      rowSelection,
+      pagination,
+      columnPinning,
+      columnOrder,
+      columnSizing,
     ],
   )
 

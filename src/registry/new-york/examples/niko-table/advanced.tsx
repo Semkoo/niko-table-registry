@@ -35,7 +35,7 @@ import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { UserSearch, SearchX } from "lucide-react"
 
-type Product = {
+export type Product = {
   id: string
   name: string
   category: string
@@ -225,7 +225,7 @@ const columns: DataTableColumnDef<Product>[] = [
   },
 ]
 
-const data: Product[] = [
+const products: Product[] = [
   {
     id: "1",
     name: "iPhone 15 Pro",
@@ -414,7 +414,11 @@ function FilterToolbar() {
   )
 }
 
-export default function AdvancedTableExample() {
+export default function AdvancedTableExample({
+  data = products,
+}: {
+  data?: Product[]
+}) {
   return (
     <DataTableRoot data={data} columns={columns}>
       <FilterToolbar />

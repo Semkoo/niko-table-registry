@@ -9,6 +9,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
+- **A million rows on the home page.** The Table tab has its own stress test now: pick 500 rows up to 1M rows and search, sort, filter and page through them in the browser.
+  - The [Niko Grid](/data-grid/introduction) stress test stops at 500K rows. Browsers cap how tall a scroll area can be, so past about 900,000 rows the last rows could not be reached.
 - **Live previews on every base.** Pick Base UI, Radix UI, React Aria or UI SDK and every preview on the page switches to that build, so you try exactly what you will install.
 - **UI SDK support (experimental).** Niko Table now installs on shadcn's new `ui-sdk` base.
 - **Pick your base in the docs.** A Base UI, Radix UI, React Aria and UI SDK switch on the home page, every [example](/examples/simple-table), every [block](/blocks) and every install step shows the install command for your base. Example code works on every base.
@@ -31,6 +33,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Shift+click selects a range of rows on React Aria.** In the [Niko Grid](/data-grid/introduction) example, Shift+click on a row checkbox ticked only that row on the React Aria build.
 - **Old links land on the right page.** Old docs addresses now go straight to the page that replaced them, in one step.
   - The old Niko Grid overview address opens [Niko Grid Core](/data-grid/overview/core) instead of a "page not found".
 - **Better search engine indexing.** Every docs page is listed for search engines with the date it last changed, and links inside the docs no longer pass through a redirect.
@@ -51,6 +54,13 @@ The short version of each release. For every technical detail, see the [full cha
 - **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction) now shows the selection right away, instead of about half a second later.
   - Ticking a row checkbox, resizing a column and pinning a column are instant too.
   - Tables that pass `getRowId` or event handlers inline also re-render less.
+- **Faster search, filters and edits on big tables.** With 500,000 rows in the [Niko Grid](/data-grid/introduction):
+  - A search keystroke shows results about ten times sooner.
+  - Letting go of the fill handle fills the cells in about 0.25 seconds instead of 0.9.
+  - A saved cell shows up about three times sooner.
+  - Filter counts update just after the table instead of holding it up.
+  - Select all is a little faster.
+- **Search uses half the memory.** One search over 500,000 rows used to keep about 860MB; now it keeps about 430MB.
 
 ## November 2026
 
