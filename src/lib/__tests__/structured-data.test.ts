@@ -50,7 +50,7 @@ describe("buildGraph", () => {
 
   it("defines the shared entities with stable ids", () => {
     const ids = build("/").map(node => node["@id"])
-    for (const name of ["org", "author", "website", "software"])
+    for (const name of ["org", "website", "software"])
       expect(ids).toContain(`${SITE}#${name}`)
     const software = nodeOfType(build("/"), "SoftwareApplication")
     expect(software).toMatchObject({
@@ -68,7 +68,7 @@ describe("buildGraph", () => {
     expect(article).toMatchObject({
       headline: "Title",
       about: { "@id": `${SITE}#software` },
-      author: { "@id": `${SITE}#author` },
+      author: { "@id": `${SITE}#org` },
       publisher: { "@id": `${SITE}#org` },
       image: `${SITE}og/x.webp`,
       datePublished: "2026-01-01",

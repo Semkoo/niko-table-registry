@@ -39,7 +39,7 @@ export type PageInput = {
 
 /**
  * One JSON-LD @graph per page: the site's shared entities (organization,
- * author, website, software), each with a stable @id, and the page's own node,
+ * website, software), each with a stable @id, and the page's own node,
  * which points at them by @id. Home is a WebPage, a gallery a CollectionPage
  * with an ItemList, and every other docs page a TechArticle.
  */
@@ -62,12 +62,6 @@ export function buildGraph(page: PageInput) {
         url: abs("/android-chrome-512x512.png"),
       },
       sameAs: [REPO_URL],
-    },
-    {
-      "@type": "Person",
-      ...id("author"),
-      name: "Semir N.",
-      url: "https://github.com/Semkoo",
     },
     {
       "@type": "WebSite",
@@ -94,7 +88,7 @@ export function buildGraph(page: PageInput) {
       isAccessibleForFree: true,
       keywords:
         "react data table, shadcn/ui, TanStack Table, data grid, virtualization, tailwind css",
-      author: id("author"),
+      author: id("org"),
       publisher: id("org"),
     },
   ]
@@ -146,7 +140,7 @@ export function buildGraph(page: PageInput) {
         ...common,
         headline: page.title,
         mainEntityOfPage: url,
-        author: id("author"),
+        author: id("org"),
         publisher: id("org"),
         breadcrumb: { "@id": breadcrumb["@id"] },
         ...(page.dates && {
