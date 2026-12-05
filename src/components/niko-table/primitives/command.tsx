@@ -10,11 +10,20 @@ import {
   Command,
   CommandEmpty,
   CommandGroup,
-  CommandInput,
+  CommandInput as UiCommandInput,
   CommandItem as UiCommandItem,
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command"
+
+/**
+ * shadcn's input, named by its placeholder unless given a name. cmdk's
+ * input is a combobox whose only label is an empty `<label>`, and a
+ * placeholder is no accessible name.
+ */
+function CommandInput(props: React.ComponentProps<typeof UiCommandInput>) {
+  return <UiCommandInput aria-label={props.placeholder} {...props} />
+}
 
 /**
  * shadcn's item. Newer shadcn items (every base's vega styles) append their
