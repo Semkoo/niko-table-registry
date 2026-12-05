@@ -136,6 +136,12 @@ export default defineConfig([
   },
   prettier,
   {
+    // shadcn's ui files are vendored: kept as the CLI writes them. TypeScript
+    // already checks their props, so this rule only forces local edits.
+    files: ["src/components/ui/**/*.tsx"],
+    rules: { "react/prop-types": "off" },
+  },
+  {
     // niko-table is battle-tested engine code mirrored verbatim from its
     // upstream source (the edge2 monorepo, where it's developed and tested).
     // It follows upstream's lint stance for a few rules so the mirror stays

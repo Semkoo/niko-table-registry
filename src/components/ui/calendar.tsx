@@ -5,10 +5,8 @@ import { cn } from "@/lib/utils"
 import {
   DayPicker,
   getDefaultClassNames,
-  type ChevronProps,
   type DayButton,
   type Locale,
-  type RootProps,
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -140,7 +138,7 @@ function Calendar({
         ...classNames,
       }}
       components={{
-        Root: ({ className, rootRef, ...props }: RootProps) => {
+        Root: ({ className, rootRef, ...props }) => {
           return (
             <div
               data-slot="calendar"
@@ -150,7 +148,7 @@ function Calendar({
             />
           )
         },
-        Chevron: ({ className, orientation, ...props }: ChevronProps) => {
+        Chevron: ({ className, orientation, ...props }) => {
           if (orientation === "left") {
             return (
               <ChevronLeftIcon className={cn("size-4", className)} {...props} />
