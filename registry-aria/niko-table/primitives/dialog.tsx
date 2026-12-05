@@ -26,17 +26,25 @@ import {
 
 type TriggerProps = React.ComponentProps<"button"> & {
   render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
 }
 
-/** `render` with the trigger's `children` inside it when given. */
+/**
+ * `render` with the trigger's `children` inside it when given; with `asChild`
+ * (the old spelling), the child element itself.
+ */
 function withChildren(
   render: React.ReactElement | undefined,
   children: React.ReactNode,
+  asChild?: boolean,
 ) {
   return (
-    render && children !== undefined
-      ? React.cloneElement(render, undefined, children)
-      : render
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
   ) as React.ReactElement<object> | undefined
 }
 
@@ -99,7 +107,7 @@ function withPress(child: React.ReactElement, onPress?: () => void) {
 }
 
 /** React Aria's DialogTrigger presses the `render` element. */
-function DialogTrigger({ render, children, ...props }: TriggerProps) {
+function DialogTrigger({ render, asChild, children, ...props }: TriggerProps) {
   const standalone = React.useContext(StandaloneContext)
   // A trigger the root could not see (rendered by another component inside a
   // controlled dialog) toggles through the root's own `onOpenChange`.
@@ -107,7 +115,7 @@ function DialogTrigger({ render, children, ...props }: TriggerProps) {
     ? () => standalone.onOpenChange?.(!standalone.open)
     : undefined
   const own = toggle ? mergeProps(props, { onClick: toggle }) : props
-  const element = withChildren(render, children)
+  const element = withChildren(render, children, asChild)
   return withPress(
     element ? (
       React.cloneElement(
@@ -128,9 +136,9 @@ function DialogTrigger({ render, children, ...props }: TriggerProps) {
 }
 
 /** A close button: React Aria's Dialog closes on `slot="close"`. */
-function DialogClose({ render, children, ...props }: TriggerProps) {
+function DialogClose({ render, asChild, children, ...props }: TriggerProps) {
   const state = React.useContext(OverlayTriggerStateContext)
-  const element = withChildren(render, children)
+  const element = withChildren(render, children, asChild)
   return withPress(
     element ? (
       React.cloneElement(

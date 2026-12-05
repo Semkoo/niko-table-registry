@@ -17,6 +17,7 @@ import {
  * Triggers take `render`, the Base UI spelling, so Niko Table writes one
  * source for every base. Radix has no `render`, so it becomes `asChild` on
  * the given element; children passed beside `render` become its children.
+ * `asChild` (the old spelling) still passes straight through to Radix.
  */
 function TooltipTrigger({
   render,
@@ -24,11 +25,13 @@ function TooltipTrigger({
   ...props
 }: Omit<React.ComponentProps<typeof RadixTooltipTrigger>, "asChild"> & {
   render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
 }) {
   if (!render)
     return <RadixTooltipTrigger {...props}>{children}</RadixTooltipTrigger>
   return (
-    <RadixTooltipTrigger asChild {...props}>
+    <RadixTooltipTrigger {...props} asChild>
       {children === undefined
         ? render
         : React.cloneElement(render, undefined, children)}

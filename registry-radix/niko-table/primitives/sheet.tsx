@@ -20,6 +20,7 @@ import {
  * Triggers take `render`, the Base UI spelling, so Niko Table writes one
  * source for every base. Radix has no `render`, so it becomes `asChild` on
  * the given element; children passed beside `render` become its children.
+ * `asChild` (the old spelling) still passes straight through to Radix.
  */
 function SheetClose({
   render,
@@ -27,10 +28,12 @@ function SheetClose({
   ...props
 }: Omit<React.ComponentProps<typeof RadixSheetClose>, "asChild"> & {
   render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
 }) {
   if (!render) return <RadixSheetClose {...props}>{children}</RadixSheetClose>
   return (
-    <RadixSheetClose asChild {...props}>
+    <RadixSheetClose {...props} asChild>
       {children === undefined
         ? render
         : React.cloneElement(render, undefined, children)}

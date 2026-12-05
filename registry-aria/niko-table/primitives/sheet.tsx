@@ -48,14 +48,22 @@ function Sheet({
 /** A close button: React Aria's Dialog closes on `slot="close"`. */
 function SheetClose({
   render,
+  asChild,
   children,
   ...props
-}: React.ComponentProps<"button"> & { render?: React.ReactElement }) {
+}: React.ComponentProps<"button"> & {
+  render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
+}) {
   const state = React.useContext(OverlayTriggerStateContext)
+  // `asChild` (the old spelling): the child element is the trigger.
   const element = (
-    render && children !== undefined
-      ? React.cloneElement(render, undefined, children)
-      : render
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
   ) as React.ReactElement<object> | undefined
   const child = element ? (
     React.cloneElement(

@@ -4,6 +4,7 @@
  * TZ=America/New_York, so it runs against that base's primitives (the same
  * source on every base; only the primitives differ).
  */
+import { readFileSync } from "node:fs"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -12,6 +13,14 @@ import TeamTable from "@/components/team-table/team-table"
 import TicketsTable from "@/components/tickets-table/tickets-table"
 import { Button } from "@/components/niko-table/primitives/button"
 import { Calendar } from "@/components/niko-table/primitives/calendar"
+import {
+  Dialog,
+  DialogTrigger,
+} from "@/components/niko-table/primitives/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+} from "@/components/niko-table/primitives/dropdown-menu"
 import {
   Popover,
   PopoverContent,
@@ -139,5 +148,47 @@ describe("primitive triggers take render", () => {
     expect(document.querySelector("button button")).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "Open" }))
     expect(screen.getByText("Body")).toBeTruthy()
+  })
+})
+
+// Niko code written before triggers took `render` passes `asChild` (Radix and
+// React Aria; Base UI never had it). It keeps working, deprecated, so updating
+// one item does not break the items not yet updated.
+const style: string = JSON.parse(readFileSync("components.json", "utf8")).style
+// Cast: `asChild` is typed only in the Radix and React Aria primitives.
+const legacy = { asChild: true } as object
+
+describe.skipIf(style.startsWith("base-"))("old-style asChild triggers", () => {
+  it("render one button each, open, and log no error", async () => {
+    render(
+      <TooltipProvider>
+        <Popover>
+          <Tooltip>
+            <TooltipTrigger {...legacy}>
+              <PopoverTrigger {...legacy}>
+                <Button>Open</Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>Hint</TooltipContent>
+          </Tooltip>
+          <PopoverContent>Body</PopoverContent>
+        </Popover>
+        <DropdownMenu>
+          <DropdownMenuTrigger {...legacy}>
+            <Button>Menu</Button>
+          </DropdownMenuTrigger>
+        </DropdownMenu>
+        <Dialog>
+          <DialogTrigger {...legacy}>
+            <Button>Dialog</Button>
+          </DialogTrigger>
+        </Dialog>
+      </TooltipProvider>,
+    )
+    expect(document.querySelector("button button")).toBeNull()
+    expect(screen.getAllByRole("button")).toHaveLength(3)
+    await userEvent.click(screen.getByRole("button", { name: "Open" }))
+    expect(screen.getByText("Body")).toBeTruthy()
+    expect(consoleError).not.toHaveBeenCalled()
   })
 })

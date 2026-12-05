@@ -21,6 +21,7 @@ import {
  * Triggers take `render`, the Base UI spelling, so Niko Table writes one
  * source for every base. Radix has no `render`, so it becomes `asChild` on
  * the given element; children passed beside `render` become its children.
+ * `asChild` (the old spelling) still passes straight through to Radix.
  */
 function DialogTrigger({
   render,
@@ -28,11 +29,13 @@ function DialogTrigger({
   ...props
 }: Omit<React.ComponentProps<typeof RadixDialogTrigger>, "asChild"> & {
   render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
 }) {
   if (!render)
     return <RadixDialogTrigger {...props}>{children}</RadixDialogTrigger>
   return (
-    <RadixDialogTrigger asChild {...props}>
+    <RadixDialogTrigger {...props} asChild>
       {children === undefined
         ? render
         : React.cloneElement(render, undefined, children)}
@@ -46,10 +49,12 @@ function DialogClose({
   ...props
 }: Omit<React.ComponentProps<typeof RadixDialogClose>, "asChild"> & {
   render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
 }) {
   if (!render) return <RadixDialogClose {...props}>{children}</RadixDialogClose>
   return (
-    <RadixDialogClose asChild {...props}>
+    <RadixDialogClose {...props} asChild>
       {children === undefined
         ? render
         : React.cloneElement(render, undefined, children)}

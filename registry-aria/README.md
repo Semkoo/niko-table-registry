@@ -37,6 +37,8 @@ Niko Table uses.
   or `render={element}` with no children when the element brings its own
   label. Children given beside `render` go inside it. The trigger's own props
   (className, aria-_, data-_, handlers, ref) merge onto the element.
+- `asChild` (the old spelling) still works on triggers, closes and `Button`,
+  deprecated: the child element becomes the trigger, as before.
 - A `render` overlay trigger or close (popover, dialog, sheet, dropdown
   menu) hands React Aria's press to that element. A plain HTML element gets it
   through `Pressable`; a component must call `usePress` itself (the Button

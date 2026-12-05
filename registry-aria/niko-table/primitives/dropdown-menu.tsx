@@ -78,17 +78,25 @@ function DropdownMenu({
 
 function DropdownMenuTrigger({
   render,
+  asChild,
   children,
   ...props
-}: React.ComponentProps<"button"> & { render?: React.ReactElement }) {
+}: React.ComponentProps<"button"> & {
+  render?: React.ReactElement
+  /** @deprecated Pass `render` instead. Still works as before. */
+  asChild?: boolean
+}) {
   const isOpen = React.useContext(OverlayTriggerStateContext)?.isOpen ?? false
   const state = { "data-state": isOpen ? "open" : "closed" }
   // MenuTrigger hands its press, keyboard and aria props to the `render`
   // element; the trigger's own props merge onto it.
+  // `asChild` (the old spelling): the child element is the trigger.
   const element = (
-    render && children !== undefined
-      ? React.cloneElement(render, undefined, children)
-      : render
+    asChild && React.isValidElement(children)
+      ? children
+      : render && children !== undefined
+        ? React.cloneElement(render, undefined, children)
+        : render
   ) as React.ReactElement<object> | undefined
   const child = element ? (
     React.cloneElement(element, mergeProps(element.props, props, state))

@@ -33,13 +33,20 @@ function Button({
   className,
   variant = "default",
   size = "default",
-  render,
-  children,
+  render: renderProp,
+  asChild,
+  children: childrenProp,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     render?: React.ReactElement
+    /** @deprecated Pass `render` instead. Still works as before. */
+    asChild?: boolean
   }) {
+  // `asChild` (the old spelling): the child element is the button.
+  const legacy = asChild && React.isValidElement(childrenProp)
+  const render = legacy ? childrenProp : renderProp
+  const children = legacy ? undefined : childrenProp
   if (render) {
     const element = render as React.ReactElement<
       React.HTMLAttributes<HTMLElement>
