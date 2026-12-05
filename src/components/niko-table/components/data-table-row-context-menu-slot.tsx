@@ -105,7 +105,27 @@ export function useResolvedRowContextMenuRenderer<TData extends RowData>(
   latestRef.current = resolved
   const hasMenu = !!resolved
   return React.useMemo(
-    () => (hasMenu ? (row: TData) => latestRef.current?.(row) : undefined),
+    () =>
+      hasMenu
+        ? (row: TData) =>
+            // A memoized row keeps whatever this returns until the row itself
+            // re-renders. Return an element that reads the latest menu in its
+            // own render (menu content mounts when the menu opens), so items
+            // composed by permission and their handlers are never stale.
+            latestRef.current?.(row) == null ? null : (
+              <LatestRowMenu row={row} latestRef={latestRef} />
+            )
+        : undefined,
     [hasMenu],
   )
+}
+
+function LatestRowMenu<TData extends RowData>({
+  row,
+  latestRef,
+}: {
+  row: TData
+  latestRef: React.RefObject<((row: TData) => React.ReactNode) | undefined>
+}) {
+  return <>{latestRef.current?.(row)}</>
 }
