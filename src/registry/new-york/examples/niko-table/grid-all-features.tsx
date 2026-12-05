@@ -368,7 +368,7 @@ function GutterCell({
             {displayIndex + 1}
           </span>
           <span
-            onPointerDown={e => {
+            onPointerDownCapture={e => {
               shiftRef.current = e.shiftKey
             }}
             onClick={e => e.stopPropagation()}
