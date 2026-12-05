@@ -1,12 +1,13 @@
 ---
 import { InstallationTabsInternal } from "@/components/markdown/installation-tabs/_installation-tabs-internal"
-import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import type {
   RegistryFileType,
   RegistryItemSchema,
 } from "@/types/shadcn-registry"
 import { ManualInstallCodeCard } from "@/components/manual-install-code-card"
-import { BASES, type Base } from "@/components/markdown/base-switch/bases"
+import { BASES } from "@/components/markdown/base-switch/bases"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
 
 type RegistryItem =
   | "data-table"
@@ -53,14 +54,6 @@ const filesToCopy = module.files?.map(file => {
     fileId: toManualInstallId(file.path),
   }
 })
-
-// Base UI is the plain /r/<name>.json; other bases put a style in the URL.
-const urlCommands = Object.fromEntries(
-  BASES.map(({ value, urlStyle }) => [
-    value,
-    `shadcn@latest add "https://niko-table.com/r/${urlStyle ? `${urlStyle}/` : ""}${registryItem}.json"`,
-  ]),
-) as Record<Base, string>
 
 const npmModulesToInstall = module.dependencies
 const registryDependencies = module.registryDependencies
@@ -124,54 +117,7 @@ function getFileLocationFromType(type: RegistryFileType) {
 <div>
   <!-- @ts-expect-error: This component takes a cliSteps prop but the only way to pass that in with Astro is with a slot -->
   <InstallationTabsInternal client:load>
-    <div slot="cliSteps" class="flex flex-col gap-4">
-      <CliCommandCode
-        action="run"
-        command={`shadcn@latest add @niko-table/${registryItem}`}
-      />
-      {BASES.map(({ value, label, styles }) => (
-        <div
-          data-base-only={value}
-          class="flex flex-col gap-2 text-sm text-muted-foreground"
-        >
-          <p>
-            Add this line to <code>registries</code> in your{" "}
-            <code>components.json</code>. Use a {label} <code>style</code>, such
-            as{" "}
-            {styles.map((style, i) => (
-              <>
-                <code>{style}</code>
-                {i < styles.length - 1 ? " or " : "."}
-              </>
-            ))}
-          </p>
-          <pre class="overflow-x-auto rounded-md border bg-muted/50 px-3 py-2"><code>{`"@niko-table": "https://niko-table.com/r/{style}/{name}.json"`}</code></pre>
-          <p>
-            See the{" "}
-            <a
-              href="/getting-started/installation/#configure-the-registry"
-              class="underline underline-offset-3"
-            >
-              Installation Guide
-            </a>{" "}
-            for setup. Or install directly via URL:
-          </p>
-        </div>
-      ))}
-      <CliCommandCode action="run" command={urlCommands} />
-      {BASES.map(({ value, label }) => (
-        <p data-base-only={value} class="text-sm text-muted-foreground">
-          {value === "base" ? (
-            <>This URL installs the Base UI version.</>
-          ) : (
-            <>
-              This URL installs the {label} version. If your <code>style</code>{" "}
-              is different, put yours in the URL in its place.
-            </>
-          )}
-        </p>
-      ))}
-    </div>
+    <CliInstallSteps slot="cliSteps" name={registryItem} />
     <div class="flex flex-col gap-8">
       {BASES.filter(({ value }) => value !== "base").map(
         ({ value, label, urlStyle }) => (

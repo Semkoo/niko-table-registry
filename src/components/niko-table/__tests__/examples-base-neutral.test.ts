@@ -1,9 +1,10 @@
 /**
  * Guards the docs promise that example code is the same on every base (Base
- * UI, Radix UI, React Aria, UI SDK) and installs as the docs say. The site
- * runs Base UI only, so code that breaks on another base, or imports a file
- * no install step ships, is silent. Checked: the example files and the
- * tsx/jsx code blocks in the docs pages.
+ * UI, Radix UI, React Aria, UI SDK) and installs as the docs say. The live
+ * previews run every example on every base (`pnpm test:previews` renders
+ * them), but the code blocks in the docs pages never run, and a file no
+ * install step ships would still work in the site. Checked: the example
+ * files and the tsx/jsx code blocks in the docs pages.
  *
  * - Trigger-bearing shadcn components come from
  *   `@/components/niko-table/primitives/<name>` (each base's build swaps them,

@@ -70,7 +70,8 @@ export function BaseSwitch() {
           ))}
         </ToggleGroup>
       </div>
-      <div className="sm:hidden">
+      {/* Stretches to its row, so the trigger matches the tab group beside it. */}
+      <div className="flex self-stretch sm:hidden">
         <Select
           items={SHORT_LABELS}
           value={base}
@@ -81,7 +82,7 @@ export function BaseSwitch() {
           <SelectTrigger
             size="sm"
             aria-label="Component base"
-            className="gap-1 pr-1.5 pl-2"
+            className="nt-switch-select gap-1 pr-1.5 pl-2"
           >
             <SelectValue />
           </SelectTrigger>

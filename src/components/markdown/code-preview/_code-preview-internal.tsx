@@ -1,6 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Loader2Icon } from "lucide-react"
+import { BasePreview } from "@/components/markdown/live-preview/base-preview"
+import {
+  EXAMPLE_MODULES,
+  exampleFile,
+} from "@/components/markdown/live-preview/preview-modules"
 
 export type Demo =
   | "niko-table/simple"
@@ -99,29 +103,7 @@ export function CodePreviewTabBar() {
   )
 }
 
+/** The live preview of one example, on the picked base. */
 export function CodePreviewDemo({ demo }: { demo: Demo }) {
-  const [componentName, demoName] = demo.split("/")
-  const Component = getComponent(componentName, demoName)
-
-  return (
-    <Suspense fallback={<Loader2Icon className="size-16 animate-spin" />}>
-      {/* eslint-disable-next-line react-hooks/static-components */}
-      <Component />
-    </Suspense>
-  )
-}
-
-function getComponent(component: string, demo: string) {
-  return lazy(async () => {
-    const module = await import(
-      `../../../registry/new-york/examples/${component}/${demo}.tsx`
-    )
-    const namedExport = Object.keys(module).find(
-      key => typeof module[key] === "function",
-    )
-    return {
-      default:
-        module.default ?? (namedExport ? module[namedExport] : undefined),
-    }
-  })
+  return <BasePreview modules={EXAMPLE_MODULES} file={exampleFile(demo)} />
 }

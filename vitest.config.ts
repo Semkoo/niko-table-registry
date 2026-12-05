@@ -5,6 +5,7 @@ import path from "node:path"
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
 const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
+const aria = path.resolve(import.meta.dirname, "./registry-aria")
 
 /** Swapped by the Radix build (scripts/build-registry-variants.mjs). */
 const RADIX_PRIMITIVES = [
@@ -88,6 +89,28 @@ export default defineConfig({
                 replacement: `${uiSdk}/__tests__/ui/${name}.tsx`,
               },
             ]),
+            { find: "@", replacement: src },
+          ],
+        },
+      },
+      {
+        // The React Aria build's primitives on shadcn's React Aria components
+        // (the docs previews' copies in src/previews/aria/ui).
+        extends: true,
+        test: {
+          name: "aria",
+          include: ["registry-aria/__tests__/**/*.test.tsx"],
+        },
+        resolve: {
+          alias: [
+            {
+              find: /^@\/components\/niko-table\/primitives\/(.*)$/,
+              replacement: `${aria}/niko-table/primitives/$1.tsx`,
+            },
+            {
+              find: /^@\/components\/ui\/(.*)$/,
+              replacement: `${src}/previews/aria/ui/$1.tsx`,
+            },
             { find: "@", replacement: src },
           ],
         },

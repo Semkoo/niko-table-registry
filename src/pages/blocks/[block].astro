@@ -2,9 +2,11 @@
 import fs from "node:fs/promises"
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 import { Code } from "@astrojs/starlight/components"
-import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import InstallBar from "@/components/markdown/install-bar.astro"
 import { BlockToolbar } from "@/components/blocks/block-toolbar"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
+import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
 import { blocks } from "@/data/blocks"
 
 export function getStaticPaths() {
@@ -46,10 +48,11 @@ const sources = await Promise.all(
 
   <h2 id="installation">Installation</h2>
 
-  <CliCommandCode
-    action="run"
-    command={`shadcn@latest add @niko-table/${name}`}
-  />
+  <div class="not-content mb-4">
+    <BaseSwitch client:load />
+  </div>
+
+  <CliInstallSteps name={name} />
 
   <h2 id="preview">Preview</h2>
 
@@ -60,10 +63,11 @@ const sources = await Promise.all(
     data-viewport="desktop"
   >
     <BlockToolbar viewHref={viewHref} client:load />
-    <div class="block-preview-panel nt-frame">
+    <div class="block-preview-panel nt-frame" data-preview-frame>
       <InstallBar
-        command={`npx shadcn@latest add @niko-table/${name}`}
+        command={urlInstallCommands([name], "npx")}
         label={title}
+        previewBase
       />
       <iframe
         class="block-preview-iframe mx-auto block w-full bg-background"

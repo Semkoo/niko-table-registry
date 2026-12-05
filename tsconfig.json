@@ -6,7 +6,8 @@
     "scripts/fixtures",
     "registry-aria",
     "registry-radix",
-    "registry-ui-sdk"
+    "registry-ui-sdk",
+    "src/previews"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",

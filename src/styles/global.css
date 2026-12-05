@@ -1,4 +1,5 @@
-@layer base, starlight, black, theme, components, utilities;
+/* ui-sdk first: UI SDK injects its styles into it, so they lose to the site's (live previews on UI SDK). */
+@layer ui-sdk, base, starlight, black, theme, components, utilities;
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -7,6 +8,12 @@
 @import "@astrojs/starlight-tailwind";
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+
+/* Live previews on every base: each base's shadcn ui and Niko Table swaps. */
+@source "../previews";
+@source "../../registry-radix/niko-table";
+@source "../../registry-aria/niko-table";
+@source "../../registry-ui-sdk/niko-table";
 
 /* @custom-variant dark (&:where(.dark *)); */
 @custom-variant dark (&:where([data-theme="dark"] *));
@@ -210,6 +217,17 @@
   }
 }
 
+/*
+ * starlight-theme-black sets every element in the page content to 15px
+ * (.sl-markdown-content *, layer black). Previews size their own text, like
+ * the app they show; utilities (text-xs, text-sm) still win.
+ */
+@layer components {
+  [data-preview-base] * {
+    font-size: inherit;
+  }
+}
+
 /* Dual-theme markup from highlightFile (lib/manual-installation-files.ts) */
 [data-theme="light"] .dark-only,
 [data-theme="dark"] .light-only,
@@ -305,6 +323,20 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+/*
+ * The phone base dropdown reads as a pair with the .nt-switch beside it: same
+ * look, and the same height (it fills its stretched row; alone, its padding
+ * gives the 42px a .nt-switch has).
+ */
+.nt-switch-select {
+  height: auto;
+  min-height: 2rem;
+  padding-block: 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--muted);
+  box-shadow: none;
+}
 .nt-frame {
   overflow: hidden;
   border: 1px solid var(--border);
@@ -342,8 +374,24 @@
   background: none;
   padding: 0;
 }
+/* The base a live preview runs on, at the end of its top bar. */
+.nt-bar-base {
+  flex: none;
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
 .nt-bar-command {
   color: var(--foreground);
+  /* The command never cuts off: it scrolls inside the bar instead. */
+  overflow-x: auto;
+  text-overflow: clip;
+  scrollbar-width: none;
 }
 .nt-bar-command span {
   color: var(--muted-foreground);
@@ -400,4 +448,13 @@ html[data-base="ui-sdk"] [data-base-only]:not([data-base-only="ui-sdk"]) {
 .sl-markdown-content table td:first-child code,
 .sl-markdown-content table th:first-child code {
   white-space: nowrap;
+}
+
+/* Prev / next links: a long page title wraps instead of widening the page on a phone. */
+.pagination-links {
+  flex-wrap: wrap;
+}
+.pagination-links a {
+  min-width: 0;
+  white-space: normal;
 }

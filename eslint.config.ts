@@ -32,6 +32,8 @@ export default defineConfig([
     "registry-radix/",
     // UI SDK primitives; checked by `pnpm test:install:ui-sdk` in a UI SDK app.
     "registry-ui-sdk/",
+    // shadcn's own ui per base, as the CLI writes it (scripts/sync-preview-ui.mjs).
+    "src/previews/",
   ]),
   {
     files: ["**/*.{md}"], // ,mdx
