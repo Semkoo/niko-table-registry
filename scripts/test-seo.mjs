@@ -19,6 +19,8 @@
  *   "/page.html" form, lands on a live page in one hop;
  * - every page's JSON-LD is one @graph whose @id references resolve inside
  *   it, with a breadcrumb from Home to the page and no repeated or # URLs.
+ * - every local <img> exists and has alt, width and height, and every block
+ *   page shows a screenshot (its live preview is a noindex iframe).
  *
  * Models Cloudflare Pages: _redirects rules run before static files; a page
  * built as foo.html is served at /foo, and /foo.html and /foo/ answer 308 to
@@ -303,6 +305,18 @@ for (const file of files) {
   }
   if (scripts.length !== 1 && !/noindex/i.test(robots))
     fail(`${path}: ${scripts.length} JSON-LD blocks, expected one @graph`)
+  // Local images: the file exists, with alt text and a size (no layout shift).
+  for (const img of document.querySelectorAll("img[src^='/']")) {
+    const src = img.getAttribute("src")
+    if (!files.has(src)) fail(`${path}: image ${src} is missing`)
+    // alt="" is right for a decorative image (the header logo beside the name).
+    if (!img.hasAttribute("alt")) fail(`${path}: image ${src} has no alt`)
+    if (!img.getAttribute("width") || !img.getAttribute("height"))
+      fail(`${path}: image ${src} has no width and height`)
+  }
+  // Block previews live in a noindex iframe: the page needs its own picture.
+  if (/^\/blocks\/[^/]+$/.test(path) && !document.querySelector("main img"))
+    fail(`${path}: block page has no screenshot`)
   for (const href of hrefs) {
     const target = internalPath(href, path)
     if (target === null) continue

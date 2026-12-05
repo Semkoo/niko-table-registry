@@ -45,6 +45,16 @@ const sources = await Promise.all(
     Built only from Niko Table pieces and shadcn/ui components. Install it, then
     swap the sample data for your own.
   </p>
+  {/* Static picture of the screen (the live preview runs in an iframe). Made by scripts/screenshot-blocks.mjs. */}
+  <img
+    src={`/screenshots/blocks/${name}.webp`}
+    alt={`Screenshot of the ${title} block. ${description}`}
+    width="1280"
+    height="800"
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full rounded-lg border"
+  />
 
   <h2 id="installation">Installation</h2>
 
