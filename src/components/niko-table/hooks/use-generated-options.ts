@@ -76,8 +76,10 @@ export function useGeneratedOptions<TData extends RowData>(
 
   // Pull state slices to use as memo deps (stable values)
   const state = table.state
-  const columnFilters = state.columnFilters
-  const globalFilter = state.globalFilter
+  // Deferred like the rows below: a search keystroke or filter pick paints the
+  // filtered table first; each facet re-walks every row (seconds at 500k).
+  const columnFilters = React.useDeferredValue(state.columnFilters)
+  const globalFilter = React.useDeferredValue(state.globalFilter)
 
   // Deps are what option generation READS, never `table` itself: `useTable`
   // returns a new `table` on every state change (row selection, sizing,

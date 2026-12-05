@@ -139,8 +139,10 @@ function useFacetedOptions<TData extends RowData>({
 
   // Pull state slices for memo reactivity.
   const state = table.state
-  const columnFilters = state.columnFilters
-  const globalFilter = state.globalFilter
+  // Deferred like the rows below: a search keystroke or filter pick paints the
+  // filtered table first; each facet re-walks every row (seconds at 500k).
+  const columnFilters = React.useDeferredValue(state.columnFilters)
+  const globalFilter = React.useDeferredValue(state.globalFilter)
 
   // Extract `coreRows` so async-data row-array identity drives recompute;
   // `table` ref is stable and would hold stale (empty) results. Deferred so a

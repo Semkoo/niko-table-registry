@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react"
+import { act, render } from "@testing-library/react"
 import { expect, test } from "vitest"
 
 import { useDataTable } from "../core/data-table-context"
@@ -68,4 +68,34 @@ test("a data edit renders before the option counts, which then catch up", () => 
   ])
   // …and the settled render has the exact new counts.
   expect(countsOf(seen.at(-1)!)).toEqual([["done", 20]])
+})
+
+test("a search renders its rows before the option counts, which then catch up", () => {
+  const seen: ReturnType<typeof useDataTable<Row>>[] = []
+  function Probe() {
+    seen.push(useDataTable<Row>())
+    return null
+  }
+  render(
+    <DataTableRoot
+      data={data}
+      columns={columns}
+      getRowId={r => r.id}
+      config={{ enableFilters: true, manualFiltering: false }}
+    >
+      <Probe />
+    </DataTableRoot>,
+  )
+  const from = seen.length
+  act(() => seen.at(-1)!.table.setGlobalFilter("done"))
+  const after = seen.slice(from)
+
+  // The first render with the search active still shows the old counts…
+  const first = after.find(c => c.table.state.globalFilter === "done")!
+  expect(countsOf(first)).toEqual([
+    ["done", 7],
+    ["open", 13],
+  ])
+  // …and the settled render counts only the matching rows.
+  expect(countsOf(seen.at(-1)!)).toEqual([["done", 7]])
 })
