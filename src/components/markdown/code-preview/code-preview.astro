@@ -2,6 +2,8 @@
 import { Code } from "@astrojs/starlight/components"
 import fs from "node:fs/promises"
 import LogoMark from "@/components/brand/logo-mark.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+import { BASES } from "@/components/markdown/base-switch/bases"
 import {
   type Demo,
   CodePreviewTabBar,
@@ -34,7 +36,10 @@ const fileContents = (
   data-code-preview
   data-state="preview"
 >
-  <CodePreviewTabBar client:load />
+  <div class="flex flex-wrap items-center justify-between gap-x-1 gap-y-2 sm:gap-x-2">
+    <CodePreviewTabBar client:load />
+    <BaseSwitch client:load />
+  </div>
   <div class="nt-frame no-scrollbar min-h-[450px] overflow-y-auto text-card-foreground">
     <div class="nt-bar">
       <LogoMark class="nt-bar-logo" />
@@ -57,4 +62,21 @@ const fileContents = (
       />
     </div>
   </div>
+  {/* One line per base and tab; CSS shows the one for the picked base. */}
+  <p class="text-sm text-muted-foreground">
+    {BASES.map(({ value, label }) => (
+      <span data-base-only={value}>
+        <span class="[[data-code-preview][data-state=code]_&]:hidden">
+          {value === "base"
+            ? "The preview runs Base UI. The table looks and works the same on every base."
+            : `The preview runs Base UI. On ${label} the table looks and works the same.`}
+        </span>
+        <span class="hidden [[data-code-preview][data-state=code]_&]:inline">
+          {value === "base"
+            ? "This code is the same on every base."
+            : `This code is the same on ${label}. Copy it as is.`}
+        </span>
+      </span>
+    ))}
+  </p>
 </div>

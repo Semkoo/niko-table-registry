@@ -8,6 +8,7 @@ const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
 
 /** Swapped by the Radix build (scripts/build-registry-variants.mjs). */
 const RADIX_PRIMITIVES = [
+  "checkbox",
   "context-menu",
   "dialog",
   "dropdown-menu",
@@ -20,6 +21,7 @@ const RADIX_UI = [...RADIX_PRIMITIVES, "button"]
 /** Swapped by the UI SDK build; tested on recording stand-ins. */
 const UI_SDK_PRIMITIVES = [
   "calendar",
+  "checkbox",
   "command",
   "context-menu",
   "dropdown-menu",

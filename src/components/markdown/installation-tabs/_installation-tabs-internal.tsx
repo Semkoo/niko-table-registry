@@ -1,6 +1,7 @@
 import { type ReactNode } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useLocalStorage } from "@/hooks/useLocalStorage"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 
 export function InstallationTabsInternal({
   children,
@@ -19,10 +20,13 @@ export function InstallationTabsInternal({
       onValueChange={setSelectedTab}
       className="not-content"
     >
-      <TabsList className="nt-switch">
-        <TabsTrigger value="cli">CLI</TabsTrigger>
-        <TabsTrigger value="manual">Manual</TabsTrigger>
-      </TabsList>
+      <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2 sm:gap-x-2">
+        <TabsList className="nt-switch">
+          <TabsTrigger value="cli">CLI</TabsTrigger>
+          <TabsTrigger value="manual">Manual</TabsTrigger>
+        </TabsList>
+        <BaseSwitch />
+      </div>
       <TabsContent value="cli">{cliSteps}</TabsContent>
       <TabsContent value="manual">{children}</TabsContent>
     </Tabs>

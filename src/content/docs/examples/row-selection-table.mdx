@@ -66,7 +66,7 @@ Start with a table that has row selection.
 
 First, add a select column to the definitions.
 
-These examples use Base UI's `indeterminate` prop. On Radix, pass `checked="indeterminate"` instead.
+Niko Table's `Checkbox` takes `indeterminate` on every base (Base UI, Radix UI, React Aria and UI SDK).
 
 ```tsx showLineNumbers title="columns.tsx"
 "use client"
@@ -75,7 +75,7 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 
 export type Customer = {
   id: string
@@ -175,8 +175,8 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Button } from "@/components/niko-table/primitives/button"
 import { Badge } from "@/components/ui/badge"
 import { Trash2, X } from "lucide-react"
 import {
@@ -184,7 +184,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/components/niko-table/primitives/tooltip"
 
 type Customer = {
   id: string

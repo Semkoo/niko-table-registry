@@ -295,7 +295,8 @@
 .nt-switch > button:hover {
   color: var(--foreground);
 }
-.nt-switch > button[aria-selected="true"] {
+.nt-switch > button[aria-selected="true"],
+.nt-switch > button[aria-pressed="true"] {
   background: var(--background);
   color: var(--foreground);
   box-shadow: 0 0 0 1px var(--border);
@@ -363,6 +364,17 @@
 .nt-bar-copy:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+/*
+ * Static text for one base (`data-base-only="radix"`) shows only when that
+ * base is picked; `<html data-base>` comes from the base switch store.
+ */
+html:not([data-base]) [data-base-only]:not([data-base-only="base"]),
+html[data-base="base"] [data-base-only]:not([data-base-only="base"]),
+html[data-base="radix"] [data-base-only]:not([data-base-only="radix"]),
+html[data-base="aria"] [data-base-only]:not([data-base-only="aria"]),
+html[data-base="ui-sdk"] [data-base-only]:not([data-base-only="ui-sdk"]) {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .nt-switch > button {

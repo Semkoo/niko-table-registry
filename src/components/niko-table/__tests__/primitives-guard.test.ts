@@ -54,6 +54,15 @@ function importedPrimitives(text: string): Set<string> {
   return names
 }
 
+/**
+ * Primitives an item ships for the docs examples rather than its own files:
+ * the examples' selection column imports the checkbox primitive, and every
+ * example installs data-table-core (see examples-base-neutral.test.ts).
+ */
+const SHIPPED_FOR_EXAMPLES: Record<string, string[]> = {
+  "data-table-core": ["checkbox"],
+}
+
 describe("niko-table primitives", () => {
   it("every primitive-covered component is imported through primitives/", () => {
     const direct = new RegExp(
@@ -80,9 +89,9 @@ describe("niko-table primitives", () => {
 
   it.each(registry.items.map(item => [item.name, item] as const))(
     "%s ships exactly the primitives its files import",
-    (_name, item) => {
+    (name, item) => {
       const listed = new Set<string>()
-      const imported = new Set<string>()
+      const imported = new Set<string>(SHIPPED_FOR_EXAMPLES[name] ?? [])
       for (const file of item.files) {
         const primitive = /niko-table\/primitives\/([a-z-]+)\.tsx$/.exec(
           file.path,

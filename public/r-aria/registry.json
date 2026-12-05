@@ -30,7 +30,8 @@
         "skeleton",
         "button",
         "context-menu",
-        "dropdown-menu"
+        "dropdown-menu",
+        "checkbox"
       ],
       "files": [
         {
@@ -167,6 +168,11 @@
           "path": "src/components/niko-table/primitives/button.tsx",
           "type": "registry:component",
           "target": "components/niko-table/primitives/button.tsx"
+        },
+        {
+          "path": "src/components/niko-table/primitives/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/niko-table/primitives/checkbox.tsx"
         }
       ]
     },

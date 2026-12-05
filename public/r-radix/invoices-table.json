@@ -55,7 +55,7 @@
     },
     {
       "path": "src/components/niko-table/primitives/checkbox.tsx",
-      "content": "/**\n * Niko Table's checkbox primitive: the members of the shadcn `checkbox` Niko Table\n * uses, re-exported under the same names. Niko Table imports them from\n * here, never from `@/components/ui/checkbox` directly, so a base whose\n * component has a different shape (React Aria) swaps only this file.\n */\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport { Checkbox }\n",
+      "content": "/**\n * Niko Table's checkbox primitive, Radix build. Takes `indeterminate` like the\n * Base UI source, so one example works on every base; Radix spells it\n * `checked=\"indeterminate\"`.\n */\nimport * as React from \"react\"\n\nimport { Checkbox as RadixCheckbox } from \"@/components/ui/checkbox\"\n\nfunction Checkbox({\n  indeterminate,\n  checked,\n  ...props\n}: React.ComponentProps<typeof RadixCheckbox> & {\n  /** Shows the partly checked state; wins over `checked`. */\n  indeterminate?: boolean\n}) {\n  return (\n    <RadixCheckbox\n      {...props}\n      checked={indeterminate ? \"indeterminate\" : checked}\n    />\n  )\n}\n\nexport { Checkbox }\n",
       "type": "registry:component",
       "target": "components/niko-table/primitives/checkbox.tsx"
     }

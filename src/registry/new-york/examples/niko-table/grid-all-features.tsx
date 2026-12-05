@@ -9,7 +9,7 @@
  * six cell types (text / number / currency / checkbox / date / select). Remove
  * any child and the grid drops that capability — and its listeners — entirely.
  */
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/niko-table/primitives/button"
 import {
   Card,
   CardAction,
@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 import {
   Collapsible,
   CollapsibleContent,
@@ -633,7 +633,7 @@ function CurrentTableStatePanel({
         </div>
 
         <Collapsible>
-          <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground data-panel-open:[&>svg]:rotate-90">
+          <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
             <ChevronRight className="size-3.5 transition-transform" />
             View Full State Object
           </CollapsibleTrigger>

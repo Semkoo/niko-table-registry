@@ -2,7 +2,8 @@
 
 /**
  * Niko Table's checkbox primitive, React Aria build. Radix-shaped API
- * (`checked` incl. "indeterminate", `onCheckedChange`, `disabled`) on top of
+ * (`checked` incl. "indeterminate", `onCheckedChange`, `disabled`) plus Base
+ * UI's `indeterminate` on top of
  * the React Aria shadcn `Checkbox`.
  */
 import * as React from "react"
@@ -11,6 +12,7 @@ import { Checkbox as CheckboxPrimitive } from "@/components/ui/checkbox"
 
 function Checkbox({
   checked,
+  indeterminate,
   defaultChecked,
   onCheckedChange,
   disabled,
@@ -25,6 +27,8 @@ function Checkbox({
   | "isDisabled"
 > & {
   checked?: boolean | "indeterminate"
+  /** Shows the partly checked state, like the Base UI source. */
+  indeterminate?: boolean
   defaultChecked?: boolean
   onCheckedChange?: (checked: boolean) => void
   disabled?: boolean
@@ -36,7 +40,7 @@ function Checkbox({
       {...props}
       excludeFromTabOrder={tabIndex === -1}
       isSelected={checked === undefined ? undefined : checked === true}
-      isIndeterminate={checked === "indeterminate"}
+      isIndeterminate={indeterminate || checked === "indeterminate"}
       defaultSelected={defaultChecked}
       onChange={onCheckedChange}
       isDisabled={disabled}
