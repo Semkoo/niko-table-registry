@@ -126,6 +126,82 @@ describe("filter sync", () => {
   })
 })
 
+/**
+ * AND / OR / mixed logic must be unchanged by the sync rewrite: these start
+ * the uncontrolled menu from table state (as a URL restore does) and pass on
+ * the code before and after it.
+ */
+describe("filter join logic", () => {
+  const f = (
+    id: "name" | "age" | "city",
+    operator: string,
+    value: string,
+    joinOperator: "and" | "or",
+    variant = "text",
+  ) => ({
+    id,
+    operator,
+    value,
+    joinOperator,
+    variant,
+    filterId: `${id}-${value}`,
+  })
+
+  async function renderWith(initialState: object) {
+    await act(async () => {
+      render(
+        <DataTableRoot
+          data={rows}
+          columns={[name, age, city]}
+          getRowId={r => r.id}
+          initialState={initialState}
+        >
+          <DataTableFilterMenu />
+          <Probe />
+        </DataTableRoot>,
+      )
+    })
+  }
+
+  it("OR across columns matches either rule", async () => {
+    await renderWith({
+      globalFilter: {
+        joinOperator: "mixed",
+        filters: [
+          f("city", "ilike", "rome", "and"),
+          f("age", "eq", "0", "or", "number"),
+        ],
+      },
+    })
+    await waitFor(() => expect(visible()).toBe("Bob,Cara"))
+  })
+
+  it("mixed AND/OR binds AND first", async () => {
+    // (name has "a" AND city is oslo) OR name has "bob"
+    await renderWith({
+      globalFilter: {
+        joinOperator: "mixed",
+        filters: [
+          f("name", "ilike", "a", "and"),
+          f("city", "ilike", "oslo", "and"),
+          f("name", "ilike", "bob", "or"),
+        ],
+      },
+    })
+    await waitFor(() => expect(visible()).toBe("Alice,Bob,Cara"))
+  })
+
+  it("AND across columns needs every rule", async () => {
+    await renderWith({
+      columnFilters: [
+        { id: "name", value: f("name", "ilike", "a", "and") },
+        { id: "city", value: f("city", "ilike", "oslo", "and") },
+      ],
+    })
+    await waitFor(() => expect(visible()).toBe("Alice,Cara"))
+  })
+})
+
 describe("normalizeFiltersFromUrl", () => {
   it("returns [] for anything that isn't an array", () => {
     expect(normalizeFiltersFromUrl({})).toEqual([])

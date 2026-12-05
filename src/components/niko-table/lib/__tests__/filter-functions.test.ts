@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest"
+
+import type { ExtendedColumnFilter, FilterOperator } from "../../types"
+import { FILTER_OPERATORS } from "../constants"
+import {
+  dateRangeFilter,
+  extendedFilter,
+  globalFilter,
+} from "../filter-functions"
+
+type Fn = (
+  row: never,
+  columnId: string,
+  filterValue: unknown,
+  addMeta: () => void,
+) => boolean
+
+/** Run a filter fn against one cell value in column "c". */
+function run(fn: unknown, cell: unknown, filterValue: unknown): boolean {
+  const row = { getValue: () => cell } as never
+  return (fn as Fn)(row, "c", filterValue, () => {})
+}
+
+const rule = (
+  operator: FilterOperator,
+  value: unknown,
+  variant = "text",
+): ExtendedColumnFilter<unknown> =>
+  ({
+    id: "c",
+    filterId: "f",
+    operator,
+    value,
+    variant,
+    joinOperator: "and",
+  }) as unknown as ExtendedColumnFilter<unknown>
+
+// Local midnight of Jul 10 2026: what the calendar hands the filter.
+const jul10 = new Date(2026, 6, 10).getTime()
+const jul10Noon = new Date(2026, 6, 10, 12)
+const jul11Noon = new Date(2026, 6, 11, 12)
+
+describe("date filters compare whole days", () => {
+  const date = (op: FilterOperator, value: unknown) => rule(op, value, "date")
+
+  it("keeps the picked day for on-or-before / on-or-after / between", () => {
+    expect(
+      run(
+        dateRangeFilter,
+        jul10Noon,
+        date(FILTER_OPERATORS.LTE, String(jul10)),
+      ),
+    ).toBe(true)
+    expect(
+      run(
+        dateRangeFilter,
+        jul10Noon,
+        date(FILTER_OPERATORS.GTE, String(jul10)),
+      ),
+    ).toBe(true)
+    expect(
+      run(
+        dateRangeFilter,
+        jul10Noon,
+        date(FILTER_OPERATORS.BETWEEN, [
+          String(jul10 - 9 * 864e5),
+          String(jul10),
+        ]),
+      ),
+    ).toBe(true)
+  })
+
+  it("leaves the picked day out of before / after", () => {
+    expect(
+      run(dateRangeFilter, jul10Noon, date(FILTER_OPERATORS.GT, String(jul10))),
+    ).toBe(false)
+    expect(
+      run(dateRangeFilter, jul10Noon, date(FILTER_OPERATORS.LT, String(jul10))),
+    ).toBe(false)
+    expect(
+      run(dateRangeFilter, jul11Noon, date(FILTER_OPERATORS.GT, String(jul10))),
+    ).toBe(true)
+  })
+
+  it("a one-day range from the range picker keeps that day", () => {
+    expect(run(dateRangeFilter, jul10Noon, [jul10, jul10])).toBe(true)
+    expect(run(dateRangeFilter, jul11Noon, [jul10, jul10])).toBe(false)
+  })
+
+  it("matches string date cells", () => {
+    expect(
+      run(
+        dateRangeFilter,
+        "2026-07-10",
+        date(FILTER_OPERATORS.EQ, String(jul10)),
+      ),
+    ).toBe(true)
+    expect(
+      run(
+        dateRangeFilter,
+        "2026-07-11",
+        date(FILTER_OPERATORS.GTE, String(jul10)),
+      ),
+    ).toBe(true)
+    expect(
+      run(
+        dateRangeFilter,
+        "not a date",
+        date(FILTER_OPERATORS.EQ, String(jul10)),
+      ),
+    ).toBe(false)
+  })
+
+  it("OR filters in globalFilter use the same day rules", () => {
+    const row = { getValue: () => jul10Noon } as never
+    const value = {
+      filters: [date(FILTER_OPERATORS.LTE, String(jul10))],
+      joinOperator: "or",
+    }
+    expect((globalFilter as Fn)(row, "c", value, () => {})).toBe(true)
+  })
+})
+
+describe("array cells (tags)", () => {
+  const tags = ["a", "b"]
+  it("is / has any of match when any value matches", () => {
+    expect(run(extendedFilter, tags, rule(FILTER_OPERATORS.IN, ["a"]))).toBe(
+      true,
+    )
+    expect(run(extendedFilter, tags, rule(FILTER_OPERATORS.EQ, "b"))).toBe(true)
+    expect(run(extendedFilter, tags, rule(FILTER_OPERATORS.IN, ["z"]))).toBe(
+      false,
+    )
+  })
+  it("is not / has none of match when no value matches", () => {
+    expect(
+      run(extendedFilter, tags, rule(FILTER_OPERATORS.NOT_IN, ["a"])),
+    ).toBe(false)
+    expect(run(extendedFilter, tags, rule(FILTER_OPERATORS.NEQ, "z"))).toBe(
+      true,
+    )
+  })
+  it("an empty array counts as empty", () => {
+    expect(run(extendedFilter, [], rule(FILTER_OPERATORS.EMPTY, ""))).toBe(true)
+    expect(
+      run(extendedFilter, tags, rule(FILTER_OPERATORS.NOT_EMPTY, "")),
+    ).toBe(true)
+  })
+})
+
+describe("empty cells", () => {
+  it("are kept by the negative operators", () => {
+    expect(
+      run(extendedFilter, null, rule(FILTER_OPERATORS.NEQ, "archived")),
+    ).toBe(true)
+    expect(
+      run(extendedFilter, null, rule(FILTER_OPERATORS.NOT_IN, ["archived"])),
+    ).toBe(true)
+    expect(
+      run(extendedFilter, undefined, rule(FILTER_OPERATORS.NOT_ILIKE, "x")),
+    ).toBe(true)
+  })
+  it("are dropped by the positive operators", () => {
+    expect(
+      run(extendedFilter, null, rule(FILTER_OPERATORS.EQ, "archived")),
+    ).toBe(false)
+    expect(run(extendedFilter, null, rule(FILTER_OPERATORS.ILIKE, "x"))).toBe(
+      false,
+    )
+  })
+})
