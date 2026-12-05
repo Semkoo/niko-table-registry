@@ -212,6 +212,9 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       eslint:
         specifier: ^10.15.0
         version: 10.15.0(jiti@2.7.0)(supports-color@10.2.2)

@@ -11,6 +11,11 @@ import { afterEach, describe, expect, it } from "vitest"
 import { Button } from "@/components/niko-table/primitives/button"
 import { Checkbox } from "@/components/niko-table/primitives/checkbox"
 import {
+  Command,
+  CommandInput,
+  CommandList,
+} from "@/components/niko-table/primitives/command"
+import {
   ContextMenu,
   ContextMenuTrigger,
 } from "@/components/niko-table/primitives/context-menu"
@@ -143,5 +148,34 @@ describe("checkbox takes indeterminate", () => {
         .getByRole("checkbox", { name: "Select all" })
         .getAttribute("aria-checked"),
     ).toBe("true")
+  })
+})
+
+// cmdk points the input's aria-labelledby at its own, empty label; an
+// empty labelledby falls through to aria-label (accname 1.2), which jsdom's
+// name lookup doesn't do yet, so these read the attribute.
+describe("command input", () => {
+  it("is named by its placeholder", () => {
+    render(
+      <Command>
+        <CommandInput placeholder="Category" />
+        <CommandList />
+      </Command>,
+    )
+    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
+      "Category",
+    )
+  })
+
+  it("keeps a name it is given", () => {
+    render(
+      <Command>
+        <CommandInput placeholder="Search..." aria-label="Search columns" />
+        <CommandList />
+      </Command>,
+    )
+    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
+      "Search columns",
+    )
   })
 })

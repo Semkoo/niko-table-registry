@@ -433,7 +433,10 @@ export function TableSortMenu<TData extends RowData>({
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <CircleHelp className="size-3.5 cursor-help text-muted-foreground" />
+                      <CircleHelp
+                        tabIndex={-1}
+                        className="size-3.5 cursor-help text-muted-foreground"
+                      />
                     }
                   />
                   <TooltipContent side="right">

@@ -77,3 +77,9 @@ jobs:
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
         # each preview's View menu and column-header popups (~1-2 min).
         run: pnpm test:previews
+
+      - name: Live previews pass keyboard, focus and ARIA checks
+        # checkPattern (@ui-sdk/core/testing) on the View menu, a column
+        # menu, a faceted filter, the price slider and a row checkbox, on
+        # every base; known issues are listed in scripts/test-a11y.mjs.
+        run: pnpm test:a11y

@@ -26,7 +26,7 @@
 import { spawn, spawnSync } from "node:child_process"
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { chromium } from "playwright"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -594,7 +594,11 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+// Run only as a script: `test-a11y.mjs` imports the helpers.
+if (import.meta.url === pathToFileURL(process.argv[1]).href)
+  main().catch(error => {
+    console.error(error)
+    process.exit(1)
+  })
+
+export { BASES, TIMEOUT, arg, check, pick, startPreview, waitForSwitch }

@@ -93,8 +93,20 @@ function TooltipTrigger({
         ? React.cloneElement(render, undefined, children)
         : render
   ) as React.ReactElement<object> | undefined
-  if (element)
-    return React.cloneElement(element, mergeProps(element.props, props))
+  if (element) {
+    // A `tabIndex` set on the element wins over the one React Aria's
+    // Focusable adds: `-1` keeps a hint (in a menu, say) out of the tab
+    // order, as on the other bases, whose triggers add none.
+    const { tabIndex } = element.props as { tabIndex?: number }
+    return React.cloneElement(
+      element,
+      mergeProps(
+        element.props,
+        props,
+        tabIndex === undefined ? {} : { tabIndex },
+      ),
+    )
+  }
   return (
     <button type="button" {...props}>
       {children}

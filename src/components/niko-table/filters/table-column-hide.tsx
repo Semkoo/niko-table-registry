@@ -64,7 +64,9 @@ export function TableColumnHideOptions<TData extends RowData, TValue>({
           <span>Column Hide</span>
           <Tooltip>
             <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
+              render={
+                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              }
             />
             <TooltipContent side="right">
               Hide this column from view
@@ -125,7 +127,9 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
             <span>Column Hide</span>
             <Tooltip>
               <TooltipTrigger
-                render={<CircleHelp className="size-3.5 cursor-help" />}
+                render={
+                  <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+                }
               />
               <TooltipContent side="right">
                 Hide this column from view

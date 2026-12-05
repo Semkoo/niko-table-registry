@@ -62,7 +62,9 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
           <span>Column Group</span>
           <Tooltip>
             <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
+              render={
+                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              }
             />
             <TooltipContent side="right">
               Group rows by this column&apos;s values. Nested groups follow the
@@ -136,7 +138,9 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
             <span>Column Group</span>
             <Tooltip>
               <TooltipTrigger
-                render={<CircleHelp className="size-3.5 cursor-help" />}
+                render={
+                  <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+                }
               />
               <TooltipContent side="right">
                 Group rows by this column&apos;s values. Nested groups follow

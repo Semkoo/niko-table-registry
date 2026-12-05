@@ -135,7 +135,11 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
               <Tooltip>
                 <TooltipTrigger
                   render={
-                    <span className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground" />
+                    // Out of the tab order: a menu's only stops are its items.
+                    <span
+                      tabIndex={-1}
+                      className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground"
+                    />
                   }
                 >
                   {sortIndex + 1}
@@ -148,7 +152,9 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           </div>
           <Tooltip>
             <TooltipTrigger
-              render={<CircleHelp className="size-3.5 cursor-help" />}
+              render={
+                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              }
             />
             <TooltipContent side="right">
               TIP: Hold &apos;shift&apos; key to enable multi sort

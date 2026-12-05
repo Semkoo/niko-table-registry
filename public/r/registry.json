@@ -729,6 +729,11 @@
           "target": "components/niko-table/components/data-table-slider-filter.tsx"
         },
         {
+          "path": "src/components/niko-table/lib/slider-range.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/slider-range.ts"
+        },
+        {
           "path": "src/components/niko-table/filters/table-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-slider-filter.tsx"
@@ -1088,6 +1093,11 @@
           "path": "src/components/niko-table/components/data-table-column-slider-filter-options.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-slider-filter-options.tsx"
+        },
+        {
+          "path": "src/components/niko-table/lib/slider-range.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/slider-range.ts"
         },
         {
           "path": "src/components/niko-table/filters/table-column-slider-filter.tsx",
