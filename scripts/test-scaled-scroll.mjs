@@ -66,14 +66,28 @@ function startPreview() {
   })
 }
 
-/** Row numbers on screen (the gutter's "Select row N" labels), ascending. */
+/**
+ * Row numbers on screen (the gutter's "Select row N" labels), ascending.
+ * Overscan rows are rendered but out of view, so a row counts only when its
+ * middle is inside the scroll box, below the sticky header.
+ */
 const visibleRows = page =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('[aria-label^="Select row "]')]
-      .filter(el => el.offsetParent)
+  page.evaluate(() => {
+    const scroller = [...document.querySelectorAll("*")].find(
+      el => el.scrollHeight > 1e6 && el.clientHeight < 2000,
+    )
+    const box = scroller.getBoundingClientRect()
+    const top =
+      scroller.querySelector("thead")?.getBoundingClientRect().bottom ?? box.top
+    return [...scroller.querySelectorAll('[aria-label^="Select row "]')]
+      .filter(el => {
+        const row = el.getBoundingClientRect()
+        const middle = row.top + row.height / 2
+        return row.height > 0 && middle > top && middle < box.bottom
+      })
       .map(el => Number(el.getAttribute("aria-label").slice(11)))
-      .sort((a, b) => a - b),
-  )
+      .sort((x, y) => x - y)
+  })
 
 /** Runs `fn(scroller, arg)` in the page on the grid's scroll element. */
 const onScroller = (page, fn, value) =>
