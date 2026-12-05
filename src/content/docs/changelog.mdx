@@ -11,12 +11,13 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Live previews on every base.** Pick Base UI, Radix UI, React Aria or UI SDK and every preview on the page switches to that build, so you try exactly what you will install.
 - **UI SDK support (experimental).** Niko Table now installs on shadcn's new `ui-sdk` base.
-- **Pick your base in the docs.** A Base UI, Radix UI, React Aria and UI SDK switch on the home page, every [example](/examples/simple-table/), every [block](/blocks/) and every install step shows the install command for your base. Example code works on every base.
+- **Pick your base in the docs.** A Base UI, Radix UI, React Aria and UI SDK switch on the home page, every [example](/examples/simple-table), every [block](/blocks) and every install step shows the install command for your base. Example code works on every base.
   - Your pick is remembered on every page.
 
 ### Changed
 
-- **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation/) before your next install or update. Tables already in your project keep working.
+- **Shorter page addresses.** Docs pages no longer end with a slash: `niko-table.com/examples/basic-table` instead of `niko-table.com/examples/basic-table/`. Old links and bookmarks still work and take you straight to the page.
+- **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation) before your next install or update. Tables already in your project keep working.
 - **Radix has its own build.** The `new-york`, `new-york-v4`, `default` and `radix-*` styles install it.
   - Nothing to do if you use the `registries` line.
   - Triggers take `render`. `asChild` still works but is deprecated.
@@ -31,7 +32,7 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Old links land on the right page.** Old docs addresses now go straight to the page that replaced them, in one step.
-  - The old Niko Grid overview address opens [Niko Grid Core](/data-grid/overview/core/) instead of a "page not found".
+  - The old Niko Grid overview address opens [Niko Grid Core](/data-grid/overview/core) instead of a "page not found".
 - **Better search engine indexing.** Every docs page is listed for search engines with the date it last changed, and links inside the docs no longer pass through a redirect.
 - **Menu buttons on Base UI.** The View, filter and date buttons are now one button instead of a button inside a button.
 - **Plan and Role pickers on Base UI.** The Customers and Team Members blocks show the chosen plan or role name instead of its raw value.
@@ -54,17 +55,17 @@ The short version of each release. For every technical detail, see the [full cha
 - **One footer.** "Star on GitHub" now sits in the site footer.
 - **Niko Table logo across the site.** It now shows on every live demo, in the page footer and on shared links.
   - Each docs page has its own share image with its title and a preview of a data table.
-- **Blocks.** Full screens you install with one command and then own. [Browse blocks](/blocks/)
+- **Blocks.** Full screens you install with one command and then own. [Browse blocks](/blocks)
   - Customers, Orders, Support Tickets
   - Team Members, Invoices, API Request Logs
   - Inventory Grid, Sprint Backlog, Shipments, Transactions Ledger
   - The Blocks page shows a live preview of each, grouped by category.
 - **Example galleries.** Every example as a card with a live preview.
-  - [Table Examples](/examples/)
-  - [Grid Examples](/data-grid/examples/)
+  - [Table Examples](/examples)
+  - [Grid Examples](/data-grid/examples)
 - **GitHub stars.** The header shows the star count.
 - **React Aria (new, experimental).** Niko Table now installs on shadcn React Aria projects, like Radix UI and Base UI.
-  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. Until December 2026, the old line also worked on Radix and Base UI. [Installation](/getting-started/installation/#base-ui-radix-ui-react-aria-and-ui-sdk)
+  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. Until December 2026, the old line also worked on Radix and Base UI. [Installation](/getting-started/installation#base-ui-radix-ui-react-aria-and-ui-sdk)
   - `shadcn search`, `list` and `view` work on React Aria too.
   - Buttons, popovers, dialogs, tooltips and search lists are shadcn's own React Aria components.
   - Known gaps:
@@ -80,8 +81,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
-- **Bigger virtualization demo.** The [Virtualization Table](/examples/virtualization-table/) now scrolls 100,000 rows.
-  - The docs now say what the [Niko Grid stress test](/data-grid/introduction/) shows: 500,000 rows in the browser.
+- **Bigger virtualization demo.** The [Virtualization Table](/examples/virtualization-table) now scrolls 100,000 rows.
+  - The docs now say what the [Niko Grid stress test](/data-grid/introduction) shows: 500,000 rows in the browser.
 - **Built from shadcn/ui, said plainly.** The [home page](/) now states that every component reuses your shadcn/ui components.
 - **Tabs stay put after a refresh.** The home page Table / Grid switch and the block page Preview / Code and width are saved in the link, so you can also share them.
 - **Installs add a primitives folder.**
@@ -116,13 +117,13 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
-- **Niko Grid.** An editable spreadsheet grid on top of Niko Table. [Introduction](/data-grid/introduction/)
-  - Track and save edits with `useGridChanges`. [Persistence](/examples/persistence-grid/)
-  - Show validation errors on the cell. [Validation](/examples/validation-grid/)
-  - Edit against a server, loading rows as you scroll. [Server-Side Grid](/examples/server-side-grid/)
+- **Niko Grid.** An editable spreadsheet grid on top of Niko Table. [Introduction](/data-grid/introduction)
+  - Track and save edits with `useGridChanges`. [Persistence](/examples/persistence-grid)
+  - Show validation errors on the cell. [Validation](/examples/validation-grid)
+  - Edit against a server, loading rows as you scroll. [Server-Side Grid](/examples/server-side-grid)
 - **Base UI support.** Everything installs on both shadcn generations: Radix and Base UI.
-- **Row grouping.** Group by any column from its menu, with totals per group. [Grouping Table](/examples/grouping-table/)
-- **Column resize.** Add `<DataTableColumnResize />`. [Column Resize Table](/examples/column-resize-table/)
+- **Row grouping.** Group by any column from its menu, with totals per group. [Grouping Table](/examples/grouping-table)
+- **Column resize.** Add `<DataTableColumnResize />`. [Column Resize Table](/examples/column-resize-table)
   - Drag, use the keyboard, or double-click to fit the content.
   - Columns fill the table width by default.
   - Optional: spread spare width evenly with `<DataTableColumnAutoFit />`.
@@ -130,10 +131,10 @@ The short version of each release. For every technical detail, see the [full cha
 - **Smaller installs.**
   - `data-table-core` holds the shared base, so single controls no longer pull the whole table.
   - `data-table-ui` holds the table primitive, so your customized `table.tsx` is not overwritten.
-- **Typed column helper.** `createDataTableColumnHelper` gives typed `getValue()` in cells. [Lib](/niko-table/overview/lib/)
+- **Typed column helper.** `createDataTableColumnHelper` gives typed `getValue()` in cells. [Lib](/niko-table/overview/lib)
 - **Drizzle ORM guides.** Server-side tables with Postgres.
-  - [Drizzle ORM](/examples/drizzle-orm/)
-  - [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs/) (table state in the URL)
+  - [Drizzle ORM](/examples/drizzle-orm)
+  - [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs) (table state in the URL)
 - **`normalizeFiltersFromUrl`.** Restore advanced filters from a URL.
 - **New registry items** for virtualized row and column drag-and-drop.
 
@@ -147,11 +148,11 @@ The short version of each release. For every technical detail, see the [full cha
   - Saved v8 pinning is ignored, so pinned columns reset once after you upgrade.
   - Filter option counts can shift on tables you build yourself.
   - See TanStack's [migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating).
-- **Server-side examples reworked.** One query format, with every filter working on the server. [Server-Side Table](/examples/server-side-table/)
+- **Server-side examples reworked.** One query format, with every filter working on the server. [Server-Side Table](/examples/server-side-table)
 - **Sorting is off by default.** Turn it on in config, or add a sort control.
 - **Resizing applies when you release the drag.** A preview line shows the new width while you drag.
 - **Drag-and-drop imports moved.** Use `data-table-row-dnd-structure` and `data-table-column-dnd-structure`.
-- **Docs.** The Installation page and the [Skills](/getting-started/skills/) page cover Niko Grid and both shadcn generations.
+- **Docs.** The Installation page and the [Skills](/getting-started/skills) page cover Niko Grid and both shadcn generations.
 
 ### Removed
 
@@ -177,7 +178,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
-- **`getRowMemoKey`.** Re-render only the row whose outside state changed, for example a row being edited. [Inline Edit Table](/examples/inline-edit-table/)
+- **`getRowMemoKey`.** Re-render only the row whose outside state changed, for example a row being edited. [Inline Edit Table](/examples/inline-edit-table)
 - **`DataTableVirtualizedFlexHeader`.** The header to pair with the virtualized row drag-and-drop body.
 
 ### Changed
@@ -212,8 +213,8 @@ The short version of each release. For every technical detail, see the [full cha
 - **Loading-more rows** for infinite scroll: `DataTableLoadingMore` and `DataTableVirtualizedLoadingMore`.
 - **`onNearEnd`.** Load the next page before the user reaches the bottom. More reliable than `onScrolledBottom`.
 - **New examples.**
-  - [Infinite Scroll Table](/examples/infinite-scroll-table/)
-  - [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table/)
+  - [Infinite Scroll Table](/examples/infinite-scroll-table)
+  - [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table)
 
 ### Changed
 
