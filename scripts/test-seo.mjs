@@ -36,6 +36,9 @@ import { gunzipSync } from "node:zlib"
 import { JSDOM } from "jsdom"
 
 const ORIGIN = "https://niko-table.com"
+// Meta description length: aim for 110-155 when writing one.
+const DESCRIPTION_MIN = 70
+const DESCRIPTION_MAX = 160
 const dist = fileURLToPath(new URL("../dist/", import.meta.url))
 
 // Every docs path the site has ever had, plus the section roots Google probes
@@ -235,6 +238,25 @@ function checkJsonLd(path, data) {
   }
 }
 
+/**
+ * FAQ rich results must match what a reader sees: every question in the
+ * FAQPage is a heading in .faq on the page, and every such heading is in it.
+ */
+function checkFaq(path, data, document) {
+  for (const node of data["@graph"] ?? []) {
+    if (node["@type"] !== "FAQPage") continue
+    const inSchema = node.mainEntity.map(q => q.name).sort()
+    const onPage = [...document.querySelectorAll(".faq h2")]
+      .map(h => h.textContent.trim())
+      .sort()
+    if (JSON.stringify(inSchema) !== JSON.stringify(onPage))
+      fail(`${path}: FAQPage questions do not match the page's FAQ headings`)
+    for (const q of node.mainEntity)
+      if (!q.acceptedAnswer?.text)
+        fail(`${path}: FAQ "${q.name}" has no answer text`)
+  }
+}
+
 // ---------- pages: links, canonical, noindex ----------
 
 const pages = new Map() // path -> { canonical, noindex, title, description }
@@ -274,6 +296,7 @@ for (const file of files) {
         return value
       })
       checkJsonLd(path, data)
+      checkFaq(path, data, document)
     } catch (e) {
       fail(`${path}: JSON-LD does not parse (${e.message})`)
     }
@@ -349,6 +372,11 @@ for (const url of sitemapUrls) {
   if (seenTitle.has(page.title))
     fail(`sitemap: ${url} has the same title as ${seenTitle.get(page.title)}`)
   seenTitle.set(page.title, url)
+  const length = page.description?.length ?? 0
+  if (length && (length < DESCRIPTION_MIN || length > DESCRIPTION_MAX))
+    fail(
+      `sitemap: ${url} description is ${length} characters, keep it ${DESCRIPTION_MIN}-${DESCRIPTION_MAX}`,
+    )
   if (!page.description) fail(`sitemap: ${url} has no meta description`)
   else if (seenDescription.has(page.description))
     fail(

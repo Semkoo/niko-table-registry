@@ -33,11 +33,13 @@ export type PageInput = {
   /** BreadcrumbList trail, from getStructuredBreadcrumbs. Ignored on home. */
   crumbs: Crumb[]
   dates?: PageDates
+  /** Questions shown on the page; adds a FAQPage node (answers are HTML). */
+  faq?: ReadonlyArray<{ question: string; answer: string }>
 }
 
 /**
  * One JSON-LD @graph per page: the site's shared entities (organization,
- * author, website, software), each with a stable @id, and the page's own node,
+ * website, software), each with a stable @id, and the page's own node,
  * which points at them by @id. Home is a WebPage, a gallery a CollectionPage
  * with an ItemList, and every other docs page a TechArticle.
  */
@@ -60,12 +62,6 @@ export function buildGraph(page: PageInput) {
         url: abs("/android-chrome-512x512.png"),
       },
       sameAs: [REPO_URL],
-    },
-    {
-      "@type": "Person",
-      ...id("author"),
-      name: "Semir N.",
-      url: "https://github.com/Semkoo",
     },
     {
       "@type": "WebSite",
@@ -92,7 +88,7 @@ export function buildGraph(page: PageInput) {
       isAccessibleForFree: true,
       keywords:
         "react data table, shadcn/ui, TanStack Table, data grid, virtualization, tailwind css",
-      author: id("author"),
+      author: id("org"),
       publisher: id("org"),
     },
   ]
@@ -144,7 +140,7 @@ export function buildGraph(page: PageInput) {
         ...common,
         headline: page.title,
         mainEntityOfPage: url,
-        author: id("author"),
+        author: id("org"),
         publisher: id("org"),
         breadcrumb: { "@id": breadcrumb["@id"] },
         ...(page.dates && {
@@ -153,7 +149,21 @@ export function buildGraph(page: PageInput) {
         }),
       }
 
-  return graph([...shared, pageNode, breadcrumb])
+  // Structured data answers are plain text: drop the tags, keep link text.
+  const faqNode = page.faq && {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    isPartOf: { "@id": pageNode["@id"] },
+    mainEntity: page.faq.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answer.replace(/<[^>]+>/g, ""),
+      },
+    })),
+  }
+  return graph([...shared, pageNode, breadcrumb, ...(faqNode ? [faqNode] : [])])
 }
 
 function graph(nodes: object[]) {

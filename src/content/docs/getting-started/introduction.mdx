@@ -1,15 +1,17 @@
 ---
 title: Introduction
-description: What Niko Table is, how it is built, and why you copy the code instead of installing a package.
+description: "What Niko Table is: a free, MIT-licensed registry of React data table and data grid components for shadcn/ui on TanStack Table, and how it works."
 ---
 
 import { GITHUB_REPO_URL } from "@/data/env"
 
-## What is this registry?
+## What is Niko Table?
 
-**Nobody's table, everyone's solution.**
+Niko Table is a free, MIT-licensed registry of React data table and data grid components for shadcn/ui, built on TanStack Table. The shadcn CLI copies the source into your project, so there is no package to update and you can change any line. It works with Base UI, Radix UI, React Aria (experimental) and UI SDK (experimental) styles.
 
-Like shadcn, this is **not a component library**. It is a registry of **`DataTable*` components**. You copy them into your project and change them as you like.
+_Nobody's table, everyone's solution._
+
+Like shadcn, this is **not a component library**. It is a registry of **`DataTable*` components**, plus [Niko Grid](/data-grid/introduction) for spreadsheet-style editing. Not sure which one you need? See [Table or Grid?](/getting-started/table-or-grid).
 
 - **Built with:** TanStack Table and Shadcn UI. Every component reuses the shadcn/ui components in your project, so it matches your theme.
 - **Registry name:** `niko-table` (`@niko-table/...`).
@@ -17,7 +19,7 @@ Like shadcn, this is **not a component library**. It is a registry of **`DataTab
 
 ## Why Use This DataTable?
 
-### 🚀 Production-Ready
+### Production-Ready
 
 Features for real apps:
 
@@ -29,17 +31,17 @@ Features for real apps:
 - Virtual scrolling for large datasets
 - Export to CSV
 
-### 🎯 Progressive Complexity
+### Progressive Complexity
 
 Start simple. Add features when you need them:
 
-1. **Simple Table** - Just render data (< 5 minutes)
-2. **Basic Table** - Add pagination and sorting (+ 5 minutes)
-3. **Search Table** - Add global search (+ 5 minutes)
-4. **Filter Table** - Add column filters (+ 10 minutes)
-5. **Advanced Table** - Add virtualization, sidebars, etc. (+ 15 minutes)
+1. **Simple Table** - Just render data
+2. **Basic Table** - Add pagination and sorting
+3. **Search Table** - Add global search
+4. **Filter Table** - Add column filters
+5. **Advanced Table** - Add rule-based filters, a sort menu and export
 
-### 🛠️ Fully Customizable
+### Fully Customizable
 
 You own the code, so you can:
 
@@ -49,7 +51,7 @@ You own the code, so you can:
 - Connect it to your backend
 - Stay free of version lock-in
 
-### ♿ Accessible by Default
+### Accessible by Default
 
 Built on the primitives your shadcn style uses (**Base UI**, **Radix UI** or **React Aria**), with semantic table markup where possible:
 
@@ -60,7 +62,7 @@ Built on the primitives your shadcn style uses (**Base UI**, **Radix UI** or **R
 
 We do not claim WCAG certification from a third party. Complex tables (virtualization, DnD, pinning) are custom UI, so check them against your own accessibility list.
 
-### 📱 Responsive layout
+### Responsive layout
 
 - `DataTable` has a full-width **`overflow-auto`** scroll area, so wide tables scroll on small screens.
 - Popovers and filter panels fit the viewport width.
@@ -178,11 +180,11 @@ You copy the DataTable code into your project. It is not a package. You still in
 
 **Benefits:**
 
-- ✅ No black box - See how it works
-- ✅ Full control - Change any component
-- ✅ Easy to customize - Change styling and behavior, or add features
-- ✅ No version lock-in - You choose when to update
-- ✅ Learn by reading - Read the real code
+- No black box - See how it works
+- Full control - Change any component
+- Easy to customize - Change styling and behavior, or add features
+- No version lock-in - You choose when to update
+- Learn by reading - Read the real code
 
 ### Composition Over Configuration
 
@@ -257,34 +259,25 @@ type User = {
 
 const columns: DataTableColumnDef<User>[] = [
   {
-    accessorKey: "name", // ✅ Type-safe
+    accessorKey: "name", // Type-safe
     header: "Name",
-    cell: ({ row }) => row.original.email, // ✅ Autocomplete
+    cell: ({ row }) => row.original.email, // Autocomplete
   },
 ]
 ```
 
-## Comparison
+## At a glance
 
-### vs Component Libraries
-
-| Feature        | This DataTable        | Component Libraries |
-| -------------- | --------------------- | ------------------- |
-| Customization  | ✅ Full control       | ❌ Limited          |
-| Bundle size    | ✅ Copy what you need | ❌ Entire library   |
-| Learning curve | ✅ See the source     | ❌ Read docs        |
-| Dependencies   | ✅ Standard deps only | ❌ Library-specific |
-| Updates        | ✅ Copy new features  | ❌ Breaking changes |
-
-### vs Building from Scratch
-
-| Feature           | This DataTable       | From Scratch        |
-| ----------------- | -------------------- | ------------------- |
-| Time to implement | ✅ Minutes           | ❌ Days/weeks       |
-| Accessibility     | ✅ Baseline included | ❌ Must implement   |
-| Mobile support    | ✅ Ready             | ❌ Must build       |
-| Advanced features | ✅ Available         | ❌ Complex to build |
-| Best practices    | ✅ Included          | ❌ Must learn       |
+| Question                     | Answer                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| How do I install it?         | With the shadcn CLI (`@niko-table/...` items), or by copying the files by hand ([Manual Installation](/getting-started/manual-installation))     |
+| Where does the code live?    | In your project, under `components/niko-table/`                                                                                                  |
+| What does it depend on?      | `@tanstack/react-table` v9 and your shadcn/ui components. Optional: `@tanstack/react-virtual`, `nuqs`, `@dnd-kit/*`                              |
+| Which shadcn/ui bases?       | Base UI, Radix UI, React Aria (experimental), UI SDK (experimental)                                                                              |
+| License                      | MIT                                                                                                                                              |
+| Server-side data?            | Yes: pagination, sorting and filtering through one request to your API ([Server-Side Table](/examples/server-side-table))                        |
+| How many rows?               | The home page stress tests load 1,000,000 rows (Table) and 500,000 rows (Niko Grid) in the browser ([Performance](/getting-started/performance)) |
+| Who decides when it updates? | You. The code in your project only changes when you change it                                                                                    |
 
 ## Next Steps
 
@@ -296,6 +289,8 @@ Ready to start?
 4. **[Search Table](/examples/search-table)** - Add search
 5. **[Faceted Filter Table](/examples/faceted-filter-table)** - Column filters
 6. **[Advanced Table](/examples/advanced-table)** - All features
+
+Questions first? Read the [FAQ](/getting-started/faq), [Table or Grid?](/getting-started/table-or-grid) and the measured [Performance](/getting-started/performance) numbers.
 
 ## Community
 

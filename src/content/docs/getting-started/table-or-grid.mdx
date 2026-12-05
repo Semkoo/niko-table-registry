@@ -1,0 +1,42 @@
+---
+title: "Table or Grid? DataTable vs Niko Grid"
+description: "When to use DataTable and when to use Niko Grid: read, filter and act on rows, or type into cells like a spreadsheet. A side-by-side feature list."
+---
+
+Use **DataTable** when people read, filter and act on rows. Use **Niko Grid** when people type into cells like a spreadsheet. Both are part of Niko Table, both run on TanStack Table and shadcn/ui, and Niko Grid is built on top of DataTable.
+
+## Side by side
+
+| Feature             | DataTable                                                      | Niko Grid                                                                    |
+| ------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Main job            | Show, search, filter and act on rows                           | Enter and fix data cell by cell                                              |
+| Editing             | Optional, per row ([Inline Edit](/examples/inline-edit-table)) | Every cell, with typed editors ([Cell Types](/examples/cell-types-grid))     |
+| Keyboard            | Menus, filters and toolbar controls                            | Arrow keys between cells, Enter to edit, Tab to the next cell                |
+| Copy and paste      | No                                                             | Copy, cut and paste cell ranges                                              |
+| Fill handle         | No                                                             | Drag to fill down or across                                                  |
+| Undo and redo       | No                                                             | Yes                                                                          |
+| Validation          | Your own                                                       | Per cell, with Zod or any resolver ([Validation](/examples/validation-grid)) |
+| Sorting and filters | Yes                                                            | Yes, the same DataTable filters                                              |
+| Virtual scrolling   | Optional ([Virtualization](/examples/virtualization-table))    | Built in                                                                     |
+| Server-side data    | [Server-Side Table](/examples/server-side-table)               | [Server-Side Grid](/examples/server-side-grid)                               |
+| Typical screen      | Admin lists, orders, users, logs                               | Inventory, price lists, bulk data entry                                      |
+
+## Pick DataTable when
+
+- People mostly look at rows, search them and open one.
+- Actions run on a row or a selection: edit in a panel, delete, export to CSV.
+- You want the smallest install. Add pieces such as pagination or faceted filters only when you need them.
+
+Start with the [DataTable introduction](/niko-table/introduction) or the [Simple Table](/examples/simple-table).
+
+## Pick Niko Grid when
+
+- People change many values in a row, or the same value in many rows.
+- They paste data in from a spreadsheet, or copy it out.
+- Mistakes must be caught per cell as people type, and saved as one change set ([Persistence](/examples/persistence-grid)).
+
+Start with the [Niko Grid introduction](/data-grid/introduction) or the [Basic Grid](/examples/basic-grid).
+
+## Can I switch later?
+
+Mostly. Niko Grid uses the same columns, filters and `DataTableRoot` as DataTable, so the filters and toolbar you built carry over. See [Niko Grid Filters](/data-grid/overview/filters).

@@ -10,7 +10,7 @@ export const blocks = [
     title: "Customers Table",
     category: "Base",
     description:
-      "A complete customers screen: search, status and plan filters, sortable columns, bulk selection, CSV export, a details panel on row click and an add-customer form.",
+      "A customers screen for shadcn/ui: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
     files: [
       "customers-table.tsx",
       "customer-sheet.tsx",
@@ -24,7 +24,7 @@ export const blocks = [
     title: "Orders Table",
     category: "Expansion",
     description:
-      "An orders screen with live totals, payment and fulfillment filters, a price slider, a date range, expandable rows with line items, and ship and refund actions.",
+      "An orders screen with live totals, payment and fulfillment filters, a price slider, a date range, and expandable rows with line items and refunds.",
     files: [
       "orders-table.tsx",
       "order-details.tsx",
@@ -37,7 +37,7 @@ export const blocks = [
     title: "Support Tickets",
     category: "Filtering",
     description:
-      "A support inbox with quick views (Mine, Unassigned, At risk), SLA timers, priority and assignee filters, a priority submenu, and assign / solve actions in bulk or per ticket.",
+      "A support inbox with quick views (Mine, Unassigned, At risk), SLA timers, priority and assignee filters, and assign or solve actions in bulk.",
     files: [
       "tickets-table.tsx",
       "ticket-views.tsx",
@@ -50,7 +50,7 @@ export const blocks = [
     title: "Team Members",
     category: "Columns",
     description:
-      "A workspace members screen: pinned member and actions columns that stay put while the table scrolls sideways, a Role submenu in the row menu, suspend and remove actions, bulk remove, and an invite dialog.",
+      "A workspace members screen with pinned member and actions columns, a Role submenu, suspend and remove actions, bulk remove and an invite dialog.",
     files: [
       "team-table.tsx",
       "invite-member-dialog.tsx",
@@ -63,7 +63,7 @@ export const blocks = [
     title: "API Request Logs",
     category: "Virtualization",
     description:
-      "A developer request log with 5,000 virtualized rows, live error rate and p95 latency, method, status class and region filters, a latency slider, and a details panel with a response preview.",
+      "A request log with 5,000 virtualized rows, live error rate and p95 latency, method, status and region filters, and a details panel per request.",
     files: [
       "request-logs-table.tsx",
       "log-sheet.tsx",
@@ -76,7 +76,7 @@ export const blocks = [
     title: "Invoices",
     category: "Grouping",
     description:
-      "A billing screen with invoices grouped by status (count and summed amount per group, switchable off), due-date tracking, KPIs, a due date range filter, and mark paid / remind / copy link / void actions.",
+      "A billing screen with invoices grouped by status, per-group counts and totals, KPIs, a due date range filter, and mark paid, remind and void actions.",
     files: ["invoices-table.tsx", "invoices-format.ts", "invoices-data.ts"],
   },
   {
@@ -84,7 +84,7 @@ export const blocks = [
     title: "Sprint Backlog",
     category: "Drag & Drop",
     description:
-      "A sprint backlog you prioritize by dragging rows, with a capacity line that moves as you reorder, column order from a drag-and-drop view menu, handles that switch off while filtering, and move to top / bottom, status and remove actions.",
+      "A sprint backlog you prioritize by dragging rows, with a capacity line that moves as you reorder, drag-and-drop column order and row actions.",
     files: [
       "backlog-table.tsx",
       "backlog-cells.tsx",
@@ -97,7 +97,7 @@ export const blocks = [
     title: "Shipments",
     category: "Columns",
     description:
-      "A wide logistics table you shape yourself: drag-resizable columns with saved widths, pin left / right / unpin and hide from each column menu, a Reset layout button, route and late ETA cells, and copy ID / mark delivered / flag exception actions.",
+      "A wide logistics table you shape yourself: resizable columns with saved widths, pin and hide from each column menu, and a Reset layout button.",
     files: [
       "shipments-table.tsx",
       "shipments-layout.ts",
@@ -110,7 +110,7 @@ export const blocks = [
     title: "Transactions Ledger",
     category: "Virtualization",
     description:
-      "A bank-style ledger that loads as you scroll: 20,000 transactions served 100 at a time by a fake server, a virtualized body, server-side search, category and type filters, money in and out totals, and a details panel with a copy ID button.",
+      "A bank-style ledger that loads as you scroll: 20,000 transactions served 100 at a time, virtualized, with server-side search, filters and totals.",
     files: [
       "transactions-table.tsx",
       "transaction-sheet.tsx",
@@ -123,7 +123,7 @@ export const blocks = [
     title: "Inventory Grid",
     category: "Editing",
     description:
-      "An editable product inventory on Niko Grid: typed cells, inline validation, low-stock markers, live totals, an unsaved changes bar with Save and Discard, add, duplicate and delete product, undo and redo, and a virtualized body.",
+      "An editable inventory on Niko Grid: typed cells, inline validation, low-stock markers, live totals, a Save and Discard bar, and undo and redo.",
     files: ["inventory-grid.tsx", "inventory-format.ts", "inventory-data.ts"],
   },
 ] as const
