@@ -256,7 +256,7 @@ const BodyRow = React.memo(function BodyRow({
               // cells so the expand control + count stay visible.
               !cell.getIsGrouped() && "truncate",
               cell.column.getIsPinned() &&
-                "bg-background group-hover:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
+                "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
             )}
           >
             {renderCellContent(cell)}

@@ -1306,7 +1306,7 @@ function FilterBooleanSelect<TData extends RowData>({
       // trigger's label only from `items`, Radix ignores the prop.
       {...{ items: dataTableConfig.booleanValues }}
       onValueChange={value =>
-        // Base UI selects pass null on clear; Radix never does
+        // The value type allows null (Base UI); skip it
         value != null &&
         onFilterUpdate(filter.filterId, {
           value,
@@ -1636,7 +1636,7 @@ function FilterJoinOperator<TData extends RowData>({
       <Select
         value={filter.joinOperator || JOIN_OPERATORS.AND}
         onValueChange={(value: string | null) =>
-          // Base UI selects pass null on clear; Radix never does
+          // The value type allows null (Base UI); skip null and empty
           value &&
           onFilterUpdate(filter.filterId, {
             joinOperator: value as JoinOperator,
@@ -1788,7 +1788,7 @@ function FilterOperatorSelector<TData extends RowData>({
       // trigger's label only from `items`, Radix ignores the prop.
       {...{ items: filterOperators }}
       onValueChange={(value: string | null) => {
-        // Base UI selects pass null on clear; Radix never does
+        // The value type allows null (Base UI); skip null and empty
         if (!value) return
         const operator = value as FilterOperator
         onFilterUpdate(filter.filterId, {

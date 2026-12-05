@@ -109,6 +109,7 @@ export function AddCustomerSheet({
                 <FieldLabel htmlFor="customer-plan">Plan</FieldLabel>
                 <Select
                   value={plan}
+                  {...{ items: planOptions }}
                   onValueChange={(value: string | null) =>
                     value && setPlan(value as CustomerPlan)
                   }

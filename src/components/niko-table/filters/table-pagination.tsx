@@ -110,7 +110,7 @@ export function TablePagination<TData extends RowData>({
   }, [])
 
   const handlePageSizeChange = React.useCallback(
-    // Base UI selects pass null on clear; Radix never does
+    // The value type allows null (Base UI); skip null and empty
     (value: string | null) => {
       if (!value) return
       const newPageSize = Number(value)

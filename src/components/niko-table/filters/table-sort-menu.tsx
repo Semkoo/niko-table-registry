@@ -191,7 +191,7 @@ function TableSortItem({
         // closed trigger's label only from `items`, Radix ignores the prop.
         {...{ items: labels }}
         onValueChange={(value: string | null) =>
-          // Base UI selects pass null on clear; Radix never does
+          // The value type allows null (Base UI); skip null and empty
           value && onSortUpdate(sort.id, { desc: value === "desc" })
         }
       >

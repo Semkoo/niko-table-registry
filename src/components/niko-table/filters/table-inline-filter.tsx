@@ -534,7 +534,7 @@ export function TableInline<TData extends RowData>({
               <Select
                 value={filter.joinOperator || JOIN_OPERATORS.AND}
                 onValueChange={(value: string | null) =>
-                  // Base UI selects pass null on clear; Radix never does
+                  // The value type allows null (Base UI); skip null and empty
                   value &&
                   onFilterUpdate(filter.filterId, {
                     joinOperator: value as JoinOperator,
@@ -807,7 +807,7 @@ function TableInlineFilterItem<TData extends RowData>({
         // trigger's label only from `items`, Radix ignores the prop.
         {...{ items: filterOperators }}
         onValueChange={(value: string | null) => {
-          // Base UI selects pass null on clear; Radix never does
+          // The value type allows null (Base UI); skip null and empty
           if (!value) return
           const operator = value as FilterOperator
           onFilterUpdate(filter.filterId, {
@@ -1045,7 +1045,7 @@ function onFilterInputRender<TData extends RowData>({
           onOpenChange={setShowValueSelector}
           value={typeof filter.value === "string" ? filter.value : "true"}
           onValueChange={(value: string | null) =>
-            // Base UI selects pass null on clear; Radix never does
+            // The value type allows null (Base UI); skip null and empty
             value && onFilterUpdate(filter.filterId, { value })
           }
           // Spread so it type-checks against Radix too: Base UI reads the

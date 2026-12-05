@@ -88,6 +88,7 @@ export function InviteMemberDialog({
               <FieldLabel htmlFor="invite-role">Role</FieldLabel>
               <Select
                 value={role}
+                {...{ items: assignableRoles }}
                 onValueChange={(value: string | null) =>
                   value && setRole(value as MemberRole)
                 }

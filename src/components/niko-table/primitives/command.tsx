@@ -18,8 +18,10 @@ import {
 
 /**
  * Wraps free-form content inside a `CommandList` (a calendar, a
- * drag-and-drop list). A passthrough here; collection-based lists (React
- * Aria) need the marker to render the content instead of dropping it.
+ * drag-and-drop list). shadcn's command (cmdk, on Radix and Base UI alike)
+ * renders list children as-is, so this is a passthrough here;
+ * collection-based lists (React Aria) need the marker to render the content
+ * instead of dropping it.
  */
 function CommandPanel({ children }: { children: React.ReactNode }) {
   return children
