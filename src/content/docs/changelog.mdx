@@ -12,16 +12,19 @@ The short version of each release. For every technical detail, see the [full cha
 - **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation/) before your next install or update. Tables already in your project keep working.
 - **Radix has its own build.** The `new-york`, `new-york-v4`, `default` and `radix-*` styles install it.
   - Nothing to do if you use the `registries` line.
+  - Triggers take `render`. `asChild` still works but is deprecated.
 - **Menu headings sit in a group.** Column and filter menus wrap their headings in a menu group, as Base UI requires.
   - Nothing changes on Radix.
-- **Newer table styles.** The table's `table.tsx` is now shadcn's current Base UI version.
+- **Newer table styles.** The table's styles now match shadcn's current Base UI table.
   - Row checkboxes are no longer nudged 2px down.
-  - A row whose menu is open gets a muted background.
-- **React Aria buttons.** Menu, popover and tooltip buttons in the React Aria build now use `render`, like Base UI.
+  - A row whose menu is open or that is expanded gets a muted background.
+- **React Aria buttons.** Menu, popover and tooltip buttons in the React Aria build now take `render`, like Base UI.
+  - `asChild` still works but is deprecated.
 
 ### Fixed
 
 - **Menu buttons on Base UI.** The View, filter and date buttons are now one button instead of a button inside a button.
+- **Plan and Role pickers on Base UI.** The Customers and Team Members blocks show the chosen plan or role name instead of its raw value.
 
 ## November 2026
 
@@ -42,7 +45,7 @@ The short version of each release. For every technical detail, see the [full cha
   - [Grid Examples](/data-grid/examples/)
 - **GitHub stars.** The header shows the star count.
 - **React Aria (new, experimental).** Niko Table now installs on shadcn React Aria projects, like Radix UI and Base UI.
-  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. The old line still works on Radix and Base UI. [Installation](/getting-started/installation/#base-ui-radix-ui-and-react-aria)
+  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. Until December 2026, the old line also worked on Radix and Base UI. [Installation](/getting-started/installation/#base-ui-radix-ui-and-react-aria)
   - `shadcn search`, `list` and `view` work on React Aria too.
   - Buttons, popovers, dialogs, tooltips and search lists are shadcn's own React Aria components.
   - Known gaps:
