@@ -83,7 +83,7 @@ function Calendar<
       data-slot="calendar"
       visibleDuration={{ months: props.numberOfMonths || 1 }}
       className={cn(
-        "group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+        "group/calendar w-fit bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         props.className
       )}
     >
@@ -112,7 +112,7 @@ function RangeCalendar<T extends DateValue>(
       data-slot="calendar"
       visibleDuration={{ months: props.numberOfMonths || 1 }}
       className={cn(
-        "group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+        "group/calendar w-fit bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         props.className
       )}
     >

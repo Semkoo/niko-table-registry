@@ -6,7 +6,7 @@
  *
  * Source: the shadcn CLI this repo pins (devDependency `shadcn`), run with
  * `shadcn add <names>` in a throwaway app whose components.json has that
- * base's style (radix-nova, aria-nova, ui-sdk-nova). That is the same command
+ * base's style (radix-vega, aria-vega, ui-sdk-vega). That is the same command
  * a reader's install runs, so the files are what they get. The CLI pulls each
  * component's own ui dependencies. npm installs are skipped (`dry-run`): the
  * site's package.json carries the packages.
@@ -44,11 +44,15 @@ import { VARIANTS } from "./build-registry-variants.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
-/** The shadcn style each base's preview uses (BASES in base-switch/bases.ts). */
+/**
+ * The shadcn style each base's preview uses (BASES in base-switch/bases.ts):
+ * vega, like the site's own Base UI components (components.json base-vega),
+ * so all four previews share one look.
+ */
 export const PREVIEW_STYLES = {
-  radix: "radix-nova",
-  aria: "aria-nova",
-  "ui-sdk": "ui-sdk-nova",
+  radix: "radix-vega",
+  aria: "aria-vega",
+  "ui-sdk": "ui-sdk-vega",
 }
 
 /**

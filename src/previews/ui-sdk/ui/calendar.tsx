@@ -24,7 +24,7 @@ function Calendar({
       showOutsideDays={showOutsideDays}
       weekdayFormat={weekdayFormat}
       className={cn(
-        "group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
+        "group/calendar w-fit bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
         className
       )}
       {...props}
@@ -137,11 +137,11 @@ function CalendarDropdown({ kind }: { kind: "month" | "year" }) {
       aria-label={kind === "month" ? "Month" : "Year"}
       className="absolute inset-0 bg-popover opacity-0"
       render={(props, state) => (
-        <span className="relative rounded-(--cell-radius) border border-input has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50">
+        <span className="relative rounded-(--cell-radius) border border-input shadow-xs has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50">
           <select {...props} />
           <span
             aria-hidden="true"
-            className="flex h-6 items-center gap-1 rounded-(--cell-radius) pr-1 pl-1.5 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
+            className="flex h-8 items-center gap-1 rounded-(--cell-radius) pr-1 pl-2 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
           >
             {state.options.find((option) => option.value === state.value)
               ?.label ?? state.value}
