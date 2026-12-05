@@ -45,7 +45,6 @@ const sources = await Promise.all(
     Built only from Niko Table pieces and shadcn/ui components. Install it, then
     swap the sample data for your own.
   </p>
-
   <h2 id="installation">Installation</h2>
 
   <div class="not-content mb-4">
@@ -69,13 +68,30 @@ const sources = await Promise.all(
         label={title}
         previewBase
       />
-      <iframe
-        class="block-preview-iframe mx-auto block w-full bg-background"
-        src={viewHref}
-        title={`${title} preview`}
-        loading="lazy"
-        style="height: 640px"
-      ></iframe>
+      <div class="block-preview-stage relative mx-auto" data-block-stage>
+        <iframe
+          class="block block-preview-iframe w-full bg-background"
+          src={viewHref}
+          title={`${title} preview`}
+          loading="lazy"
+          style="height: 640px"
+        ></iframe>
+        {/*
+          Placeholder in the iframe's own box until the block has rendered
+          inside it (script below); crawlers and readers without JavaScript
+          keep it. Made by scripts/screenshot-blocks.mjs.
+        */}
+        <img
+          src={`/screenshots/blocks/${name}.webp`}
+          alt={`Screenshot of the ${title} block. ${description}`}
+          width="1280"
+          height="800"
+          loading="lazy"
+          decoding="async"
+          class="block-preview-placeholder absolute inset-0 size-full bg-background object-contain object-top"
+          data-block-placeholder
+        />
+      </div>
     </div>
     <div class="block-code-panel flex flex-col gap-4">
       {sources.map(({ file, code }) => (
@@ -108,14 +124,44 @@ const sources = await Promise.all(
   [data-block-preview][data-state="code"] .block-preview-panel {
     display: none;
   }
-  [data-viewport="tablet"] .block-preview-iframe {
+  [data-viewport="tablet"] .block-preview-stage {
     width: 768px;
     max-width: 100%;
     border-inline: 1px solid var(--border);
   }
-  [data-viewport="mobile"] .block-preview-iframe {
+  [data-viewport="mobile"] .block-preview-stage {
     width: 390px;
     max-width: 100%;
     border-inline: 1px solid var(--border);
   }
+  [data-block-stage][data-ready] .block-preview-placeholder {
+    display: none;
+  }
 </style>
+
+<script>
+  // Drop the screenshot once the block has drawn its table inside the iframe
+  // (same origin). The iframe already holds the final box, so nothing moves.
+  for (const stage of document.querySelectorAll<HTMLElement>(
+    "[data-block-stage]",
+  )) {
+    const iframe = stage.querySelector("iframe")
+    const watch = () => {
+      const doc = iframe?.contentDocument
+      if (!doc) return
+      const ready = () => {
+        if (!doc.querySelector("table, [role=grid]")) return false
+        stage.dataset.ready = ""
+        return true
+      }
+      if (ready()) return
+      const observer = new MutationObserver(() => {
+        if (ready()) observer.disconnect()
+      })
+      observer.observe(doc, { childList: true, subtree: true })
+    }
+    iframe?.addEventListener("load", watch)
+    // The iframe may have loaded before this script ran.
+    if (iframe?.contentDocument?.readyState === "complete") watch()
+  }
+</script>

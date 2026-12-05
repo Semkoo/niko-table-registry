@@ -1,5 +1,5 @@
 ---
-import { InstallationTabsInternal } from "@/components/markdown/installation-tabs/_installation-tabs-internal"
+import { InstallationTabBar } from "@/components/markdown/installation-tabs/_installation-tabs-internal"
 import type {
   RegistryFileType,
   RegistryItemSchema,
@@ -114,10 +114,17 @@ function getFileLocationFromType(type: RegistryFileType) {
 }
 ---
 
-<div>
-  <!-- @ts-expect-error: This component takes a cliSteps prop but the only way to pass that in with Astro is with a slot -->
-  <InstallationTabsInternal client:load>
-    <CliInstallSteps slot="cliSteps" name={registryItem} />
+{/* The tab bar island sets data-state; CSS shows the matching panel. */}
+<div
+  class="not-content flex flex-col gap-2"
+  data-installation-tabs
+  data-state="cli"
+>
+  <InstallationTabBar client:load />
+  <div class="flex-1 text-sm outline-none [[data-installation-tabs][data-state=manual]_&]:hidden">
+    <CliInstallSteps name={registryItem} />
+  </div>
+  <div class="hidden flex-1 text-sm outline-none [[data-installation-tabs][data-state=manual]_&]:block">
     <div class="flex flex-col gap-8">
       {BASES.filter(({ value }) => value !== "base").map(
         ({ value, label, urlStyle }) => (
@@ -162,7 +169,7 @@ function getFileLocationFromType(type: RegistryFileType) {
           <p>Copy and paste the following code into your project.</p>
           {filesToCopy.map(file => (
             <ManualInstallCodeCard
-              client:load
+              client:visible
               filePath={file.path}
               fileId={file.fileId}
             />
@@ -171,5 +178,5 @@ function getFileLocationFromType(type: RegistryFileType) {
       )}
       <p>Update the import paths to match your project setup.</p>
     </div>
-  </InstallationTabsInternal>
+  </div>
 </div>

@@ -15,6 +15,7 @@
  *   the viewport (`checkAnchored`); the filter-heavy pages (PHONE_PAGES) are
  *   checked at 390px wide too;
  * - afterwards it still runs that base and shows no fallback note;
+ * - on a block page, the screenshot placeholder is gone once the block shows;
  * - the page logs no console error and throws no page error meanwhile.
  *
  * Prints one row per page with a column per base, and exits non-zero on any
@@ -179,6 +180,11 @@ async function check(page, path, base) {
       base,
       { timeout: TIMEOUT },
     )
+  // A block page's screenshot placeholder gives way once the block renders.
+  if (path.startsWith("/blocks/"))
+    await page.waitForSelector("[data-block-stage][data-ready]", {
+      timeout: TIMEOUT,
+    })
 }
 
 /**
