@@ -420,10 +420,14 @@ function FilterToolbar() {
 function RowSelectionBar() {
   const { table } = useDataTable<GridRow>()
   const { grid } = useDataGridContext<GridRow>()
-  // Ids straight from the selection state: `getSelectedRowModel()` walks
-  // every row, on every tick of a row checkbox.
+  // Ids from the selection state, kept only while the row still exists (a
+  // deleted or cleared row stays in the state). `getSelectedRowModel()` would
+  // walk every row on every tick; `rowsById` is cached.
   const rowSelection = table.state.rowSelection
-  const selectedIds = Object.keys(rowSelection).filter(id => rowSelection[id])
+  const rowsById = table.getCoreRowModel().rowsById
+  const selectedIds = Object.keys(rowSelection).filter(
+    id => rowSelection[id] && rowsById[id],
+  )
   return (
     <DataTableSelectionBar
       selectedCount={selectedIds.length}
