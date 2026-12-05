@@ -22,6 +22,7 @@ const UI_SDK_PRIMITIVES = [
   "calendar",
   "command",
   "context-menu",
+  "dropdown-menu",
   "popover",
   "select",
   "tooltip",

@@ -4,7 +4,7 @@
  * project (vitest.config.ts) with TZ=America/New_York, where `new
  * Date("2026-10-20")` would be the 19th, so a day shift fails here.
  */
-import { cleanup, render } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { Calendar } from "@/components/niko-table/primitives/calendar"
 import {
@@ -14,6 +14,12 @@ import {
   CommandItem,
 } from "@/components/niko-table/primitives/command"
 import { ContextMenuContent } from "@/components/niko-table/primitives/context-menu"
+import {
+  DropdownMenu,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/niko-table/primitives/dropdown-menu"
 import { PopoverContent } from "@/components/niko-table/primitives/popover"
 import { Select } from "@/components/niko-table/primitives/select"
 import {
@@ -204,6 +210,37 @@ describe("PopoverContent", () => {
     expect(lastProps("PopoverContent").className).toBe(
       "data-closed:fill-mode-forwards w-60",
     )
+  })
+
+  it("renders into the body, out of a table cell", () => {
+    render(<PopoverContent />)
+    expect(lastProps("PopoverContent").container).toBe(document.body)
+  })
+})
+
+describe("DropdownMenu parts", () => {
+  const parts = (
+    <DropdownMenuGroup className="g">
+      <DropdownMenuLabel className="l">Date</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+    </DropdownMenuGroup>
+  )
+
+  it("use UI SDK's parts inside a menu", () => {
+    render(<DropdownMenu>{parts}</DropdownMenu>)
+    expect(received.DropdownMenuGroup).toHaveLength(1)
+    expect(received.DropdownMenuLabel).toHaveLength(1)
+    expect(received.DropdownMenuSeparator).toHaveLength(1)
+  })
+
+  it("render plain markup outside a menu, where UI SDK's would throw", () => {
+    render(parts)
+    expect(received.DropdownMenuGroup).toBeUndefined()
+    expect(received.DropdownMenuLabel).toBeUndefined()
+    expect(received.DropdownMenuSeparator).toBeUndefined()
+    expect(screen.getByRole("group").className).toBe("g")
+    expect(screen.getByText("Date").className).toContain("l")
+    expect(screen.getByRole("separator")).toBeTruthy()
   })
 })
 
