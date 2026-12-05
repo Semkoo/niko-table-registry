@@ -40,10 +40,13 @@ function componentOf(module: Module): ComponentType {
   return found as ComponentType
 }
 
-// One React.lazy per Base UI file, and one loaded component (or failure) per
-// base and file, shared by every preview on the page.
+// One React.lazy per Base UI file, and one loaded component and one failure
+// per base and file, shared by every preview on the page. A failure lasts
+// until the reader picks another base; picking this one again retries.
 const baseLazies = new Map<string, ComponentType>()
-const loaded = new Map<string, ComponentType | "failed">()
+const loaded = new Map<string, ComponentType>()
+/** "load": the copy did not download. "crash": it threw while rendering. */
+const failures = new Map<string, "load" | "crash">()
 
 function baseComponent(loaders: Loaders, file: string) {
   let Lazy = baseLazies.get(file)
@@ -78,7 +81,8 @@ class VariantBoundary extends Component<
  * render) is the Base UI file; picking another base loads that base's copy of
  * the same file (compiled by scripts/vite-base-variants.mjs), shows a
  * skeleton the size of the preview meanwhile, then swaps. If the copy fails
- * to load or render, Base UI stays and one line says so.
+ * to load or throws while rendering, Base UI stays and one line says which
+ * (`[data-preview-fallback]`); picking that base again retries.
  *
  * The running base is on the root (`data-preview-base`) and in the frame's
  * top bar (`[data-preview-base-label]` inside the closest
@@ -97,32 +101,36 @@ export function BasePreview({
   const key = `${picked}:${file}`
 
   useEffect(() => {
-    if (picked === "base" || loaded.has(key)) return
+    if (picked === "base") return
     let live = true
-    modules
-      .others()
-      .then(others => {
-        const load = others[picked][file]
-        if (!load) throw new Error(`No ${picked} copy of ${file}`)
-        return load()
-      })
-      .then(
-        module => loaded.set(key, componentOf(module)),
-        error => {
-          console.warn(`Couldn't load the ${label(picked)} preview`, error)
-          loaded.set(key, "failed")
-        },
-      )
-      .finally(() => live && rerender())
+    if (!loaded.has(key))
+      modules
+        .others()
+        .then(others => {
+          const load = others[picked][file]
+          if (!load) throw new Error(`No ${picked} copy of ${file}`)
+          return load()
+        })
+        .then(
+          module => loaded.set(key, componentOf(module)),
+          error => {
+            console.warn(`Couldn't load the ${label(picked)} preview`, error)
+            if (live) failures.set(key, "load")
+          },
+        )
+        .finally(() => live && rerender())
     return () => {
       live = false
+      // Leaving this base: picking it again retries.
+      failures.delete(key)
     }
   }, [key, modules, picked, file])
 
   const BaseUi = baseComponent(modules.base, file)
-  const entry = picked === "base" ? undefined : loaded.get(key)
-  const loading = picked !== "base" && entry === undefined
-  const failed = entry === "failed"
+  const failure = picked === "base" ? undefined : failures.get(key)
+  const Variant = picked === "base" ? undefined : loaded.get(key)
+  const loading = picked !== "base" && !Variant && !failure
+  const failed = failure !== undefined
   const running: Base = picked === "base" || failed ? "base" : picked
 
   // Name the running base in the frame's top bar (outside this island).
@@ -135,8 +143,10 @@ export function BasePreview({
   }, [loading, picked, running])
 
   const note = (
-    <p className="mt-3 text-sm text-muted-foreground">
-      Couldn&apos;t load the {label(picked)} preview. Showing Base UI.
+    <p data-preview-fallback className="mt-3 text-sm text-muted-foreground">
+      {failure === "crash"
+        ? `The ${label(picked)} preview hit an error. Showing Base UI.`
+        : `Couldn't load the ${label(picked)} preview. Showing Base UI.`}
     </p>
   )
   const baseUi = (
@@ -152,7 +162,7 @@ export function BasePreview({
     </Suspense>
   )
 
-  let content: ReactNode
+  let content: ReactNode = null
   if (loading)
     // The Base UI copy, hidden, keeps the preview's size under the skeleton.
     content = (
@@ -174,21 +184,20 @@ export function BasePreview({
         {failed ? note : null}
       </>
     )
-  else {
-    const Variant = entry as ComponentType
+  else if (Variant)
     content = (
       <VariantBoundary
         key={key}
         onError={() => {
-          loaded.set(key, "failed")
+          failures.set(key, "crash")
           rerender()
         }}
         fallback={null}
       >
+        {/* eslint-disable-next-line react-hooks/static-components -- one component per base and file, cached in loaded */}
         <Variant />
       </VariantBoundary>
     )
-  }
 
   return (
     <div
