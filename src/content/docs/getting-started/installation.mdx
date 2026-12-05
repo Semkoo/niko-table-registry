@@ -6,16 +6,11 @@ description: Install DataTable with the shadcn CLI, then add only the features y
 import { Steps } from "@astrojs/starlight/components"
 import Installation from "@/components/markdown/installation-tabs/installation-tabs.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
-import { BASES } from "@/components/markdown/base-switch/bases"
+import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
 
 export const ALL_ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd", "data-table-grid", "data-table-grid-changes"]
 
-export const installAllUrls = Object.fromEntries(
-  BASES.map(({ value, urlStyle }) => [
-    value,
-    `shadcn@latest add ${ALL_ITEMS.map(name => `"https://niko-table.com/r/${urlStyle ? `${urlStyle}/` : ""}${name}.json"`).join(" ")}`,
-  ]),
-)
+export const installAllUrls = urlInstallCommands(ALL_ITEMS)
 
 ## Prerequisites
 

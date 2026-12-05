@@ -4,6 +4,7 @@ import fs from "node:fs/promises"
 import LogoMark from "@/components/brand/logo-mark.astro"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { BASES } from "@/components/markdown/base-switch/bases"
+import BasePreviewNote from "@/components/markdown/base-switch/base-preview-note.astro"
 import {
   type Demo,
   CodePreviewTabBar,
@@ -64,13 +65,12 @@ const fileContents = (
   </div>
   {/* One line per base and tab; CSS shows the one for the picked base. */}
   <p class="text-sm text-muted-foreground">
+    <BasePreviewNote
+      subject="table"
+      class="[[data-code-preview][data-state=code]_&]:hidden"
+    />
     {BASES.map(({ value, label }) => (
       <span data-base-only={value}>
-        <span class="[[data-code-preview][data-state=code]_&]:hidden">
-          {value === "base"
-            ? "The preview runs Base UI. The table looks and works the same on every base."
-            : `The preview runs Base UI. On ${label} the table looks and works the same.`}
-        </span>
         <span class="hidden [[data-code-preview][data-state=code]_&]:inline">
           {value === "base"
             ? "This code is the same on every base."

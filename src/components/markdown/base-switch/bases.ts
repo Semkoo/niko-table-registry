@@ -86,3 +86,25 @@ function subscribe(onChange: () => void) {
 export function useBase(): Base {
   return useSyncExternalStore(subscribe, readBase, () => DEFAULT_BASE)
 }
+
+/** The registry URL of an item for one base: Base UI is `/r/<name>.json`, others `/r/<style>/<name>.json`. */
+export function installUrl(base: Base, name: string) {
+  const urlStyle = BASES.find(b => b.value === base)?.urlStyle
+  return `https://niko-table.com/r/${urlStyle ? `${urlStyle}/` : ""}${name}.json`
+}
+
+/**
+ * `shadcn@latest add "<url>" …` for each base, for items installed by URL.
+ * `runner` goes in front (`npx` for a bare command line).
+ */
+export function urlInstallCommands(
+  names: string[],
+  runner?: string,
+): Record<Base, string> {
+  return Object.fromEntries(
+    BASES.map(({ value }) => [
+      value,
+      `${runner ? `${runner} ` : ""}shadcn@latest add ${names.map(name => `"${installUrl(value, name)}"`).join(" ")}`,
+    ]),
+  ) as Record<Base, string>
+}

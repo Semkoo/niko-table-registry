@@ -4,30 +4,45 @@
  * button. Styles live in global.css (`.nt-bar`).
  */
 import LogoMark from "@/components/brand/logo-mark.astro"
+import { BASES, type Base } from "@/components/markdown/base-switch/bases"
 
 type Props = {
-  command: string
+  /** One command, or one per base: the picked base's command shows. */
+  command: string | Record<Base, string>
   /** What the command installs, for the copy button's accessible name. */
   label: string
 }
 
 const { command, label } = Astro.props
+const variants =
+  typeof command === "string"
+    ? [{ base: undefined, command }]
+    : BASES.map(({ value }) => ({ base: value, command: command[value] }))
 ---
 
 <div class="nt-bar">
   <LogoMark class="nt-bar-logo" />
-  <code class="nt-bar-text nt-bar-command">
-    <span aria-hidden="true">$ </span>
-    {command}
-  </code>
-  <button
-    type="button"
-    class="nt-bar-copy"
-    data-copy-command={command}
-    aria-label={`Copy install command for ${label}`}
-  >
-    Copy
-  </button>
+  {variants.map(({ base, command }) => (
+    <>
+      <code
+        class="nt-bar-text nt-bar-command"
+        data-base-only={base}
+        title={command}
+      >
+        <span aria-hidden="true">$ </span>
+        {command}
+      </code>
+      <button
+        type="button"
+        class="nt-bar-copy"
+        data-base-only={base}
+        data-copy-command={command}
+        aria-label={`Copy install command for ${label}`}
+      >
+        Copy
+      </button>
+    </>
+  ))}
 </div>
 
 <script>
