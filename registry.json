@@ -555,6 +555,7 @@
       "dependencies": ["lucide-react"],
       "registryDependencies": [
         "https://niko-table.com/r/data-table-core.json",
+        "https://diceui.com/r/sortable.json",
         "button",
         "badge",
         "input",

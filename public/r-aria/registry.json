@@ -591,6 +591,7 @@
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
+        "https://diceui.com/r/sortable.json",
         "button",
         "badge",
         "input",

@@ -8,6 +8,7 @@
   ],
   "registryDependencies": [
     "https://niko-table.com/r-radix/data-table-core.json",
+    "https://diceui.com/r/sortable.json",
     "button",
     "badge",
     "input",
