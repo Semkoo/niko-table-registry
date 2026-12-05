@@ -16,7 +16,9 @@
  * - every _redirects target is a built page (one hop, no chains), within
  *   Cloudflare's limits of 2000 static and 100 dynamic rules;
  * - every old URL Search Console has seen, and every page's old "/page/" and
- *   "/page.html" form, lands on a live page in one hop.
+ *   "/page.html" form, lands on a live page in one hop;
+ * - every page's JSON-LD is one @graph whose @id references resolve inside
+ *   it, with a breadcrumb from Home to the page and no repeated or # URLs.
  *
  * Models Cloudflare Pages: _redirects rules run before static files; a page
  * built as foo.html is served at /foo, and /foo.html and /foo/ answer 308 to
@@ -196,6 +198,43 @@ for (const dir of REGISTRY_DIRS) {
     fail(`_headers: ${dir}* has no X-Robots-Tag: noindex`)
 }
 
+// ---------- structured data ----------
+
+/** Every {"@id": …} reference in a JSON-LD value. */
+function idRefs(value) {
+  if (Array.isArray(value)) return value.flatMap(idRefs)
+  if (value === null || typeof value !== "object") return []
+  const own =
+    Object.keys(value).length === 1 && typeof value["@id"] === "string"
+      ? [value["@id"]]
+      : []
+  return [...own, ...Object.values(value).flatMap(idRefs)]
+}
+
+/**
+ * One @graph per page whose @id references all resolve inside it, and a
+ * BreadcrumbList that starts at Home, ends at the page, and has no fragment
+ * or repeated URLs.
+ */
+function checkJsonLd(path, data) {
+  const graph = data["@graph"]
+  if (!Array.isArray(graph)) return fail(`${path}: JSON-LD has no @graph`)
+  const ids = new Set(graph.map(node => node["@id"]).filter(Boolean))
+  for (const ref of idRefs(graph))
+    if (!ids.has(ref)) fail(`${path}: JSON-LD @id ${ref} is not in the graph`)
+  for (const list of graph.filter(node => node["@type"] === "BreadcrumbList")) {
+    const items = list.itemListElement.map(crumb => crumb.item)
+    if (items[0] !== `${ORIGIN}/`)
+      fail(`${path}: breadcrumb starts at ${items[0]}, not home`)
+    if (items.at(-1) !== `${ORIGIN}${path}`)
+      fail(`${path}: breadcrumb ends at ${items.at(-1)}, not the page`)
+    if (new Set(items).size !== items.length)
+      fail(`${path}: breadcrumb repeats a URL`)
+    for (const item of items)
+      if (item.includes("#")) fail(`${path}: breadcrumb item ${item} has a #`)
+  }
+}
+
 // ---------- pages: links, canonical, noindex ----------
 
 const pages = new Map() // path -> { canonical, noindex, title, description }
@@ -224,14 +263,23 @@ for (const file of files) {
     .querySelector('meta[property="og:url"]')
     ?.getAttribute("content")
   if (ogUrl) hrefs.push(ogUrl)
-  for (const script of document.querySelectorAll(
+  const scripts = document.querySelectorAll(
     'script[type="application/ld+json"]',
-  ))
-    JSON.parse(script.textContent, (key, value) => {
-      if ((key === "url" || key === "item") && typeof value === "string")
-        hrefs.push(value)
-      return value
-    })
+  )
+  for (const script of scripts) {
+    try {
+      const data = JSON.parse(script.textContent, (key, value) => {
+        if ((key === "url" || key === "item") && typeof value === "string")
+          hrefs.push(value)
+        return value
+      })
+      checkJsonLd(path, data)
+    } catch (e) {
+      fail(`${path}: JSON-LD does not parse (${e.message})`)
+    }
+  }
+  if (scripts.length !== 1 && !/noindex/i.test(robots))
+    fail(`${path}: ${scripts.length} JSON-LD blocks, expected one @graph`)
   for (const href of hrefs) {
     const target = internalPath(href, path)
     if (target === null) continue

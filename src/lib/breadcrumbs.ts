@@ -83,3 +83,23 @@ export function getBreadcrumbs(
     ...sections.filter(crumb => crumb.href !== path && crumb.label !== title),
   ]
 }
+
+/**
+ * The BreadcrumbList trail: Home, the visible trail, then this page. Anchor
+ * crumbs (a gallery section) are left out, and a crumb whose URL comes again
+ * later in the trail gives way to the later one, so each URL appears once.
+ */
+export function getStructuredBreadcrumbs(
+  crumbs: Crumb[],
+  pathname: string,
+  title: string,
+): Crumb[] {
+  const trail = [
+    { label: "Home", href: "/" },
+    ...crumbs.filter(crumb => !crumb.href.includes("#")),
+    { label: title, href: pagePath(pathname) },
+  ]
+  return trail.filter(
+    (crumb, i) => !trail.slice(i + 1).some(later => later.href === crumb.href),
+  )
+}

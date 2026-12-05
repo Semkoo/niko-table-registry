@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { getBreadcrumbs, headingId } from "../breadcrumbs"
+import {
+  getBreadcrumbs,
+  getStructuredBreadcrumbs,
+  headingId,
+} from "../breadcrumbs"
 
 const link = (label: string, href: string, isCurrent = false) => ({
   type: "link" as const,
@@ -78,6 +82,42 @@ describe("getBreadcrumbs", () => {
     expect(trail("/blocks/customers-table", "Customers Table")).toEqual([
       "Docs /getting-started/introduction",
       "Blocks /blocks",
+    ])
+  })
+})
+
+const structured = (path: string, title: string) =>
+  getStructuredBreadcrumbs(
+    getBreadcrumbs(sidebar(path), path, title),
+    path,
+    title,
+  ).map(c => `${c.label} ${c.href}`)
+
+describe("getStructuredBreadcrumbs", () => {
+  it("starts at Home and lists each URL once", () => {
+    expect(structured("/getting-started/installation", "Installation")).toEqual(
+      [
+        "Home /",
+        "Getting Started /getting-started/introduction",
+        "Installation /getting-started/installation",
+      ],
+    )
+  })
+
+  it("lets the page itself win over a crumb with its URL", () => {
+    expect(structured("/getting-started/introduction", "Introduction")).toEqual(
+      ["Home /", "Introduction /getting-started/introduction"],
+    )
+  })
+
+  it("leaves out gallery section anchors", () => {
+    expect(
+      structured("/examples/advanced-table", "Advanced Filter Table"),
+    ).toEqual([
+      "Home /",
+      "Docs /getting-started/introduction",
+      "Table Examples /examples",
+      "Advanced Filter Table /examples/advanced-table",
     ])
   })
 })
