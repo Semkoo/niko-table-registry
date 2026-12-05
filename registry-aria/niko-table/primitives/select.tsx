@@ -120,6 +120,15 @@ function SelectValue({
   )
 }
 
+/**
+ * The positioning variables Niko Table's classes read (Base UI's names), from
+ * React Aria's own, which sets none of them.
+ */
+const POSITION_VARS = {
+  "--anchor-width": "var(--trigger-width)",
+  "--transform-origin": "var(--trigger-anchor-point)",
+} as React.CSSProperties
+
 function SelectContent({
   className,
   children,
@@ -131,7 +140,11 @@ function SelectContent({
   /** Radix option; ignored, React Aria always positions as a popover. */
   position?: "popper" | "item-aligned"
 }) {
-  return <SelectPopover className={className}>{children}</SelectPopover>
+  return (
+    <SelectPopover className={className} style={POSITION_VARS}>
+      {children}
+    </SelectPopover>
+  )
 }
 
 function SelectItem({

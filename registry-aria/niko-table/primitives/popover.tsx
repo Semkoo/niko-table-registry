@@ -33,6 +33,21 @@ function toPlacement(side: Side, align: Align): Placement {
   return `${side} ${align === "start" ? "top" : "bottom"}`
 }
 
+/**
+ * The positioning variables Niko Table's classes read (Base UI's names, which
+ * Radix's sit in front of), from React Aria's own: React Aria sets none of
+ * them, so `w-(--anchor-width)` or `max-w-(--available-width)` would be
+ * invalid and drop.
+ */
+const POSITION_VARS = {
+  "--anchor-width": "var(--trigger-width)",
+  "--transform-origin": "var(--trigger-anchor-point)",
+  // shortcut: the viewport less React Aria's default 12px containerPadding on
+  // each side, not the room beside the trigger; enough, as React Aria shifts
+  // the popover to fit. Measure it if a popup needs the exact room.
+  "--available-width": "calc(100vw - 24px)",
+} as React.CSSProperties
+
 function useDataState() {
   const isOpen = React.useContext(OverlayTriggerStateContext)?.isOpen ?? false
   return isOpen ? "open" : "closed"
@@ -107,6 +122,7 @@ function PopoverContent({
   alignOffset = 0,
   id,
   className,
+  style,
   children,
   ...props
 }: Omit<
@@ -136,6 +152,10 @@ function PopoverContent({
       offset={sideOffset}
       crossOffset={alignOffset}
       className={className}
+      style={values => ({
+        ...POSITION_VARS,
+        ...(typeof style === "function" ? style(values) : style),
+      })}
       data-state={useDataState()}
     >
       {id ? (
