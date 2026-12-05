@@ -143,8 +143,9 @@ function useFacetedOptions<TData extends RowData>({
   const globalFilter = state.globalFilter
 
   // Extract `coreRows` so async-data row-array identity drives recompute;
-  // `table` ref is stable and would hold stale (empty) results.
-  const coreRows = table.getCoreRowModel().rows
+  // `table` ref is stable and would hold stale (empty) results. Deferred so a
+  // data edit paints before the counts are recounted (see useGeneratedOptions).
+  const coreRows = React.useDeferredValue(table.getCoreRowModel().rows)
   // Key the memo on what it reads, never on `table`: `table` changes identity
   // on every state change (row selection, sizing, pinning), and keying on it
   // re-walked every row each time.
