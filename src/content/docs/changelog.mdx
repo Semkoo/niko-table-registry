@@ -45,6 +45,11 @@ The short version of each release. For every technical detail, see the [full cha
 - **Search boxes have names.** The search box in the View menu and the filter menus is named after its placeholder on Base UI and Radix UI.
 - **Column menu tips on React Aria.** The help icons in column menus and the Sort menu no longer add an extra Tab stop.
 
+### Faster
+
+- **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction/) now shows the selection right away, instead of about half a second later.
+  - Tables that pass `getRowId` inline also re-render less.
+
 ## November 2026
 
 ### New

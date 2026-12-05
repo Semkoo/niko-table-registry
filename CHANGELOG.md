@@ -182,6 +182,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
+- **Grid cell click and arrow keys stay instant at 500,000 rows** — `DataTableRoot` passed `getRowId` straight into the `tableOptions` memo, so an inline `getRowId={r => r.id}` (every grid example and most blocks) rebuilt the options on every parent render; `useTable` then returned a new `table`, which re-ran every memo keyed on it (`useGeneratedOptions` and the faceted filters walk all rows), changed the table context value (every visible grid cell re-rendered) and rebuilt the `rowIdMap` over all rows. The grid re-renders its parent on every selection move, so a click or arrow key cost ~400ms at 500k rows and ~80ms at 100k, on every base. `getRowId` is now read through a ref (latest-ref; identity changes only when it is added or removed), and `rowIdMap` is built only when `onRowSelection` is set. Production build, headless Chromium, median of 7, click to next paint at 500k rows: Base UI 368 -> 24ms, Radix 352 -> 16ms, React Aria 416 -> 16ms, UI SDK 376 -> 16ms; arrow and Enter (start edit) from 336-408ms to under 16ms on every base. Not base-specific: the cost was all shared core. New `pnpm test:grid-perf` (`scripts/test-grid-perf.mjs`, Playwright + Event Timing, manual, not in CI) and `grid/core/__tests__/data-grid-render-count.test.tsx` (a selection move re-renders at most the two cells whose focus changed).
 - Memoized body rows + stable `measureElement`; delegated body clicks; rAF-coalesced scroll; view menus tuned for 200+ columns
 
 ### Internal

@@ -378,19 +378,37 @@ function DataTableRootInternal<TData extends RowData>({
     [onGlobalFilterChange],
   )
 
+  // Latest-ref: an inline `getRowId={r => r.id}` is a new function every
+  // render. As a memo dep it rebuilt `tableOptions`, so `table` changed
+  // identity on every parent render and every memo keyed on it re-ran — the
+  // faceted options walk ALL rows (~400ms per grid click at 500k rows).
+  const getRowIdRef = React.useRef(getRowId)
+  getRowIdRef.current = getRowId
+  const hasGetRowId = getRowId !== undefined
+  const stableGetRowId = React.useMemo(
+    () =>
+      hasGetRowId
+        ? (row: TData, index: number) => getRowIdRef.current!(row, index)
+        : undefined,
+    [hasGetRowId],
+  )
+
   // O(1) row-by-id lookup; Array.find()-per-selection is O(n × m) — ~500ms lag
-  // at 10k rows × 100 selected.
+  // at 10k rows × 100 selected. Built only when `onRowSelection` reads it: it
+  // walks every row on each data change.
+  const hasOnRowSelection = onRowSelection !== undefined
   const rowIdMap = React.useMemo(() => {
+    if (!hasOnRowSelection) return null
     const map = new Map<string, TData>()
     data?.forEach((row, idx) => {
       const rowId =
-        getRowId?.(row, idx) ??
+        stableGetRowId?.(row, idx) ??
         (row as { id?: string | number }).id?.toString() ??
         String(idx)
       map.set(rowId, row)
     })
     return map
-  }, [data, getRowId])
+  }, [data, stableGetRowId, hasOnRowSelection])
 
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
@@ -498,7 +516,7 @@ function DataTableRootInternal<TData extends RowData>({
     if (!onRowSelection) return
     const selectedRows = Object.keys(rowSelection)
       .filter(key => rowSelection[key])
-      .map(key => rowIdMap.get(key))
+      .map(key => rowIdMap?.get(key))
       .filter((row): row is TData => row !== undefined)
     onRowSelection(selectedRows)
   }, [rowSelection, rowIdMap, onRowSelection])
@@ -735,7 +753,7 @@ function DataTableRootInternal<TData extends RowData>({
         (globalFilterFn as unknown as FilterFn<DataTableFeatures, TData>),
       // Use provided getRowId or fallback to checking for 'id' property, then index
       getRowId:
-        getRowId ??
+        stableGetRowId ??
         ((originalRow, index) => {
           // Try to use 'id' property if it exists
           const rowWithId = originalRow as { id?: string | number }
@@ -787,7 +805,7 @@ function DataTableRootInternal<TData extends RowData>({
       handleGroupingChange,
       onPaginationChange,
       handlePaginationChange,
-      getRowId,
+      stableGetRowId,
       manualGroupingProp,
       manualExpandingProp,
       // Use controlled state values - these update when either external or local state changes
