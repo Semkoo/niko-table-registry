@@ -44,7 +44,8 @@
     "test:install:base": "node scripts/test-install-local.mjs --base base",
     "test:install:aria": "node scripts/test-install-local.mjs --base aria",
     "test:install:ui-sdk": "node scripts/test-install-local.mjs --base ui-sdk",
-    "test:previews": "node scripts/test-previews.mjs"
+    "test:previews": "node scripts/test-previews.mjs",
+    "test:a11y": "node scripts/test-a11y.mjs"
   },
   "lint-staged": {
     "**/*": [
@@ -121,6 +122,7 @@
     "@vitest/ui": "^5.1.1",
     "astro-eslint-parser": "^3.2.0",
     "cn": "^0.5.2",
+    "esbuild": "0.28.2",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.2.1",
