@@ -314,6 +314,11 @@
           "path": "src/components/niko-table/lib/measure-row-with-expansion.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/measure-row-with-expansion.ts"
+        },
+        {
+          "path": "src/components/niko-table/lib/scaled-scroll.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/scaled-scroll.ts"
         }
       ]
     },
