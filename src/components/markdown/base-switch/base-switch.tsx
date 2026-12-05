@@ -1,4 +1,4 @@
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   BASES,
   setBase,
@@ -10,38 +10,36 @@ import {
 export function BaseSwitch() {
   const base = useBase()
   return (
-    <Tabs
-      value={base}
-      onValueChange={value => setBase(value as Base)}
-      className="max-w-full min-w-0 gap-0"
+    <ToggleGroup
+      aria-label="Component base"
+      value={[base]}
+      // Single choice: pressing the picked base again keeps it picked.
+      onValueChange={value => {
+        if (value[0]) setBase(value[0] as Base)
+      }}
+      spacing={0}
+      className="nt-switch nt-switch-scroll"
     >
-      <TabsList
-        aria-label="Component base"
-        className="nt-switch nt-switch-scroll"
-      >
-        {BASES.map(({ value, label, experimental }) => (
-          <TabsTrigger
-            key={value}
-            value={value}
-            title={
-              experimental ? `${label} support is experimental` : undefined
-            }
-          >
-            {label}
-            {experimental ? (
-              <>
-                <span
-                  aria-hidden
-                  className="text-[0.625rem] text-muted-foreground uppercase"
-                >
-                  Exp
-                </span>
-                <span className="sr-only">(experimental)</span>
-              </>
-            ) : null}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+      {BASES.map(({ value, label, experimental }) => (
+        <ToggleGroupItem
+          key={value}
+          value={value}
+          title={experimental ? `${label} support is experimental` : undefined}
+        >
+          {label}
+          {experimental ? (
+            <>
+              <span
+                aria-hidden
+                className="text-[0.625rem] text-muted-foreground uppercase"
+              >
+                Exp
+              </span>
+              <span className="sr-only">(experimental)</span>
+            </>
+          ) : null}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   )
 }

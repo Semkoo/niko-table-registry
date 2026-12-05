@@ -148,7 +148,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { AlertTriangle, Info, UserSearch, SearchX } from "lucide-react"
 
@@ -163,6 +162,11 @@ type Product = {
   inStock: boolean
   releaseDate: Date
 }
+
+const FILTER_MODES = [
+  { value: "standard", label: "Standard Filters" },
+  { value: "inline", label: "Inline Filters" },
+] as const
 
 const categoryOptions = [
   { label: "Electronics", value: "electronics" },
@@ -792,6 +796,22 @@ function AdvancedNuqsTableContent() {
   const filterMode = (urlParams.filterMode || "standard") as
     "standard" | "inline"
 
+  const changeFilterMode = (newMode: "standard" | "inline") => {
+    if (newMode === "standard") {
+      // Switching to standard: clear inline filters
+      void setUrlParams({
+        filterMode: "standard",
+        inlineFilters: [],
+      })
+    } else {
+      // Switching to inline: clear standard filters
+      void setUrlParams({
+        filterMode: "inline",
+        filters: [],
+      })
+    }
+  }
+
   // Global filter from URL - separate search (text) from globalFilter (complex filters)
   // - search: simple text search string
   // - globalFilter: complex filter object (OR/MIXED logic)
@@ -1412,160 +1432,157 @@ function AdvancedNuqsTableContent() {
       )}
 
       <div className="space-y-4">
-        <Tabs
-          value={filterMode}
-          onValueChange={value => {
-            const newMode = value as "standard" | "inline"
-
-            if (newMode === "standard") {
-              // Switching to standard: clear inline filters
-              void setUrlParams({
-                filterMode: "standard",
-                inlineFilters: [],
-              })
-            } else {
-              // Switching to inline: clear standard filters
-              void setUrlParams({
-                filterMode: "inline",
-                filters: [],
-              })
-            }
-          }}
-          className="w-full"
-        >
+        <div className="w-full space-y-4">
           <div className="flex items-center justify-between">
-            <TabsList>
-              <TabsTrigger value="standard">Standard Filters</TabsTrigger>
-              <TabsTrigger value="inline">Inline Filters</TabsTrigger>
-            </TabsList>
+            {/* Two buttons, not Tabs: React Aria's Tabs take different props. */}
+            <div
+              role="group"
+              aria-label="Filter mode"
+              className="inline-flex items-center rounded-lg bg-muted p-[3px]"
+            >
+              {FILTER_MODES.map(mode => (
+                <Button
+                  key={mode.value}
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={filterMode === mode.value}
+                  onClick={() => changeFilterMode(mode.value)}
+                  className="h-7 aria-pressed:bg-background aria-pressed:shadow-sm"
+                >
+                  {mode.label}
+                </Button>
+              ))}
+            </div>
           </div>
 
-          <TabsContent value="standard" className="space-y-4">
-            <DataTableRoot
-              data={data}
-              columns={columns}
-              state={{
-                globalFilter,
-                sorting,
-                columnFilters: standardColumnFilters,
-                columnVisibility: urlParams.columnVisibility,
-                columnPinning,
-                pagination,
-              }}
-              onGlobalFilterChange={handleGlobalFilterChange}
-              onSortingChange={handleSortingChange}
-              onColumnFiltersChange={handleStandardColumnFiltersChange}
-              onColumnVisibilityChange={handleColumnVisibilityChange}
-              onColumnPinningChange={handleColumnPinningChange}
-              onPaginationChange={handlePaginationChange}
-            >
-              <StandardFilterToolbar
-                filters={normalizedStandardFilters}
-                onFiltersChange={handleStandardFiltersChange}
-                search={urlParams.search}
-                onSearchChange={value => {
-                  void setUrlParams({
-                    search: value || null, // null removes from URL if empty
-                    pageIndex: 0,
-                  })
+          {filterMode === "standard" ? (
+            <div className="space-y-4">
+              <DataTableRoot
+                data={data}
+                columns={columns}
+                state={{
+                  globalFilter,
+                  sorting,
+                  columnFilters: standardColumnFilters,
+                  columnVisibility: urlParams.columnVisibility,
+                  columnPinning,
+                  pagination,
                 }}
-              />
-              <DataTable>
-                <DataTableHeader />
-                <DataTableBody>
-                  <DataTableEmptyBody>
-                    <DataTableEmptyMessage>
-                      <DataTableEmptyIcon>
-                        <UserSearch className="size-12" />
-                      </DataTableEmptyIcon>
-                      <DataTableEmptyTitle>
-                        No customers found
-                      </DataTableEmptyTitle>
-                      <DataTableEmptyDescription>
-                        There are no customers to display at this time.
-                      </DataTableEmptyDescription>
-                    </DataTableEmptyMessage>
-                    <DataTableEmptyFilteredMessage>
-                      <DataTableEmptyIcon>
-                        <SearchX className="size-12" />
-                      </DataTableEmptyIcon>
-                      <DataTableEmptyTitle>
-                        No matches found
-                      </DataTableEmptyTitle>
-                      <DataTableEmptyDescription>
-                        Try adjusting your filters or search to find what
-                        you&apos;re looking for.
-                      </DataTableEmptyDescription>
-                    </DataTableEmptyFilteredMessage>
-                  </DataTableEmptyBody>
-                </DataTableBody>
-              </DataTable>
-              <DataTablePagination />
-            </DataTableRoot>
-          </TabsContent>
-
-          <TabsContent value="inline" className="space-y-4">
-            <DataTableRoot
-              data={data}
-              columns={columns}
-              state={{
-                globalFilter,
-                sorting,
-                columnFilters: inlineColumnFilters,
-                columnVisibility: urlParams.columnVisibility,
-                pagination,
-              }}
-              onGlobalFilterChange={handleGlobalFilterChange}
-              onSortingChange={handleSortingChange}
-              onColumnFiltersChange={handleInlineColumnFiltersChange}
-              onColumnVisibilityChange={handleColumnVisibilityChange}
-              onPaginationChange={handlePaginationChange}
-            >
-              <InlineFilterToolbar
-                filters={normalizedInlineFilters}
-                onFiltersChange={handleInlineFiltersChange}
-                search={urlParams.search}
-                onSearchChange={value => {
-                  void setUrlParams({
-                    search: value || null, // null removes from URL if empty
-                    pageIndex: 0,
-                  })
+                onGlobalFilterChange={handleGlobalFilterChange}
+                onSortingChange={handleSortingChange}
+                onColumnFiltersChange={handleStandardColumnFiltersChange}
+                onColumnVisibilityChange={handleColumnVisibilityChange}
+                onColumnPinningChange={handleColumnPinningChange}
+                onPaginationChange={handlePaginationChange}
+              >
+                <StandardFilterToolbar
+                  filters={normalizedStandardFilters}
+                  onFiltersChange={handleStandardFiltersChange}
+                  search={urlParams.search}
+                  onSearchChange={value => {
+                    void setUrlParams({
+                      search: value || null, // null removes from URL if empty
+                      pageIndex: 0,
+                    })
+                  }}
+                />
+                <DataTable>
+                  <DataTableHeader />
+                  <DataTableBody>
+                    <DataTableEmptyBody>
+                      <DataTableEmptyMessage>
+                        <DataTableEmptyIcon>
+                          <UserSearch className="size-12" />
+                        </DataTableEmptyIcon>
+                        <DataTableEmptyTitle>
+                          No customers found
+                        </DataTableEmptyTitle>
+                        <DataTableEmptyDescription>
+                          There are no customers to display at this time.
+                        </DataTableEmptyDescription>
+                      </DataTableEmptyMessage>
+                      <DataTableEmptyFilteredMessage>
+                        <DataTableEmptyIcon>
+                          <SearchX className="size-12" />
+                        </DataTableEmptyIcon>
+                        <DataTableEmptyTitle>
+                          No matches found
+                        </DataTableEmptyTitle>
+                        <DataTableEmptyDescription>
+                          Try adjusting your filters or search to find what
+                          you&apos;re looking for.
+                        </DataTableEmptyDescription>
+                      </DataTableEmptyFilteredMessage>
+                    </DataTableEmptyBody>
+                  </DataTableBody>
+                </DataTable>
+                <DataTablePagination />
+              </DataTableRoot>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <DataTableRoot
+                data={data}
+                columns={columns}
+                state={{
+                  globalFilter,
+                  sorting,
+                  columnFilters: inlineColumnFilters,
+                  columnVisibility: urlParams.columnVisibility,
+                  pagination,
                 }}
-              />
-              <DataTable>
-                <DataTableHeader />
-                <DataTableBody>
-                  <DataTableEmptyBody>
-                    <DataTableEmptyMessage>
-                      <DataTableEmptyIcon>
-                        <UserSearch className="size-12" />
-                      </DataTableEmptyIcon>
-                      <DataTableEmptyTitle>
-                        No customers found
-                      </DataTableEmptyTitle>
-                      <DataTableEmptyDescription>
-                        There are no customers to display at this time.
-                      </DataTableEmptyDescription>
-                    </DataTableEmptyMessage>
-                    <DataTableEmptyFilteredMessage>
-                      <DataTableEmptyIcon>
-                        <SearchX className="size-12" />
-                      </DataTableEmptyIcon>
-                      <DataTableEmptyTitle>
-                        No matches found
-                      </DataTableEmptyTitle>
-                      <DataTableEmptyDescription>
-                        Try adjusting your filters or search to find what
-                        you&apos;re looking for.
-                      </DataTableEmptyDescription>
-                    </DataTableEmptyFilteredMessage>
-                  </DataTableEmptyBody>
-                </DataTableBody>
-              </DataTable>
-              <DataTablePagination />
-            </DataTableRoot>
-          </TabsContent>
-        </Tabs>
+                onGlobalFilterChange={handleGlobalFilterChange}
+                onSortingChange={handleSortingChange}
+                onColumnFiltersChange={handleInlineColumnFiltersChange}
+                onColumnVisibilityChange={handleColumnVisibilityChange}
+                onPaginationChange={handlePaginationChange}
+              >
+                <InlineFilterToolbar
+                  filters={normalizedInlineFilters}
+                  onFiltersChange={handleInlineFiltersChange}
+                  search={urlParams.search}
+                  onSearchChange={value => {
+                    void setUrlParams({
+                      search: value || null, // null removes from URL if empty
+                      pageIndex: 0,
+                    })
+                  }}
+                />
+                <DataTable>
+                  <DataTableHeader />
+                  <DataTableBody>
+                    <DataTableEmptyBody>
+                      <DataTableEmptyMessage>
+                        <DataTableEmptyIcon>
+                          <UserSearch className="size-12" />
+                        </DataTableEmptyIcon>
+                        <DataTableEmptyTitle>
+                          No customers found
+                        </DataTableEmptyTitle>
+                        <DataTableEmptyDescription>
+                          There are no customers to display at this time.
+                        </DataTableEmptyDescription>
+                      </DataTableEmptyMessage>
+                      <DataTableEmptyFilteredMessage>
+                        <DataTableEmptyIcon>
+                          <SearchX className="size-12" />
+                        </DataTableEmptyIcon>
+                        <DataTableEmptyTitle>
+                          No matches found
+                        </DataTableEmptyTitle>
+                        <DataTableEmptyDescription>
+                          Try adjusting your filters or search to find what
+                          you&apos;re looking for.
+                        </DataTableEmptyDescription>
+                      </DataTableEmptyFilteredMessage>
+                    </DataTableEmptyBody>
+                  </DataTableBody>
+                </DataTable>
+                <DataTablePagination />
+              </DataTableRoot>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* State Display */}

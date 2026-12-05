@@ -173,6 +173,14 @@ function getFileLocationFromType(type: RegistryFileType) {
       ))}
     </div>
     <div class="flex flex-col gap-8">
+      {BASES.filter(({ value }) => value !== "base").map(
+        ({ value, label, urlStyle }) => (
+          <p data-base-only={value} class="text-sm text-muted-foreground">
+            These files are the Base UI build. On {label}, use the CLI or the{" "}
+            <code>/r/{urlStyle}/</code> URL.
+          </p>
+        ),
+      )}
       {registryDependencies != null && registryDependencies.length > 0 && (
         <div class="flex flex-col gap-4">
           <p>

@@ -1,25 +1,28 @@
 /**
- * Guards the docs promise that an example's code is the same on every base
- * (Base UI, Radix UI, React Aria, UI SDK). The docs site runs Base UI only,
- * so code that works there but breaks on another base is silent. Three ways
- * to break it:
+ * Guards the docs promise that example code is the same on every base (Base
+ * UI, Radix UI, React Aria, UI SDK) and installs as the docs say. The site
+ * runs Base UI only, so code that breaks on another base, or imports a file
+ * no install step ships, is silent. Checked: the example files and the
+ * tsx/jsx code blocks in the docs pages.
  *
- * - a trigger-bearing shadcn component imported from `@/components/ui/<name>`
- *   instead of `@/components/niko-table/primitives/<name>` (each base's build
- *   swaps the primitives, so `render` works everywhere);
- * - `indeterminate` on shadcn's checkbox (Base UI only; Radix takes it on
- *   `checked`). Niko Table's checkbox primitive takes it on every base;
- * - a state attribute only one base sets (`data-panel-open` is Base UI,
- *   `data-[state=open]` is Radix) without the other beside it.
+ * - Trigger-bearing shadcn components come from
+ *   `@/components/niko-table/primitives/<name>` (each base's build swaps them,
+ *   so `render` and `indeterminate` work everywhere), never `@/components/ui`.
+ * - `indeterminate` only with Niko Table's checkbox primitive.
+ * - shadcn `tabs` is not used: React Aria's Tabs take different props.
+ * - Open state is styled with `aria-expanded`, which every base sets;
+ *   `data-panel-open` (Base UI) and `data-[state=open]` (Radix) are not.
+ * - Every primitive a source imports is shipped by `data-table-core` or by an
+ *   item its docs page tells readers to install.
  */
-import { readFileSync, readdirSync } from "node:fs"
+import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import registry from "../../../../registry.json"
 
-const EXAMPLES = join(
-  __dirname,
-  "../../../registry/new-york/examples/niko-table",
-)
+const REPO = join(__dirname, "../../../..")
+const EXAMPLES = join(REPO, "src/registry/new-york/examples/niko-table")
+const DOCS = join(REPO, "src/content/docs")
 
 const PRIMITIVES = [
   "button",
@@ -36,45 +39,133 @@ const PRIMITIVES = [
   "tooltip",
 ]
 
-const FILES = readdirSync(EXAMPLES)
-  .filter(name => name.endsWith(".tsx"))
-  .map(name => ({
-    name,
-    lines: readFileSync(join(EXAMPLES, name), "utf8").split("\n"),
-  }))
+function mdxFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap(entry => {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) return mdxFiles(full)
+    return entry.endsWith(".mdx") ? [full] : []
+  })
+}
 
-function offenders(test: (line: string) => boolean): string[] {
-  return FILES.flatMap(({ name, lines }) =>
-    lines.flatMap((line, i) => (test(line) ? [`${name}:${i + 1}`] : [])),
+type Source = { name: string; text: string; items: Set<string> }
+
+/** Registry items a docs page tells readers to install. */
+function itemsOf(page: string): Set<string> {
+  return new Set(
+    [...page.matchAll(/@niko-table\/([a-z-]+)|\/r\/([a-z-]+)\.json/g)].map(
+      m => m[1] ?? m[2]!,
+    ),
   )
 }
 
+const PAGES = mdxFiles(DOCS).map(path => ({
+  path,
+  text: readFileSync(path, "utf8"),
+}))
+
+const SOURCES: Source[] = [
+  ...readdirSync(EXAMPLES)
+    .filter(name => name.endsWith(".tsx"))
+    .map(name => {
+      const demo = `demo="niko-table/${name.replace(/\.tsx$/, "")}"`
+      const items = new Set(
+        PAGES.filter(page => page.text.includes(demo)).flatMap(page => [
+          ...itemsOf(page.text),
+        ]),
+      )
+      return {
+        name: `registry/examples/${name}`,
+        text: readFileSync(join(EXAMPLES, name), "utf8"),
+        items,
+      }
+    }),
+  ...PAGES.flatMap(({ path, text }) => {
+    const blocks = [...text.matchAll(/```(?:tsx|jsx)[^\n]*\n([\s\S]*?)```/g)]
+    if (!blocks.length) return []
+    return [
+      {
+        name: path.slice(DOCS.length + 1),
+        text: blocks.map(m => m[1]).join("\n"),
+        items: itemsOf(text),
+      },
+    ]
+  }),
+]
+
+/** Primitives an item ships, its registry dependencies included. */
+function shippedBy(name: string, seen = new Set<string>()): Set<string> {
+  const item = registry.items.find(i => i.name === name)
+  if (!item || seen.has(name)) return new Set()
+  seen.add(name)
+  const shipped = new Set(
+    item.files
+      .map(f => /niko-table\/primitives\/([a-z-]+)\.tsx$/.exec(f.path)?.[1])
+      .filter((p): p is string => p != null),
+  )
+  for (const dep of item.registryDependencies ?? []) {
+    const nested = /\/r\/([a-z-]+)\.json$/.exec(dep)?.[1]
+    if (nested) for (const p of shippedBy(nested, seen)) shipped.add(p)
+  }
+  return shipped
+}
+
+function offenders(test: (source: Source) => boolean): string[] {
+  return SOURCES.filter(test).map(({ name }) => name)
+}
+
 describe("examples are base-neutral", () => {
+  it("scans every example and the docs code blocks", () => {
+    expect(
+      SOURCES.filter(s => s.name.startsWith("registry/examples/")).length,
+    ).toBe(readdirSync(EXAMPLES).filter(n => n.endsWith(".tsx")).length)
+    expect(SOURCES.some(s => s.name.endsWith(".mdx"))).toBe(true)
+  })
+
   it("import trigger-bearing components through niko-table primitives", () => {
     const direct = new RegExp(
       `from "@/components/ui/(${PRIMITIVES.join("|")})"`,
     )
-    expect(offenders(line => direct.test(line))).toEqual([])
+    expect(offenders(({ text }) => direct.test(text))).toEqual([])
   })
 
   it("pass indeterminate only to Niko Table's checkbox", () => {
     const niko = 'from "@/components/niko-table/primitives/checkbox"'
     expect(
-      FILES.filter(
-        ({ lines }) =>
-          lines.some(line => /\bindeterminate=\{/.test(line)) &&
-          !lines.some(line => line.includes(niko)),
-      ).map(({ name }) => name),
+      offenders(
+        ({ text }) => /\bindeterminate=\{/.test(text) && !text.includes(niko),
+      ),
     ).toEqual([])
   })
 
-  it("style open state for both Base UI and Radix", () => {
+  it("never use shadcn tabs", () => {
+    expect(
+      offenders(({ text }) => text.includes('from "@/components/ui/tabs"')),
+    ).toEqual([])
+  })
+
+  it("style open state with aria-expanded only", () => {
     expect(
       offenders(
-        line =>
-          line.includes("data-panel-open") !==
-          line.includes("data-[state=open]"),
+        ({ text }) =>
+          text.includes("data-panel-open") ||
+          text.includes("data-[state=open]"),
       ),
     ).toEqual([])
+  })
+
+  it("only import primitives that an install step ships", () => {
+    const missing = SOURCES.flatMap(({ name, text, items }) => {
+      const shipped = new Set(
+        ["data-table-core", ...items].flatMap(item => [...shippedBy(item)]),
+      )
+      const imported = text.matchAll(
+        /from "@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+      )
+      return [...imported]
+        .map(m => m[1]!)
+        .filter(p => !shipped.has(p))
+        .map(p => `${name}: ${p}`)
+    })
+    expect([...new Set(missing)]).toEqual([])
   })
 })

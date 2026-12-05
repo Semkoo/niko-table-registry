@@ -11,7 +11,7 @@ export const BASES = [
   {
     value: "base",
     label: "Base UI",
-    styles: ["base-vega"],
+    styles: ["base-nova"],
     urlStyle: "",
     experimental: false,
   },
@@ -27,7 +27,7 @@ export const BASES = [
     label: "React Aria",
     styles: ["aria-nova"],
     urlStyle: "aria-nova",
-    experimental: false,
+    experimental: true,
   },
   {
     value: "ui-sdk",

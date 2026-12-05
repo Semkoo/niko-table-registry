@@ -18,9 +18,10 @@ shadcn's docs let a reader pick Base UI, React Aria or Radix UI above each compo
 About 15 of the 63 examples use Base UI-only code: `render` on shadcn triggers, Base UI `Checkbox indeterminate`, and `data-panel-open` styling. Copied into a Radix project, they break.
 
 - Triggers use Niko Table's own primitives (`@/components/niko-table/primitives/*`). These accept `render` on every base, because each base's build swaps them. The examples do not use the shadcn component directly.
-- Checkbox uses the plain-boolean pattern the blocks already use.
-- Collapsible chevrons match both `data-panel-open` (Base UI) and `data-[state=open]` (Radix).
-- A test fails if an example imports a shadcn trigger, `indeterminate` or a single-base attribute again.
+- Checkbox keeps `indeterminate` through Niko Table's checkbox primitive, which every base's build maps to its own spelling (Radix and UI SDK `checked="indeterminate"`, React Aria `isIndeterminate`). `data-table-core` ships it.
+- Collapsible chevrons rotate on `aria-expanded`, which every base sets on the trigger.
+- shadcn `tabs` is not used in examples (React Aria's Tabs take different props).
+- A test fails if an example or a docs code block imports a shadcn trigger or `tabs`, passes `indeterminate` to anything but Niko Table's checkbox, styles a single-base attribute, or imports a primitive no install step on its page ships.
 
 ## Approaches considered
 

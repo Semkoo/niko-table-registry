@@ -330,7 +330,7 @@ function GridValidationStateInner({ onReset }: { onReset: () => void }) {
           </div>
 
           <Collapsible>
-            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground data-panel-open:[&>svg]:rotate-90 data-[state=open]:[&>svg]:rotate-90">
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
               <ChevronRight className="size-3.5 transition-transform" />
               View Full State Object
             </CollapsibleTrigger>
