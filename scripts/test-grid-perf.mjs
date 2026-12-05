@@ -7,10 +7,14 @@
  *
  * - click:  mouse-down on a cell (moves the selection outline);
  * - arrow:  ArrowDown on the focused cell;
- * - edit:   Enter on the focused cell (opens the editor), then Escape.
+ * - edit:   Enter on the focused cell (opens the editor), then Escape;
+ * - save:   type a character in the editor and commit with Enter;
+ * - checkbox: tick a row's checkbox (row selection);
+ * - resize: release a column resize drag (widths apply on drag end);
+ * - pin:    pick Pin to Left / Unpin in a column header menu.
  *
- * Prints the median per interaction, and fails when the median of `click` or
- * `arrow` is over the budget. Timing depends on the machine, so this is a
+ * Prints the median per interaction, and fails when a median is over its
+ * budget (`BUDGETS`; `edit` and `save` are reported only). Timing depends on the machine, so this is a
  * manual check (`pnpm test:grid-perf`), not a CI gate; the render-count unit
  * test (`data-grid-render-count.test.tsx`) guards the cause in CI.
  *
@@ -45,6 +49,18 @@ const BASES = arg("bases", "base,ui-sdk").split(",")
 const BUDGET = Number(arg("budget", "50"))
 const SAMPLES = Number(arg("samples", "9"))
 const PROFILE_DIR = arg("profile")
+/**
+ * Budget per interaction. `pin` gets more: closing the menu and re-laying out
+ * every column costs ~60-80ms at any row count. `edit` and `save` are not
+ * gated: a save rebuilds the row model, which is O(rows).
+ */
+const BUDGETS = {
+  click: BUDGET,
+  arrow: BUDGET,
+  checkbox: BUDGET,
+  resize: BUDGET,
+  pin: Math.max(BUDGET, 120),
+}
 
 /**
  * Starts `astro preview`; Astro runs it as a background server, so `stop`
@@ -197,7 +213,90 @@ async function measure(page, base, rows) {
     await page.keyboard.press("Escape")
     await page.waitForTimeout(100)
   }
-  return { click: median(click), arrow: median(arrow), edit: median(edit) }
+  // Save: type into the open editor and commit with Enter.
+  const save = []
+  for (let i = 0; i < SAMPLES; i++) {
+    await page.keyboard.press("Enter")
+    await page.keyboard.type(String(i))
+    const t = await now(page)
+    await page.keyboard.press("Enter")
+    save.push(await latency(page, ["keydown"], t))
+    await page.keyboard.press("ArrowUp")
+    await page.waitForTimeout(100)
+  }
+  return {
+    click: median(click),
+    arrow: median(arrow),
+    edit: median(edit),
+    save: median(save),
+    ...(await measureTableState(page, ids)),
+  }
+}
+
+const CLICK_EVENTS = [
+  "pointerdown",
+  "mousedown",
+  "pointerup",
+  "mouseup",
+  "click",
+]
+const grid = page => page.locator("#showcase-panel-grid")
+
+/** Row checkbox, column resize (drag end) and column pin: table state. */
+async function measureTableState(page, ids) {
+  const checkbox = []
+  for (let i = 0; i < SAMPLES; i++) {
+    const row = ids[i % ids.length].split(":")[0]
+    const tr = grid(page).locator(`tbody tr[data-row-id="${row}"]`)
+    await tr.locator('td[data-col-id="select"]').hover()
+    const box = tr.locator('td[data-col-id="select"] [role="checkbox"]')
+    const before = await box.getAttribute("aria-checked")
+    const t = await now(page)
+    await box.click()
+    checkbox.push(await latency(page, CLICK_EVENTS, t))
+    if ((await box.getAttribute("aria-checked")) === before)
+      throw new Error(`row checkbox of ${row} did not toggle`)
+  }
+
+  const resize = []
+  const th = grid(page).locator("thead th").nth(2)
+  const handle = th.locator('[data-slot="column-resize-handle"]')
+  for (let i = 0; i < SAMPLES; i++) {
+    const width = (await th.boundingBox()).width
+    const hb = await handle.boundingBox()
+    const x = hb.x + hb.width / 2
+    const y = hb.y + hb.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + (i % 2 ? -24 : 24), y, { steps: 4 })
+    const t = await now(page)
+    await page.mouse.up()
+    resize.push(await latency(page, ["pointerup", "mouseup", "click"], t))
+    if ((await th.boundingBox()).width === width)
+      throw new Error("column resize did not change the width")
+  }
+
+  const pin = []
+  const name = await th.getAttribute("data-col-id")
+  // Pin / unpin pairs, so the column ends where it started.
+  for (let i = 0; i < SAMPLES + (SAMPLES % 2); i++) {
+    const head = grid(page).locator(`thead th[data-col-id="${name}"]`)
+    await page.locator('[role="menu"]').waitFor({ state: "detached" })
+    await head.hover()
+    await head.getByRole("button", { name: "Column Actions" }).click()
+    const item = page.getByRole("menuitem", {
+      name: i % 2 ? "Unpin" : "Pin to Left",
+    })
+    const t = await now(page)
+    await item.click()
+    pin.push(await latency(page, CLICK_EVENTS, t))
+    await page.waitForTimeout(150)
+  }
+  return {
+    checkbox: median(checkbox),
+    resize: median(resize),
+    pin: median(pin),
+  }
 }
 
 async function run(browser, url, base) {
@@ -248,10 +347,10 @@ async function main() {
     for (const base of BASES) {
       const result = await run(browser, server.url, base)
       for (const [rows, r] of Object.entries(result)) {
-        for (const kind of ["click", "arrow"]) {
-          if (r[kind] > BUDGET)
+        for (const [kind, budget] of Object.entries(BUDGETS)) {
+          if (r[kind] > budget)
             failures.push(
-              `${LABELS[base]} ${rows} rows: ${kind} ${Math.round(r[kind])}ms > ${BUDGET}ms`,
+              `${LABELS[base]} ${rows} rows: ${kind} ${Math.round(r[kind])}ms > ${budget}ms`,
             )
         }
       }
@@ -264,7 +363,7 @@ async function main() {
     console.error(`\nOver budget:\n  ${failures.join("\n  ")}`)
     process.exit(1)
   }
-  console.log(`\nAll medians within ${BUDGET}ms.`)
+  console.log("\nAll medians within budget.")
 }
 
 await main()
