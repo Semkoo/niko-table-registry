@@ -54,12 +54,12 @@ import type {
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import {
-  Command,
   FileText,
   Laptop,
   ListFilter,
   SearchX,
   Server,
+  TextCursorInput,
   UserSearch,
 } from "lucide-react"
 
@@ -559,8 +559,8 @@ function AdvancedFilters() {
   return <DataTableFilterMenu {...useMenuFilterProps()} />
 }
 
-/** Command: filter chips with a searchable field picker. */
-function CommandFilters() {
+/** Inline: filter chips with a searchable field picker. */
+function InlineFilters() {
   return (
     <DataTableInlineFilter
       className="w-auto flex-1 p-0"
@@ -671,7 +671,7 @@ function ServerShowcase({
 }
 
 type Mode = "server" | "client"
-type FilterMode = "plain" | "advanced" | "command"
+type FilterMode = "plain" | "advanced" | "inline"
 
 /**
  * Home page showcase: server or client mode, three filter styles, and a
@@ -695,7 +695,7 @@ export function TableShowcase() {
     ) : filterMode === "advanced" ? (
       <AdvancedFilters />
     ) : (
-      <CommandFilters />
+      <InlineFilters />
     )
   // A new mode, filter style or row count starts from a clean table, page 1
   const key = `${mode}-${filterMode}-${rows.length}`
@@ -722,9 +722,9 @@ export function TableShowcase() {
             <FileText />
             Advanced
           </SegmentedItem>
-          <SegmentedItem value="command">
-            <Command />
-            Command
+          <SegmentedItem value="inline">
+            <TextCursorInput />
+            Inline
           </SegmentedItem>
         </Segmented>
       </div>
