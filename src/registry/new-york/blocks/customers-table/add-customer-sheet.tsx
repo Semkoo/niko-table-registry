@@ -133,7 +133,7 @@ export function AddCustomerSheet({
                   name="seats"
                   type="number"
                   min={1}
-                  defaultValue={5}
+                  defaultValue="5"
                   required
                 />
               </Field>

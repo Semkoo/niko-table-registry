@@ -4,16 +4,17 @@
  * app the way a user does, then type-checks, builds, runs the smoke test
  * (scripts/fixtures/smoke) and (if the app has a `test` script) its tests.
  *
- * It copies public/r and every variant build (public/r-radix, public/r-aria;
- * VARIANTS in build-registry-variants.mjs) to a temp dir, rewrites every
- * https://niko-table.com/ URL in them to a local static server, and serves
+ * It copies public/r and every variant build (public/r-radix, public/r-aria,
+ * public/r-ui-sdk; VARIANTS in build-registry-variants.mjs) to a temp dir,
+ * rewrites every https://niko-table.com/ URL in them to a local static
+ * server, and serves
  * them with the 200 rewrites from public/_redirects (the same routing Cloudflare
  * Pages applies; `astro dev` does not run _redirects). The app's
  * components.json gets `"@niko-table": "<server>/r/{style}/{name}.json"` for
  * the run, and the items are installed with `shadcn add @niko-table/<name>`,
  * so the CLI's own {style} substitution picks the build (radix-* and the
- * older Radix styles get public/r-radix, aria-* public/r-aria, every other
- * style public/r). No request goes to
+ * older Radix styles get public/r-radix, aria-* public/r-aria, ui-sdk-*
+ * public/r-ui-sdk, every other style public/r). No request goes to
  * niko-table.com (shadcn's own ui components still come from ui.shadcn.com).
  *
  * Usage:

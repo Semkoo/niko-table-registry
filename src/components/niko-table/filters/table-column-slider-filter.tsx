@@ -273,7 +273,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                     placeholder={min.toString()}
                     min={min}
                     max={max}
-                    defaultValue={range[0]}
+                    defaultValue={String(range[0])}
                     onChange={event =>
                       onRangeValueChange(String(event.target.value), true)
                     }
@@ -301,7 +301,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                     placeholder={max.toString()}
                     min={min}
                     max={max}
-                    defaultValue={range[1]}
+                    defaultValue={String(range[1])}
                     onChange={event =>
                       onRangeValueChange(String(event.target.value))
                     }

@@ -42,7 +42,8 @@
     "test:install:local": "node scripts/test-install-local.mjs",
     "test:install:radix": "node scripts/test-install-local.mjs --base radix",
     "test:install:base": "node scripts/test-install-local.mjs --base base",
-    "test:install:aria": "node scripts/test-install-local.mjs --base aria"
+    "test:install:aria": "node scripts/test-install-local.mjs --base aria",
+    "test:install:ui-sdk": "node scripts/test-install-local.mjs --base ui-sdk"
   },
   "lint-staged": {
     "**/*": [

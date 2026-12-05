@@ -4,6 +4,7 @@ import path from "node:path"
 
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
+const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
 
 /** Swapped by the Radix build (scripts/build-registry-variants.mjs). */
 const RADIX_PRIMITIVES = [
@@ -16,6 +17,8 @@ const RADIX_PRIMITIVES = [
 ]
 /** Stock shadcn Radix components the swapped primitives wrap (test-only). */
 const RADIX_UI = [...RADIX_PRIMITIVES, "button"]
+/** Swapped by the UI SDK build; tested on recording stand-ins. */
+const UI_SDK_PRIMITIVES = ["calendar", "command", "select", "tooltip"]
 
 export default defineConfig({
   plugins: [react()],
@@ -50,6 +53,31 @@ export default defineConfig({
               find: `@/components/ui/${name}`,
               replacement: `${radix}/__tests__/ui/${name}.tsx`,
             })),
+            { find: "@", replacement: src },
+          ],
+        },
+      },
+      {
+        // The UI SDK build's converting primitives. TZ west of UTC, so a day
+        // shift in the calendar conversion fails.
+        extends: true,
+        test: {
+          name: "ui-sdk",
+          include: ["registry-ui-sdk/__tests__/**/*.test.tsx"],
+          env: { TZ: "America/New_York" },
+        },
+        resolve: {
+          alias: [
+            ...UI_SDK_PRIMITIVES.flatMap(name => [
+              {
+                find: `@/components/niko-table/primitives/${name}`,
+                replacement: `${uiSdk}/niko-table/primitives/${name}.tsx`,
+              },
+              {
+                find: `@/components/ui/${name}`,
+                replacement: `${uiSdk}/__tests__/ui/${name}.tsx`,
+              },
+            ]),
             { find: "@", replacement: src },
           ],
         },
