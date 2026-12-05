@@ -12,8 +12,8 @@ import DocsLink from "@/components/markdown/docs-link.astro"
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/data-grid/overview/components/">Components ↗</DocsLink>
-  <DocsLink href="/data-grid/api/">API Reference ↗</DocsLink>
+  <DocsLink href="/data-grid/overview/components">Components ↗</DocsLink>
+  <DocsLink href="/data-grid/api">API Reference ↗</DocsLink>
 </div>
 
 <figure className="flex flex-col gap-4">
@@ -62,7 +62,7 @@ Why it works well:
 
 </Steps>
 
-To copy files by hand, see the [Installation Guide](/getting-started/installation/).
+To copy files by hand, see the [Installation Guide](/getting-started/installation).
 
 ## Anatomy
 
@@ -188,7 +188,7 @@ Filters, sort, pin, and the view menu are regular Niko Table components. Put the
 
 Do **not** put `DataGridUndo`, `DataGridAddRows`, or clipboard pieces outside `<DataGrid>`.
 
-More detail by layer: [Components](/data-grid/overview/components/), [Core](/data-grid/overview/core/), [Hooks](/data-grid/overview/hooks/). Everything in one page: [API Reference](/data-grid/api/).
+More detail by layer: [Components](/data-grid/overview/components), [Core](/data-grid/overview/core), [Hooks](/data-grid/overview/hooks). Everything in one page: [API Reference](/data-grid/api).
 
 ## Keyboard
 
@@ -208,12 +208,12 @@ To save your data:
 - **Save button**: read `grid.rows` (or `useGridChanges().getChangeSet()`) on submit.
 - **Autosave**: debounce the network call, not the UI.
 
-See [Persistence](/examples/persistence-grid/).
+See [Persistence](/examples/persistence-grid).
 
 ## Next
 
-- [Components](/data-grid/overview/components/), [Core](/data-grid/overview/core/), [Hooks](/data-grid/overview/hooks/): API by layer
-- [Basic Grid](/examples/basic-grid/) · [Composed Grid](/examples/composed-grid/): examples
-- [Cell Types Grid](/examples/cell-types-grid/) · [Validation Grid](/examples/validation-grid/)
-- [Dynamic Columns Grid](/examples/dynamic-columns-grid/) · [Persistence Grid](/examples/persistence-grid/)
-- [API Reference](/data-grid/api/)
+- [Components](/data-grid/overview/components), [Core](/data-grid/overview/core), [Hooks](/data-grid/overview/hooks): API by layer
+- [Basic Grid](/examples/basic-grid) · [Composed Grid](/examples/composed-grid): examples
+- [Cell Types Grid](/examples/cell-types-grid) · [Validation Grid](/examples/validation-grid)
+- [Dynamic Columns Grid](/examples/dynamic-columns-grid) · [Persistence Grid](/examples/persistence-grid)
+- [API Reference](/data-grid/api)

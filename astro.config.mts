@@ -7,6 +7,7 @@ import starlightThemeBlack from "starlight-theme-black"
 import { execFileSync } from "node:child_process"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
+import { cleanUrls } from "./scripts/clean-urls.mjs"
 
 if (process.env.NODE_ENV == null) throw new Error("NODE_ENV is not set.")
 
@@ -22,7 +23,7 @@ const SERVER_URL =
 if (SERVER_URL === undefined) throw new Error("SERVER_URL is not set.")
 
 /**
- * Last commit date of every docs page, by URL path ("/examples/basic-table/"),
+ * Last commit date of every docs page, by URL path ("/examples/basic-table"),
  * for the sitemap's <lastmod>. Empty when git history is missing or shallow,
  * where every page would get the same (wrong) date.
  */
@@ -42,10 +43,10 @@ function readDocsLastmod(): Map<string, string> {
     ).split("\n")) {
       if (/^\d{4}-/.test(line)) date = line
       else if (line) {
-        const path = line
-          .replace(/^src\/content\/docs\//, "/")
-          .replace(/(index)?\.mdx?$/, "")
-          .replace(/([^/])$/, "$1/")
+        const path =
+          line
+            .replace(/^src\/content\/docs\//, "/")
+            .replace(/\/?(index)?\.mdx?$/, "") || "/"
         if (!dates.has(path)) dates.set(path, date)
       }
     }
@@ -59,11 +60,16 @@ const docsLastmod = readDocsLastmod()
 // https://astro.build/config
 export default defineConfig({
   site: SERVER_URL,
-  // Match `/path` and `/path/` (LinkCards / pasted URLs often omit the slash).
-  // `"always"` 404s bare paths in `astro dev` instead of redirecting.
-  trailingSlash: "ignore",
+  // Canonical URLs have no trailing slash: /examples/basic-table.
+  // "preserve" writes each page as a flat file (examples/basic-table.html),
+  // which Cloudflare Pages serves at /examples/basic-table. "file" would do the
+  // same, but Starlight then prints ".html" in every sidebar and nav link.
+  // The `/page/` and `/page.html` -> `/page` 301s are generated at build
+  // (scripts/clean-urls.mjs).
+  trailingSlash: "never",
+  build: { format: "preserve" },
   redirects: {
-    "/examples/all-features-grid": "/examples/composed-grid/",
+    "/examples/all-features-grid": "/examples/composed-grid",
   },
   env: {
     schema: {
@@ -399,29 +405,30 @@ export default defineConfig({
           navLinks: [
             {
               label: "Docs",
-              link: "/getting-started/installation/",
+              link: "/getting-started/installation",
             },
             {
               label: "Table Examples",
-              link: "/examples/",
+              link: "/examples",
             },
             {
               label: "Grid Examples",
-              link: "/data-grid/examples/",
+              link: "/data-grid/examples",
             },
             {
               label: "Blocks",
-              link: "/blocks/",
+              link: "/blocks",
             },
             {
               label: "Contributing",
-              link: "/contributing/",
+              link: "/contributing",
             },
           ],
         }),
       ],
     }),
     react(),
+    cleanUrls(),
     // Replaces Starlight's built-in sitemap so the noindex /view/ preview
     // frames stay out of it.
     sitemap({

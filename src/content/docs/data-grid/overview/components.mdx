@@ -10,17 +10,17 @@ Use this page to find the grid piece you need. Pieces live in `grid/components/`
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid/components`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/data-grid/overview/core/">Core ↗</DocsLink>
+  <DocsLink href="/data-grid/overview/core">Core ↗</DocsLink>
 </div>
 
 ## Directory structure
 
 - **`grid/components/`**: clipboard, fill, move, toolbar, status bar, menus
 - **`grid/cells/`**: display shell + typed editors (`GridTextCell`, …)
-- **`grid/core/`**: [Core](/data-grid/overview/core/) (`DataGrid`, context, features)
-- **`grid/hooks/`**: [Hooks](/data-grid/overview/hooks/)
-- **`grid/types/`**: [Types](/data-grid/overview/types/)
-- **`grid/config/`**: [Config](/data-grid/overview/config/)
+- **`grid/core/`**: [Core](/data-grid/overview/core) (`DataGrid`, context, features)
+- **`grid/hooks/`**: [Hooks](/data-grid/overview/hooks)
+- **`grid/types/`**: [Types](/data-grid/overview/types)
+- **`grid/config/`**: [Config](/data-grid/overview/config)
 
 ## Feature children
 
@@ -98,7 +98,7 @@ From `grid-toolbar`:
 
 ## Dynamic columns UI
 
-See [Dynamic Columns](/examples/dynamic-columns-grid/).
+See [Dynamic Columns](/examples/dynamic-columns-grid).
 
 | Component                 | Role                                 |
 | ------------------------- | ------------------------------------ |
@@ -115,7 +115,7 @@ Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cu
 
 ## Cell editors
 
-Every visible cell shows a light display shell. The heavy editor mounts only while you edit. See [Cell Types](/examples/cell-types-grid/) for a walkthrough.
+Every visible cell shows a light display shell. The heavy editor mounts only while you edit. See [Cell Types](/examples/cell-types-grid) for a walkthrough.
 
 | Component          | Use                                             |
 | ------------------ | ----------------------------------------------- |
@@ -138,7 +138,7 @@ cell: (ctx) => (
 
 ## Related guides
 
-- [Cell Types](/examples/cell-types-grid/): editors in depth
-- [Validation](/examples/validation-grid/): `status` / `error` and settle
-- [Persistence](/examples/persistence-grid/): `useGridChanges`
-- [API Reference](/data-grid/api/): everything on one page
+- [Cell Types](/examples/cell-types-grid): editors in depth
+- [Validation](/examples/validation-grid): `status` / `error` and settle
+- [Persistence](/examples/persistence-grid): `useGridChanges`
+- [API Reference](/data-grid/api): everything on one page

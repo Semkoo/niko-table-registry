@@ -17,7 +17,7 @@ Uses `@tanstack/react-virtual` to keep only the rows in the viewport in the DOM,
 
 ## Introduction
 
-The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [Niko Grid stress test](/data-grid/introduction/) pushes the same approach to 500,000.
+The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [Niko Grid stress test](/data-grid/introduction) pushes the same approach to 500,000.
 
 ## Installation
 
@@ -25,9 +25,9 @@ Install the DataTable core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
-For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation/).
+For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation).
 
 ## Prerequisites
 
@@ -400,7 +400,7 @@ export function ControlledVirtualizationTable({ data }: { data: Product[] }) {
 
 **❌ Don't use Virtualization Table when:**
 
-- You have under 1000 rows (use [Basic Table](/examples/basic-table/))
+- You have under 1000 rows (use [Basic Table](/examples/basic-table))
 - You need variable row heights (virtualization works best with fixed heights)
 - You need complex row interactions (virtualization has limits)
 
@@ -413,5 +413,5 @@ export function ControlledVirtualizationTable({ data }: { data: Product[] }) {
 
 ## Next Steps
 
-- [Basic Table](/examples/basic-table/): for smaller datasets
-- [Advanced Table](/examples/advanced-table/): combine with other features
+- [Basic Table](/examples/basic-table): for smaller datasets
+- [Advanced Table](/examples/advanced-table): combine with other features

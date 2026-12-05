@@ -29,4 +29,4 @@ import {
 
 Virtualized bodies need a fixed height on `DataTable`. Prefer axis-specific DnD structure files (no combined DnD shims).
 
-Docs: [Core overview](https://niko-table.com/niko-table/overview/core/) · parent [README](../README.md)
+Docs: [Core overview](https://niko-table.com/niko-table/overview/core) · parent [README](../README.md)

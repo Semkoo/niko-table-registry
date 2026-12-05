@@ -23,14 +23,14 @@ The Tree Table shows hierarchical data with parent and child rows. Users expand 
 
 Both expand and collapse, but they are different features. Use **one per table**:
 
-|                       | Tree                         | [Grouping Table](/examples/grouping-table/)   |
+|                       | Tree                         | [Grouping Table](/examples/grouping-table)    |
 | --------------------- | ---------------------------- | --------------------------------------------- |
 | Source                | Nested data via `getSubRows` | Flat data + column buckets                    |
 | Who defines structure | Your data model              | User / `grouping` state                       |
 | Aggregations          | Not the main model           | `aggregationFn` / `aggregatedCell`            |
 | Typical UI            | Indent + chevron per level   | **Group by** in the column menu + `(n)` count |
 
-[Row Expansion](/examples/row-expansion-table/) is a third pattern: one flat row opens an inline detail panel. It has no nested rows and no column buckets.
+[Row Expansion](/examples/row-expansion-table) is a third pattern: one flat row opens an inline detail panel. It has no nested rows and no column buckets.
 
 ## Installation
 
@@ -42,9 +42,9 @@ This example also uses `checkbox` from Shadcn UI:
 
 <CliCommandCode action="run" command="shadcn@latest add checkbox" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
-For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation/).
+For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation).
 
 ## Prerequisites
 
@@ -504,12 +504,12 @@ For hierarchical selection (selecting a parent selects all children), you need c
 
 **❌ Don't use Tree Table when:**
 
-- The data is flat and you want to bucket by column values: use [Grouping Table](/examples/grouping-table/)
-- You need per-row detail panels: use [Row Expansion](/examples/row-expansion-table/)
-- You prefer sidebars for details: use [Aside Table](/examples/aside-table/)
+- The data is flat and you want to bucket by column values: use [Grouping Table](/examples/grouping-table)
+- You need per-row detail panels: use [Row Expansion](/examples/row-expansion-table)
+- You prefer sidebars for details: use [Aside Table](/examples/aside-table)
 
 ## Next Steps
 
-- [Grouping Table](/examples/grouping-table/): bucket flat rows by column values
-- [Row Expansion Table](/examples/row-expansion-table/): inline detail panels
-- [Advanced Table](/examples/advanced-table/): combine with other features
+- [Grouping Table](/examples/grouping-table): bucket flat rows by column values
+- [Row Expansion Table](/examples/row-expansion-table): inline detail panels
+- [Advanced Table](/examples/advanced-table): combine with other features

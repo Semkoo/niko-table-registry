@@ -79,13 +79,13 @@ URL fallback (no `components.json` change). It installs the Base UI version; on 
 pnpm dlx shadcn@latest add https://niko-table.com/r/data-table.json
 ```
 
-The CLI does not support wildcards like `@niko-table/**`. List items explicitly or use [Install Everything](https://niko-table.com/getting-started/installation/#install-everything).
+The CLI does not support wildcards like `@niko-table/**`. List items explicitly or use [Install Everything](https://niko-table.com/getting-started/installation#install-everything).
 
-See [Installation](https://niko-table.com/getting-started/installation/) and [Components](https://niko-table.com/getting-started/components/) for the full catalog (pagination, filters, virtualization, DnD, Niko Grid, …).
+See [Installation](https://niko-table.com/getting-started/installation) and [Components](https://niko-table.com/getting-started/components) for the full catalog (pagination, filters, virtualization, DnD, Niko Grid, …).
 
 ### Manual installation
 
-Copy files from `src/components/niko-table/` into your app. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation/).
+Copy files from `src/components/niko-table/` into your app. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation).
 
 ### Dependencies
 
@@ -177,7 +177,7 @@ export function AdvancedTable({ data, columns }) {
 }
 ```
 
-Need an editable spreadsheet? Start with the [Niko Grid introduction](https://niko-table.com/data-grid/introduction/).
+Need an editable spreadsheet? Start with the [Niko Grid introduction](https://niko-table.com/data-grid/introduction).
 
 ## Architecture
 
@@ -213,23 +213,23 @@ Interactive docs and examples: **[niko-table.com](https://niko-table.com)**
 
 **Getting started**
 
-- [Introduction](https://niko-table.com/getting-started/introduction/)
-- [Installation](https://niko-table.com/getting-started/installation/)
-- [Components](https://niko-table.com/getting-started/components/)
+- [Introduction](https://niko-table.com/getting-started/introduction)
+- [Installation](https://niko-table.com/getting-started/installation)
+- [Components](https://niko-table.com/getting-started/components)
 
 **Table examples**
 
-- [Simple Table](https://niko-table.com/examples/simple-table/)
-- [Advanced Table](https://niko-table.com/examples/advanced-table/)
-- [Virtualization](https://niko-table.com/examples/virtualization-table/)
-- [Server-Side](https://niko-table.com/examples/server-side-table/)
+- [Simple Table](https://niko-table.com/examples/simple-table)
+- [Advanced Table](https://niko-table.com/examples/advanced-table)
+- [Virtualization](https://niko-table.com/examples/virtualization-table)
+- [Server-Side](https://niko-table.com/examples/server-side-table)
 
 **Niko Grid**
 
-- [Introduction](https://niko-table.com/data-grid/introduction/)
-- [Composed Grid](https://niko-table.com/examples/composed-grid/)
-- [Cell Types](https://niko-table.com/examples/cell-types-grid/)
-- [Persistence](https://niko-table.com/examples/persistence-grid/)
+- [Introduction](https://niko-table.com/data-grid/introduction)
+- [Composed Grid](https://niko-table.com/examples/composed-grid)
+- [Cell Types](https://niko-table.com/examples/cell-types-grid)
+- [Persistence](https://niko-table.com/examples/persistence-grid)
 
 ## Development
 
@@ -266,9 +266,9 @@ npx shadcn@latest add http://localhost:4321/r/data-table.json
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and:
 
-- [Contributing Code](https://niko-table.com/contributing/contributing-code/)
-- [Feature Requests](https://niko-table.com/contributing/feature-request/)
-- [Component Requests](https://niko-table.com/contributing/component-request/)
+- [Contributing Code](https://niko-table.com/contributing/contributing-code)
+- [Feature Requests](https://niko-table.com/contributing/feature-request)
+- [Component Requests](https://niko-table.com/contributing/component-request)
 
 ## Credits
 

@@ -3,17 +3,17 @@ title: Niko Grid API Reference
 description: Every Niko Grid hook, component, and cell editor on one page.
 ---
 
-This page lists everything in one place. For a walkthrough, start with the [Introduction](/data-grid/introduction/). The pages below follow the source tree:
+This page lists everything in one place. For a walkthrough, start with the [Introduction](/data-grid/introduction). The pages below follow the source tree:
 
-| Layer      | Doc                                                       |
-| ---------- | --------------------------------------------------------- |
-| Components | [Overview](/data-grid/overview/components/)               |
-| Core       | [Overview](/data-grid/overview/core/)                     |
-| Filters    | [Overview](/data-grid/overview/filters/) (via Niko Table) |
-| Hooks      | [Overview](/data-grid/overview/hooks/)                    |
-| Library    | [Overview](/data-grid/overview/lib/)                      |
-| Types      | [Overview](/data-grid/overview/types/)                    |
-| Config     | [Overview](/data-grid/overview/config/)                   |
+| Layer      | Doc                                                      |
+| ---------- | -------------------------------------------------------- |
+| Components | [Overview](/data-grid/overview/components)               |
+| Core       | [Overview](/data-grid/overview/core)                     |
+| Filters    | [Overview](/data-grid/overview/filters) (via Niko Table) |
+| Hooks      | [Overview](/data-grid/overview/hooks)                    |
+| Library    | [Overview](/data-grid/overview/lib)                      |
+| Types      | [Overview](/data-grid/overview/types)                    |
+| Config     | [Overview](/data-grid/overview/config)                   |
 
 ## `useDataGrid`
 
@@ -44,7 +44,7 @@ const grid = useDataGrid<TRow extends GridRow>({
 | `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                            |
 | `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                             |
 
-- `updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid/).
+- `updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid).
 - `clearAll` replaces every row with a blank one. The count matches `initialRows.length` or `initialRowCount`.
 - Whole-row select, whole-column select, and `fillSelectionWith` live on the **`<DataGrid>` context**, not on this hook.
 
@@ -96,7 +96,7 @@ Add these as children of `<DataGrid>`. Anything you do not mount is tree-shaken.
 
 ## Dynamic columns
 
-`useGridColumns({ initialColumns })` + `<DataGridColumns value={cols}>` + `<GridColumnMenuOptions />` + `<DataGridAddColumnButton />`. See [Dynamic Columns](/examples/dynamic-columns-grid/).
+`useGridColumns({ initialColumns })` + `<DataGridColumns value={cols}>` + `<GridColumnMenuOptions />` + `<DataGridAddColumnButton />`. See [Dynamic Columns](/examples/dynamic-columns-grid).
 
 ## Toolbar
 
@@ -122,7 +122,7 @@ changes.getChangeSet() // { created, updated, deleted }
 changes.reconcile({ succeededIds, failedIds })
 ```
 
-It reads `grid.lastCommit`. `seq` goes up only on real commits. See [Persistence](/examples/persistence-grid/).
+It reads `grid.lastCommit`. `seq` goes up only on real commits. See [Persistence](/examples/persistence-grid).
 
 ## Core deps
 

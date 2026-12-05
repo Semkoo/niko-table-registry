@@ -30,7 +30,7 @@ Data tables are hard to build and have many moving parts.
 
 I built 30+ of them, in all kinds of setups. Then I pulled the shared core into `data-table`. It is a base you can build on: composable, themeable, and easy to change.
 
-[Browse Examples](/examples/simple-table/).
+[Browse Examples](/examples/simple-table).
 
 ## Installation
 
@@ -52,7 +52,7 @@ I built 30+ of them, in all kinds of setups. Then I pulled the shared core into 
 
    <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
 
-   Need more (virtualization, DnD, Niko Grid)? See the [Installation Guide](/getting-started/installation/) or [Components](/getting-started/components/).
+   Need more (virtualization, DnD, Niko Grid)? See the [Installation Guide](/getting-started/installation) or [Components](/getting-started/components).
 
 </Steps>
 
@@ -97,8 +97,8 @@ Notes:
 
 - **No `get*RowModel` options:** register row models for optional features on the features object.
 - **When vs whether:** `DataTableRoot` uses feature detection and `config.enable*` to decide _when_ behavior runs. Registration decides _whether the API exists_.
-- **Your own table instance:** pass `features` into `useTable({ features, data, columns })` and wrap it with `DataTableProvider`. See [Core](/niko-table/overview/core/).
-- Full reference: [Library → Table Features](/niko-table/overview/lib/#table-features). TanStack's [migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating).
+- **Your own table instance:** pass `features` into `useTable({ features, data, columns })` and wrap it with `DataTableProvider`. See [Core](/niko-table/overview/core).
+- Full reference: [Library → Table Features](/niko-table/overview/lib#table-features). TanStack's [migration guide](https://tanstack.com/table/latest/docs/framework/react/guide/migrating).
 
 ### Upgrading an existing install
 
@@ -334,7 +334,7 @@ Start with the simplest table: some data in rows.
 
 5. **You've created your first table!**
 
-   Your table now has search functionality and pagination. See the [Examples](/examples/simple-table/) for more advanced configurations.
+   Your table now has search functionality and pagination. See the [Examples](/examples/simple-table) for more advanced configurations.
 
 </Steps>
 
@@ -344,7 +344,7 @@ Build your table by nesting small components. They also mix with other shadcn/ui
 
 **The code is yours. Use `data-table` as a starting point and change it as you like.**
 
-See the [Components](/niko-table/overview/components/) page for detailed documentation on each component.
+See the [Components](/niko-table/overview/components) page for detailed documentation on each component.
 
 ## DataTableRoot
 
@@ -608,11 +608,11 @@ const columns: DataTableColumnDef<Product>[] = [
 
 ## Next Steps
 
-- [Components](/niko-table/overview/components/) - Detailed component documentation
-- [Simple Table](/examples/simple-table/) - Basic table example
-- [Basic Table](/examples/basic-table/) - Table with pagination and sorting
-- [Advanced Table](/examples/advanced-table/) - Complex filtering and sorting
-- [Server-Side Table](/examples/server-side-table/) - Server-side data handling
+- [Components](/niko-table/overview/components) - Detailed component documentation
+- [Simple Table](/examples/simple-table) - Basic table example
+- [Basic Table](/examples/basic-table) - Table with pagination and sorting
+- [Advanced Table](/examples/advanced-table) - Complex filtering and sorting
+- [Server-Side Table](/examples/server-side-table) - Server-side data handling
 
 ---
 
@@ -636,7 +636,7 @@ These docs follow the same folders. Each section links to its source code.
 
 ## Documentation Sections
 
-### [Core Components](/niko-table/overview/core/)
+### [Core Components](/niko-table/overview/core)
 
 The building blocks. They set up the table, share context, and draw the basic structure.
 
@@ -652,7 +652,7 @@ The building blocks. They set up the table, share context, and draw the basic st
 - `DataTableErrorBoundary` - Error boundary for table
 - Virtualized components for large datasets
 
-### [User-Facing Components](/niko-table/overview/components/)
+### [User-Facing Components](/niko-table/overview/components)
 
 Components that find the table on their own through `useDataTable`. Start here for most tables.
 
@@ -678,7 +678,7 @@ Components that find the table on their own through `useDataTable`. Start here f
 - `DataTableSelectionBar` - Bulk actions bar
 - `DataTableEmptyState` - Empty state composition components
 
-### [Filter Components](/niko-table/overview/filters/)
+### [Filter Components](/niko-table/overview/filters)
 
 Filter components that take a `table` prop directly. The user-facing components use them inside. You can also use them on their own in custom components.
 
@@ -697,7 +697,7 @@ Filter components that take a `table` prop directly. The user-facing components 
 - `TableExportButton` - Core export button
 - `TableRangeFilter` - Core range filter
 
-### [Hooks](/niko-table/overview/hooks/)
+### [Hooks](/niko-table/overview/hooks)
 
 React hooks for your table.
 

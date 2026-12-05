@@ -12,7 +12,7 @@ const sections: Record<string, string> = {
   contributing: "Contributing",
 }
 
-/** "/examples/basic-table/" -> "examples/basic-table" */
+/** "/examples/basic-table" -> "examples/basic-table" */
 export function ogSlug(pathname: string) {
   return pathname.replace(/^\/+|\/+$/g, "")
 }

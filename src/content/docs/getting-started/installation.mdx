@@ -92,13 +92,13 @@ Install the owner now:
 **This installs the full table owner** (`data-table`, `data-table-core` and `data-table-ui`).
 
 - **Includes `lib/data-table-features.ts`.** This is TanStack Table v9's feature list. `DataTableRoot` passes it to `useTable`.
-- **Trim it after install.** Remove the features you never use. See [Table Features](/niko-table/introduction/#table-features-tanstack-table-v9).
+- **Trim it after install.** Remove the features you never use. See [Table Features](/niko-table/introduction#table-features-tanstack-table-v9).
 - **Need more?** Add the optional blocks below one by one, or use **Install Everything**.
-- **Own the TanStack instance?** Skip `data-table` and install the control items directly. See [Components](/getting-started/components/#core).
+- **Own the TanStack instance?** Skip `data-table` and install the control items directly. See [Components](/getting-started/components#core).
 
 ## Install Everything
 
-Want every registry item at once? List them all. The shadcn CLI does **not** support wildcards like `@niko-table/**`. Installing only what you need is better (see [Components](/getting-started/components/)).
+Want every registry item at once? List them all. The shadcn CLI does **not** support wildcards like `@niko-table/**`. Installing only what you need is better (see [Components](/getting-started/components)).
 
 <CliCommandCode
   action="run"
@@ -223,7 +223,7 @@ Add only what you need. Each component installs on its own:
 
 **DataGrid (editable spreadsheet):**
 
-Turns the virtualized table into an editable grid with keyboard navigation and clipboard support. See the [Niko Grid docs](/data-grid/introduction/).
+Turns the virtualized table into an editable grid with keyboard navigation and clipboard support. See the [Niko Grid docs](/data-grid/introduction).
 
 <Installation registryItem="data-table-grid" />
 
@@ -276,7 +276,7 @@ DataTable has two layers:
 - **`Table*` filters:** import from filters (e.g. `@/components/niko-table/filters/table-pagination`). Use them to build your own components or manage the table instance yourself.
 - **Your control:** all filter components use TanStack Table hooks directly.
 
-Learn more in the [Introduction](/getting-started/introduction/#state-management-with-react-context).
+Learn more in the [Introduction](/getting-started/introduction#state-management-with-react-context).
 
 ## Custom Table Component
 
@@ -329,7 +329,7 @@ export {
 
 ## Manual Installation
 
-Prefer to copy the files by hand? See the [Manual Installation Guide](/getting-started/manual-installation/). It has every component file in one place.
+Prefer to copy the files by hand? See the [Manual Installation Guide](/getting-started/manual-installation). It has every component file in one place.
 
 ## Your First Table
 
@@ -501,7 +501,7 @@ For drag-and-drop row reordering, install the registry block. It brings its `@dn
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-row-dnd" />
 
-See the [Row DnD Table example](/examples/row-dnd-table/). The sortable parts follow [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns.
+See the [Row DnD Table example](/examples/row-dnd-table). The sortable parts follow [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns.
 
 ## Project Structure
 
@@ -561,8 +561,8 @@ export function TestTable() {
 
 DataTable is installed. Try the examples:
 
-- [Simple Table](/examples/simple-table/) - Basic table, no pagination
-- [Basic Table](/examples/basic-table/) - Add pagination and sorting
-- [Search Table](/examples/search-table/) - Add search
-- [Faceted Filter Table](/examples/faceted-filter-table/) - Add column filters
-- [Advanced Table](/examples/advanced-table/) - All features together
+- [Simple Table](/examples/simple-table) - Basic table, no pagination
+- [Basic Table](/examples/basic-table) - Add pagination and sorting
+- [Search Table](/examples/search-table) - Add search
+- [Faceted Filter Table](/examples/faceted-filter-table) - Add column filters
+- [Advanced Table](/examples/advanced-table) - All features together

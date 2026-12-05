@@ -6,7 +6,7 @@ description: Server-side pagination, sorting, and filtering, with the whole tabl
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-Combines TanStack Query (fetching, caching, request dedup) with [nuqs](https://nuqs.dev/) URL state. The URL becomes the cache key: share a link and the other person sees the same filtered, sorted, paginated view. Use it when server-side table views must be shareable or bookmarkable. It uses the same database-agnostic wire contract as the [Server-Side Table](/examples/server-side-table/). Read that page first. This one covers only the URL layer.
+Combines TanStack Query (fetching, caching, request dedup) with [nuqs](https://nuqs.dev/) URL state. The URL becomes the cache key: share a link and the other person sees the same filtered, sorted, paginated view. Use it when server-side table views must be shareable or bookmarkable. It uses the same database-agnostic wire contract as the [Server-Side Table](/examples/server-side-table). Read that page first. This one covers only the URL layer.
 
 ## Live demo (mocked)
 
@@ -28,7 +28,7 @@ This example also uses `checkbox` from Shadcn UI:
 
 <CliCommandCode action="run" command="shadcn@latest add checkbox" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## Setup
 
@@ -129,7 +129,7 @@ The advanced filter menu is controlled from the URL, just as the non-nuqs exampl
 
 ## Fetching
 
-Same as the [Server-Side Table](/examples/server-side-table/#fetching-with-tanstack-query). The state from the URL feeds the query key, so a shared link hits the same cache entry.
+Same as the [Server-Side Table](/examples/server-side-table#fetching-with-tanstack-query). The state from the URL feeds the query key, so a shared link hits the same cache entry.
 
 ```tsx showLineNumbers
 const { data } = useQuery({
@@ -151,13 +151,13 @@ The request shape is already in the URL, so a server-rendered page can run the s
 
 **❌ Consider other options when:**
 
-- URL noise matters more than shareability: use [Server-Side Table](/examples/server-side-table/)
-- The data fits on the client: use [Advanced Nuqs Table](/examples/advanced-nuqs-table/)
+- URL noise matters more than shareability: use [Server-Side Table](/examples/server-side-table)
+- The data fits on the client: use [Advanced Nuqs Table](/examples/advanced-nuqs-table)
 
 ## Next Steps
 
-- [Server-Side Table](/examples/server-side-table/): the wire contract, filter shapes, facets, and manual modes in depth
-- [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs/): same URL layer over a real Drizzle SQL backend
-- [Server-Side Grid](/examples/server-side-grid/): Niko Grid editing against a server
-- [Advanced Nuqs Table](/examples/advanced-nuqs-table/): client-side filtering with URL state
+- [Server-Side Table](/examples/server-side-table): the wire contract, filter shapes, facets, and manual modes in depth
+- [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs): same URL layer over a real Drizzle SQL backend
+- [Server-Side Grid](/examples/server-side-grid): Niko Grid editing against a server
+- [Advanced Nuqs Table](/examples/advanced-nuqs-table): client-side filtering with URL state
 - [nuqs Docs](https://nuqs.dev/)

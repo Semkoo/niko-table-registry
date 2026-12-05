@@ -6,12 +6,12 @@ description: "The Drizzle ORM server-side table with its state kept in the URL v
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-This is the [Drizzle ORM](/examples/drizzle-orm/) table with its state stored in the URL via [nuqs](https://nuqs.dev/). Use it when users should be able to share, bookmark or reload a filtered, sorted or paginated view.
+This is the [Drizzle ORM](/examples/drizzle-orm) table with its state stored in the URL via [nuqs](https://nuqs.dev/). Use it when users should be able to share, bookmark or reload a filtered, sorted or paginated view.
 
 - **Same backend.** The query code (`buildWhere`, `buildOrderBy`, `computeFacets`) does not change.
 - **Different state source.** Local `useState` becomes `useQueryStates`.
 
-For the details, read the [Drizzle ORM](/examples/drizzle-orm/) guide (SQL layer) and the [Server-Side Nuqs Table](/examples/server-side-nuqs-table/) (URL layer). This page only shows how they combine.
+For the details, read the [Drizzle ORM](/examples/drizzle-orm) guide (SQL layer) and the [Server-Side Nuqs Table](/examples/server-side-nuqs-table) (URL layer). This page only shows how they combine.
 
 ## Live demo (mocked)
 
@@ -32,13 +32,13 @@ Install additional dependencies:
 
 <CliCommandCode action="install" command="@tanstack/react-query nuqs" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## What changes vs the Drizzle guide
 
 Only the state layer changes. The data fetch, `buildWhere`, `buildOrderBy`, `computeFacets` and the API route stay the same.
 
-- **State lives in the URL.** `useQueryStates` replaces the `useState` slices for page, sorting, filters, search and column visibility. It uses the same parsers as the [Server-Side Nuqs Table](/examples/server-side-nuqs-table/#url-state-parsers).
+- **State lives in the URL.** `useQueryStates` replaces the `useState` slices for page, sorting, filters, search and column visibility. It uses the same parsers as the [Server-Side Nuqs Table](/examples/server-side-nuqs-table#url-state-parsers).
 - **The query key is the URL.** TanStack Query keys off the URL state.
   - A shared link hits the same cache entry.
   - An SSR page can run the same query from the incoming search params.
@@ -69,17 +69,17 @@ The client only holds the current page, so the server must count and narrow.
 
 **✅ Use Drizzle ORM + Nuqs when:**
 
-- You use the [Drizzle ORM](/examples/drizzle-orm/) server-side table
+- You use the [Drizzle ORM](/examples/drizzle-orm) server-side table
 - Views must be shareable, bookmarkable, or survive a refresh
 - You want SSR to render the first paint from the URL search params
 
 **❌ Consider other options when:**
 
-- A clean URL matters more than shareability: use the [Drizzle ORM](/examples/drizzle-orm/) guide as is
-- You do not use Drizzle: the [Server-Side Nuqs Table](/examples/server-side-nuqs-table/) shows the same URL layer over a database-agnostic API
+- A clean URL matters more than shareability: use the [Drizzle ORM](/examples/drizzle-orm) guide as is
+- You do not use Drizzle: the [Server-Side Nuqs Table](/examples/server-side-nuqs-table) shows the same URL layer over a database-agnostic API
 
 ## Next Steps
 
-- [Drizzle ORM](/examples/drizzle-orm/): the SQL layer (schema, column mapping, filters to WHERE, facets, API route)
-- [Server-Side Nuqs Table](/examples/server-side-nuqs-table/): the URL layer in depth
+- [Drizzle ORM](/examples/drizzle-orm): the SQL layer (schema, column mapping, filters to WHERE, facets, API route)
+- [Server-Side Nuqs Table](/examples/server-side-nuqs-table): the URL layer in depth
 - [nuqs Docs](https://nuqs.dev/)

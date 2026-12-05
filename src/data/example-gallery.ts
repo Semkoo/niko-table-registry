@@ -4,8 +4,8 @@ import type { Demo } from "@/components/markdown/code-preview/_code-preview-inte
  * Example cards for the galleries, by group. Each gallery page writes a
  * `## Heading` per group (so it shows in "On this page") followed by
  * `<ExampleGallery group="…" />`:
- * - table groups → src/content/docs/examples/index.mdx (/examples/)
- * - grid groups  → src/content/docs/data-grid/examples.mdx (/data-grid/examples/)
+ * - table groups → src/content/docs/examples/index.mdx (/examples)
+ * - grid groups  → src/content/docs/data-grid/examples.mdx (/data-grid/examples)
  * Card title and description come from each example page's frontmatter;
  * `demo` is the page's main <CodePreview demo>.
  */

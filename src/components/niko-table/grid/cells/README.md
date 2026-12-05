@@ -17,4 +17,4 @@ Display shell and typed editors. Cheap display for every visible cell; heavy edi
 import { GridTextCell } from "@/components/niko-table/grid/cells/grid-text-cell"
 ```
 
-Wrap editors in `<DataGridCell>` from `@/components/niko-table/grid/core/data-grid-context`. Parent [README](../README.md) · [Cell types](https://niko-table.com/examples/cell-types-grid/)
+Wrap editors in `<DataGridCell>` from `@/components/niko-table/grid/core/data-grid-context`. Parent [README](../README.md) · [Cell types](https://niko-table.com/examples/cell-types-grid)

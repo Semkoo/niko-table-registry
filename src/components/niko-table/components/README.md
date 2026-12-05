@@ -11,4 +11,4 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 
 For direct `table` prop APIs, see [`../filters/`](../filters/).
 
-Docs: [Components overview](https://niko-table.com/niko-table/overview/components/) · parent [README](../README.md)
+Docs: [Components overview](https://niko-table.com/niko-table/overview/components) · parent [README](../README.md)

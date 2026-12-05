@@ -4,8 +4,8 @@ import { ogImagePath, ogSection, ogTitleSize } from "@/lib/og-image"
 describe("og-image", () => {
   it("gives each page its own image and keeps the site image for home", () => {
     expect(ogImagePath("/")).toBe("/og.webp")
-    expect(ogImagePath("/404/")).toBe("/og.webp")
-    expect(ogImagePath("/examples/basic-table/")).toBe(
+    expect(ogImagePath("/404")).toBe("/og.webp")
+    expect(ogImagePath("/examples/basic-table")).toBe(
       "/og/examples/basic-table.webp",
     )
     expect(ogImagePath("/blocks/orders-table")).toBe(

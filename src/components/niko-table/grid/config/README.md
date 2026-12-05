@@ -6,4 +6,4 @@ Discoverable shortcut metadata: the human-readable mirror of `<DataGrid>` key ha
 | ------------------- | ----------------------------- |
 | `grid-shortcuts.ts` | Shortcut definitions / labels |
 
-Parent [README](../README.md) · [Config docs](https://niko-table.com/data-grid/overview/config/)
+Parent [README](../README.md) · [Config docs](https://niko-table.com/data-grid/overview/config)

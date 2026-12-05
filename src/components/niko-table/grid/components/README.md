@@ -21,4 +21,4 @@ import { DataGridClipboard } from "@/components/niko-table/grid/components/grid-
 import { DataGridFillHandle } from "@/components/niko-table/grid/components/grid-fill-handle"
 ```
 
-Parent [README](../README.md) · [Components docs](https://niko-table.com/data-grid/overview/components/)
+Parent [README](../README.md) · [Components docs](https://niko-table.com/data-grid/overview/components)

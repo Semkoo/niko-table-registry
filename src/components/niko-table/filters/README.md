@@ -13,4 +13,4 @@ import { TablePagination } from "@/components/niko-table/filters/table-paginatio
 
 Context-aware counterparts live in [`../components/`](../components/).
 
-Docs: [Filters overview](https://niko-table.com/niko-table/overview/filters/) · parent [README](../README.md)
+Docs: [Filters overview](https://niko-table.com/niko-table/overview/filters) · parent [README](../README.md)

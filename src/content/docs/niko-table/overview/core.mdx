@@ -193,16 +193,16 @@ import {
 
 #### Props
 
-| Name               | Type                                                         | Default | Description                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `className`        | `string`                                                     | -       | Additional CSS classes.                                                                                                                                                              |
-| `children`         | `React.ReactNode`                                            | -       | Child components (Skeleton, EmptyBody).                                                                                                                                              |
-| `onScroll`         | `(event: ScrollEvent) => void`                               | -       | Scroll event handler.                                                                                                                                                                |
-| `onScrolledTop`    | `() => void`                                                 | -       | Called when scrolled to top.                                                                                                                                                         |
-| `onScrolledBottom` | `() => void`                                                 | -       | Called when scrolled to bottom.                                                                                                                                                      |
-| `scrollThreshold`  | `number`                                                     | `50`    | Threshold for scroll events.                                                                                                                                                         |
-| `onRowClick`       | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                                                                        |
-| `getRowMemoKey`    | `(row: TData) => string`                                     | -       | A per-row key for state kept outside the table (inline edits, optimistic updates). When it changes, only that row re-renders. See [Inline Edit Table](/examples/inline-edit-table/). |
+| Name               | Type                                                         | Default | Description                                                                                                                                                                         |
+| ------------------ | ------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `className`        | `string`                                                     | -       | Additional CSS classes.                                                                                                                                                             |
+| `children`         | `React.ReactNode`                                            | -       | Child components (Skeleton, EmptyBody).                                                                                                                                             |
+| `onScroll`         | `(event: ScrollEvent) => void`                               | -       | Scroll event handler.                                                                                                                                                               |
+| `onScrolledTop`    | `() => void`                                                 | -       | Called when scrolled to top.                                                                                                                                                        |
+| `onScrolledBottom` | `() => void`                                                 | -       | Called when scrolled to bottom.                                                                                                                                                     |
+| `scrollThreshold`  | `number`                                                     | `50`    | Threshold for scroll events.                                                                                                                                                        |
+| `onRowClick`       | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                                                                       |
+| `getRowMemoKey`    | `(row: TData) => string`                                     | -       | A per-row key for state kept outside the table (inline edits, optimistic updates). When it changes, only that row re-renders. See [Inline Edit Table](/examples/inline-edit-table). |
 
 > **Row memo invalidation:** all six body components use `React.memo` for speed.
 >
@@ -335,7 +335,7 @@ A "loading more" row for infinite-scroll tables.
 </DataTableBody>
 ```
 
-See [Infinite Scroll Table](/examples/infinite-scroll-table/) for a complete working example.
+See [Infinite Scroll Table](/examples/infinite-scroll-table) for a complete working example.
 
 #### Props
 
@@ -557,7 +557,7 @@ import {
 </DataTableVirtualizedBody>
 ```
 
-See [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table/) for a complete working example.
+See [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table) for a complete working example.
 
 #### Props
 
