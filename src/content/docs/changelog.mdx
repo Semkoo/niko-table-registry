@@ -50,6 +50,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Empty filter rows do nothing.** A filter row with no value yet no longer hides rows, and Reset shows every row again.
 - **Date filters compare whole days.** "Is 5 March" matches any time on 5 March, and dates saved as text like `2026-03-05` filter correctly.
 - **Filters on tag lists and empty cells.** "Is" on a column of tag lists matches any tag, and "is not" keeps rows with an empty cell.
+- **Custom option labels in header filters.** A column header filter now uses your `formatOptionLabel`, like the toolbar filter, on any column type. See the [faceted filter example](/examples/faceted-filter-table).
 - **Row drag with sorting or filters.** In the [row drag example](/examples/row-dnd-table), dropping a row moves the row you dragged, even when the table is sorted or filtered.
 - **CSV export writes every page.** Export now writes every filtered row, not only the page you see, and leaves out the select and actions columns.
 - **Page size from the URL is kept.** The pager no longer resets a page size read from the URL.

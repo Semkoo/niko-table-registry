@@ -236,14 +236,18 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   const filteredRows = table?.getFilteredRowModel().rows
 
   // Fallback: generate options from row data for any variant (text, boolean, etc.)
-  // Kept separate on purpose (#314): this is one of three faceted-option
-  // builders, and they differ on purpose. buildFacetedOptions (toolbar filter)
-  // counts without the column's own filter; useGeneratedOptions builds the
-  // select/multiSelect options for many columns at once (filter menu, inline
-  // filter, header filter); the column-header filter's fallback counts WITH its
-  // own filter, hides caller options with count 0 (server-side narrowing) and
-  // honours mergeStrategy "augment". Merging them changes what users see, so
-  // change one only with a test that pins the behavior you mean to change.
+  // Faceted options are built in three places (#314): buildFacetedOptions
+  // (toolbar filter), useGeneratedOptions (select/multiSelect options for many
+  // columns: filter menu, inline filter, header filter) and the column-header
+  // filter's fallback (other column types). They stay separate for now because
+  // their counting differs on purpose: the header filter counts WITH its own
+  // filter, hides caller options with count 0 (server-side narrowing) and honours
+  // mergeStrategy "augment"; the toolbar does none of these.
+  // The cost: every customization (a column meta setting) must be wired into all
+  // three, or one filter silently ignores it. formatOptionLabel was missed in the
+  // header fallback until #314. When you add or change a setting, change all three
+  // and test each. Goal: one shared builder with these differences as settings;
+  // pin each filter's current output with tests first, then swap it in.
   const fallbackOptions = React.useMemo((): Option[] => {
     if (!coreRows || !column) return []
 
@@ -251,6 +255,8 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     const autoOptionsFormat =
       (meta as Record<string, unknown>)?.autoOptionsFormat ?? true
     const showCounts = (meta as Record<string, unknown>)?.showCounts ?? true
+    // Same label rule as the toolbar filter: a per-column formatter wins.
+    const formatOptionLabel = meta?.formatOptionLabel
 
     // optionRows used for the list of options
     const optionRows = limitToFilteredRows ? filteredRows : coreRows
@@ -323,7 +329,11 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       : availableOptions
     return Array.from(fallbackValues)
       .map(value => ({
-        label: autoOptionsFormat ? formatLabel(value) : value,
+        label: formatOptionLabel
+          ? formatOptionLabel(value)
+          : autoOptionsFormat
+            ? formatLabel(value)
+            : value,
         value,
         count: showCounts ? valueCounts.get(value) || 0 : undefined,
       }))

@@ -56,14 +56,18 @@ export interface BuildFacetedOptionsConfig {
   formatOptionLabel?: (value: string) => string
 }
 
-// Kept separate on purpose (#314): this is one of three faceted-option
-// builders, and they differ on purpose. buildFacetedOptions (toolbar filter)
-// counts without the column's own filter; useGeneratedOptions builds the
-// select/multiSelect options for many columns at once (filter menu, inline
-// filter, header filter); the column-header filter's fallback counts WITH its
-// own filter, hides caller options with count 0 (server-side narrowing) and
-// honours mergeStrategy "augment". Merging them changes what users see, so
-// change one only with a test that pins the behavior you mean to change.
+// Faceted options are built in three places (#314): buildFacetedOptions
+// (toolbar filter), useGeneratedOptions (select/multiSelect options for many
+// columns: filter menu, inline filter, header filter) and the column-header
+// filter's fallback (other column types). They stay separate for now because
+// their counting differs on purpose: the header filter counts WITH its own
+// filter, hides caller options with count 0 (server-side narrowing) and honours
+// mergeStrategy "augment"; the toolbar does none of these.
+// The cost: every customization (a column meta setting) must be wired into all
+// three, or one filter silently ignores it. formatOptionLabel was missed in the
+// header fallback until #314. When you add or change a setting, change all three
+// and test each. Goal: one shared builder with these differences as settings;
+// pin each filter's current output with tests first, then swap it in.
 /**
  * Pure builder for the option list surfaced by a faceted filter. Handles
  * both explicit `staticOptions` (narrow + enrich with counts) and
