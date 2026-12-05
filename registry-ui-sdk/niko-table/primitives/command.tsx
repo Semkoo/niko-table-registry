@@ -92,10 +92,6 @@ function CommandInput({
   return <CommandInputPrimitive {...props} />
 }
 
-// shadcn's item appends its own check icon (for `data-checked`, which Niko
-// Table does not use); Niko Table's items draw their own.
-const ITEM_CLASS = "[&>svg:last-child]:hidden"
-
 function CommandItem({
   value,
   keywords,
@@ -113,9 +109,12 @@ function CommandItem({
       value={value}
       keywords={value ? [value, ...(keywords ?? [])] : keywords}
       onSelect={() => onSelect?.(itemValue)}
-      className={cn(ITEM_CLASS, className)}
+      className={className}
     >
       {children}
+      {/* shadcn's item appends its own check (for `data-checked`, unused here);
+          this empty shortcut slot triggers shadcn's own rule that hides it. */}
+      <span data-slot="command-shortcut" hidden />
     </CommandItemPrimitive>
   )
 }

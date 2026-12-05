@@ -38,14 +38,19 @@ function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuRoot>) {
   )
 }
 
-/** The class and content a UI SDK part was given, for plain markup. */
-function plain(props: { className?: unknown; children?: unknown }) {
+/** A UI SDK part's props as plain markup: its class, content and the rest. */
+function plain(props: {
+  className?: unknown
+  children?: unknown
+  inset?: unknown
+}) {
+  const { className, children, inset, ...rest } = props
   return {
-    className: typeof props.className === "string" ? props.className : "",
+    ...(rest as React.HTMLAttributes<HTMLDivElement>),
+    "data-inset": inset ? true : undefined,
+    className: typeof className === "string" ? className : "",
     children:
-      typeof props.children === "function"
-        ? null
-        : (props.children as React.ReactNode),
+      typeof children === "function" ? null : (children as React.ReactNode),
   }
 }
 
@@ -54,12 +59,7 @@ function DropdownMenuGroup(
 ) {
   const inMenu = React.useContext(InMenu)
   if (inMenu) return <DropdownMenuGroupPrimitive {...props} />
-  const { className, children } = plain(props)
-  return (
-    <div role="group" className={className}>
-      {children}
-    </div>
-  )
+  return <div role="group" {...plain(props)} />
 }
 
 function DropdownMenuLabel(
@@ -67,16 +67,15 @@ function DropdownMenuLabel(
 ) {
   const inMenu = React.useContext(InMenu)
   if (inMenu) return <DropdownMenuLabelPrimitive {...props} />
-  const { className, children } = plain(props)
+  const { className, ...rest } = plain(props)
   return (
     <div
+      {...rest}
       className={cn(
-        "px-1.5 py-1 text-xs font-medium text-muted-foreground",
+        "px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7",
         className,
       )}
-    >
-      {children}
-    </div>
+    />
   )
 }
 
@@ -85,10 +84,11 @@ function DropdownMenuSeparator(
 ) {
   const inMenu = React.useContext(InMenu)
   if (inMenu) return <DropdownMenuSeparatorPrimitive {...props} />
-  const { className } = plain(props)
+  const { className, children: _children, ...rest } = plain(props)
   return (
     <div
       role="separator"
+      {...rest}
       className={cn("-mx-1 my-1 h-px bg-border", className)}
     />
   )

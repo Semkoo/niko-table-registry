@@ -198,6 +198,14 @@ describe("Command", () => {
     expect(onSelect).toHaveBeenCalledWith("Due date")
   })
 
+  it("hides the built-in check through shadcn's command-shortcut slot", () => {
+    const { container } = render(<CommandItem>Status</CommandItem>)
+    expect(container.lastElementChild?.getAttribute("data-slot")).toBe(
+      "command-shortcut",
+    )
+    expect(lastProps("CommandItem").className).toBeUndefined()
+  })
+
   it("leaves no gap for the empty message while items match", () => {
     render(<CommandEmpty className="text-xs" />)
     expect(lastProps("CommandEmpty").className).toBe("empty:py-0 text-xs")
@@ -220,9 +228,11 @@ describe("PopoverContent", () => {
 
 describe("DropdownMenu parts", () => {
   const parts = (
-    <DropdownMenuGroup className="g">
-      <DropdownMenuLabel className="l">Date</DropdownMenuLabel>
-      <DropdownMenuSeparator />
+    <DropdownMenuGroup className="g" aria-label="Filter">
+      <DropdownMenuLabel className="l" id="date-label">
+        Date
+      </DropdownMenuLabel>
+      <DropdownMenuSeparator data-testid="sep" />
     </DropdownMenuGroup>
   )
 
@@ -238,9 +248,10 @@ describe("DropdownMenu parts", () => {
     expect(received.DropdownMenuGroup).toBeUndefined()
     expect(received.DropdownMenuLabel).toBeUndefined()
     expect(received.DropdownMenuSeparator).toBeUndefined()
-    expect(screen.getByRole("group").className).toBe("g")
+    expect(screen.getByRole("group", { name: "Filter" }).className).toBe("g")
     expect(screen.getByText("Date").className).toContain("l")
-    expect(screen.getByRole("separator")).toBeTruthy()
+    expect(screen.getByText("Date").id).toBe("date-label")
+    expect(screen.getByRole("separator").dataset.testid).toBe("sep")
   })
 })
 
