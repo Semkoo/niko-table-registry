@@ -47,6 +47,9 @@ const FIELD_SCHEMAS: Record<string, z.ZodType<string>> = {
   start: z
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use 24-hour time, e.g. 09:30"),
+  end: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use 24-hour time, e.g. 17:00"),
 }
 
 function resolveCell(columnId: string, raw: string): CellState<string> {
@@ -78,27 +81,37 @@ Use the same `resolve` for cell edits and clipboard paste.
 
 `resolve` sees one cell. To check across fields, re-settle after commits with `updateRows(..., { history: false })` so undo stays clean. Return the **same row ref** when nothing changes. The engine treats that as a no-op and does not loop.
 
+Judge the pair on the cell's own field result, resolved from its raw text. Never read back its current status: that may be this rule's earlier verdict, and the error would clear on one pass and come back on the next. Run the same function on your seed rows so they are checked on load.
+
 ```tsx showLineNumbers
+// Null when the pair is fine or not yet both valid.
+function crossFieldEndError(row: GridRow): string | null {
+  const { start, end } = row
+  if (typeof start !== "object" || typeof end !== "object") return null
+  if (start?.status !== "valid" || end?.status !== "valid") return null
+  return (end.value ?? "") > (start.value ?? "")
+    ? null
+    : "End time must be after the start time"
+}
+
+function withCrossFieldEnd(row: GridRow): GridRow {
+  const end = row.end
+  if (typeof end !== "object" || end == null) return row
+  const base = resolveCell("end", end.raw) // field result, not end.status
+  const crossErr = crossFieldEndError({ ...row, end: base })
+  const next =
+    crossErr && base.status !== "invalid"
+      ? { ...base, status: "invalid" as const, error: crossErr }
+      : base
+  if (next.status === end.status && next.error === end.error) return row
+  return { ...row, end: next }
+}
+
+const INITIAL_ROWS = SEED_ROWS.map(withCrossFieldEnd) // checked on load
+
 React.useEffect(() => {
   if (!grid.lastCommit) return
-  grid.updateRows(
-    (rows) =>
-      rows.map((row) => {
-        const end = row.end
-        if (typeof end !== "object" || end == null) return row
-        const base = resolveCell("end", end.raw)
-        const crossErr = endAfterStart(row)
-          ? null
-          : "End must be after the start time"
-        const next =
-          crossErr && base.status !== "invalid"
-            ? { ...base, status: "invalid" as const, error: crossErr }
-            : base
-        if (next.status === end.status && next.error === end.error) return row
-        return { ...row, end: next }
-      }),
-    { history: false },
-  )
+  grid.updateRows((rows) => rows.map(withCrossFieldEnd), { history: false })
 }, [grid.lastCommit, grid])
 ```
 

@@ -29,28 +29,31 @@ const changes = useGridChanges(grid, { initialRows })
 
 changes.isDirty
 changes.getChangeSet() // { created, updated, deleted }
-changes.reconcile(result)
+changes.reconcile({ succeededIds, failedIds, sent })
 ```
 
-| Member                                   | Purpose                         |
-| ---------------------------------------- | ------------------------------- |
-| `dirtyRowIds` / `isDirty`                | Reactive dirty set              |
-| `getChangeSet()`                         | Precise delta for save          |
-| `reconcile({ succeededIds, failedIds })` | Settle after save               |
-| `failedRowIds`                           | Rows that failed last reconcile |
-| `reset(rows?)`                           | Re-baseline                     |
+| Member                                         | Purpose                         |
+| ---------------------------------------------- | ------------------------------- |
+| `dirtyRowIds` / `isDirty`                      | Reactive dirty set              |
+| `getChangeSet()`                               | Precise delta for save          |
+| `reconcile({ succeededIds, failedIds, sent })` | Settle after save               |
+| `failedRowIds`                                 | Rows that failed last reconcile |
+| `reset(rows?)`                                 | Re-baseline                     |
 
 Dirty checks cost O(1) per keystroke. `getChangeSet()` does the exact pass. You can pass `isEqual` so a cell changed back to its original value drops out of `updated`.
 
 ## Staging save
 
+Pass the change set you sent as `sent`. Rows that saved are marked clean as they were sent, so an edit typed while the save was running stays unsaved.
+
 ```tsx showLineNumbers
 async function onSave() {
-  const { created, updated, deleted } = changes.getChangeSet()
-  const result = await api.bulkSave({ created, updated, deleted })
+  const sent = changes.getChangeSet()
+  const result = await api.bulkSave(sent)
   changes.reconcile({
     succeededIds: result.succeededIds,
     failedIds: result.failedIds,
+    sent,
   })
 }
 ```
@@ -63,9 +66,9 @@ Debounce the network call off `dirtyRowIds`. Its identity changes only when dirt
 React.useEffect(() => {
   if (!changes.isDirty) return
   const t = setTimeout(async () => {
-    const delta = changes.getChangeSet()
-    const result = await api.bulkSave(delta)
-    changes.reconcile(result)
+    const sent = changes.getChangeSet()
+    const result = await api.bulkSave(sent)
+    changes.reconcile({ ...result, sent })
   }, 800)
   return () => clearTimeout(t)
 }, [changes.dirtyRowIds])

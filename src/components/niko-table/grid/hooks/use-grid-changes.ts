@@ -22,7 +22,7 @@
  *
  * Three patterns, one hook:
  *  - Staging:  edit → on Save read `getChangeSet().created` → one bulk mutation
- *              → `reconcile({ succeededIds, failedIds })` → highlight failures.
+ *              → `reconcile({ succeededIds, failedIds, sent })` → highlight failures.
  *  - Autosave: `useEffect([dirtyRowIds])` + debounce → `getChangeSet()`
  *              → batch upsert → `reconcile`.
  *  - Full CRUD: create/update/delete all fall out of the change-set.
@@ -63,11 +63,18 @@ export interface GridChangeSet<TRow extends GridRow> {
 }
 
 /** Outcome of a save, fed back to `reconcile` to settle dirty state. */
-export interface GridReconcileResult {
+export interface GridReconcileResult<TRow extends GridRow = GridRow> {
   /** Rows that persisted — cleared from dirty and folded into the baseline. */
   succeededIds?: Iterable<string>
   /** Rows the server rejected — stay dirty and land in `failedRowIds`. */
   failedIds?: Iterable<string>
+  /**
+   * The change set this save sent (what `getChangeSet()` returned for it).
+   * Succeeded rows are baselined to these versions, so an edit made while the
+   * save was in flight stays dirty. Without it, the row as it is now is
+   * baselined and such an edit reads as saved.
+   */
+  sent?: Pick<GridChangeSet<TRow>, "created" | "updated">
   // NB: client→server id remapping for created rows (rename the grid row under
   // its DB id) is intentionally NOT in v1 — no current consumer needs it
   // (imports create-then-close), and renaming a row id in an uncontrolled grid
@@ -84,7 +91,7 @@ export interface GridChanges<TRow extends GridRow> {
   /** The precise CRUD delta to persist. O(dirty) over a one-time O(n) row index. */
   getChangeSet: () => GridChangeSet<TRow>
   /** Settle dirty state after a save (clear succeeded, keep failed dirty). */
-  reconcile: (result: GridReconcileResult) => void
+  reconcile: (result: GridReconcileResult<TRow>) => void
   /** Re-baseline from `rows` (or the grid's current rows) — for a fresh load / new import. */
   reset: (rows?: readonly TRow[]) => void
 }
@@ -103,9 +110,6 @@ export function useGridChanges<TRow extends GridRow>(
   const baselineRef = React.useRef<Map<string, TRow>>(null as never)
   const dirtyRef = React.useRef<Set<string>>(null as never)
   const deletedRef = React.useRef<Set<string>>(null as never)
-  // The row object last handed out by `getChangeSet`, per id: what the server
-  // actually received, so `reconcile` can tell it apart from later edits.
-  const sentRef = React.useRef<Map<string, TRow>>(new Map())
   const seenSeqRef = React.useRef(0)
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
@@ -239,20 +243,23 @@ export function useGridChanges<TRow extends GridRow>(
         updated.push(row) // reverts filtered here
       }
     }
-    for (const row of created) sentRef.current.set(getRowId(row), row)
-    for (const row of updated) sentRef.current.set(getRowId(row), row)
     return { created, updated, deleted: [...deleted] }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reads live refs + grid.rows
   }, [grid])
 
   const reconcile = React.useCallback(
-    (result: GridReconcileResult) => {
+    (result: GridReconcileResult<TRow>) => {
       const existing = existingIdsRef.current
       const baseline = baselineRef.current
       const dirty = dirtyRef.current
       const deleted = deletedRef.current
       const byId = new Map<string, TRow>()
       for (const row of grid.rows) byId.set(getRowId(row), row)
+      const sentById = new Map<string, TRow>()
+      for (const row of result.sent?.created ?? [])
+        sentById.set(getRowId(row), row)
+      for (const row of result.sent?.updated ?? [])
+        sentById.set(getRowId(row), row)
 
       for (const id of result.succeededIds ?? []) {
         dirty.delete(id)
@@ -267,8 +274,7 @@ export function useGridChanges<TRow extends GridRow>(
         // edits to it are UPDATEs. An edit typed while the save was in flight
         // differs from the sent row, so the row stays dirty for the next save.
         const row = byId.get(id)
-        const sent = sentRef.current.get(id) ?? row
-        sentRef.current.delete(id)
+        const sent = sentById.get(id) ?? row
         existing.add(id)
         if (sent) baseline.set(id, sent)
         if (row && sent && row !== sent && !isEqual(row, sent)) dirty.add(id)
@@ -287,7 +293,6 @@ export function useGridChanges<TRow extends GridRow>(
       baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
       dirtyRef.current = new Set()
       deletedRef.current = new Set()
-      sentRef.current = new Map()
       seenSeqRef.current = grid.lastCommit?.seq ?? 0
       setDirtyRowIds(EMPTY_SET)
       setFailedRowIds(EMPTY_SET)

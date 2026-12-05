@@ -878,9 +878,12 @@ function DataTableRootInternal<TData extends RowData>({
     if (lastRowSelectionRef.current === controlledRowSelection) return
     lastRowSelectionRef.current = controlledRowSelection
     if (!onRowSelection) return
+    // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
+    // `data` (a server page that moved on), and a selection can keep such ids.
+    const rowsById = table.getCoreRowModel().rowsById
     const selectedRows = Object.keys(controlledRowSelection)
       .filter(id => controlledRowSelection[id])
-      .map(id => table.getRow(id, true)?.original)
+      .map(id => rowsById[id]?.original)
       .filter((row): row is TData => row !== undefined)
     onRowSelection(selectedRows)
     // `table` changes identity on every state change; the selection is the

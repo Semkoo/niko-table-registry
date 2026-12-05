@@ -119,7 +119,7 @@ Separate install: `@niko-table/data-table-grid-changes`.
 const changes = useGridChanges(grid, { initialRows })
 changes.isDirty
 changes.getChangeSet() // { created, updated, deleted }
-changes.reconcile({ succeededIds, failedIds })
+changes.reconcile({ succeededIds, failedIds, sent }) // sent = the change set you saved
 ```
 
 It reads `grid.lastCommit`. `seq` goes up only on real commits. See [Persistence](/examples/persistence-grid).

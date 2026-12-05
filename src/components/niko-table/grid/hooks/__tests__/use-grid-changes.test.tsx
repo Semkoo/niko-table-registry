@@ -156,15 +156,17 @@ test("an edit typed while a save is in flight stays dirty after reconcile", () =
   act(() => {
     result.current.grid.setCell("r1", "a", cell("saved"))
   })
-  const sent = result.current.changes.getChangeSet().updated
-  expect(sent).toHaveLength(1)
+  const sent = result.current.changes.getChangeSet()
+  expect(sent.updated).toHaveLength(1)
 
-  // The user keeps typing before the server answers.
+  // The user keeps typing before the server answers, and a preview reads the
+  // change set again on render: neither may change what counts as sent.
   act(() => {
     result.current.grid.setCell("r1", "a", cell("typed-during-save"))
   })
+  result.current.changes.getChangeSet()
   act(() => {
-    result.current.changes.reconcile({ succeededIds: ["r1"] })
+    result.current.changes.reconcile({ succeededIds: ["r1"], sent })
   })
 
   expect([...result.current.changes.dirtyRowIds]).toEqual(["r1"])
@@ -177,9 +179,9 @@ test("a save with no later edit reads clean after reconcile", () => {
   act(() => {
     result.current.grid.setCell("r1", "a", cell("saved"))
   })
-  result.current.changes.getChangeSet()
+  const sent = result.current.changes.getChangeSet()
   act(() => {
-    result.current.changes.reconcile({ succeededIds: ["r1"] })
+    result.current.changes.reconcile({ succeededIds: ["r1"], sent })
   })
   expect(result.current.changes.isDirty).toBe(false)
 })

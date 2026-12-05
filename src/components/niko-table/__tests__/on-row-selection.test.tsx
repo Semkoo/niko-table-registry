@@ -76,3 +76,29 @@ test("fires in uncontrolled mode, not on mount", () => {
   act(() => screen.getByText("select b").click())
   expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
 })
+
+test("a selected id no longer in data is skipped, not thrown on", () => {
+  const onRowSelection = vi.fn()
+  function Page() {
+    const [rows, setRows] = React.useState(data)
+    return (
+      <>
+        <button onClick={() => setRows([data[1]!])}>next page</button>
+        <DataTableRoot
+          data={rows}
+          columns={columns}
+          getRowId={r => r.id}
+          config={{ enableRowSelection: true }}
+          onRowSelection={onRowSelection}
+        >
+          <SelectButton id={rows.length === 2 ? "a" : "b"} />
+        </DataTableRoot>
+      </>
+    )
+  }
+  render(<Page />)
+  act(() => screen.getByText("select a").click())
+  act(() => screen.getByText("next page").click())
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})

@@ -124,7 +124,8 @@ export function GridSave() {
   const [save, setSave] = React.useState<SaveState>({ phase: "idle" })
 
   const onSave = React.useCallback(async () => {
-    const { created, updated, deleted } = changes.getChangeSet()
+    const sent = changes.getChangeSet()
+    const { created, updated, deleted } = sent
     setSave({ phase: "saving" })
 
     // Pretend to POST. Reject incomplete creates so reconcile + failedRowIds
@@ -138,7 +139,7 @@ export function GridSave() {
       ...deleted,
     ]
 
-    changes.reconcile({ succeededIds, failedIds })
+    changes.reconcile({ succeededIds, failedIds, sent })
     setSave({
       phase: "saved",
       createdOk: succeededIds.filter(id => created.some(r => r.id === id))

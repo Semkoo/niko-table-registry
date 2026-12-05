@@ -369,7 +369,8 @@ export default function GridServerSideExample() {
     const result = await saveEmployees({ created, updated, deleted })
 
     // Failed rows stay dirty and get highlighted; succeeded rows are clean
-    changes.reconcile(result)
+    // `sent`: edits typed while the save was in flight stay unsaved
+    changes.reconcile({ ...result, sent: changeSet })
 
     // Mirror the successful writes into the local server snapshot (a real
     // app could refetch instead) — the sync effect re-baselines from it

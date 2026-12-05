@@ -53,15 +53,16 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 
 #### Props
 
-| Name                  | Type       | Default             | Description                                        |
-| --------------------- | ---------- | ------------------- | -------------------------------------------------- |
-| `pageSizeOptions`     | `number[]` | `[10, 25, 50, 100]` | Available page size options.                       |
-| `totalCount`          | `number`   | -                   | Total count of items (for server-side pagination). |
-| `isLoading`           | `boolean`  | -                   | Loading state (overrides context loading).         |
-| `isFetching`          | `boolean`  | -                   | Fetching state (for TanStack Query).               |
-| `disableNextPage`     | `boolean`  | -                   | Explicitly disable next page button.               |
-| `disablePreviousPage` | `boolean`  | -                   | Explicitly disable previous page button.           |
-| `className`           | `string`   | -                   | Additional CSS classes.                            |
+| Name                  | Type       | Default             | Description                                                                                                  |
+| --------------------- | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `pageSizeOptions`     | `number[]` | `[10, 25, 50, 100]` | Available page size options.                                                                                 |
+| `defaultPageSize`     | `number`   | -                   | Page size to start with. Leave it out to keep the size the table already has, such as one read from the URL. |
+| `totalCount`          | `number`   | -                   | Total count of items (for server-side pagination).                                                           |
+| `isLoading`           | `boolean`  | -                   | Loading state (overrides context loading).                                                                   |
+| `isFetching`          | `boolean`  | -                   | Fetching state (for TanStack Query).                                                                         |
+| `disableNextPage`     | `boolean`  | -                   | Explicitly disable next page button.                                                                         |
+| `disablePreviousPage` | `boolean`  | -                   | Explicitly disable previous page button.                                                                     |
+| `className`           | `string`   | -                   | Additional CSS classes.                                                                                      |
 
 #### Event Handlers
 
@@ -438,7 +439,7 @@ import { DataTableClearFilter } from "@/components/niko-table/components/data-ta
 
 ### DataTableExportButton
 
-A button that exports table data to CSV.
+A button that exports table data to CSV. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-export-button.tsx`} external>Source Code ↗</DocsLink>

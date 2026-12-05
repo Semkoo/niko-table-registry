@@ -85,7 +85,8 @@ export function TableRowDndProvider<TData extends RowData>({
         // Look the rows up in `data` itself: their position on screen differs
         // from their position in `data` once rows are filtered, sorted or paged.
         const indexInData = (id: UniqueIdentifier) => {
-          const original = table.getRow(String(id), true)?.original
+          const original =
+            table.getCoreRowModel().rowsById[String(id)]?.original
           return original === undefined ? -1 : data.indexOf(original)
         }
         const oldIndex = indexInData(active.id)
