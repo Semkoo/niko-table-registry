@@ -11,7 +11,19 @@
  * - save:   type a character in the editor and commit with Enter;
  * - checkbox: tick a row's checkbox (row selection);
  * - resize: release a column resize drag (widths apply on drag end);
- * - pin:    pick Pin to Left / Unpin in a column header menu.
+ * - pin:    pick Pin to Left / Unpin in a column header menu;
+ * - select all: tick the header checkbox (and check the selected count);
+ * - sort:   Asc / Desc on First Name (and check the first row);
+ * - filter: tick "Draft" in the Status faceted filter (and check its count);
+ * - search: one keystroke in the global search (worst of the keystrokes);
+ * - scroll: drag the scrollbar from top to bottom over ~1.5s: the longest
+ *   frame and the frames over 50ms, then the last row must render and take
+ *   an edit.
+ *
+ * `--views table` measures the homepage "Table" tab (the paginated advanced
+ * table) the same way where it applies: next page (`click`), sort, faceted
+ * filter, search. Every view also reports `build` (stress test button click
+ * to next paint, data and render) and `heap` (MB used after a GC, via CDP).
  *
  * Prints the median per interaction, and fails when a median is over its
  * budget (`BUDGETS`; `edit` and `save` are reported only). Timing depends on the machine, so this is a
@@ -20,6 +32,7 @@
  *
  * Usage: NODE_ENV=production pnpm build, then
  *   pnpm test:grid-perf [--rows 500000,10000] [--bases base,ui-sdk]
+ *     [--views grid,table] [--throttle 4] [--port 4387]
  *     [--budget 50] [--samples 9] [--url http://localhost:4321]
  *     [--profile <dir>]   (writes a .cpuprofile of the clicks per run)
  */
@@ -36,8 +49,7 @@ const LABELS = {
   aria: "React Aria",
   "ui-sdk": "UI SDK",
 }
-const PORT = 4387
-const TIMEOUT = 120_000
+const TIMEOUT = 600_000
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)
@@ -46,6 +58,12 @@ function arg(name, fallback) {
 
 const ROWS = arg("rows", "500000").split(",").map(Number)
 const BASES = arg("bases", "base,ui-sdk").split(",")
+const VIEWS = arg("views", "grid").split(",")
+/** CDP CPU slowdown (4 ≈ a mid-range phone or laptop). */
+const THROTTLE = Number(arg("throttle", "1"))
+const PORT = Number(arg("port", "4387"))
+/** The grid example's row height (ROW_HEIGHT in grid-all-features.tsx). */
+const ROW_HEIGHT = 37
 const BUDGET = Number(arg("budget", "50"))
 const SAMPLES = Number(arg("samples", "9"))
 const PROFILE_DIR = arg("profile")
@@ -130,13 +148,27 @@ async function latency(page, types, since) {
 const now = page => page.evaluate(() => performance.now())
 const median = xs => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 
-async function setRows(page, rows) {
-  const label = `${rows.toLocaleString("en-US")} rows`
-  await page.getByRole("button", { name: label, exact: true }).click()
-  await page
-    .getByText(`built ${rows.toLocaleString("en-US")} rows`)
+const fmt = n => n.toLocaleString("en-US")
+const panel = (page, view) => page.locator(`#showcase-panel-${view}`)
+
+/** Builds `rows` rows with the stress test; returns build (ms) and heap (MB). */
+async function setRows(page, view, rows) {
+  const button = panel(page, view).getByRole("button", {
+    name: `${fmt(rows)} rows`,
+    exact: true,
+  })
+  const t = await now(page)
+  await button.click({ timeout: TIMEOUT })
+  await panel(page, view)
+    .getByText(`built ${fmt(rows)} rows`)
     .waitFor({ timeout: TIMEOUT })
+  const build = await latency(page, CLICK_EVENTS, t)
   await page.waitForTimeout(500)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send("HeapProfiler.collectGarbage")
+  const { usedSize } = await cdp.send("Runtime.getHeapUsage")
+  await cdp.detach()
+  return { build, heap: usedSize / 2 ** 20 }
 }
 
 /** A text cell (third column, opens an input on Enter) in rows 2..7. */
@@ -299,7 +331,268 @@ async function measureTableState(page, ids) {
   }
 }
 
-async function run(browser, url, base) {
+/** Opens a header menu and returns the latency of picking `item` in it. */
+async function pickHeaderMenuItem(page, head, trigger, item) {
+  await page.locator('[role="menu"]').waitFor({ state: "detached" })
+  await head.hover()
+  await head.getByRole("button", { name: trigger }).click()
+  const target = page.getByRole("menuitem", { name: item, exact: true })
+  const t = await now(page)
+  await target.click()
+  const ms = await latency(page, CLICK_EVENTS, t)
+  await page.locator('[role="menu"]').waitFor({ state: "detached" })
+  return ms
+}
+
+/** Sort a column Asc / Desc in turns; `check(dir)` verifies the order. */
+async function measureSort(page, head, trigger, check) {
+  const sort = []
+  for (let i = 0; i < SAMPLES; i++) {
+    const dir = i % 2 ? "Desc" : "Asc"
+    sort.push(await pickHeaderMenuItem(page, head, trigger, dir))
+    await check(dir)
+  }
+  await pickHeaderMenuItem(page, head, trigger, "Clear Sort")
+  return median(sort)
+}
+
+/** Tick an option of a faceted filter on and off; returns median latency. */
+async function measureFilter(page, openButton, option, check) {
+  const filter = []
+  await openButton.click()
+  const item = page.getByRole("option", { name: option })
+  await item.waitFor()
+  await check(await item.innerText(), false)
+  for (let i = 0; i < SAMPLES + (SAMPLES % 2); i++) {
+    const t = await now(page)
+    await item.click()
+    filter.push(await latency(page, CLICK_EVENTS, t))
+    if (i % 2 === 0) await check(await item.innerText(), true)
+  }
+  await page.keyboard.press("Escape")
+  return median(filter)
+}
+
+/** Median input → paint of each keystroke typing `text` into the search. */
+async function measureSearch(page, input, text, check) {
+  const keys = []
+  for (let i = 0; i < SAMPLES; i++) {
+    await input.fill("")
+    await input.focus()
+    for (const ch of text) {
+      const t = await now(page)
+      await page.keyboard.type(ch)
+      keys.push(await latency(page, ["keydown", "keypress", "input"], t))
+    }
+    await check()
+  }
+  await input.fill("")
+  await page.waitForTimeout(300)
+  return median(keys)
+}
+
+const cellText = (row, col) =>
+  row.locator(`td[data-col-id="${col}"]`).innerText()
+
+/** Grid: select all, sort, filter, search, scroll to (and edit) the last row. */
+async function measureGridMore(page, rows) {
+  const g = grid(page)
+  const firstRow = () => g.locator("tbody tr[data-row-id]").first()
+  const scroller = g.locator('[data-slot="table-container"]')
+  const toTop = () => scroller.evaluate(el => (el.scrollTop = 0))
+
+  // Scroll: drag the scrollbar top to bottom, one jump per frame.
+  await toTop()
+  await page.waitForTimeout(300)
+  const frames = await scroller.evaluate(
+    el =>
+      new Promise(done => {
+        const gaps = []
+        let longTasks = 0
+        const obs = new PerformanceObserver(l => {
+          longTasks += l.getEntries().length
+        })
+        obs.observe({ type: "longtask" })
+        const steps = 90
+        let k = 0
+        let last = performance.now()
+        const tick = t => {
+          gaps.push(t - last)
+          last = t
+          el.scrollTop = ((el.scrollHeight - el.clientHeight) * ++k) / steps
+          if (k < steps) requestAnimationFrame(tick)
+          else
+            setTimeout(() => {
+              obs.disconnect()
+              done({
+                maxFrame: Math.max(...gaps.slice(1)),
+                slowFrames: gaps.filter(x => x > 50).length,
+                longTasks,
+                scrollHeight: el.scrollHeight,
+              })
+            }, 300)
+        }
+        requestAnimationFrame(tick)
+      }),
+  )
+  await page.waitForTimeout(500)
+  const lastId = await g
+    .locator("tbody tr[data-row-id]")
+    .last()
+    .getAttribute("data-row-id")
+  const wantLast = `row-${rows - 1}`
+  let lastEdit = "skipped"
+  if (lastId !== wantLast) {
+    console.error(
+      `  ! scrolled to the bottom: last rendered row is ${lastId}, expected ${wantLast} ` +
+        `(scrollHeight ${frames.scrollHeight}px, rows x ${ROW_HEIGHT}px = ${rows * ROW_HEIGHT}px)`,
+    )
+  } else {
+    const row = g.locator(`tbody tr[data-row-id="${wantLast}"]`)
+    const cell = row.locator("[data-cell]").nth(2)
+    await cell.click()
+    await page.keyboard.press("Enter")
+    await page.keyboard.type("z")
+    await page.keyboard.press("Enter")
+    await page.waitForTimeout(200)
+    lastEdit = (await cell.innerText()).trim().endsWith("z") ? "ok" : "FAILED"
+  }
+  await toTop()
+  await page.waitForTimeout(300)
+
+  // Select all, and its count.
+  const all = g.getByRole("checkbox", { name: "Select all rows" })
+  const selectAll = []
+  for (let i = 0; i < SAMPLES + (SAMPLES % 2); i++) {
+    const t = await now(page)
+    await all.click()
+    selectAll.push(await latency(page, CLICK_EVENTS, t))
+    if (i % 2 === 0) {
+      const bar = await g
+        .getByText(/rows? selected/)
+        .locator("..")
+        .innerText()
+      const n = Number(/(\d[\d,]*)/.exec(bar)?.[1].replace(/,/g, ""))
+      if (n !== rows) throw new Error(`select all: ${n} selected of ${rows}`)
+    }
+  }
+
+  // Sort First Name (FIRST: Ava is first, Olivia last).
+  const head = g.locator('thead th[data-col-id="firstName"]')
+  const sort = await measureSort(page, head, "Column Actions", async dir => {
+    await toTop()
+    await page.waitForTimeout(100)
+    const got = await cellText(firstRow(), "firstName")
+    const want = dir === "Asc" ? "Ava" : "Olivia"
+    if (got.trim() !== want) throw new Error(`sort ${dir}: first is ${got}`)
+  })
+
+  // Status "Draft" is every 4th row.
+  const filter = await measureFilter(
+    page,
+    g.locator('[data-slot="popover-trigger"]').filter({ hasText: /^Status/ }),
+    /Draft/,
+    async (_label, on) => {
+      if (!on) return
+      const got = await cellText(firstRow(), "status")
+      if (!got.includes("Draft")) throw new Error(`filter: first is ${got}`)
+    },
+  )
+
+  // Search "kai": every 8th row (FIRST has 8 names).
+  const search = await measureSearch(
+    page,
+    g.getByPlaceholder("Search rows..."),
+    "kai",
+    async () => {
+      const got = await cellText(firstRow(), "firstName")
+      if (got.trim() !== "Kai") throw new Error(`search: first is ${got}`)
+    },
+  )
+  return {
+    selectAll: median(selectAll),
+    sort,
+    filter,
+    search,
+    scrollMaxFrame: frames.maxFrame,
+    scrollSlowFrames: frames.slowFrames,
+    scrollLongTasks: frames.longTasks,
+    lastRow: lastId === wantLast ? "ok" : `FAILED (${lastId})`,
+    lastEdit,
+  }
+}
+
+/** Table tab (paginated): next page, sort, faceted filter, search. */
+async function measureTable(page, rows) {
+  const tp = panel(page, "table")
+  const firstRow = () => tp.locator("tbody tr[data-row-id]").first()
+  const pageOf = async () => {
+    const label = await tp
+      .getByLabel(/^Page \d+ of \d+$/)
+      .getAttribute("aria-label")
+    return label.match(/\d+/g).map(Number)
+  }
+  const pageSize = await tp.locator("tbody tr[data-row-id]").count()
+  const [, pages] = await pageOf()
+  if (pages !== Math.ceil(rows / pageSize))
+    throw new Error(
+      `rows: ${pages} pages of ${pageSize}, expected ${rows} rows`,
+    )
+
+  const click = []
+  for (let i = 0; i < SAMPLES; i++) {
+    const t = await now(page)
+    await tp
+      .getByRole("button", {
+        name: i % 2 ? /^Go to previous page/ : /^Go to next page/,
+      })
+      .click()
+    click.push(await latency(page, CLICK_EVENTS, t))
+    const [at] = await pageOf()
+    if (at !== (i % 2 ? 1 : 2)) throw new Error(`paging: on page ${at}`)
+  }
+  if ((await pageOf())[0] !== 1)
+    await tp.getByRole("button", { name: /^Go to previous page/ }).click()
+
+  // Names are "Product 1".."Product N"; natural order puts 1 first, N last.
+  const head = tp.locator('thead th[data-col-id="name"]')
+  const sort = await measureSort(page, head, "Sort column", async dir => {
+    const got = (await cellText(firstRow(), "name")).trim()
+    const want = dir === "Asc" ? "Product 1" : `Product ${rows}`
+    if (got !== want) throw new Error(`sort ${dir}: first is ${got}`)
+  })
+
+  // Category "Clothing" is every 5th row; its count must say so.
+  const filter = await measureFilter(
+    page,
+    tp
+      .locator('thead th[data-col-id="category"]')
+      .getByRole("button", { name: "Filter column" }),
+    /Clothing/,
+    async (label, on) => {
+      const count = Number(label.match(/\d+/)?.[0])
+      if (count !== rows / 5)
+        throw new Error(`filter count: Clothing ${count}, expected ${rows / 5}`)
+      if (on && (await pageOf())[1] !== Math.ceil(rows / 5 / pageSize))
+        throw new Error(`filter: ${(await pageOf())[1]} pages`)
+    },
+  )
+
+  const search = await measureSearch(
+    page,
+    tp.getByPlaceholder("Search products..."),
+    "4242",
+    async () => {
+      const got = await firstRow().innerText()
+      if (!got.includes("4242")) throw new Error(`search: first row ${got}`)
+    },
+  )
+  return { click: median(click), sort, filter, search }
+}
+
+const show = v => (typeof v !== "number" ? v : v ? `${Math.round(v)}` : "<16")
+
+async function run(browser, url, base, view) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
   })
@@ -308,26 +601,33 @@ async function run(browser, url, base) {
   }, base)
   await context.addInitScript(installObserver)
   const page = await context.newPage()
+  if (THROTTLE > 1) {
+    const cdp = await context.newCDPSession(page)
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: THROTTLE })
+  }
   const out = {}
   try {
     await page.goto(url + "/", { waitUntil: "load", timeout: TIMEOUT })
-    await page.locator('[role="tab"][data-view="grid"]').click()
-    const root = page.locator(
-      `#showcase-panel-grid [data-preview-base="${base}"]`,
-    )
-    await root.locator("[data-cell]").first().waitFor({ timeout: TIMEOUT })
+    await page.locator(`[role="tab"][data-view="${view}"]`).click()
+    const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
+    await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
     for (const rows of ROWS) {
-      await setRows(page, rows)
-      out[rows] = await measure(page, base, rows)
+      const built = await setRows(page, view, rows)
+      out[rows] =
+        view === "grid"
+          ? {
+              ...built,
+              ...(await measure(page, base, rows)),
+              ...(await measureGridMore(page, rows)),
+            }
+          : { ...built, ...(await measureTable(page, rows)) }
       console.log(
-        `${LABELS[base].padEnd(10)} ${String(rows).padStart(7)} rows  ` +
-          Object.entries(out[rows])
+        `${view.padEnd(5)} ${LABELS[base].padEnd(10)} ${String(rows).padStart(7)} rows` +
+          (THROTTLE > 1 ? ` (CPU /${THROTTLE})` : "") +
+          `  ${Object.entries(out[rows])
             // Event Timing reports only events of 16ms or more.
-            .map(
-              ([k, v]) =>
-                `${k} ${(v ? `${Math.round(v)}` : "<16").padStart(4)}ms`,
-            )
-            .join("  "),
+            .map(([k, v]) => `${k} ${show(v)}`)
+            .join("  ")}`,
       )
     }
   } finally {
@@ -345,7 +645,8 @@ async function main() {
   try {
     browser = await chromium.launch()
     for (const base of BASES) {
-      const result = await run(browser, server.url, base)
+      if (!VIEWS.includes("grid")) continue
+      const result = await run(browser, server.url, base, "grid")
       for (const [rows, r] of Object.entries(result)) {
         for (const [kind, budget] of Object.entries(BUDGETS)) {
           if (r[kind] > budget)
@@ -355,6 +656,8 @@ async function main() {
         }
       }
     }
+    if (VIEWS.includes("table"))
+      for (const base of BASES) await run(browser, server.url, base, "table")
   } finally {
     await browser?.close()
     server.stop()
