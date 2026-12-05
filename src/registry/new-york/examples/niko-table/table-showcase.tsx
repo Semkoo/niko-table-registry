@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import AdvancedTableExample, { type Product } from "./advanced"
 
 const ROW_COUNT_OPTIONS = [500, 10_000, 100_000, 500_000, 1_000_000] as const
+const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact" })
 const CATEGORIES = ["electronics", "clothing", "home-garden", "sports", "books"]
 const BRANDS = [
   "apple",
@@ -51,7 +52,9 @@ export function TableShowcase() {
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-muted-foreground">Stress test:</span>
+        <span className="text-sm text-muted-foreground">
+          Stress test (rows):
+        </span>
         {ROW_COUNT_OPTIONS.map(count => (
           <button
             key={count}
@@ -64,7 +67,7 @@ export function TableShowcase() {
                 : "bg-background hover:bg-muted",
             )}
           >
-            {count.toLocaleString("en-US")} rows
+            {COMPACT.format(count)}
           </button>
         ))}
         {genMs != null && rows && (
