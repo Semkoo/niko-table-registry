@@ -133,6 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **View menu drag on UI SDK** — `TableViewDndMenu` used dnd-kit's `MouseSensor` + `TouchSensor`. UI SDK's command list cancels `pointerdown` (`pressKeepsFocus` in `@ui-sdk/core`, to keep focus in the search field), so the browser never fires the compatibility `mousedown` and no drag started. It now uses `PointerSensor` (same 8px activation distance); the grip gets `touch-none` so a touch drag does not scroll the list. Checked with a Playwright drag on all four bases.
 - **Inline filter chip borders** — `table-inline-filter.tsx` field, remove, empty-value, faceted value and date buttons get `border-input`; the operator `SelectTrigger` gets `shadow-none`, so the chip reads as one bordered group. (#312)
 - **Filter sync** — `useSyncFiltersWithTable` writes `getValidFilters(...)`, so a pending row with no value no longer filters and Reset restores all rows (#289); on the AND path it clears `globalFilter` only when it holds a filter-rows object, so the search box survives adding an inline filter (#288). Join logic (`processFiltersForLogic`) is unchanged.
 - **Date filters compare whole days** — new `applyFilter` / `startOfDay` / `toTimestamp` in `lib/filter-functions.ts`; `YYYY-MM-DD` strings parse as local dates; `dateRangeFilter` is day-level on both paths. (#290, #308)
