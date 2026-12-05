@@ -79,18 +79,25 @@ const sources = await Promise.all(
         {/*
           Placeholder in the iframe's own box until the block has rendered
           inside it (script below); crawlers and readers without JavaScript
-          keep it. Made by scripts/screenshot-blocks.mjs.
+          keep it. Made by scripts/screenshot-blocks.mjs, one per theme:
+          light-only / dark-only (global.css) hide the other one, and a lazy
+          image that is display: none is not downloaded.
         */}
-        <img
-          src={`/screenshots/blocks/${name}.webp`}
-          alt={`Screenshot of the ${title} block. ${description}`}
-          width="1280"
-          height="800"
-          loading="lazy"
-          decoding="async"
-          class="block-preview-placeholder absolute inset-0 size-full bg-background object-contain object-top"
-          data-block-placeholder
-        />
+        {(["light", "dark"] as const).map(theme => (
+          <img
+            src={`/screenshots/blocks/${name}${theme === "dark" ? "-dark" : ""}.webp`}
+            alt={`Screenshot of the ${title} block${theme === "dark" ? " in dark mode" : ""}. ${description}`}
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              "block-preview-placeholder absolute inset-0 size-full bg-background object-contain object-top",
+              `${theme}-only`,
+            ]}
+            data-block-placeholder
+          />
+        ))}
       </div>
     </div>
     <div class="block-code-panel flex flex-col gap-4">

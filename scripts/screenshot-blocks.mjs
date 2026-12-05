@@ -3,7 +3,9 @@
  * Screenshots every block's full-screen view (/view/<name>) for its block
  * page, so the page carries a static image of the screen that crawlers and
  * readers without JavaScript can see. Writes
- * public/screenshots/blocks/<name>.webp (light theme, 1280x800).
+ * public/screenshots/blocks/<name>.webp (light theme) and <name>-dark.webp
+ * (dark theme), both 1280x800; the block page shows the one that matches the
+ * site theme.
  *
  * Run it after changing how a block looks, then commit the images:
  *   pnpm build && node scripts/screenshot-blocks.mjs [--url http://localhost:4484] [--only <name>]
@@ -71,27 +73,35 @@ const preview = arg("url")
   : await startPreview()
 const browser = await chromium.launch()
 try {
-  const context = await browser.newContext({
-    viewport: VIEWPORT,
-    colorScheme: "light",
-    reducedMotion: "reduce",
-  })
-  await context.addInitScript(() =>
-    localStorage.setItem("starlight-theme", "light"),
-  )
-  const page = await context.newPage()
   mkdirSync(OUT, { recursive: true })
-  for (const name of names) {
-    await page.goto(`${preview.url}/view/${name}`, { waitUntil: "networkidle" })
-    await page.locator("table, [role=grid]").first().waitFor()
-    // The "Built with Niko Table" badge only shows outside the iframe.
-    await page.addStyleTag({ content: "#built-with{display:none!important}" })
-    const png = await page.screenshot()
-    const file = join(OUT, `${name}.webp`)
-    const { size } = await sharp(png)
-      .webp({ quality: WEBP_QUALITY })
-      .toFile(file)
-    console.log(`${name}.webp ${Math.round(size / 1024)} KB`)
+  for (const theme of ["light", "dark"]) {
+    const context = await browser.newContext({
+      viewport: VIEWPORT,
+      colorScheme: theme,
+      reducedMotion: "reduce",
+    })
+    await context.addInitScript(
+      value => localStorage.setItem("starlight-theme", value),
+      theme,
+    )
+    const page = await context.newPage()
+    for (const name of names) {
+      await page.goto(`${preview.url}/view/${name}`, {
+        waitUntil: "networkidle",
+      })
+      await page.locator("table, [role=grid]").first().waitFor()
+      // The "Built with Niko Table" badge only shows outside the iframe.
+      await page.addStyleTag({
+        content: "#built-with{display:none!important}",
+      })
+      const png = await page.screenshot()
+      const fileName = theme === "dark" ? `${name}-dark.webp` : `${name}.webp`
+      const { size } = await sharp(png)
+        .webp({ quality: WEBP_QUALITY })
+        .toFile(join(OUT, fileName))
+      console.log(`${fileName} ${Math.round(size / 1024)} KB`)
+    }
+    await context.close()
   }
 } finally {
   await browser.close()

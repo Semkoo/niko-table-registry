@@ -16,6 +16,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Live previews on every base.** Pick Base UI, Radix UI, React Aria or UI SDK and every preview on the page switches to that build, so you try exactly what you will install.
 - **UI SDK support (experimental).** Niko Table now installs on shadcn's new `ui-sdk` base.
 - **Block screenshots.** Every [block](/blocks) page shows a picture of the screen while its live preview loads.
+  - In dark mode the picture is dark too.
 - **Pick your base in the docs.** A Base UI, Radix UI, React Aria and UI SDK switch on the home page, every [example](/examples/simple-table), every [block](/blocks) and every install step shows the install command for your base. Example code works on every base.
   - Your pick is remembered on every page.
 
@@ -55,9 +56,11 @@ The short version of each release. For every technical detail, see the [full cha
 - **Slider thumbs have names.** Screen readers name the thumbs of a slider filter on Base UI and React Aria.
 - **Search boxes have names.** The search box in the View menu and the filter menus is named after its placeholder on Base UI and Radix UI.
 - **Column menu tips on React Aria.** The help icons in column menus and the Sort menu no longer add an extra Tab stop.
+- **FAQ page layout.** The [FAQ](/getting-started/faq) now lines up with the other docs pages and lists its questions under "On this page".
 
 ### Faster
 
+- **Lighter Installation page.** The [Installation](/getting-started/installation) page is about a third smaller to download. Nothing on it looks different.
 - **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction) now shows the selection right away, instead of about half a second later.
   - Ticking a row checkbox, resizing a column and pinning a column are instant too.
   - Tables that pass `getRowId` or event handlers inline also re-render less.

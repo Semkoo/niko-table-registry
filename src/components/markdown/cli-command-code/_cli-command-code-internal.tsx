@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { Tabs, TabsContent, TabsList } from "@/components/ui/tabs"
 import {
   Tooltip,
   TooltipContent,
@@ -11,18 +12,38 @@ import { CheckIcon, ClipboardIcon, TerminalIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 import { useBase, type Base } from "@/components/markdown/base-switch/bases"
 
-type Command = { label: string; code: string }
+export type Action = "install" | "run"
+
+const PACKAGE_MANAGER_PREFIXES: Record<Action, Record<string, string>> = {
+  install: {
+    pnpm: `pnpm add`,
+    npm: `npm install`,
+    yarn: `yarn add`,
+    bun: `bun add`,
+  },
+  run: {
+    pnpm: `pnpm dlx`,
+    npm: `npx`,
+    yarn: `yarn dlx`,
+    bun: `bunx --bun`,
+  },
+}
 
 export function CliCommandCodeInternal({
-  commands: commandsProp,
+  command,
+  action,
 }: {
-  /** One list, or one per base (the picked base's list shows). */
-  commands: Command[] | Record<Base, Command[]>
+  /** One command, or one per base (the picked base's command shows). */
+  command: string | Record<Base, string>
+  action: Action
 }) {
   const base = useBase()
-  const commands = Array.isArray(commandsProp)
-    ? commandsProp
-    : commandsProp[base]
+  // Built here, not passed in: as props, every command was serialized into
+  // the page once per package manager and base.
+  const picked = typeof command === "string" ? command : command[base]
+  const commands = Object.entries(PACKAGE_MANAGER_PREFIXES[action]).map(
+    ([label, prefix]) => ({ label, code: `${prefix} ${picked}` }),
+  )
   const [selectedTab, setSelectedTab] = useLocalStorage(
     "cli-method",
     commands[0].label,
@@ -61,13 +82,16 @@ export function CliCommandCodeInternal({
             </div>
             <TabsList className="font-mono">
               {commands.map((command, index) => (
-                <TabsTrigger
+                // .nt-pm-tab: shadcn's TabsTrigger class list, once in
+                // global.css (Installation has 380 of these tabs).
+                <TabsPrimitive.Tab
                   key={index}
+                  data-slot="tabs-trigger"
                   value={command.label}
-                  className="data-active:border-input data-active:bg-muted/50"
+                  className="nt-pm-tab"
                 >
                   {command.label}
-                </TabsTrigger>
+                </TabsPrimitive.Tab>
               ))}
             </TabsList>
             <Tooltip open={copyState !== "idle"}>

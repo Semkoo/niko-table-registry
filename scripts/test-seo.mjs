@@ -315,8 +315,12 @@ for (const file of files) {
       fail(`${path}: image ${src} has no width and height`)
   }
   // Block previews live in a noindex iframe: the page needs its own picture.
-  if (/^\/blocks\/[^/]+$/.test(path) && !document.querySelector("main img"))
-    fail(`${path}: block page has no screenshot`)
+  if (/^\/blocks\/[^/]+$/.test(path)) {
+    // One per site theme (light-only / dark-only in global.css).
+    for (const theme of ["light", "dark"])
+      if (!document.querySelector(`main img.${theme}-only[loading=lazy]`))
+        fail(`${path}: block page has no ${theme} screenshot`)
+  }
   for (const href of hrefs) {
     const target = internalPath(href, path)
     if (target === null) continue

@@ -3,23 +3,19 @@
  * Questions and answers. The FAQPage structured data is built from the same
  * list in the page's JSON-LD graph (head.astro), so they always match.
  */
+import { faqSlug } from "@/data/faq"
+
 interface Props {
   items: ReadonlyArray<{ question: string; answer: string }>
 }
 
 const { items } = Astro.props
-
-const slug = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
 ---
 
 <div class="faq">
   {items.map(({ question, answer }) => (
     <>
-      <h2 id={slug(question)}>{question}</h2>
+      <h2 id={faqSlug(question)}>{question}</h2>
       <p set:html={answer} />
     </>
   ))}

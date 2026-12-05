@@ -1,3 +1,4 @@
+import { Toggle } from "@base-ui/react/toggle"
 import {
   Select,
   SelectContent,
@@ -5,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ToggleGroup } from "@/components/ui/toggle-group"
 import {
   BASES,
   setBase,
@@ -57,16 +58,23 @@ export function BaseSwitch() {
           className="nt-switch"
         >
           {BASES.map(({ value, label, experimental }) => (
-            <ToggleGroupItem
+            // .nt-switch-toggle: shadcn's ToggleGroupItem class list, once in
+            // global.css (this switch repeats many times on a page).
+            <Toggle
               key={value}
               value={value}
+              data-slot="toggle-group-item"
+              data-variant="default"
+              data-size="default"
+              data-spacing={0}
+              className="nt-switch-toggle"
               title={
                 experimental ? `${label} support is experimental` : undefined
               }
             >
               {label}
               {experimental ? <ExperimentalMark /> : null}
-            </ToggleGroupItem>
+            </Toggle>
           ))}
         </ToggleGroup>
       </div>

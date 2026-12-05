@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
+import { Tabs, TabsList } from "@/components/ui/tabs"
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 
@@ -33,8 +34,21 @@ export function InstallationTabBar() {
         className="gap-0"
       >
         <TabsList className="nt-switch">
-          <TabsTrigger value="cli">CLI</TabsTrigger>
-          <TabsTrigger value="manual">Manual</TabsTrigger>
+          {/* .nt-switch-tab: shadcn's TabsTrigger class list, once in global.css. */}
+          <TabsPrimitive.Tab
+            data-slot="tabs-trigger"
+            className="nt-switch-tab"
+            value="cli"
+          >
+            CLI
+          </TabsPrimitive.Tab>
+          <TabsPrimitive.Tab
+            data-slot="tabs-trigger"
+            className="nt-switch-tab"
+            value="manual"
+          >
+            Manual
+          </TabsPrimitive.Tab>
         </TabsList>
       </Tabs>
       <BaseSwitch />
