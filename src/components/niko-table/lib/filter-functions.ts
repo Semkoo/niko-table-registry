@@ -305,14 +305,14 @@ const matchesGlobalFilter: AnyFilterFn = (
   // Whitespace-only: nothing was really searched for, so nothing is filtered.
   if (searchValue === "") return true
 
-  // Search across all columns that have filtering enabled
-  return row.getAllCells().some(cell => {
-    const column = cell.column
-
+  // Search across all columns that have filtering enabled. Read values by
+  // column, not through `row.getAllCells()`: that builds and keeps a cell
+  // object per column on every row searched (~500MB at 500k rows x 11).
+  return row.table.getAllLeafColumns().some(column => {
     // Skip columns that have filtering disabled
     if (column.getCanFilter() === false) return false
 
-    const cellValue = cell.getValue()
+    const cellValue = row.getValue(column.id)
 
     // Skip null/undefined values
     if (cellValue == null) return false

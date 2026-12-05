@@ -104,3 +104,17 @@ test("a search checks each cell about once, not once per column", () => {
   // TanStack's filtered model plus one pass for the Status facet counts.
   expect(lower.mock.calls.length).toBeLessThan(cells * 3)
 })
+
+/**
+ * `row.getAllCells()` builds a cell object per column and caches it on the
+ * row, so searching through it kept ~500MB of cells alive at 500k rows. A
+ * search must read values without materializing cells.
+ */
+test("a search does not build cell objects for every row", () => {
+  const ctx = setup()
+  act(() => ctx().table.setGlobalFilter("zzz"))
+  const rows = ctx().table.getCoreRowModel().rows as unknown as {
+    _cellsCache?: unknown
+  }[]
+  expect(rows.filter(r => r._cellsCache)).toHaveLength(0)
+})
