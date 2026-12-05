@@ -172,3 +172,24 @@ test("undo depth shrinks for very large grids", () => {
   }
   expect(undos).toBe(50)
 })
+
+test("removeRow and removeRows both leave one blank row for the last row", () => {
+  for (const remove of ["one", "many"] as const) {
+    const { result } = renderHook(() =>
+      useDataGrid<GridRow>({
+        columnIds: ["a"],
+        createEmptyRow,
+        initialRows: [{ id: "only", a: cell("x") }],
+        initialRowCount: 0,
+      }),
+    )
+    act(() =>
+      remove === "one"
+        ? result.current.removeRow("only")
+        : result.current.removeRows(["only"]),
+    )
+    expect(result.current.rows).toHaveLength(1)
+    expect(result.current.rows[0]!.id).not.toBe("only")
+    expect(result.current.rows[0]!.a).toBeUndefined()
+  }
+})

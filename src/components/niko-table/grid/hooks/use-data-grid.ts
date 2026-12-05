@@ -244,6 +244,7 @@ export interface UseDataGrid<TRow extends GridRow> {
     position: "above" | "below",
     count: number,
   ) => TRow[]
+  /** Delete rows by id. Deleting the last row leaves one blank row. */
   removeRow: (rowId: string) => void
   removeRows: (rowIds: Iterable<string>) => void
   /** Replace every row with blanks (count = seed length or `initialRowCount`). */
@@ -439,27 +440,6 @@ export function useDataGrid<TRow extends GridRow>(
     setEditingCell(ec => (ec && removed(ec.rowId) ? null : ec))
   }, [])
 
-  const removeRow = useCallback(
-    (rowId: string) => {
-      // Decide OUTSIDE the reducer updater (React may defer/replay it): when
-      // the last-row guard blocks the delete, focus/edit state on the
-      // surviving row must be kept — releasing it would silently close an
-      // open editor and drop its draft even though nothing was deleted.
-      if (rows.length <= 1 || !rows.some(r => r.id === rowId)) return
-      dispatch({
-        type: "commit",
-        updater: prev => {
-          if (prev.length <= 1) return prev
-          const next = prev.filter(r => r.id !== rowId)
-          return next.length === prev.length ? prev : next
-        },
-        meta: { kind: "remove", ids: [rowId] },
-      })
-      releaseRemovedRows(id => id === rowId)
-    },
-    [rows, releaseRemovedRows],
-  )
-
   const removeRows = useCallback(
     (rowIds: Iterable<string>) => {
       const ids = new Set(rowIds)
@@ -476,6 +456,13 @@ export function useDataGrid<TRow extends GridRow>(
       releaseRemovedRows(id => ids.has(id))
     },
     [rows, createEmptyRow, makeId, releaseRemovedRows],
+  )
+
+  // One rule for one row or many: the grid never ends up empty, the last row
+  // deleted is replaced by a blank one.
+  const removeRow = useCallback(
+    (rowId: string) => removeRows([rowId]),
+    [removeRows],
   )
 
   // Replace every row with blanks. Row count matches the seed (`initialRows`
