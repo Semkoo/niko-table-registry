@@ -1,0 +1,62 @@
+---
+title: Performance
+description: "Measured speed of Niko Table and Niko Grid with 500,000 and 1,000,000 rows in the browser: click, edit, sort, filter, search and memory, and how we test."
+---
+
+With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The DataTable stress test builds 1,000,000 rows in under a second. This page lists the measured numbers and how they were taken, so you can run the same test yourself.
+
+## How we measured
+
+- **Build:** the production build of this site (`NODE_ENV=production pnpm build`).
+- **Browser:** headless Chromium, driven by Playwright.
+- **Metric:** time from the input event to the next paint, read with the Event Timing API (the same number as Interaction to Next Paint). The browser reports it in 8ms steps.
+- **Samples:** the median of 5 runs per interaction.
+- **Page:** the stress tests on the [home page](/): the Grid tab (Niko Grid) and the Table tab (DataTable with pagination, filters and search).
+- **Script:** `pnpm test:grid-perf` in the [repository](https://github.com/Semkoo/niko-table-registry). Timing depends on the machine, so treat the numbers as a guide and measure on your own hardware.
+
+## Niko Grid with 500,000 rows
+
+Milliseconds from the input to the next paint. Lower is better.
+
+| Base       | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter |
+| ---------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ |
+| Base UI    | 24           | 16         | 232         | 16         | 296        | 440  | 192    |
+| Radix UI   | 16           | 16         | 240         | 16         | 312        | 464  | 248    |
+| React Aria | 24           | 24         | 248         | 32         | 288        | 448  | 208    |
+| UI SDK     | 16           | 16         | 232         | 16         | 304        | 480  | 232    |
+
+- **Drags** (range select, column resize, column reorder, fill handle) keep 16.7ms frames on every base.
+- **Fill handle release** takes about 250ms, down from 936ms.
+- **Scrollbar thumb drag** still drops frames. This is a known gap.
+
+## DataTable with 1,000,000 rows
+
+Measured on the home page Table tab with Base UI.
+
+| Action                     | Time or size |
+| -------------------------- | ------------ |
+| Build the rows and render  | about 0.8s   |
+| Go to the next page        | 48ms         |
+| Sort a column              | about 140ms  |
+| Pick a faceted filter      | about 320ms  |
+| Search, per keystroke      | about 1s     |
+| JavaScript heap afterwards | about 680MB  |
+
+One search over 500,000 rows used to keep about 860MB of memory. It now keeps about 430MB.
+
+## Why Niko Grid stops at 500,000 rows
+
+Chrome caps the height of one element at about 33,554,430 pixels. With 37px rows that is about 906,876 rows, so rows past that point could not be scrolled to. The Niko Grid stress test stops at 500,000 rows. For more data, load it page by page from your server, as in the [Server-Side Grid](/examples/server-side-grid) and [Server-Side Table](/examples/server-side-table) examples.
+
+## Where the speed comes from
+
+- **Virtual scrolling.** Only the rows in view are in the DOM. See the [Virtualization Table](/examples/virtualization-table).
+- **Row ids, not row positions.** Moving the selection re-renders only the cells whose focus changed.
+- **Deferred counts.** Faceted filter counts update right after the table paints, so they never hold up an edit, a search or a filter pick.
+- **Opt-in features.** A Niko Grid feature you do not mount adds no event listeners.
+
+## Related
+
+- [Table or Grid?](/getting-started/table-or-grid)
+- [FAQ](/getting-started/faq)
+- [Changelog](/changelog)

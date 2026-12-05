@@ -33,6 +33,8 @@ export type PageInput = {
   /** BreadcrumbList trail, from getStructuredBreadcrumbs. Ignored on home. */
   crumbs: Crumb[]
   dates?: PageDates
+  /** Questions shown on the page; adds a FAQPage node (answers are HTML). */
+  faq?: ReadonlyArray<{ question: string; answer: string }>
 }
 
 /**
@@ -153,7 +155,21 @@ export function buildGraph(page: PageInput) {
         }),
       }
 
-  return graph([...shared, pageNode, breadcrumb])
+  // Structured data answers are plain text: drop the tags, keep link text.
+  const faqNode = page.faq && {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    isPartOf: { "@id": pageNode["@id"] },
+    mainEntity: page.faq.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answer.replace(/<[^>]+>/g, ""),
+      },
+    })),
+  }
+  return graph([...shared, pageNode, breadcrumb, ...(faqNode ? [faqNode] : [])])
 }
 
 function graph(nodes: object[]) {
