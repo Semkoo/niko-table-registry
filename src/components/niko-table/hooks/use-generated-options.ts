@@ -79,12 +79,15 @@ export function useGeneratedOptions<TData extends RowData>(
   const columnFilters = state.columnFilters
   const globalFilter = state.globalFilter
 
-  // `table.options.columns` in deps so updated `meta.options` (e.g. from
-  // server-side facets) invalidate the memo — `table` ref alone is too stable.
-  const columns = React.useMemo(
-    () => table.getAllColumns(),
-    [table, table.options.columns],
-  )
+  // Deps are what option generation READS, never `table` itself: `useTable`
+  // returns a new `table` on every state change (row selection, sizing,
+  // pinning, sorting), and keying on it re-walked every row each time
+  // (~400ms at 500k rows). Columns (incl. `meta.options`, filter fns) come from
+  // `options.columns`; the global filter fn from `options.globalFilterFn`.
+  const columnDefs = table.options.columns
+  const globalFilterFn = table.options.globalFilterFn
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  const columns = React.useMemo(() => table.getAllColumns(), [columnDefs])
 
   // Extract `coreRows` so async-data row-array identity changes drive recompute;
   // the `table` ref is stable and would otherwise hold stale (empty) results.
@@ -283,7 +286,7 @@ export function useGeneratedOptions<TData extends RowData>(
   }, [
     columns,
     coreRows,
-    table,
+    globalFilterFn,
     dynamicCounts,
     showCounts,
     includeKey,

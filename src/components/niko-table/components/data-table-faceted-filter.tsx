@@ -145,6 +145,11 @@ function useFacetedOptions<TData extends RowData>({
   // Extract `coreRows` so async-data row-array identity drives recompute;
   // `table` ref is stable and would hold stale (empty) results.
   const coreRows = table.getCoreRowModel().rows
+  // Key the memo on what it reads, never on `table`: `table` changes identity
+  // on every state change (row selection, sizing, pinning), and keying on it
+  // re-walked every row each time.
+  const columnDefs = table.options.columns
+  const globalFilterFn = table.options.globalFilterFn
 
   return React.useMemo((): Option[] => {
     if (!column) return []
@@ -193,11 +198,13 @@ function useFacetedOptions<TData extends RowData>({
         formatOptionLabel,
       },
     )
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `table` on purpose: see columnDefs
   }, [
     column,
     options,
     resolvedMetaGenerated,
-    table,
+    columnDefs,
+    globalFilterFn,
     coreRows,
     accessorKey,
     columnFilters,

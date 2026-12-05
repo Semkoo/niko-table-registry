@@ -146,6 +146,23 @@ interface TableRootProps<TData extends RowData> extends Omit<
   onRowSelection?: (selectedRows: TData[]) => void
 }
 
+/**
+ * Latest-ref: a wrapper with a stable identity around a callback prop that
+ * may be a new function every render. It calls the latest one; its identity
+ * changes only when the prop is added or removed (undefined stays undefined).
+ */
+function useLatestCallback<TArgs extends unknown[], TReturn>(
+  fn: ((...args: TArgs) => TReturn) | undefined,
+): ((...args: TArgs) => TReturn) | undefined {
+  const ref = React.useRef(fn)
+  ref.current = fn
+  const has = fn !== undefined
+  return React.useMemo(
+    () => (has ? (...args: TArgs) => ref.current!(...args) : undefined),
+    [has],
+  )
+}
+
 // Internal component that handles hooks for direct props mode
 function DataTableRootInternal<TData extends RowData>({
   columns,
@@ -153,20 +170,21 @@ function DataTableRootInternal<TData extends RowData>({
   children,
   className,
   config,
-  getRowId,
   isLoading,
-  onGlobalFilterChange,
-  onPaginationChange,
-  onSortingChange,
-  onColumnVisibilityChange,
-  onColumnFiltersChange,
-  onRowSelectionChange,
-  onExpandedChange,
-  onGroupingChange,
-  onColumnOrderChange,
-  onColumnPinningChange,
-  onColumnSizingChange,
-  onRowSelection,
+  // Callback props, read through `useLatestCallback` below.
+  getRowId: getRowIdProp,
+  onGlobalFilterChange: onGlobalFilterChangeProp,
+  onPaginationChange: onPaginationChangeProp,
+  onSortingChange: onSortingChangeProp,
+  onColumnVisibilityChange: onColumnVisibilityChangeProp,
+  onColumnFiltersChange: onColumnFiltersChangeProp,
+  onRowSelectionChange: onRowSelectionChangeProp,
+  onExpandedChange: onExpandedChangeProp,
+  onGroupingChange: onGroupingChangeProp,
+  onColumnOrderChange: onColumnOrderChangeProp,
+  onColumnPinningChange: onColumnPinningChangeProp,
+  onColumnSizingChange: onColumnSizingChangeProp,
+  onRowSelection: onRowSelectionProp,
   // Destructured by name so the `tableOptions` memo depends on stable values
   // — depending on the whole `rest` bag invalidated the memo every render
   // and triggered the "state update on a component that hasn't mounted yet"
@@ -186,6 +204,26 @@ function DataTableRootInternal<TData extends RowData>({
   columns: DataTableColumns<TData>
   data: TData[]
 }) {
+  // Callers usually pass these inline (`getRowId={r => r.id}`), so each is a
+  // new function every render. They feed `tableOptions`; as memo deps they
+  // rebuilt it on every parent render, `useTable` then returned a new `table`,
+  // and every memo keyed on it re-ran (~400ms per grid click at 500k rows).
+  const getRowId = useLatestCallback(getRowIdProp)
+  const onGlobalFilterChange = useLatestCallback(onGlobalFilterChangeProp)
+  const onPaginationChange = useLatestCallback(onPaginationChangeProp)
+  const onSortingChange = useLatestCallback(onSortingChangeProp)
+  const onColumnVisibilityChange = useLatestCallback(
+    onColumnVisibilityChangeProp,
+  )
+  const onColumnFiltersChange = useLatestCallback(onColumnFiltersChangeProp)
+  const onRowSelectionChange = useLatestCallback(onRowSelectionChangeProp)
+  const onExpandedChange = useLatestCallback(onExpandedChangeProp)
+  const onGroupingChange = useLatestCallback(onGroupingChangeProp)
+  const onColumnOrderChange = useLatestCallback(onColumnOrderChangeProp)
+  const onColumnPinningChange = useLatestCallback(onColumnPinningChangeProp)
+  const onColumnSizingChange = useLatestCallback(onColumnSizingChangeProp)
+  const onRowSelection = useLatestCallback(onRowSelectionProp)
+
   // Memoize so `columns.some()` only runs when the columns array changes.
   const hasSelectColumn = React.useMemo(
     () => columns?.some(col => col.id === SYSTEM_COLUMN_IDS.SELECT) ?? false,
@@ -379,8 +417,11 @@ function DataTableRootInternal<TData extends RowData>({
   )
 
   // O(1) row-by-id lookup; Array.find()-per-selection is O(n × m) — ~500ms lag
-  // at 10k rows × 100 selected.
+  // at 10k rows × 100 selected. Built only when `onRowSelection` reads it: it
+  // walks every row on each data change.
+  const hasOnRowSelection = onRowSelection !== undefined
   const rowIdMap = React.useMemo(() => {
+    if (!hasOnRowSelection) return null
     const map = new Map<string, TData>()
     data?.forEach((row, idx) => {
       const rowId =
@@ -390,7 +431,7 @@ function DataTableRootInternal<TData extends RowData>({
       map.set(rowId, row)
     })
     return map
-  }, [data, getRowId])
+  }, [data, getRowId, hasOnRowSelection])
 
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
@@ -498,7 +539,7 @@ function DataTableRootInternal<TData extends RowData>({
     if (!onRowSelection) return
     const selectedRows = Object.keys(rowSelection)
       .filter(key => rowSelection[key])
-      .map(key => rowIdMap.get(key))
+      .map(key => rowIdMap?.get(key))
       .filter((row): row is TData => row !== undefined)
     onRowSelection(selectedRows)
   }, [rowSelection, rowIdMap, onRowSelection])

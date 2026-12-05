@@ -420,17 +420,20 @@ function FilterToolbar() {
 function RowSelectionBar() {
   const { table } = useDataTable<GridRow>()
   const { grid } = useDataGridContext<GridRow>()
-  const selected = table.getSelectedRowModel().rows
+  // Ids straight from the selection state: `getSelectedRowModel()` walks
+  // every row, on every tick of a row checkbox.
+  const rowSelection = table.state.rowSelection
+  const selectedIds = Object.keys(rowSelection).filter(id => rowSelection[id])
   return (
     <DataTableSelectionBar
-      selectedCount={selected.length}
+      selectedCount={selectedIds.length}
       onClear={() => table.resetRowSelection()}
     >
       <Button
         variant="destructive"
         size="sm"
         onClick={() => {
-          grid.removeRows(selected.map(r => r.id))
+          grid.removeRows(selectedIds)
           table.resetRowSelection()
         }}
       >
