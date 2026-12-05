@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { blockCategories, blocks } from "../blocks"
 
 describe("blocks", () => {
-  it("gives every block a category the /blocks/ page shows", () => {
+  it("gives every block a category the /blocks page shows", () => {
     for (const block of blocks) {
       expect(blockCategories, block.name).toContain(block.category)
     }

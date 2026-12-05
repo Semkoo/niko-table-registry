@@ -10,7 +10,7 @@ Use `useDataGrid` for the grid engine. Use `useGridChanges` to track edits for s
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid/hooks`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/data-grid/overview/core/">Core ↗</DocsLink>
+  <DocsLink href="/data-grid/overview/core">Core ↗</DocsLink>
 </div>
 
 ### useDataGrid
@@ -19,7 +19,7 @@ The headless engine. It holds rows, focus, selection, editing, and undo/redo. It
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-data-grid.ts`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/data-grid/api/">API Reference ↗</DocsLink>
+  <DocsLink href="/data-grid/api">API Reference ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -51,22 +51,22 @@ const grid = useDataGrid<TRow extends GridRow>({
 
 #### Return values (high level)
 
-| Field                                                                             | Purpose                                                            |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `rows`                                                                            | Pass to `DataTableRoot data`                                       |
-| `lastCommit`                                                                      | Last change signal. See [Persistence](/examples/persistence-grid/) |
-| `focusedCell` / `editingCell` / `selectionAnchor`                                 | Cursor + range by `{ rowId, columnId }`                            |
-| `selectCell` / `deselect` / `extendSelectionTo`                                   | Move, clear, or extend selection (all leave edit mode)             |
-| `startEditing` / `stopEditing`                                                    | Open / close the editor                                            |
-| `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                              |
-| `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                           |
-| `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                            |
+| Field                                                                             | Purpose                                                           |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `rows`                                                                            | Pass to `DataTableRoot data`                                      |
+| `lastCommit`                                                                      | Last change signal. See [Persistence](/examples/persistence-grid) |
+| `focusedCell` / `editingCell` / `selectionAnchor`                                 | Cursor + range by `{ rowId, columnId }`                           |
+| `selectCell` / `deselect` / `extendSelectionTo`                                   | Move, clear, or extend selection (all leave edit mode)            |
+| `startEditing` / `stopEditing`                                                    | Open / close the editor                                           |
+| `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                             |
+| `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                          |
+| `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                           |
 
-`updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid/).
+`updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid).
 
 ### useGridColumns
 
-Manages column specs at runtime for [Dynamic Columns](/examples/dynamic-columns-grid/).
+Manages column specs at runtime for [Dynamic Columns](/examples/dynamic-columns-grid).
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-grid-columns.ts`} external>Source Code ↗</DocsLink>
@@ -84,7 +84,7 @@ Separate install: `@niko-table/data-table-grid-changes`. It reads `grid.lastComm
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-grid-changes.ts`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/examples/persistence-grid/">Persistence ↗</DocsLink>
+  <DocsLink href="/examples/persistence-grid">Persistence ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers

@@ -64,7 +64,7 @@ We do not claim WCAG certification from a third party. Complex tables (virtualiz
 
 - `DataTable` has a full-width **`overflow-auto`** scroll area, so wide tables scroll on small screens.
 - Popovers and filter panels fit the viewport width.
-- **`DataTableAside`** (optional) adds a collapsible detail panel. See [Aside Table](/examples/aside-table/).
+- **`DataTableAside`** (optional) adds a collapsible detail panel. See [Aside Table](/examples/aside-table).
 - Toolbars are plain flex layouts. Wrap or hide filters on mobile in your app.
 
 ## How It Works
@@ -136,12 +136,12 @@ TanStack Table v9 works the same way. v8 put every behavior in `useReactTable`. 
 | **Toolbar**         | `DataTableToolbarSection` + any of search, faceted, filter menu, view menu, clear           | Omitted entirely for minimal tables                                                               |
 | **Table shell**     | `DataTable` with `height` / `max-h-*` when virtualizing                                     | Virtualizer needs a bounded scroll container                                                      |
 | **Header / body**   | Regular: `DataTableHeader` + `DataTableBody`                                                | Default path                                                                                      |
-|                     | Virtualized: `DataTableVirtualizedHeader` + `DataTableVirtualizedBody`                      | [100k+ rows](/examples/virtualization-table/)                                                     |
+|                     | Virtualized: `DataTableVirtualizedHeader` + `DataTableVirtualizedBody`                      | [100k+ rows](/examples/virtualization-table)                                                      |
 |                     | Row DnD: `DataTableRowDndProvider` (outside table) + `DataTableDndBody`                     | Do **not** combine with sort/filter                                                               |
 |                     | Column DnD: `DataTableColumnDndProvider` + draggable headers/cells                          | Safe with other features                                                                          |
 | **Loading / empty** | `DataTableSkeleton`, `DataTableEmptyBody` or composable empty pieces                        | Siblings inside the body                                                                          |
 | **Footer**          | `DataTablePagination`, `DataTableSelectionBar`                                              | Optional                                                                                          |
-| **Row actions**     | One `RowMenu*` component + `useDataTableRow` in kebab **and** `DataTableRowContextMenuSlot` | [Row context menu](/examples/row-context-menu-table/)                                             |
+| **Row actions**     | One `RowMenu*` component + `useDataTableRow` in kebab **and** `DataTableRowContextMenuSlot` | [Row context menu](/examples/row-context-menu-table)                                              |
 | **Escape hatch**    | `Table*` filters with your own `table` instance                                             | Custom layouts without context                                                                    |
 
 `DataTableRoot` **detects features** from its children (`detectFeaturesFromChildren`). Pagination, filtering and sorting turn on when you add the matching components. You rarely need a big config object.
@@ -290,21 +290,21 @@ const columns: DataTableColumnDef<User>[] = [
 
 Ready to start?
 
-1. **[Installation](/getting-started/installation/)** - Set up your project
-2. **[Simple Table](/examples/simple-table/)** - Your first table
-3. **[Basic Table](/examples/basic-table/)** - Add common features
-4. **[Search Table](/examples/search-table/)** - Add search
-5. **[Faceted Filter Table](/examples/faceted-filter-table/)** - Column filters
-6. **[Advanced Table](/examples/advanced-table/)** - All features
+1. **[Installation](/getting-started/installation)** - Set up your project
+2. **[Simple Table](/examples/simple-table)** - Your first table
+3. **[Basic Table](/examples/basic-table)** - Add common features
+4. **[Search Table](/examples/search-table)** - Add search
+5. **[Faceted Filter Table](/examples/faceted-filter-table)** - Column filters
+6. **[Advanced Table](/examples/advanced-table)** - All features
 
 ## Community
 
 Questions, ideas or fixes?
 
 - <a href={GITHUB_REPO_URL}>GitHub Repository</a> - Give it a star
-- [Contributing Guide](/contributing/) - How to help
-- [Feature Requests](/contributing/feature-request/) - Ask for a feature
-- [Component Requests](/contributing/component-request/) - Ask for a component
+- [Contributing Guide](/contributing) - How to help
+- [Feature Requests](/contributing/feature-request) - Ask for a feature
+- [Component Requests](/contributing/component-request) - Ask for a component
 
 ## Credits
 

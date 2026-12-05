@@ -18,7 +18,7 @@ import { GITHUB_REPO_URL } from "@/data/env"
   >
     Source ↗
   </DocsLink>
-  <DocsLink href="/contributing/documentation-guidelines/">Docs guidelines ↗</DocsLink>
+  <DocsLink href="/contributing/documentation-guidelines">Docs guidelines ↗</DocsLink>
 </div>
 
 An **agent skill** is a small package of instructions that your AI assistant loads when you work on Niko Table. Install it once. It guides the model to:
@@ -88,19 +88,19 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 ## What the skill teaches
 
-| Topic             | Guidance                                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Composition**   | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. Virtualized body for large lists.                         |
-| **Imports**       | Direct file paths only (`@/components/niko-table/core/...`). No barrel `index` exports.                                            |
-| **Layers**        | `DataTable*` (context) vs `Table*` (direct `table` prop)                                                                           |
-| **Filters / DnD** | Toolbar and column menus. Row DnD needs `getRowId` and must not mix with sort or filter.                                           |
-| **Server / URL**  | `manualPagination` / `pageCount` / `totalCount`; nuqs for shareable state                                                          |
-| **Niko Grid**     | `useDataGrid`, `<DataGrid>` and typed cells. Opt-in children. Edits addressed by id. Links to [Basic Grid](/examples/basic-grid/). |
+| Topic             | Guidance                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Composition**   | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. Virtualized body for large lists.                        |
+| **Imports**       | Direct file paths only (`@/components/niko-table/core/...`). No barrel `index` exports.                                           |
+| **Layers**        | `DataTable*` (context) vs `Table*` (direct `table` prop)                                                                          |
+| **Filters / DnD** | Toolbar and column menus. Row DnD needs `getRowId` and must not mix with sort or filter.                                          |
+| **Server / URL**  | `manualPagination` / `pageCount` / `totalCount`; nuqs for shareable state                                                         |
+| **Niko Grid**     | `useDataGrid`, `<DataGrid>` and typed cells. Opt-in children. Edits addressed by id. Links to [Basic Grid](/examples/basic-grid). |
 
 Most `DataTableRoot` config is **auto-detected** from the components you mount. Pass `config` only to override it, or for manual and server-side modes.
 
 <Aside type="tip">
-  For API details and runnable demos, the skill should point to this site. It should not invent its own API. See [Examples](/examples/) and [Niko Grid Examples](/data-grid/examples/).
+  For API details and runnable demos, the skill should point to this site. It should not invent its own API. See [Examples](/examples) and [Niko Grid Examples](/data-grid/examples).
 </Aside>
 
 ## How it works
@@ -112,8 +112,8 @@ Most `DataTableRoot` config is **auto-detected** from the components you mount. 
 
 ## Next
 
-- [Installation](/getting-started/installation/) - Set up `@niko-table` and install core
-- [Components](/getting-started/components/) - Full registry catalog
-- [Simple Table](/examples/simple-table/) and [Basic Grid](/examples/basic-grid/) - Reference examples
-- [Documentation Guidelines](/contributing/documentation-guidelines/) - How we write docs and examples
+- [Installation](/getting-started/installation) - Set up `@niko-table` and install core
+- [Components](/getting-started/components) - Full registry catalog
+- [Simple Table](/examples/simple-table) and [Basic Grid](/examples/basic-grid) - Reference examples
+- [Documentation Guidelines](/contributing/documentation-guidelines) - How we write docs and examples
 - [skills.sh: niko-table-best-practices](https://skills.sh/Semkoo/niko-table-registry/niko-table-best-practices) - Skill listing

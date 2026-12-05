@@ -19,7 +19,7 @@ Lets each row open an inline detail area behind a chevron toggle. It can hold an
 
 The Row Expansion Table lets users expand a row to see more details inline. It shows extra information without leaving the page or opening a modal.
 
-This is not a [Tree Table](/examples/tree-table/) (nested `getSubRows`) or [Grouping](/examples/grouping-table/) (column buckets). Expansion here opens an **inline detail panel** for one flat row.
+This is not a [Tree Table](/examples/tree-table) (nested `getSubRows`) or [Grouping](/examples/grouping-table) (column buckets). Expansion here opens an **inline detail panel** for one flat row.
 
 ## Installation
 
@@ -31,9 +31,9 @@ This example also uses `card` and `separator` from Shadcn UI:
 
 <CliCommandCode action="run" command="shadcn@latest add card separator" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
-For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation/).
+For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation).
 
 ## Prerequisites
 
@@ -556,12 +556,12 @@ excludeColumns={["expand"] as unknown as (keyof Order)[]}
 
 **❌ Consider other options when:**
 
-- The data is parent and child rows: use [Tree Table](/examples/tree-table/)
-- You want to bucket flat rows by column values: use [Grouping Table](/examples/grouping-table/)
-- The expanded content is very large or always visible: use [Aside Table](/examples/aside-table/)
+- The data is parent and child rows: use [Tree Table](/examples/tree-table)
+- You want to bucket flat rows by column values: use [Grouping Table](/examples/grouping-table)
+- The expanded content is very large or always visible: use [Aside Table](/examples/aside-table)
 
 ## Next Steps
 
-- [Aside Table](/examples/aside-table/): show details in a sidebar
-- [Tree Table](/examples/tree-table/): nested data with `getSubRows`
-- [Grouping Table](/examples/grouping-table/): bucket flat rows by column values
+- [Aside Table](/examples/aside-table): show details in a sidebar
+- [Tree Table](/examples/tree-table): nested data with `getSubRows`
+- [Grouping Table](/examples/grouping-table): bucket flat rows by column values

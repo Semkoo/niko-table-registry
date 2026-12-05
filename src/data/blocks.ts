@@ -128,7 +128,7 @@ export const blocks = [
   },
 ] as const
 
-/** Categories in the order the /blocks/ page shows them. */
+/** Categories in the order the /blocks page shows them. */
 export const blockCategories = [
   "Base",
   "Filtering",

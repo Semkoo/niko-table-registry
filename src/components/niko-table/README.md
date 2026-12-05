@@ -6,7 +6,7 @@ Composable, shadcn-compatible data table source you copy into your project. Buil
 
 Full docs and live examples: **[niko-table.com](https://niko-table.com)**
 
-This folder is the source that the registry ships. Prefer installing via the CLI (`@niko-table/...`) or following [Manual Installation](https://niko-table.com/getting-started/manual-installation/).
+This folder is the source that the registry ships. Prefer installing via the CLI (`@niko-table/...`) or following [Manual Installation](https://niko-table.com/getting-started/manual-installation).
 
 ## What lives here
 
@@ -97,7 +97,7 @@ Under `grid/`:
 - **Cells**: display shell + typed editors (`GridTextCell`, …)
 - **Hooks / types / config**: persistence helpers, column APIs, shortcuts metadata
 
-Mount only the children you need under `<DataGrid>`. Unmounted features attach no listeners. See [Niko Grid introduction](https://niko-table.com/data-grid/introduction/).
+Mount only the children you need under `<DataGrid>`. Unmounted features attach no listeners. See [Niko Grid introduction](https://niko-table.com/data-grid/introduction).
 
 ## Minimal usage
 
@@ -163,15 +163,15 @@ Define row actions once as a declarative component using `useDataTableRow` + `Ro
 
 ## Docs map
 
-| Topic               | Link                                                 |
-| ------------------- | ---------------------------------------------------- |
-| Introduction        | https://niko-table.com/getting-started/introduction/ |
-| Installation        | https://niko-table.com/getting-started/installation/ |
-| Components catalog  | https://niko-table.com/getting-started/components/   |
-| Table overview      | https://niko-table.com/niko-table/overview/core/     |
-| Niko Grid           | https://niko-table.com/data-grid/introduction/       |
-| Changelog (package) | [./CHANGELOG.md](./CHANGELOG.md)                     |
-| Site changelog      | https://niko-table.com/changelog/                    |
+| Topic               | Link                                                |
+| ------------------- | --------------------------------------------------- |
+| Introduction        | https://niko-table.com/getting-started/introduction |
+| Installation        | https://niko-table.com/getting-started/installation |
+| Components catalog  | https://niko-table.com/getting-started/components   |
+| Table overview      | https://niko-table.com/niko-table/overview/core     |
+| Niko Grid           | https://niko-table.com/data-grid/introduction       |
+| Changelog (package) | [./CHANGELOG.md](./CHANGELOG.md)                    |
+| Site changelog      | https://niko-table.com/changelog                    |
 
 ## Related notes in this folder
 

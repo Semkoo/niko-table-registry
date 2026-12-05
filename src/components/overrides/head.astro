@@ -1,13 +1,14 @@
 ---
 import { getBreadcrumbs } from "@/lib/breadcrumbs"
 import { ogImagePath } from "@/lib/og-image"
+import { pagePath } from "@/lib/page-path"
 const { head } = Astro.locals.starlightRoute
 const { title, description } = Astro.locals.starlightRoute.entry.data
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href
-const pathname = Astro.url.pathname
+const pathname = pagePath(Astro.url.pathname)
+const canonicalUrl = new URL(pathname, Astro.site).href
 // Served for every missing URL with status 404: no canonical, never indexed.
 const isNotFound = Astro.locals.starlightRoute.entry.id === "404"
-const isHomePage = pathname === "/" || pathname === ""
+const isHomePage = pathname === "/"
 const ogImageUrl = new URL(ogImagePath(pathname), Astro.site).href
 const ogImageKeys = ["og:image", "og:image:secure_url", "twitter:image"]
 const isExamplePage = pathname.startsWith("/examples/")
@@ -41,6 +42,10 @@ const processedHead = head
   })
   .map(h => {
     if (h.tag !== "meta" || typeof h.attrs !== "object") return h
+    // Starlight's og:url keeps the built file's ".html".
+    if (h.attrs.property === "og:url") {
+      return { ...h, attrs: { ...h.attrs, content: canonicalUrl } }
+    }
     if (h.attrs.property === "og:type" && isHomePage) {
       return { ...h, attrs: { ...h.attrs, content: "website" } }
     }

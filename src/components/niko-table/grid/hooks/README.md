@@ -16,4 +16,4 @@ import { useDataGrid } from "@/components/niko-table/grid/hooks/use-data-grid"
 import { useGridChanges } from "@/components/niko-table/grid/hooks/use-grid-changes"
 ```
 
-Provider / shell: [`../core/`](../core/). Parent [README](../README.md) · [Hooks docs](https://niko-table.com/data-grid/overview/hooks/)
+Provider / shell: [`../core/`](../core/). Parent [README](../README.md) · [Hooks docs](https://niko-table.com/data-grid/overview/hooks)

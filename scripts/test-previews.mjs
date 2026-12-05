@@ -44,10 +44,10 @@ const PHONE = { width: 390, height: 844 }
 /** Pages whose popups are checked on a phone too: the filter-heavy ones. */
 const PHONE_PAGES = new Set([
   "/",
-  "/examples/advanced-table/",
-  "/examples/advanced-inline-table/",
-  "/examples/faceted-filter-table/",
-  "/examples/advanced-nuqs-table/",
+  "/examples/advanced-table",
+  "/examples/advanced-inline-table",
+  "/examples/faceted-filter-table",
+  "/examples/advanced-nuqs-table",
 ])
 const TIMEOUT = 60_000
 const POPUP_TIMEOUT = 5_000
@@ -62,11 +62,11 @@ const POPUP =
  */
 const NO_FINGERPRINT = new Map([
   // Plain table: no popup, no checkbox.
-  ["/examples/simple-table/", ["base", "radix", "aria", "ui-sdk"]],
+  ["/examples/simple-table", ["base", "radix", "aria", "ui-sdk"]],
   // Only row drag handles and closed context menu triggers.
-  ["/examples/row-dnd-table/", ["base", "radix", "ui-sdk"]],
-  ["/examples/basic-grid/", ["base"]],
-  ["/examples/persistence-grid/", ["base"]],
+  ["/examples/row-dnd-table", ["base", "radix", "ui-sdk"]],
+  ["/examples/basic-grid", ["base"]],
+  ["/examples/persistence-grid", ["base"]],
 ])
 
 function arg(name) {
@@ -95,13 +95,13 @@ function pages() {
       const slug = relative(DOCS, path)
         .replace(/\.mdx$/, "")
         .replace(/(^|\/)index$/, "")
-      return slug ? `/${slug}/` : "/"
+      return slug ? `/${slug}` : "/"
     })
   const blocks = [
     ...readFileSync(join(repo, "src/data/blocks.ts"), "utf8").matchAll(
       /^\s+name: "([a-z-]+)"/gm,
     ),
-  ].map(m => `/blocks/${m[1]}/`)
+  ].map(m => `/blocks/${m[1]}`)
   // `?demo=grid`: the homepage's Grid tab (the Table tab is the default).
   return [...new Set(["/", "/?demo=grid", ...docs.sort(), ...blocks])]
 }

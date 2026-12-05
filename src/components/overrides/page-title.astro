@@ -2,6 +2,7 @@
 import fs from "node:fs/promises"
 import { CopyPageButtonInternal } from "./_copy-page-button-internal"
 import { getBreadcrumbs } from "@/lib/breadcrumbs"
+import { pagePath } from "@/lib/page-path"
 
 const PAGE_TITLE_ID = "_top"
 
@@ -20,9 +21,10 @@ try {
   rawMarkdown = ""
 }
 
-const pageUrl = Astro.url.href
+const pathname = pagePath(Astro.url.pathname)
+const pageUrl = new URL(pathname, Astro.url).href
 
-const crumbs = getBreadcrumbs(starlightRoute.sidebar, Astro.url.pathname, title)
+const crumbs = getBreadcrumbs(starlightRoute.sidebar, pathname, title)
 ---
 
 {template === "doc" && (

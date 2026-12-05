@@ -741,7 +741,7 @@ A standalone pin menu for the column header. It is a button.
 
 ##### DataTableColumnGroupOptions
 
-Group options to put inside `DataTableColumnActions`. Shows **Group by** and **Stop grouping by**. Feature detection turns on `getGroupedRowModel` and expand/collapse. For nested data, use a [Tree Table](/examples/tree-table/) (`getSubRows`) instead. Do not combine the two.
+Group options to put inside `DataTableColumnActions`. Shows **Group by** and **Stop grouping by**. Feature detection turns on `getGroupedRowModel` and expand/collapse. For nested data, use a [Tree Table](/examples/tree-table) (`getSubRows`) instead. Do not combine the two.
 
 | Name            | Type      | Default | Description                                       |
 | --------------- | --------- | ------- | ------------------------------------------------- |
@@ -1040,7 +1040,7 @@ Opt-in column resizing. Put `<DataTableColumnResize />` inside `DataTableRoot` t
 - **Header-fit (on by default):** columns you have not resized are at least as wide as their header label, so labels are not cut off.
 - **Drag preview:** a guide line shows the drag. The new width applies on release (`columnResizeMode: "onEnd"`).
 
-See the [Column Resize Table](/examples/column-resize-table/) example.
+See the [Column Resize Table](/examples/column-resize-table) example.
 
 ```tsx showLineNumbers
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
@@ -1073,7 +1073,7 @@ An opt-in marker that swaps the single flex column for an even split.
 - **Re-fits:** when the container grows.
 - **Backs off:** once the user resizes a column or a saved `columnSizing` is restored. Manual and saved widths win.
 
-See [Auto-fit](/examples/column-resize-table/#auto-fit).
+See [Auto-fit](/examples/column-resize-table#auto-fit).
 
 ```tsx showLineNumbers
 import { DataTableColumnAutoFit } from "@/components/niko-table/components/data-table-column-auto-fit"
@@ -1254,7 +1254,7 @@ The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin(
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-group.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`. Wraps `TableColumnGroup` from `filters/`. See [Grouping Table](/examples/grouping-table/). This is not a [Tree Table](/examples/tree-table/) (`getSubRows`). Use one or the other per table.
+The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`. Wraps `TableColumnGroup` from `filters/`. See [Grouping Table](/examples/grouping-table). This is not a [Tree Table](/examples/tree-table) (`getSubRows`). Use one or the other per table.
 
 ### data-table-column-filter
 

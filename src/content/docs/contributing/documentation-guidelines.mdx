@@ -20,7 +20,7 @@ Keep **API and overview** pages apart from **runnable examples**. Do not put the
 
 **Niko Grid** overview pages mirror the source tree (`grid/components`, `grid/core`, `grid/hooks`, …). Put feature walkthroughs with a live demo under **Niko Grid Examples**, not overview.
 
-Reference: [Basic Grid](/examples/basic-grid/) is a small grid example that follows this guide.
+Reference: [Basic Grid](/examples/basic-grid) is a small grid example that follows this guide.
 
 ## File layout
 
@@ -70,7 +70,7 @@ src/registry/new-york/examples/niko-table/
    - A missing file throws Starlight’s `The slug "…" specified in the Starlight sidebar config does not exist` error.
    - If the file exists and the error stays, clear `.astro/` and restart `pnpm dev`.
 
-5. **Gallery**: add `{ slug, demo }` to the right group in `src/data/example-gallery.ts`. Use the page's main `CodePreview` demo. It then shows as a live card on [Table Examples](/examples/) or [Grid Examples](/data-grid/examples/).
+5. **Gallery**: add `{ slug, demo }` to the right group in `src/data/example-gallery.ts`. Use the page's main `CodePreview` demo. It then shows as a live card on [Table Examples](/examples) or [Grid Examples](/data-grid/examples).
 
    - A new group also needs a `## Heading` and `<ExampleGallery group="…" />` on one of those two pages. This puts it in "On this page".
    - `src/data/__tests__/example-gallery.test.ts` fails if an example page is missing from the gallery. It also fails if the gallery lists a page or demo that does not exist.
@@ -82,7 +82,7 @@ src/registry/new-york/examples/niko-table/
 
 ## Changelog
 
-The [Changelog](/changelog/) page is for readers. Keep it plain and short. Put full technical detail in `CHANGELOG.md` at the repo root.
+The [Changelog](/changelog) page is for readers. Keep it plain and short. Put full technical detail in `CHANGELOG.md` at the repo root.
 
 - Lead with what changed for the user.
 - One bold lead-in and one short sentence per bullet. Extra facts go in sub-bullets.
@@ -106,7 +106,7 @@ The [Changelog](/changelog/) page is for readers. Keep it plain and short. Put f
 
 ### Links
 
-Use trailing slashes in hardcoded `href`s and markdown links, e.g. `/examples/basic-grid/`. Dev accepts both with `trailingSlash: "ignore"`. Slashed links match production directory URLs.
+Write hardcoded `href`s and markdown links without a trailing slash, e.g. `/examples/basic-grid`. That is the page's own URL; `/examples/basic-grid/` redirects to it, and `pnpm test:seo` fails on a link that ends with a slash.
 
 ### Punctuation
 
@@ -129,6 +129,6 @@ Scroll restore for the theme sidebar lives in `src/components/overrides/head.ast
 
 ## Related
 
-- [Contributing Code](/contributing/contributing-code/): fork, branch, registry build
-- [Component Request](/contributing/component-request/) and [Feature Request](/contributing/feature-request/)
+- [Contributing Code](/contributing/contributing-code): fork, branch, registry build
+- [Component Request](/contributing/component-request) and [Feature Request](/contributing/feature-request)
 - [CLAUDE.md](https://github.com/Semkoo/niko-table-registry/blob/main/CLAUDE.md): component layers and registry rules

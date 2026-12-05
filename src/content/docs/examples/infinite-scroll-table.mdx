@@ -16,7 +16,7 @@ Loads more rows when the user scrolls to the bottom, by calling your `loadMore` 
 </CollapsiblePreview>
 
 :::caution[Prefer the virtualized variant]
-For most infinite-scroll tables, use the [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table/) instead. This version renders **every loaded row to the DOM**. After a few hundred pages you have thousands of DOM nodes and the browser slows down. The virtualized variant renders only visible rows, so performance stays flat.
+For most infinite-scroll tables, use the [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table) instead. This version renders **every loaded row to the DOM**. After a few hundred pages you have thousands of DOM nodes and the browser slows down. The virtualized variant renders only visible rows, so performance stays flat.
 
 Use this version only when your total dataset is small (under ~200 rows), or you have a reason to avoid virtualization (for example, variable row heights that don't work well with `estimateSize`).
 :::
@@ -40,7 +40,7 @@ Install the DataTable core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## Prerequisites
 
@@ -241,16 +241,16 @@ const loadMore = React.useCallback(async () => {
 - You need variable row heights that don't work well with `estimateSize`
 - You want the simplest setup, with no `@tanstack/react-virtual` dependency
 
-**⚠️ For most infinite-scroll tables, use the [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table/) instead.** It renders only visible rows, so performance stays flat even after thousands of rows load.
+**⚠️ For most infinite-scroll tables, use the [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table) instead.** It renders only visible rows, so performance stays flat even after thousands of rows load.
 
 **❌ Don't use Infinite Scroll Table when:**
 
 - You need client-side sorting or filtering across the whole dataset (you can't sort rows you haven't fetched). Use server-side sort and filter, or fetch all rows upfront
 - Users need to bookmark or link to a specific row (infinite scroll has no stable page URLs)
-- The dataset fits in one request (use [Basic Table](/examples/basic-table/))
+- The dataset fits in one request (use [Basic Table](/examples/basic-table))
 
 ## Next Steps
 
-- [Virtualization Table](/examples/virtualization-table/): for large datasets already fully loaded
-- [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table/): combine both for massive paginated datasets
-- [Server-Side Table](/examples/server-side-table/): when you need server-driven sort/filter with traditional pagination
+- [Virtualization Table](/examples/virtualization-table): for large datasets already fully loaded
+- [Infinite Scroll Virtualized Table](/examples/infinite-scroll-virtualized-table): combine both for massive paginated datasets
+- [Server-Side Table](/examples/server-side-table): when you need server-driven sort/filter with traditional pagination

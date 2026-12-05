@@ -35,7 +35,7 @@ Install the DataTable core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## Prerequisites
 
@@ -56,7 +56,7 @@ type Product = {
 
 ### Deterministic mock data generator
 
-Like the non-virtualized [Infinite Scroll Table](/examples/infinite-scroll-table/), the mock generator is fully deterministic: index-based values, no `Math.random()`, no `Date.now()`. That keeps the example safe to copy into a Next.js or RSC app without server/client hydration mismatches.
+Like the non-virtualized [Infinite Scroll Table](/examples/infinite-scroll-table), the mock generator is fully deterministic: index-based values, no `Math.random()`, no `Date.now()`. That keeps the example safe to copy into a Next.js or RSC app without server/client hydration mismatches.
 
 ```tsx showLineNumbers title="mock-data.ts"
 const CATEGORIES = [
@@ -278,12 +278,12 @@ No extra boilerplate: `isFetching` comes straight from the query, and `onNearEnd
 
 **❌ Don't use it when:**
 
-- Your pool is small (under 1000 rows total): the plain [Infinite Scroll Table](/examples/infinite-scroll-table/) is simpler
+- Your pool is small (under 1000 rows total): the plain [Infinite Scroll Table](/examples/infinite-scroll-table) is simpler
 - You need row DnD: virtualized row DnD plus infinite scroll gives two sources of row order
 - You need variable row heights: the virtualizer works best with even row heights
 
 ## Next Steps
 
-- [Infinite Scroll Table](/examples/infinite-scroll-table/): non-virtualized variant for smaller pools
-- [Virtualization Table](/examples/virtualization-table/): virtualization without infinite scroll
-- [Server-Side Table](/examples/server-side-table/): traditional pagination with server-driven sort/filter
+- [Infinite Scroll Table](/examples/infinite-scroll-table): non-virtualized variant for smaller pools
+- [Virtualization Table](/examples/virtualization-table): virtualization without infinite scroll
+- [Server-Side Table](/examples/server-side-table): traditional pagination with server-driven sort/filter

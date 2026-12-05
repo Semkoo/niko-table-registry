@@ -39,9 +39,9 @@ Install the DataTable core and the column DnD add-ons. `data-table-view-dnd-menu
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-column-dnd @niko-table/data-table-column-resize @niko-table/data-table-view-dnd-menu @niko-table/data-table-search-filter @niko-table/data-table-virtualized @niko-table/data-table-virtualized-column-dnd" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
-For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation/).
+For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation).
 
 ## Basic Column DnD
 
@@ -97,14 +97,14 @@ return (
 </DataTableToolbarSection>
 ```
 
-Do not need drag-to-reorder in the menu? Use [`DataTableViewMenu`](/niko-table/overview/components/#datatableviewmenu) instead. It skips the `@dnd-kit/*` bundle.
+Do not need drag-to-reorder in the menu? Use [`DataTableViewMenu`](/niko-table/overview/components#datatableviewmenu) instead. It skips the `@dnd-kit/*` bundle.
 
 ## Key Points
 
 - **Give every column an `id`.** The grid needs it to track column order.
 - **Pass `columnOrder` to both** `DataTableRoot` and `DataTableColumnDndProvider`. Also pass it to `DataTableViewDndMenu` if you use it.
 - **Headers are draggable by default.** Grab any header to reorder.
-- **Safe with sorting and filtering.** Column order does not depend on data order, unlike [Row DnD](/examples/row-dnd-table/).
+- **Safe with sorting and filtering.** Column order does not depend on data order, unlike [Row DnD](/examples/row-dnd-table).
 - **One shared state.** `DataTableViewDndMenu` and the header drag stay in sync.
 
 ## When to Use
@@ -122,6 +122,6 @@ Do not need drag-to-reorder in the menu? Use [`DataTableViewMenu`](/niko-table/o
 
 ## Next Steps
 
-- [Row DnD Table](/examples/row-dnd-table/): drag-and-drop row reordering
-- [Virtualization Table](/examples/virtualization-table/): virtual scrolling for large datasets
-- [Column Pinning Table](/examples/column-pinning-table/): pin columns to the edges
+- [Row DnD Table](/examples/row-dnd-table): drag-and-drop row reordering
+- [Virtualization Table](/examples/virtualization-table): virtual scrolling for large datasets
+- [Column Pinning Table](/examples/column-pinning-table): pin columns to the edges

@@ -6,7 +6,7 @@ description: Server-side pagination, sorting, and filtering behind a database-ag
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-Hands pagination, sorting, and filtering to your API, and uses [TanStack Query](https://tanstack.com/query/latest) for caching, background refresh, and request dedup. Use it for large datasets that live behind an API. The table calls one function with a serializable request, so it works with **any database or backend**: SQL, Prisma, Drizzle, Supabase, REST, GraphQL. State lives in `useState` only, so a refresh resets filters. If you need the URL to keep state, use the [Server-Side Nuqs Table](/examples/server-side-nuqs-table/).
+Hands pagination, sorting, and filtering to your API, and uses [TanStack Query](https://tanstack.com/query/latest) for caching, background refresh, and request dedup. Use it for large datasets that live behind an API. The table calls one function with a serializable request, so it works with **any database or backend**: SQL, Prisma, Drizzle, Supabase, REST, GraphQL. State lives in `useState` only, so a refresh resets filters. If you need the URL to keep state, use the [Server-Side Nuqs Table](/examples/server-side-nuqs-table).
 
 ## Live demo (mocked)
 
@@ -28,7 +28,7 @@ This example also uses `checkbox` from Shadcn UI:
 
 <CliCommandCode action="run" command="shadcn@latest add checkbox" />
 
-> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation/#configure-the-registry) to set up the registry.
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## Setup
 
@@ -244,13 +244,13 @@ const { error, refetch } = useQuery({ ..., retry: 1 })
 **❌ Consider other options when:**
 
 - You have a small dataset (under 1000 rows): client-side filtering is simpler
-- You need shareable or bookmarkable views: use [Server-Side Nuqs Table](/examples/server-side-nuqs-table/)
+- You need shareable or bookmarkable views: use [Server-Side Nuqs Table](/examples/server-side-nuqs-table)
 
 ## Next Steps
 
-- [Drizzle ORM](/examples/drizzle-orm/): implement this wire contract with Drizzle + Postgres
-- [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs/): Drizzle SQL layer with URL state
-- [Server-Side Nuqs Table](/examples/server-side-nuqs-table/): same contract, state persisted in the URL
-- [Server-Side Grid](/examples/server-side-grid/): Niko Grid editing against a server
-- [Advanced Table](/examples/advanced-table/): the filter menu in depth
+- [Drizzle ORM](/examples/drizzle-orm): implement this wire contract with Drizzle + Postgres
+- [Drizzle ORM + Nuqs](/examples/drizzle-orm-nuqs): Drizzle SQL layer with URL state
+- [Server-Side Nuqs Table](/examples/server-side-nuqs-table): same contract, state persisted in the URL
+- [Server-Side Grid](/examples/server-side-grid): Niko Grid editing against a server
+- [Advanced Table](/examples/advanced-table): the filter menu in depth
 - [TanStack Query Docs](https://tanstack.com/query/latest)

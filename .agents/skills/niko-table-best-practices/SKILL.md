@@ -271,11 +271,11 @@ DataTableRoot data={grid.rows} getRowId={(r) => r.id}
 - **Opt-in features:** Mount as children of `<DataGrid>` only — unmounted = tree-shaken.
 - **Persistence:** Separate install `@niko-table/data-table-grid-changes` → `useGridChanges(grid, { initialRows })`.
 - **Server-side grid:** no pagination — stream rows on scroll via `DataTableVirtualizedBody`'s `onNearEnd` + `prefetchThreshold`. Load each chunk with `grid.updateRows(() => rows, { history: false })` + `changes.reset(rows)`, merging around `changes.dirtyRowIds` so unsaved edits survive. Save via `changes.getChangeSet()` → POST `{ created, updated, deleted }` → `changes.reconcile({ succeededIds, failedIds })`; failed rows stay dirty (highlight with `failedRowIds`). Raise `useDataGrid`'s `maxRows` (default 200) above the expected loaded count. See Server-Side Grid example.
-- **Docs:** https://niko-table.com/data-grid/introduction/ · https://niko-table.com/examples/basic-grid/
+- **Docs:** https://niko-table.com/data-grid/introduction · https://niko-table.com/examples/basic-grid
 
 ## Where to Learn More
 
 - **Online**: https://niko-table.com — installation, examples, component overview, API. Table examples: Simple / Basic / Faceted / Advanced / Nuqs / Server-Side / Server-Side Nuqs / Infinite Scroll / Row DnD / Column DnD / Virtualization / Aside; the Drizzle ORM guide (with a live mocked demo that shows the generated SQL) implements the server-side wire contract. Data Grid examples: Basic Grid, Cell Types, Validation, Dynamic Columns, Persistence, Server Side. For resilience: DataTableErrorBoundary (core/data-table-error-boundary).
-- **Skills (AI)**: https://niko-table.com/getting-started/skills/ — how to install and use this skill.
-- **Docs guidelines**: https://niko-table.com/contributing/documentation-guidelines/
+- **Skills (AI)**: https://niko-table.com/getting-started/skills — how to install and use this skill.
+- **Docs guidelines**: https://niko-table.com/contributing/documentation-guidelines
 - **In-repo** (when working in niko-table-registry): `src/content/docs/` — e.g. `getting-started/installation.mdx`, `niko-table/overview/`, `data-grid/overview/`, `examples/*-table.mdx`, `examples/*-grid.mdx`.

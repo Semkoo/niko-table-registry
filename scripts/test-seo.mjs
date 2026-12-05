@@ -6,16 +6,20 @@
  * redirect", "Not found (404)", "Excluded by noindex" or "Blocked by
  * robots.txt" for a page we want indexed:
  *
- * - every internal <a href> on every page (and every link in llms.txt) lands
- *   on a built page in one request: no 404, no _redirects hit, no 308 from a
- *   missing trailing slash;
+ * - every internal <a href> on every page (and every link in llms.txt, and
+ *   every search result) lands on a built page in one request: no trailing
+ *   slash, no 404, no _redirects hit, no 308 from a ".html";
  * - every sitemap URL is a built page, self-canonical, not noindex, not
  *   disallowed by robots.txt, with a unique title and description;
- * - every _redirects target is a built page (one hop, no chains);
- * - every old URL Search Console has seen lands on a live page in one hop.
+ * - every _redirects target is a built page (one hop, no chains), within
+ *   Cloudflare's limits of 2000 static and 100 dynamic rules;
+ * - every old URL Search Console has seen, and every page's old "/page/" and
+ *   "/page.html" form, lands on a live page in one hop.
  *
  * Models Cloudflare Pages: _redirects rules run before static files; a page
- * built as foo/index.html is served at /foo/ and /foo answers 308 to /foo/.
+ * built as foo.html is served at /foo, and /foo.html and /foo/ answer 308 to
+ * /foo; a page built as foo/index.html is served at /foo/ and /foo answers 308
+ * to /foo/.
  *
  * Usage: pnpm build && pnpm test:seo
  */
@@ -24,6 +28,7 @@ import assert from "node:assert/strict"
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join, relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
+import { gunzipSync } from "node:zlib"
 import { JSDOM } from "jsdom"
 
 const ORIGIN = "https://niko-table.com"
@@ -31,7 +36,8 @@ const dist = fileURLToPath(new URL("../dist/", import.meta.url))
 
 // Every docs path the site has ever had, plus the section roots Google probes
 // by trimming URLs. Each must reach a live page in one hop, with or without the
-// trailing slash. Add a page here when it moves.
+// trailing slash. Add a page here when it moves. ("//" -> "/" is a Cloudflare
+// dashboard rule, outside _redirects.)
 const EXAMPLES =
   "advanced-inline-table advanced-nuqs-table advanced-table aside-table basic-table column-pinning-table faceted-filter-table row-expansion-table row-selection-table search-table server-side-nuqs-table server-side-table simple-table tree-table virtualization-table"
 const OVERVIEW = "components config core filters hooks lib types"
@@ -51,7 +57,6 @@ const LEGACY_URLS = Object.entries(OLD_PAGES).flatMap(([section, pages]) =>
     return [path, `${path}/`]
   }),
 )
-LEGACY_URLS.push("//")
 
 const errors = []
 const fail = msg => errors.push(msg)
@@ -130,13 +135,21 @@ function resolve(path) {
   const rule = findRule(rules, path)
   if (rule && rule.status !== 200) return { status: rule.status, to: rule.to }
   const target = rule ? rule.to : path
+  if (target === "/") return { status: 200 }
   if (target.endsWith("/")) {
     if (files.has(`${target}index.html`)) return { status: 200 }
+    if (files.has(`${target.slice(0, -1)}.html`))
+      return { status: 308, to: target.slice(0, -1) }
     return { status: 404 }
   }
+  if (target.endsWith(".html"))
+    return files.has(target)
+      ? { status: 308, to: target.slice(0, -".html".length) }
+      : { status: 404 }
+  if (files.has(`${target}.html`)) return { status: 200 }
   if (files.has(`${target}/index.html`))
     return { status: 308, to: `${target}/` }
-  if (files.has(target) && !target.endsWith(".html")) return { status: 200 }
+  if (files.has(target)) return { status: 200 }
   return { status: 404 }
 }
 
@@ -166,8 +179,8 @@ const disallowed = readFileSync(join(dist, "robots.txt"), "utf8")
 const pages = new Map() // path -> { canonical, noindex, title, description }
 
 for (const file of files) {
-  if (!file.endsWith("/index.html")) continue
-  const path = file.slice(0, -"index.html".length)
+  if (!file.endsWith(".html")) continue
+  const path = file.replace(/(\/index)?\.html$/, "") || "/"
   const { document } = new JSDOM(readFileSync(join(dist, file), "utf8")).window
   const robots =
     document.querySelector('meta[name="robots"]')?.getAttribute("content") ?? ""
@@ -200,6 +213,8 @@ for (const file of files) {
   for (const href of hrefs) {
     const target = internalPath(href, path)
     if (target === null) continue
+    if (target !== "/" && target.endsWith("/"))
+      fail(`${path}: link ${href} ends with a slash`)
     const res = resolve(target)
     if (res.status !== 200)
       fail(`${path}: link ${href} answers ${describe(res)}`)
@@ -211,9 +226,21 @@ for (const [, href] of readFileSync(join(dist, "llms.txt"), "utf8").matchAll(
 )) {
   const target = internalPath(href, "/")
   if (target === null) continue
+  if (target !== "/" && target.endsWith("/"))
+    fail(`llms.txt: link ${href} ends with a slash`)
   const res = resolve(target)
   if (res.status !== 200)
     fail(`llms.txt: link ${href} answers ${describe(res)}`)
+}
+
+// Search results link to the page URL in each Pagefind fragment.
+const fragmentDir = join(dist, "pagefind/fragment")
+for (const name of readdirSync(fragmentDir)) {
+  const text = gunzipSync(readFileSync(join(fragmentDir, name))).toString()
+  const { url } = JSON.parse(text.slice(text.indexOf("{")))
+  const res = resolve(url)
+  if (res.status !== 200)
+    fail(`search index: result ${url} answers ${describe(res)}`)
 }
 
 // ---------- sitemap ----------
@@ -275,6 +302,25 @@ for (const rule of rules) {
       `_redirects: ${rule.from} goes to ${rule.to}, which answers ${describe(res)}`,
     )
 }
+
+// Cloudflare counts every rule from the first dynamic one as dynamic, and
+// skips the rest of the file past 100 of them.
+const firstDynamic = rules.findIndex(rule => /[:*]/.test(rule.from))
+const dynamic = firstDynamic === -1 ? 0 : rules.length - firstDynamic
+if (dynamic > 100)
+  fail(
+    `_redirects: ${dynamic} rules from the first dynamic one, Cloudflare allows 100`,
+  )
+if (rules.length - dynamic > 2000)
+  fail(
+    `_redirects: ${rules.length - dynamic} static rules, Cloudflare allows 2000`,
+  )
+
+// The slash and .html forms of every page (the slash form was canonical
+// until the site dropped trailing slashes).
+for (const path of pages.keys())
+  if (path !== "/" && resolve(path).status === 200)
+    LEGACY_URLS.push(`${path}/`, `${path}.html`)
 
 for (const path of LEGACY_URLS) {
   const first = resolve(path)

@@ -10,4 +10,4 @@ Shared Niko Grid TypeScript types (cell state, row shapes, addresses).
 import type { CellState } from "@/components/niko-table/grid/types/grid-cell"
 ```
 
-Parent [README](../README.md) · [Types docs](https://niko-table.com/data-grid/overview/types/)
+Parent [README](../README.md) · [Types docs](https://niko-table.com/data-grid/overview/types)

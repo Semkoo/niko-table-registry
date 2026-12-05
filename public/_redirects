@@ -1,107 +1,114 @@
-# NOTE: www → non-www and http → https redirects are handled by Cloudflare
-# Dashboard redirect rules (CF Pages _redirects does not support cross-host redirects)
+# NOTE: www → non-www, http → https and "//" → "/" redirects are handled by
+# Cloudflare Dashboard redirect rules (CF Pages _redirects does not support
+# cross-host redirects)
+#
+# Page URLs have no trailing slash (/examples/basic-table). The build puts a
+# "/page/ /page 301" and "/page.html /page 301" rule for every page at the top
+# of this file (scripts/clean-urls.mjs), so only moved pages are listed here.
 
 # Example page redirects (URL restructure: /niko-table/<example> → /examples/<example>)
-/niko-table/simple-table /examples/simple-table/ 301
-/niko-table/simple-table/ /examples/simple-table/ 301
-/niko-table/basic-table /examples/basic-table/ 301
-/niko-table/basic-table/ /examples/basic-table/ 301
-/niko-table/search-table /examples/search-table/ 301
-/niko-table/search-table/ /examples/search-table/ 301
-/niko-table/row-selection-table /examples/row-selection-table/ 301
-/niko-table/row-selection-table/ /examples/row-selection-table/ 301
-/niko-table/row-expansion-table /examples/row-expansion-table/ 301
-/niko-table/row-expansion-table/ /examples/row-expansion-table/ 301
-/niko-table/column-pinning-table /examples/column-pinning-table/ 301
-/niko-table/column-pinning-table/ /examples/column-pinning-table/ 301
-/niko-table/tree-table /examples/tree-table/ 301
-/niko-table/tree-table/ /examples/tree-table/ 301
-/niko-table/row-dnd-table /examples/row-dnd-table/ 301
-/niko-table/row-dnd-table/ /examples/row-dnd-table/ 301
-/niko-table/column-dnd-table /examples/column-dnd-table/ 301
-/niko-table/column-dnd-table/ /examples/column-dnd-table/ 301
-/niko-table/aside-table /examples/aside-table/ 301
-/niko-table/aside-table/ /examples/aside-table/ 301
-/niko-table/virtualization-table /examples/virtualization-table/ 301
-/niko-table/virtualization-table/ /examples/virtualization-table/ 301
-/niko-table/faceted-filter-table /examples/faceted-filter-table/ 301
-/niko-table/faceted-filter-table/ /examples/faceted-filter-table/ 301
-/niko-table/advanced-table /examples/advanced-table/ 301
-/niko-table/advanced-table/ /examples/advanced-table/ 301
-/niko-table/advanced-inline-table /examples/advanced-inline-table/ 301
-/niko-table/advanced-inline-table/ /examples/advanced-inline-table/ 301
-/niko-table/advanced-nuqs-table /examples/advanced-nuqs-table/ 301
-/niko-table/advanced-nuqs-table/ /examples/advanced-nuqs-table/ 301
-/niko-table/server-side-table /examples/server-side-table/ 301
-/niko-table/server-side-table/ /examples/server-side-table/ 301
-/niko-table/server-side-nuqs-table /examples/server-side-nuqs-table/ 301
-/niko-table/server-side-nuqs-table/ /examples/server-side-nuqs-table/ 301
-/niko-table/row-context-menu-table /examples/row-context-menu-table/ 301
-/niko-table/row-context-menu-table/ /examples/row-context-menu-table/ 301
-/niko-table/infinite-scroll-table /examples/infinite-scroll-table/ 301
-/niko-table/infinite-scroll-table/ /examples/infinite-scroll-table/ 301
-/niko-table/infinite-scroll-virtualized-table /examples/infinite-scroll-virtualized-table/ 301
-/niko-table/infinite-scroll-virtualized-table/ /examples/infinite-scroll-virtualized-table/ 301
-/niko-table/inline-edit-table /examples/inline-edit-table/ 301
-/niko-table/inline-edit-table/ /examples/inline-edit-table/ 301
+/niko-table/simple-table /examples/simple-table 301
+/niko-table/simple-table/ /examples/simple-table 301
+/niko-table/basic-table /examples/basic-table 301
+/niko-table/basic-table/ /examples/basic-table 301
+/niko-table/search-table /examples/search-table 301
+/niko-table/search-table/ /examples/search-table 301
+/niko-table/row-selection-table /examples/row-selection-table 301
+/niko-table/row-selection-table/ /examples/row-selection-table 301
+/niko-table/row-expansion-table /examples/row-expansion-table 301
+/niko-table/row-expansion-table/ /examples/row-expansion-table 301
+/niko-table/column-pinning-table /examples/column-pinning-table 301
+/niko-table/column-pinning-table/ /examples/column-pinning-table 301
+/niko-table/tree-table /examples/tree-table 301
+/niko-table/tree-table/ /examples/tree-table 301
+/niko-table/row-dnd-table /examples/row-dnd-table 301
+/niko-table/row-dnd-table/ /examples/row-dnd-table 301
+/niko-table/column-dnd-table /examples/column-dnd-table 301
+/niko-table/column-dnd-table/ /examples/column-dnd-table 301
+/niko-table/aside-table /examples/aside-table 301
+/niko-table/aside-table/ /examples/aside-table 301
+/niko-table/virtualization-table /examples/virtualization-table 301
+/niko-table/virtualization-table/ /examples/virtualization-table 301
+/niko-table/faceted-filter-table /examples/faceted-filter-table 301
+/niko-table/faceted-filter-table/ /examples/faceted-filter-table 301
+/niko-table/advanced-table /examples/advanced-table 301
+/niko-table/advanced-table/ /examples/advanced-table 301
+/niko-table/advanced-inline-table /examples/advanced-inline-table 301
+/niko-table/advanced-inline-table/ /examples/advanced-inline-table 301
+/niko-table/advanced-nuqs-table /examples/advanced-nuqs-table 301
+/niko-table/advanced-nuqs-table/ /examples/advanced-nuqs-table 301
+/niko-table/server-side-table /examples/server-side-table 301
+/niko-table/server-side-table/ /examples/server-side-table 301
+/niko-table/server-side-nuqs-table /examples/server-side-nuqs-table 301
+/niko-table/server-side-nuqs-table/ /examples/server-side-nuqs-table 301
+/niko-table/row-context-menu-table /examples/row-context-menu-table 301
+/niko-table/row-context-menu-table/ /examples/row-context-menu-table 301
+/niko-table/infinite-scroll-table /examples/infinite-scroll-table 301
+/niko-table/infinite-scroll-table/ /examples/infinite-scroll-table 301
+/niko-table/infinite-scroll-virtualized-table /examples/infinite-scroll-virtualized-table 301
+/niko-table/infinite-scroll-virtualized-table/ /examples/infinite-scroll-virtualized-table 301
+/niko-table/inline-edit-table /examples/inline-edit-table 301
+/niko-table/inline-edit-table/ /examples/inline-edit-table 301
 
 # Astro's redirects config emits a 200 meta-refresh page; serve a real 301 instead
-/examples/all-features-grid /examples/composed-grid/ 301
-/examples/all-features-grid/ /examples/composed-grid/ 301
-
-# A doubled slash serves the home page a second time
-// / 301
+/examples/all-features-grid /examples/composed-grid 301
+/examples/all-features-grid/ /examples/composed-grid 301
 
 # Section roots have no index page; Google probes them by trimming URLs
-# (/examples/ is the Table Examples gallery, so it is not redirected)
-/getting-started /getting-started/introduction/ 301
-/getting-started/ /getting-started/introduction/ 301
-/niko-table /niko-table/introduction/ 301
-/niko-table/ /niko-table/introduction/ 301
-/niko-table/overview /niko-table/overview/core/ 301
-/niko-table/overview/ /niko-table/overview/core/ 301
-/data-grid /data-grid/introduction/ 301
-/data-grid/ /data-grid/introduction/ 301
-/data-grid/overview /data-grid/overview/core/ 301
-/data-grid/overview/ /data-grid/overview/core/ 301
+# (/examples is the Table Examples gallery, so it is not listed)
+/getting-started /getting-started/introduction 301
+/getting-started/ /getting-started/introduction 301
+/niko-table /niko-table/introduction 301
+/niko-table/ /niko-table/introduction 301
+/niko-table/overview /niko-table/overview/core 301
+/niko-table/overview/ /niko-table/overview/core 301
+/data-grid /data-grid/introduction 301
+/data-grid/ /data-grid/introduction 301
+/data-grid/overview /data-grid/overview/core 301
+/data-grid/overview/ /data-grid/overview/core 301
 
 # Earlier section names (/data-table, /niko-data-table, /niko-tables) → current paths.
-# One placeholder per segment so the target always ends in "/" (a splat would
-# send /old/page to /examples/page, which Cloudflare then 308s: two hops).
-/data-table /examples/ 301
-/data-table/ /examples/ 301
-/data-table/data-table /niko-table/introduction/ 301
-/data-table/data-table/ /niko-table/introduction/ 301
-/data-table/introduction /niko-table/introduction/ 301
-/data-table/introduction/ /niko-table/introduction/ 301
-/data-table/components /niko-table/components/ 301
-/data-table/components/ /niko-table/components/ 301
-/data-table/:page /examples/:page/ 301
-/data-table/:page/ /examples/:page/ 301
-/niko-data-table /examples/ 301
-/niko-data-table/ /examples/ 301
-/niko-data-table/introduction /niko-table/introduction/ 301
-/niko-data-table/introduction/ /niko-table/introduction/ 301
-/niko-data-table/components /niko-table/components/ 301
-/niko-data-table/components/ /niko-table/components/ 301
-/niko-data-table/overview /niko-table/overview/core/ 301
-/niko-data-table/overview/ /niko-table/overview/core/ 301
-/niko-data-table/overview/:page /niko-table/overview/:page/ 301
-/niko-data-table/overview/:page/ /niko-table/overview/:page/ 301
-/niko-data-table/:page /examples/:page/ 301
-/niko-data-table/:page/ /examples/:page/ 301
-/niko-tables /examples/ 301
-/niko-tables/ /examples/ 301
-/niko-tables/introduction /niko-table/introduction/ 301
-/niko-tables/introduction/ /niko-table/introduction/ 301
-/niko-tables/components /niko-table/components/ 301
-/niko-tables/components/ /niko-table/components/ 301
-/niko-tables/overview /niko-table/overview/core/ 301
-/niko-tables/overview/ /niko-table/overview/core/ 301
-/niko-tables/overview/:page /niko-table/overview/:page/ 301
-/niko-tables/overview/:page/ /niko-table/overview/:page/ 301
-/niko-tables/:page /examples/:page/ 301
-/niko-tables/:page/ /examples/:page/ 301
+/data-table /examples 301
+/data-table/ /examples 301
+/data-table/data-table /niko-table/introduction 301
+/data-table/data-table/ /niko-table/introduction 301
+/data-table/introduction /niko-table/introduction 301
+/data-table/introduction/ /niko-table/introduction 301
+/data-table/components /niko-table/components 301
+/data-table/components/ /niko-table/components 301
+/niko-data-table /examples 301
+/niko-data-table/ /examples 301
+/niko-data-table/introduction /niko-table/introduction 301
+/niko-data-table/introduction/ /niko-table/introduction 301
+/niko-data-table/components /niko-table/components 301
+/niko-data-table/components/ /niko-table/components 301
+/niko-data-table/overview /niko-table/overview/core 301
+/niko-data-table/overview/ /niko-table/overview/core 301
+/niko-tables /examples 301
+/niko-tables/ /examples 301
+/niko-tables/introduction /niko-table/introduction 301
+/niko-tables/introduction/ /niko-table/introduction 301
+/niko-tables/components /niko-table/components 301
+/niko-tables/components/ /niko-table/components 301
+/niko-tables/overview /niko-table/overview/core 301
+/niko-tables/overview/ /niko-table/overview/core 301
+
+# Rules with placeholders go last: Cloudflare counts every rule from the first
+# one with a placeholder or splat toward its limit of 100 dynamic rules.
+
+# Other pages under the earlier section names. One placeholder per segment,
+# each with and without the trailing slash, so /old/page/ lands on
+# /examples/page in one hop (a splat would keep the slash).
+/data-table/:page /examples/:page 301
+/data-table/:page/ /examples/:page 301
+/niko-data-table/overview/:page /niko-table/overview/:page 301
+/niko-data-table/overview/:page/ /niko-table/overview/:page 301
+/niko-data-table/:page /examples/:page 301
+/niko-data-table/:page/ /examples/:page 301
+/niko-tables/overview/:page /niko-table/overview/:page 301
+/niko-tables/overview/:page/ /niko-table/overview/:page 301
+/niko-tables/:page /examples/:page 301
+/niko-tables/:page/ /examples/:page 301
 
 # Registry per shadcn style: https://niko-table.com/r/{style}/{name}.json.
 # Radix styles (radix-*, and the older new-york, new-york-v4, default) get the
