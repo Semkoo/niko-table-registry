@@ -43,10 +43,11 @@ export interface UseGridChangesOptions<TRow extends GridRow> {
   /** Row identity. Default `(r) => r.id`. */
   getRowId?: (row: TRow) => string
   /**
-   * Compare a current row to its baseline snapshot to filter reverts out of
-   * `getChangeSet().updated` (a row edited back to its original value isn't a
-   * real update). Default: reference equality — pair it with the engine's
-   * structural sharing (unchanged rows keep their reference).
+   * Compare a current row to its baseline snapshot, so a row edited back to
+   * its original value drops out of `getChangeSet().updated` and out of
+   * `dirtyRowIds`. Default: reference equality, which never matches an edited
+   * row (every edit makes a new row object), so pass a value compare to have
+   * reverts read clean.
    */
   isEqual?: (current: TRow, baseline: TRow) => boolean
 }
@@ -102,6 +103,9 @@ export function useGridChanges<TRow extends GridRow>(
   const baselineRef = React.useRef<Map<string, TRow>>(null as never)
   const dirtyRef = React.useRef<Set<string>>(null as never)
   const deletedRef = React.useRef<Set<string>>(null as never)
+  // The row object last handed out by `getChangeSet`, per id: what the server
+  // actually received, so `reconcile` can tell it apart from later edits.
+  const sentRef = React.useRef<Map<string, TRow>>(new Map())
   const seenSeqRef = React.useRef(0)
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
@@ -181,11 +185,30 @@ export function useGridChanges<TRow extends GridRow>(
         }
       }
     } else if (commit.kind === "set" || commit.kind === "add") {
-      // The row is present; existing ⇒ UPDATE, else ⇒ CREATE. Both dirty.
-      // (Revert-to-original is filtered later in `getChangeSet`.)
+      // The row is present; existing ⇒ UPDATE, else ⇒ CREATE. Both dirty —
+      // except an existing row edited back to its baseline, which reads clean.
+      // Only a custom `isEqual` can see a revert (the default compares refs,
+      // and every edit makes a new row), so skip the O(n) lookup without one.
+      const reverted = new Set<string>()
+      if (options.isEqual) {
+        const touched = new Set(commit.ids.filter(id => existing.has(id)))
+        if (touched.size > 0) {
+          for (const row of grid.rows) {
+            const id = getRowId(row)
+            if (
+              touched.has(id) &&
+              isEqual(row, baselineRef.current.get(id) as TRow)
+            ) {
+              reverted.add(id)
+            }
+          }
+        }
+      }
       for (const id of commit.ids) {
         deleted.delete(id)
-        if (!dirty.has(id)) {
+        if (reverted.has(id)) {
+          if (dirty.delete(id)) changed = true
+        } else if (!dirty.has(id)) {
           dirty.add(id)
           changed = true
         }
@@ -216,6 +239,8 @@ export function useGridChanges<TRow extends GridRow>(
         updated.push(row) // reverts filtered here
       }
     }
+    for (const row of created) sentRef.current.set(getRowId(row), row)
+    for (const row of updated) sentRef.current.set(getRowId(row), row)
     return { created, updated, deleted: [...deleted] }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reads live refs + grid.rows
   }, [grid])
@@ -238,12 +263,15 @@ export function useGridChanges<TRow extends GridRow>(
           baseline.delete(id)
           continue
         }
-        // Fold the persisted created/updated row into the baseline (under its
-        // current id) — subsequent edits to it are UPDATEs, and re-basing it to
-        // the row's current reference means it reads clean.
+        // Fold the row the server received into the baseline — subsequent
+        // edits to it are UPDATEs. An edit typed while the save was in flight
+        // differs from the sent row, so the row stays dirty for the next save.
         const row = byId.get(id)
+        const sent = sentRef.current.get(id) ?? row
+        sentRef.current.delete(id)
         existing.add(id)
-        if (row) baseline.set(id, row)
+        if (sent) baseline.set(id, sent)
+        if (row && sent && row !== sent && !isEqual(row, sent)) dirty.add(id)
       }
 
       setFailedRowIds(new Set(result.failedIds ?? []))
@@ -259,6 +287,7 @@ export function useGridChanges<TRow extends GridRow>(
       baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
       dirtyRef.current = new Set()
       deletedRef.current = new Set()
+      sentRef.current = new Map()
       seenSeqRef.current = grid.lastCommit?.seq ?? 0
       setDirtyRowIds(EMPTY_SET)
       setFailedRowIds(EMPTY_SET)

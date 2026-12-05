@@ -83,3 +83,30 @@ test("settle that changes a row bumps lastCommit once", () => {
   })
   expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("1")
 })
+
+test("settle that adds rows clears history so undo cannot drop them", () => {
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: [{ id: "r1", a: cell("1") }],
+      initialRowCount: 0,
+    }),
+  )
+
+  act(() => {
+    result.current.setCell("r1", "a", cell("edited"))
+  })
+  // A server page load merges new rows without an undo step.
+  act(() => {
+    result.current.updateRows(rows => [...rows, { id: "r2", a: cell("2") }], {
+      history: false,
+    })
+  })
+  act(() => {
+    result.current.undo()
+  })
+
+  expect(result.current.rows.map(r => r.id)).toEqual(["r1", "r2"])
+  expect(result.current.canUndo).toBe(false)
+})

@@ -146,3 +146,52 @@ test("undo / redo re-classify via the bulk recompute", () => {
   act(() => result.current.grid.redo())
   expect(result.current.changes.isDirty).toBe(true)
 })
+
+const sameA = (x: GridRow, y: GridRow) =>
+  (x.a as CellState<string> | undefined)?.raw ===
+  (y.a as CellState<string> | undefined)?.raw
+
+test("an edit typed while a save is in flight stays dirty after reconcile", () => {
+  const { result } = setup([row("r1", "x")], { isEqual: sameA })
+  act(() => {
+    result.current.grid.setCell("r1", "a", cell("saved"))
+  })
+  const sent = result.current.changes.getChangeSet().updated
+  expect(sent).toHaveLength(1)
+
+  // The user keeps typing before the server answers.
+  act(() => {
+    result.current.grid.setCell("r1", "a", cell("typed-during-save"))
+  })
+  act(() => {
+    result.current.changes.reconcile({ succeededIds: ["r1"] })
+  })
+
+  expect([...result.current.changes.dirtyRowIds]).toEqual(["r1"])
+  const next = result.current.changes.getChangeSet().updated
+  expect((next[0]!.a as CellState<string>).raw).toBe("typed-during-save")
+})
+
+test("a save with no later edit reads clean after reconcile", () => {
+  const { result } = setup([row("r1", "x")], { isEqual: sameA })
+  act(() => {
+    result.current.grid.setCell("r1", "a", cell("saved"))
+  })
+  result.current.changes.getChangeSet()
+  act(() => {
+    result.current.changes.reconcile({ succeededIds: ["r1"] })
+  })
+  expect(result.current.changes.isDirty).toBe(false)
+})
+
+test("editing a row back to its original value clears it from dirty", () => {
+  const { result } = setup([row("r1", "x")], { isEqual: sameA })
+  act(() => {
+    result.current.grid.setCell("r1", "a", cell("y"))
+  })
+  expect(result.current.changes.isDirty).toBe(true)
+  act(() => {
+    result.current.grid.setCell("r1", "a", cell("x"))
+  })
+  expect(result.current.changes.isDirty).toBe(false)
+})

@@ -82,7 +82,19 @@ function isSameRowList<TRow>(prev: TRow[], next: TRow[]): boolean {
   return true
 }
 
-function historyReducer<TRow>(
+/** True when both lists hold the same row ids in the same order. */
+function hasSameIds<TRow extends { id: string }>(
+  prev: TRow[],
+  next: TRow[],
+): boolean {
+  if (next.length !== prev.length) return false
+  for (let i = 0; i < next.length; i++) {
+    if (next[i]!.id !== prev[i]!.id) return false
+  }
+  return true
+}
+
+function historyReducer<TRow extends { id: string }>(
   state: HistoryState<TRow>,
   action: HistoryAction<TRow>,
 ): HistoryState<TRow> {
@@ -106,9 +118,20 @@ function historyReducer<TRow>(
       // A non-undoable row update: re-settling derived state (e.g. validation
       // status folded onto cells after an edit) must NOT push a history entry
       // or clear the redo stack, or undo/redo would step through the settle
-      // instead of the user's actual edits. Past/future are left untouched.
+      // instead of the user's actual edits. Past/future are left untouched…
       const next = action.updater(state.rows)
       if (isSameRowList(state.rows, next)) return state // converged → no change, no seq bump
+      // …unless the settle added or removed rows (e.g. a server page load):
+      // older snapshots lack those rows, so undoing into one would drop them
+      // and a change tracker would report them deleted.
+      if (!hasSameIds(state.rows, next)) {
+        return {
+          rows: next,
+          past: [],
+          future: [],
+          lastCommit: { kind: "bulk", seq },
+        }
+      }
       return { ...state, rows: next, lastCommit: { kind: "bulk", seq } }
     }
     case "undo": {
