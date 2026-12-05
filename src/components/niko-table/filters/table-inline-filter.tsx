@@ -599,7 +599,7 @@ export function TableInline<TData extends RowData>({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-full max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+            className="w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
           >
             <Command loop>
               <CommandInput
