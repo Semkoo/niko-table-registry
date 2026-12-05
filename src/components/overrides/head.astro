@@ -146,6 +146,20 @@ const ogImageAlt = isHomePage
 <meta name="twitter:image:alt" content={ogImageAlt} />
 <link rel="manifest" href="/site.webmanifest" />
 <script is:inline type="application/ld+json" set:html={jsonLd} />
+{/* Before first paint: the picked base (see base-switch/bases.ts) picks which static text shows. */}
+<script is:inline>
+  try {
+    const base = localStorage.getItem("niko-table:base")
+    document.documentElement.dataset.base = [
+      "base",
+      "radix",
+      "aria",
+      "ui-sdk",
+    ].includes(base)
+      ? base
+      : "base"
+  } catch {}
+</script>
 {/*
     Persist theme-black sidebar scroll across MPA navigations.
     Must NOT use `#starlight__sidebar` / SidebarPersister — those freeze this theme.

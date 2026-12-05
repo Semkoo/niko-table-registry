@@ -9,15 +9,20 @@ import {
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { CheckIcon, ClipboardIcon, TerminalIcon, XIcon } from "lucide-react"
 import { useState } from "react"
+import { useBase, type Base } from "@/components/markdown/base-switch/bases"
+
+type Command = { label: string; code: string }
 
 export function CliCommandCodeInternal({
-  commands,
+  commands: commandsProp,
 }: {
-  commands: {
-    label: string
-    code: string
-  }[]
+  /** One list, or one per base (the picked base's list shows). */
+  commands: Command[] | Record<Base, Command[]>
 }) {
+  const base = useBase()
+  const commands = Array.isArray(commandsProp)
+    ? commandsProp
+    : commandsProp[base]
   const [selectedTab, setSelectedTab] = useLocalStorage(
     "cli-method",
     commands[0].label,
