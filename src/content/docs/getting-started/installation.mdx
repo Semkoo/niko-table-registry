@@ -12,14 +12,14 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 You need:
 
 1. **A React project** (Next.js, Vite, etc.)
-2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`) and React Aria (`aria-*`, experimental) styles all work.
+2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`, experimental) and UI SDK (`ui-sdk-*`, experimental) styles all work.
 3. **TailwindCSS** configured
 4. **TypeScript** (recommended)
 5. **TanStack Table v9** (`@tanstack/react-table@^9`). The CLI sets this version when you install registry items. To add it by hand, run:
 
    <CliCommandCode action="install" command="@tanstack/react-table@^9" />
 
-**Base UI is the default.** Radix UI and React Aria each have their own build ([see below](#base-ui-radix-ui-and-react-aria)).
+**Base UI is the default.** Radix UI, React Aria and UI SDK each have their own build ([see below](#base-ui-radix-ui-react-aria-and-ui-sdk)).
 
 - **Base UI style:** `"base-nova"` works. It is the current `shadcn init` default.
 - **Radix style:** `"new-york"` and `radix-*` work.
@@ -44,11 +44,11 @@ Register the `@niko-table/` namespace in your `components.json` so the shadcn CL
 > **Tip:** Don't want to edit `components.json`? Install by URL instead (see the URL commands below).
 >
 > - These URLs install the Base UI version.
-> - On Radix UI or React Aria, put your style in the URL: `https://niko-table.com/r/new-york/<name>.json` or `https://niko-table.com/r/aria-nova/<name>.json`. Use the `style` from your `components.json`.
+> - On Radix UI, React Aria or UI SDK, put your style in the URL: `https://niko-table.com/r/new-york/<name>.json`, `https://niko-table.com/r/aria-nova/<name>.json` or `https://niko-table.com/r/ui-sdk-nova/<name>.json`. Use the `style` from your `components.json`.
 
-### Base UI, Radix UI and React Aria
+### Base UI, Radix UI, React Aria and UI SDK
 
-The same line works for all three. The CLI reads `style` in your `components.json` and gets the matching version.
+The same line works for all four. The CLI reads `style` in your `components.json` and gets the matching version.
 
 - **Base UI** (`base-*`) and **Radix UI** (`new-york`, `radix-*`): supported.
 - **React Aria** (`aria-*`): new and experimental.
@@ -62,8 +62,14 @@ The same line works for all three. The CLI reads `style` in your `components.jso
     - A picked date cannot be cleared by clicking it again, and a date range only reports once both ends are picked.
     - Help icons with a tooltip are an extra Tab stop, and tooltips open on hover only after a first click on the page.
     - shadcn's React Aria `components/ui/label.tsx` imports `React` but never uses it. That fails strict TypeScript (`noUnusedLocals`). Delete the import line. This is a shadcn issue, not Niko Table.
+- **UI SDK** (`ui-sdk-*`): new and experimental. UI SDK itself is in beta, so its API can still change.
+  - Known gaps:
+    - A date range only reports once both dates are picked.
+    - When a calendar opens, focus starts on the popover, not on a day. Tab or click to reach the days.
+    - Search inside filter lists matches loosely: letters can be apart, and it matches each option's label as well as its value. Results can differ from the other builds.
+    - Tests that run in jsdom must stub `Element.prototype.getAnimations`. jsdom has no Web Animations, and UI SDK popups wait for them before they open.
 - **No `registries` line?** The CLI uses the shadcn directory entry for `@niko-table`. It also picks the version that matches your style.
-- **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix or React Aria, switch to the line above before your next install or update. Tables already in your project keep working.
+- **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix, React Aria or UI SDK, switch to the line above before your next install or update. Tables already in your project keep working.
 
 ## Installation
 
@@ -102,7 +108,7 @@ npx shadcn@latest search @niko-table
 
 ### Install everything (via URLs)
 
-Skip the registry setup by passing full URLs. They install the Base UI version. On Radix UI or React Aria, replace `/r/` with `/r/<your style>/` in each URL (for example `/r/new-york/data-table.json`):
+Skip the registry setup by passing full URLs. They install the Base UI version. On Radix UI, React Aria or UI SDK, replace `/r/` with `/r/<your style>/` in each URL (for example `/r/new-york/data-table.json` or `/r/ui-sdk-nova/data-table.json`):
 
 <CliCommandCode
   action="run"
