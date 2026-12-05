@@ -52,3 +52,9 @@ jobs:
         run: |
           git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk
           test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk)"
+
+      - name: Live previews run on every base
+        # Every preview page × Base UI, Radix UI, React Aria, UI SDK (~30s).
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          pnpm test:previews
