@@ -38,6 +38,7 @@ import {
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { measureRowWithExpansion } from "../lib/measure-row-with-expansion"
+import { MAX_SCROLL_HEIGHT, useScaledScroll } from "../lib/scaled-scroll"
 import type { ScrollEvent } from "./data-table-virtualized-structure"
 
 import type { DataTableRow } from "../types"
@@ -387,7 +388,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   getRowMemoKey,
   renderRowContextMenu,
 }: DataTableVirtualizedDndBodyProps<TData>) {
-  const { table, columns } = useDataTable()
+  const { table, columns, registerRowScroller } = useDataTable()
   const { rows } = table.getRowModel()
 
   // Hoist expand-column lookup above the virtualizer loop. See `DataTableVirtualizedBody`.
@@ -442,6 +443,11 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     [],
   )
 
+  // Past MAX_SCROLL_HEIGHT the browser clamps the spacer, so the list is
+  // rendered capped and scrolled through a shift (see `useScaledScroll`).
+  const scaled = rows.length * estimateSize > MAX_SCROLL_HEIGHT
+  const scaledScroll = useScaledScroll(scrollElement, scaled, rows.length)
+
   // No `columnsLocked` gate — DnD bodies use flex layout (no auto-layout
   // pass to mismeasure during), so `ResizeObserver` can attach immediately.
   const rowVirtualizer = useVirtualizer({
@@ -451,7 +457,18 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     overscan,
     enabled: !!scrollElement,
     measureElement: measureRowWithExpansion,
+    ...(scaled && { scrollMargin: -scaledScroll.shift }),
   })
+  scaledScroll.virtualizerRef.current = rowVirtualizer
+
+  // `scrollRowIntoView` reaches rows that are not rendered yet through here.
+  const scaledScrollToIndex = scaledScroll.scrollToIndex
+  React.useEffect(() => {
+    registerRowScroller((index, opts) =>
+      scaledScrollToIndex(index, opts?.align ?? "auto"),
+    )
+    return () => registerRowScroller(null)
+  }, [registerRowScroller, scaledScrollToIndex])
 
   /** Single row-click handler with event delegation (useCallback). */
   const handleRowClick = React.useCallback(
@@ -489,7 +506,16 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     [rows],
   )
 
-  const virtualItems = rowVirtualizer.getVirtualItems()
+  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  const totalSize = rowVirtualizer.getTotalSize()
+  // Scaled: the content is capped, and overscan rows shifted past either end
+  // of it are off screen anyway.
+  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const virtualItems = scaled
+    ? allVirtualItems.filter(
+        item => item.start >= 0 && item.end <= renderedHeight,
+      )
+    : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
   const topSpacerHeight = virtualItems[0]?.start ?? 0
@@ -497,8 +523,8 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     ? (virtualItems[virtualItems.length - 1] ?? null)
     : null
   const bottomSpacerHeight = lastItem
-    ? rowVirtualizer.getTotalSize() - lastItem.end
-    : 0
+    ? (scaled ? renderedHeight : totalSize) - lastItem.end
+    : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   const isNearEnd =
     onNearEnd !== undefined &&
