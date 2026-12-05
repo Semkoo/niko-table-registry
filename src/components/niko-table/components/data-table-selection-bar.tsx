@@ -57,3 +57,5 @@ export const DataTableSelectionBar = React.memo(function DataTableSelectionBar({
     </div>
   )
 })
+
+DataTableSelectionBar.displayName = "DataTableSelectionBar"

@@ -34,7 +34,10 @@ import {
 import { TooltipProvider } from "@/components/niko-table/primitives/tooltip"
 import { cn } from "@/lib/utils"
 import React from "react"
-import { detectFeaturesFromChildren } from "../config/feature-detection"
+import {
+  detectFeaturesFromChildren,
+  type FeatureRequirements,
+} from "../config/feature-detection"
 import {
   DEFAULT_MIN_COLUMN_SIZE,
   FILTER_VARIANTS,
@@ -184,6 +187,25 @@ function useShallowStable<T extends object>(
   return ref.current
 }
 
+/**
+ * `current` plus any feature `found` turns on that `current` lacks. Returns
+ * `current` itself when nothing is new, so memos keyed on it stay put.
+ */
+function addNewFeatures(
+  current: FeatureRequirements,
+  found: FeatureRequirements,
+): FeatureRequirements {
+  const added = (Object.keys(found) as (keyof FeatureRequirements)[]).filter(
+    key => found[key] && !current[key],
+  )
+  if (added.length === 0) return current
+  const next = { ...current }
+  for (const key of added) {
+    ;(next as Record<string, unknown>)[key] = found[key]
+  }
+  return next
+}
+
 // Internal component that handles hooks for direct props mode
 function DataTableRootInternal<TData extends RowData>({
   columns,
@@ -319,15 +341,21 @@ function DataTableRootInternal<TData extends RowData>({
     typeof detectFeaturesFromChildren
   > | null>(null)
 
-  // Only detect features once on mount (children structure is stable)
+  // Columns (header functions, the costly part) are checked once on mount.
   if (detectedFeaturesRef.current === null) {
     detectedFeaturesRef.current = detectFeaturesFromChildren(children, columns)
   }
+  // Children are walked again when they change (cheap; cached by identity),
+  // so a piece rendered later, like `{rows.length > 0 && <DataTablePagination/>}`,
+  // still turns its feature on. Features only ever turn on.
+  detectedFeaturesRef.current = addNewFeatures(
+    detectedFeaturesRef.current,
+    detectFeaturesFromChildren(children),
+  )
+  const detectedFeatures = detectedFeaturesRef.current
 
   // Memoize merged feature object so tableOptions stays stable.
   const detectFeatures = React.useMemo(() => {
-    const detectedFeatures = detectedFeaturesRef.current ?? {}
-
     const features = {
       // Use config first, then explicit props, then detected features, then defaults
       enablePagination:
@@ -370,7 +398,7 @@ function DataTableRootInternal<TData extends RowData>({
     }
 
     return features
-  }, [finalConfig])
+  }, [finalConfig, detectedFeatures])
 
   // State management
   const [globalFilter, setGlobalFilter] = React.useState<GlobalFilter>(
