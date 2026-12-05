@@ -39,6 +39,10 @@ The short version of each release. For every technical detail, see the [full cha
 - **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl`, `serializeFiltersForUrl` and `createFilterId` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
 - **Deleting the last grid row.** In the [Niko Grid](/data-grid/introduction), deleting the last row now leaves one blank row, whether you delete one row or many.
 
+### Removed
+
+- **Two unused Niko Grid helpers.** This is a breaking change if you import them. `useGridCell` and `GridCellRender` are gone from the grid context. Read the cell from the row in your own cell component instead.
+
 ### Fixed
 
 - **Inline filter chip lines up.** The field, operator, value and remove parts of a filter chip in the [inline filter](/examples/advanced-inline-table) now share one border.
