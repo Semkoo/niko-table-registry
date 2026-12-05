@@ -280,6 +280,9 @@ const CLICK_EVENTS = [
   "click",
 ]
 const grid = page => page.locator("#showcase-panel-grid")
+/** The clickable checkbox: React Aria hides its input inside a label. */
+const checkboxRoot = box =>
+  box.locator('xpath=ancestor-or-self::*[@data-slot="checkbox"][1]')
 
 /** Row checkbox, column resize (drag end) and column pin: table state. */
 async function measureTableState(page, ids) {
@@ -288,12 +291,13 @@ async function measureTableState(page, ids) {
     const row = ids[i % ids.length].split(":")[0]
     const tr = grid(page).locator(`tbody tr[data-row-id="${row}"]`)
     await tr.locator('td[data-col-id="select"]').hover()
-    const box = tr.locator('td[data-col-id="select"] [role="checkbox"]')
-    const before = await box.getAttribute("aria-checked")
+    // By role: React Aria renders a native checkbox, the others a span.
+    const box = tr.getByRole("checkbox", { name: /^Toggle row/ })
+    const before = await box.isChecked()
     const t = await now(page)
-    await box.click()
+    await checkboxRoot(box).click()
     checkbox.push(await latency(page, CLICK_EVENTS, t))
-    if ((await box.getAttribute("aria-checked")) === before)
+    if ((await box.isChecked()) === before)
       throw new Error(`row checkbox of ${row} did not toggle`)
   }
 
@@ -367,7 +371,10 @@ async function measureSort(page, head, trigger, check) {
 async function measureFilter(page, openButton, option, check) {
   const filter = []
   await openButton.click()
-  const item = page.getByRole("option", { name: option })
+  // An option on most bases, a menu item on React Aria.
+  const item = page
+    .locator('[role="option"],[role="menuitem"],[role="menuitemcheckbox"]')
+    .filter({ hasText: option })
   await item.waitFor()
   await check(await item.innerText(), false)
   for (let i = 0; i < SAMPLES + (SAMPLES % 2); i++) {
@@ -472,7 +479,7 @@ async function measureGridMore(page, rows) {
   const selectAll = []
   for (let i = 0; i < SAMPLES + (SAMPLES % 2); i++) {
     const t = await now(page)
-    await all.click()
+    await checkboxRoot(all).click()
     selectAll.push(await latency(page, CLICK_EVENTS, t))
     if (i % 2 === 0) {
       const bar = await g
@@ -497,7 +504,8 @@ async function measureGridMore(page, rows) {
   // Status "Draft" is every 4th row.
   const filter = await measureFilter(
     page,
-    g.locator('[data-slot="popover-trigger"]').filter({ hasText: /^Status/ }),
+    // The toolbar trigger, not the "Status" column title button.
+    g.locator("[aria-expanded]").filter({ hasText: /^Status/ }),
     /Draft/,
     async (_label, on) => {
       if (!on) return
@@ -618,6 +626,12 @@ async function run(browser, url, base, view) {
     await page.locator(`[role="tab"][data-view="${view}"]`).click()
     const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
     await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
+    // The rows are server-rendered: wait for the island to hydrate before
+    // clicking the stress test, or the click is lost.
+    await panel(page, view)
+      .locator("astro-island:not([ssr])")
+      .first()
+      .waitFor({ state: "attached", timeout: TIMEOUT })
     for (const rows of ROWS) {
       const built = await setRows(page, view, rows)
       out[rows] =
