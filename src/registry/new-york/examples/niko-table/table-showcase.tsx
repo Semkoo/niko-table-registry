@@ -250,7 +250,7 @@ const columns: DataTableColumnDef<Product>[] = [
     cell: ({ row }) => (
       <div className="flex items-center gap-1">
         <span>{Number(row.getValue("rating"))}</span>
-        <span className="text-yellow-500">★</span>
+        <span className="text-warning">★</span>
       </div>
     ),
     enableColumnFilter: true,
@@ -319,6 +319,10 @@ const FILTER_FNS: Record<string, typeof extendedFilter> = {
   releaseDate: dateRangeFilter,
 }
 const noMeta = () => {}
+const TEXT_ORDER = new Intl.Collator("en-US", {
+  numeric: true,
+  sensitivity: "base",
+})
 
 function queryProducts(rows: Product[], query: ProductQuery) {
   const { pagination, sorting, columnFilters, globalFilter } = query
@@ -351,10 +355,19 @@ function queryProducts(rows: Product[], query: ProductQuery) {
   if (sorting.length > 0) {
     result = [...result].sort((a, b) => {
       for (const { id, desc } of sorting) {
-        const av = a[id as keyof Product]
-        const bv = b[id as keyof Product]
+        // valueOf: dates compare as numbers (two equal Dates are never ===)
+        const av = a[id as keyof Product].valueOf()
+        const bv = b[id as keyof Product].valueOf()
         if (av === bv) continue
-        return (av < bv ? -1 : 1) * (desc ? -1 : 1)
+        // Text like client mode: case-insensitive, "#2" before "#10"
+        const order =
+          typeof av === "string" && typeof bv === "string"
+            ? TEXT_ORDER.compare(av, bv)
+            : av < bv
+              ? -1
+              : 1
+        if (order === 0) continue
+        return order * (desc ? -1 : 1)
       }
       return 0
     })
