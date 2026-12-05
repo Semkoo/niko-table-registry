@@ -84,11 +84,11 @@ import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
-import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
 import {
   normalizeFiltersFromUrl,
+  processFiltersForLogic,
   serializeFiltersForUrl,
-} from "@/components/niko-table/filters/table-filter-menu"
+} from "@/components/niko-table/lib/data-table"
 import { useDebounce } from "@/components/niko-table/hooks/use-debounce"
 import type {
   DataTableColumnDef,

@@ -122,7 +122,7 @@ Passing `null` removes a param from the URL, so default states stay clean.
 
 Two details keep URLs short and stable:
 
-- **`filterId` is removed on write** (`serializeFiltersForUrl`) and **recreated on read** (`normalizeFiltersFromUrl`). Both are exported from `filters/table-filter-menu`. The ids are internal to the menu UI. Recreating them by index keeps input focus stable.
+- **`filterId` is removed on write** (`serializeFiltersForUrl`) and **recreated on read** (`normalizeFiltersFromUrl`). Both are exported from `lib/data-table`. The ids are internal to the menu UI. Recreating them by index keeps input focus stable.
 - **Widget values pass through unchanged.** Faceted `string[]`, slider `[min, max]` tuples, and booleans are already URL-friendly JSON.
 
 The advanced filter menu is controlled from the URL, just as the non-nuqs example controls it from `useState`. AND rules go in the `filters` param. OR and MIXED rules go in the `global` param. See `handleMenuFiltersChange` in the example.

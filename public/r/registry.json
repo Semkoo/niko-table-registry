@@ -247,6 +247,11 @@
           "target": "components/niko-table/hooks/use-keyboard-shortcut.ts"
         },
         {
+          "path": "src/components/niko-table/hooks/use-sync-filters-with-table.ts",
+          "type": "registry:hook",
+          "target": "components/niko-table/hooks/use-sync-filters-with-table.ts"
+        },
+        {
           "path": "src/components/niko-table/lib/data-table.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/data-table.ts"

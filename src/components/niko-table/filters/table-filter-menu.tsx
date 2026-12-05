@@ -11,9 +11,9 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-// Filter menu module: utilities, hooks (useInitialFilters,
-// useSyncFiltersWithTable), filter input components, sub-components, and the
-// `TableFilterMenu` popover.
+// Filter menu module: filter input components, sub-components, and the
+// `TableFilterMenu` popover. Filter-row state lives in
+// hooks/use-sync-filters-with-table (shared with the inline filter).
 
 import type { RowData } from "@tanstack/react-table"
 import {
@@ -63,13 +63,17 @@ import {
 } from "@/components/ui/sortable"
 import { dataTableConfig } from "../config/data-table"
 import {
+  createFilterId,
   expandMergedEqualityFilters,
   getDefaultFilterOperator,
   getFilterOperators,
-  processFiltersForLogic,
 } from "../lib/data-table"
 import { formatDate } from "../lib/format"
 import { useKeyboardShortcut } from "../hooks/use-keyboard-shortcut"
+import {
+  useInitialFilters,
+  useSyncFiltersWithTable,
+} from "../hooks/use-sync-filters-with-table"
 import { cn } from "@/lib/utils"
 import {
   FILTER_OPERATORS,
@@ -88,40 +92,12 @@ import type {
   Option,
 } from "../types"
 
-// Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
-declare const process: { env: { NODE_ENV?: string } }
-
 /* ---------- Precomputed options context (avoids per-column row walks) ---------- */
 const PrecomputedOptionsContext = React.createContext<
   Record<string, Option[]> | undefined
 >(undefined)
 
 /* --------------------------------- Utilities -------------------------------- */
-
-/**
- * Create a deterministic filter ID based on filter properties
- * This ensures filters can be shared via URL and will have consistent IDs
- */
-function createFilterId<TData extends RowData>(
-  filter: Omit<ExtendedColumnFilter<TData>, "filterId">,
-  index?: number,
-): string {
-  // Create a deterministic ID based on filter properties
-  // Using a combination that should be unique for each filter configuration
-  const valueStr =
-    typeof filter.value === "string"
-      ? filter.value
-      : JSON.stringify(filter.value)
-
-  // Include index as a fallback to ensure uniqueness for URL sharing
-  const indexSuffix = typeof index === "number" ? `-${index}` : ""
-
-  return `${filter.id}-${filter.operator}-${filter.variant}-${valueStr}${indexSuffix}`
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .replace(/-+/g, "-")
-    .substring(0, 100) // Limit length to avoid extremely long IDs
-}
 
 /**
  * Create a unique key for a filter based on its properties (not filterId)
@@ -137,74 +113,6 @@ function getFilterKey<TData extends RowData>(
         ? filter.value.join(",")
         : JSON.stringify(filter.value)
   return `${filter.id}-${filter.operator}-${filter.variant}-${valueStr}`
-}
-
-/**
- * Type for filters without filterId (for URL serialization)
- */
-type FilterWithoutId<TData extends RowData> = Omit<
-  ExtendedColumnFilter<TData>,
-  "filterId"
->
-
-/**
- * Normalize filters loaded from URL by ensuring they have filterId
- * If filterId is missing, generate it deterministically
- *
- * This allows filters to be stored in URL without filterId, making URLs shorter
- * and more robust. The filterId is auto-generated when filters are loaded.
- *
- * @param filters - Filters that may or may not have filterId
- * @returns Filters with guaranteed filterId values
- */
-export function normalizeFiltersFromUrl<TData extends RowData>(
-  filters: (FilterWithoutId<TData> | ExtendedColumnFilter<TData>)[],
-): ExtendedColumnFilter<TData>[] {
-  // Quick check: if all filters already have filterIds, return as-is
-  // This preserves object and array references
-  const hasAllIds = filters.every(
-    (f): f is ExtendedColumnFilter<TData> => "filterId" in f && !!f.filterId,
-  )
-  if (hasAllIds) {
-    return filters as ExtendedColumnFilter<TData>[]
-  }
-
-  return filters.map((filter, index) => {
-    // If filterId is missing, generate it
-    if (!("filterId" in filter) || !filter.filterId) {
-      return {
-        ...filter,
-        filterId: createFilterId(filter, index),
-      } as ExtendedColumnFilter<TData>
-    }
-    return filter as ExtendedColumnFilter<TData>
-  })
-}
-
-/**
- * Serialize filters for URL (excludes filterId to make URLs shorter)
- *
- * OPTIONAL: Use this function when serializing filters to URL to exclude filterId.
- * The filterId will be auto-generated when filters are loaded from URL via
- * normalizeFiltersFromUrl(), so it's safe to exclude it.
- *
- * Example usage in URL state management:
- * ```ts
- * const urlFilters = serializeFiltersForUrl(filters)
- * setUrlParams({ filters: urlFilters })
- * ```
- *
- * @param filters - Filters with filterId
- * @returns Filters without filterId (suitable for URL storage)
- */
-export function serializeFiltersForUrl<TData extends RowData>(
-  filters: ExtendedColumnFilter<TData>[],
-): FilterWithoutId<TData>[] {
-  return filters.map(filter => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { filterId, ...filterWithoutId } = filter
-    return filterWithoutId
-  })
 }
 
 /* --------------------------------- Faceted Component (Inline) -------------------------------- */
@@ -600,196 +508,6 @@ function normalizeFilterJoinOperators<TData extends RowData>(
       joinOperator: hasOrInPath ? JOIN_OPERATORS.OR : JOIN_OPERATORS.AND,
     }
   })
-}
-
-/**
- * Hook to initialize filters from table state (for URL restoration)
- * Replaces the initialization useEffect with derived state
- *
- * @description This hook runs ONCE on mount to extract initial filter state from:
- * 1. Controlled filters (if provided via props)
- * 2. Table's globalFilter (for OR logic filters)
- * 3. Table's columnFilters (for AND logic filters)
- *
- * @debug Check React DevTools > Components > useInitialFilters to see returned value
- */
-function useInitialFilters<TData extends RowData>(
-  table: DataTableInstance<TData>,
-  controlledFilters?: ExtendedColumnFilter<TData>[],
-): ExtendedColumnFilter<TData>[] {
-  // Derive initial filters from table state only once on mount
-  const initialFilters = React.useMemo(() => {
-    // If controlled, use controlled filters (normalize to ensure filterId exists)
-    if (controlledFilters) {
-      const normalized = normalizeFiltersFromUrl(controlledFilters)
-      if (process.env.NODE_ENV === "development") {
-        console.log("[useInitialFilters] Using controlled filters:", normalized)
-      }
-      return normalized
-    }
-
-    // Check if table has globalFilter with filters object (OR filters)
-    const globalFilter = table.state.globalFilter
-    if (
-      globalFilter &&
-      typeof globalFilter === "object" &&
-      "filters" in globalFilter
-    ) {
-      const filterObj = globalFilter as {
-        filters: (FilterWithoutId<TData> | ExtendedColumnFilter<TData>)[]
-      }
-      const normalized = normalizeFiltersFromUrl(filterObj.filters)
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[useInitialFilters] Extracted from globalFilter:",
-          normalized,
-        )
-      }
-      return normalized
-    }
-
-    // Otherwise check columnFilters (AND filters)
-    const columnFilters = table.state.columnFilters
-    if (columnFilters && columnFilters.length > 0) {
-      const extractedFilters = columnFilters
-        .map(cf => cf.value)
-        .filter(
-          (v): v is FilterWithoutId<TData> | ExtendedColumnFilter<TData> =>
-            v !== null && typeof v === "object" && "id" in v,
-        )
-      if (extractedFilters.length > 0) {
-        const normalized = normalizeFiltersFromUrl(extractedFilters)
-        if (process.env.NODE_ENV === "development") {
-          console.log(
-            "[useInitialFilters] Extracted from columnFilters:",
-            normalized,
-          )
-        }
-        return normalized
-      }
-    }
-
-    if (process.env.NODE_ENV === "development") {
-      console.log("[useInitialFilters] No initial filters found")
-    }
-    return []
-    // Only run once on mount - we don't want to reset when table state changes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return initialFilters
-}
-
-// columnFilters-only sync (globalFilter stays free for other uses). OR/MIXED
-// logic is encoded by writing `joinOperator` into `table.options.meta` and
-// reading it from a custom pre-filter, since TanStack combines cross-column
-// filters with AND by default.
-function useSyncFiltersWithTable<TData extends RowData>(
-  table: DataTableInstance<TData>,
-  filters: ExtendedColumnFilter<TData>[],
-  isControlled: boolean,
-) {
-  // Track if we've done initial sync
-  const hasSyncedRef = React.useRef(false)
-
-  // Use core utility to process filters and determine logic
-  const filterLogic = React.useMemo(
-    () => processFiltersForLogic(filters),
-    [filters],
-  )
-
-  // Update table meta immediately (no effect needed, happens during render)
-  // This is safe because we're only mutating table.options.meta, not triggering re-renders
-  // Custom filter logic can read this meta to apply correct join operators
-  if (table.options.meta) {
-    table.options.meta.hasIndividualJoinOperators = true
-
-    table.options.meta.joinOperator = filterLogic.joinOperator
-  }
-
-  // Read the latest table inside the effect without depending on it:
-  // TanStack v9 hands out a new table object on every state change, so a
-  // `table` dependency would re-run this write forever (two filters on one
-  // column write a fresh globalFilter object each time).
-  const tableRef = React.useRef(table)
-  React.useLayoutEffect(() => {
-    tableRef.current = table
-  })
-
-  // Sync with table state only when filters change (and not in controlled mode)
-  React.useEffect(() => {
-    const table = tableRef.current
-    // Skip if controlled - parent handles table state
-    if (isControlled) {
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[useSyncFiltersWithTable] Controlled mode - skipping table sync",
-        )
-      }
-      return
-    }
-
-    // Mark that we've synced at least once
-    hasSyncedRef.current = true
-
-    if (process.env.NODE_ENV === "development") {
-      console.log("[useSyncFiltersWithTable] Syncing filters:", {
-        filterCount: filters.length,
-        hasOrFilters: filterLogic.hasOrFilters,
-        hasSameColumnFilters: filterLogic.hasSameColumnFilters,
-        joinOperator: filterLogic.joinOperator,
-        filters: filters.map(f => ({
-          id: f.id,
-          operator: f.operator,
-          joinOp: f.joinOperator,
-          value: f.value,
-        })),
-      })
-    }
-
-    // Use core utility to determine routing
-    if (filterLogic.shouldUseGlobalFilter) {
-      table.resetColumnFilters()
-
-      table.setGlobalFilter({
-        filters: filterLogic.processedFilters,
-        joinOperator: filterLogic.joinOperator,
-      })
-
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[useSyncFiltersWithTable] Set globalFilter (OR/MIXED logic)",
-          {
-            hasOrFilters: filterLogic.hasOrFilters,
-            hasSameColumnFilters: filterLogic.hasSameColumnFilters,
-          },
-        )
-      }
-    } else {
-      // BUILD COLUMN FILTERS ARRAY
-      // Each filter becomes a separate columnFilter entry
-      // TanStack Table will AND them together by default, but we can override with custom logic
-      const columnFilters = filterLogic.processedFilters.map(filter => ({
-        id: filter.id,
-        value: {
-          operator: filter.operator,
-          value: filter.value,
-          id: filter.id,
-          filterId: filter.filterId,
-          joinOperator: filter.joinOperator,
-        },
-      }))
-
-      table.setColumnFilters(columnFilters)
-
-      if (process.env.NODE_ENV === "development") {
-        console.log(
-          "[useSyncFiltersWithTable] Set columnFilters (columnFilters-only architecture)",
-          "- pure AND logic",
-        )
-      }
-    }
-  }, [filters, filterLogic, isControlled])
 }
 
 interface TableFilterMenuProps<
