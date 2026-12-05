@@ -42,6 +42,14 @@ export const VARIANTS = [
     primitives: "registry-aria/niko-table/primitives",
     complete: true,
   },
+  {
+    // Experimental. Only the primitives whose UI SDK shape differs; the rest
+    // keep the Base UI-shaped source (UI SDK's own shadcn components fit it).
+    base: "ui-sdk",
+    out: "r-ui-sdk",
+    primitives: "registry-ui-sdk/niko-table/primitives",
+    complete: false,
+  },
 ]
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")

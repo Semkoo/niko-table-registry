@@ -22,6 +22,7 @@ export default defineConfig([
     "**/public/r/",
     "**/public/r-radix/",
     "**/public/r-aria/",
+    "**/public/r-ui-sdk/",
     "**/package-lock.json",
     "**/scripts/fixtures/",
     // React Aria primitives import React Aria-shaped modules; checked by
@@ -29,6 +30,8 @@ export default defineConfig([
     "registry-aria/",
     // Radix primitives (render -> asChild); same arrangement as registry-aria.
     "registry-radix/",
+    // UI SDK primitives; checked by `pnpm test:install:ui-sdk` in a UI SDK app.
+    "registry-ui-sdk/",
   ]),
   {
     files: ["**/*.{md}"], // ,mdx

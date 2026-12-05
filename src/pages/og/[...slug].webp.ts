@@ -32,7 +32,6 @@ export function GET({
 }) {
   return generateOpenGraphImage({
     title: props.title,
-    tags: [],
-    secondaryText: ogSection(params.slug),
+    section: ogSection(params.slug),
   })
 }

@@ -2,4 +2,5 @@ dist/
 public/r/
 public/r-radix/
 public/r-aria/
+public/r-ui-sdk/
 pnpm-lock.yaml

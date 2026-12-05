@@ -11,7 +11,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 // Bases checked against config.json presets, with the build each must reach.
-const BASES = { radix: "r-radix", aria: "r-aria" }
+const BASES = { radix: "r-radix", aria: "r-aria", "ui-sdk": "r-ui-sdk" }
 // Older Radix styles that are not presets but still install today.
 const EXTRA = {
   "new-york": "r-radix",

@@ -395,7 +395,13 @@ function FacetedBadgeList(props: FacetedBadgeListProps) {
   )
 }
 
-function FacetedContent(props: React.ComponentProps<typeof PopoverContent>) {
+// `children` is plain content: UI SDK's PopoverContent also takes a render
+// function, which `Command` cannot.
+function FacetedContent(
+  props: Omit<React.ComponentProps<typeof PopoverContent>, "children"> & {
+    children?: React.ReactNode
+  },
+) {
   const { className, children, ...contentProps } = props
 
   return (

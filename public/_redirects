@@ -83,7 +83,8 @@
 
 # Registry per shadcn style: https://niko-table.com/r/{style}/{name}.json.
 # Radix styles (radix-*, and the older new-york, new-york-v4, default) get the
-# Radix build in /r-radix/; React Aria styles (aria-*) get /r-aria/; every
+# Radix build in /r-radix/; React Aria styles (aria-*) get /r-aria/; UI SDK
+# styles (ui-sdk-*) get /r-ui-sdk/; every
 # other style (base-*, …) gets the default Base UI /r/<name>.json.
 # shortcut: one line per style shadcn ships today; add a line when shadcn adds
 # one (scripts/check-styles.mjs fails CI when one is missing).
@@ -107,4 +108,12 @@
 /r/aria-luma/:name /r-aria/:name 200
 /r/aria-rhea/:name /r-aria/:name 200
 /r/aria-sera/:name /r-aria/:name 200
+/r/ui-sdk-vega/:name /r-ui-sdk/:name 200
+/r/ui-sdk-nova/:name /r-ui-sdk/:name 200
+/r/ui-sdk-maia/:name /r-ui-sdk/:name 200
+/r/ui-sdk-lyra/:name /r-ui-sdk/:name 200
+/r/ui-sdk-mira/:name /r-ui-sdk/:name 200
+/r/ui-sdk-luma/:name /r-ui-sdk/:name 200
+/r/ui-sdk-rhea/:name /r-ui-sdk/:name 200
+/r/ui-sdk-sera/:name /r-ui-sdk/:name 200
 /r/:style/:name /r/:name 200

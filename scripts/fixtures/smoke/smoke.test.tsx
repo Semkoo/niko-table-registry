@@ -55,6 +55,8 @@ Element.prototype.scrollIntoView ??= () => {}
 Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.setPointerCapture ??= () => {}
 Element.prototype.releasePointerCapture ??= () => {}
+// UI SDK waits on Web Animations before it shows or hides a popup.
+Element.prototype.getAnimations ??= () => []
 
 let consoleError: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
@@ -95,9 +97,11 @@ describe("Calendar primitive", () => {
         onSelect={onSelect}
       />,
     )
-    const day = screen
-      .getAllByRole("button")
-      .find(button => button.textContent === "20")
+    // react-day-picker days are buttons; React Aria and UI SDK days are cells.
+    const day = [
+      ...screen.queryAllByRole("button"),
+      ...screen.queryAllByRole("gridcell"),
+    ].find(element => element.textContent === "20")
     expect(day).toBeTruthy()
     await userEvent.click(day!)
     const date: Date = onSelect.mock.calls[0][0]
@@ -153,12 +157,14 @@ describe("primitive triggers take render", () => {
 
 // Niko code written before triggers took `render` passes `asChild` (Radix and
 // React Aria; Base UI never had it). It keeps working, deprecated, so updating
-// one item does not break the items not yet updated.
+// one item does not break the items not yet updated. UI SDK never had a Niko
+// release, so no UI SDK project has old-style Niko code.
 const style: string = JSON.parse(readFileSync("components.json", "utf8")).style
+const noLegacy = style.startsWith("base-") || style.startsWith("ui-sdk-")
 // Cast: `asChild` is typed only in the Radix and React Aria primitives.
 const legacy = { asChild: true } as object
 
-describe.skipIf(style.startsWith("base-"))("old-style asChild triggers", () => {
+describe.skipIf(noLegacy)("old-style asChild triggers", () => {
   it("render one button each, open, and log no error", async () => {
     render(
       <TooltipProvider>

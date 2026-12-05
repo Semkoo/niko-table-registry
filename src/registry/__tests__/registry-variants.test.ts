@@ -141,10 +141,12 @@ describe("/r/{style}/{name}.json routing (public/_redirects)", () => {
     ["radix-nova", "r-radix"],
     ["base-nova", "r"],
     ["aria-nova", "r-aria"],
+    ["ui-sdk-nova", "r-ui-sdk"],
     ...STYLES.filter(s => s !== "nova").flatMap(s => [
       [`radix-${s}`, "r-radix"],
       [`aria-${s}`, "r-aria"],
       [`base-${s}`, "r"],
+      [`ui-sdk-${s}`, "r-ui-sdk"],
     ]),
   ])("%s installs from %s", (style, dir) => {
     expect(resolveRequest(rewrites, `/r/${style}/data-table.json`)).toBe(
