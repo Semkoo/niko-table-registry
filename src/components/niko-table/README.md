@@ -163,14 +163,14 @@ Define row actions once as a declarative component using `useDataTableRow` + `Ro
 
 ## Docs map
 
-| Topic               | Link                                                 |
-| ------------------- | ---------------------------------------------------- |
+| Topic               | Link                                                |
+| ------------------- | --------------------------------------------------- |
 | Introduction        | https://niko-table.com/getting-started/introduction |
 | Installation        | https://niko-table.com/getting-started/installation |
 | Components catalog  | https://niko-table.com/getting-started/components   |
 | Table overview      | https://niko-table.com/niko-table/overview/core     |
 | Niko Grid           | https://niko-table.com/data-grid/introduction       |
-| Changelog (package) | [./CHANGELOG.md](./CHANGELOG.md)                     |
+| Changelog (package) | [./CHANGELOG.md](./CHANGELOG.md)                    |
 | Site changelog      | https://niko-table.com/changelog                    |
 
 ## Related notes in this folder
