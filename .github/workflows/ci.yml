@@ -15,7 +15,7 @@ jobs:
   test:
     name: test · lint · build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,8 +53,27 @@ jobs:
           git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk
           test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk)"
 
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Install Playwright system dependencies
+        # The cache holds the browser only; its system libraries come from apt.
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
       - name: Live previews run on every base
-        # Every preview page × Base UI, Radix UI, React Aria, UI SDK (~30s).
-        run: |
-          pnpm exec playwright install --with-deps --only-shell chromium
-          pnpm test:previews
+        # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
+        # each preview's View menu and column-header popups (~1-2 min).
+        run: pnpm test:previews
