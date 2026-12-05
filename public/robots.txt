@@ -1,7 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /r/
-Disallow: /manual-install/
 Disallow: /cdn-cgi/
+
+# The registry JSON (/r/, /r-radix/, /r-aria/, /r-ui-sdk/, /manual-install/)
+# stays fetchable for AI agents and the shadcn CLI; public/_headers keeps it
+# out of search results with X-Robots-Tag: noindex.
 
 Sitemap: https://niko-table.com/sitemap-index.xml

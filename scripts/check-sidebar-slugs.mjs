@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ensure every Starlight sidebar `slug` in astro.config.mts maps to a docs
+ * Ensure every Starlight sidebar `slug` in src/data/sidebar.ts maps to a docs
  * content file. Catches stale sidebar entries before `astro build` throws
  * AstroUserError mid-dev.
  *
@@ -13,7 +13,7 @@ import { fileURLToPath } from "url"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, "..")
-const configPath = join(repoRoot, "astro.config.mts")
+const configPath = join(repoRoot, "src", "data", "sidebar.ts")
 const docsRoot = join(repoRoot, "src", "content", "docs")
 
 const config = readFileSync(configPath, "utf8")

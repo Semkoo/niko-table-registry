@@ -10,7 +10,9 @@
  *   every search result) lands on a built page in one request: no trailing
  *   slash, no 404, no _redirects hit, no 308 from a ".html";
  * - every sitemap URL is a built page, self-canonical, not noindex, not
- *   disallowed by robots.txt, with a unique title and description;
+ *   disallowed by robots.txt, with a unique title and description, a
+ *   <lastmod> (no one date on more than half of them), and a line in llms.txt;
+ * - registry JSON is allowed by robots.txt and noindex by _headers;
  * - every _redirects target is a built page (one hop, no chains), within
  *   Cloudflare's limits of 2000 static and 100 dynamic rules;
  * - every old URL Search Console has seen, and every page's old "/page/" and
@@ -57,6 +59,18 @@ const LEGACY_URLS = Object.entries(OLD_PAGES).flatMap(([section, pages]) =>
     return [path, `${path}/`]
   }),
 )
+
+// The most sitemap URLs that may share one <lastmod>.
+const MAX_SHARED_LASTMOD = 0.5
+
+// Registry output: fetchable (not in robots.txt) but noindex (public/_headers).
+const REGISTRY_DIRS = [
+  "/r/",
+  "/r-radix/",
+  "/r-aria/",
+  "/r-ui-sdk/",
+  "/manual-install/",
+]
 
 const errors = []
 const fail = msg => errors.push(msg)
@@ -174,6 +188,14 @@ const disallowed = readFileSync(join(dist, "robots.txt"), "utf8")
   .map(line => /^Disallow:\s*(\S+)/i.exec(line.trim())?.[1])
   .filter(Boolean)
 
+const headers = readFileSync(join(dist, "_headers"), "utf8")
+for (const dir of REGISTRY_DIRS) {
+  if (disallowed.some(prefix => dir.startsWith(prefix)))
+    fail(`robots.txt: ${dir} is disallowed, agents cannot fetch the registry`)
+  if (!new RegExp(`^${dir}\\*\\n\\s+X-Robots-Tag: noindex`, "m").test(headers))
+    fail(`_headers: ${dir}* has no X-Robots-Tag: noindex`)
+}
+
 // ---------- pages: links, canonical, noindex ----------
 
 const pages = new Map() // path -> { canonical, noindex, title, description }
@@ -221,9 +243,11 @@ for (const file of files) {
   }
 }
 
+const llmsLinks = new Set()
 for (const [, href] of readFileSync(join(dist, "llms.txt"), "utf8").matchAll(
   /\]\((\S+?)\)/g,
 )) {
+  llmsLinks.add(href)
   const target = internalPath(href, "/")
   if (target === null) continue
   if (target !== "/" && target.endsWith("/"))
@@ -284,6 +308,36 @@ for (const url of sitemapUrls) {
     )
   seenDescription.set(page.description, url)
 }
+
+// Every URL has a <lastmod> (git history, scripts/sitemap-lastmod.mjs), and no
+// one date covers most pages: Google ignores lastmod that is uniformly wrong.
+const lastmods = readFileSync(join(dist, "sitemap-index.xml"), "utf8")
+  .match(/<loc>[^<]+<\/loc>/g)
+  .flatMap(loc =>
+    [
+      ...readFileSync(
+        join(dist, new URL(loc.slice(5, -6)).pathname),
+        "utf8",
+      ).matchAll(/<url>(.*?)<\/url>/gs),
+    ].map(([, entry]) => ({
+      url: /<loc>([^<]+)<\/loc>/.exec(entry)?.[1],
+      lastmod: /<lastmod>([^<]+)<\/lastmod>/.exec(entry)?.[1],
+    })),
+  )
+const lastmodCount = new Map()
+for (const { url, lastmod } of lastmods) {
+  if (!lastmod) fail(`sitemap: ${url} has no <lastmod>`)
+  else lastmodCount.set(lastmod, (lastmodCount.get(lastmod) ?? 0) + 1)
+}
+for (const [lastmod, count] of lastmodCount)
+  if (count > lastmods.length * MAX_SHARED_LASTMOD)
+    fail(
+      `sitemap: ${count} of ${lastmods.length} URLs share <lastmod> ${lastmod}`,
+    )
+
+// Every sitemap page is listed in llms.txt.
+for (const url of sitemapUrls)
+  if (!llmsLinks.has(url)) fail(`llms.txt: ${url} from the sitemap is missing`)
 
 // Every indexable page belongs in the sitemap.
 const inSitemap = new Set(sitemapUrls.map(url => new URL(url).pathname))

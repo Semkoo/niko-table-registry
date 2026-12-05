@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest"
+import { mdxToMarkdown, sidebarSections, slugPath } from "@/lib/llms"
+import {
+  lastmodFromLog,
+  pageForFile,
+} from "../../../scripts/sitemap-lastmod.mjs"
+
+describe("mdxToMarkdown", () => {
+  it("drops imports, exports and tags but keeps their text", () => {
+    const body = [
+      'import X from "@/x"',
+      "export const ITEMS = [1]",
+      "",
+      '<DocsLink href="/a">Source</DocsLink>',
+      "<CodePreview",
+      '  demo="a"',
+      "  title={`b`}",
+      "/>",
+      "Use `<DataGrid>` here.",
+    ].join("\n")
+    expect(mdxToMarkdown(body)).toBe("Source\n\nUse `<DataGrid>` here.")
+  })
+
+  it("keeps code blocks as written, even indented ones", () => {
+    const body =
+      "1. Step\n\n   ```tsx\n   <DataTable />\n   export x\n   ```\n\n<Steps>"
+    expect(mdxToMarkdown(body)).toBe(
+      "1. Step\n\n   ```tsx\n   <DataTable />\n   export x\n   ```",
+    )
+  })
+})
+
+describe("sidebarSections", () => {
+  it("lists every slug under its group heading", () => {
+    const pages = new Map(
+      ["/a", "/b/c"].map(path => [
+        path,
+        { path, title: path, description: "d" },
+      ]),
+    )
+    const listed = new Set<string>()
+    const out = sidebarSections(
+      [
+        {
+          label: "G",
+          items: [
+            { label: "A", slug: "a" },
+            { label: "S", items: [{ label: "C", slug: "b/c" }] },
+          ],
+        },
+      ],
+      pages,
+      "https://x.com",
+      listed,
+    )
+    expect(out).toEqual([
+      "## G",
+      "- [/a](https://x.com/a): d",
+      "### S",
+      "- [/b/c](https://x.com/b/c): d",
+    ])
+    expect([...listed]).toEqual(["/a", "/b/c"])
+    expect(slugPath("index")).toBe("/")
+  })
+})
+
+describe("sitemap lastmod", () => {
+  it("maps source files to pages", () => {
+    expect(pageForFile("src/content/docs/index.mdx")).toBe("/")
+    expect(pageForFile("src/content/docs/contributing/index.mdx")).toBe(
+      "/contributing",
+    )
+    expect(pageForFile("src/content/docs/examples/basic-table.mdx")).toBe(
+      "/examples/basic-table",
+    )
+    expect(pageForFile("src/data/blocks.ts")).toBe("/blocks")
+    expect(pageForFile("src/registry/new-york/blocks/orders-table/x.tsx")).toBe(
+      "/blocks/orders-table",
+    )
+    expect(pageForFile("src/lib/x.ts")).toBeNull()
+  })
+
+  it("skips mass edits unless a page has nothing else", () => {
+    const sweep = Array.from(
+      { length: 25 },
+      (_, i) => `src/content/docs/p${i}.mdx`,
+    )
+    const log = [
+      "@2026-03-01",
+      ...sweep,
+      "",
+      "@2026-02-01",
+      "src/content/docs/p1.mdx",
+      "",
+      "@2026-01-01",
+      "src/content/docs/p1.mdx",
+      "src/content/docs/p2.mdx",
+    ].join("\n")
+    const dates = lastmodFromLog(log)
+    expect(dates.get("/p1")).toBe("2026-02-01")
+    expect(dates.get("/p2")).toBe("2026-01-01")
+    expect(dates.get("/p3")).toBe("2026-03-01")
+  })
+})
+
+describe("mdxToMarkdown install commands", () => {
+  it("keeps the command a component renders", () => {
+    expect(
+      mdxToMarkdown(
+        '<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-grid" />\n\n<Installation registryItem="data-table" />',
+      ),
+    ).toBe(
+      "`npx shadcn@latest add @niko-table/data-table-grid`\n\n`npx shadcn@latest add @niko-table/data-table`",
+    )
+  })
+})
