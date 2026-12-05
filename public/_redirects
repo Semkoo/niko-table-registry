@@ -49,6 +49,9 @@
 /examples/all-features-grid /examples/composed-grid/ 301
 /examples/all-features-grid/ /examples/composed-grid/ 301
 
+# A doubled slash serves the home page a second time
+// / 301
+
 # Section roots have no index page; Google probes them by trimming URLs
 # (/examples/ is the Table Examples gallery, so it is not redirected)
 /getting-started /getting-started/introduction/ 301
@@ -59,27 +62,46 @@
 /niko-table/overview/ /niko-table/overview/core/ 301
 /data-grid /data-grid/introduction/ 301
 /data-grid/ /data-grid/introduction/ 301
+/data-grid/overview /data-grid/overview/core/ 301
+/data-grid/overview/ /data-grid/overview/core/ 301
 
-# Earlier section names (/data-table, /niko-data-table, /niko-tables) → current paths
+# Earlier section names (/data-table, /niko-data-table, /niko-tables) → current paths.
+# One placeholder per segment so the target always ends in "/" (a splat would
+# send /old/page to /examples/page, which Cloudflare then 308s: two hops).
+/data-table /examples/ 301
+/data-table/ /examples/ 301
 /data-table/data-table /niko-table/introduction/ 301
 /data-table/data-table/ /niko-table/introduction/ 301
 /data-table/introduction /niko-table/introduction/ 301
-/data-table/components /niko-table/components/ 301
 /data-table/introduction/ /niko-table/introduction/ 301
+/data-table/components /niko-table/components/ 301
 /data-table/components/ /niko-table/components/ 301
-/data-table/* /examples/:splat 301
+/data-table/:page /examples/:page/ 301
+/data-table/:page/ /examples/:page/ 301
+/niko-data-table /examples/ 301
+/niko-data-table/ /examples/ 301
 /niko-data-table/introduction /niko-table/introduction/ 301
-/niko-data-table/components /niko-table/components/ 301
 /niko-data-table/introduction/ /niko-table/introduction/ 301
+/niko-data-table/components /niko-table/components/ 301
 /niko-data-table/components/ /niko-table/components/ 301
-/niko-data-table/overview/* /niko-table/overview/:splat 301
-/niko-data-table/* /examples/:splat 301
+/niko-data-table/overview /niko-table/overview/core/ 301
+/niko-data-table/overview/ /niko-table/overview/core/ 301
+/niko-data-table/overview/:page /niko-table/overview/:page/ 301
+/niko-data-table/overview/:page/ /niko-table/overview/:page/ 301
+/niko-data-table/:page /examples/:page/ 301
+/niko-data-table/:page/ /examples/:page/ 301
+/niko-tables /examples/ 301
+/niko-tables/ /examples/ 301
 /niko-tables/introduction /niko-table/introduction/ 301
-/niko-tables/components /niko-table/components/ 301
 /niko-tables/introduction/ /niko-table/introduction/ 301
+/niko-tables/components /niko-table/components/ 301
 /niko-tables/components/ /niko-table/components/ 301
-/niko-tables/overview/* /niko-table/overview/:splat 301
-/niko-tables/* /examples/:splat 301
+/niko-tables/overview /niko-table/overview/core/ 301
+/niko-tables/overview/ /niko-table/overview/core/ 301
+/niko-tables/overview/:page /niko-table/overview/:page/ 301
+/niko-tables/overview/:page/ /niko-table/overview/:page/ 301
+/niko-tables/:page /examples/:page/ 301
+/niko-tables/:page/ /examples/:page/ 301
 
 # Registry per shadcn style: https://niko-table.com/r/{style}/{name}.json.
 # Radix styles (radix-*, and the older new-york, new-york-v4, default) get the

@@ -45,7 +45,8 @@
     "test:install:aria": "node scripts/test-install-local.mjs --base aria",
     "test:install:ui-sdk": "node scripts/test-install-local.mjs --base ui-sdk",
     "test:previews": "node scripts/test-previews.mjs",
-    "test:a11y": "node scripts/test-a11y.mjs"
+    "test:a11y": "node scripts/test-a11y.mjs",
+    "test:seo": "node scripts/test-seo.mjs"
   },
   "lint-staged": {
     "**/*": [

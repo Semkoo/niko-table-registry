@@ -47,6 +47,11 @@ jobs:
       - name: Build (astro check · shadcn build · astro build)
         run: pnpm build
 
+      - name: Search engines can index every page
+        # Over dist/: links land on real pages without a redirect, sitemap URLs
+        # are self-canonical and crawlable, old URLs reach a live page in one hop.
+        run: pnpm test:seo
+
       - name: Committed registry output matches a fresh build
         # pnpm build ran registry:build; fail if public/r or a variant build drifted.
         run: |
