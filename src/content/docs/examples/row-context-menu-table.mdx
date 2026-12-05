@@ -25,6 +25,7 @@ Three pieces make it work:
   - The context-menu body sets this up for you.
   - For the kebab, you wrap it around your `DropdownMenuContent` children.
 - **Polymorphic `RowMenuItem` / `RowMenuSeparator` / `RowMenuSub` / ...**: each renders as the dropdown piece or the context-menu piece, based on the surface it reads from context. Use them like `DropdownMenuItem`s.
+  - Put a `RowMenuLabel` inside a `RowMenuGroup`. Base UI throws on a menu label outside a group.
 
 Read the row inside your menu component with **`useDataTableRow<T>()`**. The same element then works for every row.
 

@@ -4,7 +4,7 @@ This project follows a **modular, layered architecture** with strict **one-way d
 
 ## 📦 Base UI Components: `@/components/ui`
 
-All base UI components are **Shadcn UI components** located in `src/components/ui/`. Always import base components from this directory:
+All base UI components are **Shadcn UI components** located in `src/components/ui/`, in shadcn's Base UI version (`components.json` style `base-vega`). Always import base components from this directory:
 
 ```typescript
 // ✅ ALWAYS import base components from @/components/ui
@@ -17,6 +17,8 @@ import {
   FieldGroup,
 } from "@/components/ui"
 ```
+
+Niko Table code is the exception for the primitives whose shape differs between shadcn's bases (button, calendar, checkbox, command, context-menu, dialog, dropdown-menu, popover, select, sheet, slider, tooltip): it imports them from `@/components/niko-table/primitives/<name>`. The Radix build swaps those files for `registry-radix/`, the React Aria build for `registry-aria/` (`scripts/build-registry-variants.mjs`).
 
 ### When to Customize vs Use Base Package
 

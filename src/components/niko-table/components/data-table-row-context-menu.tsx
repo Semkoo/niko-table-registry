@@ -18,8 +18,8 @@ export interface DataTableRowContextMenuProps {
    */
   row: unknown
   /**
-   * The `<TableRow>` element the menu anchors to. Radix's `asChild` merges
-   * the right-click listener onto this element (via Slot), so no wrapper
+   * The `<TableRow>` element the menu anchors to. `ContextMenuTrigger`'s
+   * `render` merges the right-click listener onto this element, so no wrapper
    * node is introduced and table markup (`<tbody> > <tr>`) stays valid.
    */
   trigger: React.ReactElement

@@ -13,7 +13,7 @@ A shadcn-compatible React data table registry built on [TanStack Table](https://
 - **Data Table**: composable `DataTable*` pieces for sorting, filtering, pagination, selection, expansion, pinning, virtualization, export, and more
 - **Niko Grid**: optional editable spreadsheet layer (`useDataGrid` + `<DataGrid>`) with clipboard, fill, undo/redo, typed editors, and persistence helpers
 - **Registry install**: add `@niko-table` once, then install only the blocks you need via the shadcn CLI
-- **Works with Radix UI, Base UI and React Aria**: like shadcn/ui, the CLI installs the version that matches your project's style
+- **Works with Base UI, Radix UI and React Aria**: like shadcn/ui, the CLI installs the version that matches your project's style
 
 ## Principles
 
@@ -50,7 +50,7 @@ A shadcn-compatible React data table registry built on [TanStack Table](https://
 **Quality**
 
 - Full TypeScript
-- Accessible patterns via shadcn primitives (Radix UI, Base UI or React Aria), ARIA in filters/menus, keyboard shortcuts; jsx-a11y in this repo (verify complex tables in your app)
+- Accessible patterns via shadcn primitives (Base UI, Radix UI or React Aria), ARIA in filters/menus, keyboard shortcuts; jsx-a11y in this repo (verify complex tables in your app)
 - Responsive scroll container with touch-friendly controls
 
 ## Quick Start
@@ -73,7 +73,7 @@ Merge into your project's `components.json`:
 pnpm dlx shadcn@latest add @niko-table/data-table
 ```
 
-URL fallback (no `components.json` change):
+URL fallback (no `components.json` change). It installs the Base UI version; on Radix UI or React Aria use `https://niko-table.com/r/<your style>/data-table.json`:
 
 ```bash
 pnpm dlx shadcn@latest add https://niko-table.com/r/data-table.json

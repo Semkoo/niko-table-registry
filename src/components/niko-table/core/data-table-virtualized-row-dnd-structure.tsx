@@ -102,7 +102,7 @@ function VirtualizedDraggableRow({
   columnLayoutSignature,
   rowMemoKey,
   ref,
-  // Props a `ContextMenuTrigger asChild` hands down (onContextMenu, style, ...).
+  // Props a `ContextMenuTrigger render={row}` merges in (onContextMenu, style, ...).
   style: styleProp,
   ...rest
 }: VirtualizedDraggableRowProps) {

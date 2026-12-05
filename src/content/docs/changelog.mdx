@@ -5,6 +5,24 @@ description: What's new in Niko Table, in plain English.
 
 The short version of each release. For every technical detail, see the [full changelog on GitHub](https://github.com/Semkoo/niko-table-registry/blob/main/CHANGELOG.md).
 
+## December 2026
+
+### Changed
+
+- **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation/) before your next install or update. Tables already in your project keep working.
+- **Radix has its own build.** The `new-york`, `new-york-v4`, `default` and `radix-*` styles install it.
+  - Nothing to do if you use the `registries` line.
+- **Menu headings sit in a group.** Column and filter menus wrap their headings in a menu group, as Base UI requires.
+  - Nothing changes on Radix.
+- **Newer table styles.** The table's `table.tsx` is now shadcn's current Base UI version.
+  - Row checkboxes are no longer nudged 2px down.
+  - A row whose menu is open gets a muted background.
+- **React Aria buttons.** Menu, popover and tooltip buttons in the React Aria build now use `render`, like Base UI.
+
+### Fixed
+
+- **Menu buttons on Base UI.** The View, filter and date buttons are now one button instead of a button inside a button.
+
 ## November 2026
 
 ### New
@@ -24,7 +42,7 @@ The short version of each release. For every technical detail, see the [full cha
   - [Grid Examples](/data-grid/examples/)
 - **GitHub stars.** The header shows the star count.
 - **React Aria (new, experimental).** Niko Table now installs on shadcn React Aria projects, like Radix UI and Base UI.
-  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. The old line still works on Radix and Base UI. [Installation](/getting-started/installation/#radix-ui-base-ui-and-react-aria)
+  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. The old line still works on Radix and Base UI. [Installation](/getting-started/installation/#base-ui-radix-ui-and-react-aria)
   - `shadcn search`, `list` and `view` work on React Aria too.
   - Buttons, popovers, dialogs, tooltips and search lists are shadcn's own React Aria components.
   - Known gaps:

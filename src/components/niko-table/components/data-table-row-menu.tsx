@@ -130,6 +130,7 @@ export function RowMenuGroup(
   return <Group {...props} />
 }
 
+/** Place inside a `RowMenuGroup`: Base UI throws on a menu label outside a group. */
 export function RowMenuLabel(
   props: React.ComponentProps<typeof DropdownMenuLabel>,
 ) {
