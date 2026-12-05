@@ -438,3 +438,12 @@ html[data-base="ui-sdk"] [data-base-only]:not([data-base-only="ui-sdk"]) {
 .sl-markdown-content table th:first-child code {
   white-space: nowrap;
 }
+
+/* Prev / next links: a long page title wraps instead of widening the page on a phone. */
+.pagination-links {
+  flex-wrap: wrap;
+}
+.pagination-links a {
+  min-width: 0;
+  white-space: normal;
+}
