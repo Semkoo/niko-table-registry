@@ -115,6 +115,24 @@ function crossFieldEndError(row: GridRow): string | null {
     : "End time must be after the start time"
 }
 
+// Fold the cross-field result onto the `end` cell. Judge the pair on the end
+// cell's FIELD result (resolved from its raw text), never on its current
+// status: that status may be this rule's own earlier verdict, and reading it
+// back would clear the error on the next pass and set it again on the one
+// after, forever. Returns the same row when nothing changes.
+function withCrossFieldEnd(row: GridRow): GridRow {
+  const end = row.end
+  if (typeof end !== "object" || end == null) return row
+  const base = resolveCell("end", end.raw)
+  const crossErr = crossFieldEndError({ ...row, end: base })
+  const next =
+    crossErr && base.status !== "invalid"
+      ? { ...base, status: "invalid" as const, error: crossErr }
+      : base
+  if (next.status === end.status && next.error === end.error) return row
+  return { ...row, end: next }
+}
+
 const cell = (columnId: ColumnId, raw: string) => resolveCell(columnId, raw)
 const INITIAL_ROWS: GridRow[] = [
   {
@@ -138,7 +156,7 @@ const INITIAL_ROWS: GridRow[] = [
     end: cell("end", "19:15"),
     venue: cell("venue", "Rink B"),
   },
-]
+].map(withCrossFieldEnd) // seed rows are checked too, not only edits
 
 const createEmptyRow = (id: string): GridRow => ({ id })
 const gridCellClassName = () =>
@@ -175,22 +193,7 @@ function GridValidationStateInner({ onReset }: { onReset: () => void }) {
 
   React.useEffect(() => {
     if (!grid.lastCommit) return
-    grid.updateRows(
-      rows =>
-        rows.map(row => {
-          const end = row.end
-          if (typeof end !== "object" || end == null) return row
-          const base = resolveCell("end", end.raw)
-          const crossErr = crossFieldEndError(row)
-          const next =
-            crossErr && base.status !== "invalid"
-              ? { ...base, status: "invalid" as const, error: crossErr }
-              : base
-          if (next.status === end.status && next.error === end.error) return row
-          return { ...row, end: next }
-        }),
-      { history: false },
-    )
+    grid.updateRows(rows => rows.map(withCrossFieldEnd), { history: false })
   }, [grid.lastCommit, grid])
 
   const invalidCount = React.useMemo(
