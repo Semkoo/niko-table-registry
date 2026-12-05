@@ -71,16 +71,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-3-browsers-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps --only-shell chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
         # The cache holds the browser only; its system libraries come from apt.
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+        run: pnpm exec playwright install-deps chromium firefox webkit
 
       - name: Live previews run on every base
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
@@ -92,3 +92,8 @@ jobs:
         # menu, a faceted filter, the price slider and a row checkbox, on
         # every base; known issues are listed in scripts/test-a11y.mjs.
         run: pnpm test:a11y
+
+      - name: 1M-row tables scroll in Chromium, Firefox and WebKit
+        # Scaled virtual scrolling: last row reachable and editable, scrollbar
+        # jumps, slow and fast wheel steps (~1 min).
+        run: pnpm test:scaled-scroll
