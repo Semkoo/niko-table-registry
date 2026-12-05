@@ -1,9 +1,11 @@
 /**
- * Every Niko Table install command on the site follows the base picker.
- * Base-aware pieces: `CliCommandCode` (one command, or one per base),
- * `InstallBar` given `urlInstallCommands(...)`, and `CliInstallSteps`. A
- * command typed anywhere else (a raw code fence, a hard-coded bar or URL)
- * would show the Base UI install to a reader who picked another base.
+ * Every Niko Table install command on the site works for the picked base.
+ * A short `@niko-table/<name>` command is base-neutral (the `{style}`
+ * registries line picks the build). A `niko-table.com/r/<name>.json` URL is
+ * per base, so it must come from the base-aware helpers (`installUrl`,
+ * `urlInstallCommands` in base-switch/bases.ts); a URL typed anywhere else
+ * (a raw code fence, a hard-coded bar) would show the Base UI install to a
+ * reader who picked another base.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
@@ -77,28 +79,24 @@ describe("install commands follow the base picker", () => {
     expect(offenders).toEqual([])
   })
 
-  it("components and pages build install commands with the shared helpers", () => {
+  it("components and pages build registry URLs with the shared helpers", () => {
     const offenders = [
       ...files(join(SRC, "components"), /\.(astro|tsx?)$/),
       ...files(join(SRC, "pages"), /\.(astro|tsx?)$/),
     ]
       .filter(path => !path.endsWith("base-switch/bases.ts"))
       .flatMap(path => {
-        const lines = readFileSync(path, "utf8").split("\n")
-        return lines
+        return readFileSync(path, "utf8")
+          .split("\n")
           .map((line, i) => ({ line, i }))
-          .filter(({ line, i }) => {
-            if (!INSTALL.test(line)) return false
-            // The `{style}` registries line is the same on every base.
-            if (line.includes("/r/{style}/{name}.json")) return false
-            // A namespace command handed to CliCommandCode (same on every
-            // base through the `registries` line).
-            const before = lines.slice(Math.max(0, i - 3), i + 1).join("\n")
-            return !(
-              /add @niko-table\//.test(line) &&
-              before.includes("<CliCommandCode")
-            )
-          })
+          .filter(
+            ({ line }) =>
+              // A registry URL is per base: it must come from the shared
+              // helpers. The `{style}` registries line is the same on every
+              // base, and so is a short `@niko-table/<name>` command.
+              /niko-table\.com\/r\//.test(line) &&
+              !line.includes("/r/{style}/{name}.json"),
+          )
           .map(({ i }) => `${rel(path)}:${i + 1}`)
       })
     expect(offenders).toEqual([])

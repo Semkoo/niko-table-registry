@@ -344,6 +344,10 @@
 }
 .nt-bar-command {
   color: var(--foreground);
+  /* The command never cuts off: it scrolls inside the bar instead. */
+  overflow-x: auto;
+  text-overflow: clip;
+  scrollbar-width: none;
 }
 .nt-bar-command span {
   color: var(--muted-foreground);
