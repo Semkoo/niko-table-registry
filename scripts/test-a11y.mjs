@@ -83,9 +83,11 @@ const CHECKS = [
 
 /**
  * Checks that fail for a reason not fixed in this repo, by
- * `<base> <check name>`. Each still runs: every problem it reports must
- * contain one of `expect`, so a new problem fails the run, and a listed
- * check that passes fails the run too, so this list stays true.
+ * `<base> <check name>`. Each still runs, and its problems must be
+ * exactly the listed ones: every problem it reports matches one of
+ * `expect` (a string it contains, or a RegExp), and every `expect` matches
+ * a problem. So a new problem, a partly fixed one or a listed check that
+ * passes all fail the run, and this list stays true.
  */
 const commandInPopover = {
   // Base UI, Radix UI and UI SDK: cmdk-style command list in a popover.
@@ -129,11 +131,13 @@ const KNOWN_ISSUES = new Map([
   [
     "ui-sdk Price range slider",
     {
+      // Only the first thumb is reported, from its first value (0) on
+      // the 0..2500 range; any other slider problem still fails.
       expect: [
-        "has no accessible name",
-        "should raise the value",
-        "should lower the value",
-        "should set the value to its",
+        /thumb-0\[role=slider\]: has no accessible name;/,
+        /thumb-0\[role=slider\]: Arrow(Up|Right) should raise the value from 0, but it's 0 \(/,
+        /thumb-0\[role=slider\]: Arrow(Down|Left) should lower the value from 0, but it's 0 \(/,
+        /thumb-0\[role=slider\]: End should set the value to its maximum, 2500, but it's 0 \(/,
       ],
       reason:
         "UI SDK 0.1.0-beta.24: (1) the thumb's native range input keeps " +
@@ -212,9 +216,31 @@ async function runCheck(page, baseUrl, script, item, base) {
     // Let the focus move into the popup finish.
     await page.waitForTimeout(300)
   }
+  let target = null
+  if (item.target) {
+    target = (
+      await page.evaluateHandle(
+        sel =>
+          [
+            ...document
+              .querySelector("[data-preview-base]")
+              .querySelectorAll(sel),
+          ].find(e => e.closest("td")?.checkVisibility()) ?? null,
+        item.target,
+      )
+    ).asElement()
+    if (!target) return `found nothing to check for "${item.name}"`
+    // Hydrated, as for a trigger: before React attaches its handlers, Space
+    // on the element does nothing.
+    await page.waitForFunction(
+      t => Object.keys(t).some(key => key.startsWith("__reactProps")),
+      target,
+      { timeout: POPUP_TIMEOUT },
+    )
+  }
   return page.evaluate(
-    async ([item, sel, timeout]) => {
-      let el
+    async ([item, sel, timeout, target]) => {
+      let el = target
       if (item.open) {
         const shown = [...document.querySelectorAll(sel)].filter(
           e =>
@@ -224,11 +250,6 @@ async function runCheck(page, baseUrl, script, item, base) {
         el = shown
           .filter(e => !shown.some(o => o !== e && o.contains(e)))
           .at(-1)
-      } else {
-        const root = document.querySelector("[data-preview-base]")
-        el = [...root.querySelectorAll(item.target)].find(e =>
-          e.closest("td")?.checkVisibility(),
-        )
       }
       if (!el) return `found nothing to check for "${item.name}"`
       try {
@@ -243,7 +264,7 @@ async function runCheck(page, baseUrl, script, item, base) {
         return String(error.message ?? error)
       }
     },
-    [item, POPUP, CHECK_TIMEOUT],
+    [item, POPUP, CHECK_TIMEOUT, target],
   )
 }
 
@@ -306,10 +327,13 @@ async function main() {
         return "FIXED?"
       }
       const problems = problem?.split("\n").filter(l => l.startsWith("- "))
+      const matches = (line, want) =>
+        typeof want === "string" ? line.includes(want) : want.test(line)
       if (
         issue &&
         problems?.length &&
-        problems.every(l => issue.expect.some(text => l.includes(text)))
+        problems.every(l => issue.expect.some(want => matches(l, want))) &&
+        issue.expect.every(want => problems.some(l => matches(l, want)))
       ) {
         known.push(`${item.name} on ${label}: ${issue.reason}`)
         return "known"
