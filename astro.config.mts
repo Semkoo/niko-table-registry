@@ -4,10 +4,11 @@ import react from "@astrojs/react"
 import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
-import { execFileSync } from "node:child_process"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
+import { readLastmod } from "./scripts/sitemap-lastmod.mjs"
+import { sidebar } from "./src/data/sidebar"
 
 if (process.env.NODE_ENV == null) throw new Error("NODE_ENV is not set.")
 
@@ -22,40 +23,7 @@ const SERVER_URL =
 
 if (SERVER_URL === undefined) throw new Error("SERVER_URL is not set.")
 
-/**
- * Last commit date of every docs page, by URL path ("/examples/basic-table"),
- * for the sitemap's <lastmod>. Empty when git history is missing or shallow,
- * where every page would get the same (wrong) date.
- */
-function readDocsLastmod(): Map<string, string> {
-  const dates = new Map<string, string>()
-  try {
-    const git = (...args: string[]) =>
-      execFileSync("git", args, { encoding: "utf8" }).trim()
-    if (git("rev-parse", "--is-shallow-repository") !== "false") return dates
-    let date = ""
-    for (const line of git(
-      "log",
-      "--format=%cI",
-      "--name-only",
-      "--",
-      "src/content/docs",
-    ).split("\n")) {
-      if (/^\d{4}-/.test(line)) date = line
-      else if (line) {
-        const path =
-          line
-            .replace(/^src\/content\/docs\//, "/")
-            .replace(/\/?(index)?\.mdx?$/, "") || "/"
-        if (!dates.has(path)) dates.set(path, date)
-      }
-    }
-  } catch {
-    // No git (e.g. a tarball build): leave <lastmod> out.
-  }
-  return dates
-}
-const docsLastmod = readDocsLastmod()
+const pageLastmod = readLastmod()
 
 // https://astro.build/config
 export default defineConfig({
@@ -181,223 +149,7 @@ export default defineConfig({
         },
       ],
       customCss: ["./src/styles/global.css"],
-      sidebar: [
-        {
-          label: "Getting Started",
-          items: [
-            { label: "Introduction", slug: "getting-started/introduction" },
-            { label: "Installation", slug: "getting-started/installation" },
-            {
-              label: "Manual Installation",
-              slug: "getting-started/manual-installation",
-            },
-            { label: "Components", slug: "getting-started/components" },
-            { label: "Skills", slug: "getting-started/skills" },
-            { label: "Changelog", slug: "changelog" },
-          ],
-        },
-        {
-          label: "Niko Table",
-          items: [
-            { label: "Introduction", slug: "niko-table/introduction" },
-            {
-              label: "Components",
-              slug: "niko-table/overview/components",
-            },
-            { label: "Core", slug: "niko-table/overview/core" },
-            {
-              label: "Filters",
-              slug: "niko-table/overview/filters",
-            },
-            { label: "Hooks", slug: "niko-table/overview/hooks" },
-            { label: "Library", slug: "niko-table/overview/lib" },
-            { label: "Types", slug: "niko-table/overview/types" },
-            { label: "Config", slug: "niko-table/overview/config" },
-          ],
-        },
-        {
-          label: "Examples",
-          items: [
-            { label: "Gallery", slug: "examples" },
-            {
-              label: "Getting Started",
-              collapsed: true,
-              items: [
-                { label: "Simple Table", slug: "examples/simple-table" },
-                { label: "Basic Table", slug: "examples/basic-table" },
-                { label: "Search Table", slug: "examples/search-table" },
-              ],
-            },
-            {
-              label: "Row & Column Features",
-              collapsed: true,
-              items: [
-                {
-                  label: "Row Selection",
-                  slug: "examples/row-selection-table",
-                },
-                {
-                  label: "Row Expansion",
-                  slug: "examples/row-expansion-table",
-                },
-                {
-                  label: "Row Context Menu",
-                  slug: "examples/row-context-menu-table",
-                },
-                { label: "Inline Edit", slug: "examples/inline-edit-table" },
-                {
-                  label: "Column Pinning",
-                  slug: "examples/column-pinning-table",
-                },
-                { label: "Grouping", slug: "examples/grouping-table" },
-                {
-                  label: "Column Resize",
-                  slug: "examples/column-resize-table",
-                },
-                { label: "Tree Table", slug: "examples/tree-table" },
-              ],
-            },
-            {
-              label: "Drag & Drop",
-              collapsed: true,
-              items: [
-                { label: "Row DnD", slug: "examples/row-dnd-table" },
-                { label: "Column DnD", slug: "examples/column-dnd-table" },
-              ],
-            },
-            {
-              label: "Layout & Presentation",
-              collapsed: true,
-              items: [
-                { label: "Aside", slug: "examples/aside-table" },
-                {
-                  label: "Virtualization",
-                  slug: "examples/virtualization-table",
-                },
-                {
-                  label: "Infinite Scroll",
-                  slug: "examples/infinite-scroll-table",
-                },
-                {
-                  label: "Infinite Scroll (Virtualized)",
-                  slug: "examples/infinite-scroll-virtualized-table",
-                },
-              ],
-            },
-            {
-              label: "Filtering",
-              collapsed: true,
-              items: [
-                {
-                  label: "Faceted Filter",
-                  slug: "examples/faceted-filter-table",
-                },
-                { label: "Advanced Filter", slug: "examples/advanced-table" },
-                {
-                  label: "Advanced Inline Filter",
-                  slug: "examples/advanced-inline-table",
-                },
-              ],
-            },
-            {
-              label: "Server-Side & URL State",
-              collapsed: true,
-              items: [
-                {
-                  label: "Advanced Filter + Nuqs",
-                  slug: "examples/advanced-nuqs-table",
-                },
-                { label: "Server-Side", slug: "examples/server-side-table" },
-                {
-                  label: "Server-Side + Nuqs",
-                  slug: "examples/server-side-nuqs-table",
-                },
-                { label: "Drizzle ORM", slug: "examples/drizzle-orm" },
-                {
-                  label: "Drizzle ORM + Nuqs",
-                  slug: "examples/drizzle-orm-nuqs",
-                },
-              ],
-            },
-          ],
-        },
-        {
-          label: "Niko Grid",
-          items: [
-            { label: "Introduction", slug: "data-grid/introduction" },
-            {
-              label: "Components",
-              slug: "data-grid/overview/components",
-            },
-            { label: "Core", slug: "data-grid/overview/core" },
-            {
-              label: "Filters",
-              slug: "data-grid/overview/filters",
-            },
-            { label: "Hooks", slug: "data-grid/overview/hooks" },
-            { label: "Library", slug: "data-grid/overview/lib" },
-            { label: "Types", slug: "data-grid/overview/types" },
-            { label: "Config", slug: "data-grid/overview/config" },
-            { label: "API Reference", slug: "data-grid/api" },
-          ],
-        },
-        {
-          label: "Niko Grid Examples",
-          items: [
-            { label: "Gallery", slug: "data-grid/examples" },
-            {
-              label: "Basics",
-              collapsed: true,
-              items: [
-                { label: "Basic Grid", slug: "examples/basic-grid" },
-                { label: "Composed Grid", slug: "examples/composed-grid" },
-                { label: "Cell Types", slug: "examples/cell-types-grid" },
-              ],
-            },
-            {
-              label: "Editing & Validation",
-              collapsed: true,
-              items: [
-                { label: "Validation", slug: "examples/validation-grid" },
-                {
-                  label: "Dynamic Columns",
-                  slug: "examples/dynamic-columns-grid",
-                },
-              ],
-            },
-            {
-              label: "Saving",
-              collapsed: true,
-              items: [
-                { label: "Persistence", slug: "examples/persistence-grid" },
-                { label: "Server Side", slug: "examples/server-side-grid" },
-              ],
-            },
-          ],
-        },
-        {
-          label: "Contributing",
-          items: [
-            { label: "Introduction", slug: "contributing" },
-            {
-              label: "Component Request",
-              slug: "contributing/component-request",
-            },
-            {
-              label: "Feature Request",
-              slug: "contributing/feature-request",
-            },
-            {
-              label: "Contributing Code",
-              slug: "contributing/contributing-code",
-            },
-            {
-              label: "Documentation Guidelines",
-              slug: "contributing/documentation-guidelines",
-            },
-          ],
-        },
-      ],
+      sidebar,
       plugins: [
         starlightThemeBlack({
           // Render sidebar groups as <details> so nested `collapsed` groups fold.
@@ -436,7 +188,7 @@ export default defineConfig({
       serialize: item => ({
         ...item,
         // `URL` is shadowed by the site URL from loadEnv above.
-        lastmod: docsLastmod.get(new globalThis.URL(item.url).pathname),
+        lastmod: pageLastmod.get(new globalThis.URL(item.url).pathname),
       }),
     }),
   ],

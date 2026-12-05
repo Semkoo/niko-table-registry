@@ -67,6 +67,11 @@
 /data-grid/overview /data-grid/overview/core 301
 /data-grid/overview/ /data-grid/overview/core 301
 
+# Paths tools and crawlers guess.
+/docs /getting-started/introduction 301
+/docs/ /getting-started/introduction 301
+/sitemap.xml /sitemap-index.xml 301
+
 # Earlier section names (/data-table, /niko-data-table, /niko-tables) → current paths.
 /data-table /examples 301
 /data-table/ /examples 301

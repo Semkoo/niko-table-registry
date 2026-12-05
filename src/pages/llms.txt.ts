@@ -1,0 +1,68 @@
+import type { APIRoute } from "astro"
+import { getCollection } from "astro:content"
+import { blocks } from "@/data/blocks"
+import { sidebar } from "@/data/sidebar"
+import { type LlmsPage, pageLines, sidebarSections, slugPath } from "@/lib/llms"
+
+export const GET: APIRoute = async ({ site }) => {
+  const origin = (site ?? new URL("https://niko-table.com")).origin
+  const docs = await getCollection("docs")
+  const pages = new Map<string, LlmsPage>(
+    docs.map(({ id, data }) => [
+      slugPath(id),
+      { path: slugPath(id), title: data.title, description: data.description },
+    ]),
+  )
+  const listed = new Set<string>()
+  const sections = sidebarSections(sidebar, pages, origin, listed)
+  const blockPages: LlmsPage[] = [
+    {
+      path: "/blocks",
+      title: "Blocks",
+      description: "Full, ready-to-copy screens built from Niko Table.",
+    },
+    ...blocks.map(({ name, title, description }) => ({
+      path: `/blocks/${name}`,
+      title,
+      description,
+    })),
+  ]
+  const more = [...pages.values()].filter(page => !listed.has(page.path))
+
+  const text = `# Niko Table
+
+> Niko Table is a composable React data table and editable data grid for shadcn/ui, built on TanStack Table and Tailwind CSS. You install the code into your project with the shadcn CLI and own it. Each component reuses your own shadcn/ui components, so tables follow your theme. Niko Table covers sorting, filtering, pagination, row selection and expansion, row context menus, column pinning, grouping and resizing, drag and drop, virtualization for 500,000+ rows, infinite scroll, server-side data and URL state (nuqs). Niko Grid adds spreadsheet editing on top: keyboard navigation, clipboard, fill, undo and redo, typed cell editors and validation.
+
+## Install
+
+Add the registry to \`components.json\`, then install with the shadcn CLI:
+
+\`\`\`json
+"registries": {
+  "@niko-table": "${origin}/r/{style}/{name}.json"
+}
+\`\`\`
+
+\`\`\`bash
+npx shadcn@latest add @niko-table/data-table
+npx shadcn@latest add @niko-table/data-table-grid
+\`\`\`
+
+The CLI reads \`style\` in \`components.json\` and installs the matching build: Base UI (\`base-*\`, the default), Radix UI (\`new-york\`, \`radix-*\`), React Aria (\`aria-*\`) or UI SDK (\`ui-sdk-*\`).
+
+Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
+
+${sections.join("\n\n")}
+
+## Blocks
+
+${pageLines(origin, blockPages)}
+
+## More
+
+${pageLines(origin, more)}
+`
+  return new Response(text, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  })
+}

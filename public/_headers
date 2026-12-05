@@ -14,6 +14,19 @@
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
 
+# Registry JSON: fetchable by agents and the shadcn CLI (robots.txt allows
+# it), kept out of search results.
+/r/*
+  X-Robots-Tag: noindex
+/r-radix/*
+  X-Robots-Tag: noindex
+/r-aria/*
+  X-Robots-Tag: noindex
+/r-ui-sdk/*
+  X-Robots-Tag: noindex
+/manual-install/*
+  X-Robots-Tag: noindex
+
 # Sitemap: short cache so new pages are discovered quickly
 /sitemap-index.xml
   Cache-Control: public, max-age=3600
