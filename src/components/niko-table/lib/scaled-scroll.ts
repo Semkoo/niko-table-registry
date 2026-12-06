@@ -135,6 +135,18 @@ export function useScaledScroll(
     setShiftState(getScrollShift(scrollElement.scrollTop, metrics))
   }, [enabled, scrollElement, rowCount, getMetrics])
 
+  // The list got shorter with the same row count (a row collapsed): at the
+  // bottom the old shift would leave blank space under the last row. Only
+  // an overshoot is corrected, so a scroll in progress is never touched.
+  React.useLayoutEffect(() => {
+    if (!enabled || !scrollElement) return
+    const metrics = getMetrics()
+    if (!metrics) return
+    const maxOffset = metrics.maxScroll + metrics.extra
+    if (scrollElement.scrollTop + shiftRef.current > maxOffset)
+      anchorAt(maxOffset, metrics, false)
+  })
+
   React.useEffect(() => {
     if (!enabled || !scrollElement) return
     prevTopRef.current = scrollElement.scrollTop

@@ -1,3 +1,4 @@
+import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -5,6 +6,7 @@ import {
   SCALED_SCROLL_EDGE,
   getScrollShift,
   getScrollTopForOffset,
+  useScaledScroll,
 } from "@/components/niko-table/lib/scaled-scroll"
 
 const ROW = 37
@@ -93,6 +95,42 @@ describe("scaled scroll mapping", () => {
     expect(getScrollShift(justOver.maxScroll, justOver)).toBe(ROW)
     expect(getScrollTopForOffset(justOver.maxScroll + ROW, justOver)).toBe(
       justOver.maxScroll,
+    )
+  })
+})
+
+describe("useScaledScroll", () => {
+  it("a row collapsing at the bottom leaves no blank space", () => {
+    const el = document.createElement("div")
+    let top = 0
+    Object.defineProperty(el, "clientHeight", { value: VIEWPORT })
+    Object.defineProperty(el, "scrollHeight", { value: MAX_SCROLL_HEIGHT })
+    Object.defineProperty(el, "scrollTop", {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.min(MAX_SCROLL_HEIGHT - VIEWPORT, Math.max(0, v))
+      },
+    })
+    let total = listHeight
+    const virtualizer = {
+      getTotalSize: () => total,
+      measurementsCache: [],
+      scrollToIndex: () => {},
+    }
+    top = metrics.maxScroll // at the bottom
+    const { result, rerender } = renderHook(() => {
+      const scaled = useScaledScroll(el, true, 1_000_000)
+      scaled.virtualizerRef.current = virtualizer
+      return scaled
+    })
+    rerender()
+    expect(result.current.shift).toBe(metrics.extra)
+
+    // An expanded row collapses: 1,000px shorter, same row count.
+    total = listHeight - 1000
+    act(() => rerender())
+    expect(top + result.current.shift).toBe(
+      metrics.maxScroll + metrics.extra - 1000,
     )
   })
 })
