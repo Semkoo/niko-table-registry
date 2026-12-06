@@ -278,3 +278,76 @@ describe("filters carry across styles", () => {
     )
   })
 })
+
+/**
+ * A column header filter (or faceted button, or clear button) changes the
+ * table's filters while the filter menu or inline filter is on screen: they
+ * must show the new filter, and drop it when it is cleared elsewhere.
+ */
+describe("filters set elsewhere show up live", () => {
+  function HeaderLikeFilter() {
+    const { table } = useDataTable<Row>()
+    return (
+      <>
+        <button
+          onClick={() =>
+            table.getColumn("city")?.setFilterValue({
+              id: "city",
+              value: ["Rome"],
+              variant: "multiSelect",
+              operator: "in",
+              filterId: "faceted-city",
+              joinOperator: "and",
+            })
+          }
+        >
+          header-rome
+        </button>
+        <button onClick={() => table.resetColumnFilters()}>header-clear</button>
+      </>
+    )
+  }
+
+  it("the filter menu follows a header filter and its clear", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <HeaderLikeFilter />
+        <DataTableFilterMenu />
+      </>,
+    )
+    await userEvent.click(screen.getByText("header-rome"))
+    expect(visible()).toBe("Bob")
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(1))
+    expect(visible()).toBe("Bob")
+
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByText("header-clear"))
+    await waitFor(() => expect(visible()).toBe("Alice,Bob,Cara,Eve"))
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(0))
+    expect(visible()).toBe("Alice,Bob,Cara,Eve")
+  })
+
+  it("the inline filter follows a header filter and its clear", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <HeaderLikeFilter />
+        <DataTableInlineFilter />
+      </>,
+    )
+    await userEvent.click(screen.getByText("header-rome"))
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "City" })).toBeTruthy(),
+    )
+    expect(visible()).toBe("Bob")
+
+    await userEvent.click(screen.getByText("header-clear"))
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "City" })).toBeNull(),
+    )
+    expect(visible()).toBe("Alice,Bob,Cara,Eve")
+  })
+})

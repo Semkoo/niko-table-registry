@@ -573,7 +573,7 @@ export function TableFilterMenu<TData extends RowData>({
   )
 
   // Sync filters with table state (replaces sync useEffect)
-  useSyncFiltersWithTable(table, filters, isControlled)
+  useSyncFiltersWithTable(table, filters, isControlled, setInternalFilters)
 
   // Legacy global join operator - replaced with individual join operators per filter
   const onJoinOperatorChange = React.useCallback(() => {

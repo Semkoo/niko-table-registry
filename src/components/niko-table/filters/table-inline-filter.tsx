@@ -110,7 +110,7 @@ export function TableInline<TData extends RowData>({
   const filters = controlledFilters ?? internalFilters
 
   // Sync filters with table state (handles both controlled and uncontrolled)
-  useSyncFiltersWithTable(table, filters, isControlled)
+  useSyncFiltersWithTable(table, filters, isControlled, setInternalFilters)
 
   // Handler that works with both controlled and internal state
   const onFiltersChange = React.useCallback(
