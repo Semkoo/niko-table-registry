@@ -50,10 +50,20 @@ function columnFilterToRow<TData extends RowData>(
   table: DataTableInstance<TData>,
   { id, value }: ColumnFilter,
 ): unknown {
-  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-    return value
-  }
   const variant = table.getColumn(id)?.columnDef.meta?.variant
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    // A row stored without its variant (older writes, hand-built state):
+    // take the column's, and a list of picks is a multi-select.
+    if ("variant" in value && value.variant) return value
+    const picks = Array.isArray((value as { value?: unknown }).value)
+    return {
+      ...value,
+      variant:
+        picks && variant === FILTER_VARIANTS.SELECT
+          ? FILTER_VARIANTS.MULTI_SELECT
+          : (variant ?? FILTER_VARIANTS.TEXT),
+    }
+  }
   if (!variant || !RANGE_VARIANTS.includes(variant)) return undefined
   const toText = (v: unknown) => (v == null ? "" : String(v))
   const values = Array.isArray(value) ? value : [value]
@@ -180,6 +190,7 @@ export function useSyncFiltersWithTable<TData extends RowData>(
       value: {
         operator: filter.operator,
         value: filter.value,
+        variant: filter.variant,
         id: filter.id,
         filterId: filter.filterId,
         joinOperator: filter.joinOperator,

@@ -351,3 +351,55 @@ describe("filters set elsewhere show up live", () => {
     expect(visible()).toBe("Alice,Bob,Cara,Eve")
   })
 })
+
+/**
+ * A row carries its variant ("number", "multiSelect"...): the inline filter
+ * picks its operator label and value control from it. The sync must write
+ * it, and fill it in from the column for a stored row that has none.
+ */
+describe("filter rows keep their variant", () => {
+  function State() {
+    const { table } = useDataTable<Row>()
+    return (
+      <>
+        <button
+          onClick={() =>
+            table.getColumn("age")?.setFilterValue({
+              id: "age",
+              operator: "between",
+              value: ["20", "35"],
+            })
+          }
+        >
+          bare-between
+        </button>
+        <output data-testid="state">
+          {JSON.stringify(table.state.columnFilters)}
+        </output>
+      </>
+    )
+  }
+  const stored = () =>
+    JSON.parse(screen.getByTestId("state").textContent ?? "[]")
+
+  it("fills a missing variant from the column and writes it back", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <State />
+        <DataTableInlineFilter />
+      </>,
+    )
+    await userEvent.click(screen.getByText("bare-between"))
+    // The inline filter shows the range's two number inputs with the values
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("spinbutton")
+          .map(i => (i as HTMLInputElement).value),
+      ).toEqual(["20", "35"]),
+    )
+    expect(visible()).toBe("Alice,Bob")
+    await waitFor(() => expect(stored()[0].value.variant).toBe("number"))
+  })
+})
