@@ -9,7 +9,7 @@ import * as React from "react"
 
 import {
   DropdownMenu,
-  DropdownMenuContent,
+  DropdownMenuContent as RadixDropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -21,6 +21,18 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger as RadixDropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+
+/** Keeps the menu this far from the screen edge, as Base UI does by default. */
+const EDGE_MARGIN = 5
+
+function DropdownMenuContent({
+  collisionPadding = EDGE_MARGIN,
+  ...props
+}: React.ComponentProps<typeof RadixDropdownMenuContent>) {
+  return (
+    <RadixDropdownMenuContent collisionPadding={collisionPadding} {...props} />
+  )
+}
 
 /**
  * Marks free-form content (inputs, a command list, a date picker) placed in a

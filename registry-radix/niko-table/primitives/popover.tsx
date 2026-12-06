@@ -8,9 +8,23 @@ import * as React from "react"
 
 import {
   Popover,
-  PopoverContent,
+  PopoverContent as RadixPopoverContent,
   PopoverTrigger as RadixPopoverTrigger,
 } from "@/components/ui/popover"
+
+/**
+ * Keeps the popup this far from the screen edge, as Base UI does by default.
+ * Radix's default is 0: the popup sits flush against the edge, and one with a
+ * fractional width spills a fraction of a pixel past it on a phone.
+ */
+const EDGE_MARGIN = 5
+
+function PopoverContent({
+  collisionPadding = EDGE_MARGIN,
+  ...props
+}: React.ComponentProps<typeof RadixPopoverContent>) {
+  return <RadixPopoverContent collisionPadding={collisionPadding} {...props} />
+}
 
 /*
  * Triggers take `render`, the Base UI spelling, so Niko Table writes one
