@@ -15,6 +15,7 @@ import { DataTableInlineFilter } from "../components/data-table-inline-filter"
 import { useDataTable } from "../core/data-table-context"
 import { DataTableRoot } from "../core/data-table-root"
 import { normalizeFiltersFromUrl } from "../lib/data-table"
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumnDef } from "../types"
 
 type Row = { id: string; name: string; age: number; city: string }
@@ -231,5 +232,174 @@ describe("normalizeFiltersFromUrl", () => {
       },
     ]
     expect(normalizeFiltersFromUrl(input)).toBe(input)
+  })
+})
+
+/**
+ * Switching filter styles: a slider writes a bare `[min, max]`; a filter
+ * menu mounted afterwards must show it as a rule and keep filtering by it,
+ * and the slider must read the menu's "is between" rule back.
+ */
+describe("filters carry across styles", () => {
+  function SliderThenMenu() {
+    const { table } = useDataTable<Row>()
+    const [menu, setMenu] = React.useState(false)
+    return (
+      <>
+        <button
+          onClick={() => table.getColumn("age")?.setFilterValue([20, 35])}
+        >
+          slide
+        </button>
+        <button onClick={() => setMenu(true)}>to-menu</button>
+        {menu ? <DataTableFilterMenu /> : null}
+      </>
+    )
+  }
+
+  it("the filter menu picks up a slider range", async () => {
+    await renderTable([name, age, city], <SliderThenMenu />)
+    await userEvent.click(screen.getByText("slide"))
+    expect(visible()).toBe("Alice,Bob")
+
+    await userEvent.click(screen.getByText("to-menu"))
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(1))
+    // The menu rewrote it as its own rule; the rows are still filtered.
+    expect(visible()).toBe("Alice,Bob")
+  })
+
+  it("rangeFilterValue unwraps the menu's between and is rules", () => {
+    const rule = { id: "age", operator: "between", value: ["20", "35"] }
+    expect(rangeFilterValue(rule)).toEqual(["20", "35"])
+    expect(rangeFilterValue([20, 35])).toEqual([20, 35])
+    expect(rangeFilterValue({ id: "age", operator: "gt", value: "5" })).toEqual(
+      { id: "age", operator: "gt", value: "5" },
+    )
+  })
+})
+
+/**
+ * A column header filter (or faceted button, or clear button) changes the
+ * table's filters while the filter menu or inline filter is on screen: they
+ * must show the new filter, and drop it when it is cleared elsewhere.
+ */
+describe("filters set elsewhere show up live", () => {
+  function HeaderLikeFilter() {
+    const { table } = useDataTable<Row>()
+    return (
+      <>
+        <button
+          onClick={() =>
+            table.getColumn("city")?.setFilterValue({
+              id: "city",
+              value: ["Rome"],
+              variant: "multiSelect",
+              operator: "in",
+              filterId: "faceted-city",
+              joinOperator: "and",
+            })
+          }
+        >
+          header-rome
+        </button>
+        <button onClick={() => table.resetColumnFilters()}>header-clear</button>
+      </>
+    )
+  }
+
+  it("the filter menu follows a header filter and its clear", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <HeaderLikeFilter />
+        <DataTableFilterMenu />
+      </>,
+    )
+    await userEvent.click(screen.getByText("header-rome"))
+    expect(visible()).toBe("Bob")
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(1))
+    expect(visible()).toBe("Bob")
+
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByText("header-clear"))
+    await waitFor(() => expect(visible()).toBe("Alice,Bob,Cara,Eve"))
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(0))
+    expect(visible()).toBe("Alice,Bob,Cara,Eve")
+  })
+
+  it("the inline filter follows a header filter and its clear", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <HeaderLikeFilter />
+        <DataTableInlineFilter />
+      </>,
+    )
+    await userEvent.click(screen.getByText("header-rome"))
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "City" })).toBeTruthy(),
+    )
+    expect(visible()).toBe("Bob")
+
+    await userEvent.click(screen.getByText("header-clear"))
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "City" })).toBeNull(),
+    )
+    expect(visible()).toBe("Alice,Bob,Cara,Eve")
+  })
+})
+
+/**
+ * A row carries its variant ("number", "multiSelect"...): the inline filter
+ * picks its operator label and value control from it. The sync must write
+ * it, and fill it in from the column for a stored row that has none.
+ */
+describe("filter rows keep their variant", () => {
+  function State() {
+    const { table } = useDataTable<Row>()
+    return (
+      <>
+        <button
+          onClick={() =>
+            table.getColumn("age")?.setFilterValue({
+              id: "age",
+              operator: "between",
+              value: ["20", "35"],
+            })
+          }
+        >
+          bare-between
+        </button>
+        <output data-testid="state">
+          {JSON.stringify(table.state.columnFilters)}
+        </output>
+      </>
+    )
+  }
+  const stored = () =>
+    JSON.parse(screen.getByTestId("state").textContent ?? "[]")
+
+  it("fills a missing variant from the column and writes it back", async () => {
+    await renderTable(
+      [name, age, city],
+      <>
+        <State />
+        <DataTableInlineFilter />
+      </>,
+    )
+    await userEvent.click(screen.getByText("bare-between"))
+    // The inline filter shows the range's two number inputs with the values
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole("spinbutton")
+          .map(i => (i as HTMLInputElement).value),
+      ).toEqual(["20", "35"]),
+    )
+    expect(visible()).toBe("Alice,Bob")
+    await waitFor(() => expect(stored()[0].value.variant).toBe("number"))
   })
 })

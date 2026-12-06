@@ -9,6 +9,12 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
+- **Server or client, three filter styles on the home page.** The Table tab now has a Data switch and a Filters switch, so you can try every combination before you install.
+  - Server-side pages, sorts and filters on a mock server; Client-side does it all in the browser.
+  - Faceted shows one [filter button per column](/examples/faceted-filter-table), Menu opens the [filter menu](/examples/advanced-table), and Inline shows each filter as a chip in the toolbar ([inline filter](/examples/advanced-inline-table)).
+  - The Grid tab has the same Filters switch, so you can filter the [Niko Grid](/data-grid/introduction) all three ways too.
+  - A filter stays on when you switch styles, and the search box is in all three.
+  - Table and Grid start fresh each time you switch between them.
 - **A million rows on the home page.** The Table tab has its own stress test now: pick 500 rows up to 1M rows and search, sort, filter and page through them in the browser.
 - **A million rows in the Niko Grid.** The [Niko Grid](/data-grid/introduction) stress test now goes to 1M rows, and every row can be scrolled to and edited.
   - Browsers cap how tall a scroll area can be. Past that, [virtualized tables](/examples/virtualization-table) now scroll scaled, so the last rows are always reachable.
@@ -47,6 +53,9 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Radix popups on a phone.** Sort, Filter and other popups on the Radix build now keep a small gap from the screen edge, as on Base UI, instead of touching it. See the [advanced example](/examples/advanced-table).
+- **Filter menu and inline filter follow other filters.** A filter you set or clear in a column header now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) right away.
+- **Inline filter chips after the filter menu.** A filter that went through the filter menu no longer shows in the [inline filter](/examples/advanced-inline-table) as a bare "in" or "between" with no value.
+- **Filters carry over between filter styles.** A price range or date set with the slider or date picker now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table), and the reverse.
 - **Mouse wheel on very large tables, again.** On a busy computer, a wheel step in Safari is no longer cut short when the table lines up its scrollbar. See the [virtualization example](/examples/virtualization-table).
 - **Slider filters keep every row.** A value like 0.1 + 0.2 no longer falls just outside the slider's top stop. See the [faceted filter example](/examples/faceted-filter-table).
 - **No gap after collapsing a row at the end of a very large table.** The last row now stays at the bottom. See the [virtualization example](/examples/virtualization-table).

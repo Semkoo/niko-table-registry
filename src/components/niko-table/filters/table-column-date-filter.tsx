@@ -37,6 +37,7 @@ import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"
 
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 type DateSelection = Date[] | DateRange
@@ -99,7 +100,7 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
   withSeparator?: boolean
 }) {
   const [showValueSelector, setShowValueSelector] = React.useState(false)
-  const columnFilterValue = column.getFilterValue()
+  const columnFilterValue = rangeFilterValue(column.getFilterValue())
 
   const selectedDates = React.useMemo<DateSelection>(() => {
     if (!columnFilterValue) {

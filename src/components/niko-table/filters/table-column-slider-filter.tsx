@@ -38,6 +38,7 @@ import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 type RangeValue = [number, number]
@@ -120,7 +121,9 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
 }) {
   const id = React.useId()
 
-  const columnFilterValue = parseValuesAsNumbers(column.getFilterValue())
+  const columnFilterValue = parseValuesAsNumbers(
+    rangeFilterValue(column.getFilterValue()),
+  )
 
   const defaultRange = column.columnDef.meta?.range
   const unit = manualUnit ?? column.columnDef.meta?.unit

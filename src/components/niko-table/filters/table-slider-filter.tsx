@@ -31,6 +31,7 @@ import { Slider } from "@/components/niko-table/primitives/slider"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 interface Range {
@@ -101,7 +102,9 @@ export function TableSliderFilter<TData extends RowData>({
 }: TableSliderFilterProps<TData>) {
   const id = React.useId()
 
-  const columnFilterValue = parseValuesAsNumbers(column.getFilterValue())
+  const columnFilterValue = parseValuesAsNumbers(
+    rangeFilterValue(column.getFilterValue()),
+  )
 
   const defaultRange = column.columnDef.meta?.range
   const unit = manualUnit ?? column.columnDef.meta?.unit
