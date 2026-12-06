@@ -2,7 +2,7 @@
 import InstallBar from "@/components/markdown/install-bar.astro"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { BASES } from "@/components/markdown/base-switch/bases"
-import { CodePreviewDemo } from "@/components/markdown/code-preview/_code-preview-internal"
+import { HomeShowcaseDemo } from "@/components/markdown/code-preview/home-showcase-demo"
 
 // One view per kind of thing you can install. The frame header shows the exact
 // command for what is on screen, so the demo and the install line never drift.
@@ -65,10 +65,10 @@ const views = [
 
       <div class="showcase-stage nt-stage">
         {view.id === "table" && (
-          <CodePreviewDemo demo="niko-table/table-showcase" client:visible />
+          <HomeShowcaseDemo demo="niko-table/table-showcase" client:visible />
         )}
         {view.id === "grid" && (
-          <CodePreviewDemo demo="niko-table/grid-showcase" client:visible />
+          <HomeShowcaseDemo demo="niko-table/grid-showcase" client:visible />
         )}
       </div>
 
