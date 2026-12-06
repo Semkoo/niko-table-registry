@@ -188,9 +188,12 @@ export function useSyncFiltersWithTable<TData extends RowData>(
   // The filter state this hook last wrote, and the last one it saw.
   const writtenKey = React.useRef(stateKey)
   const seenKey = React.useRef(stateKey)
+  // Set by the write below, read by the effect after it in the same commit.
+  const wroteThisCommit = React.useRef(false)
 
   React.useEffect(() => {
     if (isControlled) return
+    wroteThisCommit.current = true
     const table = tableRef.current
     const ready = getValidFilters(filterLogic.processedFilters)
     const kept = columnFiltersWithoutRow(
@@ -226,9 +229,13 @@ export function useSyncFiltersWithTable<TData extends RowData>(
   }, [filterLogic, isControlled])
 
   React.useEffect(() => {
+    const wrote = wroteThisCommit.current
     if (isControlled || stateKey === seenKey.current) return
     seenKey.current = stateKey
-    if (stateKey === writtenKey.current) return
+    // The write above already replaces this state. Reading it back would
+    // restore rows a Reset just cleared, and the two effects would then undo
+    // each other forever.
+    if (wrote || stateKey === writtenKey.current) return
     // Someone else changed the filters: show the table's, keep unfinished rows.
     writtenKey.current = stateKey
     const ready = new Set(
@@ -239,4 +246,9 @@ export function useSyncFiltersWithTable<TData extends RowData>(
       ...filtersRef.current.filter(f => !ready.has(f.filterId)),
     ])
   }, [stateKey, isControlled])
+
+  // After both effects, every commit: the flag only covers its own commit.
+  React.useEffect(() => {
+    wroteThisCommit.current = false
+  })
 }

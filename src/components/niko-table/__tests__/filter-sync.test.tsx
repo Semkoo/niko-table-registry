@@ -475,4 +475,31 @@ describe("values the menu cannot show stay in the table", () => {
     expect(ageFilter()).toBe("null")
     expect(menuRows()).toHaveLength(0)
   })
+
+  it("Reset filters also settles with OR rules held in globalFilter", async () => {
+    const user = userEvent.setup()
+    await renderTable(
+      [name, age, city],
+      <>
+        <CustomWidget />
+        <DataTableFilterMenu />
+      </>,
+    )
+    await user.click(screen.getByText("custom"))
+    await user.click(screen.getByRole("button", { name: /filter/i }))
+    // Two rules on one column go to globalFilter.
+    await user.click(await screen.findByRole("button", { name: /add filter/i }))
+    await user.click(await screen.findByRole("button", { name: /add filter/i }))
+    const inputs = await screen.findAllByLabelText(/filter value/i)
+    await user.type(inputs[0]!, "ali")
+    await user.type(inputs[1]!, "bo")
+    await waitFor(() => expect(menuRows()).toHaveLength(2))
+    expect(ageFilter()).toBe('[20,35,"x"]')
+
+    await user.click(screen.getByRole("button", { name: /reset filters/i }))
+    await waitFor(() => expect(filteredColumns()).toBe(""))
+    await new Promise(resolve => setTimeout(resolve, 100))
+    expect(menuRows()).toHaveLength(0)
+    expect(visible()).toBe("Alice,Bob,Cara,Eve")
+  })
 })
