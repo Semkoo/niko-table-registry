@@ -15,3 +15,8 @@ updates:
         dependency-type: "development"
       prod-dependencies:
         dependency-type: "production"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
