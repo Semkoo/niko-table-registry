@@ -53,15 +53,7 @@ import type {
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import {
-  FileText,
-  Laptop,
-  ListFilter,
-  SearchX,
-  Server,
-  TextCursorInput,
-  UserSearch,
-} from "lucide-react"
+import { SearchX, UserSearch } from "lucide-react"
 
 type Product = {
   id: string
@@ -459,7 +451,10 @@ const SegmentedContext = React.createContext<{
   onChange: (value: string) => void
 } | null>(null)
 
-/** A labelled row of pressed/unpressed buttons; nest one `SegmentedItem` per choice. */
+/**
+ * A labelled pill switch in the site's own look (`.nt-switch`, the same as
+ * Table | Grid and the base picker); nest one `SegmentedItem` per choice.
+ */
 function Segmented<T extends string>({
   label,
   value,
@@ -476,9 +471,9 @@ function Segmented<T extends string>({
     [value, onChange],
   )
   return (
-    <div className="flex items-center gap-2" role="group" aria-label={label}>
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <div className="flex rounded-md border border-border">
+    <div className="flex items-center gap-2">
+      <span className="w-12 text-sm text-muted-foreground">{label}</span>
+      <div className="nt-switch" role="group" aria-label={label}>
         <SegmentedContext.Provider value={ctx}>
           {children}
         </SegmentedContext.Provider>
@@ -502,10 +497,6 @@ function SegmentedItem({
       type="button"
       aria-pressed={pressed}
       onClick={() => ctx.onChange(value)}
-      className={cn(
-        "flex items-center gap-1.5 px-2.5 py-1 text-sm transition-colors not-first:border-l not-first:border-border first:rounded-l-md last:rounded-r-md [&_svg]:size-3.5 max-sm:[&_svg]:hidden",
-        pressed ? "bg-muted font-medium" : "hover:bg-muted/50",
-      )}
     >
       {children}
     </button>
@@ -531,12 +522,15 @@ function useMenuFilterProps() {
   return ctx
 }
 
-/** Plain: a search box and one filter button per column. */
-function PlainFilters() {
+/** Faceted: a search box and one faceted filter button per column. */
+function FacetedFilters() {
   const counts = useMenuFilterProps()
   return (
     <>
-      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableSearchFilter
+        placeholder="Search products..."
+        className="max-sm:basis-full"
+      />
       <DataTableFacetedFilter accessorKey="category" multiple {...counts} />
       <DataTableFacetedFilter accessorKey="brand" multiple {...counts} />
       {/* Yes/No columns build options from loaded rows (one page on the
@@ -554,8 +548,8 @@ function PlainFilters() {
   )
 }
 
-/** Advanced: the filter menu with AND / OR rules. */
-function AdvancedFilters() {
+/** Menu: the filter menu with AND / OR rules. */
+function MenuFilters() {
   return <DataTableFilterMenu {...useMenuFilterProps()} />
 }
 
@@ -671,7 +665,7 @@ function ServerShowcase({
 }
 
 type Mode = "server" | "client"
-type FilterMode = "plain" | "advanced" | "inline"
+type FilterMode = "faceted" | "menu" | "inline"
 
 /**
  * Home page showcase: server or client mode, three filter styles, and a
@@ -681,7 +675,7 @@ export function TableShowcase() {
   const [rows, setRows] = React.useState(() => makeProducts(DEFAULT_ROW_COUNT))
   const [genMs, setGenMs] = React.useState<number | null>(null)
   const [mode, setMode] = React.useState<Mode>("server")
-  const [filterMode, setFilterMode] = React.useState<FilterMode>("advanced")
+  const [filterMode, setFilterMode] = React.useState<FilterMode>("menu")
   const regenerate = React.useCallback((count: number) => {
     const t0 = performance.now()
     const next = makeProducts(count)
@@ -690,42 +684,28 @@ export function TableShowcase() {
   }, [])
 
   const filters =
-    filterMode === "plain" ? (
-      <PlainFilters />
-    ) : filterMode === "advanced" ? (
-      <AdvancedFilters />
+    filterMode === "faceted" ? (
+      <FacetedFilters />
+    ) : filterMode === "menu" ? (
+      <MenuFilters />
     ) : (
       <InlineFilters />
     )
+  const count = rows.length.toLocaleString("en-US")
   // A new mode, filter style or row count starts from a clean table, page 1
   const key = `${mode}-${filterMode}-${rows.length}`
 
   return (
     <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Segmented label="Mode" value={mode} onChange={setMode}>
-          <SegmentedItem value="server">
-            <Server />
-            Server
-          </SegmentedItem>
-          <SegmentedItem value="client">
-            <Laptop />
-            Client
-          </SegmentedItem>
+        <Segmented label="Data" value={mode} onChange={setMode}>
+          <SegmentedItem value="server">Server-side</SegmentedItem>
+          <SegmentedItem value="client">Client-side</SegmentedItem>
         </Segmented>
-        <Segmented label="Filter" value={filterMode} onChange={setFilterMode}>
-          <SegmentedItem value="plain">
-            <ListFilter />
-            Plain
-          </SegmentedItem>
-          <SegmentedItem value="advanced">
-            <FileText />
-            Advanced
-          </SegmentedItem>
-          <SegmentedItem value="inline">
-            <TextCursorInput />
-            Inline
-          </SegmentedItem>
+        <Segmented label="Filters" value={filterMode} onChange={setFilterMode}>
+          <SegmentedItem value="faceted">Faceted</SegmentedItem>
+          <SegmentedItem value="menu">Menu</SegmentedItem>
+          <SegmentedItem value="inline">Inline</SegmentedItem>
         </Segmented>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -751,6 +731,11 @@ export function TableShowcase() {
           </span>
         )}
       </div>
+      <p className="text-sm text-muted-foreground" aria-live="polite">
+        {mode === "server"
+          ? `The table holds one page of the ${count} rows. Each sort, filter and page change asks the server (mocked in your browser).`
+          : `All ${count} rows are in the browser. Sorting, filtering and paging happen right here.`}
+      </p>
       {mode === "server" ? (
         <ServerShowcase key={key} rows={rows}>
           {filters}

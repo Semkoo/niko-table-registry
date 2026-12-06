@@ -16,24 +16,24 @@ const findRange = (text: string) =>
 test("filter toggle swaps the toolbar; mode toggle swaps the data source", async () => {
   render(<TableShowcase />)
 
-  // Server + Advanced (defaults): one page of 500 rows from the mock server
+  // Server-side + Menu (defaults): one page of 500 rows from the mock server
   expect(
-    screen
-      .getByRole("button", { name: "Advanced" })
-      .getAttribute("aria-pressed"),
+    screen.getByRole("button", { name: "Menu" }).getAttribute("aria-pressed"),
   ).toBe("true")
   expect(screen.queryByPlaceholderText("Search products...")).toBeNull()
   expect(await findRange("1-10 of 500 items")).toBeTruthy()
 
-  // Plain: search box plus one button per column
-  await press("Plain")
+  // Faceted: search box plus one button per column
+  await press("Faceted")
   expect(screen.getByPlaceholderText("Search products...")).toBeTruthy()
   expect(screen.getAllByText("Category").length).toBeGreaterThan(1)
 
-  // Client: all rows in the browser
-  await press("Client")
+  // Client-side: all rows in the browser
+  await press("Client-side")
   expect(
-    screen.getByRole("button", { name: "Client" }).getAttribute("aria-pressed"),
+    screen
+      .getByRole("button", { name: "Client-side" })
+      .getAttribute("aria-pressed"),
   ).toBe("true")
   expect(await findRange("1-10 of 500 items")).toBeTruthy()
 }, 10_000)
@@ -51,7 +51,7 @@ test("server mode: a new row count starts from page 1", async () => {
 
 test("server mode: search is answered by the mock server", async () => {
   render(<TableShowcase />)
-  await press("Plain")
+  await press("Faceted")
   await findRange("1-10 of 500 items")
 
   // 500 rows cycle 15 catalog names: "iPhone 15 Pro" is 1 of every 15
