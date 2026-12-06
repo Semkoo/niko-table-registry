@@ -222,6 +222,8 @@ export function useScaledScroll(
 
   const scrollToIndex = React.useCallback(
     (index: number, align: Align = "auto") => {
+      // A new request supersedes a far-row request still waiting for its shift.
+      pendingRef.current = null
       const virtualizer = virtualizerRef.current
       if (!virtualizer) return
       const metrics = enabled ? getMetrics() : null

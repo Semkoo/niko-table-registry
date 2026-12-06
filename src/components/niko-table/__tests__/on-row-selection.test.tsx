@@ -102,3 +102,35 @@ test("a selected id no longer in data is skipped, not thrown on", () => {
   act(() => screen.getByText("select b").click())
   expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
 })
+
+test("a new selection object with the same ids does not fire again", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [ids, setIds] = React.useState<string[]>([])
+    const [, rerender] = React.useReducer((n: number) => n + 1, 0)
+    // Rebuilt on every render, as a caller deriving it from its own state does.
+    const rowSelection: RowSelectionState = {}
+    for (const id of ids) rowSelection[id] = true
+    return (
+      <>
+        <button onClick={() => setIds(["b"])}>pick b</button>
+        <button onClick={rerender}>rerender</button>
+        <DataTableRoot
+          data={data}
+          columns={columns}
+          getRowId={r => r.id}
+          config={{ enableRowSelection: true }}
+          state={{ rowSelection }}
+          onRowSelection={onRowSelection}
+        >
+          <span />
+        </DataTableRoot>
+      </>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("pick b").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+  act(() => screen.getByText("rerender").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+})

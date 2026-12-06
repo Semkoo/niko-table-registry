@@ -201,3 +201,35 @@ test("removeRow and removeRows both leave one blank row for the last row", () =>
     expect(result.current.rows[0]!.a).toBeUndefined()
   }
 })
+
+test("a settle that loads rows trims undo history to the row budget first", () => {
+  let n = 0
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: [{ id: "r1", a: cell("0") }],
+      initialRowCount: 0,
+      maxRows: 200_000,
+      makeId: () => `n${n++}`,
+    }),
+  )
+  for (let i = 1; i <= 100; i++) {
+    act(() => result.current.setCell("r1", "a", cell(String(i))))
+  }
+  // 150,000 rows: the 10,000,000 row budget keeps 66 snapshots, not 100.
+  const loaded: GridRow[] = Array.from({ length: 149_999 }, (_, i) => ({
+    id: `l${i}`,
+  }))
+  act(() => {
+    result.current.updateRows(rows => [...rows, ...loaded], { history: false })
+  })
+  let undos = 0
+  while (result.current.canUndo) {
+    act(() => result.current.undo())
+    undos++
+  }
+  expect(undos).toBe(66)
+  // Undo kept the loaded rows.
+  expect(result.current.rows).toHaveLength(150_000)
+})

@@ -46,6 +46,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Less memory after loading rows into a large Niko Grid.** Undo history is trimmed before the new rows are added to it. See the [Niko Grid](/data-grid/introduction).
+- **Row selection callback.** `onRowSelection` no longer fires again when the selection you pass in has the same rows as before. See the [row selection example](/examples/row-selection-table).
+- **Blank dates in "is not" filters.** A row with a blank date now passes an "is not" date filter, the same as a row with no date.
+- **Scroll to a row on very large tables.** Asking for a second row right after a far one now lands on the second row. See the [virtualization example](/examples/virtualization-table).
 - **Mouse wheel on very large tables.** In Firefox and Safari, a wheel step on a table with a million rows no longer gets cut short on a slow computer. See the [virtualization example](/examples/virtualization-table).
 - **Column drag in the View menu on UI SDK.** Dragging columns in the View menu now works on the UI SDK base, as on the other bases. See the [column drag example](/examples/column-dnd-table).
 - **Inline filter chip lines up.** The field, operator, value and remove parts of a filter chip in the [inline filter](/examples/advanced-inline-table) now share one border.
