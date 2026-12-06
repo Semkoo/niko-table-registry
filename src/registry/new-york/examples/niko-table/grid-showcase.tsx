@@ -11,14 +11,10 @@ import { DataTableSortMenu } from "@/components/niko-table/components/data-table
 import { GridAllFeatures } from "./grid-all-features"
 import { Segmented, SegmentedItem, type FilterMode } from "./showcase/segmented"
 
-/** Faceted: a search box and one faceted filter button per column. */
+/** Faceted: one faceted filter button per column. */
 function FacetedFilters() {
   return (
     <>
-      <DataTableSearchFilter
-        placeholder="Search rows..."
-        className="max-sm:basis-full"
-      />
       <DataTableFacetedFilter
         accessorKey="homeTeam"
         title="Home Team"
@@ -40,10 +36,17 @@ function InlineFilters() {
   return <DataTableInlineFilter className="w-auto flex-1 p-0" />
 }
 
-/** The filter toolbar shell: nest the filter pieces; Sort sits on the right. */
+/**
+ * The filter toolbar shell: search, then the nested filter pieces; Sort sits
+ * on the right. Search is in every style, so a search never hides in one.
+ */
 function GridFilterToolbar({ children }: { children: React.ReactNode }) {
   return (
     <DataTableToolbarSection className="flex-wrap px-0">
+      <DataTableSearchFilter
+        placeholder="Search rows..."
+        className="max-sm:basis-full"
+      />
       {children}
       <DataTableSortMenu className="ml-auto" />
     </DataTableToolbarSection>

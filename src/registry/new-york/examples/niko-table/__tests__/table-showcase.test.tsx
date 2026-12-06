@@ -20,10 +20,11 @@ test("filter toggle swaps the toolbar; mode toggle swaps the data source", async
   expect(
     screen.getByRole("button", { name: "Menu" }).getAttribute("aria-pressed"),
   ).toBe("true")
-  expect(screen.queryByPlaceholderText("Search products...")).toBeNull()
+  // Search is in every filter style
+  expect(screen.getByPlaceholderText("Search products...")).toBeTruthy()
   expect(await findRange("1-10 of 500 items")).toBeTruthy()
 
-  // Faceted: search box plus one button per column
+  // Faceted: one button per column
   await press("Faceted")
   expect(screen.getByPlaceholderText("Search products...")).toBeTruthy()
   expect(screen.getAllByText("Category").length).toBeGreaterThan(1)

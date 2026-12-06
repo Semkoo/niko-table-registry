@@ -466,15 +466,11 @@ function useMenuFilterProps() {
   return ctx
 }
 
-/** Faceted: a search box and one faceted filter button per column. */
+/** Faceted: one faceted filter button per column. */
 function FacetedFilters() {
   const counts = useMenuFilterProps()
   return (
     <>
-      <DataTableSearchFilter
-        placeholder="Search products..."
-        className="max-sm:basis-full"
-      />
       <DataTableFacetedFilter accessorKey="category" multiple {...counts} />
       <DataTableFacetedFilter accessorKey="brand" multiple {...counts} />
       {/* Yes/No columns build options from loaded rows (one page on the
@@ -507,11 +503,18 @@ function InlineFilters() {
   )
 }
 
-/** The toolbar shell: nest the filter pieces; Sort and View sit on the right. */
+/**
+ * The toolbar shell: search, then the nested filter pieces; Sort and View sit
+ * on the right. Search is in every style, so a search never hides in one.
+ */
 function FilterToolbar({ children }: { children: React.ReactNode }) {
   return (
     <DataTableToolbarSection>
       <DataTableToolbarSection className="flex-wrap px-0">
+        <DataTableSearchFilter
+          placeholder="Search products..."
+          className="max-sm:basis-full"
+        />
         {children}
         <div className="ml-auto flex items-center gap-2">
           <DataTableSortMenu />

@@ -13,24 +13,25 @@ const press = (name: string) =>
 test("filter switch swaps the grid's filter pieces", async () => {
   render(<GridShowcase />)
 
-  // Menu (default): the filter menu, no search box
+  // Menu (default): search box plus the filter menu
   expect(
     screen.getByRole("button", { name: "Menu" }).getAttribute("aria-pressed"),
   ).toBe("true")
   expect(await screen.findByRole("button", { name: /^Filter/ })).toBeTruthy()
-  expect(screen.queryByPlaceholderText("Search rows...")).toBeNull()
+  expect(screen.getByPlaceholderText("Search rows...")).toBeTruthy()
 
-  // Faceted: search box plus Home Team and Status buttons
+  // Faceted: search box plus Home Team and Status buttons, no filter menu
   await press("Faceted")
   expect(await screen.findByPlaceholderText("Search rows...")).toBeTruthy()
   expect(
     screen.getAllByRole("button", { name: /Home Team/ }).length,
   ).toBeGreaterThan(0)
+  expect(screen.queryByRole("button", { name: /^Filter$/ })).toBeNull()
 
   // Inline: the inline filter's add button
   await press("Inline")
   expect(
     await screen.findByRole("button", { name: "Open filter command menu" }),
   ).toBeTruthy()
-  expect(screen.queryByPlaceholderText("Search rows...")).toBeNull()
+  expect(screen.getByPlaceholderText("Search rows...")).toBeTruthy()
 }, 15_000)
