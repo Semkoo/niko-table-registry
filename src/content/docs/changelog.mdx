@@ -52,6 +52,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **The filter menu leaves filters it cannot show alone.** A filter set by your own widget, in a shape the menu has no row for, used to be cut down or removed when a rule was added or removed in the menu. It now stays. "Reset filters" still clears everything.
 - **Two rare edge cases.** A table that gets its row id function after it first showed no longer crashes when new data arrives at the same moment, and the range slider no longer drops very large whole numbers (13 digits and up) that sit exactly on a limit.
 - **Radix popups on a phone.** Sort, Filter and other popups on the Radix build now keep a small gap from the screen edge, as on Base UI, instead of touching it. See the [advanced example](/examples/advanced-table).
 - **Filter menu and inline filter follow other filters.** A filter you set or clear in a column header now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) right away.

@@ -403,3 +403,76 @@ describe("filter rows keep their variant", () => {
     await waitFor(() => expect(stored()[0].value.variant).toBe("number"))
   })
 })
+
+/**
+ * A custom widget can store a value the filter menu cannot show as a row
+ * (here three entries). The menu must leave it in the table while it writes
+ * its own rules; only "Reset filters" clears it.
+ */
+describe("values the menu cannot show stay in the table", () => {
+  function CustomWidget() {
+    const { table } = useDataTable<Row>()
+    return (
+      <>
+        <button
+          onClick={() => table.getColumn("age")?.setFilterValue([20, 35, "x"])}
+        >
+          custom
+        </button>
+        <output data-testid="age-filter">
+          {JSON.stringify(table.getColumn("age")?.getFilterValue() ?? null)}
+        </output>
+        <output data-testid="filtered-columns">
+          {table.state.columnFilters.map(cf => cf.id).join(",")}
+        </output>
+      </>
+    )
+  }
+  const ageFilter = () => screen.getByTestId("age-filter").textContent
+  const filteredColumns = () =>
+    screen.getByTestId("filtered-columns").textContent
+
+  async function addNameRule(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole("button", { name: /filter/i }))
+    await user.click(await screen.findByRole("button", { name: /add filter/i }))
+    await user.type(await screen.findByLabelText(/filter value/i), "ali")
+    await waitFor(() => expect(filteredColumns()).toBe("name,age"))
+  }
+
+  it("adding and removing a menu rule keeps it", async () => {
+    const user = userEvent.setup()
+    await renderTable(
+      [name, age, city],
+      <>
+        <CustomWidget />
+        <DataTableFilterMenu />
+      </>,
+    )
+    await user.click(screen.getByText("custom"))
+    await addNameRule(user)
+    expect(menuRows()).toHaveLength(1)
+    expect(ageFilter()).toBe('[20,35,"x"]')
+
+    await user.click(screen.getByRole("button", { name: /remove filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(0))
+    await waitFor(() => expect(filteredColumns()).toBe("age"))
+    expect(ageFilter()).toBe('[20,35,"x"]')
+  })
+
+  it("Reset filters clears it", async () => {
+    const user = userEvent.setup()
+    await renderTable(
+      [name, age, city],
+      <>
+        <CustomWidget />
+        <DataTableFilterMenu />
+      </>,
+    )
+    await user.click(screen.getByText("custom"))
+    await addNameRule(user)
+    await user.click(screen.getByRole("button", { name: /reset filters/i }))
+    await waitFor(() => expect(filteredColumns()).toBe(""))
+    expect(ageFilter()).toBe("null")
+    expect(menuRows()).toHaveLength(0)
+  })
+})

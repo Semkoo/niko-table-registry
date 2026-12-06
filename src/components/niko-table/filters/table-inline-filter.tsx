@@ -227,7 +227,10 @@ export function TableInline<TData extends RowData>({
 
   const onFiltersReset = React.useCallback(() => {
     onFiltersChange([])
-  }, [onFiltersChange])
+    // Reset means every filter, also values this bar has no row for (the
+    // sync keeps those on ordinary writes). A controlled parent owns that.
+    if (!isControlled) table.setColumnFilters([])
+  }, [onFiltersChange, isControlled, table])
 
   // Toggle filter menu with 'F' key
   useKeyboardShortcut({
