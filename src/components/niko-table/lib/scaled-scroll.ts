@@ -192,6 +192,9 @@ export function useScaledScroll(
     // rest of that wheel step is lost. Firefox and WebKit can start a step's
     // scroll before the page sees a scroll event, so a wheel event restarts
     // the wait too: only a pause in both resyncs.
+    // `scrollend` is not used: the one for our own write can arrive while the
+    // next wheel step is already animating, and a write then cuts that step
+    // short (seen in WebKit on Linux, #338).
     let idleTimer: ReturnType<typeof setTimeout> | undefined
     let idleFrame = 0
     const onIdle = () => {
@@ -211,10 +214,8 @@ export function useScaledScroll(
       clearTimeout(idleTimer)
       idleTimer = setTimeout(onIdle, 150)
     }
-    const hasScrollEnd = "onscrollend" in window
     const onScrollWithIdle = () => {
       onScroll()
-      // Always armed: Firefox does not fire `scrollend` after every wheel step.
       armIdle()
     }
 
@@ -222,14 +223,12 @@ export function useScaledScroll(
       passive: true,
     })
     scrollElement.addEventListener("wheel", armIdle, { passive: true })
-    if (hasScrollEnd) scrollElement.addEventListener("scrollend", onIdle)
     return () => {
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
       cancelAnimationFrame(idleFrame)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
       scrollElement.removeEventListener("wheel", armIdle)
-      if (hasScrollEnd) scrollElement.removeEventListener("scrollend", onIdle)
     }
   }, [enabled, scrollElement, getMetrics, anchorAt])
 

@@ -171,13 +171,33 @@ describe("useScaledScroll", () => {
       const moveSilently = (px: number) => {
         top += px
       }
-      return { writes, moveSilently }
+      return { el, writes, moveSilently }
     }
 
     it("lines the thumb up once nothing moves", () => {
       const { writes } = setup()
       act(() => vi.advanceTimersByTime(150 + 50))
       expect(writes).toHaveLength(1)
+    })
+
+    it("a late scrollend during the next wheel step does not write", () => {
+      // Browsers with `scrollend`: the one for the list's own write can
+      // arrive while the next step animates (WebKit on Linux, #338).
+      Object.defineProperty(window, "onscrollend", {
+        value: null,
+        configurable: true,
+      })
+      try {
+        const { el, writes, moveSilently } = setup()
+        act(() => vi.advanceTimersByTime(100))
+        el.dispatchEvent(new Event("wheel")) // the next step starts
+        moveSilently(40)
+        el.dispatchEvent(new Event("scrollend"))
+        act(() => vi.advanceTimersByTime(40)) // the next frame
+        expect(writes).toHaveLength(0)
+      } finally {
+        Reflect.deleteProperty(window, "onscrollend")
+      }
     })
 
     it("does not write while a step is still moving without scroll events", () => {
