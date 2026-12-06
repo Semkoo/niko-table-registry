@@ -168,7 +168,11 @@ function useLatestCallback<TArgs extends unknown[], TReturn>(
   fn: ((...args: TArgs) => TReturn) | undefined,
 ): ((...args: TArgs) => TReturn) | undefined {
   const ref = React.useRef(fn)
-  ref.current = fn
+  // In a layout effect, not during render: a render React discards (a
+  // transition, a suspended child) must not change what the shown table calls.
+  React.useLayoutEffect(() => {
+    ref.current = fn
+  })
   const has = fn !== undefined
   return React.useMemo(
     () => (has ? (...args: TArgs) => ref.current!(...args) : undefined),
