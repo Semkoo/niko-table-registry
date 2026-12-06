@@ -18,17 +18,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full history: the sitemap's <lastmod> comes from git log
           # (scripts/sitemap-lastmod.mjs) and test:seo checks it.
           fetch-depth: 0
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # Track the current Node LTS automatically so we don't have to
           # bump this file each release cycle. Astro 6 requires >= 22.12.0;
@@ -68,7 +68,7 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-3-browsers-${{ runner.os }}-${{ steps.playwright.outputs.version }}
