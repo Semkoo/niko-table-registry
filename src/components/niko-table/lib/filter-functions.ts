@@ -13,6 +13,7 @@
 import type { FilterFn, RowData, TableFeatures } from "@tanstack/react-table"
 import type { ExtendedColumnFilter, FilterOperator } from "../types"
 import { JOIN_OPERATORS, FILTER_OPERATORS, FILTER_VARIANTS } from "./constants"
+import { cleanNumber } from "./slider-range"
 
 // Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
 declare const process: { env: { NODE_ENV?: string } }
@@ -600,6 +601,19 @@ function applyFilter(
   const needsValue =
     filter.operator !== FILTER_OPERATORS.EMPTY &&
     filter.operator !== FILTER_OPERATORS.NOT_EMPTY
+  if (
+    isDate &&
+    needsValue &&
+    typeof cellValue === "string" &&
+    cellValue.trim() === ""
+  ) {
+    // A blank date is an empty cell, like null: only negative operators keep it.
+    return (
+      filter.operator === FILTER_OPERATORS.NEQ ||
+      filter.operator === FILTER_OPERATORS.NOT_IN ||
+      filter.operator === FILTER_OPERATORS.NOT_ILIKE
+    )
+  }
   if (isDate && needsValue && cellValue != null) {
     const day = startOfDay(toTimestamp(cellValue))
     if (isNaN(day)) return false
@@ -645,7 +659,8 @@ export const numberRangeFilter: AnyFilterFn = (
   // Handle array format [min, max] from slider
   if (Array.isArray(filterValue) && filterValue.length === 2) {
     const [min, max] = filterValue
-    const value = Number(row.getValue(columnId))
+    // Float noise (0.1 + 0.2) must not push a value past a slider bound.
+    const value = cleanNumber(Number(row.getValue(columnId)))
     if (isNaN(value)) return false
     const numMin = Number(min)
     const numMax = Number(max)

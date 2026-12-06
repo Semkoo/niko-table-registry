@@ -28,7 +28,7 @@ import {
 } from "@/components/niko-table/primitives/popover"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/niko-table/primitives/slider"
-import { getSliderRange } from "../lib/slider-range"
+import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
 import { rangeFilterValue } from "../lib/filter-functions"
@@ -180,7 +180,7 @@ export function TableSliderFilter<TData extends RowData>({
     let count = 0
     for (const row of facetedRows) {
       const raw = row.getValue(column.id)
-      const value = typeof raw === "number" ? raw : Number(raw)
+      const value = cleanNumber(typeof raw === "number" ? raw : Number(raw))
       if (!Number.isFinite(value)) continue
       if (value >= filterMin && value <= filterMax) count += 1
     }

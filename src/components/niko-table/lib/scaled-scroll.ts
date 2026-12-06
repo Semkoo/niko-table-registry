@@ -135,6 +135,18 @@ export function useScaledScroll(
     setShiftState(getScrollShift(scrollElement.scrollTop, metrics))
   }, [enabled, scrollElement, rowCount, getMetrics])
 
+  // The list got shorter with the same row count (a row collapsed): at the
+  // bottom the old shift would leave blank space under the last row. Only
+  // an overshoot is corrected, so a scroll in progress is never touched.
+  React.useLayoutEffect(() => {
+    if (!enabled || !scrollElement) return
+    const metrics = getMetrics()
+    if (!metrics) return
+    const maxOffset = metrics.maxScroll + metrics.extra
+    if (scrollElement.scrollTop + shiftRef.current > maxOffset)
+      anchorAt(maxOffset, metrics, false)
+  })
+
   React.useEffect(() => {
     if (!enabled || !scrollElement) return
     prevTopRef.current = scrollElement.scrollTop
@@ -180,19 +192,30 @@ export function useScaledScroll(
     // rest of that wheel step is lost. Firefox and WebKit can start a step's
     // scroll before the page sees a scroll event, so a wheel event restarts
     // the wait too: only a pause in both resyncs.
+    // `scrollend` is not used: the one for our own write can arrive while the
+    // next wheel step is already animating, and a write then cuts that step
+    // short (seen in WebKit on Linux, #338).
     let idleTimer: ReturnType<typeof setTimeout> | undefined
+    let idleFrame = 0
     const onIdle = () => {
-      const metrics = getMetrics()
-      if (metrics) resyncIfDrifted(scrollElement.scrollTop, metrics)
+      // Wait one frame and write only if nothing moved. On a busy page a
+      // wheel step can still be animating with no scroll events for over
+      // 150ms; writing scrollTop then cancels the rest of that step.
+      const top = scrollElement.scrollTop
+      cancelAnimationFrame(idleFrame)
+      idleFrame = requestAnimationFrame(() => {
+        if (scrollElement.scrollTop !== top) return
+        const metrics = getMetrics()
+        if (metrics) resyncIfDrifted(top, metrics)
+      })
     }
     const armIdle = () => {
+      cancelAnimationFrame(idleFrame)
       clearTimeout(idleTimer)
       idleTimer = setTimeout(onIdle, 150)
     }
-    const hasScrollEnd = "onscrollend" in window
     const onScrollWithIdle = () => {
       onScroll()
-      // Always armed: Firefox does not fire `scrollend` after every wheel step.
       armIdle()
     }
 
@@ -200,13 +223,12 @@ export function useScaledScroll(
       passive: true,
     })
     scrollElement.addEventListener("wheel", armIdle, { passive: true })
-    if (hasScrollEnd) scrollElement.addEventListener("scrollend", onIdle)
     return () => {
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
+      cancelAnimationFrame(idleFrame)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
       scrollElement.removeEventListener("wheel", armIdle)
-      if (hasScrollEnd) scrollElement.removeEventListener("scrollend", onIdle)
     }
   }, [enabled, scrollElement, getMetrics, anchorAt])
 
@@ -222,6 +244,8 @@ export function useScaledScroll(
 
   const scrollToIndex = React.useCallback(
     (index: number, align: Align = "auto") => {
+      // A new request supersedes a far-row request still waiting for its shift.
+      pendingRef.current = null
       const virtualizer = virtualizerRef.current
       if (!virtualizer) return
       const metrics = enabled ? getMetrics() : null

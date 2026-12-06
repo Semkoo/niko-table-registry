@@ -10,8 +10,18 @@ updates:
     schedule:
       interval: "weekly"
       day: "sunday"
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet. Lift this once
+      # it does.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: "development"
       prod-dependencies:
         dependency-type: "production"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"

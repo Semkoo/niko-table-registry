@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest"
+import { act, renderHook } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   MAX_SCROLL_HEIGHT,
   SCALED_SCROLL_EDGE,
   getScrollShift,
   getScrollTopForOffset,
+  useScaledScroll,
 } from "@/components/niko-table/lib/scaled-scroll"
 
 const ROW = 37
@@ -94,5 +96,118 @@ describe("scaled scroll mapping", () => {
     expect(getScrollTopForOffset(justOver.maxScroll + ROW, justOver)).toBe(
       justOver.maxScroll,
     )
+  })
+})
+
+describe("useScaledScroll", () => {
+  it("a row collapsing at the bottom leaves no blank space", () => {
+    const el = document.createElement("div")
+    let top = 0
+    Object.defineProperty(el, "clientHeight", { value: VIEWPORT })
+    Object.defineProperty(el, "scrollHeight", { value: MAX_SCROLL_HEIGHT })
+    Object.defineProperty(el, "scrollTop", {
+      get: () => top,
+      set: (v: number) => {
+        top = Math.min(MAX_SCROLL_HEIGHT - VIEWPORT, Math.max(0, v))
+      },
+    })
+    let total = listHeight
+    const virtualizer = {
+      getTotalSize: () => total,
+      measurementsCache: [],
+      scrollToIndex: () => {},
+    }
+    top = metrics.maxScroll // at the bottom
+    const { result, rerender } = renderHook(() => {
+      const scaled = useScaledScroll(el, true, 1_000_000)
+      scaled.virtualizerRef.current = virtualizer
+      return scaled
+    })
+    rerender()
+    expect(result.current.shift).toBe(metrics.extra)
+
+    // An expanded row collapses: 1,000px shorter, same row count.
+    total = listHeight - 1000
+    act(() => rerender())
+    expect(top + result.current.shift).toBe(
+      metrics.maxScroll + metrics.extra - 1000,
+    )
+  })
+
+  describe("re-sync after scrolling stops", () => {
+    afterEach(() => vi.useRealTimers())
+
+    /** A scaled list mid-way, after a 1:1 wheel step left the thumb drifted. */
+    function setup() {
+      vi.useFakeTimers()
+      const el = document.createElement("div")
+      let top = Math.round(metrics.maxScroll * 0.4)
+      const writes: number[] = []
+      Object.defineProperty(el, "clientHeight", { value: VIEWPORT })
+      Object.defineProperty(el, "scrollHeight", { value: MAX_SCROLL_HEIGHT })
+      Object.defineProperty(el, "scrollTop", {
+        get: () => top,
+        set: (v: number) => {
+          writes.push(v)
+          top = v
+        },
+      })
+      const virtualizer = {
+        getTotalSize: () => listHeight,
+        measurementsCache: [],
+        scrollToIndex: () => {},
+      }
+      renderHook(() => {
+        const scaled = useScaledScroll(el, true, 1_000_000)
+        scaled.virtualizerRef.current = virtualizer
+        return scaled
+      })
+      const scrollBy = (px: number) => {
+        top += px
+        el.dispatchEvent(new Event("scroll"))
+      }
+      scrollBy(120) // a wheel step: 1:1, so the thumb is now off its mapping
+      /** The browser moves scrollTop but sends no scroll event (busy page). */
+      const moveSilently = (px: number) => {
+        top += px
+      }
+      return { el, writes, moveSilently }
+    }
+
+    it("lines the thumb up once nothing moves", () => {
+      const { writes } = setup()
+      act(() => vi.advanceTimersByTime(150 + 50))
+      expect(writes).toHaveLength(1)
+    })
+
+    it("a late scrollend during the next wheel step does not write", () => {
+      // Browsers with `scrollend`: the one for the list's own write can
+      // arrive while the next step animates (WebKit on Linux, #338).
+      Object.defineProperty(window, "onscrollend", {
+        value: null,
+        configurable: true,
+      })
+      try {
+        const { el, writes, moveSilently } = setup()
+        act(() => vi.advanceTimersByTime(100))
+        el.dispatchEvent(new Event("wheel")) // the next step starts
+        moveSilently(40)
+        el.dispatchEvent(new Event("scrollend"))
+        act(() => vi.advanceTimersByTime(40)) // the next frame
+        expect(writes).toHaveLength(0)
+      } finally {
+        Reflect.deleteProperty(window, "onscrollend")
+      }
+    })
+
+    it("does not write while a step is still moving without scroll events", () => {
+      const { writes, moveSilently } = setup()
+      // The next step animates frame by frame; its events are held up.
+      for (let t = 0; t < 300; t += 10) {
+        act(() => vi.advanceTimersByTime(10))
+        moveSilently(4)
+      }
+      expect(writes).toHaveLength(0)
+    })
   })
 })

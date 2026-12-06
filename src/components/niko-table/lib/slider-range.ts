@@ -1,5 +1,6 @@
 /** Rounds away floating-point noise, like 0.30000000000000004. */
-const clean = (value: number) => Number(value.toPrecision(12))
+export const cleanNumber = (value: number) => Number(value.toPrecision(12))
+const clean = cleanNumber
 
 /**
  * The bounds and step of a range filter's slider. With no `step`, picks one

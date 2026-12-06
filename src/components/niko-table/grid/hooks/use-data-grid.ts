@@ -148,10 +148,13 @@ function historyReducer<TRow extends { id: string }>(
       // settle to every snapshot instead, so undo keeps the user's edits AND
       // the loaded rows. Cost: one pass per snapshot, on id changes only.
       if (!hasSameIds(state.rows, next)) {
+        // Trim to the budget for the new row count first: expanding every
+        // snapshot of a big load would hold far more than the budget.
+        const depth = historyDepth(next.length)
         return {
           rows: next,
-          past: state.past.map(action.updater),
-          future: state.future.map(action.updater),
+          past: state.past.slice(-depth).map(action.updater),
+          future: state.future.slice(0, depth).map(action.updater),
           lastCommit: { kind: "bulk", seq },
         }
       }

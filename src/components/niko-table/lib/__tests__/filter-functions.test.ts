@@ -6,6 +6,7 @@ import {
   dateRangeFilter,
   extendedFilter,
   globalFilter,
+  numberRangeFilter,
 } from "../filter-functions"
 
 type Fn = (
@@ -85,6 +86,22 @@ describe("date filters compare whole days", () => {
   it("a one-day range from the range picker keeps that day", () => {
     expect(run(dateRangeFilter, jul10Noon, [jul10, jul10])).toBe(true)
     expect(run(dateRangeFilter, jul11Noon, [jul10, jul10])).toBe(false)
+  })
+
+  it("a blank date cell is empty: only negative operators keep it", () => {
+    const blank = (operator: FilterOperator) =>
+      run(dateRangeFilter, "", date(operator, String(jul10)))
+    expect(blank(FILTER_OPERATORS.NEQ)).toBe(true)
+    expect(blank(FILTER_OPERATORS.EQ)).toBe(false)
+    expect(blank(FILTER_OPERATORS.GTE)).toBe(false)
+    // Spaces only count as blank too.
+    expect(
+      run(dateRangeFilter, "  ", date(FILTER_OPERATORS.NEQ, String(jul10))),
+    ).toBe(true)
+    // Same answer as a null cell.
+    expect(
+      run(dateRangeFilter, null, date(FILTER_OPERATORS.NEQ, String(jul10))),
+    ).toBe(true)
   })
 
   it("matches string date cells", () => {
@@ -167,5 +184,13 @@ describe("empty cells", () => {
     expect(run(extendedFilter, null, rule(FILTER_OPERATORS.ILIKE, "x"))).toBe(
       false,
     )
+  })
+})
+
+describe("number range (slider)", () => {
+  it("float noise does not push a value past a bound", () => {
+    // 0.1 + 0.2 is 0.30000000000000004; the slider's top stop is 0.3.
+    expect(run(numberRangeFilter, 0.1 + 0.2, [0, 0.3])).toBe(true)
+    expect(run(numberRangeFilter, 0.31, [0, 0.3])).toBe(false)
   })
 })
