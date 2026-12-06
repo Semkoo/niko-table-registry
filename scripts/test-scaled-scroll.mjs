@@ -182,7 +182,14 @@ async function check(browser, url) {
   }
 
   for (const gap of [300, 40]) {
-    const failure = await wheelCheck(page, gap)
+    // A slow wheel step can still lose some pixels in WebKit or Firefox on
+    // a busy CI machine (about 1 run in 15, #338). Retry once: a regression
+    // fails both tries, the known flake rarely does.
+    let failure = await wheelCheck(page, gap)
+    if (failure) {
+      console.log(`  (retrying once: ${failure})`)
+      failure = await wheelCheck(page, gap)
+    }
     if (failure) failures.push(failure)
   }
   await page.close()
