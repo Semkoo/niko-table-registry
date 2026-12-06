@@ -636,7 +636,9 @@ export function TableShowcase() {
     )
   const count = rows.length.toLocaleString("en-US")
   // A new mode, filter style or row count starts from a clean table, page 1
-  const key = `${mode}-${filterMode}-${rows.length}`
+  // Not keyed by filter style: every style reads the same table filters,
+  // so a filter set in one style stays on in the next.
+  const key = `${mode}-${rows.length}`
 
   return (
     <div className="w-full min-w-0 space-y-4">

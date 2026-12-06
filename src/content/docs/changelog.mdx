@@ -13,6 +13,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Server-side pages, sorts and filters on a mock server; Client-side does it all in the browser.
   - Faceted shows one [filter button per column](/examples/faceted-filter-table), Menu opens the [filter menu](/examples/advanced-table), and Inline shows each filter as a chip in the toolbar ([inline filter](/examples/advanced-inline-table)).
   - The Grid tab has the same Filters switch, so you can filter the [Niko Grid](/data-grid/introduction) all three ways too.
+  - A filter stays on when you switch styles.
 - **A million rows on the home page.** The Table tab has its own stress test now: pick 500 rows up to 1M rows and search, sort, filter and page through them in the browser.
 - **A million rows in the Niko Grid.** The [Niko Grid](/data-grid/introduction) stress test now goes to 1M rows, and every row can be scrolled to and edited.
   - Browsers cap how tall a scroll area can be. Past that, [virtualized tables](/examples/virtualization-table) now scroll scaled, so the last rows are always reachable.
@@ -50,6 +51,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Filters carry over between filter styles.** A price range or date set with the slider or date picker now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table), and the reverse.
 - **Mouse wheel on very large tables.** In Firefox and Safari, a wheel step on a table with a million rows no longer gets cut short on a slow computer. See the [virtualization example](/examples/virtualization-table).
 - **Column drag in the View menu on UI SDK.** Dragging columns in the View menu now works on the UI SDK base, as on the other bases. See the [column drag example](/examples/column-dnd-table).
 - **Inline filter chip lines up.** The field, operator, value and remove parts of a filter chip in the [inline filter](/examples/advanced-inline-table) now share one border.

@@ -32,6 +32,7 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { formatDate } from "../lib/format"
 
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 type DateSelection = Date[] | DateRange
@@ -82,7 +83,7 @@ export function TableDateFilter<TData extends RowData>({
   multiple,
   trigger,
 }: TableDateFilterProps<TData>) {
-  const columnFilterValue = column.getFilterValue()
+  const columnFilterValue = rangeFilterValue(column.getFilterValue())
 
   const selectedDates = React.useMemo<DateSelection>(() => {
     if (!columnFilterValue) {

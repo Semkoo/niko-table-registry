@@ -15,6 +15,7 @@ import { DataTableInlineFilter } from "../components/data-table-inline-filter"
 import { useDataTable } from "../core/data-table-context"
 import { DataTableRoot } from "../core/data-table-root"
 import { normalizeFiltersFromUrl } from "../lib/data-table"
+import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumnDef } from "../types"
 
 type Row = { id: string; name: string; age: number; city: string }
@@ -231,5 +232,49 @@ describe("normalizeFiltersFromUrl", () => {
       },
     ]
     expect(normalizeFiltersFromUrl(input)).toBe(input)
+  })
+})
+
+/**
+ * Switching filter styles: a slider writes a bare `[min, max]`; a filter
+ * menu mounted afterwards must show it as a rule and keep filtering by it,
+ * and the slider must read the menu's "is between" rule back.
+ */
+describe("filters carry across styles", () => {
+  function SliderThenMenu() {
+    const { table } = useDataTable<Row>()
+    const [menu, setMenu] = React.useState(false)
+    return (
+      <>
+        <button
+          onClick={() => table.getColumn("age")?.setFilterValue([20, 35])}
+        >
+          slide
+        </button>
+        <button onClick={() => setMenu(true)}>to-menu</button>
+        {menu ? <DataTableFilterMenu /> : null}
+      </>
+    )
+  }
+
+  it("the filter menu picks up a slider range", async () => {
+    await renderTable([name, age, city], <SliderThenMenu />)
+    await userEvent.click(screen.getByText("slide"))
+    expect(visible()).toBe("Alice,Bob")
+
+    await userEvent.click(screen.getByText("to-menu"))
+    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
+    await waitFor(() => expect(menuRows()).toHaveLength(1))
+    // The menu rewrote it as its own rule; the rows are still filtered.
+    expect(visible()).toBe("Alice,Bob")
+  })
+
+  it("rangeFilterValue unwraps the menu's between and is rules", () => {
+    const rule = { id: "age", operator: "between", value: ["20", "35"] }
+    expect(rangeFilterValue(rule)).toEqual(["20", "35"])
+    expect(rangeFilterValue([20, 35])).toEqual([20, 35])
+    expect(rangeFilterValue({ id: "age", operator: "gt", value: "5" })).toEqual(
+      { id: "age", operator: "gt", value: "5" },
+    )
   })
 })

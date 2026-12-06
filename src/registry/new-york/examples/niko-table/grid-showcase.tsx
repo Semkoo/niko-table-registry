@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { DataTableToolbarSection } from "@/components/niko-table/components/data-table-toolbar-section"
 import { DataTableSearchFilter } from "@/components/niko-table/components/data-table-search-filter"
 import { DataTableFacetedFilter } from "@/components/niko-table/components/data-table-faceted-filter"
@@ -41,28 +40,11 @@ function InlineFilters() {
   return <DataTableInlineFilter className="w-auto flex-1 p-0" />
 }
 
-/**
- * Each style writes filters in its own shape, so a new style starts clean:
- * clear first, then render the pieces (they read the filters as they mount
- * and would write the old ones back). Keyed by style; rows and edits stay.
- */
-function FreshFilters({ children }: { children: React.ReactNode }) {
-  const { table } = useDataTable()
-  const tableRef = React.useRef(table)
-  const [cleared, setCleared] = React.useState(false)
-  React.useEffect(() => {
-    tableRef.current.resetColumnFilters()
-    tableRef.current.setGlobalFilter("")
-    setCleared(true)
-  }, [])
-  return cleared ? children : null
-}
-
 /** The filter toolbar shell: nest the filter pieces; Sort sits on the right. */
 function GridFilterToolbar({ children }: { children: React.ReactNode }) {
   return (
     <DataTableToolbarSection className="flex-wrap px-0">
-      <FreshFilters>{children}</FreshFilters>
+      {children}
       <DataTableSortMenu className="ml-auto" />
     </DataTableToolbarSection>
   )

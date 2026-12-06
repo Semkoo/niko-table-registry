@@ -730,3 +730,20 @@ export const createFilterValue = <TData = RowData>(
 }
 // Mixed AND/OR: filters tagged JOIN_OPERATORS.MIXED apply AND-before-OR
 // precedence. Pure AND still goes through columnFilters for perf.
+
+/**
+ * The raw value a slider or date picker filter reads: `[min, max]`,
+ * `[from, to]` or one timestamp. The filter menu and inline filter store the
+ * same filter as an "is between" / "is" `ExtendedColumnFilter`, so unwrap
+ * that; any other shape is returned as-is for the caller's own parser.
+ */
+export function rangeFilterValue(value: unknown): unknown {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return value
+  }
+  const { operator, value: inner } = value as Record<string, unknown>
+  return operator === FILTER_OPERATORS.BETWEEN ||
+    operator === FILTER_OPERATORS.EQ
+    ? inner
+    : value
+}

@@ -16,13 +16,14 @@
  */
 
 import * as React from "react"
-import type { RowData } from "@tanstack/react-table"
+import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import {
   getValidFilters,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
 } from "../lib/data-table"
+import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
@@ -30,6 +31,40 @@ function isFilterRowsGlobalFilter(
   value: unknown,
 ): value is { filters: unknown } {
   return value !== null && typeof value === "object" && "filters" in value
+}
+
+const RANGE_VARIANTS: readonly string[] = [
+  FILTER_VARIANTS.NUMBER,
+  FILTER_VARIANTS.RANGE,
+  FILTER_VARIANTS.DATE,
+  FILTER_VARIANTS.DATE_RANGE,
+]
+
+/**
+ * One `columnFilters` entry as a filter row. Filter menu, inline and faceted
+ * filters store a row already; the slider and date picker store a bare
+ * `[min, max]`, `[from, to]` or timestamp, which becomes an "is between" or
+ * "is" row so their filter shows up here too. Anything else is dropped.
+ */
+function columnFilterToRow<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  { id, value }: ColumnFilter,
+): unknown {
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    return value
+  }
+  const variant = table.getColumn(id)?.columnDef.meta?.variant
+  if (!variant || !RANGE_VARIANTS.includes(variant)) return undefined
+  const toText = (v: unknown) => (v == null ? "" : String(v))
+  const values = Array.isArray(value) ? value : [value]
+  return values.length === 2
+    ? {
+        id,
+        variant,
+        operator: FILTER_OPERATORS.BETWEEN,
+        value: values.map(toText),
+      }
+    : { id, variant, operator: FILTER_OPERATORS.EQ, value: toText(values[0]) }
 }
 
 /**
@@ -50,7 +85,9 @@ export function useInitialFilters<TData extends RowData>(
       return normalizeFiltersFromUrl<TData>(globalFilter.filters)
     }
 
-    const fromColumns = (table.state.columnFilters ?? []).map(cf => cf.value)
+    const fromColumns = (table.state.columnFilters ?? []).map(cf =>
+      columnFilterToRow(table, cf),
+    )
     return normalizeFiltersFromUrl<TData>(fromColumns)
     // Only on mount: later table state changes must not reset the rows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
