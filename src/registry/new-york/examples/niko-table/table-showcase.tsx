@@ -53,6 +53,7 @@ import type {
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { Segmented, SegmentedItem, type FilterMode } from "./showcase/segmented"
 import { SearchX, UserSearch } from "lucide-react"
 
 type Product = {
@@ -446,63 +447,6 @@ function useMockServer(rows: Product[]) {
  * Pieces
  * ---------------------------------------------------------------------- */
 
-const SegmentedContext = React.createContext<{
-  value: string
-  onChange: (value: string) => void
-} | null>(null)
-
-/**
- * A labelled pill switch in the site's own look (`.nt-switch`, the same as
- * Table | Grid and the base picker); nest one `SegmentedItem` per choice.
- */
-function Segmented<T extends string>({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string
-  value: T
-  onChange: (value: T) => void
-  children: React.ReactNode
-}) {
-  const ctx = React.useMemo(
-    () => ({ value, onChange: (v: string) => onChange(v as T) }),
-    [value, onChange],
-  )
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-12 text-sm text-muted-foreground">{label}</span>
-      <div className="nt-switch" role="group" aria-label={label}>
-        <SegmentedContext.Provider value={ctx}>
-          {children}
-        </SegmentedContext.Provider>
-      </div>
-    </div>
-  )
-}
-
-function SegmentedItem({
-  value,
-  children,
-}: {
-  value: string
-  children: React.ReactNode
-}) {
-  const ctx = React.useContext(SegmentedContext)
-  if (!ctx) throw new Error("SegmentedItem must be used inside <Segmented>")
-  const pressed = ctx.value === value
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={() => ctx.onChange(value)}
-    >
-      {children}
-    </button>
-  )
-}
-
 /**
  * Option count props for every filter piece. Client mode counts options from
  * its rows; server mode holds one page, so its counts would be wrong: none.
@@ -665,7 +609,6 @@ function ServerShowcase({
 }
 
 type Mode = "server" | "client"
-type FilterMode = "faceted" | "menu" | "inline"
 
 /**
  * Home page showcase: server or client mode, three filter styles, and a
