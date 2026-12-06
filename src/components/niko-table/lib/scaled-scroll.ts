@@ -193,11 +193,21 @@ export function useScaledScroll(
     // scroll before the page sees a scroll event, so a wheel event restarts
     // the wait too: only a pause in both resyncs.
     let idleTimer: ReturnType<typeof setTimeout> | undefined
+    let idleFrame = 0
     const onIdle = () => {
-      const metrics = getMetrics()
-      if (metrics) resyncIfDrifted(scrollElement.scrollTop, metrics)
+      // Wait one frame and write only if nothing moved. On a busy page a
+      // wheel step can still be animating with no scroll events for over
+      // 150ms; writing scrollTop then cancels the rest of that step.
+      const top = scrollElement.scrollTop
+      cancelAnimationFrame(idleFrame)
+      idleFrame = requestAnimationFrame(() => {
+        if (scrollElement.scrollTop !== top) return
+        const metrics = getMetrics()
+        if (metrics) resyncIfDrifted(top, metrics)
+      })
     }
     const armIdle = () => {
+      cancelAnimationFrame(idleFrame)
       clearTimeout(idleTimer)
       idleTimer = setTimeout(onIdle, 150)
     }
@@ -216,6 +226,7 @@ export function useScaledScroll(
     return () => {
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
+      cancelAnimationFrame(idleFrame)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
       scrollElement.removeEventListener("wheel", armIdle)
       if (hasScrollEnd) scrollElement.removeEventListener("scrollend", onIdle)

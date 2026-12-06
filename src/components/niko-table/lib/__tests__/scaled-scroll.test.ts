@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   MAX_SCROLL_HEIGHT,
@@ -132,5 +132,62 @@ describe("useScaledScroll", () => {
     expect(top + result.current.shift).toBe(
       metrics.maxScroll + metrics.extra - 1000,
     )
+  })
+
+  describe("re-sync after scrolling stops", () => {
+    afterEach(() => vi.useRealTimers())
+
+    /** A scaled list mid-way, after a 1:1 wheel step left the thumb drifted. */
+    function setup() {
+      vi.useFakeTimers()
+      const el = document.createElement("div")
+      let top = Math.round(metrics.maxScroll * 0.4)
+      const writes: number[] = []
+      Object.defineProperty(el, "clientHeight", { value: VIEWPORT })
+      Object.defineProperty(el, "scrollHeight", { value: MAX_SCROLL_HEIGHT })
+      Object.defineProperty(el, "scrollTop", {
+        get: () => top,
+        set: (v: number) => {
+          writes.push(v)
+          top = v
+        },
+      })
+      const virtualizer = {
+        getTotalSize: () => listHeight,
+        measurementsCache: [],
+        scrollToIndex: () => {},
+      }
+      renderHook(() => {
+        const scaled = useScaledScroll(el, true, 1_000_000)
+        scaled.virtualizerRef.current = virtualizer
+        return scaled
+      })
+      const scrollBy = (px: number) => {
+        top += px
+        el.dispatchEvent(new Event("scroll"))
+      }
+      scrollBy(120) // a wheel step: 1:1, so the thumb is now off its mapping
+      /** The browser moves scrollTop but sends no scroll event (busy page). */
+      const moveSilently = (px: number) => {
+        top += px
+      }
+      return { writes, moveSilently }
+    }
+
+    it("lines the thumb up once nothing moves", () => {
+      const { writes } = setup()
+      act(() => vi.advanceTimersByTime(150 + 50))
+      expect(writes).toHaveLength(1)
+    })
+
+    it("does not write while a step is still moving without scroll events", () => {
+      const { writes, moveSilently } = setup()
+      // The next step animates frame by frame; its events are held up.
+      for (let t = 0; t < 300; t += 10) {
+        act(() => vi.advanceTimersByTime(10))
+        moveSilently(4)
+      }
+      expect(writes).toHaveLength(0)
+    })
   })
 })
