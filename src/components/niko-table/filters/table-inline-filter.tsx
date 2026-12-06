@@ -110,7 +110,7 @@ export function TableInline<TData extends RowData>({
   const filters = controlledFilters ?? internalFilters
 
   // Sync filters with table state (handles both controlled and uncontrolled)
-  useSyncFiltersWithTable(table, filters, isControlled)
+  useSyncFiltersWithTable(table, filters, isControlled, setInternalFilters)
 
   // Handler that works with both controlled and internal state
   const onFiltersChange = React.useCallback(
@@ -774,7 +774,7 @@ function onFilterInputRender<TData extends RowData>({
             column={column}
             inputId={inputId}
             onFilterUpdate={onFilterUpdate}
-            className="size-full max-w-28 gap-0 **:data-[slot='range-min']:border-r-0 [&_input]:rounded-none [&_input]:px-1.5"
+            className="h-full w-28 shrink-0 gap-0 **:data-[slot='range-min']:border-r-0 [&_input]:rounded-none [&_input]:px-1.5"
           />
         )
       }

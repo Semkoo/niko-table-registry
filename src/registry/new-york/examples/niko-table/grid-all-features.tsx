@@ -511,9 +511,12 @@ function GridCellByType({
 
 export function GridAllFeatures({
   showStatePanel = true,
+  children,
 }: {
   /** The live state card is for the docs; the home page hides it. */
   showStatePanel?: boolean
+  /** Filter pieces for the toolbar; defaults to search, faceted and menu. */
+  children?: React.ReactNode
 } = {}) {
   const [resetKey, setResetKey] = React.useState(0)
   return (
@@ -521,7 +524,9 @@ export function GridAllFeatures({
       key={resetKey}
       onReset={() => setResetKey(k => k + 1)}
       showStatePanel={showStatePanel}
-    />
+    >
+      {children}
+    </GridAllFeaturesInner>
   )
 }
 
@@ -678,9 +683,11 @@ function CurrentTableStatePanel({
 function GridAllFeaturesInner({
   onReset,
   showStatePanel,
+  children,
 }: {
   onReset: () => void
   showStatePanel: boolean
+  children?: React.ReactNode
 }) {
   const cols = useGridColumns({ initialColumns: INITIAL_COLUMN_SPECS })
   const columnById = React.useMemo(
@@ -862,7 +869,7 @@ function GridAllFeaturesInner({
           <DataTableColumnResize />
           <DataGridColumns value={cols}>
             <div className="space-y-3">
-              <FilterToolbar />
+              {children ?? <FilterToolbar />}
               <DataGridToolbar className="justify-between gap-x-2 gap-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <DataGridUndo />

@@ -16,13 +16,14 @@
  */
 
 import * as React from "react"
-import type { RowData } from "@tanstack/react-table"
+import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import {
   getValidFilters,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
 } from "../lib/data-table"
+import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
@@ -32,10 +33,78 @@ function isFilterRowsGlobalFilter(
   return value !== null && typeof value === "object" && "filters" in value
 }
 
+const RANGE_VARIANTS: readonly string[] = [
+  FILTER_VARIANTS.NUMBER,
+  FILTER_VARIANTS.RANGE,
+  FILTER_VARIANTS.DATE,
+  FILTER_VARIANTS.DATE_RANGE,
+]
+
+/**
+ * One `columnFilters` entry as a filter row. Filter menu, inline and faceted
+ * filters store a row already; the slider and date picker store a bare
+ * `[min, max]`, `[from, to]` or timestamp, which becomes an "is between" or
+ * "is" row so their filter shows up here too. Anything else is dropped.
+ */
+function columnFilterToRow<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  { id, value }: ColumnFilter,
+): unknown {
+  const variant = table.getColumn(id)?.columnDef.meta?.variant
+  if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+    // A row stored without its variant (older writes, hand-built state):
+    // take the column's, and a list of picks is a multi-select.
+    if ("variant" in value && value.variant) return value
+    const picks = Array.isArray((value as { value?: unknown }).value)
+    return {
+      ...value,
+      variant:
+        picks && variant === FILTER_VARIANTS.SELECT
+          ? FILTER_VARIANTS.MULTI_SELECT
+          : (variant ?? FILTER_VARIANTS.TEXT),
+    }
+  }
+  if (!variant || !RANGE_VARIANTS.includes(variant)) return undefined
+  const toText = (v: unknown) => (v == null ? "" : String(v))
+  const values = Array.isArray(value) ? value : [value]
+  return values.length === 2
+    ? {
+        id,
+        variant,
+        operator: FILTER_OPERATORS.BETWEEN,
+        value: values.map(toText),
+      }
+    : { id, variant, operator: FILTER_OPERATORS.EQ, value: toText(values[0]) }
+}
+
+/**
+ * The filter rows the table holds now: its `globalFilter` object (OR logic),
+ * else its `columnFilters` (AND logic).
+ */
+function filtersFromTable<TData extends RowData>(
+  table: DataTableInstance<TData>,
+): ExtendedColumnFilter<TData>[] {
+  const globalFilter: unknown = table.state.globalFilter
+  if (isFilterRowsGlobalFilter(globalFilter)) {
+    return normalizeFiltersFromUrl<TData>(globalFilter.filters)
+  }
+  const fromColumns = (table.state.columnFilters ?? []).map(cf =>
+    columnFilterToRow(table, cf),
+  )
+  return normalizeFiltersFromUrl<TData>(fromColumns)
+}
+
+/** The table's filter state as text, to tell this hook's writes from others'. */
+function filterStateKey(columnFilters: unknown, globalFilter: unknown) {
+  return JSON.stringify({
+    columnFilters: columnFilters ?? [],
+    rows: isFilterRowsGlobalFilter(globalFilter) ? globalFilter : null,
+  })
+}
+
 /**
  * The filter rows to start with, read once on mount (URL restoration):
- * controlled filters if given, else the table's `globalFilter` object (OR
- * logic), else its `columnFilters` (AND logic).
+ * controlled filters if given, else the table's filters.
  */
 export function useInitialFilters<TData extends RowData>(
   table: DataTableInstance<TData>,
@@ -44,22 +113,15 @@ export function useInitialFilters<TData extends RowData>(
   return React.useMemo(() => {
     if (controlledFilters)
       return normalizeFiltersFromUrl<TData>(controlledFilters)
-
-    const globalFilter: unknown = table.state.globalFilter
-    if (isFilterRowsGlobalFilter(globalFilter)) {
-      return normalizeFiltersFromUrl<TData>(globalFilter.filters)
-    }
-
-    const fromColumns = (table.state.columnFilters ?? []).map(cf => cf.value)
-    return normalizeFiltersFromUrl<TData>(fromColumns)
+    return filtersFromTable(table)
     // Only on mount: later table state changes must not reset the rows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }
 
 /**
- * Write the filter rows to the table whenever they change (uncontrolled mode
- * only; a controlled parent owns table state).
+ * Write the filter rows to the table whenever they change, and follow changes
+ * others make (uncontrolled mode only; a controlled parent owns table state).
  *
  * - AND-only rows become `columnFilters`.
  * - OR / mixed rows, or two rows on one column, become one `globalFilter`
@@ -68,11 +130,16 @@ export function useInitialFilters<TData extends RowData>(
  *   change the table until it has something to match.
  * - The AND path clears `globalFilter` only when it holds this hook's own
  *   object, so a text search sharing `globalFilter` survives.
+ * - When something else changes the table's filters (a column header filter,
+ *   a faceted button, a clear button), `onExternalChange` gets the rows read
+ *   back from the table plus any rows still waiting for a value, so the
+ *   filter menu and inline filter always show what the table filters by.
  */
 export function useSyncFiltersWithTable<TData extends RowData>(
   table: DataTableInstance<TData>,
   filters: ExtendedColumnFilter<TData>[],
   isControlled: boolean,
+  onExternalChange?: (filters: ExtendedColumnFilter<TData>[]) => void,
 ) {
   const filterLogic = React.useMemo(
     () => processFiltersForLogic(filters),
@@ -86,14 +153,24 @@ export function useSyncFiltersWithTable<TData extends RowData>(
     table.options.meta.joinOperator = filterLogic.joinOperator
   }
 
-  // Read the latest table inside the effect without depending on it:
+  // Read the latest table and rows inside effects without depending on them:
   // TanStack v9 hands out a new table object on every state change, so a
   // `table` dependency would re-run this write forever (two filters on one
   // column write a fresh globalFilter object each time).
   const tableRef = React.useRef(table)
+  const filtersRef = React.useRef(filters)
+  const onExternalChangeRef = React.useRef(onExternalChange)
   React.useLayoutEffect(() => {
     tableRef.current = table
+    filtersRef.current = filters
+    onExternalChangeRef.current = onExternalChange
   })
+
+  const { columnFilters, globalFilter } = table.state
+  const stateKey = filterStateKey(columnFilters, globalFilter)
+  // The filter state this hook last wrote, and the last one it saw.
+  const writtenKey = React.useRef(stateKey)
+  const seenKey = React.useRef(stateKey)
 
   React.useEffect(() => {
     if (isControlled) return
@@ -101,28 +178,43 @@ export function useSyncFiltersWithTable<TData extends RowData>(
     const ready = getValidFilters(filterLogic.processedFilters)
 
     if (filterLogic.shouldUseGlobalFilter) {
-      table.resetColumnFilters()
-      table.setGlobalFilter({
-        filters: ready,
-        joinOperator: filterLogic.joinOperator,
-      })
+      const rows = { filters: ready, joinOperator: filterLogic.joinOperator }
+      writtenKey.current = filterStateKey([], rows)
+      table.setColumnFilters([])
+      table.setGlobalFilter(rows)
       return
     }
 
+    const written = ready.map(filter => ({
+      id: filter.id,
+      value: {
+        operator: filter.operator,
+        value: filter.value,
+        variant: filter.variant,
+        id: filter.id,
+        filterId: filter.filterId,
+        joinOperator: filter.joinOperator,
+      },
+    }))
+    writtenKey.current = filterStateKey(written, null)
     if (isFilterRowsGlobalFilter(table.state.globalFilter)) {
       table.setGlobalFilter("")
     }
-    table.setColumnFilters(
-      ready.map(filter => ({
-        id: filter.id,
-        value: {
-          operator: filter.operator,
-          value: filter.value,
-          id: filter.id,
-          filterId: filter.filterId,
-          joinOperator: filter.joinOperator,
-        },
-      })),
-    )
+    table.setColumnFilters(written)
   }, [filterLogic, isControlled])
+
+  React.useEffect(() => {
+    if (isControlled || stateKey === seenKey.current) return
+    seenKey.current = stateKey
+    if (stateKey === writtenKey.current) return
+    // Someone else changed the filters: show the table's, keep unfinished rows.
+    writtenKey.current = stateKey
+    const ready = new Set(
+      getValidFilters(filtersRef.current).map(f => f.filterId),
+    )
+    onExternalChangeRef.current?.([
+      ...filtersFromTable(tableRef.current),
+      ...filtersRef.current.filter(f => !ready.has(f.filterId)),
+    ])
+  }, [stateKey, isControlled])
 }
