@@ -1,5 +1,8 @@
-/** Rounds away floating-point noise, like 0.30000000000000004. */
-export const cleanNumber = (value: number) => Number(value.toPrecision(12))
+/**
+ * Rounds away floating-point noise, like 0.30000000000000004. 15 digits: a
+ * double holds that many exactly, so real values stay as they are.
+ */
+export const cleanNumber = (value: number) => Number(value.toPrecision(15))
 const clean = cleanNumber
 
 /**

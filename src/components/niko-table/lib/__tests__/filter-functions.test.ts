@@ -193,4 +193,10 @@ describe("number range (slider)", () => {
     expect(run(numberRangeFilter, 0.1 + 0.2, [0, 0.3])).toBe(true)
     expect(run(numberRangeFilter, 0.31, [0, 0.3])).toBe(false)
   })
+
+  it("a 13-digit value on a bound still matches", () => {
+    const bounds = [1000000000001, 1000000000010]
+    expect(run(numberRangeFilter, 1000000000001, bounds)).toBe(true)
+    expect(run(numberRangeFilter, 1000000000000, bounds)).toBe(false)
+  })
 })

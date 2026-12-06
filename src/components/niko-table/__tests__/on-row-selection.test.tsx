@@ -134,3 +134,31 @@ test("a new selection object with the same ids does not fire again", () => {
   act(() => screen.getByText("rerender").click())
   expect(onRowSelection).toHaveBeenCalledTimes(1)
 })
+
+test("getRowId added after mount, with new data in the same render", () => {
+  function RowIds() {
+    const { table } = useDataTable<Row>()
+    return (
+      <p>
+        {table
+          .getRowModel()
+          .rows.map(r => r.id)
+          .join(",")}
+      </p>
+    )
+  }
+  function Parent({ byName }: { byName: boolean }) {
+    return (
+      <DataTableRoot
+        data={byName ? [{ id: "c", name: "C" }] : data}
+        columns={columns}
+        getRowId={byName ? r => r.name : undefined}
+      >
+        <RowIds />
+      </DataTableRoot>
+    )
+  }
+  const { rerender } = render(<Parent byName={false} />)
+  rerender(<Parent byName />)
+  expect(screen.getByText("C")).toBeTruthy()
+})
