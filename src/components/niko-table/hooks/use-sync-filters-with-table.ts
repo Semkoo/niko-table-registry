@@ -44,7 +44,9 @@ const RANGE_VARIANTS: readonly string[] = [
  * One `columnFilters` entry as a filter row. Filter menu, inline and faceted
  * filters store a row already; the slider and date picker store a bare
  * `[min, max]`, `[from, to]` or timestamp, which becomes an "is between" or
- * "is" row so their filter shows up here too. Anything else is dropped.
+ * "is" row so their filter shows up here too. Anything else (a value with
+ * more than two entries, a column with no range variant) has no row: it
+ * returns `undefined` and the write below leaves it in the table.
  */
 function columnFilterToRow<TData extends RowData>(
   table: DataTableInstance<TData>,
@@ -67,6 +69,7 @@ function columnFilterToRow<TData extends RowData>(
   if (!variant || !RANGE_VARIANTS.includes(variant)) return undefined
   const toText = (v: unknown) => (v == null ? "" : String(v))
   const values = Array.isArray(value) ? value : [value]
+  if (values.length < 1 || values.length > 2) return undefined
   return values.length === 2
     ? {
         id,
@@ -92,6 +95,20 @@ function filtersFromTable<TData extends RowData>(
     columnFilterToRow(table, cf),
   )
   return normalizeFiltersFromUrl<TData>(fromColumns)
+}
+
+/**
+ * Column filters with no filter row (see `columnFilterToRow`), minus columns
+ * the rows now filter themselves. Every write keeps them: a custom widget's
+ * value must not vanish because a rule was added or removed in the menu.
+ */
+function columnFiltersWithoutRow<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  rowIds: ReadonlySet<string>,
+): ColumnFilter[] {
+  return (table.state.columnFilters ?? []).filter(
+    cf => !rowIds.has(cf.id) && columnFilterToRow(table, cf) === undefined,
+  )
 }
 
 /** The table's filter state as text, to tell this hook's writes from others'. */
@@ -176,16 +193,20 @@ export function useSyncFiltersWithTable<TData extends RowData>(
     if (isControlled) return
     const table = tableRef.current
     const ready = getValidFilters(filterLogic.processedFilters)
+    const kept = columnFiltersWithoutRow(
+      table,
+      new Set(ready.map(filter => filter.id)),
+    )
 
     if (filterLogic.shouldUseGlobalFilter) {
       const rows = { filters: ready, joinOperator: filterLogic.joinOperator }
-      writtenKey.current = filterStateKey([], rows)
-      table.setColumnFilters([])
+      writtenKey.current = filterStateKey(kept, rows)
+      table.setColumnFilters(kept)
       table.setGlobalFilter(rows)
       return
     }
 
-    const written = ready.map(filter => ({
+    const written: ColumnFilter[] = ready.map(filter => ({
       id: filter.id,
       value: {
         operator: filter.operator,
@@ -196,6 +217,7 @@ export function useSyncFiltersWithTable<TData extends RowData>(
         joinOperator: filter.joinOperator,
       },
     }))
+    written.push(...kept)
     writtenKey.current = filterStateKey(written, null)
     if (isFilterRowsGlobalFilter(table.state.globalFilter)) {
       table.setGlobalFilter("")

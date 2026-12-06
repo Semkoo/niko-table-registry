@@ -647,8 +647,11 @@ export function TableFilterMenu<TData extends RowData>({
 
   const onFiltersReset = React.useCallback(() => {
     onFiltersChange(null)
+    // Reset means every filter, also values this menu has no row for (the
+    // sync keeps those on ordinary writes). A controlled parent owns that.
+    if (!isControlled) table.setColumnFilters([])
     onJoinOperatorChange?.() // Legacy - individual filters handle their own join operators
-  }, [onFiltersChange, onJoinOperatorChange])
+  }, [onFiltersChange, onJoinOperatorChange, isControlled, table])
 
   // Toggle filter menu with 'F' key
   useKeyboardShortcut({
