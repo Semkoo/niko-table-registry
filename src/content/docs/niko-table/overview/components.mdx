@@ -76,6 +76,20 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 
 **Note:** Pagination buttons are disabled while `isLoading` or `isFetching` is `true`.
 
+### Filters stay in sync
+
+This is automatic. Every filter component reads and writes the same table filter state, so there is nothing to turn on or wire up: put any mix of them on one table.
+
+- **One filter, every style.** A filter set in `DataTableFacetedFilter`, `DataTableFilterMenu`, `DataTableInlineFilter`, `DataTableSliderFilter`, `DataTableDateFilter` or a column header filter shows up in all the others.
+- **Live.** The filter menu and inline filter follow a filter set or cleared somewhere else while they are on screen.
+- **Reset clears everything.** "Reset filters" in the filter menu or inline filter removes every column filter, including one set by your own widget.
+- **Your own filter values are kept.** A column filter the menu cannot show as a rule stays in the table while the menu adds and removes its own rules.
+- **Search is separate.** `DataTableSearchFilter` text is not a rule, so the filter menu and inline filter do not list it.
+- **Controlled filters are yours.** When you pass `filters` and `onFiltersChange`, the component does not write to the table; you own the filter state.
+- **OR rules.** Rules joined with OR filter the rows in every style, but faceted buttons do not show them as picked.
+
+See it on the [home page](/), where one table switches between the three styles, and in the [advanced example](/examples/advanced-table).
+
 ### DataTableSearchFilter
 
 A global search input with debouncing. Works controlled or uncontrolled.
