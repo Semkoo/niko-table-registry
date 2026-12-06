@@ -493,11 +493,11 @@ function MenuFilters() {
   return <DataTableFilterMenu {...useMenuFilterProps()} />
 }
 
-/** Inline: filter chips with a searchable field picker. */
+/** Inline: filter chips with a searchable field picker, on their own row. */
 function InlineFilters() {
   return (
     <DataTableInlineFilter
-      className="w-auto flex-1 p-0"
+      className="order-last basis-full p-0"
       {...useMenuFilterProps()}
     />
   )
