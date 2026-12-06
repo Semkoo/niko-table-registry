@@ -46,6 +46,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Slider filters keep every row.** A value like 0.1 + 0.2 no longer falls just outside the slider's top stop. See the [faceted filter example](/examples/faceted-filter-table).
+- **No gap after collapsing a row at the end of a very large table.** The last row now stays at the bottom. See the [virtualization example](/examples/virtualization-table).
 - **Less memory after loading rows into a large Niko Grid.** Undo history is trimmed before the new rows are added to it. See the [Niko Grid](/data-grid/introduction).
 - **Row selection callback.** `onRowSelection` no longer fires again when the selection you pass in has the same rows as before. See the [row selection example](/examples/row-selection-table).
 - **Blank dates in "is not" filters.** A row with a blank date now passes an "is not" date filter, the same as a row with no date.

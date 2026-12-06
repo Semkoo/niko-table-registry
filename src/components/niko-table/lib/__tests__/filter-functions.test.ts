@@ -6,6 +6,7 @@ import {
   dateRangeFilter,
   extendedFilter,
   globalFilter,
+  numberRangeFilter,
 } from "../filter-functions"
 
 type Fn = (
@@ -183,5 +184,13 @@ describe("empty cells", () => {
     expect(run(extendedFilter, null, rule(FILTER_OPERATORS.ILIKE, "x"))).toBe(
       false,
     )
+  })
+})
+
+describe("number range (slider)", () => {
+  it("float noise does not push a value past a bound", () => {
+    // 0.1 + 0.2 is 0.30000000000000004; the slider's top stop is 0.3.
+    expect(run(numberRangeFilter, 0.1 + 0.2, [0, 0.3])).toBe(true)
+    expect(run(numberRangeFilter, 0.31, [0, 0.3])).toBe(false)
   })
 })
