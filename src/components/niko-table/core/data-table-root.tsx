@@ -175,7 +175,11 @@ function useLatestCallback<TArgs extends unknown[], TReturn>(
   })
   const has = fn !== undefined
   return React.useMemo(
-    () => (has ? (...args: TArgs) => ref.current!(...args) : undefined),
+    // Until that effect has run, the ref of a prop just added is still empty:
+    // the table can call the wrapper in the very render that adds it (row ids
+    // for new data), so fall back to the function it was created with.
+    () => (fn ? (...args: TArgs) => (ref.current ?? fn)(...args) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- identity changes only when the prop is added or removed
     [has],
   )
 }
