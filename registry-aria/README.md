@@ -1,6 +1,6 @@
-# React Aria build of Niko Table (experimental)
+# React Aria build of Niko Table
 
-Experimental. Installable from the registry through the `{style}` URL (see How it ships).
+Installable from the registry through the `{style}` URL (see How it ships).
 
 shadcn/ui ships three bases: Radix, Base UI and React Aria. Niko Table's source
 (`src/components/niko-table`) is Base UI-shaped. Every shadcn component whose

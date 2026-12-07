@@ -17,7 +17,7 @@ export const installAllUrls = urlInstallCommands(ALL_ITEMS)
 You need:
 
 1. **A React project** (Next.js, Vite, etc.)
-2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`, experimental) and UI SDK (`ui-sdk-*`, experimental) styles all work.
+2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`) and UI SDK (`ui-sdk-*`, experimental) styles all work.
 3. **TailwindCSS** configured
 4. **TypeScript** (recommended)
 5. **TanStack Table v9** (`@tanstack/react-table@^9`). The CLI sets this version when you install registry items. To add it by hand, run:
@@ -56,7 +56,7 @@ Register the `@niko-table/` namespace in your `components.json` so the shadcn CL
 The same line works for all four. The CLI reads `style` in your `components.json` and gets the matching version.
 
 - **Base UI** (`base-*`) and **Radix UI** (`new-york`, `radix-*`): supported.
-- **React Aria** (`aria-*`): new and experimental.
+- **React Aria** (`aria-*`): supported.
   - Known gaps:
     - Popovers, menus and the right-click menu are always modal: the page does not scroll while one is open.
     - Arrow keys do not move between menu items and a search box or other controls inside the same menu. Tab and the mouse do.

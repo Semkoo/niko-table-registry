@@ -17,7 +17,7 @@ export const faq = [
   {
     question: "Which shadcn/ui bases does it support?",
     answer:
-      "Base UI, Radix UI, React Aria (experimental) and UI SDK (experimental). The <code>{style}</code> line in your <code>components.json</code> registries installs the build that matches your shadcn style.",
+      "Base UI, Radix UI, React Aria and UI SDK (experimental). The <code>{style}</code> line in your <code>components.json</code> registries installs the build that matches your shadcn style.",
   },
   {
     question: "How many rows can it handle?",

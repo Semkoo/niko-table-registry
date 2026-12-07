@@ -27,7 +27,7 @@ export const BASES = [
     label: "React Aria",
     styles: ["aria-nova"],
     urlStyle: "aria-nova",
-    experimental: true,
+    experimental: false,
   },
   {
     value: "ui-sdk",
