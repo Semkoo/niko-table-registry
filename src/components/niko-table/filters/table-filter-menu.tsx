@@ -582,9 +582,7 @@ export function TableFilterMenu<TData extends RowData>({
   }, [])
 
   const columns = React.useMemo(() => {
-    return table
-      .getAllColumns()
-      .filter(column => column.columnDef.enableColumnFilter)
+    return table.getAllColumns().filter(column => column.getCanFilter())
     // Depend on the column set, not just the (stable) table ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table, table.options.columns])
@@ -731,7 +729,9 @@ export function TableFilterMenu<TData extends RowData>({
               >
                 {filters.length > 0
                   ? "Modify filters to refine your rows."
-                  : "Add filters to refine your rows."}
+                  : columns.length === 0
+                    ? "No columns can be filtered. Check enableColumnFilter on your columns."
+                    : "Add filters to refine your rows."}
               </p>
             </div>
             {filters.length > 0 ? (
@@ -759,6 +759,7 @@ export function TableFilterMenu<TData extends RowData>({
                 className="rounded"
                 ref={addButtonRef}
                 onClick={onFilterAdd}
+                disabled={columns.length === 0}
                 title="Add a new filter"
               >
                 Add filter

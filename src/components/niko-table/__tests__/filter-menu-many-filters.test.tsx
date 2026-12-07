@@ -117,3 +117,70 @@ describe("filter menu with several filters", () => {
     expect(document.body).toBeTruthy()
   })
 })
+
+it("disables Add filter and says why when no column is filterable", async () => {
+  const user = userEvent.setup()
+  render(
+    <DataTableRoot
+      data={rows}
+      columns={columns.map(c => ({ ...c, enableColumnFilter: false }))}
+    >
+      <DataTableFilterMenu />
+    </DataTableRoot>,
+  )
+  await user.click(screen.getByRole("button", { name: /filter/i }))
+  const add = await screen.findByRole("button", { name: /add filter/i })
+  expect(add).toHaveProperty("disabled", true)
+  expect(screen.getByText(/No columns can be filtered/)).toBeTruthy()
+})
+
+// Both read the same table state, so a field one offers the other must show.
+it("shows a filter added inline after switching to the menu", async () => {
+  const user = userEvent.setup()
+  const table = (filter: React.ReactNode) => (
+    <DataTableRoot
+      data={rows}
+      columns={[{ accessorKey: "name", meta: { label: "Name" } }]}
+    >
+      {filter}
+    </DataTableRoot>
+  )
+  const view = render(table(<DataTableInlineFilter />))
+  await user.click(screen.getByRole("button", { name: /filter command/i }))
+  await user.click(screen.getByRole("option", { name: "Name" }))
+  await user.type(
+    document.querySelector("[cmdk-input]") as HTMLElement,
+    "ali{Enter}",
+  )
+  view.rerender(table(<DataTableFilterMenu />))
+  await user.click(screen.getByRole("button", { name: /filter/i }))
+  await waitFor(() =>
+    expect(
+      document.querySelectorAll('[data-slot="sortable-item"]'),
+    ).toHaveLength(1),
+  )
+})
+
+// The documented way to keep a server-filtered column that has no data.
+it("offers a column whose accessor returns nothing", async () => {
+  const user = userEvent.setup()
+  render(
+    <DataTableRoot
+      data={rows}
+      columns={[
+        {
+          id: "tags",
+          accessorFn: () => null,
+          enableSorting: false,
+          enableHiding: false,
+          meta: { label: "Tags" },
+        },
+      ]}
+    >
+      <DataTableFilterMenu />
+    </DataTableRoot>,
+  )
+  await user.click(screen.getByRole("button", { name: /filter/i }))
+  await user.click(await screen.findByRole("button", { name: /add filter/i }))
+  expect((await screen.findAllByText("Tags")).length).toBeGreaterThan(0)
+})
