@@ -131,5 +131,32 @@ it("disables Add filter and says why when no column is filterable", async () => 
   await user.click(screen.getByRole("button", { name: /filter/i }))
   const add = await screen.findByRole("button", { name: /add filter/i })
   expect(add).toHaveProperty("disabled", true)
-  expect(screen.getByText(/No filterable columns/)).toBeTruthy()
+  expect(screen.getByText(/No columns can be filtered/)).toBeTruthy()
+})
+
+// Both read the same table state, so a field one offers the other must show.
+it("shows a filter added inline after switching to the menu", async () => {
+  const user = userEvent.setup()
+  const table = (filter: React.ReactNode) => (
+    <DataTableRoot
+      data={rows}
+      columns={[{ accessorKey: "name", meta: { label: "Name" } }]}
+    >
+      {filter}
+    </DataTableRoot>
+  )
+  const view = render(table(<DataTableInlineFilter />))
+  await user.click(screen.getByRole("button", { name: /filter command/i }))
+  await user.click(screen.getByRole("option", { name: "Name" }))
+  await user.type(
+    document.querySelector("[cmdk-input]") as HTMLElement,
+    "ali{Enter}",
+  )
+  view.rerender(table(<DataTableFilterMenu />))
+  await user.click(screen.getByRole("button", { name: /filter/i }))
+  await waitFor(() =>
+    expect(
+      document.querySelectorAll('[data-slot="sortable-item"]'),
+    ).toHaveLength(1),
+  )
 })

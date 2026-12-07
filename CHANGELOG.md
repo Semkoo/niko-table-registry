@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **BREAKING: `DataTableFilterMenu` / `TableFilterMenu` list columns by `column.getCanFilter()`, not `columnDef.enableColumnFilter`** — the same rule as the inline filter. Every accessor column is now listed unless it sets `enableColumnFilter: false`. Before, a filter added in the inline filter on an unflagged column showed in the menu's count with no row. (#350)
+
 ### Fixed
 
-- **Filter menu: "Add filter" did nothing when no column had `enableColumnFilter: true`** — `table-filter-menu.tsx` now disables the button (as the sort menu already does) and the empty state says to set the flag. (#350)
+- **Filter menu: "Add filter" did nothing when no column could be filtered** — `table-filter-menu.tsx` now disables the button (as the sort menu already does) and the empty state says why. (#350)
 
 ### Added
 

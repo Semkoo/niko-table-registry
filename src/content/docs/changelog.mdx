@@ -28,6 +28,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
+- **The filter menu lists every column with data.** This is a breaking change.
+  - It now follows the same rule as the [inline filter](/examples/advanced-inline-table).
+  - To leave a column out, set `enableColumnFilter: false` on it.
+  - Server-side tables: make sure your server handles each listed column.
 - **One name for the table.** The docs now say Niko Table where they used to say DataTable, to match Niko Grid. Component names in code, such as `DataTable` and `DataTableRoot`, are unchanged, so nothing in your project changes.
 - **Better for search engines and AI assistants.** The sitemap now says when each page last changed. [llms.txt](/llms.txt) lists every page, Niko Grid included, and [llms-full.txt](/llms-full.txt) has every docs page in one file. AI agents may now read the registry files. `niko-table.com/docs` and `niko-table.com/sitemap.xml` take you to the right place.
 - **Shorter page addresses.** Docs pages no longer end with a slash: `niko-table.com/examples/basic-table` instead of `niko-table.com/examples/basic-table/`. Old links and bookmarks still work and take you straight to the page.
@@ -52,7 +56,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
-- **The filter menu says why "Add filter" is off.** With no filterable column, the [filter menu](/examples/advanced-table) now disables the button and tells you to set `enableColumnFilter: true`.
+- **The filter menu says why "Add filter" is off.** With no column to filter, the [filter menu](/examples/advanced-table) now disables the button and explains it.
+- **Filters stay visible when you switch styles.** A filter added in the [inline filter](/examples/advanced-inline-table) now always shows in the filter menu.
 - **"Reset filters" no longer freezes the table** in one rare setup: OR rules in the filter menu together with a filter set by your own widget.
 - **The filter menu leaves filters it cannot show alone.** A filter set by your own widget, in a shape the menu has no row for, used to be cut down or removed when a rule was added or removed in the menu. It now stays. "Reset filters" still clears everything.
 - **Two rare edge cases.** A table that gets its row id function after it first showed no longer crashes when new data arrives at the same moment, and the range slider no longer drops very large whole numbers (13 digits and up) that sit exactly on a limit.
