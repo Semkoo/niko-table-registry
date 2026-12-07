@@ -18,7 +18,8 @@ one() {
     ui-sdk-*) base=ui-sdk preset=${style#ui-sdk-} ;;
     *) base=${style%%-*} preset=${style#*-} ;;
   esac
-  if (
+  # Not an `if` condition: bash ignores `set -e` inside one.
+  (
     set -e
     cd "$WORK/apps"
     npx -y shadcn@latest init -t vite -b "$base" -p "$preset" -n "$style" --no-monorepo -y
@@ -31,7 +32,8 @@ one() {
       fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n")
     ' "$app/components.json" "$style" "$legacy"
     node "$REPO/scripts/test-install-local.mjs" --base "$base" --app "$app"
-  ) >"$log" 2>&1 </dev/null; then
+  ) >"$log" 2>&1 </dev/null
+  if [ $? -eq 0 ]; then
     echo "$style PASS"
   else
     echo "$style FAIL"
