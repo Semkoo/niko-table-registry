@@ -4,9 +4,9 @@ import type {
   RegistryFileType,
   RegistryItemSchema,
 } from "@/types/shadcn-registry"
-import registry from "../../../../registry.json"
 import { ManualInstallCodeCard } from "@/components/manual-install-code-card"
-import { BASES } from "@/components/markdown/base-switch/bases"
+import { BASES, type Base } from "@/components/markdown/base-switch/bases"
+import { VARIANTS } from "../../../../scripts/build-registry-variants.mjs"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
 
@@ -43,48 +43,78 @@ type Props = { registryItem: RegistryItem }
 
 const { registryItem } = Astro.props
 
-const module = (await import(`../../../../public/r/${registryItem}.json`))
-  .default as RegistryItemSchema
+// The build each base installs by CLI: its files are what that base's code
+// imports (no adapters/ on Base UI and Radix) and its own dependencies.
+const builds = await Promise.all(
+  BASES.map(async ({ value }) => {
+    const dir = VARIANTS.find(variant => variant.base === value)?.out ?? "r"
+    const item = (
+      await import(`../../../../public/${dir}/${registryItem}.json`)
+    ).default as RegistryItemSchema
+    return { base: value, item }
+  }),
+)
 
-// By hand the code is the source, which imports adapters/: list the source
-// files, not the build's (it drops the pass-through ones).
-const source = registry.items.find(item => item.name === registryItem)
-  ?.files as RegistryItemSchema["files"]
-
-const filesToCopy = source?.map(file => {
-  const pathFromType = getFileLocationFromType(file.type)
-  return {
-    path:
-      file.target ??
-      `${pathFromType}/${registryItem}.${file.path.split(".").pop()}`,
-    fileId: toManualInstallId(file.path),
+/** `parts` with equal ones merged, each tagged with the bases that show it. */
+function byBases<T>(parts: { base: Base; part: T }[]) {
+  const groups = new Map<string, { part: T; bases: Base[] }>()
+  for (const { base, part } of parts) {
+    const key = JSON.stringify(part)
+    const group = groups.get(key) ?? { part, bases: [] }
+    group.bases.push(base)
+    groups.set(key, group)
   }
-})
+  return [...groups.values()].map(({ part, bases }) => ({
+    part,
+    bases: bases.join(" "),
+  }))
+}
 
-const npmModulesToInstall = module.dependencies
-const registryDependencies = module.registryDependencies
-  ?.map(dep => {
-    if (dep.startsWith("http")) {
-      // A niko-table registry item; the components page catalogs every item.
-      return {
-        name: dep
-          .split("/")
-          .pop()
-          ?.replace(/\.json$/, "")
-          .replaceAll("-", " "),
-        href: "/getting-started/components",
-      }
-    } else {
-      // This is a shadcn/ui dependency.
-      return {
-        name: dep.replaceAll("-", " "),
-        href: `https://ui.shadcn.com/docs/components/${dep}`,
-      }
+// One card per file: its code follows the picked base on its own.
+const filesToCopy = byBases(
+  [
+    ...new Map(
+      builds.flatMap(({ item }) => item.files ?? []).map(f => [f.path, f]),
+    ).values(),
+  ].flatMap(file => {
+    const card = {
+      path:
+        file.target ??
+        `${getFileLocationFromType(file.type)}/${registryItem}.${file.path.split(".").pop()}`,
+      fileId: toManualInstallId(file.path),
     }
-  })
-  .filter(d => d.name != null)
+    return builds
+      .filter(({ item }) => item.files?.some(f => f.path === file.path))
+      .map(({ base }) => ({ base, part: card }))
+  }),
+)
+const dependencyLists = byBases(
+  builds.map(({ base, item }) => ({
+    base,
+    part: {
+      npm: item.dependencies ?? [],
+      registry: (item.registryDependencies ?? []).map(toDependencyLink),
+    },
+  })),
+)
 
-// The card loads code from /manual-install/<id>.json, which only serves files
+function toDependencyLink(dep: string) {
+  // A niko-table registry item; the components page catalogs every item.
+  if (dep.startsWith("http")) {
+    const name = dep
+      .slice(dep.lastIndexOf("/") + 1)
+      .replace(/\.json$/, "")
+      .replaceAll("-", " ")
+    return { name, href: "/getting-started/components" }
+  }
+  // This is a shadcn/ui dependency.
+  return {
+    name: dep.replaceAll("-", " "),
+    href: `https://ui.shadcn.com/docs/components/${dep}`,
+  }
+}
+
+// The card loads code from /manual-install/<base>/<id>.json, which only serves files
 // under src/components/niko-table — fail the build rather than ship a dead card.
 function toManualInstallId(filePath: string) {
   const prefix = "src/components/niko-table/"
@@ -132,53 +162,49 @@ function getFileLocationFromType(type: RegistryFileType) {
   </div>
   <div class="hidden flex-1 text-sm outline-none [[data-installation-tabs][data-state=manual]_&]:block">
     <div class="flex flex-col gap-8">
-      {BASES.filter(({ value }) => value !== "base").map(
-        ({ value, label, urlStyle }) => (
-          <p data-base-only={value} class="text-sm text-muted-foreground">
-            These files are the Base UI build. On {label}, use the CLI or the{" "}
-            <code>/r/{urlStyle}/</code> URL.
-          </p>
-        ),
-      )}
-      {registryDependencies != null && registryDependencies.length > 0 && (
-        <div class="flex flex-col gap-4">
-          <p>
-            This component relies on other items which must be installed first.
-          </p>
-          <ul class="list-disc pl-10">
-            {registryDependencies.map(dep => (
-              <li>
-                <a
-                  href={dep.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="capitalize underline underline-offset-3"
-                >
-                  {dep.name}
-                </a>
-              </li>
-            ))}
-          </ul>
+      {dependencyLists.map(({ part: { npm, registry }, bases }) => (
+        <div data-bases={bases} class="flex flex-col gap-8">
+          {registry.length > 0 && (
+            <div class="flex flex-col gap-4">
+              <p>
+                This component relies on other items which must be installed
+                first.
+              </p>
+              <ul class="list-disc pl-10">
+                {registry.map(dep => (
+                  <li>
+                    <a
+                      href={dep.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="capitalize underline underline-offset-3"
+                    >
+                      {dep.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {npm.length > 0 && (
+            <div class="flex flex-col gap-4">
+              <p>Install the following dependencies.</p>
+              <CliCommandCode action="install" command={npm.join(" ")} />
+            </div>
+          )}
         </div>
-      )}
-      {npmModulesToInstall != null && npmModulesToInstall.length > 0 && (
-        <div class="flex flex-col gap-4">
-          <p>Install the following dependencies.</p>
-          <CliCommandCode
-            action="install"
-            command={npmModulesToInstall.join(" ")}
-          />
-        </div>
-      )}
-      {filesToCopy != null && filesToCopy.length > 0 && (
+      ))}
+      {filesToCopy.length > 0 && (
         <div class="flex flex-col gap-4">
           <p>Copy and paste the following code into your project.</p>
-          {filesToCopy.map(file => (
-            <ManualInstallCodeCard
-              client:visible
-              filePath={file.path}
-              fileId={file.fileId}
-            />
+          {filesToCopy.map(({ part: file, bases }) => (
+            <div data-bases={bases}>
+              <ManualInstallCodeCard
+                client:visible
+                filePath={file.path}
+                fileId={file.fileId}
+              />
+            </div>
           ))}
         </div>
       )}

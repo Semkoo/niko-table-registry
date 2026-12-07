@@ -1,6 +1,14 @@
+import { existsSync } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { codeToHtml } from "shiki"
+
+import type { Base } from "@/components/markdown/base-switch/bases"
+import {
+  passThroughByBase,
+  VARIANTS,
+} from "../../scripts/build-registry-variants.mjs"
+import { codeByBase } from "../../scripts/code-by-base.mjs"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
@@ -53,10 +61,37 @@ async function readComponentFiles(
   return files
 }
 
-export async function getManualInstallationFiles(): Promise<
-  ManualInstallationFile[]
-> {
-  return readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)
+// codeByBase works out every base at once: keep it for the other three calls.
+const byBase = new Map<string, ReturnType<typeof codeByBase>>()
+
+/** The files one base's users copy, with the code the CLI installs for it. */
+export async function getManualInstallationFiles(
+  base: Base,
+): Promise<ManualInstallationFile[]> {
+  const files = await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)
+  const dropped = new Set(
+    passThroughByBase(process.cwd())[base].map(name => `adapters/${name}.tsx`),
+  )
+  const swaps = VARIANTS.find(variant => variant.base === base)?.adapters
+
+  return Promise.all(
+    files
+      .filter(file => !dropped.has(file.id))
+      .map(async file => {
+        const swap = swaps && path.join(swaps, path.basename(file.id))
+        const source =
+          swap && file.id.startsWith("adapters/") && existsSync(swap)
+            ? await fs.readFile(swap, "utf-8")
+            : file.content
+        const key = `${file.id}\n${source}`
+        const groups = byBase.get(key) ?? codeByBase(source, file.id)
+        byBase.set(key, groups)
+        // Every base is in exactly one group.
+        const code = (await groups).find(g => g.bases.includes(base))?.code
+        if (code === undefined) throw new Error(`${file.id}: no ${base} code`)
+        return { ...file, content: code }
+      }),
+  )
 }
 
 /**

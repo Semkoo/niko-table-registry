@@ -2,20 +2,28 @@ import { useState } from "react"
 import { Card, CardContent } from "./ui/card"
 import { Check, CodeIcon, Copy, Loader2 } from "lucide-react"
 import { Button } from "./ui/button"
+import {
+  manualInstallUrl,
+  useBase,
+  type Base,
+} from "@/components/markdown/base-switch/bases"
 import { TypeScriptIcon } from "./icons/typescript-icon"
 import { CSSIcon } from "./icons/css-icon"
 
 type LoadedFile = { content: string; html: string }
 
-// Code is fetched from /manual-install/<fileId>.json on first expand. Inlining
-// every file's highlighted source made the installation page ~10 MB of HTML.
-export function ManualInstallCodeCard({
-  filePath,
-  fileId,
-}: {
-  filePath: string
-  fileId: string
-}) {
+type CardProps = { filePath: string; fileId: string }
+
+export function ManualInstallCodeCard(props: CardProps) {
+  const base = useBase()
+  // Keyed: loaded code belongs to one base.
+  return <BaseCodeCard key={base} base={base} {...props} />
+}
+
+// Code is fetched from /manual-install/<base>/<fileId>.json on first expand.
+// Inlining every file's highlighted source made the installation page ~10 MB of
+// HTML.
+function BaseCodeCard({ base, filePath, fileId }: CardProps & { base: Base }) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [file, setFile] = useState<LoadedFile | null>(null)
   const [status, setStatus] = useState<"idle" | "loading" | "failed">("idle")
@@ -25,9 +33,7 @@ export function ManualInstallCodeCard({
     if (file) return file
     setStatus("loading")
     try {
-      const response = await fetch(
-        `/manual-install/${fileId.split("/").map(encodeURIComponent).join("/")}.json`,
-      )
+      const response = await fetch(manualInstallUrl(base, fileId))
       if (!response.ok)
         throw new Error(`Request failed with ${response.status}`)
       const loaded = (await response.json()) as LoadedFile

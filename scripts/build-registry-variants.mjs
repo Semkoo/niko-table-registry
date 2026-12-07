@@ -139,7 +139,11 @@ function passThroughs(items) {
   return names
 }
 
-/** `{ base: [names] }`: the primitives each build does not ship (for the docs). */
+/**
+ * `{ base: [names] }`: the primitives each build does not ship (for the docs).
+ * @param {string} [root]
+ * @returns {Record<string, string[]>}
+ */
 export function passThroughByBase(root = repo) {
   const source = join(root, "src/components/niko-table/adapters")
   const dirs = [

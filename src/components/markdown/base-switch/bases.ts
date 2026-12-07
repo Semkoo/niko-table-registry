@@ -108,3 +108,8 @@ export function urlInstallCommands(
     ]),
   ) as Record<Base, string>
 }
+
+/** The highlighted source of one niko-table file for one base (pages/manual-install). */
+export function manualInstallUrl(base: Base, fileId: string) {
+  return `/manual-install/${base}/${fileId.split("/").map(encodeURIComponent).join("/")}.json`
+}
