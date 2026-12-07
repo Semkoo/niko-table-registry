@@ -10,6 +10,7 @@ import {
   inlineAdaptersPlugin,
 } from "./scripts/vite-base-variants.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
+import { remarkBaseCode } from "./scripts/remark-base-code.mjs"
 import { readLastmod } from "./scripts/sitemap-lastmod.mjs"
 import { sidebar } from "./src/data/sidebar"
 
@@ -61,6 +62,8 @@ export default defineConfig({
       }),
     },
   },
+  // Code blocks with adapter imports show each base's code (before Expressive Code).
+  markdown: { remarkPlugins: [remarkBaseCode] },
   integrations: [
     starlight({
       routeMiddleware: "./src/route-data.ts",
