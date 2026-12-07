@@ -28,8 +28,8 @@ import * as React from "react"
 
 import { TableRangeFilter } from "./table-range-filter"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -37,20 +37,20 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
@@ -358,6 +358,7 @@ function FacetedItem(props: FacetedItemProps) {
         <Check className="size-4" />
       </span>
       {children}
+      <span data-slot="command-shortcut" hidden />
     </CommandItem>
   )
 }
@@ -1426,7 +1427,10 @@ function FilterFieldSelector<TData extends RowData>({
         className="w-40 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
       >
         <Command>
-          <CommandInput placeholder="Search fields..." />
+          <CommandInput
+            aria-label="Search fields..."
+            placeholder="Search fields..."
+          />
           <CommandList>
             <CommandEmpty>No fields found.</CommandEmpty>
             <CommandGroup>
@@ -1457,6 +1461,7 @@ function FilterFieldSelector<TData extends RowData>({
                       column.id === filter.id ? "opacity-100" : "opacity-0",
                     )}
                   />
+                  <span data-slot="command-shortcut" hidden />
                 </CommandItem>
               ))}
             </CommandGroup>

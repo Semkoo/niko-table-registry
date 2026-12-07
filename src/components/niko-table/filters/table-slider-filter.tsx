@@ -18,16 +18,16 @@
 
 import { PlusCircle, XCircle } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
-import { Slider } from "@/components/niko-table/adapters/slider"
+import { Slider } from "@/components/ui/slider"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 

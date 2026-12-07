@@ -1,14 +1,12 @@
 /**
- * Remark plugin: each `tsx`/`jsx` code block that imports a Niko Table adapter
+ * Remark plugin: each `tsx`/`jsx` code block that imports a shadcn component
  * becomes one block per distinct code (scripts/code-by-base.mjs), each in a
  * `<div data-bases="radix aria">` that global.css shows for those bases only.
  * Runs before Expressive Code (a rehype plugin), so each block is highlighted
  * and copies its own code. A snippet the transform cannot rewrite fails the
  * build.
  */
-import { codeByBase } from "./code-by-base.mjs"
-
-const PREFIX = "@/components/niko-table/adapters/"
+import { codeByBase, REWRITTEN } from "./code-by-base.mjs"
 
 /** @param {{ root?: string }} [options] root: the repo (defaults to cwd) */
 export function remarkBaseCode({ root = process.cwd() } = {}) {
@@ -19,7 +17,7 @@ export function remarkBaseCode({ root = process.cwd() } = {}) {
         if (
           node.type === "code" &&
           (node.lang === "tsx" || node.lang === "jsx") &&
-          node.value.includes(PREFIX)
+          REWRITTEN.test(node.value)
         )
           blocks.push({ parent, node, index })
         else visit(node)

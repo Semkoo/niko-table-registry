@@ -1,20 +1,17 @@
-import { existsSync } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 import { codeToHtml } from "shiki"
 
 import type { Base } from "@/components/markdown/base-switch/bases"
-import {
-  passThroughByBase,
-  VARIANTS,
-} from "../../scripts/build-registry-variants.mjs"
+import { VARIANTS } from "../../scripts/build-registry-variants.mjs"
 import { codeByBase } from "../../scripts/code-by-base.mjs"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
 // Tests are ours, not part of what users copy: they import vitest and
-// testing-library, which the user's app may not have.
-const EXCLUDED_FILES = ["README.md", "__tests__"]
+// testing-library, which the user's app may not have. The panel markers are
+// dropped on Base UI and Radix and come from the adapters elsewhere.
+const EXCLUDED_FILES = ["README.md", "__tests__", "panels.tsx"]
 
 export type ManualInstallationFile = {
   /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */
@@ -41,7 +38,7 @@ async function readComponentFiles(
     const fullPath = path.join(dir, entry.name)
 
     if (entry.isDirectory()) {
-      files.push(...(await readComponentFiles(fullPath, baseDir)))
+      files.unshift(...(await readComponentFiles(fullPath, baseDir)))
       continue
     }
 
@@ -50,7 +47,7 @@ async function readComponentFiles(
       (entry.name.endsWith(".tsx") || entry.name.endsWith(".ts"))
     ) {
       const id = path.relative(baseDir, fullPath).replace(/\\/g, "/")
-      files.push({
+      files.unshift({
         id,
         path: `${DISPLAY_PREFIX}/${id}`,
         content: await fs.readFile(fullPath, "utf-8"),
@@ -68,30 +65,27 @@ const byBase = new Map<string, ReturnType<typeof codeByBase>>()
 export async function getManualInstallationFiles(
   base: Base,
 ): Promise<ManualInstallationFile[]> {
-  const files = await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)
-  const dropped = new Set(
-    passThroughByBase(process.cwd())[base].map(name => `adapters/${name}.tsx`),
-  )
-  const swaps = VARIANTS.find(variant => variant.base === base)?.adapters
-
-  return Promise.all(
-    files
-      .filter(file => !dropped.has(file.id))
-      .map(async file => {
-        const swap = swaps && path.join(swaps, path.basename(file.id))
-        const source =
-          swap && file.id.startsWith("adapters/") && existsSync(swap)
-            ? await fs.readFile(swap, "utf-8")
-            : file.content
-        const key = `${file.id}\n${source}`
-        const groups = byBase.get(key) ?? codeByBase(source, file.id)
+  const files = await Promise.all(
+    (await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)).map(
+      async file => {
+        const key = `${file.id}\n${file.content}`
+        const groups = byBase.get(key) ?? codeByBase(file.content, file.id)
         byBase.set(key, groups)
         // Every base is in exactly one group.
         const code = (await groups).find(g => g.bases.includes(base))?.code
         if (code === undefined) throw new Error(`${file.id}: no ${base} code`)
         return { ...file, content: code }
-      }),
+      },
+    ),
   )
+  // The base's own adapters, as the CLI installs them (never rewritten),
+  // first, where `adapters/` sorts.
+  const adapters = VARIANTS.find(variant => variant.base === base)?.adapters
+  if (adapters)
+    files.unshift(
+      ...(await readComponentFiles(adapters, path.dirname(adapters))),
+    )
+  return files
 }
 
 /**

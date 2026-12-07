@@ -1,16 +1,16 @@
 /**
- * The code each base installs, for the docs: Base UI and Radix with the
- * adapters written into their call sites (scripts/inline-adapters.mjs), React
- * Aria and UI SDK with their adapter imports, a pass-through pointed at the
- * shadcn component. Equal code is grouped so a page carries each text once.
+ * The code each base installs, for the docs: the source run through
+ * scripts/rewrite-for-base.mjs for every base. Equal code is grouped so a
+ * page carries each text once.
  */
 import { join } from "node:path"
 import * as prettier from "prettier"
-import { cleanImports, passThroughByBase } from "./build-registry-variants.mjs"
-import { inlineAdapters } from "./inline-adapters.mjs"
+import { adapterNames } from "./build-registry-variants.mjs"
+import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 const BASES = ["base", "radix", "aria", "ui-sdk"]
-const PREFIX = "@/components/niko-table/adapters/"
+/** Imports the rewrite can change. */
+export const REWRITTEN = /["']@\/components\/(ui\/|niko-table\/lib\/panels["'])/
 
 /**
  * @param {string} source
@@ -19,20 +19,17 @@ const PREFIX = "@/components/niko-table/adapters/"
  * @returns {Promise<{ bases: ("base"|"radix"|"aria"|"ui-sdk")[]; code: string }[]>}
  */
 export async function codeByBase(source, fileName, root = process.cwd()) {
-  if (!source.includes(PREFIX)) return [{ bases: [...BASES], code: source }]
-  const passThrough = passThroughByBase(root)
+  if (!REWRITTEN.test(source)) return [{ bases: [...BASES], code: source }]
   const options = await prettier.resolveConfig(join(root, "src", fileName))
   // Every base formatted alike, so only real differences split a group.
   const format = text =>
     prettier.format(text, { ...options, filepath: fileName })
-  // Formatted first: cleanImports only matches double-quoted specifiers.
+  // Formatted first: the import rewrite only matches double-quoted specifiers.
   const formatted = await format(source)
   const groups = new Map()
   for (const base of BASES) {
     const code = await format(
-      base === "base" || base === "radix"
-        ? inlineAdapters(formatted, base, fileName)
-        : cleanImports(formatted, new Set(passThrough[base])),
+      rewriteForBase(formatted, base, fileName, adapterNames(base, root)),
     )
     groups.set(code, [...(groups.get(code) ?? []), base])
   }

@@ -1,11 +1,12 @@
 /**
  * The per-style registry: public/r/<name>.json is the default (Base UI) build,
  * and each entry in VARIANTS (scripts/build-registry-variants.mjs) writes its
- * own build, e.g. public/r-radix and public/r-aria, with that base's
- * adapters swapped in. public/_redirects routes /r/{style}/<name>.json to
- * the right one. Run `pnpm run registry:build` after changing an item.
+ * own build, e.g. public/r-radix and public/r-aria, from the same source
+ * rewritten for that base (scripts/rewrite-for-base.mjs). public/_redirects
+ * routes /r/{style}/<name>.json to the right one. Run `pnpm run
+ * registry:build` after changing an item.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import registry from "../../../registry.json"
@@ -14,14 +15,14 @@ import {
   resolveRequest,
 } from "../../../scripts/test-install-local.mjs"
 import {
-  cleanImports,
-  isPassThrough,
+  adapterNames,
   npmImports,
+  SHIPPED_FOR_EXAMPLES,
   VARIANTS,
 } from "../../../scripts/build-registry-variants.mjs"
 
 const REPO = join(__dirname, "../../..")
-const ADAPTER = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
+const ADAPTER = /^src\/components\/niko-table\/adapters\/([a-z-]+)\.tsx$/
 
 type BuiltItem = {
   registryDependencies?: string[]
@@ -34,79 +35,63 @@ const built = (dir: string, name: string): BuiltItem =>
   JSON.parse(read(`public/${dir}/${name}.json`))
 const names = registry.items.map(item => [item.name] as const)
 
-const SOURCE = "src/components/niko-table/adapters"
-const ADAPTERS = readdirSync(join(REPO, SOURCE))
-
-/** The adapter files a build uses, and the ones that only pass through. */
-const build = (dir?: string) => {
-  const content = new Map(
-    ADAPTERS.map(file => {
-      const swap = dir && `${dir}/${file}`
-      return [
-        file,
-        read(swap && existsSync(join(REPO, swap)) ? swap : `${SOURCE}/${file}`),
-      ]
-    }),
-  )
-  const passThrough = new Set(
-    ADAPTERS.map(file => file.replace(/\.tsx$/, "")).filter(name =>
-      isPassThrough(content.get(`${name}.tsx`)!, name),
-    ),
-  )
-  return { content, passThrough }
-}
-
-/** No file of a built item is, or imports, a pass-through adapter. */
-const expectClean = (item: BuiltItem, dir?: string) => {
-  const { content, passThrough } = build(dir)
-  for (const file of item.files) {
-    const match = ADAPTER.exec(file.path)
-    if (match) {
-      expect(passThrough).not.toContain(match[1].replace(/\.tsx$/, ""))
-      expect(file.content).toBe(
-        cleanImports(content.get(match[1])!, passThrough),
-      )
-    }
-    expect(cleanImports(file.content, passThrough)).toBe(file.content)
-  }
-}
-
 describe.each(names)("%s default build", name => {
-  it("ships only the adapters that do something, with default URLs", () => {
+  it("has default URLs and no panel markers", () => {
     const item = built("r", name)
-    expectClean(item)
     for (const dep of item.registryDependencies ?? [])
       for (const { out } of VARIANTS) expect(dep).not.toContain(`/${out}/`)
+    for (const file of item.files)
+      expect(file.content).not.toContain("niko-table/lib/panels")
   })
 })
 
-describe("isPassThrough", () => {
-  it("is true only for a bare re-export of the same component", () => {
-    const { passThrough } = build()
-    expect(passThrough).toContain("button")
-    expect(passThrough).not.toContain("dropdown-menu")
-    expect(build("registry-aria/niko-table/adapters").passThrough.size).toBe(0)
-  })
-})
+describe.each(VARIANTS.filter(v => v.adapters))(
+  "$base build ($out)",
+  variant => {
+    const adapters = adapterNames(variant.base)
+    it.each(names)(
+      "%s ships the adapters its files import, as written",
+      name => {
+        const out = built(variant.out, name)
+        for (const dep of out.registryDependencies ?? [])
+          expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
+        const shipped = new Set<string>()
+        const imported = new Set<string>(
+          SHIPPED_FOR_EXAMPLES[name as keyof typeof SHIPPED_FOR_EXAMPLES] ?? [],
+        )
+        for (const file of out.files) {
+          const adapter = ADAPTER.exec(file.path)?.[1]
+          if (adapter) {
+            shipped.add(adapter)
+            expect(file.content).toBe(
+              read(`${variant.adapters}/${adapter}.tsx`),
+            )
+            continue
+          }
+          expect(file.content).not.toContain("niko-table/lib/panels")
+          for (const [, ui] of file.content.matchAll(
+            /from "@\/components\/ui\/([a-z-]+)"/g,
+          ))
+            expect(adapters, `${file.path} imports ui/${ui}`).not.toContain(ui)
+          for (const [, used] of file.content.matchAll(
+            /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
+          ))
+            imported.add(used!)
+        }
+        expect([...shipped].sort()).toEqual([...imported].sort())
+        const packages = new Set(
+          (out.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
+        )
+        for (const file of out.files)
+          if (ADAPTER.test(file.path))
+            for (const pkg of npmImports(file.content))
+              expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
+      },
+    )
+  },
+)
 
 describe.each(VARIANTS)("$base build ($out)", variant => {
-  it.each(names)("%s swaps only the adapters", name => {
-    expect(existsSync(join(REPO, `public/${variant.out}/${name}.json`))).toBe(
-      true,
-    )
-    const out = built(variant.out, name)
-    expectClean(out, variant.adapters)
-    for (const dep of out.registryDependencies ?? [])
-      expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
-    const packages = new Set(
-      (out.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
-    )
-    for (const file of out.files)
-      if (ADAPTER.test(file.path))
-        for (const pkg of npmImports(file.content))
-          expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
-  })
-
   it(`is served at /r/${variant.base}-*/registry.json with its dependencies`, () => {
     const rewrites = readRewrites(read("public/_redirects"))
     const target = resolveRequest(
@@ -127,12 +112,12 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
   })
 })
 
-it.each(["r", "r-radix"])("%s ships no adapter", dir => {
+it.each(["r", "r-radix"])("%s ships no adapter and no panel marker", dir => {
   for (const [name] of names)
     for (const file of built(dir, name).files) {
       expect(file.path).not.toContain("/adapters/")
-      expect(file.content, `${name}: ${file.path}`).not.toContain(
-        "niko-table/adapters",
+      expect(file.content, `${name}: ${file.path}`).not.toMatch(
+        /niko-table\/(adapters|lib\/panels)/,
       )
     }
 })

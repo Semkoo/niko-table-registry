@@ -60,12 +60,12 @@ import {
 import { useDataGrid } from "@/components/niko-table/grid/hooks/use-data-grid"
 import { useGridChanges } from "@/components/niko-table/grid/hooks/use-grid-changes"
 import type { GridRow } from "@/components/niko-table/grid/types/grid-cell"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 import { categoryOptions, products } from "./inventory-data"
 import {

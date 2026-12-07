@@ -50,8 +50,8 @@ import { createServer } from "node:http"
 import os from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import { cleanImports, VARIANTS } from "./build-registry-variants.mjs"
-import { inlineAdapters } from "./inline-adapters.mjs"
+import { VARIANTS } from "./build-registry-variants.mjs"
+import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const LIVE = "https://niko-table.com/"
@@ -317,31 +317,20 @@ async function main() {
       // Outside src/, so the app's own typecheck and build never see it.
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
-      // Adapters not installed (pass-throughs, or every one on an inline
-      // base) become the shadcn component; on an inline base the smoke test
-      // is inlined as the registry build does.
-      const inline =
-        args.base === "base" ||
-        VARIANTS.some(v => v.base === args.base && v.inline)
-      const absent = new Set(
-        readdirSync(join(repo, "src/components/niko-table/adapters"))
-          .map(file => file.replace(/\.tsx$/, ""))
-          .filter(
-            name =>
-              !existsSync(
-                join(app, `src/components/niko-table/adapters/${name}.tsx`),
-              ),
-          ),
+      // Rewritten as the registry build does, for the adapters the app got
+      // (none on Base UI and Radix). The legacy test's triggers are
+      // Radix-shaped already: without adapters it runs as written.
+      const folder = join(app, "src/components/niko-table/adapters")
+      const adapters = new Set(
+        existsSync(folder)
+          ? readdirSync(folder).map(file => file.replace(/\.tsx$/, ""))
+          : [],
       )
       for (const name of ["smoke.test.tsx", "legacy.test.tsx"]) {
+        if (name === "legacy.test.tsx" && !adapters.size) continue
         const test = join(dir, name)
         const source = readFileSync(test, "utf8")
-        writeFileSync(
-          test,
-          inline && name === "smoke.test.tsx"
-            ? inlineAdapters(source, args.base, test)
-            : cleanImports(source, absent),
-        )
+        writeFileSync(test, rewriteForBase(source, args.base, test, adapters))
       }
       const add = pm === "npm" ? ["install", "-D"] : ["add", "-D"]
       const deps = await run(pm, [...add, ...SMOKE_DEPS], app)

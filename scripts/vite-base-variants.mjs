@@ -5,11 +5,10 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
- * - `@/components/niko-table/adapters/<name>` resolves to that base's swap
+ * - `@/components/niko-table/adapters/<name>` resolves to that base's adapter
  *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
- *   ships) when it exists; a base the registry builds `inline` (Radix) has
- *   none: `inlineAdaptersPlugin` writes the adapters into each file first,
- *   as the registry build does;
+ *   ships); `rewriteForBasePlugin` first rewrites each file as the registry
+ *   build does, which is what points it there;
  * - everything else resolves as usual.
  *
  * `?base=<base>` is carried to every project source file in the graph (never
@@ -18,8 +17,8 @@
  */
 import { existsSync } from "node:fs"
 import { join, sep } from "node:path"
-import { VARIANTS } from "./build-registry-variants.mjs"
-import { inlineAdapters } from "./inline-adapters.mjs"
+import { adapterNames, VARIANTS } from "./build-registry-variants.mjs"
+import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 const QUERY = /[?&]base=([a-z-]+)/
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/
@@ -83,23 +82,32 @@ export function baseVariants({ repo }) {
   }
 }
 
+/** shadcn's own components and the adapters: never rewritten. */
+const NOT_REWRITTEN =
+  /[\\/](?:node_modules|components[\\/]ui|previews|__tests__[\\/]ui|niko-table[\\/]adapters)[\\/]/
+
 /**
- * Vite plugin: writes the adapters into each project source file for `base`
- * ("base" or "radix"), as the registry build does (scripts/inline-adapters.mjs).
- * Only files compiled for that base (`?base=<base>`), unless `tagged` is
- * false: then every project source file (the Vitest `radix` project).
+ * Vite plugin: rewrites each project source file for `base` as the registry
+ * build does (scripts/rewrite-for-base.mjs). Only files compiled for that
+ * base (`?base=<base>`), unless `tagged` is false: then every project source
+ * file (the Vitest `radix` project).
+ * @param {string} base
+ * @param {{ tagged?: boolean, repo?: string }} [options]
  */
-export function inlineAdaptersPlugin(base, { tagged = true } = {}) {
+export function rewriteForBasePlugin(
+  base,
+  { tagged = true, repo = process.cwd() } = {},
+) {
+  const adapters = adapterNames(base, repo)
   return {
-    name: `niko-table:inline-adapters-${base}`,
+    name: `niko-table:rewrite-for-${base}`,
     enforce: "pre",
     transform(code, id) {
       const [path] = id.split("?")
       if (tagged ? baseOf(id) !== base : id.includes("?")) return null
-      if (path.includes(`${sep}node_modules${sep}`) || !SOURCE.test(path))
-        return null
-      if (!code.includes("@/components/niko-table/adapters/")) return null
-      return { code: inlineAdapters(code, base, path), map: null }
+      if (NOT_REWRITTEN.test(path) || !SOURCE.test(path)) return null
+      const out = rewriteForBase(code, base, path, adapters)
+      return out === code ? null : { code: out, map: null }
     },
   }
 }

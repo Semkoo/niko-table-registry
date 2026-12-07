@@ -20,7 +20,7 @@ import { Check, PlusCircle, XCircle } from "lucide-react"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -29,12 +29,12 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"
@@ -286,7 +286,7 @@ export function TableFacetedFilterContent({
   return (
     <>
       <Command>
-        <CommandInput placeholder={title} className="pl-2" />
+        <CommandInput aria-label={title} placeholder={title} className="pl-2" />
         <CommandList className="max-h-full">
           <CommandEmpty>No results found.</CommandEmpty>
           <CommandGroup className="max-h-75 overflow-x-hidden overflow-y-auto">
@@ -315,6 +315,7 @@ export function TableFacetedFilterContent({
                       {option.count}
                     </span>
                   )}
+                  <span data-slot="command-shortcut" hidden />
                 </CommandItem>
               )
             })}
@@ -328,6 +329,7 @@ export function TableFacetedFilterContent({
                   className="justify-center text-center"
                 >
                   Clear filters
+                  <span data-slot="command-shortcut" hidden />
                 </CommandItem>
               </CommandGroup>
             </>

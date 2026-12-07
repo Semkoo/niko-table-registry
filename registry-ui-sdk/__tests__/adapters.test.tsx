@@ -199,14 +199,6 @@ describe("Command", () => {
     expect(onSelect).toHaveBeenCalledWith("Due date")
   })
 
-  it("hides the built-in check through shadcn's command-shortcut slot", () => {
-    const { container } = render(<CommandItem>Status</CommandItem>)
-    expect(container.lastElementChild?.getAttribute("data-slot")).toBe(
-      "command-shortcut",
-    )
-    expect(lastProps("CommandItem").className).toBeUndefined()
-  })
-
   it("leaves no gap for the empty message while items match", () => {
     render(<CommandEmpty className="text-xs" />)
     expect(lastProps("CommandEmpty").className).toBe("empty:py-0 text-xs")

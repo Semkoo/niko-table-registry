@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -15,7 +15,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   Sheet,
   SheetClose,
@@ -24,7 +24,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/niko-table/adapters/sheet"
+} from "@/components/ui/sheet"
 import { UserPlus } from "lucide-react"
 import {
   planOptions,

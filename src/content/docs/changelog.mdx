@@ -37,6 +37,8 @@ The short version of each release. For every technical detail, see the [full cha
     - On Radix, add `collisionPadding={5}` to your popover and dropdown menu content, so popups keep a gap from the screen edge.
     - If your `CommandItem` draws its own check, put `<span data-slot="command-shortcut" hidden />` inside it, so shadcn's extra check stays hidden.
   - **React Aria and UI SDK:** the folder is now `adapters/`. Reinstall all your Niko Table items together.
+    - Its `CommandItem` no longer hides shadcn's extra check for you. In your own code, add the `command-shortcut` span above.
+  - Our source on GitHub imports from `components/ui` too, so it reads like the code you install.
   - Code examples and manual install files on this site follow the base you pick.
 - **React Aria is no longer marked experimental.** shadcn treats it as a main base, and so do we.
   - The [known gaps](/getting-started/installation) are still listed.

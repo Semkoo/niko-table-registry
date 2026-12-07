@@ -1,23 +1,17 @@
 /**
- * The docs show each base's real code (scripts/code-by-base.mjs): Base UI and
- * Radix with the adapters written in, React Aria and UI SDK with their own
- * adapter imports.
+ * The docs show each base's real code (scripts/code-by-base.mjs): the source
+ * run through scripts/rewrite-for-base.mjs for every base.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { passThroughByBase } from "../../../scripts/build-registry-variants.mjs"
 import { codeByBase } from "../../../scripts/code-by-base.mjs"
 import { remarkBaseCode } from "../../../scripts/remark-base-code.mjs"
 
 const REPO = join(__dirname, "../../..")
 
-const SOURCE = `import { Button } from "@/components/niko-table/adapters/button"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+const SOURCE = `import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 export function Demo() {
   return (
@@ -60,25 +54,30 @@ describe("codeByBase", () => {
     )
   })
 
-  it("leaves code without adapters alone, in one group", async () => {
-    const code = `import { Badge } from "@/components/ui/badge"\n`
-    expect(await codeByBase(code, "demo.tsx", REPO)).toEqual([
-      { bases: ["base", "radix", "aria", "ui-sdk"], code },
+  it("keeps code every base installs alike in one group", async () => {
+    for (const code of [
+      `import { Badge } from "@/components/ui/badge"\n`,
+      `const x = 1\n`,
     ])
+      expect(await codeByBase(code, "demo.tsx", REPO)).toEqual([
+        { bases: ["base", "radix", "aria", "ui-sdk"], code },
+      ])
   })
 
-  it("points a single-quoted pass-through import at the shadcn component", async () => {
-    const code = `import { Button } from '@/components/niko-table/adapters/button'\n\nexport const b = <Button />\n`
-    const passThrough = passThroughByBase(REPO)["ui-sdk"]
-    expect(passThrough).toContain("button")
+  it("points a single-quoted import at the base's adapter", async () => {
+    const code = `import { Button } from '@/components/ui/button'\n\nexport const b = <Button />\n`
     const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
+    expect(groupOf(groups, "aria").code).toContain(
+      '"@/components/niko-table/adapters/button"',
+    )
+    // UI SDK has no button adapter.
     expect(groupOf(groups, "ui-sdk").code).toContain('"@/components/ui/button"')
   })
 
   it("throws on a snippet it cannot rewrite", async () => {
     await expect(
       codeByBase(
-        `import Button from "@/components/niko-table/adapters/button"\n`,
+        `import Button from "@/components/ui/button"\n`,
         "demo.tsx",
         REPO,
       ),
@@ -87,7 +86,7 @@ describe("codeByBase", () => {
 })
 
 describe("remarkBaseCode", () => {
-  it("swaps a tsx block that imports an adapter for one block per group", async () => {
+  it("swaps a tsx block that imports shadcn for one block per group", async () => {
     const tree = {
       type: "root",
       children: [
@@ -121,15 +120,16 @@ function docPages(dir = join(REPO, "src/content/docs")): string[] {
   })
 }
 
-// Adapter-shaped code: differs per base, so the block must import the adapter.
-const ADAPTER_SHAPED = [
+// Code that differs per base: the block must import it from components/ui,
+// or no base gets its own version.
+const BASE_SHAPED = [
   /\bindeterminate=/,
   /<(PopoverTrigger|TooltipTrigger|DropdownMenuTrigger|ContextMenuTrigger|DialogTrigger|DialogClose|SheetClose)\b[^>]*?\brender=/,
   /<(DropdownMenuPanel|CommandPanel|CommandInput|CommandItem)\b/,
 ]
 
 describe("docs code blocks", () => {
-  it("import the adapter wherever the code is adapter-shaped", () => {
+  it("import from components/ui wherever the code differs by base", () => {
     const misses = docPages().flatMap(page =>
       [
         ...readFileSync(page, "utf8").matchAll(
@@ -139,8 +139,8 @@ describe("docs code blocks", () => {
         .map(([, code]) => code)
         .filter(
           code =>
-            ADAPTER_SHAPED.some(shape => shape.test(code)) &&
-            !code.includes("@/components/niko-table/adapters/"),
+            BASE_SHAPED.some(shape => shape.test(code)) &&
+            !code.includes("@/components/ui/"),
         )
         .map(code => `${page.slice(REPO.length + 1)}: ${code.slice(0, 60)}`),
     )

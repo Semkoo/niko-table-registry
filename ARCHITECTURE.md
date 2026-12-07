@@ -18,7 +18,7 @@ import {
 } from "@/components/ui"
 ```
 
-Niko Table code is the exception for the components whose shape differs between shadcn's bases (button, calendar, checkbox, command, context-menu, dialog, dropdown-menu, popover, select, sheet, slider, tooltip): it imports them from `@/components/niko-table/adapters/<name>`. The Base UI and Radix builds ship no adapter: `scripts/inline-adapters.mjs` writes them into their call sites. The React Aria build swaps those files for `registry-aria/` and the UI SDK build for `registry-ui-sdk/` (`scripts/build-registry-variants.mjs`).
+Niko Table's own code does the same: it is plain Base UI shadcn code that imports `@/components/ui/<name>`. `scripts/build-registry-variants.mjs` rewrites it for each base with `scripts/rewrite-for-base.mjs`: the Radix build gets Radix's shapes (`asChild`) at the call sites, and the React Aria and UI SDK builds point the imports whose shape differs at their own adapters (`registry-aria/`, `registry-ui-sdk/`), installed in `components/niko-table/adapters/`.
 
 ### When to Customize vs Use Base Package
 

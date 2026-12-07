@@ -7,7 +7,7 @@ import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
 import {
   baseVariants,
-  inlineAdaptersPlugin,
+  rewriteForBasePlugin,
 } from "./scripts/vite-base-variants.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
 import { remarkBaseCode } from "./scripts/remark-base-code.mjs"
@@ -62,7 +62,7 @@ export default defineConfig({
       }),
     },
   },
-  // Code blocks with adapter imports show each base's code (before Expressive Code).
+  // Code blocks with shadcn imports show each base's code (before Expressive Code).
   markdown: { remarkPlugins: [remarkBaseCode] },
   integrations: [
     starlight({
@@ -201,10 +201,12 @@ export default defineConfig({
   ],
   vite: {
     // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
-    // Radix has no adapter folder: its previews inline them, like its build.
+    // Each base's previews rewrite the source as its registry build does.
     plugins: [
       baseVariants({ repo: import.meta.dirname }),
-      inlineAdaptersPlugin("radix"),
+      ...["radix", "aria", "ui-sdk"].map(base =>
+        rewriteForBasePlugin(base, { repo: import.meta.dirname }),
+      ),
       tailwindcss(),
     ],
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,

@@ -30,7 +30,7 @@ import {
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { ChevronDown, ChevronRight, PackageSearch, SearchX } from "lucide-react"
 
 // Example data type

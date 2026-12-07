@@ -11,7 +11,7 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -19,12 +19,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import * as React from "react"
 
 import type { CellEditorProps, GridComboboxOption } from "./cell-props"
@@ -150,6 +150,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
         <Command>
           {searchable && (
             <CommandInput
+              aria-label={searchPlaceholder ?? "Search…"}
               autoFocus
               value={search}
               onValueChange={setSearch}
@@ -166,6 +167,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
                   onSelect={() => commit(item)}
                 >
                   <span className="truncate">{item.label}</span>
+                  <span data-slot="command-shortcut" hidden />
                 </CommandItem>
               ))}
             </CommandGroup>

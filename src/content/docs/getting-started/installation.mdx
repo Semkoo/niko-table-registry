@@ -80,6 +80,7 @@ The same line works for all four. The CLI reads `style` in your `components.json
 
 Yours: `@/components/ui/button`. The same goes for every shadcn component.
 
+- **Niko Table's own files do the same.** Its source imports `@/components/ui/` only, so on Base UI you get the code as written.
 - **Code copied from a Niko Table example** keeps its imports.
   - On React Aria and UI SDK, some point at `@/components/niko-table/adapters/`. They work as copied.
   - That is the only time you import from `adapters/`.

@@ -51,7 +51,7 @@ import {
   Settings2,
 } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -59,13 +59,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
+import { CommandPanel } from "@/components/niko-table/lib/panels"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -181,6 +181,7 @@ const MenuItem = React.memo(function MenuItem<TData extends RowData>({
           isLocked ? "opacity-50" : isVisible ? "opacity-100" : "opacity-0",
         )}
       />
+      <span data-slot="command-shortcut" hidden />
     </CommandItem>
   )
 }) as <TData extends RowData>(props: MenuItemProps<TData>) => React.ReactElement
@@ -325,6 +326,7 @@ export function TableViewDndMenu<TData extends RowData>({
       <PopoverContent align="end" className="w-fit p-0">
         <Command shouldFilter={false}>
           <CommandInput
+            aria-label="Search columns..."
             placeholder="Search columns..."
             value={search}
             onValueChange={setSearch}

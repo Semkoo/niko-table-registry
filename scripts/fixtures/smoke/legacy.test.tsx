@@ -1,29 +1,29 @@
 /**
  * Install smoke test, old-style triggers. scripts/test-install-local.mjs copies
- * this file next to smoke.test.tsx; its adapter imports become shadcn imports
- * on a base that ships no adapter (Radix takes `asChild` natively).
+ * this file next to smoke.test.tsx; on a base that ships adapters its imports
+ * point at them (Radix takes `asChild` natively).
  */
 import { readFileSync } from "node:fs"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Dialog, DialogTrigger } from "@/components/niko-table/adapters/dialog"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 
 // jsdom has no ResizeObserver; the Radix tooltip arrow needs one, and only
 // mounts before the test ends on some runs.

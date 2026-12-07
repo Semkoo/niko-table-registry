@@ -37,7 +37,7 @@ Full docs and examples: **https://niko-table.com**. Registry: `https://niko-tabl
 
 ## Where to import shadcn components from
 
-- In your own code, import from `@/components/ui/<name>`.
+- In your own code, import from `@/components/ui/<name>`. Niko Table's own source does the same.
 - Code copied from a Niko Table example keeps its imports. On React Aria and UI SDK some point at `@/components/niko-table/adapters/<name>`: leave them.
 - That is the only case to import from `adapters/`. It is internal to Niko Table.
 - Base UI and Radix installs have no `adapters/` folder.

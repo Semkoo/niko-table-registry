@@ -1,10 +1,9 @@
 /**
  * Install smoke test. scripts/test-install-local.mjs copies this file into the
  * app it installed Niko Table into and runs it with Vitest (jsdom) and
- * TZ=America/New_York, so it runs against that base's adapters (the same
- * source on every base; only the adapters differ). On Base UI and Radix it
- * is first run through scripts/inline-adapters.mjs, as the registry build
- * does, since those builds ship no adapter.
+ * TZ=America/New_York, after rewriting it for that base as the registry
+ * build does (scripts/rewrite-for-base.mjs): Radix-shaped triggers on Radix,
+ * the adapters' imports on React Aria and UI SDK.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -12,19 +11,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import OrdersTable from "@/components/orders-table/orders-table"
 import TeamTable from "@/components/team-table/team-table"
 import TicketsTable from "@/components/tickets-table/tickets-table"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 
 // jsdom has no layout or observers; table code measures elements.
 class ResizeObserverStub {
@@ -79,7 +78,7 @@ describe.each([
   })
 })
 
-describe("Calendar adapter", () => {
+describe("Calendar", () => {
   it("selects the clicked day in local time", async () => {
     const onSelect = vi.fn()
     render(
@@ -104,7 +103,7 @@ describe("Calendar adapter", () => {
   })
 })
 
-describe("adapter triggers take render", () => {
+describe("triggers take render", () => {
   it("renders the given element as the trigger", async () => {
     render(
       <Popover>

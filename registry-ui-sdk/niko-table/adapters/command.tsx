@@ -115,9 +115,6 @@ function CommandItem({
       className={className}
     >
       {children}
-      {/* shadcn's item appends its own check (for `data-checked`, unused here);
-          this empty shortcut slot triggers shadcn's own rule that hides it. */}
-      <span data-slot="command-shortcut" hidden />
     </CommandItemPrimitive>
   )
 }

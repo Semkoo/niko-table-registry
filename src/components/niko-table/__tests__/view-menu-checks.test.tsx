@@ -1,8 +1,9 @@
 /**
  * shadcn's newer `CommandItem` (vega styles, every base) appends its own
  * `ml-auto` check. Next to a row's own trailing check or count, the two split
- * the free space and ours lands mid-row. The command adapter hides the
- * built-in one through shadcn's `command-shortcut` slot; this checks every
+ * the free space and ours lands mid-row. Each item ends with an empty
+ * `command-shortcut` slot, shadcn's switch that hides the built-in one; this
+ * checks every
  * View menu row carries that slot, so only our check shows, at the right edge.
  */
 import { act, render, screen } from "@testing-library/react"

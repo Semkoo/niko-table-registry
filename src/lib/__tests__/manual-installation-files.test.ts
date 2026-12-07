@@ -48,6 +48,15 @@ it.each(["base", "radix"] as const)("%s has no adapter folder", base => {
   ).toEqual([])
 })
 
+it("never lists the panel markers, which every base drops or swaps", () => {
+  for (const { value } of BASES) {
+    expect(files[value].some(f => f.id === "lib/panels.tsx")).toBe(false)
+    expect(
+      files[value].filter(f => f.content.includes("niko-table/lib/panels")),
+    ).toEqual([])
+  }
+})
+
 // Their own folder: all of it (blocks import some the components do not), no
 // pass-through, and nothing a file imports left out.
 it.each(["aria", "ui-sdk"] as const)("%s lists its adapters", base => {

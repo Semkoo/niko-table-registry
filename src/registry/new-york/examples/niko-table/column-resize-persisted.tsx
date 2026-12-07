@@ -12,7 +12,7 @@ import { DataTableColumnResize } from "@/components/niko-table/components/data-t
 import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 
 type Order = {
   id: string

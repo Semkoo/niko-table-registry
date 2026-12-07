@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import path from "node:path"
-import { inlineAdaptersPlugin } from "./scripts/vite-base-variants.mjs"
+import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
@@ -44,15 +44,15 @@ export default defineConfig({
         resolve: { alias: { "@": src } },
       },
       {
-        // The Radix build: adapters written into the tests (render ->
-        // asChild, scripts/inline-adapters.mjs) on stock shadcn Radix
+        // The Radix build: the test rewritten as the build does (render ->
+        // asChild, scripts/rewrite-for-base.mjs) on stock shadcn Radix
         // components, so a broken transform fails `pnpm test`.
         extends: true,
-        plugins: [inlineAdaptersPlugin("radix", { tagged: false })],
+        plugins: [rewriteForBasePlugin("radix", { tagged: false })],
         test: {
           name: "radix",
           include: [
-            "src/components/niko-table/__tests__/adapters-render.test.tsx",
+            "src/components/niko-table/__tests__/triggers-render.test.tsx",
           ],
         },
         resolve: {

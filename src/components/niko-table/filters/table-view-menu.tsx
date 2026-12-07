@@ -32,7 +32,7 @@
 import type { RowData } from "@tanstack/react-table"
 import { Check, ChevronsUpDown, RotateCcw, Settings2 } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -40,12 +40,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -117,6 +117,7 @@ const MenuRow = React.memo(function MenuRow<TData extends RowData>({
           isLocked ? "opacity-50" : isVisible ? "opacity-100" : "opacity-0",
         )}
       />
+      <span data-slot="command-shortcut" hidden />
     </CommandItem>
   )
 }) as <TData extends RowData>(props: MenuRowProps<TData>) => React.ReactElement
@@ -197,6 +198,7 @@ export function TableViewMenu<TData extends RowData>({
       <PopoverContent align="end" className="w-fit p-0">
         <Command shouldFilter={false}>
           <CommandInput
+            aria-label="Search columns..."
             placeholder="Search columns..."
             value={search}
             onValueChange={setSearch}

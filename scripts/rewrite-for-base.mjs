@@ -1,21 +1,30 @@
 /**
- * Writes Niko Table's adapters into their call sites, for the Base UI and
- * Radix builds, so those builds ship no adapter folder: every
- * `@/components/niko-table/adapters/<name>` import becomes
- * `@/components/ui/<name>`, and each call of an adapter that does more than
- * re-export is rewritten to what the adapter would render (see
- * src/components/niko-table/adapters).
+ * Rewrites Niko Table's source (plain Base UI shadcn code that imports
+ * `@/components/ui/<name>`) into the code one base installs:
+ *
+ * - Base UI: drops the `DropdownMenuPanel` / `CommandPanel` markers
+ *   (src/components/niko-table/lib/panels.tsx), keeping their children.
+ * - Radix: the same, plus Base UI shapes rewritten to Radix ones at the call
+ *   sites (`render` -> `asChild`, `indeterminate` folded into `checked`,
+ *   `collisionPadding={5}` on popover and dropdown content).
+ * - React Aria, UI SDK: each `@/components/ui/<name>` import that base has an
+ *   adapter for (`adapters`) points at `@/components/niko-table/adapters/<name>`
+ *   instead, and the panels come from those adapters.
  *
  * Splices text at AST positions, never reprints. A shape it cannot rewrite
  * safely throws `<fileName>:<line>: <why>` instead of writing wrong code.
  */
 import ts from "typescript"
 
-const PREFIX = "@/components/niko-table/adapters/"
-const SHORTCUT = `<span data-slot="command-shortcut" hidden />`
-const PANELS = new Set(["DropdownMenuPanel", "CommandPanel"])
-/** Rewritten on every base. */
-const BOTH = new Set([...PANELS, "CommandInput", "CommandItem"])
+const UI = "@/components/ui/"
+const PANELS_PATH = "@/components/niko-table/lib/panels"
+const ADAPTERS = "@/components/niko-table/adapters/"
+/** The adapter each panel comes from on React Aria and UI SDK. */
+const PANEL_HOME = {
+  DropdownMenuPanel: "dropdown-menu",
+  CommandPanel: "command",
+}
+const PANELS = new Set(Object.keys(PANEL_HOME))
 /** Radix triggers: Base UI `render` becomes `asChild`. Exact names only. */
 const TRIGGERS = new Set([
   "PopoverTrigger",
@@ -27,19 +36,24 @@ const TRIGGERS = new Set([
   "SheetClose",
 ])
 const CONTENTS = new Set(["PopoverContent", "DropdownMenuContent"])
-const RADIX = new Set([...BOTH, ...TRIGGERS, ...CONTENTS, "Checkbox"])
+const RADIX = new Set([...PANELS, ...TRIGGERS, ...CONTENTS, "Checkbox"])
 
 /**
  * @param {string} source
- * @param {"base" | "radix"} base
+ * @param {"base" | "radix" | "aria" | "ui-sdk"} base
  * @param {string} fileName
+ * @param {Set<string>} [adapters] React Aria, UI SDK: the names that base has an adapter for
  * @returns {string}
  */
-export function inlineAdapters(source, base, fileName) {
+export function rewriteForBase(source, base, fileName, adapters = new Set()) {
+  if (base === "aria" || base === "ui-sdk")
+    return pointAtAdapters(source, adapters, fileName)
   if (base !== "base" && base !== "radix")
     throw new Error(`${fileName}:1: unknown base "${base}"`)
-  if (!source.includes(PREFIX)) return source
-  const watched = base === "radix" ? RADIX : BOTH
+  // Base UI only drops the panels; Radix also rewrites shadcn components.
+  const paths = base === "radix" ? [PANELS_PATH, UI] : [PANELS_PATH]
+  if (!paths.some(path => source.includes(path))) return source
+  const watched = base === "radix" ? RADIX : PANELS
 
   const parse = text =>
     ts.createSourceFile(
@@ -56,7 +70,7 @@ export function inlineAdapters(source, base, fileName) {
 
   // Checks run on the original text, so error lines match the file.
   const original = parse(source)
-  const locals = adapterImports(original, fail)
+  const locals = watchedImports(original, paths, fail)
   checkValueUses(original, locals, watched, base, fail)
   collect(original, locals, watched, fail, true)
 
@@ -64,33 +78,89 @@ export function inlineAdapters(source, base, fileName) {
   for (let pass = 0; ; pass++) {
     if (pass > 100) throw new Error(`${fileName}:1: rewrite does not settle`)
     const sf = parse(text)
-    const edits = collect(sf, adapterImports(sf, fail), watched, fail, false)
+    const edits = collect(
+      sf,
+      watchedImports(sf, paths, fail),
+      watched,
+      fail,
+      false,
+    )
     if (!edits.length) break
     text = apply(text, edits)
   }
 
   const sf = parse(text)
-  return apply(text, importEdits(sf, text))
+  return apply(text, panelImportEdits(sf, text))
 }
 
-/** `local name -> adapter export name`; throws on shapes it cannot map. */
-function adapterImports(sf, fail) {
+/**
+ * React Aria, UI SDK: `@/components/ui/<name>` imports with an adapter point
+ * at it; each panel joins the end of its adapter's import (or takes the panels
+ * import's place when the file has none).
+ */
+function pointAtAdapters(source, adapters, fileName) {
+  let text = source.replace(
+    /(from ")@\/components\/ui\/([a-z-]+)"/g,
+    (m, from, name) => (adapters.has(name) ? `${from}${ADAPTERS}${name}"` : m),
+  )
+  const panels =
+    /^import \{([^}]*)\} from "@\/components\/niko-table\/lib\/panels"\n/m.exec(
+      text,
+    )
+  if (!panels) return text
+  const line = text.slice(0, panels.index).split("\n").length
+  const list = names =>
+    names
+      .split(",")
+      .map(n => n.trim())
+      .filter(Boolean)
+  const added = []
+  text =
+    text.slice(0, panels.index) +
+    "\0" +
+    text.slice(panels.index + panels[0].length)
+  for (const name of list(panels[1])) {
+    const home = PANEL_HOME[name]
+    if (!home || !adapters.has(home))
+      throw new Error(`${fileName}:${line}: no adapter exports ${name}`)
+    const from = `} from "${ADAPTERS}${home}"`
+    const target = new RegExp(`^import \\{([^}]*)\\${from}`, "m")
+    const found = target.exec(text)
+    if (!found) {
+      added.push(`import { ${name} } from "${ADAPTERS}${home}"\n`)
+      continue
+    }
+    const names = [...list(found[1]), name]
+    text =
+      text.slice(0, found.index) +
+      `import { ${names.join(", ")} ${from}` +
+      text.slice(found.index + found[0].length)
+  }
+  return text.replace("\0", added.join(""))
+}
+
+/**
+ * `local name -> export name` for the imports from `paths`; throws on shapes
+ * it cannot map.
+ */
+function watchedImports(sf, paths, fail) {
+  const isWatched = text => paths.some(path => text.startsWith(path))
   const locals = new Map()
   const visit = node => {
     if (
       ts.isStringLiteralLike(node) &&
-      node.text.startsWith(PREFIX) &&
+      isWatched(node.text) &&
       !(
         ts.isImportDeclaration(node.parent) &&
         node.parent.moduleSpecifier === node
       )
     )
-      throw fail(sf, node, "adapter path outside a plain import")
+      throw fail(sf, node, `${node.text} outside a plain import`)
     ts.forEachChild(node, visit)
   }
   visit(sf)
   for (const statement of sf.statements) {
-    if (!isAdapterImport(statement)) continue
+    if (!isImportFrom(statement, isWatched)) continue
     const clause = statement.importClause
     if (
       !clause ||
@@ -98,17 +168,21 @@ function adapterImports(sf, fail) {
       !clause.namedBindings ||
       !ts.isNamedImports(clause.namedBindings)
     )
-      throw fail(sf, statement, "adapter import must be `import { … }`")
+      throw fail(
+        sf,
+        statement,
+        `${statement.moduleSpecifier.text} import must be \`import { … }\``,
+      )
     for (const spec of clause.namedBindings.elements)
       locals.set(spec.name.text, (spec.propertyName ?? spec.name).text)
   }
   return locals
 }
 
-const isAdapterImport = node =>
+const isImportFrom = (node, test) =>
   ts.isImportDeclaration(node) &&
   ts.isStringLiteral(node.moduleSpecifier) &&
-  node.moduleSpecifier.text.startsWith(PREFIX)
+  test(node.moduleSpecifier.text)
 
 /** Throws on any use of a rewritten name that is not a JSX tag. */
 function checkValueUses(sf, locals, watched, base, fail) {
@@ -225,34 +299,6 @@ function rewrite(sf, node, open, name, fail) {
       { start: open.getStart(sf), end: open.end, text: "<>" },
       { start: close.getStart(sf), end: close.end, text: "</>" },
     ]
-  }
-
-  if (name === "CommandInput") {
-    if (attr("aria-label")) return []
-    const placeholder = attr("placeholder")
-    if (!placeholder) {
-      if (spread)
-        throw fail(
-          sf,
-          node,
-          "CommandInput spreads props: add `aria-label` or `placeholder`",
-        )
-      return []
-    }
-    if (!placeholder.initializer)
-      throw fail(sf, node, "CommandInput `placeholder` without a value")
-    return [atFirst(`aria-label=${placeholder.initializer.getText(sf)}`)]
-  }
-
-  if (name === "CommandItem") {
-    if (!ts.isJsxElement(node)) {
-      // Its children may come in the spread; ours would replace them.
-      if (spread) throw fail(sf, node, "self-closing CommandItem spreads props")
-      return [{ ...tail(), text: `>${SHORTCUT}</${tag}>` }]
-    }
-    if (kids.at(-1)?.getText(sf) === SHORTCUT) return []
-    const at = node.closingElement.getStart(sf)
-    return [{ start: at, end: at, text: SHORTCUT }]
   }
 
   if (CONTENTS.has(name))
@@ -396,41 +442,15 @@ function paren(expr, sf) {
   return plain ? expr.getText(sf) : `(${expr.getText(sf)})`
 }
 
-/** Points adapter imports at `@/components/ui/<name>` and drops the panels. */
-function importEdits(sf, text) {
-  const edits = []
-  for (const statement of sf.statements) {
-    if (!isAdapterImport(statement)) continue
-    const spec = statement.moduleSpecifier
-    const bindings = statement.importClause.namedBindings
-    const kept = bindings.elements.filter(
-      e => !PANELS.has((e.propertyName ?? e.name).text),
-    )
-    if (!kept.length) {
-      // The whole line, with its line break.
-      const end =
-        text[statement.end] === "\n" ? statement.end + 1 : statement.end
-      edits.push({ start: statement.getStart(sf), end, text: "" })
-      continue
-    }
-    if (kept.length < bindings.elements.length) {
-      const multiline = bindings.getText(sf).includes("\n")
-      const list = kept.map(e => e.getText(sf))
-      edits.push({
-        start: bindings.getStart(sf),
-        end: bindings.end,
-        text: multiline
-          ? `{\n  ${list.join(",\n  ")},\n}`
-          : `{ ${list.join(", ")} }`,
-      })
-    }
-    edits.push({
-      start: spec.getStart(sf),
-      end: spec.end,
-      text: JSON.stringify(spec.text.replace(PREFIX, "@/components/ui/")),
-    })
-  }
-  return edits
+/** Drops the panels import, whole line and line break. */
+function panelImportEdits(sf, text) {
+  return sf.statements
+    .filter(statement => isImportFrom(statement, path => path === PANELS_PATH))
+    .map(statement => ({
+      start: statement.getStart(sf),
+      end: text[statement.end] === "\n" ? statement.end + 1 : statement.end,
+      text: "",
+    }))
 }
 
 /** Applies non-overlapping edits, last first so earlier offsets hold. */
@@ -438,7 +458,7 @@ function apply(text, edits) {
   const sorted = [...edits].sort((a, b) => b.start - a.start || b.end - a.end)
   for (let i = 1; i < sorted.length; i++)
     if (sorted[i].end > sorted[i - 1].start)
-      throw new Error("inline-adapters: overlapping edits")
+      throw new Error("rewrite-for-base: overlapping edits")
   return sorted.reduce(
     (out, e) => out.slice(0, e.start) + e.text + out.slice(e.end),
     text,

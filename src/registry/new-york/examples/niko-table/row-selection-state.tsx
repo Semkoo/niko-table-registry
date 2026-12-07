@@ -38,8 +38,8 @@ import {
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { exportTableToCSV } from "@/components/niko-table/filters/table-export-button"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Download, Trash2, UserSearch, SearchX } from "lucide-react"
 import {

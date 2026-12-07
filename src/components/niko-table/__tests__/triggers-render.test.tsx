@@ -1,57 +1,49 @@
 /**
  * Triggers take a `render` element (the Base UI spelling) in every base: the
  * element becomes the trigger instead of being nested inside a second button.
- * Runs against the source adapters (Base UI) and, in the `radix` Vitest
- * project (vitest.config.ts), inlined as the Radix build does
- * (scripts/inline-adapters.mjs, `render` -> `asChild`) on stock shadcn Radix
+ * Runs against the source's Base UI components and, in the `radix` Vitest
+ * project (vitest.config.ts), rewritten as the Radix build does
+ * (scripts/rewrite-for-base.mjs, `render` -> `asChild`) on stock shadcn Radix
  * components.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
-import {
-  Command,
-  CommandInput,
-  CommandList,
-} from "@/components/niko-table/adapters/command"
-import {
-  ContextMenu,
-  ContextMenuTrigger,
-} from "@/components/niko-table/adapters/context-menu"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu"
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/components/niko-table/adapters/dialog"
+} from "@/components/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetTitle,
-} from "@/components/niko-table/adapters/sheet"
+} from "@/components/ui/sheet"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 
 afterEach(cleanup)
 
-describe("adapter triggers take render", () => {
+describe("triggers take render", () => {
   it("renders the given element as the trigger", async () => {
     render(
       <Popover>
@@ -149,34 +141,5 @@ describe("checkbox takes indeterminate", () => {
         .getByRole("checkbox", { name: "Select all" })
         .getAttribute("aria-checked"),
     ).toBe("true")
-  })
-})
-
-// cmdk points the input's aria-labelledby at its own, empty label; an
-// empty labelledby falls through to aria-label (accname 1.2), which jsdom's
-// name lookup doesn't do yet, so these read the attribute.
-describe("command input", () => {
-  it("is named by its placeholder", () => {
-    render(
-      <Command>
-        <CommandInput placeholder="Category" />
-        <CommandList />
-      </Command>,
-    )
-    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
-      "Category",
-    )
-  })
-
-  it("keeps a name it is given", () => {
-    render(
-      <Command>
-        <CommandInput placeholder="Search..." aria-label="Search columns" />
-        <CommandList />
-      </Command>,
-    )
-    expect(screen.getByRole("combobox").getAttribute("aria-label")).toBe(
-      "Search columns",
-    )
   })
 })

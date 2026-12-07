@@ -31,7 +31,7 @@ import {
   type TableOptions,
   type Updater,
 } from "@tanstack/react-table"
-import { TooltipProvider } from "@/components/niko-table/adapters/tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import React from "react"
 import {

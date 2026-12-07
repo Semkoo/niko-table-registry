@@ -217,10 +217,6 @@ function CommandItem({
       className={className}
     >
       {children}
-      {/* shadcn's item appends its own check (for `data-checked`, which Niko
-          Table does not use); a command-shortcut slot is its switch to hide
-          it, so Niko Table's own trailing check stays at the right edge. */}
-      <span data-slot="command-shortcut" hidden />
     </AriaCommandItem>
   )
 }
