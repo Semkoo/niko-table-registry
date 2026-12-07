@@ -144,7 +144,7 @@ export function TableDraggableRow<TData extends RowData>({
   children,
   className,
   ref,
-  // Props a `ContextMenuTrigger render={row}` merges in (onContextMenu, style, ...).
+  // Props the context-menu trigger merges into the row (onContextMenu, style, ...).
   style: styleProp,
   ...rest
 }: TableDraggableRowProps<TData>) {
