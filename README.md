@@ -73,10 +73,10 @@ Merge into your project's `components.json`:
 pnpm dlx shadcn@latest add @niko-table/data-table
 ```
 
-URL fallback (no `components.json` change). It installs the Base UI version; on Radix UI, React Aria or UI SDK use `https://niko-table.com/r/<your style>/data-table.json` (for example `/r/ui-sdk-nova/data-table.json`):
+URL fallback (no `components.json` change). Replace `<your-style>` with the `style` value in your `components.json` (for example `base-nova`, `radix-nova`, `aria-nova` or `ui-sdk-nova`):
 
 ```bash
-pnpm dlx shadcn@latest add https://niko-table.com/r/data-table.json
+pnpm dlx shadcn@latest add https://niko-table.com/r/<your-style>/data-table.json
 ```
 
 The CLI does not support wildcards like `@niko-table/**`. List items explicitly or use [Install Everything](https://niko-table.com/getting-started/installation#install-everything).
