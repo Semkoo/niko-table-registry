@@ -2,7 +2,8 @@
 # Installs the locally built registry into a fresh Vite app for every shadcn
 # style, 4 at a time (about 10 minutes), and prints "<style> PASS|FAIL".
 # Run `pnpm run registry:build` first. Apps and logs stay in the printed folder.
-# `default` is expected to FAIL: 34 type errors in shadcn's old ui components.
+# `default` is expected to FAIL: 17 type errors (the log prints each twice) in
+# shadcn's old ui components. Exits 0 when nothing else fails.
 set -u
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
@@ -36,17 +37,49 @@ one() {
     echo "$style FAIL"
   fi
 }
-export -f one
-export REPO WORK
-
-echo "Apps and logs: $WORK"
-{
+styles() {
+  local base preset
   for base in base radix aria ui-sdk; do
     for preset in vega nova maia lyra mira luma rhea sera; do
       echo "$base-$preset"
     done
   done
   printf '%s\n' new-york new-york-v4 default
-} | xargs -P 4 -I{} bash -c 'one {}' | tee "$WORK/results.txt"
+}
 
-! grep -q ' FAIL$' "$WORK/results.txt"
+# True when the run reached its end and failed only on the known type errors
+# (and so the build). shortcut: counts errors, as line numbers move with edits.
+known_failure() {
+  awk '
+    $0 == "  PASS  smoke test" { finished = 1 }
+    /^  FAIL  typecheck \([0-9]+ errors\)$/ {
+      errors = substr($3, 2) + 0
+      if (errors >= 1 && errors <= 17) known = 1
+      else bad = 1
+      next
+    }
+    /^  FAIL  / && $0 != "  FAIL  build" { bad = 1 }
+    END { exit !(known && finished && !bad) }
+  ' "$1"
+}
+
+# A style with no result line counts as failed.
+check() {
+  local style status=0
+  for style in $(styles); do
+    grep -qx "$style PASS" "$WORK/results.txt" && continue
+    [ "$style" = default ] && grep -qx "default FAIL" "$WORK/results.txt" &&
+      known_failure "$WORK/logs/default.log" && continue
+    echo "Unexpected result: $style"
+    status=1
+  done
+  return $status
+}
+
+export -f one
+export REPO WORK
+
+echo "Apps and logs: $WORK"
+styles | xargs -P 4 -I{} bash -c 'one {}' | tee "$WORK/results.txt"
+
+check
