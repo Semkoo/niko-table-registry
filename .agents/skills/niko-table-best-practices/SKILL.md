@@ -41,7 +41,7 @@ Full docs and examples: **https://niko-table.com**. Registry: `https://niko-tabl
 - Code copied from a Niko Table example keeps its imports. On React Aria and UI SDK some point at `@/components/niko-table/adapters/<name>`: leave them.
 - That is the only case to import from `adapters/`. It is internal to Niko Table.
 - Base UI and Radix installs have no `adapters/` folder.
-- Updating: Base UI and Radix can update one item at a time. React Aria and UI SDK must reinstall all Niko Table items together.
+- Updating: Base UI and Radix can update one item at a time (except the filter menu and inline filter: update them together with `data-table`). React Aria and UI SDK must reinstall all Niko Table items together.
 
 ## Quick Reference
 

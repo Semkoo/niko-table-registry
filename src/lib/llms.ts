@@ -2,6 +2,7 @@
  * Builds /llms.txt (an index of every page) and /llms-full.txt (every docs
  * page as plain markdown) from the sidebar, so neither drifts from the site.
  */
+import { codeByBase } from "../../scripts/code-by-base.mjs"
 
 export type LlmsPage = { path: string; title: string; description?: string }
 
@@ -114,4 +115,60 @@ export function mdxToMarkdown(body: string) {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim()
+}
+
+// A tsx/jsx fence, indented (in a list) or not.
+const REACT_FENCE =
+  /^([ \t]*)(`{3,}|~{3,})((?:tsx|jsx)\b[^\n]*)\n([\s\S]*?)\n\1\2[ \t]*$/gm
+
+/** Markdown with each tsx/jsx block as Base UI installs it (no adapters). */
+async function baseUiCode(markdown: string) {
+  const blocks = await Promise.all(
+    [...markdown.matchAll(REACT_FENCE)].map(
+      async ([block, indent, fence, info, code]) => {
+        const source = code.replaceAll(`\n${indent}`, "\n").slice(indent.length)
+        const groups = await codeByBase(source, `snippet.${info.slice(0, 3)}`)
+        const base =
+          groups.find(group => group.bases.includes("base"))?.code ?? source
+        if (base === source) return [block, block]
+        const body = base.trimEnd().replace(/^(?=.)/gm, indent)
+        return [block, `${indent}${fence}${info}\n${body}\n${indent}${fence}`]
+      },
+    ),
+  )
+  const rewritten = new Map(blocks.map(([from, to]) => [from, to]))
+  return markdown.replace(REACT_FENCE, block => rewritten.get(block) ?? block)
+}
+
+/** llms-full.txt: every docs page as markdown, code as Base UI installs it. */
+export async function llmsFullText(
+  docs: readonly {
+    id: string
+    data: { title: string; description?: string }
+    body?: string
+  }[],
+  origin: string,
+) {
+  const pages = await Promise.all(
+    [...docs]
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map(async ({ id, data, body = "" }) => {
+        const path = slugPath(id)
+        const url = path === "/" ? `${origin}/` : `${origin}${path}`
+        const markdown = await baseUiCode(mdxToMarkdown(body))
+        return `# ${data.title}\n\nURL: ${url}\n\n${data.description ? `> ${data.description}\n\n` : ""}${markdown.replaceAll("](/", `](${origin}/`)}`
+      }),
+  )
+  return `# Niko Table: full documentation
+
+Every docs page as markdown. Index: ${origin}/llms.txt
+
+Imports: in your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on React Aria and UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI and Radix installs have no \`adapters/\` folder.
+
+The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: they show your base's code.
+
+---
+
+${pages.join("\n\n---\n\n")}
+`
 }

@@ -31,8 +31,11 @@ The short version of each release. For every technical detail, see the [full cha
 - **Import shadcn components from your own `components/ui`.** This is a breaking change. [Installation](/getting-started/installation#which-button-do-i-import)
   - The `components/niko-table/primitives/` folder is gone. Delete yours once nothing imports it.
   - **Base UI and Radix:** nothing replaces the folder, and you can update one item at a time.
+    - One exception: update the filter menu or inline filter together with `data-table` (see "URL filter helpers moved" below).
     - When you move your own imports to `components/ui`, remove the `DropdownMenuPanel` and `CommandPanel` wrappers, and give each `CommandInput` an `aria-label`.
     - On Radix, also change `render` to `asChild` on triggers and close buttons, and `indeterminate` to `checked="indeterminate"` on checkboxes.
+    - On Radix, add `collisionPadding={5}` to your popover and dropdown menu content, so popups keep a gap from the screen edge.
+    - If your `CommandItem` draws its own check, put `<span data-slot="command-shortcut" hidden />` inside it, so shadcn's extra check stays hidden.
   - **React Aria and UI SDK:** the folder is now `adapters/`. Reinstall all your Niko Table items together.
   - Code examples and manual install files on this site follow the base you pick.
 - **The filter menu lists every column with data.** This is a breaking change.
