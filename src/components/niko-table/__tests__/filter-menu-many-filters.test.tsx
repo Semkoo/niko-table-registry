@@ -117,3 +117,19 @@ describe("filter menu with several filters", () => {
     expect(document.body).toBeTruthy()
   })
 })
+
+it("disables Add filter and says why when no column is filterable", async () => {
+  const user = userEvent.setup()
+  render(
+    <DataTableRoot
+      data={rows}
+      columns={columns.map(c => ({ ...c, enableColumnFilter: false }))}
+    >
+      <DataTableFilterMenu />
+    </DataTableRoot>,
+  )
+  await user.click(screen.getByRole("button", { name: /filter/i }))
+  const add = await screen.findByRole("button", { name: /add filter/i })
+  expect(add).toHaveProperty("disabled", true)
+  expect(screen.getByText(/No filterable columns/)).toBeTruthy()
+})

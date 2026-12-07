@@ -731,7 +731,9 @@ export function TableFilterMenu<TData extends RowData>({
               >
                 {filters.length > 0
                   ? "Modify filters to refine your rows."
-                  : "Add filters to refine your rows."}
+                  : columns.length === 0
+                    ? "No filterable columns. Set enableColumnFilter: true on a column."
+                    : "Add filters to refine your rows."}
               </p>
             </div>
             {filters.length > 0 ? (
@@ -759,6 +761,7 @@ export function TableFilterMenu<TData extends RowData>({
                 className="rounded"
                 ref={addButtonRef}
                 onClick={onFilterAdd}
+                disabled={columns.length === 0}
                 title="Add a new filter"
               >
                 Add filter
