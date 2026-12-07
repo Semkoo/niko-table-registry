@@ -12,6 +12,9 @@
  *   (a swapped primitive's component stays only if an item file imports it);
  * - npm dependencies the swapped primitives import.
  *
+ * Then every build, the default included, drops the primitives that only pass
+ * a shadcn component through: its files import `@/components/ui/<x>` instead.
+ *
  * public/_redirects serves each at /r/<base>-<style>/<name>.json, so a
  * registry URL of https://niko-table.com/r/{style}/{name}.json picks the right
  * build for every shadcn style. Deterministic: a second run writes the same
@@ -91,6 +94,107 @@ function uiImports(source) {
 
 const packageName = dep => dep.replace(/(?!^)@.*$/, "")
 
+/** True when a primitive only re-exports `@/components/ui/<name>`. */
+export function isPassThrough(source, name) {
+  const code = source
+    .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$|^"use client"$/gm, "")
+    .trim()
+  const match =
+    /^import \{([^}]*)\} from "@\/components\/ui\/([a-z-]+)"\s+export \{([^}]*)\}$/.exec(
+      code,
+    )
+  if (!match || match[2] !== name) return false
+  const names = list =>
+    list
+      .split(",")
+      .map(part => part.trim())
+      .filter(Boolean)
+      .sort()
+      .join()
+  return names(match[1]) === names(match[3])
+}
+
+/** Points imports of the `names` primitives at the shadcn component. */
+export function cleanImports(source, names) {
+  return source.replace(
+    /"@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+    (specifier, name) =>
+      names.has(name) ? `"@/components/ui/${name}"` : specifier,
+  )
+}
+
+/** Names of the primitives in `items` that are pass-throughs. */
+function passThroughs(items) {
+  const names = new Set()
+  for (const file of items.flatMap(item => item.files)) {
+    const name = PRIMITIVE_PATH.exec(file.path)?.[1].replace(/\.tsx$/, "")
+    if (name && isPassThrough(file.content, name)) names.add(name)
+  }
+  return names
+}
+
+/** `{ base: [names] }`: the primitives each build does not ship (for the docs). */
+export function passThroughByBase() {
+  const source = join(repo, "src/components/niko-table/primitives")
+  const dirs = [
+    ["base", source],
+    ...VARIANTS.map(v => [v.base, join(repo, v.primitives)]),
+  ]
+  return Object.fromEntries(
+    dirs.map(([base, dir]) => [
+      base,
+      readdirSync(source)
+        .map(file => file.replace(/\.tsx$/, ""))
+        .filter(name => {
+          const swap = join(dir, `${name}.tsx`)
+          const path = existsSync(swap) ? swap : join(source, `${name}.tsx`)
+          return isPassThrough(readFileSync(path, "utf8"), name)
+        }),
+    ]),
+  )
+}
+
+function withoutPassThroughs(files, names) {
+  return files.filter(
+    file => !names.has(PRIMITIVE_PATH.exec(file.path)?.[1].slice(0, -4)),
+  )
+}
+
+/**
+ * Writes one build to `out`. Dependencies are left alone: the item that shipped
+ * a dropped primitive still lists its shadcn component.
+ */
+function writeBuild(out, index, items) {
+  const names = passThroughs(items)
+  const write = (name, json) =>
+    writeFileSync(
+      join(out, `${name}.json`),
+      JSON.stringify(json, null, 2) + "\n",
+    )
+  items.forEach((item, i) =>
+    write(index.items[i].name, {
+      ...item,
+      files: withoutPassThroughs(item.files, names).map(file => ({
+        ...file,
+        content: cleanImports(file.content, names),
+      })),
+    }),
+  )
+  write("registry", {
+    ...index,
+    items: index.items.map((entry, i) => ({
+      ...entry,
+      ...(entry.files
+        ? { files: withoutPassThroughs(entry.files, names) }
+        : {}),
+      ...(items[i].dependencies ? { dependencies: items[i].dependencies } : {}),
+      ...(items[i].registryDependencies
+        ? { registryDependencies: items[i].registryDependencies }
+        : {}),
+    })),
+  })
+}
+
 function variantItem(item, variant, dir, swapped) {
   const files = item.files.map(file => {
     const match = PRIMITIVE_PATH.exec(file.path)
@@ -144,7 +248,7 @@ function variantItem(item, variant, dir, swapped) {
   }
 }
 
-function buildVariant(index, variant) {
+function buildVariant(index, defaults, variant) {
   const dir = join(repo, variant.primitives)
   const out = join(repo, "public", variant.out)
   // shadcn components this variant has a primitive for (one file per name).
@@ -155,39 +259,8 @@ function buildVariant(index, variant) {
   )
   rmSync(out, { recursive: true, force: true })
   mkdirSync(out, { recursive: true })
-  // Driven by the index (not the folder), so a stale public/r file is never
-  // republished in a variant.
-  const items = index.items.map(({ name }) => {
-    const path = join(DEFAULT_DIR, `${name}.json`)
-    if (!existsSync(path)) throw new Error(`public/r/${name}.json is missing`)
-    const item = variantItem(
-      JSON.parse(readFileSync(path, "utf8")),
-      variant,
-      dir,
-      swapped,
-    )
-    writeFileSync(
-      join(out, `${name}.json`),
-      JSON.stringify(item, null, 2) + "\n",
-    )
-    return item
-  })
-  // Namespace index for `shadcn search / list / view` on <base>-* styles:
-  // the same entries, with each item's variant dependencies.
-  const variantIndex = {
-    ...index,
-    items: index.items.map((entry, i) => ({
-      ...entry,
-      ...(items[i].dependencies ? { dependencies: items[i].dependencies } : {}),
-      ...(items[i].registryDependencies
-        ? { registryDependencies: items[i].registryDependencies }
-        : {}),
-    })),
-  }
-  writeFileSync(
-    join(out, "registry.json"),
-    JSON.stringify(variantIndex, null, 2) + "\n",
-  )
+  const items = defaults.map(item => variantItem(item, variant, dir, swapped))
+  writeBuild(out, index, items)
   console.log(
     `✔ Built ${items.length} ${variant.base} items and registry.json in public/${variant.out}.`,
   )
@@ -197,7 +270,21 @@ function main() {
   const index = JSON.parse(
     readFileSync(join(DEFAULT_DIR, "registry.json"), "utf8"),
   )
-  for (const variant of VARIANTS) buildVariant(index, variant)
+  // Driven by the index (not the folder), so a stale public/r file is never
+  // republished in a variant.
+  const defaults = index.items.map(({ name }) => {
+    const path = join(DEFAULT_DIR, `${name}.json`)
+    if (!existsSync(path)) throw new Error(`public/r/${name}.json is missing`)
+    return JSON.parse(readFileSync(path, "utf8"))
+  })
+  // The variants are built from shadcn's output, which this script rewrites.
+  const raw = defaults.some(item =>
+    item.files.some(file => file.path.endsWith("/primitives/button.tsx")),
+  )
+  if (!raw)
+    throw new Error("public/r is already rewritten: run `shadcn build` first")
+  for (const variant of VARIANTS) buildVariant(index, defaults, variant)
+  writeBuild(DEFAULT_DIR, index, defaults)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main()

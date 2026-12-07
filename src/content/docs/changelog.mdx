@@ -28,6 +28,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
+- **Installed code imports your shadcn components directly.** The `primitives/` folder now holds only the files your base needs. [Installation](/getting-started/installation)
+  - You can delete the old pass-through files once nothing imports them.
+  - Code examples on this site follow the base you pick.
 - **The filter menu lists every column with data.** This is a breaking change.
   - It now follows the same rule as the [inline filter](/examples/advanced-inline-table).
   - To leave a column out, set `enableColumnFilter: false` on it.

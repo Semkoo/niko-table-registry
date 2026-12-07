@@ -78,8 +78,8 @@ const fileContents = (
     {BASES.map(({ value, label }) => (
       <span data-base-only={value}>
         {value === "base"
-          ? "This code is the same on every base."
-          : `This code is the same on ${label}. Copy it as is.`}
+          ? "Copy it as is."
+          : `The imports match ${label}. Copy it as is.`}
       </span>
     ))}
   </p>

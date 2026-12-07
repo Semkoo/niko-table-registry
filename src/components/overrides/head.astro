@@ -5,6 +5,8 @@ import { ogImagePath } from "@/lib/og-image"
 import { pagePath } from "@/lib/page-path"
 import { buildGraph } from "@/lib/structured-data"
 import { faq } from "@/data/faq"
+import { passThroughByBase } from "../../../scripts/build-registry-variants.mjs"
+const passThrough = passThroughByBase()
 const { head } = Astro.locals.starlightRoute
 const { title, description } = Astro.locals.starlightRoute.entry.data
 const pathname = pagePath(Astro.url.pathname)
@@ -114,6 +116,43 @@ const ogImageAlt = isHomePage
       ? base
       : "base"
   } catch {}
+</script>
+{/*
+    Code blocks are written with primitives/ imports. A base that does not ship
+    one imports the shadcn component, so show (and copy) that for the picked base.
+  */}
+<script is:inline define:vars={{ passThrough }}>
+  ;(() => {
+    const SPECIFIER = /@\/components\/niko-table\/primitives\/([a-z-]+)/g
+    const originals = new Map()
+    const apply = () => {
+      const names = passThrough[document.documentElement.dataset.base || "base"]
+      for (const [node, [attr, original]] of originals) {
+        const text = original.replace(SPECIFIER, (specifier, name) =>
+          names.includes(name) ? `@/components/ui/${name}` : specifier,
+        )
+        if (attr) node.setAttribute(attr, text)
+        else node.textContent = text
+      }
+    }
+    const run = () => {
+      for (const block of document.querySelectorAll(".expressive-code")) {
+        for (const span of block.querySelectorAll("pre span"))
+          if (!span.children.length && span.textContent.match(SPECIFIER))
+            originals.set(span, [null, span.textContent])
+        for (const button of block.querySelectorAll("[data-code]"))
+          if (button.dataset.code.match(SPECIFIER))
+            originals.set(button, ["data-code", button.dataset.code])
+      }
+      apply()
+      new MutationObserver(apply).observe(document.documentElement, {
+        attributeFilter: ["data-base"],
+      })
+    }
+    if (document.readyState === "loading")
+      document.addEventListener("DOMContentLoaded", run, { once: true })
+    else run()
+  })()
 </script>
 {/*
     Persist theme-black sidebar scroll across MPA navigations.

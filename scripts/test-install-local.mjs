@@ -50,7 +50,7 @@ import { createServer } from "node:http"
 import os from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
-import { VARIANTS } from "./build-registry-variants.mjs"
+import { cleanImports, VARIANTS } from "./build-registry-variants.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const LIVE = "https://niko-table.com/"
@@ -316,6 +316,19 @@ async function main() {
       // Outside src/, so the app's own typecheck and build never see it.
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
+      // Pass-through primitives are not installed; use the shadcn component.
+      const test = join(dir, "smoke.test.tsx")
+      const absent = new Set(
+        readdirSync(join(repo, "src/components/niko-table/primitives"))
+          .map(file => file.replace(/\.tsx$/, ""))
+          .filter(
+            name =>
+              !existsSync(
+                join(app, `src/components/niko-table/primitives/${name}.tsx`),
+              ),
+          ),
+      )
+      writeFileSync(test, cleanImports(readFileSync(test, "utf8"), absent))
       const add = pm === "npm" ? ["install", "-D"] : ["add", "-D"]
       const deps = await run(pm, [...add, ...SMOKE_DEPS], app)
       results.push(["install smoke test deps", deps.code === 0])

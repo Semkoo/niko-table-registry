@@ -5,7 +5,7 @@
  * primitives swapped in. public/_redirects routes /r/{style}/<name>.json to
  * the right one. Run `pnpm run registry:build` after changing an item.
  */
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import registry from "../../../registry.json"
@@ -14,6 +14,8 @@ import {
   resolveRequest,
 } from "../../../scripts/test-install-local.mjs"
 import {
+  cleanImports,
+  isPassThrough,
   npmImports,
   VARIANTS,
 } from "../../../scripts/build-registry-variants.mjs"
@@ -32,35 +34,70 @@ const built = (dir: string, name: string): BuiltItem =>
   JSON.parse(read(`public/${dir}/${name}.json`))
 const names = registry.items.map(item => [item.name] as const)
 
+const SOURCE = "src/components/niko-table/primitives"
+const PRIMITIVES = readdirSync(join(REPO, SOURCE))
+
+/** The primitive files a build uses, and the ones that only pass through. */
+const build = (dir?: string) => {
+  const content = new Map(
+    PRIMITIVES.map(file => {
+      const swap = dir && `${dir}/${file}`
+      return [
+        file,
+        read(swap && existsSync(join(REPO, swap)) ? swap : `${SOURCE}/${file}`),
+      ]
+    }),
+  )
+  const passThrough = new Set(
+    PRIMITIVES.map(file => file.replace(/\.tsx$/, "")).filter(name =>
+      isPassThrough(content.get(`${name}.tsx`)!, name),
+    ),
+  )
+  return { content, passThrough }
+}
+
+/** No file of a built item is, or imports, a pass-through primitive. */
+const expectClean = (item: BuiltItem, dir?: string) => {
+  const { content, passThrough } = build(dir)
+  for (const file of item.files) {
+    const match = PRIMITIVE.exec(file.path)
+    if (match) {
+      expect(passThrough).not.toContain(match[1].replace(/\.tsx$/, ""))
+      expect(file.content).toBe(
+        cleanImports(content.get(match[1])!, passThrough),
+      )
+    }
+    expect(cleanImports(file.content, passThrough)).toBe(file.content)
+  }
+}
+
 describe.each(names)("%s default build", name => {
-  it("ships the source primitives and default URLs", () => {
+  it("ships only the primitives that do something, with default URLs", () => {
     const item = built("r", name)
-    for (const file of item.files)
-      if (PRIMITIVE.test(file.path)) expect(file.content).toBe(read(file.path))
+    expectClean(item)
     for (const dep of item.registryDependencies ?? [])
       for (const { out } of VARIANTS) expect(dep).not.toContain(`/${out}/`)
   })
 })
 
-describe.each(VARIANTS)("$base build ($out)", variant => {
-  const swapped = (file: string) =>
-    existsSync(join(REPO, variant.primitives, file))
+describe("isPassThrough", () => {
+  it("is true only for a bare re-export of the same component", () => {
+    const { passThrough } = build()
+    expect(passThrough).toContain("button")
+    expect(passThrough).not.toContain("dropdown-menu")
+    expect(build("registry-aria/niko-table/primitives").passThrough.size).toBe(
+      0,
+    )
+  })
+})
 
+describe.each(VARIANTS)("$base build ($out)", variant => {
   it.each(names)("%s swaps only the primitives", name => {
     expect(existsSync(join(REPO, `public/${variant.out}/${name}.json`))).toBe(
       true,
     )
-    const item = built("r", name)
     const out = built(variant.out, name)
-    expect(out.files.map(f => f.path)).toEqual(item.files.map(f => f.path))
-    out.files.forEach((file, i) => {
-      const match = PRIMITIVE.exec(file.path)
-      if (!match || (!variant.complete && !swapped(match[1])))
-        return expect(file.content).toBe(item.files[i].content)
-      expect(file.content).toBe(read(`${variant.primitives}/${match[1]}`))
-      // A swap identical to the source file swaps nothing.
-      expect(file.content, `${file.path} is swapped`).not.toBe(read(file.path))
-    })
+    expectClean(out, variant.primitives)
     for (const dep of out.registryDependencies ?? [])
       expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
     const packages = new Set(
