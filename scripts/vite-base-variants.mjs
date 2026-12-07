@@ -7,7 +7,9 @@
  *   (scripts/sync-preview-ui.mjs) when it exists;
  * - `@/components/niko-table/adapters/<name>` resolves to that base's swap
  *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
- *   ships) when it exists;
+ *   ships) when it exists; a base the registry builds `inline` (Radix) has
+ *   none: `inlineAdaptersPlugin` writes the adapters into each file first,
+ *   as the registry build does;
  * - everything else resolves as usual.
  *
  * `?base=<base>` is carried to every project source file in the graph (never
@@ -17,6 +19,7 @@
 import { existsSync } from "node:fs"
 import { join, sep } from "node:path"
 import { VARIANTS } from "./build-registry-variants.mjs"
+import { inlineAdapters } from "./inline-adapters.mjs"
 
 const QUERY = /[?&]base=([a-z-]+)/
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/
@@ -39,7 +42,8 @@ export function swapFor(repo, base, source, exists = existsSync) {
   const primitive = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/.exec(
     source,
   )
-  if (primitive) file = join(repo, variant.adapters, `${primitive[1]}.tsx`)
+  if (primitive && variant.adapters)
+    file = join(repo, variant.adapters, `${primitive[1]}.tsx`)
   return file && exists(file) ? file : undefined
 }
 
@@ -75,6 +79,27 @@ export function baseVariants({ repo }) {
       })
       if (!resolved || resolved.external) return resolved
       return { ...resolved, id: tag(repo, resolved.id, base) }
+    },
+  }
+}
+
+/**
+ * Vite plugin: writes the adapters into each project source file for `base`
+ * ("base" or "radix"), as the registry build does (scripts/inline-adapters.mjs).
+ * Only files compiled for that base (`?base=<base>`), unless `tagged` is
+ * false: then every project source file (the Vitest `radix` project).
+ */
+export function inlineAdaptersPlugin(base, { tagged = true } = {}) {
+  return {
+    name: `niko-table:inline-adapters-${base}`,
+    enforce: "pre",
+    transform(code, id) {
+      const [path] = id.split("?")
+      if (tagged ? baseOf(id) !== base : id.includes("?")) return null
+      if (path.includes(`${sep}node_modules${sep}`) || !SOURCE.test(path))
+        return null
+      if (!code.includes("@/components/niko-table/adapters/")) return null
+      return { code: inlineAdapters(code, base, path), map: null }
     },
   }
 }

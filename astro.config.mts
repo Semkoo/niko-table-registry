@@ -5,7 +5,10 @@ import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
-import { baseVariants } from "./scripts/vite-base-variants.mjs"
+import {
+  baseVariants,
+  inlineAdaptersPlugin,
+} from "./scripts/vite-base-variants.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
 import { readLastmod } from "./scripts/sitemap-lastmod.mjs"
 import { sidebar } from "./src/data/sidebar"
@@ -195,7 +198,12 @@ export default defineConfig({
   ],
   vite: {
     // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
-    plugins: [baseVariants({ repo: import.meta.dirname }), tailwindcss()],
+    // Radix has no adapter folder: its previews inline them, like its build.
+    plugins: [
+      baseVariants({ repo: import.meta.dirname }),
+      inlineAdaptersPlugin("radix"),
+      tailwindcss(),
+    ],
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,
     // which rejects some valid-in-browser selectors emitted by dependencies.
     // Keep esbuild (Astro 6 / Vite 7 behavior) to avoid breaking the build.

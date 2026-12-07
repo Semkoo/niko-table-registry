@@ -2,8 +2,9 @@
  * Triggers take a `render` element (the Base UI spelling) in every base: the
  * element becomes the trigger instead of being nested inside a second button.
  * Runs against the source primitives (Base UI) and, in the `radix` Vitest
- * project (vitest.config.ts), against the Radix build's primitives
- * (registry-radix, `render` -> `asChild`) on stock shadcn Radix components.
+ * project (vitest.config.ts), inlined as the Radix build does
+ * (scripts/inline-adapters.mjs, `render` -> `asChild`) on stock shadcn Radix
+ * components.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"

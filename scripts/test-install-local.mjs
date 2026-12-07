@@ -51,6 +51,7 @@ import os from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { cleanImports, VARIANTS } from "./build-registry-variants.mjs"
+import { inlineAdapters } from "./inline-adapters.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const LIVE = "https://niko-table.com/"
@@ -316,8 +317,12 @@ async function main() {
       // Outside src/, so the app's own typecheck and build never see it.
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
-      // Pass-through primitives are not installed; use the shadcn component.
-      const test = join(dir, "smoke.test.tsx")
+      // Primitives not installed (pass-throughs, or every one on an inline
+      // base) become the shadcn component; on an inline base the smoke test
+      // is inlined as the registry build does.
+      const inline =
+        args.base === "base" ||
+        VARIANTS.some(v => v.base === args.base && v.inline)
       const absent = new Set(
         readdirSync(join(repo, "src/components/niko-table/adapters"))
           .map(file => file.replace(/\.tsx$/, ""))
@@ -328,7 +333,16 @@ async function main() {
               ),
           ),
       )
-      writeFileSync(test, cleanImports(readFileSync(test, "utf8"), absent))
+      for (const name of ["smoke.test.tsx", "legacy.test.tsx"]) {
+        const test = join(dir, name)
+        const source = readFileSync(test, "utf8")
+        writeFileSync(
+          test,
+          inline && name === "smoke.test.tsx"
+            ? inlineAdapters(source, args.base, test)
+            : cleanImports(source, absent),
+        )
+      }
       const add = pm === "npm" ? ["install", "-D"] : ["add", "-D"]
       const deps = await run(pm, [...add, ...SMOKE_DEPS], app)
       results.push(["install smoke test deps", deps.code === 0])

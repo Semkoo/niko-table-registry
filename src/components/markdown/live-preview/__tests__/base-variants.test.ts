@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest"
 import {
   baseOf,
   baseVariants,
+  inlineAdaptersPlugin,
   swapFor,
   tag,
 } from "../../../../../scripts/vite-base-variants.mjs"
@@ -44,10 +45,26 @@ describe("base variant resolver", () => {
     expect(
       swapFor(REPO, "aria", "@/components/niko-table/adapters/button"),
     ).toBe(at("registry-aria/niko-table/adapters/button.tsx"))
-    // The Radix build keeps the Base UI-shaped button.
+    // The Radix build has no adapter folder (inlineAdaptersPlugin).
     expect(
-      swapFor(REPO, "radix", "@/components/niko-table/adapters/button"),
+      swapFor(REPO, "radix", "@/components/niko-table/adapters/popover"),
     ).toBeUndefined()
+  })
+
+  it("inlines the adapters into files compiled for its base only", () => {
+    const plugin = inlineAdaptersPlugin("radix")
+    const code = `import { PopoverTrigger } from "@/components/niko-table/adapters/popover"\nexport const x = <PopoverTrigger render={<b />}>go</PopoverTrigger>\n`
+    const out = plugin.transform(code, `${at("src/a.tsx")}?base=radix`)
+    expect(out?.code).toContain(`from "@/components/ui/popover"`)
+    expect(out?.code).toContain(`<PopoverTrigger asChild><b>go</b>`)
+    expect(plugin.transform(code, at("src/a.tsx"))).toBeNull()
+    expect(plugin.transform(code, `${at("src/a.tsx")}?base=aria`)).toBeNull()
+    expect(
+      inlineAdaptersPlugin("radix", { tagged: false }).transform(
+        code,
+        at("src/a.tsx"),
+      )?.code,
+    ).toContain("asChild")
   })
 
   it("leaves Base UI and everything else alone", () => {

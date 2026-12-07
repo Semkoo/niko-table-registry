@@ -4,6 +4,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
+import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { inlineAdapters } from "../../../scripts/inline-adapters.mjs"
 
@@ -50,6 +51,20 @@ function sourceFiles() {
     ...walk(join(REPO, "src/registry/new-york")),
   ]
 }
+
+/** Syntax errors in `code`, parsed as its file's kind (TS or TSX). */
+const syntaxErrors = (code: string, fileName: string) =>
+  (
+    ts.createSourceFile(
+      fileName,
+      code,
+      ts.ScriptTarget.Latest,
+      false,
+      fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    ) as unknown as { parseDiagnostics: ts.Diagnostic[] }
+  ).parseDiagnostics.map(d =>
+    ts.flattenDiagnosticMessageText(d.messageText, "\n"),
+  )
 
 const radix = (code: string) => inlineAdapters(code, "radix", "x.tsx")
 const squash = (s: string) => s.replace(/\s+/g, " ")
@@ -173,6 +188,7 @@ describe("inlineAdapters", () => {
       for (const base of ["base", "radix"] as const) {
         const out = inlineAdapters(readFileSync(file, "utf8"), base, file)
         expect(out, file).not.toContain("niko-table/adapters")
+        expect(syntaxErrors(out, file), `${base}: ${file}`).toEqual([])
         if (base === "radix")
           expect(out, file).not.toMatch(/(Trigger|Close)\s[^>]*\brender=/)
       }

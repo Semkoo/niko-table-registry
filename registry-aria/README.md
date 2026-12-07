@@ -6,7 +6,8 @@ shadcn/ui ships three bases: Radix, Base UI and React Aria. Niko Table's source
 (`src/components/niko-table`) is Base UI-shaped. Every shadcn component whose
 version on another base has a different shape is imported through one small file
 in `src/components/niko-table/adapters/`; this folder holds the React Aria
-version of each of those files (`registry-radix/` holds the Radix ones).
+version of each of those files (the Base UI and Radix builds ship none: the
+build writes them into their call sites, `scripts/inline-adapters.mjs`).
 Everything else is the same source on every base.
 
 ## Swapped files

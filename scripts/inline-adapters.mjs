@@ -4,7 +4,7 @@
  * `@/components/niko-table/adapters/<name>` import becomes
  * `@/components/ui/<name>`, and each call of an adapter that does more than
  * re-export is rewritten to what the adapter would render (see
- * src/components/niko-table/adapters and registry-radix/niko-table/adapters).
+ * src/components/niko-table/adapters).
  *
  * Splices text at AST positions, never reprints. A shape it cannot rewrite
  * safely throws `<fileName>:<line>: <why>` instead of writing wrong code.

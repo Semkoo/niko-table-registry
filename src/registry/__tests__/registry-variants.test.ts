@@ -127,6 +127,16 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
   })
 })
 
+it.each(["r", "r-radix"])("%s ships no adapter", dir => {
+  for (const [name] of names)
+    for (const file of built(dir, name).files) {
+      expect(file.path).not.toContain("/adapters/")
+      expect(file.content, `${name}: ${file.path}`).not.toContain(
+        "niko-table/adapters",
+      )
+    }
+})
+
 describe("React Aria build", () => {
   it.each(names)("%s uses shadcn's aria command, not cmdk", name => {
     const aria = built("r-aria", name)
