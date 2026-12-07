@@ -3,16 +3,23 @@ import {
   getManualInstallationFiles,
   groupFilesByDirectory,
 } from "@/lib/manual-installation-files"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+import { BASES } from "@/components/markdown/base-switch/bases"
 import { ManualInstallationCodeInternal } from "./_manual-installation-code-internal"
 
 // Only the file manifest is serialized into the island. Source and highlighted
-// markup are fetched per file from /manual-install/<path>.json on expand.
-const filesByDirectory = groupFilesByDirectory(
-  await getManualInstallationFiles(),
+// markup are fetched per file from /manual-install/<base>/<path>.json on expand.
+const filesByBase = Object.fromEntries(
+  await Promise.all(
+    BASES.map(async ({ value }) => [
+      value,
+      groupFilesByDirectory(await getManualInstallationFiles(value)),
+    ]),
+  ),
 )
 ---
 
-<ManualInstallationCodeInternal
-  filesByDirectory={filesByDirectory}
-  client:load
-/>
+<div class="not-content flex justify-end">
+  <BaseSwitch client:load />
+</div>
+<ManualInstallationCodeInternal filesByBase={filesByBase} client:load />

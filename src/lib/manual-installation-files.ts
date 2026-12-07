@@ -2,11 +2,16 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { codeToHtml } from "shiki"
 
+import type { Base } from "@/components/markdown/base-switch/bases"
+import { VARIANTS } from "../../scripts/build-registry-variants.mjs"
+import { codeByBase } from "../../scripts/code-by-base.mjs"
+
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
 // Tests are ours, not part of what users copy: they import vitest and
-// testing-library, which the user's app may not have.
-const EXCLUDED_FILES = ["README.md", "__tests__"]
+// testing-library, which the user's app may not have. The panel markers are
+// dropped on Base UI and Radix and come from the adapters elsewhere.
+const EXCLUDED_FILES = ["README.md", "__tests__", "panels.tsx"]
 
 export type ManualInstallationFile = {
   /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */
@@ -33,7 +38,7 @@ async function readComponentFiles(
     const fullPath = path.join(dir, entry.name)
 
     if (entry.isDirectory()) {
-      files.push(...(await readComponentFiles(fullPath, baseDir)))
+      files.unshift(...(await readComponentFiles(fullPath, baseDir)))
       continue
     }
 
@@ -42,7 +47,7 @@ async function readComponentFiles(
       (entry.name.endsWith(".tsx") || entry.name.endsWith(".ts"))
     ) {
       const id = path.relative(baseDir, fullPath).replace(/\\/g, "/")
-      files.push({
+      files.unshift({
         id,
         path: `${DISPLAY_PREFIX}/${id}`,
         content: await fs.readFile(fullPath, "utf-8"),
@@ -53,10 +58,34 @@ async function readComponentFiles(
   return files
 }
 
-export async function getManualInstallationFiles(): Promise<
-  ManualInstallationFile[]
-> {
-  return readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)
+// codeByBase works out every base at once: keep it for the other three calls.
+const byBase = new Map<string, ReturnType<typeof codeByBase>>()
+
+/** The files one base's users copy, with the code the CLI installs for it. */
+export async function getManualInstallationFiles(
+  base: Base,
+): Promise<ManualInstallationFile[]> {
+  const files = await Promise.all(
+    (await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)).map(
+      async file => {
+        const key = `${file.id}\n${file.content}`
+        const groups = byBase.get(key) ?? codeByBase(file.content, file.id)
+        byBase.set(key, groups)
+        // Every base is in exactly one group.
+        const code = (await groups).find(g => g.bases.includes(base))?.code
+        if (code === undefined) throw new Error(`${file.id}: no ${base} code`)
+        return { ...file, content: code }
+      },
+    ),
+  )
+  // The base's own adapters, as the CLI installs them (never rewritten),
+  // first, where `adapters/` sorts.
+  const adapters = VARIANTS.find(variant => variant.base === base)?.adapters
+  if (adapters)
+    files.unshift(
+      ...(await readComponentFiles(adapters, path.dirname(adapters))),
+    )
+  return files
 }
 
 /**

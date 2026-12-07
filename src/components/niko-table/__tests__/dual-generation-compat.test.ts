@@ -177,7 +177,7 @@ describe("dual-generation (Radix + Base UI) compatibility", () => {
 
   /**
    * Triggers take `render`, the Base UI spelling. The Radix translation to
-   * `asChild` lives in `registry-radix/`, outside this source.
+   * `asChild` is done by the build (scripts/rewrite-for-base.mjs).
    * `DataTableAsideTrigger` keeps its own `asChild` prop: that is Niko
    * Table's API, not a primitive's.
    */

@@ -131,21 +131,15 @@ const KNOWN_ISSUES = new Map([
   [
     "ui-sdk Price range slider",
     {
-      // Only the first thumb is reported, from its first value (0) on
-      // the 0..2500 range; any other slider problem still fails.
+      // Both thumbs, and nothing else: any other slider problem still fails.
       expect: [
         /thumb-0\[role=slider\]: has no accessible name;/,
-        /thumb-0\[role=slider\]: Arrow(Up|Right) should raise the value from 0, but it's 0 \(/,
-        /thumb-0\[role=slider\]: Arrow(Down|Left) should lower the value from 0, but it's 0 \(/,
-        /thumb-0\[role=slider\]: End should set the value to its maximum, 2500, but it's 0 \(/,
+        /thumb-1\[role=slider\]: has no accessible name;/,
       ],
       reason:
-        "UI SDK 0.1.0-beta.24: (1) the thumb's native range input keeps " +
-        "its first value (`.value` never follows; aria-valuetext does), " +
-        "and the slider sets no aria-valuenow, so the value read back " +
-        "never moves; (2) shadcn's UI SDK slider gives no way to name the " +
-        "thumbs from the root (a root aria-labelledby is not passed on). " +
-        "Upstream UI SDK; naming would need a UI SDK slider primitive.",
+        "shadcn's UI SDK slider gives no way to name the thumbs from the " +
+        "root (a root aria-labelledby is not passed on). Upstream; naming " +
+        "would need a UI SDK slider adapter.",
     },
   ],
 ])

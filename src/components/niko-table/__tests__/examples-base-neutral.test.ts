@@ -6,39 +6,26 @@
  * install step ships would still work in the site. Checked: the example
  * files and the tsx/jsx code blocks in the docs pages.
  *
- * - Trigger-bearing shadcn components come from
- *   `@/components/niko-table/primitives/<name>` (each base's build swaps them,
- *   so `render` and `indeterminate` work everywhere), never `@/components/ui`.
- * - `indeterminate` only with Niko Table's checkbox primitive.
+ * - shadcn components come from `@/components/ui/<name>`, never an adapters
+ *   folder: each base's build rewrites them (scripts/rewrite-for-base.mjs),
+ *   so `render` and `indeterminate` work everywhere.
+ * - `indeterminate` only on shadcn's checkbox, which the Radix build rewrites.
  * - shadcn `tabs` is not used: React Aria's Tabs take different props.
  * - Open state is styled with `aria-expanded`, which every base sets;
  *   `data-panel-open` (Base UI) and `data-[state=open]` (Radix) are not.
- * - Every primitive a source imports is shipped by `data-table-core` or by an
- *   item its docs page tells readers to install.
+ * - On React Aria and UI SDK, every adapter a source's imports point at is
+ *   shipped by `data-table-core` or by an item its docs page tells readers to
+ *   install.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import registry from "../../../../registry.json"
+import { adapterNames } from "../../../../scripts/build-registry-variants.mjs"
 
 const REPO = join(__dirname, "../../../..")
 const EXAMPLES = join(REPO, "src/registry/new-york/examples/niko-table")
 const DOCS = join(REPO, "src/content/docs")
-
-const PRIMITIVES = [
-  "button",
-  "calendar",
-  "checkbox",
-  "command",
-  "context-menu",
-  "dialog",
-  "dropdown-menu",
-  "popover",
-  "select",
-  "sheet",
-  "slider",
-  "tooltip",
-]
 
 function mdxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap(entry => {
@@ -93,19 +80,27 @@ const SOURCES: Source[] = [
   }),
 ]
 
-/** Primitives an item ships, its registry dependencies included. */
-function shippedBy(name: string, seen = new Set<string>()): Set<string> {
-  const item = registry.items.find(i => i.name === name)
-  if (!item || seen.has(name)) return new Set()
+/** Adapters an item ships in build `dir`, its registry dependencies included. */
+function shippedBy(
+  dir: string,
+  name: string,
+  seen = new Set<string>(),
+): Set<string> {
+  if (seen.has(name) || !registry.items.some(i => i.name === name))
+    return new Set()
+  const item: {
+    files: { path: string }[]
+    registryDependencies?: string[]
+  } = JSON.parse(readFileSync(join(REPO, `public/${dir}/${name}.json`), "utf8"))
   seen.add(name)
   const shipped = new Set(
     item.files
-      .map(f => /niko-table\/primitives\/([a-z-]+)\.tsx$/.exec(f.path)?.[1])
+      .map(f => /niko-table\/adapters\/([a-z-]+)\.tsx$/.exec(f.path)?.[1])
       .filter((p): p is string => p != null),
   )
   for (const dep of item.registryDependencies ?? []) {
-    const nested = /\/r\/([a-z-]+)\.json$/.exec(dep)?.[1]
-    if (nested) for (const p of shippedBy(nested, seen)) shipped.add(p)
+    const nested = /\/r(?:-[a-z-]+)?\/([a-z-]+)\.json$/.exec(dep)?.[1]
+    if (nested) for (const p of shippedBy(dir, nested, seen)) shipped.add(p)
   }
   return shipped
 }
@@ -122,18 +117,17 @@ describe("examples are base-neutral", () => {
     expect(SOURCES.some(s => s.name.endsWith(".mdx"))).toBe(true)
   })
 
-  it("import trigger-bearing components through niko-table primitives", () => {
-    const direct = new RegExp(
-      `from "@/components/ui/(${PRIMITIVES.join("|")})"`,
-    )
-    expect(offenders(({ text }) => direct.test(text))).toEqual([])
+  it("import shadcn components from components/ui, never adapters", () => {
+    expect(
+      offenders(({ text }) => text.includes("niko-table/adapters")),
+    ).toEqual([])
   })
 
-  it("pass indeterminate only to Niko Table's checkbox", () => {
-    const niko = 'from "@/components/niko-table/primitives/checkbox"'
+  it("pass indeterminate only to shadcn's checkbox", () => {
+    const ui = 'from "@/components/ui/checkbox"'
     expect(
       offenders(
-        ({ text }) => /\bindeterminate=\{/.test(text) && !text.includes(niko),
+        ({ text }) => /\bindeterminate=\{/.test(text) && !text.includes(ui),
       ),
     ).toEqual([])
   })
@@ -154,17 +148,21 @@ describe("examples are base-neutral", () => {
     ).toEqual([])
   })
 
-  it("only import primitives that an install step ships", () => {
+  it.each([
+    ["aria", "r-aria"],
+    ["ui-sdk", "r-ui-sdk"],
+  ])("on %s, only import adapters that an install step ships", (base, dir) => {
+    const adapters = adapterNames(base)
     const missing = SOURCES.flatMap(({ name, text, items }) => {
       const shipped = new Set(
-        ["data-table-core", ...items].flatMap(item => [...shippedBy(item)]),
+        ["data-table-core", ...items].flatMap(item => [
+          ...shippedBy(dir, item),
+        ]),
       )
-      const imported = text.matchAll(
-        /from "@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
-      )
+      const imported = text.matchAll(/from "@\/components\/ui\/([a-z-]+)"/g)
       return [...imported]
         .map(m => m[1]!)
-        .filter(p => !shipped.has(p))
+        .filter(p => adapters.has(p) && !shipped.has(p))
         .map(p => `${name}: ${p}`)
     })
     expect([...new Set(missing)]).toEqual([])

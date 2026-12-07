@@ -22,7 +22,7 @@ import { DataTableSearchFilter } from "@/components/niko-table/components/data-t
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Pencil, Check, X, PackageSearch, AlertCircle } from "lucide-react"

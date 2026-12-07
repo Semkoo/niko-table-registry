@@ -22,12 +22,12 @@
  */
 import * as React from "react"
 
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"

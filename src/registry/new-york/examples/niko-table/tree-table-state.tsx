@@ -37,7 +37,7 @@ import type {
   DataTableColumnDef,
   DataTableRow,
 } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
   ChevronRight,
@@ -48,7 +48,7 @@ import {
   SearchX,
   UserSearch,
 } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Card,
   CardAction,

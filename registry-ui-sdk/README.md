@@ -4,19 +4,18 @@ Experimental. Installable from the registry through the `{style}` URL (see How i
 UI SDK itself is a beta (`@ui-sdk/react` 0.1.0-beta), so its API can still change.
 
 shadcn/ui ships four bases: Base UI, Radix, React Aria and UI SDK. Niko Table's
-source (`src/components/niko-table`) is Base UI-shaped. Every shadcn component
-whose version on another base has a different shape is imported through one
-small file in `src/components/niko-table/primitives/`; this folder holds the UI
-SDK version of the files that need one (`registry-radix/` and `registry-aria/`
-hold the Radix and React Aria ones). Every other primitive is the shared
-source: UI SDK's shadcn components take the same props there (`render`
-triggers, `open` / `onOpenChange`, `checked` / `onCheckedChange`).
+source (`src/components/niko-table`) is plain Base UI shadcn code that imports
+`@/components/ui/<name>`. This folder holds an adapter for each component
+whose UI SDK version has a different shape: the same exports and the same
+props Niko Table uses. The UI SDK build points every source import of
+`@/components/ui/<name>` that has a file here at
+`@/components/niko-table/adapters/<name>` and ships the file
+(`scripts/rewrite-for-base.mjs`); the adapters' own `@/components/ui` imports
+stay as written. Every other component is used as is: UI SDK's shadcn
+components take the same props there (`render` triggers, `open` /
+`onOpenChange`, `checked` / `onCheckedChange`).
 
-## Swapped files
-
-Each file in `niko-table/primitives/` replaces the file of the same name in
-`components/niko-table/primitives/`, with the same exports and the same props
-Niko Table uses.
+## Adapters
 
 | File                | Built on (UI SDK)           | Notes                                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,8 +30,8 @@ Niko Table uses.
 
 ## Rules for Niko Table source
 
-- Import these components from `@/components/niko-table/primitives/<name>`,
-  never from `@/components/ui/<name>`.
+- Import these components from `@/components/ui/<name>`, as for every
+  shadcn component; the build points them here.
 - Triggers take Base UI's `render`, as on every base. UI SDK never had a Niko
   Table release with `asChild`, so the old spelling is not supported here.
 - UI SDK popups use the browser's top layer and render in place. A parent's
@@ -52,7 +51,7 @@ Niko Table uses.
 
 ## Testing
 
-`pnpm test` runs `__tests__/primitives.test.tsx` in the `ui-sdk` Vitest
+`pnpm test` runs `__tests__/adapters.test.tsx` in the `ui-sdk` Vitest
 project (`TZ=America/New_York`), on recording stand-ins for UI SDK's shadcn
 components (`__tests__/ui/`). They prove the conversions, not UI SDK's
 behaviour. `pnpm test:install:ui-sdk --app <ui-sdk app>` installs the locally
@@ -65,8 +64,8 @@ excluded from this repo's `astro check` and ESLint, which check the default
 
 `pnpm run registry:build` runs `shadcn build` (the default build in `public/r`)
 and then `scripts/build-registry-variants.mjs`, which writes `public/r-ui-sdk/`
-with these files swapped in and niko-table dependencies pointed at
-`/r-ui-sdk/`. `public/_redirects` serves `/r/{style}/{name}.json`: `ui-sdk-*`
+with imports pointed at these files, each item shipping the ones its files
+import, and niko-table dependencies pointed at `/r-ui-sdk/`. `public/_redirects` serves `/r/{style}/{name}.json`: `ui-sdk-*`
 styles get `/r-ui-sdk/`. UI SDK users register
 `"@niko-table": "https://niko-table.com/r/{style}/{name}.json"`, or install by
 URL with `https://niko-table.com/r/ui-sdk-nova/<name>.json`. A new `ui-sdk-*`

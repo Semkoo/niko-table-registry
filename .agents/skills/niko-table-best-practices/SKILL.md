@@ -33,12 +33,20 @@ At a high level:
 
 Your job when using this skill is to figure out where the user is — new table, adding filters/DnD/grouping, fixing imports, wiring server-side, URL state (nuqs), row expansion, tree table, row selection, or editable Data Grid — and give them the right structure, imports, and patterns. If they’re vague (“I want a table”), suggest the minimal template and point to niko-table.com for examples. If they already have a table and want faceted filters or the advanced filter menu, jump to the Filtering section. If they want spreadsheet editing, go to Data Grid. Stay flexible: some users want copy-paste snippets; others want to understand the two-layer (DataTable* vs Table*) pattern.
 
-Full docs and examples: **https://niko-table.com**. Registry: `https://niko-table.com/r/{name}.json` in `components.json` under `registries["@niko-table"]`.
+Full docs and examples: **https://niko-table.com**. Registry: `https://niko-table.com/r/{style}/{name}.json` in `components.json` under `registries["@niko-table"]`.
+
+## Where to import shadcn components from
+
+- In your own code, import from `@/components/ui/<name>`. Niko Table's own source does the same.
+- Code copied from a Niko Table example keeps its imports. On React Aria and UI SDK some point at `@/components/niko-table/adapters/<name>`: leave them.
+- That is the only case to import from `adapters/`. It is internal to Niko Table.
+- Base UI and Radix installs have no `adapters/` folder.
+- Updating: Base UI and Radix can update one item at a time (except the filter menu and inline filter: update them together with `data-table`). React Aria and UI SDK must reinstall all Niko Table items together.
 
 ## Quick Reference
 
 - **Docs and examples**: https://niko-table.com (installation, examples, API overview)
-- **Registry URL**: `https://niko-table.com/r/{name}.json` — add to `components.json` under `registries["@niko-table"]`
+- **Registry URL**: `https://niko-table.com/r/{style}/{name}.json` — add to `components.json` under `registries["@niko-table"]`
 
 ## Communicating with the user
 
@@ -188,7 +196,7 @@ Sync table state (pagination, sorting, filters, search) with the URL for shareab
 3. **Registry**: In `components.json`, add:
    ```json
    "registries": {
-     "@niko-table": "https://niko-table.com/r/{name}.json"
+     "@niko-table": "https://niko-table.com/r/{style}/{name}.json"
    }
    ```
 4. **Core**: `shadcn@latest add @niko-table/data-table` (pulls `data-table-core` + `data-table-ui` + Root/chrome; installs/updates `components/ui/table.tsx` with `TableComponent` and a keyboard-focusable scroll container). For controls-only / own TanStack instance: install the control items — they resolve `data-table-core` without Root or `table.tsx`. Add `@niko-table/data-table-ui` only if you need our table primitive.

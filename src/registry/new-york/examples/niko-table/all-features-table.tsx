@@ -81,8 +81,8 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { SearchX, UserSearch } from "lucide-react"
 import {
   Card,
@@ -106,7 +106,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 type Product = {
   id: string

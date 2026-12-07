@@ -28,7 +28,7 @@ import {
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import { ChevronRight, ChevronDown, UserSearch, SearchX } from "lucide-react"
 
 // Example data type

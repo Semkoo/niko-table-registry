@@ -5,9 +5,10 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
- * - `@/components/niko-table/primitives/<name>` resolves to that base's swap
+ * - `@/components/niko-table/adapters/<name>` resolves to that base's adapter
  *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
- *   ships) when it exists;
+ *   ships); `rewriteForBasePlugin` first rewrites each file as the registry
+ *   build does, which is what points it there;
  * - everything else resolves as usual.
  *
  * `?base=<base>` is carried to every project source file in the graph (never
@@ -16,7 +17,8 @@
  */
 import { existsSync } from "node:fs"
 import { join, sep } from "node:path"
-import { VARIANTS } from "./build-registry-variants.mjs"
+import { adapterNames, VARIANTS } from "./build-registry-variants.mjs"
+import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 const QUERY = /[?&]base=([a-z-]+)/
 const SOURCE = /\.(?:[cm]?[jt]sx?)$/
@@ -36,10 +38,11 @@ export function swapFor(repo, base, source, exists = existsSync) {
   let file
   const ui = /^@\/components\/ui\/([a-z-]+)$/.exec(source)
   if (ui) file = join(repo, "src/previews", base, "ui", `${ui[1]}.tsx`)
-  const primitive = /^@\/components\/niko-table\/primitives\/([a-z-]+)$/.exec(
+  const adapter = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/.exec(
     source,
   )
-  if (primitive) file = join(repo, variant.primitives, `${primitive[1]}.tsx`)
+  if (adapter && variant.adapters)
+    file = join(repo, variant.adapters, `${adapter[1]}.tsx`)
   return file && exists(file) ? file : undefined
 }
 
@@ -75,6 +78,36 @@ export function baseVariants({ repo }) {
       })
       if (!resolved || resolved.external) return resolved
       return { ...resolved, id: tag(repo, resolved.id, base) }
+    },
+  }
+}
+
+/** shadcn's own components and the adapters: never rewritten. */
+const NOT_REWRITTEN =
+  /[\\/](?:node_modules|components[\\/]ui|previews|__tests__[\\/]ui|niko-table[\\/]adapters)[\\/]/
+
+/**
+ * Vite plugin: rewrites each project source file for `base` as the registry
+ * build does (scripts/rewrite-for-base.mjs). Only files compiled for that
+ * base (`?base=<base>`), unless `tagged` is false: then every project source
+ * file (the Vitest `radix` project).
+ * @param {string} base
+ * @param {{ tagged?: boolean, repo?: string }} [options]
+ */
+export function rewriteForBasePlugin(
+  base,
+  { tagged = true, repo = process.cwd() } = {},
+) {
+  const adapters = adapterNames(base, repo)
+  return {
+    name: `niko-table:rewrite-for-${base}`,
+    enforce: "pre",
+    transform(code, id) {
+      const [path] = id.split("?")
+      if (tagged ? baseOf(id) !== base : id.includes("?")) return null
+      if (NOT_REWRITTEN.test(path) || !SOURCE.test(path)) return null
+      const out = rewriteForBase(code, base, path, adapters)
+      return out === code ? null : { code: out, map: null }
     },
   }
 }

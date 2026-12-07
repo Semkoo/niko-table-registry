@@ -28,11 +28,8 @@ import * as React from "react"
 
 import { TableRangeFilter } from "./table-range-filter"
 import { Badge } from "@/components/ui/badge"
-import {
-  Button,
-  buttonVariants,
-} from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -40,20 +37,20 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
@@ -221,19 +218,6 @@ function Faceted<Multiple extends boolean = false>(
   )
 }
 
-function FacetedTrigger(props: React.ComponentProps<typeof PopoverTrigger>) {
-  const { className, children, ...triggerProps } = props
-
-  return (
-    <PopoverTrigger
-      {...triggerProps}
-      className={cn("justify-between text-left", className)}
-    >
-      {children}
-    </PopoverTrigger>
-  )
-}
-
 interface FacetedBadgeListProps extends React.ComponentProps<"div"> {
   options?: { label: string; value: string }[]
   max?: number
@@ -326,8 +310,6 @@ function FacetedContent(
   )
 }
 
-const FacetedInput = CommandInput
-
 const FacetedList = CommandList
 
 const FacetedEmpty = CommandEmpty
@@ -376,6 +358,7 @@ function FacetedItem(props: FacetedItemProps) {
         <Check className="size-4" />
       </span>
       {children}
+      <span data-slot="command-shortcut" hidden />
     </CommandItem>
   )
 }
@@ -1111,7 +1094,8 @@ function FilterFacetedSelect<TData extends RowData>({
       }}
       multiple={multiple}
     >
-      <FacetedTrigger
+      <PopoverTrigger
+        className="justify-between text-left"
         render={
           <Button
             id={inputId}
@@ -1130,12 +1114,12 @@ function FilterFacetedSelect<TData extends RowData>({
             columnMeta?.placeholder ?? `Select option${multiple ? "s" : ""}...`
           }
         />
-      </FacetedTrigger>
+      </PopoverTrigger>
       <FacetedContent
         id={inputListboxId}
         className="w-[200px] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))]"
       >
-        <FacetedInput
+        <CommandInput
           aria-label={`Search ${columnMeta?.label} options`}
           placeholder={columnMeta?.placeholder ?? "Search options..."}
         />
@@ -1443,7 +1427,10 @@ function FilterFieldSelector<TData extends RowData>({
         className="w-40 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
       >
         <Command>
-          <CommandInput placeholder="Search fields..." />
+          <CommandInput
+            aria-label="Search fields..."
+            placeholder="Search fields..."
+          />
           <CommandList>
             <CommandEmpty>No fields found.</CommandEmpty>
             <CommandGroup>
@@ -1474,6 +1461,7 @@ function FilterFieldSelector<TData extends RowData>({
                       column.id === filter.id ? "opacity-100" : "opacity-0",
                     )}
                   />
+                  <span data-slot="command-shortcut" hidden />
                 </CommandItem>
               ))}
             </CommandGroup>

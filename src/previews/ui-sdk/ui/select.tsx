@@ -109,7 +109,8 @@ function SelectItem({
       {...props}
     >
       <SelectPrimitive.SelectItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {children}
+        {/* SelectItemText renders text only. Pass anything else as a function so it renders as written. */}
+        {typeof children === "string" ? children : () => children}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
         <CheckIcon className="pointer-events-none" />

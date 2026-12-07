@@ -4,6 +4,7 @@ import fs from "node:fs/promises"
 import LogoMark from "@/components/brand/logo-mark.astro"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { BASES } from "@/components/markdown/base-switch/bases"
+import { codeByBase } from "../../../../scripts/code-by-base.mjs"
 import {
   type Demo,
   CodePreviewTabBar,
@@ -24,6 +25,8 @@ const fileContents = (
   ),
   `from "@/components/ui/${componentName}"`,
 )
+// The code each base installs; CSS shows the picked base's block.
+const groups = await codeByBase(fileContents, fileName)
 ---
 
 {/*
@@ -66,11 +69,15 @@ const fileContents = (
       data-code-preview-panel="code"
       class="hidden h-full [[data-code-preview][data-state=code]_&]:block"
     >
-      <Code
-        code={fileContents}
-        lang="tsx"
-        class="h-full rounded-none [&>figure.frame]:h-full [&>figure.frame>pre]:h-full"
-      />
+      {groups.map(({ bases, code }) => (
+        <div data-bases={bases.join(" ")} class="h-full">
+          <Code
+            code={code}
+            lang="tsx"
+            class="h-full rounded-none [&>figure.frame]:h-full [&>figure.frame>pre]:h-full"
+          />
+        </div>
+      ))}
     </div>
   </div>
   {/* Code tab only: one line per base; CSS shows the one for the picked base. */}
@@ -78,8 +85,8 @@ const fileContents = (
     {BASES.map(({ value, label }) => (
       <span data-base-only={value}>
         {value === "base"
-          ? "This code is the same on every base."
-          : `This code is the same on ${label}. Copy it as is.`}
+          ? "Copy it as is."
+          : `This is the ${label} code. Copy it as is.`}
       </span>
     ))}
   </p>

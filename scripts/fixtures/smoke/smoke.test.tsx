@@ -1,37 +1,29 @@
 /**
  * Install smoke test. scripts/test-install-local.mjs copies this file into the
  * app it installed Niko Table into and runs it with Vitest (jsdom) and
- * TZ=America/New_York, so it runs against that base's primitives (the same
- * source on every base; only the primitives differ).
+ * TZ=America/New_York, after rewriting it for that base as the registry
+ * build does (scripts/rewrite-for-base.mjs): Radix-shaped triggers on Radix,
+ * the adapters' imports on React Aria and UI SDK.
  */
-import { readFileSync } from "node:fs"
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import OrdersTable from "@/components/orders-table/orders-table"
 import TeamTable from "@/components/team-table/team-table"
 import TicketsTable from "@/components/tickets-table/tickets-table"
-import { Button } from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
-import {
-  Dialog,
-  DialogTrigger,
-} from "@/components/niko-table/primitives/dialog"
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/ui/tooltip"
 
 // jsdom has no layout or observers; table code measures elements.
 class ResizeObserverStub {
@@ -86,7 +78,7 @@ describe.each([
   })
 })
 
-describe("Calendar primitive", () => {
+describe("Calendar", () => {
   it("selects the clicked day in local time", async () => {
     const onSelect = vi.fn()
     render(
@@ -111,7 +103,7 @@ describe("Calendar primitive", () => {
   })
 })
 
-describe("primitive triggers take render", () => {
+describe("triggers take render", () => {
   it("renders the given element as the trigger", async () => {
     render(
       <Popover>
@@ -152,49 +144,5 @@ describe("primitive triggers take render", () => {
     expect(document.querySelector("button button")).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "Open" }))
     expect(screen.getByText("Body")).toBeTruthy()
-  })
-})
-
-// Niko code written before triggers took `render` passes `asChild` (Radix and
-// React Aria; Base UI never had it). It keeps working, deprecated, so updating
-// one item does not break the items not yet updated. UI SDK never had a Niko
-// release, so no UI SDK project has old-style Niko code.
-const style: string = JSON.parse(readFileSync("components.json", "utf8")).style
-const noLegacy = style.startsWith("base-") || style.startsWith("ui-sdk-")
-// Cast: `asChild` is typed only in the Radix and React Aria primitives.
-const legacy = { asChild: true } as object
-
-describe.skipIf(noLegacy)("old-style asChild triggers", () => {
-  it("render one button each, open, and log no error", async () => {
-    render(
-      <TooltipProvider>
-        <Popover>
-          <Tooltip>
-            <TooltipTrigger {...legacy}>
-              <PopoverTrigger {...legacy}>
-                <Button>Open</Button>
-              </PopoverTrigger>
-            </TooltipTrigger>
-            <TooltipContent>Hint</TooltipContent>
-          </Tooltip>
-          <PopoverContent>Body</PopoverContent>
-        </Popover>
-        <DropdownMenu>
-          <DropdownMenuTrigger {...legacy}>
-            <Button>Menu</Button>
-          </DropdownMenuTrigger>
-        </DropdownMenu>
-        <Dialog>
-          <DialogTrigger {...legacy}>
-            <Button>Dialog</Button>
-          </DialogTrigger>
-        </Dialog>
-      </TooltipProvider>,
-    )
-    expect(document.querySelector("button button")).toBeNull()
-    expect(screen.getAllByRole("button")).toHaveLength(3)
-    await userEvent.click(screen.getByRole("button", { name: "Open" }))
-    expect(screen.getByText("Body")).toBeTruthy()
-    expect(consoleError).not.toHaveBeenCalled()
   })
 })

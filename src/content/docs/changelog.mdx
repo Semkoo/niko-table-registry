@@ -19,6 +19,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **A million rows in the Niko Grid.** The [Niko Grid](/data-grid/introduction) stress test now goes to 1M rows, and every row can be scrolled to and edited.
   - Browsers cap how tall a scroll area can be. Past that, [virtualized tables](/examples/virtualization-table) now scroll scaled, so the last rows are always reachable.
 - **New docs pages.** A [FAQ](/getting-started/faq), measured [Performance](/getting-started/performance) numbers, and [Table or Grid?](/getting-started/table-or-grid) to help you pick between DataTable and Niko Grid.
+- **Pointer cursor tip.** [Installation](/getting-started/installation#pointer-cursor-on-buttons) shows how to get the hand cursor back on buttons.
 - **Live previews on every base.** Pick Base UI, Radix UI, React Aria or UI SDK and every preview on the page switches to that build, so you try exactly what you will install.
 - **UI SDK support (experimental).** Niko Table now installs on shadcn's new `ui-sdk` base.
 - **Block screenshots.** Every [block](/blocks) page shows a picture of the screen while its live preview loads.
@@ -28,6 +29,20 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
+- **Import shadcn components from your own `components/ui`.** This is a breaking change. [Installation](/getting-started/installation#which-button-do-i-import)
+  - The `components/niko-table/primitives/` folder is gone. Delete yours once nothing imports it.
+  - **Base UI and Radix:** nothing replaces the folder, and you can update one item at a time.
+    - One exception: update the filter menu or inline filter together with `data-table` (see "URL filter helpers moved" below).
+    - When you move your own imports to `components/ui`, remove the `DropdownMenuPanel` and `CommandPanel` wrappers, and give each `CommandInput` an `aria-label`.
+    - On Radix, also change `render` to `asChild` on triggers and close buttons, and `indeterminate` to `checked="indeterminate"` on checkboxes.
+    - On Radix, add `collisionPadding={5}` to your popover and dropdown menu content, so popups keep a gap from the screen edge.
+    - If your `CommandItem` draws its own check, put `<span data-slot="command-shortcut" hidden />` inside it, so shadcn's extra check stays hidden.
+  - **React Aria and UI SDK:** the folder is now `adapters/`. Reinstall all your Niko Table items together.
+    - Its `CommandItem` no longer hides shadcn's extra check for you. In your own code, add the `command-shortcut` span above.
+  - Our source on GitHub imports from `components/ui` too, so it reads like the code you install.
+  - Code examples and manual install files on this site follow the base you pick.
+- **React Aria is no longer marked experimental.** shadcn treats it as a main base, and so do we.
+  - The [known gaps](/getting-started/installation) are still listed.
 - **The filter menu lists every column with data.** This is a breaking change.
   - It now follows the same rule as the [inline filter](/examples/advanced-inline-table).
   - To leave a column out, set `enableColumnFilter: false` on it.
@@ -39,7 +54,6 @@ The short version of each release. For every technical detail, see the [full cha
 - **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation) before your next install or update. Tables already in your project keep working.
 - **Radix has its own build.** The `new-york`, `new-york-v4`, `default` and `radix-*` styles install it.
   - Nothing to do if you use the `registries` line.
-  - Triggers take `render`. `asChild` still works but is deprecated.
 - **Menu headings sit in a group.** Column and filter menus wrap their headings in a menu group, as Base UI requires.
   - Nothing changes on Radix.
 - **Newer table styles.** The table's styles now match shadcn's current Base UI table.

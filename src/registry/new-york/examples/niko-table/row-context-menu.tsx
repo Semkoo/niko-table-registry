@@ -21,8 +21,8 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
-import { Button } from "@/components/niko-table/primitives/button"
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 import { MoreHorizontal } from "lucide-react"
 
 type Player = {

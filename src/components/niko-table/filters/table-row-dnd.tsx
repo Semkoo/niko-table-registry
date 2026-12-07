@@ -36,7 +36,7 @@ import { CSS } from "@dnd-kit/utilities"
 import { GripVertical } from "lucide-react"
 
 import { TableRow } from "@/components/ui/table"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import type { DataTableInstance, DataTableRow } from "../types"
@@ -144,7 +144,7 @@ export function TableDraggableRow<TData extends RowData>({
   children,
   className,
   ref,
-  // Props a `ContextMenuTrigger render={row}` merges in (onContextMenu, style, ...).
+  // Props the context-menu trigger merges into the row (onContextMenu, style, ...).
   style: styleProp,
   ...rest
 }: TableDraggableRowProps<TData>) {

@@ -12,7 +12,7 @@
 import type { RowData } from "@tanstack/react-table"
 import { CircleHelp, Group, Ungroup } from "lucide-react"
 
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,12 +21,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 import type { DataTableColumn } from "../types"

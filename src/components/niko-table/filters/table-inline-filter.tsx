@@ -25,8 +25,8 @@ import {
 } from "lucide-react"
 import * as React from "react"
 
-import { Button } from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -34,21 +34,21 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/ui/command"
+import { CommandPanel } from "@/components/niko-table/lib/panels"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/ui/select"
 import {
   createFilterId,
   getDefaultFilterOperator,
@@ -368,6 +368,12 @@ export function TableInline<TData extends RowData>({
           >
             <Command loop>
               <CommandInput
+                aria-label={
+                  selectedColumn
+                    ? (selectedColumn.columnDef.meta?.label ??
+                      selectedColumn.id)
+                    : "Search fields..."
+                }
                 ref={inputRef}
                 placeholder={
                   selectedColumn
@@ -413,6 +419,7 @@ export function TableInline<TData extends RowData>({
                           <span className="truncate">
                             {column.columnDef.meta?.label ?? column.id}
                           </span>
+                          <span data-slot="command-shortcut" hidden />
                         </CommandItem>
                       ))}
                     </CommandGroup>
@@ -521,7 +528,10 @@ function TableInlineFilterItem<TData extends RowData>({
           className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
         >
           <Command loop>
-            <CommandInput placeholder="Search fields..." />
+            <CommandInput
+              aria-label="Search fields..."
+              placeholder="Search fields..."
+            />
             <CommandList>
               <CommandEmpty>No fields found.</CommandEmpty>
               <CommandGroup>
@@ -557,6 +567,7 @@ function TableInlineFilterItem<TData extends RowData>({
                         column.id === filter.id ? "opacity-100" : "opacity-0",
                       )}
                     />
+                    <span data-slot="command-shortcut" hidden />
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -650,9 +661,11 @@ function FilterValueSelector<TData extends RowData>({
         <CommandGroup>
           <CommandItem value="true" onSelect={() => onSelect("true")}>
             True
+            <span data-slot="command-shortcut" hidden />
           </CommandItem>
           <CommandItem value="false" onSelect={() => onSelect("false")}>
             False
+            <span data-slot="command-shortcut" hidden />
           </CommandItem>
         </CommandGroup>
       )
@@ -680,6 +693,7 @@ function FilterValueSelector<TData extends RowData>({
                     {option.count}
                   </span>
                 )}
+                <span data-slot="command-shortcut" hidden />
               </CommandItem>
             ))}
         </CommandGroup>
@@ -719,6 +733,7 @@ function FilterValueSelector<TData extends RowData>({
                 <span className="truncate">Filter by &quot;{value}&quot;</span>
               </>
             )}
+            <span data-slot="command-shortcut" hidden />
           </CommandItem>
         </CommandGroup>
       )
@@ -895,7 +910,10 @@ function onFilterInputRender<TData extends RowData>({
             className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
           >
             <Command>
-              <CommandInput placeholder="Search options..." />
+              <CommandInput
+                aria-label="Search options..."
+                placeholder="Search options..."
+              />
               <CommandList>
                 <CommandEmpty>No options found.</CommandEmpty>
                 <CommandGroup>
@@ -925,6 +943,7 @@ function onFilterInputRender<TData extends RowData>({
                           )}
                         />
                       )}
+                      <span data-slot="command-shortcut" hidden />
                     </CommandItem>
                   ))}
                 </CommandGroup>

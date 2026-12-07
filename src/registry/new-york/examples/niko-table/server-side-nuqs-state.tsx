@@ -101,7 +101,7 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,

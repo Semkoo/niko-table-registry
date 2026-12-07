@@ -16,7 +16,7 @@ import {
   DropdownMenuPanel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/niko-table/adapters/dropdown-menu"
 
 afterEach(cleanup)
 

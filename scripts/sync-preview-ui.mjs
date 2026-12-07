@@ -12,10 +12,9 @@
  * site's package.json carries the packages.
  *
  * Names: every `@/components/ui/<name>` that the examples, the blocks, Niko
- * Table's own files and that base's primitives import (its swap from
- * registry-<base>/ where there is one, else the Base UI source), minus the
- * files Niko Table or another registry ships the same on every base
- * (SHARED_UI).
+ * Table's own files and that base's adapters (registry-<base>/, if any)
+ * import, minus the files Niko Table or another registry ships the same on
+ * every base (SHARED_UI).
  *
  * Usage:
  *   node scripts/sync-preview-ui.mjs           write src/previews/<base>/ui
@@ -66,7 +65,6 @@ const SCANNED = [
   "src/registry/new-york/blocks",
   "src/components/niko-table",
 ]
-const PRIMITIVES = "src/components/niko-table/primitives"
 
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap(entry => {
@@ -84,19 +82,12 @@ const uiImports = source =>
 export function previewUiNames(base) {
   const variant = VARIANTS.find(v => v.base === base)
   if (!variant) throw new Error(`Unknown base "${base}"`)
-  const swaps = join(repo, variant.primitives)
   const names = new Set()
-  for (const dir of SCANNED)
-    for (const file of sourceFiles(join(repo, dir))) {
-      // A swapped primitive is replaced by that base's file.
-      const swap =
-        dirname(file) === join(repo, PRIMITIVES) &&
-        existsSync(join(swaps, file.slice(dirname(file).length + 1)))
-          ? join(swaps, file.slice(dirname(file).length + 1))
-          : file
-      for (const name of uiImports(readFileSync(swap, "utf8")))
+  const dirs = [...SCANNED, ...(variant.adapters ? [variant.adapters] : [])]
+  for (const dir of dirs)
+    for (const file of sourceFiles(join(repo, dir)))
+      for (const name of uiImports(readFileSync(file, "utf8")))
         if (!SHARED_UI.has(name)) names.add(name)
-    }
   return [...names].sort()
 }
 

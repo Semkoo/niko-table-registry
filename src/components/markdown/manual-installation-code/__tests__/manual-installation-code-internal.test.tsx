@@ -1,6 +1,7 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { setBase } from "@/components/markdown/base-switch/bases"
 import { ManualInstallationCodeInternal } from "@/components/markdown/manual-installation-code/_manual-installation-code-internal"
 
 const FILES_BY_DIRECTORY = {
@@ -20,7 +21,21 @@ const PAYLOAD = {
 
 function renderBrowser() {
   const utils = render(
-    <ManualInstallationCodeInternal filesByDirectory={FILES_BY_DIRECTORY} />,
+    <ManualInstallationCodeInternal
+      filesByBase={{
+        base: FILES_BY_DIRECTORY,
+        radix: FILES_BY_DIRECTORY,
+        aria: {
+          "components/niko-table/adapters": [
+            {
+              id: "adapters/popover.tsx",
+              path: "components/niko-table/adapters/popover.tsx",
+            },
+          ],
+        },
+        "ui-sdk": FILES_BY_DIRECTORY,
+      }}
+    />,
   )
 
   const clickText = (text: string) => {
@@ -39,6 +54,7 @@ function renderBrowser() {
 }
 
 afterEach(() => {
+  act(() => setBase("base"))
   vi.unstubAllGlobals()
 })
 
@@ -65,7 +81,7 @@ describe("ManualInstallationCodeInternal", () => {
     await clickText("render-cell-content.tsx")
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/manual-install/lib/render-cell-content.tsx.json",
+      "/manual-install/base/lib/render-cell-content.tsx.json",
     )
     await waitFor(() => {
       expect(container.querySelector(".ec-line")?.textContent).toBe(
@@ -124,5 +140,44 @@ describe("ManualInstallationCodeInternal", () => {
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(PAYLOAD.content)
     })
+  })
+
+  it("lists and fetches the picked base's files", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => PAYLOAD })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { clickText } = renderBrowser()
+    act(() => setBase("aria"))
+    await clickText("components/niko-table/adapters/")
+    await clickText("popover.tsx")
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/manual-install/aria/adapters/popover.tsx.json",
+    )
+  })
+
+  it("drops code loaded for the previous base", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => PAYLOAD })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const { container, clickText } = renderBrowser()
+    await clickText("components/niko-table/lib/")
+    await clickText("render-cell-content.tsx")
+    await waitFor(() => {
+      expect(container.querySelector(".ec-line")).not.toBeNull()
+    })
+
+    act(() => setBase("radix"))
+    expect(container.querySelector(".ec-line")).toBeNull()
+    await clickText("components/niko-table/lib/")
+    await clickText("render-cell-content.tsx")
+
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      "/manual-install/radix/lib/render-cell-content.tsx.json",
+    )
   })
 })

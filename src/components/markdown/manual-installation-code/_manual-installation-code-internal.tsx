@@ -1,6 +1,11 @@
 import { Check, ChevronDown, ChevronRight, Copy, Loader2 } from "lucide-react"
 import { useCallback, useRef, useState } from "react"
 
+import {
+  manualInstallUrl,
+  useBase,
+  type Base,
+} from "@/components/markdown/base-switch/bases"
 import { Button } from "@/components/ui/button"
 
 type FileEntry = { id: string; path: string }
@@ -8,8 +13,22 @@ type FilesByDirectory = Record<string, FileEntry[]>
 type LoadedFile = { content: string; html: string }
 
 export function ManualInstallationCodeInternal({
+  filesByBase,
+}: {
+  filesByBase: Record<Base, FilesByDirectory>
+}) {
+  const base = useBase()
+  // Keyed: open and loaded files belong to one base.
+  return (
+    <FileBrowser key={base} base={base} filesByDirectory={filesByBase[base]} />
+  )
+}
+
+function FileBrowser({
+  base,
   filesByDirectory,
 }: {
+  base: Base
   filesByDirectory: FilesByDirectory
 }) {
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set())
@@ -31,9 +50,7 @@ export function ManualInstallationCodeInternal({
       if (existing) return existing
 
       const request = (async () => {
-        const response = await fetch(
-          `/manual-install/${id.split("/").map(encodeURIComponent).join("/")}.json`,
-        )
+        const response = await fetch(manualInstallUrl(base, id))
         if (!response.ok) {
           throw new Error(`Request failed with ${response.status}`)
         }
@@ -65,7 +82,7 @@ export function ManualInstallationCodeInternal({
         })
       }
     },
-    [loadedFiles],
+    [base, loadedFiles],
   )
 
   const toggleDirectory = (dir: string) => {

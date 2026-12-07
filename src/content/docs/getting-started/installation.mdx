@@ -17,7 +17,7 @@ export const installAllUrls = urlInstallCommands(ALL_ITEMS)
 You need:
 
 1. **A React project** (Next.js, Vite, etc.)
-2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`, experimental) and UI SDK (`ui-sdk-*`, experimental) styles all work.
+2. **Shadcn UI** set up in your project ([Installation Guide](https://ui.shadcn.com/docs/installation)). Base UI (`base-*`), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`) and UI SDK (`ui-sdk-*`, experimental) styles all work.
 3. **TailwindCSS** configured
 4. **TypeScript** (recommended)
 5. **TanStack Table v9** (`@tanstack/react-table@^9`). The CLI sets this version when you install registry items. To add it by hand, run:
@@ -56,7 +56,7 @@ Register the `@niko-table/` namespace in your `components.json` so the shadcn CL
 The same line works for all four. The CLI reads `style` in your `components.json` and gets the matching version.
 
 - **Base UI** (`base-*`) and **Radix UI** (`new-york`, `radix-*`): supported.
-- **React Aria** (`aria-*`): new and experimental.
+- **React Aria** (`aria-*`): supported.
   - Known gaps:
     - Popovers, menus and the right-click menu are always modal: the page does not scroll while one is open.
     - Arrow keys do not move between menu items and a search box or other controls inside the same menu. Tab and the mouse do.
@@ -75,6 +75,35 @@ The same line works for all four. The CLI reads `style` in your `components.json
     - Tests that run in jsdom must stub `Element.prototype.getAnimations`. jsdom has no Web Animations, and UI SDK popups wait for them before they open.
 - **No `registries` line?** The CLI uses the shadcn directory entry for `@niko-table`. It also picks the version that matches your style.
 - **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix, React Aria or UI SDK, switch to the line above before your next install or update. Tables already in your project keep working.
+
+## Which `Button` do I import?
+
+Yours: `@/components/ui/button`. The same goes for every shadcn component.
+
+- **Niko Table's own files do the same.** Its source imports `@/components/ui/` only, so on Base UI you get the code as written.
+- **Code copied from a Niko Table example** keeps its imports.
+  - On React Aria and UI SDK, some point at `@/components/niko-table/adapters/`. They work as copied.
+  - That is the only time you import from `adapters/`.
+- **Base UI and Radix installs have no `adapters/` folder.**
+- **Updating?**
+  - Base UI and Radix: update one item at a time.
+    - One exception: update the filter menu or inline filter together with `data-table`, in the same command.
+  - React Aria and UI SDK: reinstall all your Niko Table items together.
+
+## Pointer cursor on buttons
+
+Tailwind v4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:
+
+```css title="globals.css"
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+On a new project, `npx shadcn@latest init --pointer` sets it up for you.
 
 ## Installation
 

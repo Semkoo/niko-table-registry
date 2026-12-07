@@ -27,7 +27,7 @@ export const BASES = [
     label: "React Aria",
     styles: ["aria-nova"],
     urlStyle: "aria-nova",
-    experimental: true,
+    experimental: false,
   },
   {
     value: "ui-sdk",
@@ -107,4 +107,9 @@ export function urlInstallCommands(
       `${runner ? `${runner} ` : ""}shadcn@latest add ${names.map(name => `"${installUrl(value, name)}"`).join(" ")}`,
     ]),
   ) as Record<Base, string>
+}
+
+/** The highlighted source of one niko-table file for one base (pages/manual-install). */
+export function manualInstallUrl(base: Base, fileId: string) {
+  return `/manual-install/${base}/${fileId.split("/").map(encodeURIComponent).join("/")}.json`
 }

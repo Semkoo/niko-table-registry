@@ -1,5 +1,12 @@
+import { readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
-import { mdxToMarkdown, sidebarSections, slugPath } from "@/lib/llms"
+import {
+  llmsFullText,
+  mdxToMarkdown,
+  sidebarSections,
+  slugPath,
+} from "@/lib/llms"
 import {
   lastmodFromLog,
   pageForFile,
@@ -113,4 +120,35 @@ describe("mdxToMarkdown install commands", () => {
       "`npx shadcn@latest add @niko-table/data-table-grid`\n\n`npx shadcn@latest add @niko-table/data-table`",
     )
   })
+})
+
+describe("llmsFullText", () => {
+  it("shows no adapter import inside a code block", async () => {
+    const dir = join(process.cwd(), "src/content/docs")
+    const docs = readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter(file => file.endsWith(".mdx"))
+      .map(file => ({
+        id: file.replace(/\.mdx$/, ""),
+        data: { title: file },
+        body: readFileSync(join(dir, file), "utf8"),
+      }))
+    const text = await llmsFullText(docs, "https://niko-table.com")
+
+    let fence = ""
+    let blocks = 0
+    const offenders: string[] = []
+    for (const line of text.split("\n")) {
+      const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
+      if (!fence && mark) {
+        fence = mark
+        blocks++
+      } else if (fence && line.trim() === fence) fence = ""
+      else if (fence && line.includes("niko-table/adapters/"))
+        offenders.push(line)
+    }
+    expect(blocks).toBeGreaterThan(100)
+    expect(offenders).toEqual([])
+    // Prose about the folder stays.
+    expect(text).toContain("`@/components/niko-table/adapters/`")
+  }, 60_000)
 })

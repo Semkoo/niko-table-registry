@@ -13,7 +13,7 @@ A shadcn-compatible React data table registry built on [TanStack Table](https://
 - **Data Table**: composable `DataTable*` pieces for sorting, filtering, pagination, selection, expansion, pinning, virtualization, export, and more
 - **Niko Grid**: optional editable spreadsheet layer (`useDataGrid` + `<DataGrid>`) with clipboard, fill, undo/redo, typed editors, and persistence helpers
 - **Registry install**: add `@niko-table` once, then install only the blocks you need via the shadcn CLI
-- **Works with Base UI, Radix UI, React Aria and UI SDK (experimental)**: like shadcn/ui, the CLI installs the version that matches your project's style
+- **Works with Base UI, Radix UI, React Aria, plus UI SDK (experimental)**: like shadcn/ui, the CLI installs the version that matches your project's style
 
 ## Principles
 

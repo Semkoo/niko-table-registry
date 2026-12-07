@@ -1,14 +1,16 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import path from "node:path"
+import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
 const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
 const aria = path.resolve(import.meta.dirname, "./registry-aria")
 
-/** Swapped by the Radix build (scripts/build-registry-variants.mjs). */
-const RADIX_PRIMITIVES = [
+/** Stock shadcn Radix components the Radix tests import (test-only). */
+const RADIX_UI = [
+  "button",
   "checkbox",
   "context-menu",
   "dialog",
@@ -17,10 +19,8 @@ const RADIX_PRIMITIVES = [
   "sheet",
   "tooltip",
 ]
-/** Stock shadcn Radix components the swapped primitives wrap (test-only). */
-const RADIX_UI = [...RADIX_PRIMITIVES, "button"]
 /** Swapped by the UI SDK build; tested on recording stand-ins. */
-const UI_SDK_PRIMITIVES = [
+const UI_SDK_ADAPTERS = [
   "calendar",
   "checkbox",
   "command",
@@ -44,22 +44,19 @@ export default defineConfig({
         resolve: { alias: { "@": src } },
       },
       {
-        // The Radix build's primitives (render -> asChild) on stock shadcn
-        // Radix components, so a broken translator fails `pnpm test`.
+        // The Radix build: the test rewritten as the build does (render ->
+        // asChild, scripts/rewrite-for-base.mjs) on stock shadcn Radix
+        // components, so a broken transform fails `pnpm test`.
         extends: true,
+        plugins: [rewriteForBasePlugin("radix", { tagged: false })],
         test: {
           name: "radix",
           include: [
-            "src/components/niko-table/__tests__/primitives-render.test.tsx",
-            "registry-radix/__tests__/**/*.test.tsx",
+            "src/components/niko-table/__tests__/triggers-render.test.tsx",
           ],
         },
         resolve: {
           alias: [
-            ...RADIX_PRIMITIVES.map(name => ({
-              find: `@/components/niko-table/primitives/${name}`,
-              replacement: `${radix}/niko-table/primitives/${name}.tsx`,
-            })),
             ...RADIX_UI.map(name => ({
               find: `@/components/ui/${name}`,
               replacement: `${radix}/__tests__/ui/${name}.tsx`,
@@ -69,7 +66,7 @@ export default defineConfig({
         },
       },
       {
-        // The UI SDK build's converting primitives. TZ west of UTC, so a day
+        // The UI SDK build's converting adapters. TZ west of UTC, so a day
         // shift in the calendar conversion fails.
         extends: true,
         test: {
@@ -79,10 +76,10 @@ export default defineConfig({
         },
         resolve: {
           alias: [
-            ...UI_SDK_PRIMITIVES.flatMap(name => [
+            ...UI_SDK_ADAPTERS.flatMap(name => [
               {
-                find: `@/components/niko-table/primitives/${name}`,
-                replacement: `${uiSdk}/niko-table/primitives/${name}.tsx`,
+                find: `@/components/niko-table/adapters/${name}`,
+                replacement: `${uiSdk}/niko-table/adapters/${name}.tsx`,
               },
               {
                 find: `@/components/ui/${name}`,
@@ -94,7 +91,7 @@ export default defineConfig({
         },
       },
       {
-        // The React Aria build's primitives on shadcn's React Aria components
+        // The React Aria build's adapters on shadcn's React Aria components
         // (the docs previews' copies in src/previews/aria/ui).
         extends: true,
         test: {
@@ -104,8 +101,8 @@ export default defineConfig({
         resolve: {
           alias: [
             {
-              find: /^@\/components\/niko-table\/primitives\/(.*)$/,
-              replacement: `${aria}/niko-table/primitives/$1.tsx`,
+              find: /^@\/components\/niko-table\/adapters\/(.*)$/,
+              replacement: `${aria}/niko-table/adapters/$1.tsx`,
             },
             {
               find: /^@\/components\/ui\/(.*)$/,

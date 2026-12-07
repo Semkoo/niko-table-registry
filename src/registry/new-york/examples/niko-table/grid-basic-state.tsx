@@ -29,7 +29,7 @@ import type {
   GridRow,
 } from "@/components/niko-table/grid/types/grid-cell"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,

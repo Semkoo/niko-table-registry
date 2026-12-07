@@ -11,7 +11,6 @@
 
 /* Live previews on every base: each base's shadcn ui and Niko Table swaps. */
 @source "../previews";
-@source "../../registry-radix/niko-table";
 @source "../../registry-aria/niko-table";
 @source "../../registry-ui-sdk/niko-table";
 
@@ -444,6 +443,14 @@ html[data-base="base"] [data-base-only]:not([data-base-only="base"]),
 html[data-base="radix"] [data-base-only]:not([data-base-only="radix"]),
 html[data-base="aria"] [data-base-only]:not([data-base-only="aria"]),
 html[data-base="ui-sdk"] [data-base-only]:not([data-base-only="ui-sdk"]) {
+  display: none;
+}
+/* Code for some bases (`data-bases="radix aria"`): shows when one is picked. */
+html:not([data-base]) [data-bases]:not([data-bases~="base"]),
+html[data-base="base"] [data-bases]:not([data-bases~="base"]),
+html[data-base="radix"] [data-bases]:not([data-bases~="radix"]),
+html[data-base="aria"] [data-bases]:not([data-bases~="aria"]),
+html[data-base="ui-sdk"] [data-bases]:not([data-bases~="ui-sdk"]) {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {

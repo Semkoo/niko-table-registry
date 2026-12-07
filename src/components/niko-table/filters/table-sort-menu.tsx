@@ -21,10 +21,7 @@ import { ArrowDownUp, Trash2, CircleHelp } from "lucide-react"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import {
-  Button,
-  buttonVariants,
-} from "@/components/niko-table/primitives/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -32,24 +29,24 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/ui/tooltip"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
@@ -154,7 +151,10 @@ function TableSortItem({
           className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
         >
           <Command>
-            <CommandInput placeholder="Search fields..." />
+            <CommandInput
+              aria-label="Search fields..."
+              placeholder="Search fields..."
+            />
             <CommandList>
               <CommandEmpty>No fields found.</CommandEmpty>
               <CommandGroup>
@@ -176,6 +176,7 @@ function TableSortItem({
                     }}
                   >
                     <span className="truncate">{column.label}</span>
+                    <span data-slot="command-shortcut" hidden />
                   </CommandItem>
                 ))}
               </CommandGroup>

@@ -18,22 +18,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
+import { DropdownMenuPanel } from "@/components/niko-table/lib/panels"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Button } from "@/components/niko-table/primitives/button"
-import { Slider } from "@/components/niko-table/primitives/slider"
+import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
 import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
