@@ -168,7 +168,13 @@ it("offers a column whose accessor returns nothing", async () => {
     <DataTableRoot
       data={rows}
       columns={[
-        { id: "tags", accessorFn: () => null, meta: { label: "Tags" } },
+        {
+          id: "tags",
+          accessorFn: () => null,
+          enableSorting: false,
+          enableHiding: false,
+          meta: { label: "Tags" },
+        },
       ]}
     >
       <DataTableFilterMenu />

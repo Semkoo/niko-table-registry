@@ -135,7 +135,7 @@ const [search, setSearch] = useQueryState('search')
 
 A command palette for adding filters, with advanced operators and AND/OR logic.
 
-It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed; add `enableSorting: false` to keep it out of the sort menu.
+It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed. An accessor also makes it sortable, hideable and exportable, so add `enableSorting: false` and `enableHiding: false`, and name it in the export button's `excludeColumns`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
@@ -332,7 +332,7 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 
 An inline filter toolbar, with advanced operators and AND/OR logic.
 
-It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed; add `enableSorting: false` to keep it out of the sort menu.
+It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed. An accessor also makes it sortable, hideable and exportable, so add `enableSorting: false` and `enableHiding: false`, and name it in the export button's `excludeColumns`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-inline-filter.tsx`} external>Source Code ↗</DocsLink>

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **BREAKING: `DataTableFilterMenu` / `TableFilterMenu` list columns by `column.getCanFilter()`, not `columnDef.enableColumnFilter`** — the same rule as the inline filter. Every accessor column is now listed unless it sets `enableColumnFilter: false`. A column without an accessor is no longer listed, even with `enableColumnFilter: true`: give it one (`accessorFn: () => null` for a server-filtered column, plus `enableSorting: false`, since an accessor also makes it sortable). Before, a filter added in the inline filter on an unflagged column showed in the menu's count with no row. (#350)
+- **BREAKING: `DataTableFilterMenu` / `TableFilterMenu` list columns by `column.getCanFilter()`, not `columnDef.enableColumnFilter`** — the same rule as the inline filter. Every accessor column is now listed unless it sets `enableColumnFilter: false`. A column without an accessor is no longer listed, even with `enableColumnFilter: true`: give it one (`accessorFn: () => null` for a server-filtered column, plus `enableSorting: false` and `enableHiding: false`, and the export button's `excludeColumns`, since an accessor also puts it in the sort menu, view menus and CSV export). Before, a filter added in the inline filter on an unflagged column showed in the menu's count with no row. (#350)
 
 ### Fixed
 

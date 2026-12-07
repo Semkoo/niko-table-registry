@@ -22,7 +22,7 @@ A skill for building and configuring data tables with Niko Table: structure, fil
 At a high level:
 
 - **New table**: DataTableRoot → ToolbarSection (optional) → DataTable → Header + Body (Skeleton, EmptyBody) → Pagination. Use direct file imports only (no barrel exports). Install `@niko-table/data-table` for the owner; à-la-carte controls depend on `@niko-table/data-table-core` (context + structure, no Root) when you own the TanStack instance.
-- **Adding filters**: Toolbar = DataTableSearchFilter, DataTableFacetedFilter, DataTableFilterMenu. Column headers = DataTableColumnFacetedFilterMenu, DataTableColumnSliderFilterMenu, DataTableColumnDateFilterMenu. Set column `meta` (variant, options, etc.) and `enableColumnFilter: true`.
+- **Adding filters**: Toolbar = DataTableSearchFilter, DataTableFacetedFilter, DataTableFilterMenu. Column headers = DataTableColumnFacetedFilterMenu, DataTableColumnSliderFilterMenu, DataTableColumnDateFilterMenu. Set column `meta` (variant, options, etc.). Columns with data are filterable; set `enableColumnFilter: false` to leave one out.
 - **Row/column DnD**: Row DnD needs `getRowId`, DataTableRowDndProvider outside DataTable; don’t combine row DnD with sorting/filtering. Column DnD is safe with everything.
 - **Grouping**: Mount `DataTableColumnGroupOptions` in `DataTableColumnActions` (or `config.enableGrouping`). Use `aggregationFn` / `aggregatedCell` for rollups and `getGroupingValue` for buckets (e.g. month). Don’t combine with row DnD or with tree `getSubRows` — tree = nested data; grouping = flat rows bucketed by column. See Grouping Table / Tree Table on niko-table.com.
 - **Server-side**: `config.manualPagination` / `manualSorting` / `manualFiltering` + `config.pageCount`, pass `totalCount` to DataTablePagination, and set `maxHeight` on `DataTable` so page-size changes scroll. Structure it around a serializable wire contract — ONE function `fetch(query: { page, pageSize, sorting, search, columnFilters })` → `{ data, total, facets }` — so any backend (SQL, Drizzle, Prisma, Supabase, REST) plugs in; see Server-Side Table example and the Drizzle ORM guide at niko-table.com.
@@ -102,7 +102,7 @@ Use `DataTable*` components from their direct paths (e.g. `data-table-pagination
 
 - Type: `DataTableColumnDef<TData>[]` from `@/components/niko-table/types`.
 - Use `accessorKey` and `header`. For sortable/filterable columns, use `DataTableColumnHeader`, `DataTableColumnTitle`, and `DataTableColumnSortMenu` (and column filter menus as needed).
-- **meta** for filter config: `label`, `placeholder`, `variant` (`text`, `select`, `multi_select`, `range`, `date`, `date_range`, `number`, `boolean`), `options` (static `{ label, value }[]`), `autoOptions` (generate from data), `unit` (e.g. `"$"` for range), `showCounts`, `dynamicCounts`, `mergeStrategy` (`"preserve"` | `"augment"` | `"replace"` for options). Set `enableColumnFilter: true` when using column filters.
+- **meta** for filter config: `label`, `placeholder`, `variant` (`text`, `select`, `multi_select`, `range`, `date`, `date_range`, `number`, `boolean`), `options` (static `{ label, value }[]`), `autoOptions` (generate from data), `unit` (e.g. `"$"` for range), `showCounts`, `dynamicCounts`, `mergeStrategy` (`"preserve"` | `"augment"` | `"replace"` for options). Set `enableColumnFilter: false` to leave a column out of the filters.
 
 ## Filtering
 
