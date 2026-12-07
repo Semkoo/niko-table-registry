@@ -17,7 +17,7 @@ import registry from "../../../../registry.json"
 
 const REPO = join(__dirname, "../../../..")
 
-const PRIMITIVES = [
+const ADAPTERS = [
   "button",
   "calendar",
   "checkbox",
@@ -44,8 +44,8 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-/** Primitive names a source text imports from niko-table/adapters. */
-function importedPrimitives(text: string): Set<string> {
+/** Adapter names a source text imports from niko-table/adapters. */
+function importedAdapters(text: string): Set<string> {
   const names = new Set<string>()
   for (const [, name] of text.matchAll(
     /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
@@ -55,8 +55,8 @@ function importedPrimitives(text: string): Set<string> {
 }
 
 /**
- * Primitives an item ships for the docs examples rather than its own files:
- * the examples' selection column imports the checkbox primitive, and every
+ * Adapters an item ships for the docs examples rather than its own files:
+ * the examples' selection column imports the checkbox adapter, and every
  * example installs data-table-core (see examples-base-neutral.test.ts).
  */
 const SHIPPED_FOR_EXAMPLES: Record<string, string[]> = {
@@ -64,10 +64,8 @@ const SHIPPED_FOR_EXAMPLES: Record<string, string[]> = {
 }
 
 describe("niko-table adapters", () => {
-  it("every primitive-covered component is imported through adapters/", () => {
-    const direct = new RegExp(
-      `from "@/components/ui/(${PRIMITIVES.join("|")})"`,
-    )
+  it("every adapter-covered component is imported through adapters/", () => {
+    const direct = new RegExp(`from "@/components/ui/(${ADAPTERS.join("|")})"`)
     const offenders = [
       ...sourceFiles(join(REPO, "src/components/niko-table")),
       ...sourceFiles(join(REPO, "src/registry/new-york/blocks")),
@@ -78,7 +76,7 @@ describe("niko-table adapters", () => {
   })
 
   it("an adapters file exists for every covered component", () => {
-    for (const name of PRIMITIVES) {
+    for (const name of ADAPTERS) {
       const path = join(REPO, `src/components/niko-table/adapters/${name}.tsx`)
       expect(statSync(path).isFile(), path).toBe(true)
     }
@@ -90,15 +88,13 @@ describe("niko-table adapters", () => {
       const listed = new Set<string>()
       const imported = new Set<string>(SHIPPED_FOR_EXAMPLES[name] ?? [])
       for (const file of item.files) {
-        const primitive = /niko-table\/adapters\/([a-z-]+)\.tsx$/.exec(
-          file.path,
-        )
-        if (primitive) {
-          listed.add(primitive[1])
+        const adapter = /niko-table\/adapters\/([a-z-]+)\.tsx$/.exec(file.path)
+        if (adapter) {
+          listed.add(adapter[1])
           continue
         }
         const text = readFileSync(join(REPO, file.path), "utf8")
-        for (const name of importedPrimitives(text)) imported.add(name)
+        for (const name of importedAdapters(text)) imported.add(name)
       }
       expect([...listed].sort()).toEqual([...imported].sort())
     },

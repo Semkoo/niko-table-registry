@@ -12,7 +12,7 @@
  * site's package.json carries the packages.
  *
  * Names: every `@/components/ui/<name>` that the examples, the blocks, Niko
- * Table's own files and that base's primitives import (its swap from
+ * Table's own files and that base's adapters import (its swap from
  * registry-<base>/ where there is one, else the Base UI source), minus the
  * files Niko Table or another registry ships the same on every base
  * (SHARED_UI).
@@ -66,7 +66,7 @@ const SCANNED = [
   "src/registry/new-york/blocks",
   "src/components/niko-table",
 ]
-const PRIMITIVES = "src/components/niko-table/adapters"
+const ADAPTERS = "src/components/niko-table/adapters"
 
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap(entry => {
@@ -90,10 +90,10 @@ export function previewUiNames(base) {
   const names = new Set()
   for (const dir of SCANNED)
     for (const file of sourceFiles(join(repo, dir))) {
-      // A swapped primitive is replaced by that base's file.
+      // A swapped adapter is replaced by that base's file.
       const swap =
         swaps &&
-        dirname(file) === join(repo, PRIMITIVES) &&
+        dirname(file) === join(repo, ADAPTERS) &&
         existsSync(join(swaps, file.slice(dirname(file).length + 1)))
           ? join(swaps, file.slice(dirname(file).length + 1))
           : file

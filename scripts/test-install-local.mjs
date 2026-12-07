@@ -317,7 +317,7 @@ async function main() {
       // Outside src/, so the app's own typecheck and build never see it.
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
-      // Primitives not installed (pass-throughs, or every one on an inline
+      // Adapters not installed (pass-throughs, or every one on an inline
       // base) become the shadcn component; on an inline base the smoke test
       // is inlined as the registry build does.
       const inline =

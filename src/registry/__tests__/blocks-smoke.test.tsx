@@ -90,8 +90,8 @@ describe("blocks", () => {
       const item = registry.items.find(entry => entry.name === name)
       expect(item, `${name} missing from registry.json`).toBeTruthy()
       const block = blocks.find(entry => entry.name === name)!
-      // A block ships its own files plus exactly the Niko Table primitives
-      // those files import (primitives are swapped per base).
+      // A block ships its own files plus exactly the Niko Table adapters
+      // those files import (adapters are swapped per base).
       const imported = new Set(
         item!.files
           .filter(file => !file.path.includes("/niko-table/adapters/"))

@@ -1,6 +1,6 @@
 /**
  * Test-only stand-ins for UI SDK's shadcn components: each records the props
- * the primitive under test gave it and renders its children. The real
+ * the adapter under test gave it and renders its children. The real
  * components (and their types) are checked by `pnpm test:install:ui-sdk`.
  */
 import type * as React from "react"

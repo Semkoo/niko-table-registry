@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's select primitive, React Aria build. Radix-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's select adapter, React Aria build. Radix-shaped API
  * (`Select value onValueChange open onOpenChange disabled`, `SelectTrigger`,
  * `SelectValue placeholder`, `SelectContent`, `SelectItem value`) on top of the
  * React Aria shadcn select (a React Aria `Select` with a `ListBox`).

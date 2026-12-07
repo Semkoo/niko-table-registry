@@ -1,8 +1,8 @@
 /**
- * Niko Table's checkbox primitive: the members of the shadcn `checkbox` Niko Table
- * uses, re-exported under the same names. Niko Table imports them from
- * here, never from `@/components/ui/checkbox` directly, so a base whose
- * component has a different shape (React Aria) swaps only this file.
+ * Adapter for shadcn's `checkbox`: Niko Table's files import it from here, never
+ * from `@/components/ui/checkbox`. No install gets this file: the Base UI and
+ * Radix builds write it into the call sites, React Aria and UI SDK swap it or
+ * import shadcn's directly.
  */
 import { Checkbox } from "@/components/ui/checkbox"
 

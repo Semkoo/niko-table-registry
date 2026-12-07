@@ -8,7 +8,7 @@ source (`src/components/niko-table`) is Base UI-shaped. Every shadcn component
 whose version on another base has a different shape is imported through one
 small file in `src/components/niko-table/adapters/`; this folder holds the UI
 SDK version of the files that need one (`registry-aria/` holds the React Aria
-ones; the Base UI and Radix builds write theirs into their call sites). Every other primitive is the shared
+ones; the Base UI and Radix builds write theirs into their call sites). Every other adapter is the shared
 source: UI SDK's shadcn components take the same props there (`render`
 triggers, `open` / `onOpenChange`, `checked` / `onCheckedChange`).
 
@@ -52,7 +52,7 @@ Niko Table uses.
 
 ## Testing
 
-`pnpm test` runs `__tests__/primitives.test.tsx` in the `ui-sdk` Vitest
+`pnpm test` runs `__tests__/adapters.test.tsx` in the `ui-sdk` Vitest
 project (`TZ=America/New_York`), on recording stand-ins for UI SDK's shadcn
 components (`__tests__/ui/`). They prove the conversions, not UI SDK's
 behaviour. `pnpm test:install:ui-sdk --app <ui-sdk app>` installs the locally

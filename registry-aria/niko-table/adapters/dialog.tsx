@@ -1,14 +1,17 @@
 "use client"
 
 /**
- * Niko Table's dialog primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's dialog adapter, React Aria build. Base UI-shaped API
  * (`Dialog open onOpenChange`, `DialogTrigger render`, `DialogClose render`,
  * `DialogContent`) on shadcn's React Aria `DialogTrigger` (React Aria
  * `DialogTrigger`, which owns the open state) and `Dialog` (a React Aria
  * modal, which owns focus and dismissal). A dialog with no `DialogTrigger`
  * (opened only through `open`) uses shadcn's `Dialog` in its controlled form.
  *
- * `render` hands the press to that element: the Button primitive (or shadcn's
+ * `render` hands the press to that element: the Button adapter (or shadcn's
  * Button) takes it directly, a plain element through `Pressable`.
  */
 import * as React from "react"
@@ -95,7 +98,7 @@ function Dialog({
 
 /**
  * `child` with React Aria's press: a host element through `Pressable`, a
- * component (the Button primitive, shadcn's Button) directly. Wrapping a
+ * component (the Button adapter, shadcn's Button) directly. Wrapping a
  * component too would register the press twice.
  */
 function withPress(child: React.ReactElement, onPress?: () => void) {

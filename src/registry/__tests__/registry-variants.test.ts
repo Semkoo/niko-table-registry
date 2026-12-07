@@ -2,7 +2,7 @@
  * The per-style registry: public/r/<name>.json is the default (Base UI) build,
  * and each entry in VARIANTS (scripts/build-registry-variants.mjs) writes its
  * own build, e.g. public/r-radix and public/r-aria, with that base's
- * primitives swapped in. public/_redirects routes /r/{style}/<name>.json to
+ * adapters swapped in. public/_redirects routes /r/{style}/<name>.json to
  * the right one. Run `pnpm run registry:build` after changing an item.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs"
@@ -21,7 +21,7 @@ import {
 } from "../../../scripts/build-registry-variants.mjs"
 
 const REPO = join(__dirname, "../../..")
-const PRIMITIVE = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
+const ADAPTER = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
 
 type BuiltItem = {
   registryDependencies?: string[]
@@ -35,12 +35,12 @@ const built = (dir: string, name: string): BuiltItem =>
 const names = registry.items.map(item => [item.name] as const)
 
 const SOURCE = "src/components/niko-table/adapters"
-const PRIMITIVES = readdirSync(join(REPO, SOURCE))
+const ADAPTERS = readdirSync(join(REPO, SOURCE))
 
-/** The primitive files a build uses, and the ones that only pass through. */
+/** The adapter files a build uses, and the ones that only pass through. */
 const build = (dir?: string) => {
   const content = new Map(
-    PRIMITIVES.map(file => {
+    ADAPTERS.map(file => {
       const swap = dir && `${dir}/${file}`
       return [
         file,
@@ -49,18 +49,18 @@ const build = (dir?: string) => {
     }),
   )
   const passThrough = new Set(
-    PRIMITIVES.map(file => file.replace(/\.tsx$/, "")).filter(name =>
+    ADAPTERS.map(file => file.replace(/\.tsx$/, "")).filter(name =>
       isPassThrough(content.get(`${name}.tsx`)!, name),
     ),
   )
   return { content, passThrough }
 }
 
-/** No file of a built item is, or imports, a pass-through primitive. */
+/** No file of a built item is, or imports, a pass-through adapter. */
 const expectClean = (item: BuiltItem, dir?: string) => {
   const { content, passThrough } = build(dir)
   for (const file of item.files) {
-    const match = PRIMITIVE.exec(file.path)
+    const match = ADAPTER.exec(file.path)
     if (match) {
       expect(passThrough).not.toContain(match[1].replace(/\.tsx$/, ""))
       expect(file.content).toBe(
@@ -72,7 +72,7 @@ const expectClean = (item: BuiltItem, dir?: string) => {
 }
 
 describe.each(names)("%s default build", name => {
-  it("ships only the primitives that do something, with default URLs", () => {
+  it("ships only the adapters that do something, with default URLs", () => {
     const item = built("r", name)
     expectClean(item)
     for (const dep of item.registryDependencies ?? [])
@@ -90,7 +90,7 @@ describe("isPassThrough", () => {
 })
 
 describe.each(VARIANTS)("$base build ($out)", variant => {
-  it.each(names)("%s swaps only the primitives", name => {
+  it.each(names)("%s swaps only the adapters", name => {
     expect(existsSync(join(REPO, `public/${variant.out}/${name}.json`))).toBe(
       true,
     )
@@ -102,7 +102,7 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
       (out.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
     )
     for (const file of out.files)
-      if (PRIMITIVE.test(file.path))
+      if (ADAPTER.test(file.path))
         for (const pkg of npmImports(file.content))
           expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
   })

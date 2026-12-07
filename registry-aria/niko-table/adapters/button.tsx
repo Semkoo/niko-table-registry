@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's button primitive, React Aria build: shadcn's React Aria
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's button adapter, React Aria build: shadcn's React Aria
  * `Button` behind the `Button` API Niko Table calls it with (native
  * `<button>` props, `variant`, `size`, and Base UI's `render`).
  *

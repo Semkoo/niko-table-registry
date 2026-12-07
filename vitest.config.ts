@@ -20,7 +20,7 @@ const RADIX_UI = [
   "tooltip",
 ]
 /** Swapped by the UI SDK build; tested on recording stand-ins. */
-const UI_SDK_PRIMITIVES = [
+const UI_SDK_ADAPTERS = [
   "calendar",
   "checkbox",
   "command",
@@ -52,7 +52,7 @@ export default defineConfig({
         test: {
           name: "radix",
           include: [
-            "src/components/niko-table/__tests__/primitives-render.test.tsx",
+            "src/components/niko-table/__tests__/adapters-render.test.tsx",
           ],
         },
         resolve: {
@@ -66,7 +66,7 @@ export default defineConfig({
         },
       },
       {
-        // The UI SDK build's converting primitives. TZ west of UTC, so a day
+        // The UI SDK build's converting adapters. TZ west of UTC, so a day
         // shift in the calendar conversion fails.
         extends: true,
         test: {
@@ -76,7 +76,7 @@ export default defineConfig({
         },
         resolve: {
           alias: [
-            ...UI_SDK_PRIMITIVES.flatMap(name => [
+            ...UI_SDK_ADAPTERS.flatMap(name => [
               {
                 find: `@/components/niko-table/adapters/${name}`,
                 replacement: `${uiSdk}/niko-table/adapters/${name}.tsx`,
@@ -91,7 +91,7 @@ export default defineConfig({
         },
       },
       {
-        // The React Aria build's primitives on shadcn's React Aria components
+        // The React Aria build's adapters on shadcn's React Aria components
         // (the docs previews' copies in src/previews/aria/ui).
         extends: true,
         test: {

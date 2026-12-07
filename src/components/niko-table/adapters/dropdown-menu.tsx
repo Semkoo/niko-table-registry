@@ -1,9 +1,8 @@
 /**
- * Niko Table's dropdown-menu primitive: the members of the shadcn
- * `dropdown-menu` Niko Table uses, re-exported under the same names. Niko
- * Table imports them from here, never from `@/components/ui/dropdown-menu`
- * directly, so a base whose component has a different shape (React Aria)
- * swaps only this file.
+ * Adapter for shadcn's `dropdown-menu`: Niko Table's files import it from here, never
+ * from `@/components/ui/dropdown-menu`. No install gets this file: the Base UI and
+ * Radix builds write it into the call sites, React Aria and UI SDK swap it or
+ * import shadcn's directly.
  */
 import type * as React from "react"
 

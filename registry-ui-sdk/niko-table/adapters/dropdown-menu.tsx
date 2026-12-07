@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's dropdown-menu primitive, UI SDK build: shadcn's UI SDK
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's dropdown-menu adapter, UI SDK build: shadcn's UI SDK
  * dropdown menu, plus:
  *
  * - `DropdownMenuGroup`, `DropdownMenuLabel` and `DropdownMenuSeparator`

@@ -1,13 +1,16 @@
 "use client"
 
 /**
- * Niko Table's popover primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's popover adapter, React Aria build. Base UI-shaped API
  * (`Popover open onOpenChange`, `PopoverTrigger render`, `PopoverContent
  * align side sideOffset`) on shadcn's React Aria `PopoverTrigger` (React Aria
  * `DialogTrigger`, which owns the open state) and `Popover`.
  *
  * `PopoverTrigger render` hands the press to that element (with the trigger's
- * children inside it when given): the Button primitive (or shadcn's Button)
+ * children inside it when given): the Button adapter (or shadcn's Button)
  * takes it directly, a plain element through `Pressable`.
  */
 import * as React from "react"
@@ -106,7 +109,7 @@ function PopoverTrigger({
   )
   // A host element (a plain <button>, <a>) cannot take React Aria's press
   // itself, so Pressable gives it one. A component child (the Button
-  // primitive, shadcn's Button) takes it directly; wrapping it too would
+  // adapter, shadcn's Button) takes it directly; wrapping it too would
   // register the press twice.
   return typeof child.type === "string" ? (
     <Pressable>{child as PressableChild}</Pressable>

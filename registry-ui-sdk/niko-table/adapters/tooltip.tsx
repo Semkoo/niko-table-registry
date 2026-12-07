@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's tooltip primitive, UI SDK build. UI SDK has no
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's tooltip adapter, UI SDK build. UI SDK has no
  * `TooltipProvider` (tooltips group on their own); each `Tooltip` takes a
  * `delay`. Ours only carries the provider's delay to each `Tooltip` through
  * context. Trigger and content are UI SDK's shadcn tooltip.

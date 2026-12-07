@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's calendar primitive, React Aria build. The react-day-picker
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's calendar adapter, React Aria build. The react-day-picker
  * shaped API Niko Table uses (`mode` "single" | "range", `selected` /
  * `onSelect` with JS `Date`s, `defaultMonth`, `autoFocus`) on top of the React
  * Aria shadcn `Calendar` / `RangeCalendar`, converting to and from

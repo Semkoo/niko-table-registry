@@ -9,10 +9,10 @@
  *   variant has none; `complete: true` fails instead);
  * - niko-table registryDependencies pointed at https://niko-table.com/<out>/;
  * - shadcn registryDependencies matched to what the swapped files import
- *   (a swapped primitive's component stays only if an item file imports it);
- * - npm dependencies the swapped primitives import.
+ *   (a swapped adapter's component stays only if an item file imports it);
+ * - npm dependencies the swapped adapters import.
  *
- * Then every build, the default included, drops the primitives that only pass
+ * Then every build, the default included, drops the adapters that only pass
  * a shadcn component through: its files import `@/components/ui/<x>` instead.
  *
  * The default (Base UI) and Radix builds ship no adapter at all: every file is
@@ -39,7 +39,7 @@ import { fileURLToPath } from "node:url"
 import * as prettier from "prettier"
 import { inlineAdapters } from "./inline-adapters.mjs"
 
-/** One build per base whose primitives differ from the default (Base UI). */
+/** One build per base whose adapters differ from the default (Base UI). */
 export const VARIANTS = [
   // No adapter folder: the build writes the adapters into their call sites.
   { base: "radix", out: "r-radix", inline: true },
@@ -50,7 +50,7 @@ export const VARIANTS = [
     complete: true,
   },
   {
-    // Experimental. Only the primitives whose UI SDK shape differs; the rest
+    // Experimental. Only the adapters whose UI SDK shape differs; the rest
     // keep the Base UI-shaped source (UI SDK's own shadcn components fit it).
     base: "ui-sdk",
     out: "r-ui-sdk",
@@ -65,7 +65,7 @@ const LIVE = "https://niko-table.com/r/"
 const NIKO_DEP =
   /^https:\/\/niko-table\.com\/r(?:-[a-z-]+)?\/([a-z0-9-]+)\.json$/
 const ADAPTERS = join(repo, "src/components/niko-table/adapters")
-const PRIMITIVE_PATH = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
+const ADAPTER_PATH = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
 // Peers every React app already has.
 const PEERS = new Set(["react", "react-dom"])
 
@@ -100,7 +100,7 @@ function uiImports(source) {
 
 const packageName = dep => dep.replace(/(?!^)@.*$/, "")
 
-/** True when a primitive only re-exports `@/components/ui/<name>`. */
+/** True when an adapter only re-exports `@/components/ui/<name>`. */
 export function isPassThrough(source, name) {
   const code = source
     .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$|^"use client"$/gm, "")
@@ -120,7 +120,7 @@ export function isPassThrough(source, name) {
   return names(match[1]) === names(match[3])
 }
 
-/** Points imports of the `names` primitives at the shadcn component. */
+/** Points imports of the `names` adapters at the shadcn component. */
 export function cleanImports(source, names) {
   return source.replace(
     /"@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
@@ -129,18 +129,18 @@ export function cleanImports(source, names) {
   )
 }
 
-/** Names of the primitives in `items` that are pass-throughs. */
+/** Names of the adapters in `items` that are pass-throughs. */
 function passThroughs(items) {
   const names = new Set()
   for (const file of items.flatMap(item => item.files)) {
-    const name = PRIMITIVE_PATH.exec(file.path)?.[1].replace(/\.tsx$/, "")
+    const name = ADAPTER_PATH.exec(file.path)?.[1].replace(/\.tsx$/, "")
     if (name && isPassThrough(file.content, name)) names.add(name)
   }
   return names
 }
 
 /**
- * `{ base: [names] }`: the primitives each build does not ship (for the docs).
+ * `{ base: [names] }`: the adapters each build does not ship (for the docs).
  * @param {string} [root]
  * @returns {Record<string, string[]>}
  */
@@ -168,13 +168,13 @@ export function passThroughByBase(root = repo) {
 
 function withoutPassThroughs(files, names) {
   return files.filter(
-    file => !names.has(PRIMITIVE_PATH.exec(file.path)?.[1].slice(0, -4)),
+    file => !names.has(ADAPTER_PATH.exec(file.path)?.[1].slice(0, -4)),
   )
 }
 
 /**
  * Writes one build to `out`. Dependencies are left alone: the item that shipped
- * a dropped primitive still lists its shadcn component.
+ * a dropped adapter still lists its shadcn component.
  */
 function writeBuild(out, index, items, names = passThroughs(items)) {
   const write = (name, json) =>
@@ -229,7 +229,7 @@ function listedUi(item, byName, seen = new Set()) {
 async function inlineItem(item, base, byName, adapters) {
   const files = await Promise.all(
     item.files
-      .filter(file => !PRIMITIVE_PATH.test(file.path))
+      .filter(file => !ADAPTER_PATH.test(file.path))
       .map(async file => {
         const content = inlineAdapters(file.content, base, file.path)
         if (content === file.content) return file
@@ -275,7 +275,7 @@ const pointAt = (deps, variant) =>
 
 function variantItem(item, variant, dir, swapped) {
   const files = item.files.map(file => {
-    const match = PRIMITIVE_PATH.exec(file.path)
+    const match = ADAPTER_PATH.exec(file.path)
     if (!match) return file
     if (!swapped.has(match[1].replace(/\.tsx$/, ""))) {
       if (variant.complete)
@@ -288,24 +288,24 @@ function variantItem(item, variant, dir, swapped) {
   })
 
   // ui components the item needs: whatever its files import, but only the
-  // primitives may add one (e.g. data-table keeps relying on
+  // adapters may add one (e.g. data-table keeps relying on
   // data-table-ui for table.tsx rather than a bare `table`).
   const imported = new Set(files.flatMap(file => [...uiImports(file.content)]))
-  const primitiveImports = new Set(
+  const adapterImports = new Set(
     files
-      .filter(file => PRIMITIVE_PATH.test(file.path))
+      .filter(file => ADAPTER_PATH.test(file.path))
       .flatMap(file => [...uiImports(file.content)]),
   )
   const registryDependencies = pointAt(item.registryDependencies ?? [], variant)
-    // Drop a swapped primitive's component none of the item's files import.
+    // Drop a swapped adapter's component none of the item's files import.
     .filter(dep => !swapped.has(dep) || imported.has(dep))
-  for (const name of primitiveImports)
+  for (const name of adapterImports)
     if (!registryDependencies.includes(name)) registryDependencies.push(name)
 
   const dependencies = [...(item.dependencies ?? [])]
   const have = new Set(dependencies.map(packageName))
   for (const file of files) {
-    if (!PRIMITIVE_PATH.test(file.path)) continue
+    if (!ADAPTER_PATH.test(file.path)) continue
     for (const pkg of npmImports(file.content))
       if (!have.has(pkg)) {
         have.add(pkg)
@@ -341,7 +341,7 @@ async function buildVariant(index, defaults, variant) {
     return
   }
   const dir = join(repo, variant.adapters)
-  // shadcn components this variant has a primitive for (one file per name).
+  // shadcn components this variant has an adapter for (one file per name).
   const swapped = new Set(
     readdirSync(dir)
       .filter(file => file.endsWith(".tsx"))

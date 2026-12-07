@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's command primitive, UI SDK build: UI SDK's shadcn `command`
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's command adapter, UI SDK build: UI SDK's shadcn `command`
  * under the cmdk-shaped API Niko Table calls.
  *
  * - `CommandInput` `value` / `onValueChange` become `Command`'s `query` /

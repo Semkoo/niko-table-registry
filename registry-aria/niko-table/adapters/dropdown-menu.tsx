@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's dropdown-menu primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's dropdown-menu adapter, React Aria build. Base UI-shaped API
  * (`DropdownMenuTrigger render`, `DropdownMenuContent align side`, items with
  * `onClick` / `disabled` / `variant`, submenus, radio groups) on top of
  * `react-aria-components` `MenuTrigger` / `Pressable` and the React Aria shadcn
@@ -117,7 +120,7 @@ function DropdownMenuTrigger({
   )
   // A host element (a plain <button>, <a>) cannot take React Aria's press
   // itself, so Pressable gives it one. A component child (the Button
-  // primitive, shadcn's Button) takes it directly; wrapping it too would
+  // adapter, shadcn's Button) takes it directly; wrapping it too would
   // register the press twice.
   return typeof child.type === "string" ? (
     <Pressable>{child as PressableChild}</Pressable>

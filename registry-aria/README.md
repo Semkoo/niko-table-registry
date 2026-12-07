@@ -43,14 +43,15 @@ Niko Table uses.
 - A `render` overlay trigger or close (popover, dialog, sheet, dropdown
   menu) hands React Aria's press to that element. A plain HTML element gets it
   through `Pressable`; a component must call `usePress` itself (the Button
-  primitive, shadcn's Button). A custom component that renders a plain
+  adapter, shadcn's Button). A custom component that renders a plain
   `<button>` does not open the overlay.
 - React 19 is required: refs reach the `render` element as a prop, as in
   shadcn's own React Aria components.
 - Inside a menu, wrap anything that is not an item, label, separator, group or
-  submenu in `DropdownMenuPanel` (a passthrough on Radix and Base UI).
+  submenu in `DropdownMenuPanel` (removed from the Base UI and Radix builds).
 - Inside a `CommandList`, wrap anything that is not an item, group, separator
-  or `CommandEmpty` in `CommandPanel` (a passthrough on Radix and Base UI).
+  or `CommandEmpty` in `CommandPanel` (removed from the Base UI and Radix
+  builds).
   Items inside a panel are plain rows: Tab, Enter, Space and click reach
   them, arrow keys do not.
 - Menu content is rendered by React Aria outside the JSX tree it was written in.

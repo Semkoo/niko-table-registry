@@ -9,11 +9,11 @@
  * - Trigger-bearing shadcn components come from
  *   `@/components/niko-table/adapters/<name>` (each base's build swaps them,
  *   so `render` and `indeterminate` work everywhere), never `@/components/ui`.
- * - `indeterminate` only with Niko Table's checkbox primitive.
+ * - `indeterminate` only with Niko Table's checkbox adapter.
  * - shadcn `tabs` is not used: React Aria's Tabs take different props.
  * - Open state is styled with `aria-expanded`, which every base sets;
  *   `data-panel-open` (Base UI) and `data-[state=open]` (Radix) are not.
- * - Every primitive a source imports is shipped by `data-table-core` or by an
+ * - Every adapter a source imports is shipped by `data-table-core` or by an
  *   item its docs page tells readers to install.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
@@ -25,7 +25,7 @@ const REPO = join(__dirname, "../../../..")
 const EXAMPLES = join(REPO, "src/registry/new-york/examples/niko-table")
 const DOCS = join(REPO, "src/content/docs")
 
-const PRIMITIVES = [
+const ADAPTERS = [
   "button",
   "calendar",
   "checkbox",
@@ -93,7 +93,7 @@ const SOURCES: Source[] = [
   }),
 ]
 
-/** Primitives an item ships, its registry dependencies included. */
+/** Adapters an item ships, its registry dependencies included. */
 function shippedBy(name: string, seen = new Set<string>()): Set<string> {
   const item = registry.items.find(i => i.name === name)
   if (!item || seen.has(name)) return new Set()
@@ -122,10 +122,8 @@ describe("examples are base-neutral", () => {
     expect(SOURCES.some(s => s.name.endsWith(".mdx"))).toBe(true)
   })
 
-  it("import trigger-bearing components through niko-table primitives", () => {
-    const direct = new RegExp(
-      `from "@/components/ui/(${PRIMITIVES.join("|")})"`,
-    )
+  it("import trigger-bearing components through niko-table adapters", () => {
+    const direct = new RegExp(`from "@/components/ui/(${ADAPTERS.join("|")})"`)
     expect(offenders(({ text }) => direct.test(text))).toEqual([])
   })
 
@@ -154,7 +152,7 @@ describe("examples are base-neutral", () => {
     ).toEqual([])
   })
 
-  it("only import primitives that an install step ships", () => {
+  it("only import adapters that an install step ships", () => {
     const missing = SOURCES.flatMap(({ name, text, items }) => {
       const shipped = new Set(
         ["data-table-core", ...items].flatMap(item => [...shippedBy(item)]),

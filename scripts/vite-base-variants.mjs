@@ -39,11 +39,11 @@ export function swapFor(repo, base, source, exists = existsSync) {
   let file
   const ui = /^@\/components\/ui\/([a-z-]+)$/.exec(source)
   if (ui) file = join(repo, "src/previews", base, "ui", `${ui[1]}.tsx`)
-  const primitive = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/.exec(
+  const adapter = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/.exec(
     source,
   )
-  if (primitive && variant.adapters)
-    file = join(repo, variant.adapters, `${primitive[1]}.tsx`)
+  if (adapter && variant.adapters)
+    file = join(repo, variant.adapters, `${adapter[1]}.tsx`)
   return file && exists(file) ? file : undefined
 }
 

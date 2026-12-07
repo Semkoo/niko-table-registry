@@ -1,7 +1,7 @@
 /**
  * Triggers take a `render` element (the Base UI spelling) in every base: the
  * element becomes the trigger instead of being nested inside a second button.
- * Runs against the source primitives (Base UI) and, in the `radix` Vitest
+ * Runs against the source adapters (Base UI) and, in the `radix` Vitest
  * project (vitest.config.ts), inlined as the Radix build does
  * (scripts/inline-adapters.mjs, `render` -> `asChild`) on stock shadcn Radix
  * components.
@@ -51,7 +51,7 @@ import {
 
 afterEach(cleanup)
 
-describe("primitive triggers take render", () => {
+describe("adapter triggers take render", () => {
   it("renders the given element as the trigger", async () => {
     render(
       <Popover>

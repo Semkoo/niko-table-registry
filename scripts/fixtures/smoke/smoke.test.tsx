@@ -1,8 +1,8 @@
 /**
  * Install smoke test. scripts/test-install-local.mjs copies this file into the
  * app it installed Niko Table into and runs it with Vitest (jsdom) and
- * TZ=America/New_York, so it runs against that base's primitives (the same
- * source on every base; only the primitives differ). On Base UI and Radix it
+ * TZ=America/New_York, so it runs against that base's adapters (the same
+ * source on every base; only the adapters differ). On Base UI and Radix it
  * is first run through scripts/inline-adapters.mjs, as the registry build
  * does, since those builds ship no adapter.
  */
@@ -79,7 +79,7 @@ describe.each([
   })
 })
 
-describe("Calendar primitive", () => {
+describe("Calendar adapter", () => {
   it("selects the clicked day in local time", async () => {
     const onSelect = vi.fn()
     render(
@@ -104,7 +104,7 @@ describe("Calendar primitive", () => {
   })
 })
 
-describe("primitive triggers take render", () => {
+describe("adapter triggers take render", () => {
   it("renders the given element as the trigger", async () => {
     render(
       <Popover>

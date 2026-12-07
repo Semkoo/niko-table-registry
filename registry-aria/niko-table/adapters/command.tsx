@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's command primitive, React Aria build: shadcn's own React Aria
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's command adapter, React Aria build: shadcn's own React Aria
  * `command` (an `Autocomplete` over a `Menu`) under the cmdk-shaped API Niko
  * Table calls.
  *

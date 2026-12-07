@@ -76,6 +76,18 @@ The same line works for all four. The CLI reads `style` in your `components.json
 - **No `registries` line?** The CLI uses the shadcn directory entry for `@niko-table`. It also picks the version that matches your style.
 - **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix, React Aria or UI SDK, switch to the line above before your next install or update. Tables already in your project keep working.
 
+## Which `Button` do I import?
+
+Yours: `@/components/ui/button`. The same goes for every shadcn component.
+
+- **Code copied from a Niko Table example** keeps its imports.
+  - On React Aria and UI SDK, some point at `@/components/niko-table/adapters/`. They work as copied.
+  - That is the only time you import from `adapters/`.
+- **Base UI and Radix installs have no `adapters/` folder.**
+- **Updating?**
+  - Base UI and Radix: update one item at a time.
+  - React Aria and UI SDK: reinstall all your Niko Table items together.
+
 ## Installation
 
 Install in two steps, or all at once:

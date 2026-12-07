@@ -15,7 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
     })
     .join("\n\n---\n\n")
   return new Response(
-    `# Niko Table: full documentation\n\nEvery docs page as markdown. Index: ${origin}/llms.txt\n\n---\n\n${text}\n`,
+    `# Niko Table: full documentation\n\nEvery docs page as markdown. Index: ${origin}/llms.txt\n\nImports: in your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on React Aria and UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI and Radix installs have no \`adapters/\` folder.\n\n---\n\n${text}\n`,
     { headers: { "Content-Type": "text/plain; charset=utf-8" } },
   )
 }

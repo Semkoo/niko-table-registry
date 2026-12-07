@@ -40,7 +40,7 @@ afterEach(() => {
 // release, so no UI SDK project has old-style Niko code.
 const style: string = JSON.parse(readFileSync("components.json", "utf8")).style
 const noLegacy = style.startsWith("base-") || style.startsWith("ui-sdk-")
-// Cast: `asChild` is typed only in the Radix and React Aria primitives.
+// Cast: `asChild` is typed only in the Radix and React Aria components.
 const legacy = { asChild: true } as object
 
 describe.skipIf(noLegacy)("old-style asChild triggers", () => {

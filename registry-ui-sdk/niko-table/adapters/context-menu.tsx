@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's context-menu primitive, UI SDK build: shadcn's UI SDK context
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's context-menu adapter, UI SDK build: shadcn's UI SDK context
  * menu, with the content rendered into `document.body`.
  */
 import * as React from "react"

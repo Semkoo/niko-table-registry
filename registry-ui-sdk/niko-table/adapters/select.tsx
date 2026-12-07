@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's select primitive, UI SDK build. UI SDK's `Select` reads
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's select adapter, UI SDK build. UI SDK's `Select` reads
  * `items` as a list (`ListData`); Niko Table passes Base UI's shapes, a
  * `{ value: label }` record or a readonly `{ value, label }` list, so `items`
  * becomes a mutable `{ value, label }` list here. `onValueChange` receives

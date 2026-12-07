@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's tooltip primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's tooltip adapter, React Aria build. Base UI-shaped API
  * (`TooltipProvider`, `Tooltip`, `TooltipTrigger render`, `TooltipContent
  * side`) on shadcn's React Aria `TooltipTrigger` (which makes the first child
  * focusable) and `Tooltip` popup.

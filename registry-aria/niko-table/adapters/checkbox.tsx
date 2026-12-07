@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's checkbox primitive, React Aria build. Radix-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's checkbox adapter, React Aria build. Radix-shaped API
  * (`checked` incl. "indeterminate", `onCheckedChange`, `disabled`) plus Base
  * UI's `indeterminate` on top of
  * the React Aria shadcn `Checkbox`.

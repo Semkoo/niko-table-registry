@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's slider primitive, React Aria build. Radix-shaped API (`value`
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's slider adapter, React Aria build. Radix-shaped API (`value`
  * and `onValueChange` as arrays, `min` / `max` / `step`, `disabled`) on top of
  * the React Aria shadcn `Slider`.
  */

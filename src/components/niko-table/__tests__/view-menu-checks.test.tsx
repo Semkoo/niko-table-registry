@@ -1,7 +1,7 @@
 /**
  * shadcn's newer `CommandItem` (vega styles, every base) appends its own
  * `ml-auto` check. Next to a row's own trailing check or count, the two split
- * the free space and ours lands mid-row. The command primitive hides the
+ * the free space and ours lands mid-row. The command adapter hides the
  * built-in one through shadcn's `command-shortcut` slot; this checks every
  * View menu row carries that slot, so only our check shows, at the right edge.
  */

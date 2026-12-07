@@ -1,8 +1,8 @@
 /**
- * Niko Table's sheet primitive: the members of the shadcn `sheet` Niko Table
- * uses, re-exported under the same names. Niko Table imports them from
- * here, never from `@/components/ui/sheet` directly, so a base whose
- * component has a different shape (React Aria) swaps only this file.
+ * Adapter for shadcn's `sheet`: Niko Table's files import it from here, never
+ * from `@/components/ui/sheet`. No install gets this file: the Base UI and
+ * Radix builds write it into the call sites, React Aria and UI SDK swap it or
+ * import shadcn's directly.
  */
 import {
   Sheet,

@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's calendar primitive, UI SDK build. The react-day-picker shaped
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's calendar adapter, UI SDK build. The react-day-picker shaped
  * API Niko Table uses (`mode` "single" | "range", `selected` / `onSelect` with
  * JS `Date`s, `defaultMonth`) on top of the UI SDK shadcn `Calendar`, whose
  * values are ISO `"yyyy-MM-dd"` strings. `date-fns` converts both ways in

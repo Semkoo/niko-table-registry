@@ -41,6 +41,7 @@ src/
 - Registry examples must be self-contained (import only from `@/components/niko-table/*` direct paths and `@/components/ui`)
 - Use semantic color tokens (`bg-success`, `text-destructive`) not hardcoded Tailwind colors
 - **Adapters**: import button, calendar, checkbox, command, context-menu, dialog, dropdown-menu, popover, select, sheet, slider and tooltip from `@/components/niko-table/adapters/<name>`, never `@/components/ui/<name>`. The source is Base UI-shaped (triggers take `render`, never `asChild`); the Base UI and Radix builds ship no adapter (`scripts/inline-adapters.mjs` writes them into their call sites; the docs previews do the same on Radix), the React Aria build swaps those files for `registry-aria/` and the UI SDK build (experimental) for `registry-ui-sdk/` (all built by `scripts/build-registry-variants.mjs`; see `registry-aria/README.md` and `registry-ui-sdk/README.md`). Wrap free-form content inside a menu in `DropdownMenuPanel`. Guarded by `__tests__/adapters-guard.test.ts`.
+- **What users import**: their own `@/components/ui/<name>`. `adapters/` is internal; Base UI and Radix installs have none. The one exception is code copied from an example on React Aria or UI SDK, which keeps its `adapters/` imports.
 
 ## Row Menu & Hook Conventions
 

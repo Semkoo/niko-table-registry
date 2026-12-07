@@ -25,12 +25,12 @@ export default defineConfig([
     "**/public/r-ui-sdk/",
     "**/package-lock.json",
     "**/scripts/fixtures/",
-    // React Aria primitives import React Aria-shaped modules; checked by
+    // React Aria adapters import React Aria-shaped modules; checked by
     // `pnpm test:install:aria` in a React Aria app, not by this repo.
     "registry-aria/",
-    // Radix primitives (render -> asChild); same arrangement as registry-aria.
+    // Stock shadcn Radix components, test stand-ins only.
     "registry-radix/",
-    // UI SDK primitives; checked by `pnpm test:install:ui-sdk` in a UI SDK app.
+    // UI SDK adapters; checked by `pnpm test:install:ui-sdk` in a UI SDK app.
     "registry-ui-sdk/",
     // shadcn's own ui per base, as the CLI writes it (scripts/sync-preview-ui.mjs).
     "src/previews/",

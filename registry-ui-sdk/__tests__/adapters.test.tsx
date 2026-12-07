@@ -1,5 +1,5 @@
 /**
- * The UI SDK build's four converting primitives, on recording stand-ins for
+ * The UI SDK build's four converting adapters, on recording stand-ins for
  * UI SDK's shadcn components (__tests__/ui). Runs in the `ui-sdk` Vitest
  * project (vitest.config.ts) with TZ=America/New_York, where `new
  * Date("2026-10-20")` would be the 19th, so a day shift fails here.

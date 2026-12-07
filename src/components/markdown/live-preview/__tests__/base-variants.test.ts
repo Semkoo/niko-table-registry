@@ -41,7 +41,7 @@ describe("base variant resolver", () => {
     expect(swapFor(REPO, "radix", "@/components/ui/table")).toBeUndefined()
   })
 
-  it("swaps a primitive for the registry's per-base file", () => {
+  it("swaps an adapter for the registry's per-base file", () => {
     expect(
       swapFor(REPO, "aria", "@/components/niko-table/adapters/button"),
     ).toBe(at("registry-aria/niko-table/adapters/button.tsx"))

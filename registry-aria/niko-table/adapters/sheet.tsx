@@ -1,13 +1,16 @@
 "use client"
 
 /**
- * Niko Table's sheet primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's sheet adapter, React Aria build. Base UI-shaped API
  * (`Sheet open onOpenChange`, `SheetClose render`, `SheetContent`) on
  * shadcn's React Aria `Sheet` (a React Aria modal, which owns focus and
  * dismissal) in its controlled form. Niko Table opens sheets only through
  * `open`, so there is no `SheetTrigger` and no React Aria `DialogTrigger`.
  *
- * `SheetClose render`: the Button primitive (or shadcn's Button) closes
+ * `SheetClose render`: the Button adapter (or shadcn's Button) closes
  * through React Aria's `slot="close"`, a plain element through `Pressable`.
  */
 import * as React from "react"

@@ -1,7 +1,10 @@
 "use client"
 
 /**
- * Niko Table's context-menu primitive, React Aria build. Base UI-shaped API
+ * Internal to Niko Table (this base only). In your own code import from
+ * `@/components/ui/`. Code copied from a Niko Table example keeps its imports.
+ *
+ * Niko Table's context-menu adapter, React Aria build. Base UI-shaped API
  * (`ContextMenu onOpenChange`, `ContextMenuTrigger render`,
  * `ContextMenuContent`, items with `onClick` / `disabled` / `variant`,
  * submenus) on top of `react-aria-components` `MenuTrigger` and the React Aria
