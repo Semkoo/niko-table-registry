@@ -134,11 +134,11 @@ function passThroughs(items) {
 }
 
 /** `{ base: [names] }`: the primitives each build does not ship (for the docs). */
-export function passThroughByBase() {
-  const source = join(repo, "src/components/niko-table/primitives")
+export function passThroughByBase(root = repo) {
+  const source = join(root, "src/components/niko-table/primitives")
   const dirs = [
     ["base", source],
-    ...VARIANTS.map(v => [v.base, join(repo, v.primitives)]),
+    ...VARIANTS.map(v => [v.base, join(root, v.primitives)]),
   ]
   return Object.fromEntries(
     dirs.map(([base, dir]) => [
