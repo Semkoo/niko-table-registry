@@ -135,7 +135,7 @@ const [search, setSearch] = useQueryState('search')
 
 A command palette for adding filters, with advanced operators and AND/OR logic.
 
-It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out.
+It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out, or `true` to list a column with no data of its own. To change the rule for both filter styles, edit `isFilterableColumn` in `lib/data-table.ts`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
@@ -332,7 +332,7 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 
 An inline filter toolbar, with advanced operators and AND/OR logic.
 
-It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out.
+It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out, or `true` to list a column with no data of its own. To change the rule for both filter styles, edit `isFilterableColumn` in `lib/data-table.ts`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-inline-filter.tsx`} external>Source Code ↗</DocsLink>

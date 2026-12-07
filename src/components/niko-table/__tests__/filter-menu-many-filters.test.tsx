@@ -160,3 +160,36 @@ it("shows a filter added inline after switching to the menu", async () => {
     ).toHaveLength(1),
   )
 })
+
+it.each([
+  [
+    "filter menu",
+    <DataTableFilterMenu key="menu" />,
+    /^filter$/i,
+    /add filter/i,
+  ],
+  [
+    "inline filter",
+    <DataTableInlineFilter key="inline" />,
+    /filter command/i,
+    null,
+  ],
+])(
+  "%s offers a flagged column that has no accessor",
+  async (_, filter, trigger, add) => {
+    const user = userEvent.setup()
+    render(
+      <DataTableRoot
+        data={rows}
+        columns={[
+          { id: "tags", enableColumnFilter: true, meta: { label: "Tags" } },
+        ]}
+      >
+        {filter}
+      </DataTableRoot>,
+    )
+    await user.click(screen.getByRole("button", { name: trigger }))
+    if (add) await user.click(await screen.findByRole("button", { name: add }))
+    expect((await screen.findAllByText("Tags")).length).toBeGreaterThan(0)
+  },
+)

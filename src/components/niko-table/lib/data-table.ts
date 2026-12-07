@@ -389,3 +389,14 @@ export function serializeFiltersForUrl<TData>(
     return filterWithoutId
   })
 }
+
+/**
+ * Whether the filter menu and the inline filter offer a column. An explicit
+ * `enableColumnFilter: true` counts without an accessor (a server filters it).
+ */
+export function isFilterableColumn(column: {
+  columnDef: { enableColumnFilter?: boolean }
+  getCanFilter: () => boolean
+}) {
+  return column.columnDef.enableColumnFilter || column.getCanFilter()
+}
