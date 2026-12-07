@@ -36,4 +36,5 @@ jobs:
       - name: Preview ui matches the shadcn CLI
         # src/previews/<base>/ui is shadcn's own code; weekly, so an upstream
         # change is flagged without failing unrelated pull requests.
+        if: github.event_name == 'schedule'
         run: node scripts/sync-preview-ui.mjs --check
