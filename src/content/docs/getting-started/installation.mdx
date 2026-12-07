@@ -90,6 +90,21 @@ Yours: `@/components/ui/button`. The same goes for every shadcn component.
     - One exception: update the filter menu or inline filter together with `data-table`, in the same command.
   - React Aria and UI SDK: reinstall all your Niko Table items together.
 
+## Pointer cursor on buttons
+
+Tailwind v4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:
+
+```css title="globals.css"
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+On a new project, `npx shadcn@latest init --pointer` sets it up for you. See [shadcn's Tailwind v4 notes](https://ui.shadcn.com/docs/tailwind-v4).
+
 ## Installation
 
 Install in two steps, or all at once:
