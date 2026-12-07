@@ -31,8 +31,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **The filter menu lists every column with data.** This is a breaking change.
   - It now follows the same rule as the [inline filter](/examples/advanced-inline-table).
   - To leave a column out, set `enableColumnFilter: false` on it.
-  - A column with no data of its own is listed only with `enableColumnFilter: true`.
-  - Both filters share one rule, `isFilterableColumn`, so update `data-table` along with them.
+  - A column with no data is no longer listed. To keep it, add `accessorFn: () => null`.
   - Server-side tables: make sure your server handles each listed column.
 - **One name for the table.** The docs now say Niko Table where they used to say DataTable, to match Niko Grid. Component names in code, such as `DataTable` and `DataTableRoot`, are unchanged, so nothing in your project changes.
 - **Better for search engines and AI assistants.** The sitemap now says when each page last changed. [llms.txt](/llms.txt) lists every page, Niko Grid included, and [llms-full.txt](/llms-full.txt) has every docs page in one file. AI agents may now read the registry files. `niko-table.com/docs` and `niko-table.com/sitemap.xml` take you to the right place.

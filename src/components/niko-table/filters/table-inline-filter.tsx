@@ -53,7 +53,6 @@ import {
   createFilterId,
   getDefaultFilterOperator,
   getFilterOperators,
-  isFilterableColumn,
 } from "../lib/data-table"
 import { formatDate } from "../lib/format"
 import { useKeyboardShortcut } from "../hooks/use-keyboard-shortcut"
@@ -130,7 +129,7 @@ export function TableInline<TData extends RowData>({
   )
 
   const columns = React.useMemo(
-    () => table.getAllColumns().filter(isFilterableColumn),
+    () => table.getAllColumns().filter(column => column.getCanFilter()),
     // Depend on the column set, not just the (stable) table ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, table.options.columns],

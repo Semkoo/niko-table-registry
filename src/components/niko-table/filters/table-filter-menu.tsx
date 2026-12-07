@@ -67,7 +67,6 @@ import {
   expandMergedEqualityFilters,
   getDefaultFilterOperator,
   getFilterOperators,
-  isFilterableColumn,
 } from "../lib/data-table"
 import { formatDate } from "../lib/format"
 import { useKeyboardShortcut } from "../hooks/use-keyboard-shortcut"
@@ -583,7 +582,7 @@ export function TableFilterMenu<TData extends RowData>({
   }, [])
 
   const columns = React.useMemo(() => {
-    return table.getAllColumns().filter(isFilterableColumn)
+    return table.getAllColumns().filter(column => column.getCanFilter())
     // Depend on the column set, not just the (stable) table ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table, table.options.columns])
