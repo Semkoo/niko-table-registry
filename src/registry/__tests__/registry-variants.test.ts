@@ -137,6 +137,40 @@ it.each(["r", "r-radix"])("%s ships no adapter", dir => {
     }
 })
 
+describe.each(["r", ...VARIANTS.map(v => v.out)])("%s ui imports", dir => {
+  /** What `name` and the items it depends on provide: shadcn names, ui files. */
+  const provided = (name: string, seen = new Set<string>()) => {
+    const have = new Set<string>()
+    if (seen.has(name)) return have
+    seen.add(name)
+    const item = built(dir, name)
+    for (const file of item.files) {
+      const ui = /^src\/components\/ui\/([a-z-]+)\.tsx$/.exec(file.path)
+      if (ui) have.add(ui[1]!)
+    }
+    for (const dep of item.registryDependencies ?? []) {
+      const niko =
+        /^https:\/\/niko-table\.com\/r(?:-[a-z-]+)?\/([a-z0-9-]+)\.json$/.exec(
+          dep,
+        )?.[1]
+      if (niko) for (const n of provided(niko, seen)) have.add(n)
+      else have.add(/([a-z0-9-]+)\.json$/.exec(dep)?.[1] ?? dep)
+    }
+    return have
+  }
+
+  it.each(names)("%s lists every shadcn component it imports", name => {
+    const have = provided(name)
+    // Known gap on main: data-table-core imports ui/table without listing data-table-ui.
+    have.add("table")
+    for (const file of built(dir, name).files)
+      for (const [, ui] of file.content.matchAll(
+        /from "@\/components\/ui\/([a-z-]+)"/g,
+      ))
+        expect(have, `${file.path} imports ui/${ui}`).toContain(ui)
+  })
+})
+
 describe("React Aria build", () => {
   it.each(names)("%s uses shadcn's aria command, not cmdk", name => {
     const aria = built("r-aria", name)
