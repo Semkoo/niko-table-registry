@@ -22,14 +22,18 @@ export async function codeByBase(source, fileName, root = process.cwd()) {
   if (!source.includes(PREFIX)) return [{ bases: [...BASES], code: source }]
   const passThrough = passThroughByBase(root)
   const options = await prettier.resolveConfig(join(root, "src", fileName))
+  // Every base formatted alike, so only real differences split a group.
+  const format = text =>
+    prettier.format(text, { ...options, filepath: fileName })
+  // Formatted first: cleanImports only matches double-quoted specifiers.
+  const formatted = await format(source)
   const groups = new Map()
   for (const base of BASES) {
-    const raw =
+    const code = await format(
       base === "base" || base === "radix"
-        ? inlineAdapters(source, base, fileName)
-        : cleanImports(source, new Set(passThrough[base]))
-    // Every base formatted alike, so only real differences split a group.
-    const code = await prettier.format(raw, { ...options, filepath: fileName })
+        ? inlineAdapters(formatted, base, fileName)
+        : cleanImports(formatted, new Set(passThrough[base])),
+    )
     groups.set(code, [...(groups.get(code) ?? []), base])
   }
   return [...groups].map(([code, bases]) => ({ bases, code }))

@@ -3,8 +3,10 @@
  * Radix with the adapters written in, React Aria and UI SDK with their own
  * adapter imports.
  */
+import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { passThroughByBase } from "../../../scripts/build-registry-variants.mjs"
 import { codeByBase } from "../../../scripts/code-by-base.mjs"
 import { remarkBaseCode } from "../../../scripts/remark-base-code.mjs"
 
@@ -65,6 +67,14 @@ describe("codeByBase", () => {
     ])
   })
 
+  it("points a single-quoted pass-through import at the shadcn component", async () => {
+    const code = `import { Button } from '@/components/niko-table/adapters/button'\n\nexport const b = <Button />\n`
+    const passThrough = passThroughByBase(REPO)["ui-sdk"]
+    expect(passThrough).toContain("button")
+    const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
+    expect(groupOf(groups, "ui-sdk").code).toContain('"@/components/ui/button"')
+  })
+
   it("throws on a snippet it cannot rewrite", async () => {
     await expect(
       codeByBase(
@@ -99,5 +109,41 @@ describe("remarkBaseCode", () => {
         ],
       })),
     )
+  })
+})
+
+/** Every docs page (md/mdx) under src/content/docs. */
+function docPages(dir = join(REPO, "src/content/docs")): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    const path = join(dir, entry.name)
+    if (entry.isDirectory()) return docPages(path)
+    return /\.mdx?$/.test(entry.name) ? [path] : []
+  })
+}
+
+// Adapter-shaped code: differs per base, so the block must import the adapter.
+const ADAPTER_SHAPED = [
+  /\bindeterminate=/,
+  /<(PopoverTrigger|TooltipTrigger|DropdownMenuTrigger|ContextMenuTrigger|DialogTrigger|DialogClose|SheetClose)\b[^>]*?\brender=/,
+  /<(DropdownMenuPanel|CommandPanel|CommandInput|CommandItem)\b/,
+]
+
+describe("docs code blocks", () => {
+  it("import the adapter wherever the code is adapter-shaped", () => {
+    const misses = docPages().flatMap(page =>
+      [
+        ...readFileSync(page, "utf8").matchAll(
+          /^```(?:tsx|jsx)\b[^\n]*\n([\s\S]*?)^```/gm,
+        ),
+      ]
+        .map(([, code]) => code)
+        .filter(
+          code =>
+            ADAPTER_SHAPED.some(shape => shape.test(code)) &&
+            !code.includes("@/components/niko-table/adapters/"),
+        )
+        .map(code => `${page.slice(REPO.length + 1)}: ${code.slice(0, 60)}`),
+    )
+    expect(misses).toEqual([])
   })
 })
