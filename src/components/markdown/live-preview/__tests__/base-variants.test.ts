@@ -42,11 +42,11 @@ describe("base variant resolver", () => {
 
   it("swaps a primitive for the registry's per-base file", () => {
     expect(
-      swapFor(REPO, "aria", "@/components/niko-table/primitives/button"),
-    ).toBe(at("registry-aria/niko-table/primitives/button.tsx"))
+      swapFor(REPO, "aria", "@/components/niko-table/adapters/button"),
+    ).toBe(at("registry-aria/niko-table/adapters/button.tsx"))
     // The Radix build keeps the Base UI-shaped button.
     expect(
-      swapFor(REPO, "radix", "@/components/niko-table/primitives/button"),
+      swapFor(REPO, "radix", "@/components/niko-table/adapters/button"),
     ).toBeUndefined()
   })
 

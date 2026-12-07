@@ -6,27 +6,27 @@
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Checkbox } from "@/components/niko-table/adapters/checkbox"
 import {
   Command,
   CommandEmpty,
   CommandInput,
   CommandItem,
-} from "@/components/niko-table/primitives/command"
-import { ContextMenuContent } from "@/components/niko-table/primitives/context-menu"
+} from "@/components/niko-table/adapters/command"
+import { ContextMenuContent } from "@/components/niko-table/adapters/context-menu"
 import {
   DropdownMenu,
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from "@/components/niko-table/primitives/dropdown-menu"
-import { PopoverContent } from "@/components/niko-table/primitives/popover"
-import { Select } from "@/components/niko-table/primitives/select"
+} from "@/components/niko-table/adapters/dropdown-menu"
+import { PopoverContent } from "@/components/niko-table/adapters/popover"
+import { Select } from "@/components/niko-table/adapters/select"
 import {
   Tooltip,
   TooltipProvider,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 import { lastProps, received } from "./ui/recorder"
 
 afterEach(() => {

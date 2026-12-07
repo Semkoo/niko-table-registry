@@ -5,7 +5,7 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
- * - `@/components/niko-table/primitives/<name>` resolves to that base's swap
+ * - `@/components/niko-table/adapters/<name>` resolves to that base's swap
  *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
  *   ships) when it exists;
  * - everything else resolves as usual.
@@ -36,10 +36,10 @@ export function swapFor(repo, base, source, exists = existsSync) {
   let file
   const ui = /^@\/components\/ui\/([a-z-]+)$/.exec(source)
   if (ui) file = join(repo, "src/previews", base, "ui", `${ui[1]}.tsx`)
-  const primitive = /^@\/components\/niko-table\/primitives\/([a-z-]+)$/.exec(
+  const primitive = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/.exec(
     source,
   )
-  if (primitive) file = join(repo, variant.primitives, `${primitive[1]}.tsx`)
+  if (primitive) file = join(repo, variant.adapters, `${primitive[1]}.tsx`)
   return file && exists(file) ? file : undefined
 }
 

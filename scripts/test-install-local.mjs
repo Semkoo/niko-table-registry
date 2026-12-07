@@ -319,12 +319,12 @@ async function main() {
       // Pass-through primitives are not installed; use the shadcn component.
       const test = join(dir, "smoke.test.tsx")
       const absent = new Set(
-        readdirSync(join(repo, "src/components/niko-table/primitives"))
+        readdirSync(join(repo, "src/components/niko-table/adapters"))
           .map(file => file.replace(/\.tsx$/, ""))
           .filter(
             name =>
               !existsSync(
-                join(app, `src/components/niko-table/primitives/${name}.tsx`),
+                join(app, `src/components/niko-table/adapters/${name}.tsx`),
               ),
           ),
       )

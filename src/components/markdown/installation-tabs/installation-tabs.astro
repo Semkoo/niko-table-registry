@@ -46,7 +46,7 @@ const { registryItem } = Astro.props
 const module = (await import(`../../../../public/r/${registryItem}.json`))
   .default as RegistryItemSchema
 
-// By hand the code is the source, which imports primitives/: list the source
+// By hand the code is the source, which imports adapters/: list the source
 // files, not the build's (it drops the pass-through ones).
 const source = registry.items.find(item => item.name === registryItem)
   ?.files as RegistryItemSchema["files"]

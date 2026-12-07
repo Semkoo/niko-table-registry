@@ -22,13 +22,13 @@ import { CalendarIcon, XCircle } from "lucide-react"
 import * as React from "react"
 import type { DateRange } from "react-day-picker"
 
-import { Button } from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Button } from "@/components/niko-table/adapters/button"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import { Separator } from "@/components/ui/separator"
 import { formatDate } from "../lib/format"
 

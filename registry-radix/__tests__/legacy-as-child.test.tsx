@@ -7,26 +7,23 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
-import {
-  Dialog,
-  DialogTrigger,
-} from "@/components/niko-table/primitives/dialog"
+} from "@/components/niko-table/adapters/dropdown-menu"
+import { Dialog, DialogTrigger } from "@/components/niko-table/adapters/dialog"
 
 let consoleError: ReturnType<typeof vi.spyOn>
 beforeEach(() => {

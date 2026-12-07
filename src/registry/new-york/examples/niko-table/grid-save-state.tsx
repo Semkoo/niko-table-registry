@@ -4,7 +4,7 @@
  * niko-table/grid — staging save with a live state panel for docs.
  */
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Card,
   CardAction,

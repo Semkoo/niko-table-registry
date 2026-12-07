@@ -11,12 +11,12 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 
 import { cn } from "@/lib/utils"
 import type { CellStatus } from "../types/grid-cell"

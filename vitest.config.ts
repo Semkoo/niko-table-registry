@@ -57,8 +57,8 @@ export default defineConfig({
         resolve: {
           alias: [
             ...RADIX_PRIMITIVES.map(name => ({
-              find: `@/components/niko-table/primitives/${name}`,
-              replacement: `${radix}/niko-table/primitives/${name}.tsx`,
+              find: `@/components/niko-table/adapters/${name}`,
+              replacement: `${radix}/niko-table/adapters/${name}.tsx`,
             })),
             ...RADIX_UI.map(name => ({
               find: `@/components/ui/${name}`,
@@ -81,8 +81,8 @@ export default defineConfig({
           alias: [
             ...UI_SDK_PRIMITIVES.flatMap(name => [
               {
-                find: `@/components/niko-table/primitives/${name}`,
-                replacement: `${uiSdk}/niko-table/primitives/${name}.tsx`,
+                find: `@/components/niko-table/adapters/${name}`,
+                replacement: `${uiSdk}/niko-table/adapters/${name}.tsx`,
               },
               {
                 find: `@/components/ui/${name}`,
@@ -104,8 +104,8 @@ export default defineConfig({
         resolve: {
           alias: [
             {
-              find: /^@\/components\/niko-table\/primitives\/(.*)$/,
-              replacement: `${aria}/niko-table/primitives/$1.tsx`,
+              find: /^@\/components\/niko-table\/adapters\/(.*)$/,
+              replacement: `${aria}/niko-table/adapters/$1.tsx`,
             },
             {
               find: /^@\/components\/ui\/(.*)$/,

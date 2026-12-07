@@ -27,7 +27,7 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import { ChevronsDownUp, ChevronsUpDown, PackageSearch } from "lucide-react"
 
 type Order = {

@@ -15,18 +15,18 @@ import React from "react"
 import type { RowData } from "@tanstack/react-table"
 import { CircleHelp, Filter, FilterX } from "lucide-react"
 
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuPanel,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/niko-table/adapters/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 import { cn } from "@/lib/utils"
 import {
   TableFacetedFilter,

@@ -7,7 +7,7 @@
  * files and the tsx/jsx code blocks in the docs pages.
  *
  * - Trigger-bearing shadcn components come from
- *   `@/components/niko-table/primitives/<name>` (each base's build swaps them,
+ *   `@/components/niko-table/adapters/<name>` (each base's build swaps them,
  *   so `render` and `indeterminate` work everywhere), never `@/components/ui`.
  * - `indeterminate` only with Niko Table's checkbox primitive.
  * - shadcn `tabs` is not used: React Aria's Tabs take different props.
@@ -100,7 +100,7 @@ function shippedBy(name: string, seen = new Set<string>()): Set<string> {
   seen.add(name)
   const shipped = new Set(
     item.files
-      .map(f => /niko-table\/primitives\/([a-z-]+)\.tsx$/.exec(f.path)?.[1])
+      .map(f => /niko-table\/adapters\/([a-z-]+)\.tsx$/.exec(f.path)?.[1])
       .filter((p): p is string => p != null),
   )
   for (const dep of item.registryDependencies ?? []) {
@@ -130,7 +130,7 @@ describe("examples are base-neutral", () => {
   })
 
   it("pass indeterminate only to Niko Table's checkbox", () => {
-    const niko = 'from "@/components/niko-table/primitives/checkbox"'
+    const niko = 'from "@/components/niko-table/adapters/checkbox"'
     expect(
       offenders(
         ({ text }) => /\bindeterminate=\{/.test(text) && !text.includes(niko),
@@ -160,7 +160,7 @@ describe("examples are base-neutral", () => {
         ["data-table-core", ...items].flatMap(item => [...shippedBy(item)]),
       )
       const imported = text.matchAll(
-        /from "@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+        /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
       )
       return [...imported]
         .map(m => m[1]!)

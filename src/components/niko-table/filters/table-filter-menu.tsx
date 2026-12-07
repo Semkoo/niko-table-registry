@@ -28,11 +28,8 @@ import * as React from "react"
 
 import { TableRangeFilter } from "./table-range-filter"
 import { Badge } from "@/components/ui/badge"
-import {
-  Button,
-  buttonVariants,
-} from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
 import {
   Command,
   CommandEmpty,
@@ -40,20 +37,20 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/niko-table/adapters/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/niko-table/adapters/select"
 import {
   Sortable,
   SortableContent,

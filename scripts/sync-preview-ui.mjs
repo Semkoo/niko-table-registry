@@ -66,7 +66,7 @@ const SCANNED = [
   "src/registry/new-york/blocks",
   "src/components/niko-table",
 ]
-const PRIMITIVES = "src/components/niko-table/primitives"
+const PRIMITIVES = "src/components/niko-table/adapters"
 
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap(entry => {
@@ -84,7 +84,7 @@ const uiImports = source =>
 export function previewUiNames(base) {
   const variant = VARIANTS.find(v => v.base === base)
   if (!variant) throw new Error(`Unknown base "${base}"`)
-  const swaps = join(repo, variant.primitives)
+  const swaps = join(repo, variant.adapters)
   const names = new Set()
   for (const dir of SCANNED)
     for (const file of sourceFiles(join(repo, dir))) {

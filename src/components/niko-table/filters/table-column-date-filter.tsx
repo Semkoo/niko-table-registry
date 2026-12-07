@@ -20,19 +20,19 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuPanel,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/niko-table/adapters/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
-import { Button } from "@/components/niko-table/primitives/button"
+} from "@/components/niko-table/adapters/popover"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Button } from "@/components/niko-table/adapters/button"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"

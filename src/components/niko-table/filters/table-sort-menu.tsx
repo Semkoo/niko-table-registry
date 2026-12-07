@@ -21,10 +21,7 @@ import { ArrowDownUp, Trash2, CircleHelp } from "lucide-react"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import {
-  Button,
-  buttonVariants,
-} from "@/components/niko-table/primitives/button"
+import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
 import {
   Command,
   CommandEmpty,
@@ -32,24 +29,24 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/niko-table/adapters/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/niko-table/adapters/select"
 import {
   Sortable,
   SortableContent,

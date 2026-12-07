@@ -119,12 +119,12 @@ const ogImageAlt = isHomePage
   } catch {}
 </script>
 {/*
-    Code blocks are written with primitives/ imports. A base that does not ship
+    Code blocks are written with adapters/ imports. A base that does not ship
     one imports the shadcn component, so show (and copy) that for the picked base.
   */}
 <script is:inline define:vars={{ passThrough }}>
   ;(() => {
-    const SPECIFIER = /@\/components\/niko-table\/primitives\/([a-z-]+)/g
+    const SPECIFIER = /@\/components\/niko-table\/adapters\/([a-z-]+)/g
     const originals = new Map()
     const apply = () => {
       const names = passThrough[document.documentElement.dataset.base || "base"]

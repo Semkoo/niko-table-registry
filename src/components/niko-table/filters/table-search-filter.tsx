@@ -13,7 +13,7 @@
  */
 import * as React from "react"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import { cn } from "@/lib/utils"
 import { Search, X } from "lucide-react"
 

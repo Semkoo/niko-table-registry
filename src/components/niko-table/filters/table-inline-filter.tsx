@@ -25,8 +25,8 @@ import {
 } from "lucide-react"
 import * as React from "react"
 
-import { Button } from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
+import { Button } from "@/components/niko-table/adapters/button"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
 import {
   Command,
   CommandEmpty,
@@ -35,20 +35,20 @@ import {
   CommandItem,
   CommandList,
   CommandPanel,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/niko-table/adapters/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/primitives/select"
+} from "@/components/niko-table/adapters/select"
 import {
   createFilterId,
   getDefaultFilterOperator,

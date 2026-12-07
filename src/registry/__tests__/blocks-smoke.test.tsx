@@ -94,11 +94,11 @@ describe("blocks", () => {
       // those files import (primitives are swapped per base).
       const imported = new Set(
         item!.files
-          .filter(file => !file.path.includes("/niko-table/primitives/"))
+          .filter(file => !file.path.includes("/niko-table/adapters/"))
           .flatMap(file =>
             [
               ...readFileSync(file.path, "utf8").matchAll(
-                /from "@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+                /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
               ),
             ].map(([, name]) => `${name}.tsx`),
           ),

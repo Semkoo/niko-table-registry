@@ -13,7 +13,7 @@
  */
 import React from "react"
 
-import { DropdownMenuPanel } from "@/components/niko-table/primitives/dropdown-menu"
+import { DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 /**

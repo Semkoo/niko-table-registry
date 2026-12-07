@@ -21,7 +21,7 @@ import {
 } from "../../../scripts/build-registry-variants.mjs"
 
 const REPO = join(__dirname, "../../..")
-const PRIMITIVE = /^src\/components\/niko-table\/primitives\/([a-z-]+\.tsx)$/
+const PRIMITIVE = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
 
 type BuiltItem = {
   registryDependencies?: string[]
@@ -34,7 +34,7 @@ const built = (dir: string, name: string): BuiltItem =>
   JSON.parse(read(`public/${dir}/${name}.json`))
 const names = registry.items.map(item => [item.name] as const)
 
-const SOURCE = "src/components/niko-table/primitives"
+const SOURCE = "src/components/niko-table/adapters"
 const PRIMITIVES = readdirSync(join(REPO, SOURCE))
 
 /** The primitive files a build uses, and the ones that only pass through. */
@@ -85,9 +85,7 @@ describe("isPassThrough", () => {
     const { passThrough } = build()
     expect(passThrough).toContain("button")
     expect(passThrough).not.toContain("dropdown-menu")
-    expect(build("registry-aria/niko-table/primitives").passThrough.size).toBe(
-      0,
-    )
+    expect(build("registry-aria/niko-table/adapters").passThrough.size).toBe(0)
   })
 })
 
@@ -97,7 +95,7 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
       true,
     )
     const out = built(variant.out, name)
-    expectClean(out, variant.primitives)
+    expectClean(out, variant.adapters)
     for (const dep of out.registryDependencies ?? [])
       expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
     const packages = new Set(
@@ -132,7 +130,7 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
 describe("React Aria build", () => {
   it.each(names)("%s uses shadcn's aria command, not cmdk", name => {
     const aria = built("r-aria", name)
-    if (aria.files.some(f => f.path.endsWith("/primitives/command.tsx")))
+    if (aria.files.some(f => f.path.endsWith("/adapters/command.tsx")))
       expect(aria.registryDependencies).toContain("command")
     expect(aria.dependencies ?? []).not.toContain("cmdk")
   })

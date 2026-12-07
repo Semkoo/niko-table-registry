@@ -22,7 +22,7 @@ import { DataTableToolbarSection } from "@/components/niko-table/components/data
 import { DataTableViewDndMenu } from "@/components/niko-table/components/data-table-view-dnd-menu"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Card,
   CardAction,

@@ -11,27 +11,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import OrdersTable from "@/components/orders-table/orders-table"
 import TeamTable from "@/components/team-table/team-table"
 import TicketsTable from "@/components/tickets-table/tickets-table"
-import { Button } from "@/components/niko-table/primitives/button"
-import { Calendar } from "@/components/niko-table/primitives/calendar"
-import {
-  Dialog,
-  DialogTrigger,
-} from "@/components/niko-table/primitives/dialog"
+import { Button } from "@/components/niko-table/adapters/button"
+import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Dialog, DialogTrigger } from "@/components/niko-table/adapters/dialog"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/niko-table/adapters/dropdown-menu"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 
 // jsdom has no layout or observers; table code measures elements.
 class ResizeObserverStub {

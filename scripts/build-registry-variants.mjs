@@ -4,8 +4,8 @@
  *
  * Reads public/r/<name>.json (the default build, Base UI, untouched) and, for
  * every entry in VARIANTS, writes public/<out>/<name>.json with:
- * - each niko-table/primitives/<x>.tsx file's content replaced by
- *   <primitives>/<x>.tsx (`complete: false` keeps the source file when the
+ * - each niko-table/adapters/<x>.tsx file's content replaced by
+ *   <adapters>/<x>.tsx (`complete: false` keeps the source file when the
  *   variant has none; `complete: true` fails instead);
  * - niko-table registryDependencies pointed at https://niko-table.com/<out>/;
  * - shadcn registryDependencies matched to what the swapped files import
@@ -36,13 +36,13 @@ export const VARIANTS = [
   {
     base: "radix",
     out: "r-radix",
-    primitives: "registry-radix/niko-table/primitives",
+    adapters: "registry-radix/niko-table/adapters",
     complete: false,
   },
   {
     base: "aria",
     out: "r-aria",
-    primitives: "registry-aria/niko-table/primitives",
+    adapters: "registry-aria/niko-table/adapters",
     complete: true,
   },
   {
@@ -50,7 +50,7 @@ export const VARIANTS = [
     // keep the Base UI-shaped source (UI SDK's own shadcn components fit it).
     base: "ui-sdk",
     out: "r-ui-sdk",
-    primitives: "registry-ui-sdk/niko-table/primitives",
+    adapters: "registry-ui-sdk/niko-table/adapters",
     complete: false,
   },
 ]
@@ -58,8 +58,7 @@ export const VARIANTS = [
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const DEFAULT_DIR = join(repo, "public", "r")
 const LIVE = "https://niko-table.com/r/"
-const PRIMITIVE_PATH =
-  /^src\/components\/niko-table\/primitives\/([a-z-]+\.tsx)$/
+const PRIMITIVE_PATH = /^src\/components\/niko-table\/adapters\/([a-z-]+\.tsx)$/
 // Peers every React app already has.
 const PEERS = new Set(["react", "react-dom"])
 
@@ -117,7 +116,7 @@ export function isPassThrough(source, name) {
 /** Points imports of the `names` primitives at the shadcn component. */
 export function cleanImports(source, names) {
   return source.replace(
-    /"@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+    /"@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
     (specifier, name) =>
       names.has(name) ? `"@/components/ui/${name}"` : specifier,
   )
@@ -135,10 +134,10 @@ function passThroughs(items) {
 
 /** `{ base: [names] }`: the primitives each build does not ship (for the docs). */
 export function passThroughByBase(root = repo) {
-  const source = join(root, "src/components/niko-table/primitives")
+  const source = join(root, "src/components/niko-table/adapters")
   const dirs = [
     ["base", source],
-    ...VARIANTS.map(v => [v.base, join(root, v.primitives)]),
+    ...VARIANTS.map(v => [v.base, join(root, v.adapters)]),
   ]
   return Object.fromEntries(
     dirs.map(([base, dir]) => [
@@ -249,7 +248,7 @@ function variantItem(item, variant, dir, swapped) {
 }
 
 function buildVariant(index, defaults, variant) {
-  const dir = join(repo, variant.primitives)
+  const dir = join(repo, variant.adapters)
   const out = join(repo, "public", variant.out)
   // shadcn components this variant has a primitive for (one file per name).
   const swapped = new Set(
@@ -279,7 +278,7 @@ function main() {
   })
   // The variants are built from shadcn's output, which this script rewrites.
   const raw = defaults.some(item =>
-    item.files.some(file => file.path.endsWith("/primitives/button.tsx")),
+    item.files.some(file => file.path.endsWith("/adapters/button.tsx")),
   )
   if (!raw)
     throw new Error("public/r is already rewritten: run `shadcn build` first")

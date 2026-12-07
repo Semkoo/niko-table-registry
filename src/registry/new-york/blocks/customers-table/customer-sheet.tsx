@@ -3,10 +3,7 @@
 import * as React from "react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import {
-  Button,
-  buttonVariants,
-} from "@/components/niko-table/primitives/button"
+import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
 import { Progress } from "@/components/ui/progress"
 import {
   Sheet,
@@ -15,7 +12,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/niko-table/primitives/sheet"
+} from "@/components/niko-table/adapters/sheet"
 import { Check, Copy, Mail } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Customer } from "./customers-data"

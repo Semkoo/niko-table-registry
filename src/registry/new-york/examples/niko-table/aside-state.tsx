@@ -46,7 +46,7 @@ import { DataTableFacetedFilter } from "@/components/niko-table/components/data-
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Card,
   CardAction,
@@ -58,7 +58,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Filter, UserSearch, SearchX } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Checkbox } from "@/components/niko-table/adapters/checkbox"
 
 type Customer = {
   id: string

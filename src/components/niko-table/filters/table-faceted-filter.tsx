@@ -20,7 +20,7 @@ import { Check, PlusCircle, XCircle } from "lucide-react"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Command,
   CommandEmpty,
@@ -29,12 +29,12 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/niko-table/adapters/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"

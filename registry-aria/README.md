@@ -5,14 +5,14 @@ Experimental. Installable from the registry through the `{style}` URL (see How i
 shadcn/ui ships three bases: Radix, Base UI and React Aria. Niko Table's source
 (`src/components/niko-table`) is Base UI-shaped. Every shadcn component whose
 version on another base has a different shape is imported through one small file
-in `src/components/niko-table/primitives/`; this folder holds the React Aria
+in `src/components/niko-table/adapters/`; this folder holds the React Aria
 version of each of those files (`registry-radix/` holds the Radix ones).
 Everything else is the same source on every base.
 
 ## Swapped files
 
-Each file in `niko-table/primitives/` replaces the file of the same name in
-`components/niko-table/primitives/`, with the same exports and the same props
+Each file in `niko-table/adapters/` replaces the file of the same name in
+`components/niko-table/adapters/`, with the same exports and the same props
 Niko Table uses.
 
 | File                      | Built on (React Aria)                            | Notes                                                                                                                                                                                                                                                                                                                                                      |
@@ -31,7 +31,7 @@ Niko Table uses.
 
 ## Rules for Niko Table source
 
-- Import these components from `@/components/niko-table/primitives/<name>`,
+- Import these components from `@/components/niko-table/adapters/<name>`,
   never from `@/components/ui/<name>`.
 - Triggers take Base UI's `render`: `<PopoverTrigger render={<Button />}>label</PopoverTrigger>`,
   or `render={element}` with no children when the element brings its own

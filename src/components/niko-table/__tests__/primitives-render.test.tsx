@@ -8,45 +8,45 @@
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
-import { Button } from "@/components/niko-table/primitives/button"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Button } from "@/components/niko-table/adapters/button"
+import { Checkbox } from "@/components/niko-table/adapters/checkbox"
 import {
   Command,
   CommandInput,
   CommandList,
-} from "@/components/niko-table/primitives/command"
+} from "@/components/niko-table/adapters/command"
 import {
   ContextMenu,
   ContextMenuTrigger,
-} from "@/components/niko-table/primitives/context-menu"
+} from "@/components/niko-table/adapters/context-menu"
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/components/niko-table/primitives/dialog"
+} from "@/components/niko-table/adapters/dialog"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
-} from "@/components/niko-table/primitives/dropdown-menu"
+} from "@/components/niko-table/adapters/dropdown-menu"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/primitives/popover"
+} from "@/components/niko-table/adapters/popover"
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetTitle,
-} from "@/components/niko-table/primitives/sheet"
+} from "@/components/niko-table/adapters/sheet"
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 
 afterEach(cleanup)
 

@@ -1,13 +1,13 @@
 /**
- * Guards the primitives rule. Niko Table imports the shadcn components whose
+ * Guards the adapters rule. Niko Table imports the shadcn components whose
  * React Aria version has a different shape only through
- * `components/niko-table/primitives/<name>`, so a base swaps those files and
+ * `components/niko-table/adapters/<name>`, so a base swaps those files and
  * nothing else (see registry-aria/README.md). Two ways to break it, both
  * silent in this Radix repo:
  *
  * - a direct `@/components/ui/<name>` import: fine on Radix / Base UI, broken
  *   on React Aria;
- * - a registry item whose files import a primitives file it does not ship:
+ * - a registry item whose files import an adapters file it does not ship:
  *   an unresolved import after `shadcn add` on every base.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs"
@@ -36,7 +36,7 @@ function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap(entry => {
     const full = join(dir, entry)
     if (statSync(full).isDirectory()) {
-      return entry === "__tests__" || entry === "primitives"
+      return entry === "__tests__" || entry === "adapters"
         ? []
         : sourceFiles(full)
     }
@@ -44,11 +44,11 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-/** Primitive names a source text imports from niko-table/primitives. */
+/** Primitive names a source text imports from niko-table/adapters. */
 function importedPrimitives(text: string): Set<string> {
   const names = new Set<string>()
   for (const [, name] of text.matchAll(
-    /from "@\/components\/niko-table\/primitives\/([a-z-]+)"/g,
+    /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
   ))
     names.add(name)
   return names
@@ -63,8 +63,8 @@ const SHIPPED_FOR_EXAMPLES: Record<string, string[]> = {
   "data-table-core": ["checkbox"],
 }
 
-describe("niko-table primitives", () => {
-  it("every primitive-covered component is imported through primitives/", () => {
+describe("niko-table adapters", () => {
+  it("every primitive-covered component is imported through adapters/", () => {
     const direct = new RegExp(
       `from "@/components/ui/(${PRIMITIVES.join("|")})"`,
     )
@@ -77,23 +77,20 @@ describe("niko-table primitives", () => {
     expect(offenders).toEqual([])
   })
 
-  it("a primitives file exists for every covered component", () => {
+  it("an adapters file exists for every covered component", () => {
     for (const name of PRIMITIVES) {
-      const path = join(
-        REPO,
-        `src/components/niko-table/primitives/${name}.tsx`,
-      )
+      const path = join(REPO, `src/components/niko-table/adapters/${name}.tsx`)
       expect(statSync(path).isFile(), path).toBe(true)
     }
   })
 
   it.each(registry.items.map(item => [item.name, item] as const))(
-    "%s ships exactly the primitives its files import",
+    "%s ships exactly the adapters its files import",
     (name, item) => {
       const listed = new Set<string>()
       const imported = new Set<string>(SHIPPED_FOR_EXAMPLES[name] ?? [])
       for (const file of item.files) {
-        const primitive = /niko-table\/primitives\/([a-z-]+)\.tsx$/.exec(
+        const primitive = /niko-table\/adapters\/([a-z-]+)\.tsx$/.exec(
           file.path,
         )
         if (primitive) {

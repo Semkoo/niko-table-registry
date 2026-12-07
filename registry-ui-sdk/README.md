@@ -6,7 +6,7 @@ UI SDK itself is a beta (`@ui-sdk/react` 0.1.0-beta), so its API can still chang
 shadcn/ui ships four bases: Base UI, Radix, React Aria and UI SDK. Niko Table's
 source (`src/components/niko-table`) is Base UI-shaped. Every shadcn component
 whose version on another base has a different shape is imported through one
-small file in `src/components/niko-table/primitives/`; this folder holds the UI
+small file in `src/components/niko-table/adapters/`; this folder holds the UI
 SDK version of the files that need one (`registry-radix/` and `registry-aria/`
 hold the Radix and React Aria ones). Every other primitive is the shared
 source: UI SDK's shadcn components take the same props there (`render`
@@ -14,8 +14,8 @@ triggers, `open` / `onOpenChange`, `checked` / `onCheckedChange`).
 
 ## Swapped files
 
-Each file in `niko-table/primitives/` replaces the file of the same name in
-`components/niko-table/primitives/`, with the same exports and the same props
+Each file in `niko-table/adapters/` replaces the file of the same name in
+`components/niko-table/adapters/`, with the same exports and the same props
 Niko Table uses.
 
 | File                | Built on (UI SDK)           | Notes                                                                                                                                                                                                                                                                                                                                                                   |
@@ -31,7 +31,7 @@ Niko Table uses.
 
 ## Rules for Niko Table source
 
-- Import these components from `@/components/niko-table/primitives/<name>`,
+- Import these components from `@/components/niko-table/adapters/<name>`,
   never from `@/components/ui/<name>`.
 - Triggers take Base UI's `render`, as on every base. UI SDK never had a Niko
   Table release with `asChild`, so the old spelling is not supported here.

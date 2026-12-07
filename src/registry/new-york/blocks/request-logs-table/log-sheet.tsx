@@ -2,14 +2,14 @@
 
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Button } from "@/components/niko-table/adapters/button"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/niko-table/primitives/sheet"
+} from "@/components/niko-table/adapters/sheet"
 import { Check, Copy } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { RequestLog } from "./logs-data"

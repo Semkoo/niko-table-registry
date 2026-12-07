@@ -75,7 +75,7 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
+import { Checkbox } from "@/components/niko-table/adapters/checkbox"
 
 export type Customer = {
   id: string
@@ -175,8 +175,8 @@ import { DataTableColumnHeader } from "@/components/niko-table/components/data-t
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/niko-table/primitives/checkbox"
-import { Button } from "@/components/niko-table/primitives/button"
+import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Button } from "@/components/niko-table/adapters/button"
 import { Badge } from "@/components/ui/badge"
 import { Trash2, X } from "lucide-react"
 import {
@@ -184,7 +184,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/niko-table/primitives/tooltip"
+} from "@/components/niko-table/adapters/tooltip"
 
 type Customer = {
   id: string

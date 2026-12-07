@@ -18,7 +18,7 @@ import {
 } from "@/components/ui"
 ```
 
-Niko Table code is the exception for the primitives whose shape differs between shadcn's bases (button, calendar, checkbox, command, context-menu, dialog, dropdown-menu, popover, select, sheet, slider, tooltip): it imports them from `@/components/niko-table/primitives/<name>`. The Radix build swaps those files for `registry-radix/`, the React Aria build for `registry-aria/` (`scripts/build-registry-variants.mjs`).
+Niko Table code is the exception for the components whose shape differs between shadcn's bases (button, calendar, checkbox, command, context-menu, dialog, dropdown-menu, popover, select, sheet, slider, tooltip): it imports them from `@/components/niko-table/adapters/<name>`. The Radix build swaps those files for `registry-radix/`, the React Aria build for `registry-aria/` (`scripts/build-registry-variants.mjs`).
 
 ### When to Customize vs Use Base Package
 
