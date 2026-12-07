@@ -218,19 +218,6 @@ function Faceted<Multiple extends boolean = false>(
   )
 }
 
-function FacetedTrigger(props: React.ComponentProps<typeof PopoverTrigger>) {
-  const { className, children, ...triggerProps } = props
-
-  return (
-    <PopoverTrigger
-      {...triggerProps}
-      className={cn("justify-between text-left", className)}
-    >
-      {children}
-    </PopoverTrigger>
-  )
-}
-
 interface FacetedBadgeListProps extends React.ComponentProps<"div"> {
   options?: { label: string; value: string }[]
   max?: number
@@ -322,8 +309,6 @@ function FacetedContent(
     </PopoverContent>
   )
 }
-
-const FacetedInput = CommandInput
 
 const FacetedList = CommandList
 
@@ -1108,7 +1093,8 @@ function FilterFacetedSelect<TData extends RowData>({
       }}
       multiple={multiple}
     >
-      <FacetedTrigger
+      <PopoverTrigger
+        className="justify-between text-left"
         render={
           <Button
             id={inputId}
@@ -1127,12 +1113,12 @@ function FilterFacetedSelect<TData extends RowData>({
             columnMeta?.placeholder ?? `Select option${multiple ? "s" : ""}...`
           }
         />
-      </FacetedTrigger>
+      </PopoverTrigger>
       <FacetedContent
         id={inputListboxId}
         className="w-[200px] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))]"
       >
-        <FacetedInput
+        <CommandInput
           aria-label={`Search ${columnMeta?.label} options`}
           placeholder={columnMeta?.placeholder ?? "Search options..."}
         />
