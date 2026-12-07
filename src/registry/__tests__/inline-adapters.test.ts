@@ -124,6 +124,12 @@ describe("inlineAdapters", () => {
     `const T = PopoverTrigger`,
     `type P = React.ComponentProps<typeof PopoverTrigger>`,
     `<PopoverTrigger render={x}>label</PopoverTrigger>`,
+    `<PopoverTrigger render={(props) => <button {...props} />} />`,
+    `<PopoverTrigger render={function (props) { return <b {...props} /> }} />`,
+    `<PopoverTrigger render={((props) => <b {...props} />)} />`,
+    `<PopoverTrigger render={((props) => <b {...props} />) as Render} />`,
+    `<PopoverTrigger render={((props) => <b {...props} />) satisfies Render} />`,
+    `<PopoverTrigger render={((props) => <b {...props} />)!} />`,
   ])("refuses %s", body => {
     expect(() => radix(src(body))).toThrow(/^x\.tsx:\d+: /)
   })

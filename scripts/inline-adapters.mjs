@@ -302,6 +302,16 @@ function rewrite(sf, node, open, name, fail) {
     ts.isJsxExpression(render.initializer) &&
     render.initializer.expression
   if (!expr) throw fail(sf, render, `${name} \`render\` must be an expression`)
+  // Radix cannot render a function child.
+  let bare = skipParens(expr)
+  while (
+    ts.isAsExpression(bare) ||
+    ts.isSatisfiesExpression(bare) ||
+    ts.isNonNullExpression(bare)
+  )
+    bare = skipParens(bare.expression)
+  if (ts.isArrowFunction(bare) || ts.isFunctionExpression(bare))
+    throw fail(sf, render, `${name} \`render\` is a function`)
   const el = skipParens(expr)
   const inner = ts.isJsxElement(node)
     ? text.slice(open.end, node.closingElement.getStart(sf))
