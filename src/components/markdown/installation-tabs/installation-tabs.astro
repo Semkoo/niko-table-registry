@@ -4,6 +4,7 @@ import type {
   RegistryFileType,
   RegistryItemSchema,
 } from "@/types/shadcn-registry"
+import registry from "../../../../registry.json"
 import { ManualInstallCodeCard } from "@/components/manual-install-code-card"
 import { BASES } from "@/components/markdown/base-switch/bases"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
@@ -45,7 +46,12 @@ const { registryItem } = Astro.props
 const module = (await import(`../../../../public/r/${registryItem}.json`))
   .default as RegistryItemSchema
 
-const filesToCopy = module.files?.map(file => {
+// By hand the code is the source, which imports primitives/: list the source
+// files, not the build's (it drops the pass-through ones).
+const source = registry.items.find(item => item.name === registryItem)
+  ?.files as RegistryItemSchema["files"]
+
+const filesToCopy = source?.map(file => {
   const pathFromType = getFileLocationFromType(file.type)
   return {
     path:
