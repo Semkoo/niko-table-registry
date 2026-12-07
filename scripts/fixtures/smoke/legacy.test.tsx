@@ -25,6 +25,15 @@ import {
   TooltipTrigger,
 } from "@/components/niko-table/adapters/tooltip"
 
+// jsdom has no ResizeObserver; the Radix tooltip arrow needs one, and only
+// mounts before the test ends on some runs.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub as never
+
 let consoleError: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
   consoleError = vi.spyOn(console, "error")
