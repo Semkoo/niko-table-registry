@@ -319,6 +319,14 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
     )
     if (el && !el.contains(document.activeElement)) {
       el.focus({ preventScroll: true })
+      // A closing editor popover keeps the page `inert` until React Aria's
+      // passive effect cleanup, after this runs: try again next frame.
+      if (document.activeElement !== el) {
+        const frame = requestAnimationFrame(() =>
+          el.focus({ preventScroll: true }),
+        )
+        return () => cancelAnimationFrame(frame)
+      }
     }
   }, [isFocused, isEditing])
 
