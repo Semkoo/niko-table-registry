@@ -87,8 +87,13 @@ export function TableRangeFilter<TData extends RowData>({
       const otherValue = isMin
         ? (currentValues[1] ?? "")
         : (currentValues[0] ?? "")
+      const parsedOtherValue = Number(otherValue)
       const otherBound =
-        otherValue === "" ? (isMin ? max : min) : Number(otherValue)
+        otherValue !== "" && !Number.isNaN(parsedOtherValue)
+          ? parsedOtherValue
+          : isMin
+            ? max
+            : min
 
       if (
         value === "" ||
