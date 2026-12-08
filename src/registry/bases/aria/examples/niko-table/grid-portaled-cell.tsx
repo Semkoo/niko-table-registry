@@ -21,9 +21,8 @@
  * same way.
  */
 import * as React from "react"
-import { Pressable } from "react-aria-components"
 
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
@@ -138,34 +137,33 @@ function SwatchEditor({
         if (!open) onEditingChange(false)
       }}
     >
-      {/* A host button keeps `aria-invalid` (React Aria's Button drops it). */}
-      <Pressable>
-        <button
-          type="button"
-          aria-invalid={cell.status === "invalid"}
-          className={cn(
-            buttonVariants({ variant: "ghost" }),
-            cellTriggerClass({
-              status: cell.status,
-              isFocused: true,
-              isSelected,
-              isEmpty: cell.status === "empty",
-            }),
-            "gap-2",
-          )}
-        >
-          {cell.value ? (
-            <>
-              <ColorDot name={cell.value} />
-              <span className="flex-1 truncate text-left">{cell.value}</span>
-            </>
-          ) : (
-            <span className="flex-1 truncate text-left text-muted-foreground">
-              Pick a color
-            </span>
-          )}
-        </button>
-      </Pressable>
+      <Button
+        variant="ghost"
+        // React Aria's Button drops `aria-invalid`; put it on the <button>.
+        render={domProps => (
+          <button {...domProps} aria-invalid={cell.status === "invalid"} />
+        )}
+        className={cn(
+          cellTriggerClass({
+            status: cell.status,
+            isFocused: true,
+            isSelected,
+            isEmpty: cell.status === "empty",
+          }),
+          "gap-2",
+        )}
+      >
+        {cell.value ? (
+          <>
+            <ColorDot name={cell.value} />
+            <span className="flex-1 truncate text-left">{cell.value}</span>
+          </>
+        ) : (
+          <span className="flex-1 truncate text-left text-muted-foreground">
+            Pick a color
+          </span>
+        )}
+      </Button>
 
       {/*
         THE KEY LINE. The palette portals out of the cell's DOM; `data-grid-cell-editor`

@@ -99,7 +99,6 @@ const MenuRow = React.memo(function MenuRow<TData extends RowData>({
   return (
     <CommandItem
       textValue={getColumnTitle(column)}
-      data-disabled={isLocked ? "" : undefined}
       onAction={() => {
         if (isLocked) return
         onToggle(column.id)

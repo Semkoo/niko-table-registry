@@ -355,7 +355,8 @@ function FacetedItem(props: FacetedItemProps) {
   )
 
   return (
-    // Filters on the option's value, as cmdk did.
+    // Filters on `textValue` (the caller passes the label cmdk read from the
+    // item's text), else on the value.
     <CommandItem
       textValue={value}
       className={cn("gap-2", className)}
@@ -708,8 +709,11 @@ export function TableFilterMenu<TData extends RowData>({
             )}
           </Button>
           <Popover
-            aria-describedby={descriptionId}
             aria-labelledby={labelId}
+            // React Aria's Popover drops `aria-describedby`; put it on the <div>.
+            render={domProps => (
+              <div {...domProps} aria-describedby={descriptionId} />
+            )}
             // 24px: React Aria keeps 12px from each viewport edge.
             className="flex w-fit max-w-[calc(100vw-24px)] flex-col gap-3.5 p-4 sm:min-w-[380px]"
             {...props}
@@ -1157,7 +1161,11 @@ function FilterFacetedSelect<TData extends RowData>({
                     : selectedValues === option.value),
               )
               .map((option: Option) => (
-                <FacetedItem key={option.value} value={option.value}>
+                <FacetedItem
+                  key={option.value}
+                  value={option.value}
+                  textValue={option.label}
+                >
                   {option.icon && <option.icon />}
                   <span>{option.label}</span>
                   {option.count && (

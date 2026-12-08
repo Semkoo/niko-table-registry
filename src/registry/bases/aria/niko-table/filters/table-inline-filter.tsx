@@ -281,7 +281,11 @@ export function TableInline<TData extends RowData>({
       ) {
         event.preventDefault()
         onFilterRemove(filters[filters.length - 1]?.filterId ?? "")
+        return
       }
+      // React Aria stops every key the button handles; let the rest bubble
+      // (the F shortcut listens on window).
+      event.continuePropagation()
     },
     [filters, onFilterRemove],
   )
