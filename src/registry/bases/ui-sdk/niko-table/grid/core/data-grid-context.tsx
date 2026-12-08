@@ -239,6 +239,7 @@ interface StableCellHandlers {
   onCommit: (next: CellState<string>) => void
   onFillSelection: (next: CellState<string>) => void
   onMoveFocus: (deltaRow: number, deltaCol: number, extend?: boolean) => void
+  onTab: (reverse: boolean) => void
   onFillHandleMouseDown: (e: React.MouseEvent) => void
   onFillHandleDoubleClick: () => void
   onSelectionMoveMouseDown: (e: React.MouseEvent) => void
@@ -332,6 +333,7 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
     onCommit: h.onCommit,
     onFillSelection: h.onFillSelection,
     onMoveFocus: h.onMoveFocus,
+    onTab: h.onTab,
   }
 
   return (
@@ -470,6 +472,7 @@ export function DataGridCell({
     onCellMouseDown,
     onCellMouseEnter,
     moveFocus,
+    tabNext,
     fillSelectionWith,
     displayIndexOf,
   } = useDataGridContext()
@@ -486,6 +489,7 @@ export function DataGridCell({
     onCellMouseDown,
     onCellMouseEnter,
     moveFocus,
+    tabNext,
     fillSelectionWith,
     rowId: row.id,
     columnId,
@@ -496,6 +500,7 @@ export function DataGridCell({
     onCellMouseDown,
     onCellMouseEnter,
     moveFocus,
+    tabNext,
     fillSelectionWith,
     rowId: row.id,
     columnId,
@@ -523,6 +528,7 @@ export function DataGridCell({
       onFillSelection: next => latest.current.fillSelectionWith(next),
       onMoveFocus: (dRow, dCol, extend) =>
         latest.current.moveFocus(dRow, dCol, extend),
+      onTab: reverse => latest.current.tabNext(reverse),
       onFillHandleMouseDown: e =>
         latest.current.features.fill?.onFillHandleMouseDown(e),
       onFillHandleDoubleClick: () =>
