@@ -4,7 +4,7 @@
  * - The pager keeps a page size the table started with (e.g. from the URL)
  *   unless `defaultPageSize` is passed.
  */
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
@@ -31,6 +31,18 @@ function ExportProbe() {
 function PageSizeProbe() {
   const { table } = useDataTable<Row>()
   return <output data-testid="size">{table.state.pagination.pageSize}</output>
+}
+
+function PageIndexProbe() {
+  const { table } = useDataTable<Row>()
+  return (
+    <>
+      <button onClick={() => table.setPageIndex(2)}>go to page 3</button>
+      <output data-testid="page-index">
+        {table.state.pagination.pageIndex}
+      </output>
+    </>
+  )
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -61,6 +73,46 @@ describe("CSV export", () => {
 
   it("quotes a lone carriage return", () => {
     expect(escapeCsvValue("a\rb")).toBe('"a\rb"')
+  })
+})
+
+describe("pagination page clamping", () => {
+  it("moves back to the last page when the row count shrinks", async () => {
+    const manyRows = Array.from({ length: 25 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    const { rerender } = render(
+      <DataTableRoot
+        data={manyRows}
+        columns={columns}
+        getRowId={row => row.id}
+        config={{ initialPageSize: 10 }}
+      >
+        <DataTablePagination />
+        <PageIndexProbe />
+      </DataTableRoot>,
+    )
+
+    await act(async () => screen.getByText("go to page 3").click())
+    expect(screen.getByTestId("page-index").textContent).toBe("2")
+
+    rerender(
+      <DataTableRoot
+        data={manyRows.slice(0, 6)}
+        columns={columns}
+        getRowId={row => row.id}
+        config={{ initialPageSize: 10 }}
+      >
+        <DataTablePagination />
+        <PageIndexProbe />
+      </DataTableRoot>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("0")
+      expect(screen.getByText("1-6 of 6 items")).toBeTruthy()
+    })
   })
 })
 

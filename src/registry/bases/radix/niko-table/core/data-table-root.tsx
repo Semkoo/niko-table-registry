@@ -887,6 +887,21 @@ function DataTableRootInternal<TData extends RowData>({
 
   const table = useTable<DataTableFeatures, TData>(tableOptions)
 
+  React.useEffect(() => {
+    if (detectFeatures.manualPagination) return
+    const pageIndex = table.state.pagination.pageIndex
+    const pageCount = table.getPageCount()
+    if (pageIndex > 0 && pageIndex >= pageCount) {
+      table.setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [
+    table,
+    data,
+    controlledColumnFilters,
+    controlledGlobalFilter,
+    detectFeatures.manualPagination,
+  ])
+
   // Fire `onRowSelection` when the selection changes (not on mount). Watch
   // the selection the table actually uses, so it fires in controlled mode
   // too, and resolve ids through the table so selected sub-rows are found.
