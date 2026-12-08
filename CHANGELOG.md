@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **DnD bodies refresh row cells and menus after same-id column definitions are rebuilt** — `DataTableDndBody`, `DataTableDndColumnBody`, `DataTableVirtualizedDndBody` and `DataTableVirtualizedDndColumnBody` now include the `columns` reference in memoized row invalidation, so rebuilt column definitions cannot leave dropdown actions stale while right-click menus show current items. All four base trees. (#381)
 - **Row context menu predicates follow live state** — `useResolvedRowContextMenuEnabled` now resolves the `DataTableRowContextMenuSlot.enabledFor` predicate in each body render, and body row memo keys include the result so `DataTableBody`, virtualized bodies and DnD bodies re-render a row when outside state changes. This fixes locked/unlocked menus staying stale without changing each row's TanStack Table data or menu callback identity. (#382)
 
 ### Changed
