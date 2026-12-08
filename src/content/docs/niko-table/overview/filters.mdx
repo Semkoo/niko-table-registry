@@ -105,7 +105,13 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 | `joinOperator`         | `JoinOperator`                                             | -       | Ignored. Each rule carries its own join operator.                           |
 | `onJoinOperatorChange` | `(operator: JoinOperator) => void`                         | -       | Ignored. Kept so older code still compiles.                                 |
 
-Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+Other props go to the popover content.
+
+<div data-base-only="aria">
+
+On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+
+</div>
 
 #### URL serialization helpers
 
@@ -167,6 +173,12 @@ import { TableFacetedFilter } from "@/components/niko-table/filters/table-facete
 | `multiple`      | `boolean`                                | -       | Allow multiple selection.                                 |
 | `onValueChange` | `(value: string[] \| undefined) => void` | -       | Callback when value changes.                              |
 | `trigger`       | `React.ReactNode`                        | -       | Your own trigger element, in place of the default button. |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 ### TableFacetedFilterContent
 
@@ -314,6 +326,12 @@ import { TableDateFilter } from "@/components/niko-table/filters/table-date-filt
 | `multiple` | `boolean`                | -       | Enable date range selection.                              |
 | `trigger`  | `React.ReactNode`        | -       | Your own trigger element, in place of the default button. |
 
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
+
 ### TableSortMenu
 
 The core sort menu.
@@ -354,7 +372,13 @@ import { TableSortMenu } from "@/components/niko-table/filters/table-sort-menu"
 | `className`       | `string`                          | Additional CSS classes.                |
 | `onSortingChange` | `(sorting: ColumnSort[]) => void` | Callback when sorting changes.         |
 
-Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+Other props go to the popover content.
+
+<div data-base-only="aria">
+
+On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+
+</div>
 
 ### TableViewMenu
 
@@ -401,6 +425,12 @@ import { TableViewMenu } from "@/components/niko-table/filters/table-view-menu"
 | `resetLabel`               | `string`                                         | Label for the reset button. Defaults to `"Reset to defaults"`.                                  |
 | `trigger`                  | `React.ReactNode`                                | Your own trigger element, in place of the default button.                                       |
 
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
+
 ### TableViewDndMenu
 
 A drag-to-reorder version of `TableViewMenu`.
@@ -443,6 +473,12 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 | `onReset`                  | `() => void`                                     | Shows a Reset button below a separator when set.               |
 | `resetLabel`               | `string`                                         | Label for the reset button. Defaults to `"Reset to defaults"`. |
 | `trigger`                  | `React.ReactNode`                                | Your own trigger element, in place of the default button.      |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 ### TableInline
 
@@ -711,6 +747,12 @@ import { TableColumnActions } from "@/components/niko-table/filters/table-column
 | `align`     | `"start" \| "center" \| "end"` | `"end"`            | Alignment of the dropdown.                                               |
 | `className` | `string`                       | -                  | Additional CSS classes.                                                  |
 
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
+
 ### TableColumnSortOptions / TableColumnSortMenu
 
 Core sorting pieces.
@@ -901,7 +943,13 @@ import { TableColumnFilterTrigger } from "@/components/niko-table/filters/table-
 | `column`    | `DataTableColumn<TData, TValue>` | -       | TanStack Table column instance (required). |
 | `className` | `string`                         | -       | Additional CSS classes.                    |
 
-All other props are passed through to the underlying `Button` component. On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
+All other props are passed through to the underlying `Button` component.
+
+<div data-base-only="aria">
+
+On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
+
+</div>
 
 ### TableColumnSliderFilterOptions / TableColumnSliderFilterMenu
 

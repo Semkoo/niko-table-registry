@@ -179,7 +179,11 @@ import { DataTableFilterMenu } from "@/components/niko-table/components/data-tab
 
 Other props go to the popover content.
 
+<div data-base-only="aria">
+
 On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+
+</div>
 
 #### Merge Strategy
 
@@ -232,6 +236,12 @@ import { DataTableFacetedFilter } from "@/components/niko-table/components/data-
 | `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows.                     |
 | `trigger`             | `React.ReactNode`                        | -           | Your own trigger element, in place of the default button. |
 | `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                            |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 #### limitToFilteredRows
 
@@ -298,7 +308,13 @@ import { DataTableSortMenu } from "@/components/niko-table/components/data-table
 | `shallow`         | `boolean`                         | -       | Use shallow comparison for sort state. |
 | `onSortingChange` | `(sorting: ColumnSort[]) => void` | -       | Callback when sorting changes.         |
 
-Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+Other props go to the popover content.
+
+<div data-base-only="aria">
+
+On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
+
+</div>
 
 ### DataTableViewMenu
 
@@ -335,6 +351,12 @@ import { DataTableViewMenu } from "@/components/niko-table/components/data-table
 | `onReset`                  | `() => void`                                     | -                     | Shows a Reset button at the bottom of the menu when set.                                        |
 | `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                                                     |
 | `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.                                       |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 ### DataTableViewDndMenu
 
@@ -376,6 +398,12 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 | `onReset`                  | `() => void`                                     | -                     | Shows a Reset button below a separator when set.             |
 | `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                  |
 | `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.    |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 ### DataTableInlineFilter
 
@@ -477,6 +505,12 @@ import { DataTableDateFilter } from "@/components/niko-table/components/data-tab
 | `title`       | `string`               | -       | Custom title.                                             |
 | `multiple`    | `boolean`              | `false` | Enable date range selection.                              |
 | `trigger`     | `React.ReactNode`      | -       | Your own trigger element, in place of the default button. |
+
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
 
 ### DataTableClearFilter
 
@@ -747,6 +781,12 @@ Holds the action icons and the dropdown menu for column options. It detects the 
 | `isActive`  | `boolean`                      | auto               | Override active state (auto-detected from context).                      |
 | `className` | `string`                       | -                  | Additional CSS classes.                                                  |
 
+<div data-base-only="aria">
+
+On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+
+</div>
+
 ##### DataTableColumnFilter
 
 Groups column filter components.
@@ -764,7 +804,13 @@ A funnel icon button that opens column filters. Reads the column from context.
 | ----------- | -------- | ----------------------- |
 | `className` | `string` | Additional CSS classes. |
 
-It also takes every `Button` prop. On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
+It also takes every `Button` prop.
+
+<div data-base-only="aria">
+
+On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
+
+</div>
 
 ##### DataTableColumnSortOptions
 
@@ -1399,7 +1445,17 @@ Render as `DropdownMenuItem`, `DropdownMenuSeparator`, `DropdownMenuGroup` and `
 - Put a `RowMenuLabel` inside a `RowMenuGroup`.
 - `RowMenuItem` takes `variant="destructive"` for a delete action.
 
+<div data-base-only="aria">
+
 On React Aria, `RowMenuItem` takes `onAction` and `isDisabled` instead of `onClick` and `disabled`, as React Aria menu items do.
+
+</div>
+
+<div data-base-only="ui-sdk">
+
+On UI SDK, `RowMenuItem`'s `onClick` is called with no event, and Enter runs it too.
+
+</div>
 
 #### RowMenuSub, RowMenuSubTrigger, RowMenuSubContent
 
