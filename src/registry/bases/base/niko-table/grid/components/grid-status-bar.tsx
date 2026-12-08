@@ -23,7 +23,8 @@ import type { CellState } from "../types/grid-cell"
  * status bar never blocks a drag/keystroke.
  */
 const MAX_STATS_CELLS = 20_000
-const PLAIN_NUMBER_PATTERN = /^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/
+const PLAIN_NUMBER_PATTERN =
+  /^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/
 
 function parseStatusBarNumber(raw: string): number | null {
   const trimmed = raw.trim()

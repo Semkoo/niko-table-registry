@@ -48,13 +48,13 @@ test("ignores non-plain numeric strings in sum/avg/min/max", () => {
 })
 
 test("counts plain signed and grouped decimal values", () => {
-  mockInternals(["-1,234.5", "200", " 30.5 "])
+  mockInternals(["-1,234.5", "200", " 30.5 ", ".5", "5.", "-.5"])
   const { container } = render(<DataGridStatusBar minCells={1} />)
   const text = container.textContent ?? ""
 
-  expect(text).toContain("Count 3")
-  expect(text).toContain("Sum -1,004")
-  expect(text).toContain("Avg -334.67")
+  expect(text).toContain("Count 6")
+  expect(text).toContain("Sum -999")
+  expect(text).toContain("Avg -166.5")
   expect(text).toContain("Min -1,234.5")
   expect(text).toContain("Max 200")
 })

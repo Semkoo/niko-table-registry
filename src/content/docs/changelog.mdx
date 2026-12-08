@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Grid status totals keep plain decimal cells.** [Niko Grid](/data-grid/introduction) Sum, Avg, Min and Max now include values like `.5`, `5.` and `-.5`, while hex and exponent text stays excluded.
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
