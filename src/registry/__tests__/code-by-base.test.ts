@@ -125,7 +125,7 @@ function docPages(dir = join(REPO, "src/content/docs")): string[] {
 const BASE_SHAPED = [
   /\bindeterminate=/,
   /<(PopoverTrigger|TooltipTrigger|DropdownMenuTrigger|ContextMenuTrigger|DialogTrigger|DialogClose|SheetClose)\b[^>]*?\brender=/,
-  /<(DropdownMenuPanel|CommandPanel|CommandInput|CommandItem)\b/,
+  /<(CommandInput|CommandItem)\b/,
 ]
 
 describe("docs code blocks", () => {

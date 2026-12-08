@@ -93,7 +93,7 @@ describe("niko-table source imports", () => {
     ).toEqual([])
   })
 
-  it("ships no adapter and never the panel markers", () => {
+  it("ships no adapter and no panels file", () => {
     const paths = registry.items.flatMap(item => item.files.map(f => f.path))
     expect(paths.filter(p => /\/adapters\/|lib\/panels\.tsx$/.test(p))).toEqual(
       [],

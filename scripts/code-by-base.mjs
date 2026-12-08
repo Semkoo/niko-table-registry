@@ -6,11 +6,11 @@
 import { join } from "node:path"
 import * as prettier from "prettier"
 import { adapterNames } from "./build-registry-variants.mjs"
-import { rewriteForBase } from "./rewrite-for-base.mjs"
+import { hasPanels, rewriteForBase } from "./rewrite-for-base.mjs"
 
 const BASES = ["base", "radix", "aria", "ui-sdk"]
 /** Imports the rewrite can change. */
-export const REWRITTEN = /["']@\/components\/(ui\/|niko-table\/lib\/panels["'])/
+export const REWRITTEN = /["']@\/components\/ui\//
 
 /**
  * @param {string} source
@@ -19,7 +19,8 @@ export const REWRITTEN = /["']@\/components\/(ui\/|niko-table\/lib\/panels["'])/
  * @returns {Promise<{ bases: ("base"|"radix"|"aria"|"ui-sdk")[]; code: string }[]>}
  */
 export async function codeByBase(source, fileName, root = process.cwd()) {
-  if (!REWRITTEN.test(source)) return [{ bases: [...BASES], code: source }]
+  if (!REWRITTEN.test(source) && !hasPanels(fileName))
+    return [{ bases: [...BASES], code: source }]
   const options = await prettier.resolveConfig(join(root, "src", fileName))
   // Every base formatted alike, so only real differences split a group.
   const format = text =>

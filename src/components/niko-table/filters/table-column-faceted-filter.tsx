@@ -21,7 +21,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
-import { DropdownMenuPanel } from "@/components/niko-table/lib/panels"
 import {
   Tooltip,
   TooltipContent,
@@ -133,16 +132,14 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
-          <TableFacetedFilterContent
-            title={derivedTitle}
-            options={options}
-            selectedValues={selectedValues}
-            onItemSelect={onItemSelect}
-            onReset={onReset}
-            multiple={multiple}
-          />
-        </DropdownMenuPanel>
+        <TableFacetedFilterContent
+          title={derivedTitle}
+          options={options}
+          selectedValues={selectedValues}
+          onItemSelect={onItemSelect}
+          onReset={onReset}
+          multiple={multiple}
+        />
       </DropdownMenuGroup>
     </>
   )

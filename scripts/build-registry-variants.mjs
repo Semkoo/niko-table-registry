@@ -6,7 +6,7 @@
  * code importing `@/components/ui/<name>`) and runs every file through
  * scripts/rewrite-for-base.mjs, then Prettier (repo config), for:
  *
- * - Base UI: public/r, rewritten in place (only the panel markers go);
+ * - Base UI: public/r, the source as written;
  * - every entry in VARIANTS: public/<out>/<name>.json, with niko-table
  *   registryDependencies pointed at https://niko-table.com/<out>/. A base
  *   with `adapters` also ships the adapter of each shadcn component its files
@@ -237,12 +237,6 @@ async function main() {
     if (!existsSync(path)) throw new Error(`public/r/${name}.json is missing`)
     return JSON.parse(readFileSync(path, "utf8"))
   })
-  // The variants are built from shadcn's output, which this script rewrites.
-  const raw = defaults.some(item =>
-    item.files.some(file => file.content.includes("niko-table/lib/panels")),
-  )
-  if (!raw)
-    throw new Error("public/r is already rewritten: run `shadcn build` first")
   for (const variant of VARIANTS) {
     const out = join(repo, "public", variant.out)
     rmSync(out, { recursive: true, force: true })

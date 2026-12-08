@@ -2,14 +2,14 @@
  * Rewrites Niko Table's source (plain Base UI shadcn code that imports
  * `@/components/ui/<name>`) into the code one base installs:
  *
- * - Base UI: drops the `DropdownMenuPanel` / `CommandPanel` markers
- *   (src/components/niko-table/lib/panels.tsx), keeping their children.
- * - Radix: the same, plus Base UI shapes rewritten to Radix ones at the call
- *   sites (`render` -> `asChild`, `indeterminate` folded into `checked`,
+ * - Base UI: the source as written.
+ * - Radix: Base UI shapes rewritten to Radix ones at the call sites
+ *   (`render` -> `asChild`, `indeterminate` folded into `checked`,
  *   `collisionPadding={5}` on popover and dropdown content).
  * - React Aria, UI SDK: each `@/components/ui/<name>` import that base has an
  *   adapter for (`adapters`) points at `@/components/niko-table/adapters/<name>`
- *   instead, and the panels come from those adapters.
+ *   instead, and the free-form content in menus (PANELS) is wrapped in that
+ *   adapter's panel.
  *
  * Splices text at AST positions, never reprints. A shape it cannot rewrite
  * safely throws `<fileName>:<line>: <why>` instead of writing wrong code.
@@ -17,14 +17,48 @@
 import ts from "typescript"
 
 const UI = "@/components/ui/"
-const PANELS_PATH = "@/components/niko-table/lib/panels"
 const ADAPTERS = "@/components/niko-table/adapters/"
 /** The adapter each panel comes from on React Aria and UI SDK. */
 const PANEL_HOME = {
   DropdownMenuPanel: "dropdown-menu",
   CommandPanel: "command",
 }
-const PANELS = new Set(Object.keys(PANEL_HOME))
+/**
+ * Free-form content (a calendar, a slider, a drag-and-drop list) that sits in
+ * a menu or a command list. Base UI and Radix render it as written. React
+ * Aria's collection-based menus drop anything that is not a menu node, so the
+ * React Aria and UI SDK builds wrap it in the adapter's panel. Each entry:
+ * file (under niko-table/), panel, and the start of the element to wrap
+ * (whitespace collapsed), which must match exactly one element in that file.
+ */
+const PANELS = [
+  [
+    "components/data-table-column-filter.tsx",
+    "DropdownMenuPanel",
+    '<div className={cn("flex items-center", className)}>',
+  ],
+  [
+    "filters/table-column-faceted-filter.tsx",
+    "DropdownMenuPanel",
+    "<TableFacetedFilterContent",
+  ],
+  [
+    "filters/table-column-date-filter.tsx",
+    "DropdownMenuPanel",
+    '<div className="px-2 py-2">',
+  ],
+  [
+    "filters/table-column-slider-filter.tsx",
+    "DropdownMenuPanel",
+    '<div className="px-2 py-2">',
+  ],
+  [
+    "filters/table-inline-filter.tsx",
+    "CommandPanel",
+    '<Calendar mode="single" captionLayout="dropdown" selected={value ?',
+  ],
+  ["filters/table-view-dnd-menu.tsx", "CommandPanel", "<DndContext"],
+]
 /** Radix triggers: Base UI `render` becomes `asChild`. Exact names only. */
 const TRIGGERS = new Set([
   "PopoverTrigger",
@@ -36,7 +70,7 @@ const TRIGGERS = new Set([
   "SheetClose",
 ])
 const CONTENTS = new Set(["PopoverContent", "DropdownMenuContent"])
-const RADIX = new Set([...PANELS, ...TRIGGERS, ...CONTENTS, "Checkbox"])
+const RADIX = new Set([...TRIGGERS, ...CONTENTS, "Checkbox"])
 
 /**
  * @param {string} source
@@ -48,12 +82,11 @@ const RADIX = new Set([...PANELS, ...TRIGGERS, ...CONTENTS, "Checkbox"])
 export function rewriteForBase(source, base, fileName, adapters = new Set()) {
   if (base === "aria" || base === "ui-sdk")
     return pointAtAdapters(source, adapters, fileName)
-  if (base !== "base" && base !== "radix")
-    throw new Error(`${fileName}:1: unknown base "${base}"`)
-  // Base UI only drops the panels; Radix also rewrites shadcn components.
-  const paths = base === "radix" ? [PANELS_PATH, UI] : [PANELS_PATH]
-  if (!paths.some(path => source.includes(path))) return source
-  const watched = base === "radix" ? RADIX : PANELS
+  if (base === "base") return source
+  if (base !== "radix") throw new Error(`${fileName}:1: unknown base "${base}"`)
+  const paths = [UI]
+  if (!source.includes(UI)) return source
+  const watched = RADIX
 
   const parse = text =>
     ts.createSourceFile(
@@ -89,54 +122,83 @@ export function rewriteForBase(source, base, fileName, adapters = new Set()) {
     text = apply(text, edits)
   }
 
-  const sf = parse(text)
-  return apply(text, panelImportEdits(sf, text))
+  return text
 }
+
+/** `fileName` is a full path or one relative to niko-table/. */
+const isFile = (fileName, file) => {
+  const path = fileName.replaceAll("\\", "/")
+  return path === file || path.endsWith(`/niko-table/${file}`)
+}
+
+/** True for a file with free-form menu content to wrap (PANELS). */
+export const hasPanels = fileName =>
+  PANELS.some(([file]) => isFile(fileName, file))
 
 /**
  * React Aria, UI SDK: `@/components/ui/<name>` imports with an adapter point
- * at it; each panel joins the end of its adapter's import (or takes the panels
- * import's place when the file has none).
+ * at it, and each PANELS element of this file is wrapped in its panel, which
+ * joins its adapter's import (or gets its own after the last import).
  */
 function pointAtAdapters(source, adapters, fileName) {
   let text = source.replace(
     /(from ")@\/components\/ui\/([a-z-]+)"/g,
     (m, from, name) => (adapters.has(name) ? `${from}${ADAPTERS}${name}"` : m),
   )
-  const panels =
-    /^import \{([^}]*)\} from "@\/components\/niko-table\/lib\/panels"\n/m.exec(
+  for (const [file, panel, start] of PANELS) {
+    if (!isFile(fileName, file)) continue
+    const home = PANEL_HOME[panel]
+    if (!adapters.has(home))
+      throw new Error(`${fileName}:1: no adapter exports ${panel}`)
+    const sf = ts.createSourceFile(
+      fileName,
       text,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
     )
-  if (!panels) return text
-  const line = text.slice(0, panels.index).split("\n").length
-  const list = names =>
-    names
-      .split(",")
-      .map(n => n.trim())
-      .filter(Boolean)
-  const added = []
-  text =
-    text.slice(0, panels.index) +
-    "\0" +
-    text.slice(panels.index + panels[0].length)
-  for (const name of list(panels[1])) {
-    const home = PANEL_HOME[name]
-    if (!home || !adapters.has(home))
-      throw new Error(`${fileName}:${line}: no adapter exports ${name}`)
-    const from = `} from "${ADAPTERS}${home}"`
-    const target = new RegExp(`^import \\{([^}]*)\\${from}`, "m")
-    const found = target.exec(text)
-    if (!found) {
-      added.push(`import { ${name} } from "${ADAPTERS}${home}"\n`)
-      continue
+    const found = []
+    const visit = node => {
+      if (
+        (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) &&
+        node.getText(sf).replace(/\s+/g, " ").startsWith(start)
+      )
+        found.push(node)
+      ts.forEachChild(node, visit)
     }
-    const names = [...list(found[1]), name]
-    text =
-      text.slice(0, found.index) +
-      `import { ${names.join(", ")} ${from}` +
-      text.slice(found.index + found[0].length)
+    visit(sf)
+    if (found.length !== 1)
+      throw new Error(
+        `${fileName}:1: ${found.length} elements start with \`${start}\`, ` +
+          `want 1 to wrap in ${panel} (PANELS in scripts/rewrite-for-base.mjs)`,
+      )
+    const [node] = found
+    const edits = [
+      { start: node.getStart(sf), end: node.getStart(sf), text: `<${panel}>` },
+      { start: node.end, end: node.end, text: `</${panel}>` },
+    ]
+    const imports = sf.statements.filter(ts.isImportDeclaration)
+    const from = imports.find(
+      i => i.moduleSpecifier.text === `${ADAPTERS}${home}`,
+    )
+    const names = from?.importClause?.namedBindings
+    if (names && ts.isNamedImports(names))
+      edits.push({
+        start: names.elements.at(-1).end,
+        end: names.elements.at(-1).end,
+        text: `, ${panel}`,
+      })
+    else {
+      const last = imports.at(-1)
+      edits.push({
+        start: last.end,
+        end: last.end,
+        text: `\nimport { ${panel} } from "${ADAPTERS}${home}"`,
+      })
+    }
+    text = apply(text, edits)
   }
-  return text.replace("\0", added.join(""))
+  return text
 }
 
 /**
@@ -269,38 +331,6 @@ function rewrite(sf, node, open, name, fail) {
   if (attr("children"))
     throw fail(sf, node, `${name} with a \`children\` attribute`)
 
-  if (PANELS.has(name)) {
-    if (props.length) throw fail(sf, node, `${name} takes only children`)
-    const inJsx = ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent)
-    if (!ts.isJsxElement(node))
-      return [
-        inJsx
-          ? dropLine(text, node.getStart(sf), node.end)
-          : { start: node.getStart(sf), end: node.end, text: "<></>" },
-      ]
-    const close = node.closingElement
-    if (inJsx)
-      return [
-        dropLine(text, open.getStart(sf), open.end),
-        dropLine(text, close.getStart(sf), close.end),
-      ]
-    const [only] = kids
-    if (
-      kids.length === 1 &&
-      (ts.isJsxElement(only) ||
-        ts.isJsxSelfClosingElement(only) ||
-        ts.isJsxFragment(only))
-    )
-      return [
-        { start: node.getStart(sf), end: only.getStart(sf), text: "" },
-        { start: only.end, end: node.end, text: "" },
-      ]
-    return [
-      { start: open.getStart(sf), end: open.end, text: "<>" },
-      { start: close.getStart(sf), end: close.end, text: "</>" },
-    ]
-  }
-
   if (CONTENTS.has(name))
     return attr("collisionPadding") ? [] : [atFirst("collisionPadding={5}")]
 
@@ -405,20 +435,6 @@ function rewrite(sf, node, open, name, fail) {
   return edits
 }
 
-/** Removes [start, end), with its whole line when nothing else is on it. */
-function dropLine(text, start, end) {
-  let from = start
-  while (text[from - 1] === " " || text[from - 1] === "\t") from--
-  let to = end
-  while (text[to] === " " || text[to] === "\t") to++
-  const alone =
-    (from === 0 || text[from - 1] === "\n") &&
-    (to === text.length || text[to] === "\n")
-  return alone
-    ? { start: from, end: Math.min(to + 1, text.length), text: "" }
-    : { start, end, text: "" }
-}
-
 /** False for whitespace-only text and empty `{}` (React gets no child). */
 const isMeaningful = child =>
   !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces) &&
@@ -440,17 +456,6 @@ function paren(expr, sf) {
     expr.kind === ts.SyntaxKind.TrueKeyword ||
     expr.kind === ts.SyntaxKind.FalseKeyword
   return plain ? expr.getText(sf) : `(${expr.getText(sf)})`
-}
-
-/** Drops the panels import, whole line and line break. */
-function panelImportEdits(sf, text) {
-  return sf.statements
-    .filter(statement => isImportFrom(statement, path => path === PANELS_PATH))
-    .map(statement => ({
-      start: statement.getStart(sf),
-      end: text[statement.end] === "\n" ? statement.end + 1 : statement.end,
-      text: "",
-    }))
 }
 
 /** Applies non-overlapping edits, last first so earlier offsets hold. */

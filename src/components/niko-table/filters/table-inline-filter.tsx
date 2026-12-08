@@ -35,7 +35,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { CommandPanel } from "@/components/niko-table/lib/panels"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -702,14 +701,12 @@ function FilterValueSelector<TData extends RowData>({
     case FILTER_VARIANTS.DATE:
     case FILTER_VARIANTS.DATE_RANGE:
       return (
-        <CommandPanel>
-          <Calendar
-            mode="single"
-            captionLayout="dropdown"
-            selected={value ? new Date(value) : undefined}
-            onSelect={date => onSelect(date?.getTime().toString() ?? "")}
-          />
-        </CommandPanel>
+        <Calendar
+          mode="single"
+          captionLayout="dropdown"
+          selected={value ? new Date(value) : undefined}
+          onSelect={date => onSelect(date?.getTime().toString() ?? "")}
+        />
       )
 
     default: {

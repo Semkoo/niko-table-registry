@@ -18,7 +18,6 @@ const FILES: Record<string, string[]> = {
   "ui/dropdown-menu": ["DropdownMenuContent", "DropdownMenuTrigger"],
   "ui/popover": ["PopoverContent", "PopoverTrigger"],
   "ui/tooltip": ["TooltipTrigger"],
-  "niko-table/lib/panels": ["CommandPanel", "DropdownMenuPanel"],
 }
 
 /** `body`, prefixed with the imports it uses. */
@@ -100,19 +99,7 @@ describe("rewriteForBase", () => {
       "{5}",
     )
   })
-  it("unwraps panels and drops their import", () => {
-    const out = radix(src(`<DropdownMenuPanel><input /></DropdownMenuPanel>`))
-    expect(out).not.toContain("DropdownMenuPanel")
-    expect(out).toContain("<input />")
-  })
-  it("leaves render alone on Base UI, dropping only the panels", () => {
-    const code = src(
-      `<PopoverTrigger render={<Button />} /><DropdownMenuPanel><a /></DropdownMenuPanel>`,
-    )
-    const out = rewriteForBase(code, "base", "x.tsx")
-    expect(out).toContain("render={<Button />}")
-    expect(out).not.toContain("Panel")
-    expect(out).not.toContain("niko-table/lib/panels")
+  it("leaves Base UI source as written", () => {
     const plain = src(`<PopoverTrigger render={<Button />} />`)
     expect(rewriteForBase(plain, "base", "x.tsx")).toBe(plain)
   })
@@ -123,24 +110,51 @@ describe("rewriteForBase", () => {
     )
     expect(out).toContain(`import { Checkbox } from "@/components/ui/checkbox"`)
   })
-  it("adds each panel to its adapter's import, or imports it there", () => {
-    const merged = aria(
-      src(`<DropdownMenuContent><DropdownMenuPanel /></DropdownMenuContent>`),
-    )
-    expect(merged).toContain(
+  const SLIDER = "filters/table-column-slider-filter.tsx"
+  const menus = new Set(["dropdown-menu", "command"])
+  it("wraps a listed element in its adapter's panel", () => {
+    const body = `<DropdownMenuContent><div className="px-2 py-2"><a /></div></DropdownMenuContent>`
+    const out = rewriteForBase(src(body), "aria", SLIDER, menus)
+    expect(out).toContain(
       `import { DropdownMenuContent, DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"`,
     )
-    expect(merged).not.toContain("lib/panels")
-    expect(merged).toContain(`<DropdownMenuPanel />`)
-    const alone = aria(src(`<CommandPanel />`))
-    expect(alone).toContain(
-      `import { CommandPanel } from "@/components/niko-table/adapters/command"`,
+    expect(out).toContain(
+      `<DropdownMenuPanel><div className="px-2 py-2"><a /></div></DropdownMenuPanel>`,
+    )
+    // The same code in a file that is not listed is left alone.
+    expect(rewriteForBase(src(body), "aria", "x.tsx", menus)).not.toContain(
+      "Panel",
+    )
+  })
+  it("imports the panel when the file has no import from its adapter", () => {
+    const out = rewriteForBase(
+      `import { cn } from "@/lib/utils"\n\nconst x = <div className="px-2 py-2"></div>\n`,
+      "ui-sdk",
+      `src/components/niko-table/${SLIDER}`,
+      menus,
+    )
+    expect(out).toContain(
+      `import { DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"`,
+    )
+    expect(out).toContain(
+      `<DropdownMenuPanel><div className="px-2 py-2"></div></DropdownMenuPanel>`,
+    )
+  })
+  it.each([
+    ["no element", `const x = <p />`],
+    [
+      "two elements",
+      `const x = <><div className="px-2 py-2"></div><div className="px-2 py-2"></div></>`,
+    ],
+  ])("refuses a listed file with %s to wrap", (_, body) => {
+    expect(() => rewriteForBase(src(body), "aria", SLIDER, menus)).toThrow(
+      /want 1 to wrap in DropdownMenuPanel/,
     )
   })
   it("refuses a panel its base has no adapter for", () => {
     expect(() =>
-      rewriteForBase(src(`<CommandPanel />`), "ui-sdk", "x.tsx", new Set()),
-    ).toThrow(/^x\.tsx:\d+: /)
+      rewriteForBase(src(`<p />`), "ui-sdk", SLIDER, new Set()),
+    ).toThrow(/no adapter exports DropdownMenuPanel/)
   })
   it.each([
     `const T = PopoverTrigger`,
@@ -175,35 +189,19 @@ describe("rewriteForBase", () => {
       `<TooltipTrigger asChild><PopoverTrigger asChild><Button>go</Button></PopoverTrigger></TooltipTrigger>`,
     )
   })
-  it("unwraps a panel among JSX children and keeps a fragment for many", () => {
-    expect(
-      squash(radix(src(`<div><CommandPanel><a /><b /></CommandPanel></div>`))),
-    ).toContain(`<div><a /><b /></div>`)
-    expect(
-      squash(radix(src(`const x = <CommandPanel><a /><b /></CommandPanel>`))),
-    ).toContain(`const x = <><a /><b /></>`)
-  })
   it.each([
     `import * as P from "@/components/ui/popover"`,
     `export { PopoverTrigger } from "@/components/ui/popover"`,
     `<PopoverTrigger {...props} />`,
     `<Checkbox {...props} />`,
-    `<DropdownMenuPanel className="x"><a /></DropdownMenuPanel>`,
-    `const items = { CommandPanel }`,
     `f(Checkbox)`,
   ])("refuses %s", body => {
     expect(() => radix(src(body))).toThrow(/^x\.tsx:\d+: /)
-  })
-  it("refuses a value use of a panel on Base UI too", () => {
-    expect(() =>
-      rewriteForBase(src(`f(CommandPanel)`), "base", "x.tsx"),
-    ).toThrow(/^x\.tsx:\d+: /)
   })
   it("handles every file in the source tree", () => {
     for (const file of sourceFiles())
       for (const base of ["base", "radix"] as const) {
         const out = rewriteForBase(readFileSync(file, "utf8"), base, file)
-        expect(out, file).not.toContain("niko-table/lib/panels")
         expect(syntaxErrors(out, file), `${base}: ${file}`).toEqual([])
         if (base === "radix")
           expect(out, file).not.toMatch(/(Trigger|Close)\s[^>]*\brender=/)

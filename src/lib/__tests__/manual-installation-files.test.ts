@@ -48,7 +48,7 @@ it.each(["base", "radix"] as const)("%s has no adapter folder", base => {
   ).toEqual([])
 })
 
-it("never lists the panel markers, which every base drops or swaps", () => {
+it("never lists or imports a panels file", () => {
   for (const { value } of BASES) {
     expect(files[value].some(f => f.id === "lib/panels.tsx")).toBe(false)
     expect(
