@@ -20,14 +20,18 @@ import {
 const REPO = join(__dirname, "../../..")
 
 const SOURCE = `import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export function Demo() {
   return (
-    <Popover>
-      <PopoverTrigger render={<Button />}>Open</PopoverTrigger>
-      <PopoverContent>Hi</PopoverContent>
-    </Popover>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button />}>Open</DropdownMenuTrigger>
+      <DropdownMenuContent>Hi</DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 `
@@ -50,14 +54,14 @@ describe("codeByBase", () => {
 
     const base = groupOf(groups, "base").code
     expect(base).toContain("render=")
-    expect(base).toContain("@/components/ui/popover")
+    expect(base).toContain("@/components/ui/dropdown-menu")
     expect(base).not.toContain("niko-table/adapters")
 
     const radix = groupOf(groups, "radix").code
     expect(radix).toContain("asChild")
     expect(radix).not.toContain("niko-table/adapters")
 
-    // UI SDK's popover is Base UI-shaped: the same code.
+    // UI SDK's dropdown menu is Base UI-shaped: the same code.
     expect(groupOf(groups, "ui-sdk")).toBe(groupOf(groups, "base"))
   })
 

@@ -53,12 +53,13 @@ const LIVE = "https://niko-table.com/r/"
 // Peers every React app already has.
 const PEERS = new Set(["react", "react-dom"])
 /**
- * shadcn components an item ships for the docs examples rather than its own
- * files: the examples' selection column imports the checkbox and their row
- * menus the dropdown menu, and every example installs data-table-core.
+ * shadcn components an item keeps in its registryDependencies on a base that
+ * lists only what its files import (`ownImports`), though none of its files
+ * imports them: the docs examples' selection column imports the checkbox, and
+ * every example installs data-table-core.
  */
-export const SHIPPED_FOR_EXAMPLES = {
-  "data-table-core": ["checkbox", "dropdown-menu"],
+export const KEPT_FOR_EXAMPLES = {
+  "data-table-core": ["checkbox"],
 }
 
 /**
@@ -144,7 +145,7 @@ function treeFiles(item, base) {
  * menus react-aria-components). A package or component only the item's
  * Niko Table registryDependencies bring (as for Base UI: @tanstack/react-table
  * from data-table-core, `table` from data-table-ui) is not repeated; one
- * listed in SHIPPED_FOR_EXAMPLES stays.
+ * listed in KEPT_FOR_EXAMPLES stays.
  */
 function withOwnImports(item, files, variant) {
   const imported = (list, source) =>
@@ -164,7 +165,7 @@ function withOwnImports(item, files, variant) {
   for (const pkg of now.npm)
     if (!was.npm.has(pkg) && !have.has(pkg) && !PEERS.has(pkg))
       dependencies.push(pkg)
-  const examples = new Set(SHIPPED_FOR_EXAMPLES[item.name])
+  const examples = new Set(KEPT_FOR_EXAMPLES[item.name])
   const registryDependencies = pointAt(
     item.registryDependencies ?? [],
     variant,

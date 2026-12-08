@@ -89,6 +89,21 @@ export function rewriteForBase(source, base, fileName) {
   return text
 }
 
+/** Menu parts UI SDK only renders inside a menu root. */
+const MENU_PART = /^(?:DropdownMenu|ContextMenu)(?:Group|Label|Separator)$/
+/** Whether a JSX tag sits inside a menu root or content in the snippet. */
+const inMenu = node => {
+  for (let up = node.parent; up; up = up.parent)
+    if (
+      ts.isJsxElement(up) &&
+      /^(?:DropdownMenu|ContextMenu)(?:Content|SubContent)?$/.test(
+        up.openingElement.tagName.getText(),
+      )
+    )
+      return true
+  return false
+}
+
 /** Menu items whose UI SDK version runs `onSelect` on a click and on Enter. */
 const MENU_ITEM =
   /^(?:DropdownMenu|ContextMenu)(?:Item|CheckboxItem|RadioItem|SubTrigger)$/
@@ -99,7 +114,10 @@ const MENU_ITEM =
  * react-day-picker `Calendar` (`selected` / `onSelect`), `CommandInput`
  * `value`, `Command` `shouldFilter`, a `CommandItem` `onSelect` that reads
  * its argument (UI SDK passes an event, not the value), a menu item's
- * `onClick` (Enter would miss it) or a `Select`'s `items`.
+ * `onClick` (Enter would miss it), a `Select`'s `items`, a `Popover` or
+ * `ContextMenuContent` (UI SDK needs `container` in a table), a `Tooltip`
+ * (the table's delay is written on it) or a menu group, label or separator
+ * outside a menu (UI SDK's throw there).
  * @param {string} source
  */
 export function hasUiSdkVersion(source) {
@@ -129,7 +147,9 @@ export function hasUiSdkVersion(source) {
           select &&
           !(ts.isArrowFunction(select) && !select.parameters.length)) ||
         (MENU_ITEM.test(tag) && has("onClick")) ||
-        (tag === "Select" && has("items"))
+        (tag === "Select" && has("items")) ||
+        ["Popover", "ContextMenuContent", "Tooltip"].includes(tag) ||
+        (MENU_PART.test(tag) && !inMenu(node))
       )
         ok = false
     }

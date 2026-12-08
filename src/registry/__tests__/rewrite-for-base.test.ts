@@ -174,6 +174,7 @@ describe("hasUiSdkVersion", () => {
     `<CommandItem onSelect={() => pick(x)}>X</CommandItem>`,
     `<RowMenuItem onClick={edit}>Edit</RowMenuItem>`,
     `<DropdownMenuItem onSelect={edit}>Edit</DropdownMenuItem>`,
+    `<DropdownMenuContent><DropdownMenuGroup><DropdownMenuLabel>A</DropdownMenuLabel></DropdownMenuGroup><DropdownMenuSeparator /></DropdownMenuContent>`,
   ])("keeps %s", code => {
     expect(hasUiSdkVersion(code)).toBe(true)
   })
@@ -187,6 +188,11 @@ describe("hasUiSdkVersion", () => {
     `<DropdownMenuItem onClick={() => copy(id)}>Copy</DropdownMenuItem>`,
     `<ContextMenuCheckboxItem onClick={f} />`,
     `<Select items={labels} />`,
+    `<Popover><PopoverTrigger /></Popover>`,
+    `<ContextMenuContent>X</ContextMenuContent>`,
+    `<Tooltip><TooltipTrigger /></Tooltip>`,
+    `<><DropdownMenuLabel>A</DropdownMenuLabel><DropdownMenuSeparator /></>`,
+    `<ContextMenuGroup>X</ContextMenuGroup>`,
   ])("has none for %s", code => {
     expect(hasUiSdkVersion(code)).toBe(false)
   })

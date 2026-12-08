@@ -16,7 +16,7 @@ import {
 } from "../../../scripts/test-install-local.mjs"
 import {
   npmImports,
-  SHIPPED_FOR_EXAMPLES,
+  KEPT_FOR_EXAMPLES,
   treePath,
   VARIANTS,
 } from "../../../scripts/build-registry-variants.mjs"
@@ -137,7 +137,7 @@ describe.each([
     for (const dep of item.dependencies ?? [])
       expect(text, dep).toContain(`from "${dep.replace(/(?!^)@.*$/, "")}`)
     const examples = new Set<string>(
-      (SHIPPED_FOR_EXAMPLES as Record<string, string[]>)[name] ?? [],
+      (KEPT_FOR_EXAMPLES as Record<string, string[]>)[name] ?? [],
     )
     for (const dep of item.registryDependencies ?? [])
       if (!dep.includes("/") && !examples.has(dep))
