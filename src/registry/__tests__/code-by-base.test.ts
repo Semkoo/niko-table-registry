@@ -1,6 +1,7 @@
 /**
- * The docs show each base's real code (scripts/code-by-base.mjs): the source
- * run through scripts/rewrite-for-base.mjs for every base.
+ * The docs show each base's real code (scripts/code-by-base.mjs): a base's
+ * own copy of the file where it has one, else the source run through
+ * scripts/rewrite-for-base.mjs.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -62,6 +63,16 @@ describe("codeByBase", () => {
       expect(await codeByBase(code, "demo.tsx", REPO)).toEqual([
         { bases: ["base", "radix", "aria", "ui-sdk"], code },
       ])
+  })
+
+  it("shows a base's own copy where it has one", async () => {
+    for (const code of [SOURCE, `const x = 1\n`]) {
+      const own = `const radix = 1\n`
+      const groups: Group[] = await codeByBase(code, "demo.tsx", REPO, {
+        radix: own,
+      })
+      expect(groupOf(groups, "radix")).toEqual({ bases: ["radix"], code: own })
+    }
   })
 
   it("points a single-quoted import at the base's adapter", async () => {

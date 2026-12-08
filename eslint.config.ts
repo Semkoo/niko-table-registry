@@ -151,6 +151,8 @@ export default defineConfig([
     files: [
       "src/components/niko-table/**/*.{ts,tsx}",
       "src/registry/new-york/examples/niko-table/**/*.{ts,tsx}",
+      "src/registry/bases/*/niko-table/**/*.{ts,tsx}",
+      "src/registry/bases/*/examples/niko-table/**/*.{ts,tsx}",
     ],
     rules: {
       // The engine uses `!` on invariant array/map access (matching upstream);

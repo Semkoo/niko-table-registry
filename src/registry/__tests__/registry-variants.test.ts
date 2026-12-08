@@ -1,8 +1,9 @@
 /**
  * The per-style registry: public/r/<name>.json is the default (Base UI) build,
  * and each entry in VARIANTS (scripts/build-registry-variants.mjs) writes its
- * own build, e.g. public/r-radix and public/r-aria, from the same source
- * rewritten for that base (scripts/rewrite-for-base.mjs). public/_redirects
+ * own build: public/r-radix from the Radix tree (src/registry/bases/radix),
+ * public/r-aria and public/r-ui-sdk from the source rewritten for that base
+ * (scripts/rewrite-for-base.mjs). public/_redirects
  * routes /r/{style}/<name>.json to the right one. Run `pnpm run
  * registry:build` after changing an item.
  */
@@ -18,6 +19,7 @@ import {
   adapterNames,
   npmImports,
   SHIPPED_FOR_EXAMPLES,
+  treePath,
   VARIANTS,
 } from "../../../scripts/build-registry-variants.mjs"
 
@@ -109,6 +111,15 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
       expect(item.registryDependencies ?? []).toEqual(
         built(variant.out, item.name).registryDependencies ?? [],
       )
+  })
+})
+
+describe.each(VARIANTS.filter(v => v.tree))("$base build ($out)", variant => {
+  it.each(names)("%s ships its tree's files as written", name => {
+    for (const file of built(variant.out, name).files) {
+      const own = treePath(variant.base, file.path)
+      if (own) expect(file.content, file.path).toBe(read(own))
+    }
   })
 })
 

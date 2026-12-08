@@ -4,6 +4,9 @@
  * - shadcn components come from `@/components/ui/<name>`, never from an
  *   adapters folder (only the React Aria and UI SDK builds point some
  *   imports at their own adapters, scripts/rewrite-for-base.mjs);
+ * - each base's own tree (src/registry/bases/<base>) mirrors that source file
+ *   for file and is written for its base: the Radix tree imports only shadcn
+ *   ui, `@/lib/utils` and itself, and its triggers take `asChild`;
  * - what the old adapters added is written at the call site: every
  *   `CommandInput` has an `aria-label` (cmdk's input has no name of its own)
  *   and every `CommandItem` ends with an empty `command-shortcut` slot, which
@@ -27,14 +30,68 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
-const FILES = [
+const read = (paths: string[]) =>
+  paths.map(path => ({
+    path: path.slice(REPO.length + 1),
+    text: readFileSync(path, "utf8"),
+  }))
+
+const FILES = read([
   ...sourceFiles(join(REPO, "src/components/niko-table")),
   ...sourceFiles(join(REPO, "src/registry/new-york")),
   ...sourceFiles(join(REPO, "scripts/fixtures/smoke")),
-].map(path => ({
-  path: path.slice(REPO.length + 1),
-  text: readFileSync(path, "utf8"),
-}))
+])
+const RADIX = read(sourceFiles(join(REPO, "src/registry/bases/radix")))
+
+/** Base UI's file list as a base tree lays it out. */
+const MIRRORED = [
+  ["src/components/niko-table/", "niko-table/"],
+  ["src/registry/new-york/", ""],
+]
+  .flatMap(([from, to]) =>
+    sourceFiles(join(REPO, from)).map(
+      path => to + path.slice(REPO.length + 1 + from.length),
+    ),
+  )
+  .sort()
+
+/** Radix triggers take `asChild`; `render` is the Base UI spelling. */
+const TRIGGERS = new Set([
+  "PopoverTrigger",
+  "TooltipTrigger",
+  "DropdownMenuTrigger",
+  "ContextMenuTrigger",
+  "DialogTrigger",
+  "DialogClose",
+  "SheetClose",
+])
+
+/** `file:line` of each trigger given a `render` prop. */
+function renderOffenders(path: string, text: string): string[] {
+  const sf = ts.createSourceFile(
+    path,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  const out: string[] = []
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      TRIGGERS.has(node.tagName.getText(sf)) &&
+      node.attributes.properties.some(
+        p => ts.isJsxAttribute(p) && p.name.getText(sf) === "render",
+      )
+    )
+      out.push(
+        `${path}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`,
+      )
+    ts.forEachChild(node, visit)
+  }
+  visit(sf)
+  return out
+}
 
 /** `file:line` of each `CommandInput` / `CommandItem` missing its addition. */
 function commandOffenders(path: string, text: string): string[] {
@@ -102,7 +159,43 @@ describe("niko-table source imports", () => {
 
   it("names every command input and hides every item's built-in check", () => {
     expect(
-      FILES.flatMap(({ path, text }) => commandOffenders(path, text)),
+      [...FILES, ...RADIX].flatMap(({ path, text }) =>
+        commandOffenders(path, text),
+      ),
     ).toEqual([])
+  })
+})
+
+describe("base trees", () => {
+  it.each(readdirSync(join(REPO, "src/registry/bases")))(
+    "%s has every Base UI source file and no other",
+    base => {
+      const root = join(REPO, "src/registry/bases", base)
+      expect(
+        sourceFiles(root)
+          .map(path => path.slice(root.length + 1))
+          .sort(),
+      ).toEqual(MIRRORED)
+    },
+  )
+
+  it("radix imports only shadcn ui, @/lib/utils and its own tree", () => {
+    const allowed =
+      /^@\/(components\/ui\/|lib\/utils$|components\/niko-table\/(?!adapters\/))/
+    expect(
+      RADIX.flatMap(({ path, text }) =>
+        [...text.matchAll(/(?:from|import\() *"(@\/[^"]+)"/g)]
+          .map(m => m[1])
+          .filter(spec => !allowed.test(spec))
+          .map(spec => `${path}: ${spec}`),
+      ),
+    ).toEqual([])
+  })
+
+  it("radix triggers take asChild, never render", () => {
+    expect(
+      RADIX.flatMap(({ path, text }) => renderOffenders(path, text)),
+    ).toEqual([])
+    expect(RADIX.some(({ text }) => text.includes("asChild"))).toBe(true)
   })
 })

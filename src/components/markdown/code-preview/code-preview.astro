@@ -6,6 +6,10 @@ import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { BASES } from "@/components/markdown/base-switch/bases"
 import { codeByBase } from "../../../../scripts/code-by-base.mjs"
 import {
+  treePath,
+  VARIANTS,
+} from "../../../../scripts/build-registry-variants.mjs"
+import {
   type Demo,
   CodePreviewTabBar,
   CodePreviewDemo,
@@ -16,17 +20,27 @@ type Props = { demo: Demo }
 const { demo } = Astro.props
 const componentName = demo?.split("/")[0] ?? ""
 const fileName = `${demo?.split("/")[1] ?? ""}.tsx`
-const fileContents = (
-  await fs.readFile(`./src/registry/new-york/examples/${demo}.tsx`, "utf-8")
-).replace(
-  new RegExp(
-    `from "@\\/registry\\/new-york\\/items\\/${componentName}\\/components\\/${componentName}"`,
-    "g",
+const read = async (path: string) =>
+  (await fs.readFile(path, "utf-8")).replace(
+    new RegExp(
+      `from "@\\/registry\\/new-york\\/items\\/${componentName}\\/components\\/${componentName}"`,
+      "g",
+    ),
+    `from "@/components/ui/${componentName}"`,
+  )
+const path = `src/registry/new-york/examples/${demo}.tsx`
+const fileContents = await read(`./${path}`)
+// Each base with its own tree shows that tree's copy.
+const own = Object.fromEntries(
+  await Promise.all(
+    VARIANTS.filter(variant => variant.tree).map(async ({ base }) => [
+      base,
+      await read(`./${treePath(base, path)}`),
+    ]),
   ),
-  `from "@/components/ui/${componentName}"`,
 )
 // The code each base installs; CSS shows the picked base's block.
-const groups = await codeByBase(fileContents, fileName)
+const groups = await codeByBase(fileContents, fileName, undefined, own)
 ---
 
 {/*

@@ -44,9 +44,10 @@ export default defineConfig({
         resolve: { alias: { "@": src } },
       },
       {
-        // The Radix build: the test rewritten as the build does (render ->
-        // asChild, scripts/rewrite-for-base.mjs) on stock shadcn Radix
-        // components, so a broken transform fails `pnpm test`.
+        // The Radix code docs snippets show: the test rewritten as
+        // scripts/rewrite-for-base.mjs does (render -> asChild) on stock
+        // shadcn Radix components, so a broken transform fails `pnpm test`.
+        // The Radix registry and previews use the hand-kept Radix tree.
         extends: true,
         plugins: [rewriteForBasePlugin("radix", { tagged: false })],
         test: {

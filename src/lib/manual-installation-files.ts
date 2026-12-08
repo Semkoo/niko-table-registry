@@ -3,15 +3,14 @@ import path from "node:path"
 import { codeToHtml } from "shiki"
 
 import type { Base } from "@/components/markdown/base-switch/bases"
-import { VARIANTS } from "../../scripts/build-registry-variants.mjs"
+import { treePath, VARIANTS } from "../../scripts/build-registry-variants.mjs"
 import { codeByBase } from "../../scripts/code-by-base.mjs"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
 // Tests are ours, not part of what users copy: they import vitest and
-// testing-library, which the user's app may not have. The panel markers are
-// dropped on Base UI and Radix and come from the adapters elsewhere.
-const EXCLUDED_FILES = ["README.md", "__tests__", "panels.tsx"]
+// testing-library, which the user's app may not have.
+const EXCLUDED_FILES = ["README.md", "__tests__"]
 
 export type ManualInstallationFile = {
   /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */
@@ -65,6 +64,9 @@ const byBase = new Map<string, ReturnType<typeof codeByBase>>()
 export async function getManualInstallationFiles(
   base: Base,
 ): Promise<ManualInstallationFile[]> {
+  // A base with its own tree (Radix) installs that tree as written.
+  const own = treePath(base, "src/components/niko-table/")
+  if (own) return readComponentFiles(own, own)
   const files = await Promise.all(
     (await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)).map(
       async file => {

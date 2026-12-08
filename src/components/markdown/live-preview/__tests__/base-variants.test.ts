@@ -1,7 +1,8 @@
 /**
  * The live previews run every base: scripts/vite-base-variants.mjs compiles
- * `example.tsx?base=<b>` against src/previews/<b>/ui and the registry's
- * per-base adapters, rewritten as the registry build does. Checks the resolver, that each base's ui folder holds what
+ * `example.tsx?base=<b>` against src/previews/<b>/ui, on Radix from its own
+ * tree (src/registry/bases/radix), elsewhere with the registry's per-base
+ * adapters, rewritten as the registry build does. Checks the resolver, that each base's ui folder holds what
  * its previews import (scripts/sync-preview-ui.mjs; `--check` compares the
  * contents with the shadcn CLI), and that no copy still says previews run
  * Base UI only. `pnpm test:previews` renders them all in a browser.
@@ -80,11 +81,21 @@ describe("base variant resolver", () => {
       expect(plugin.transform(code, `${at(own)}?base=aria`)).toBeNull()
   })
 
-  it("leaves Base UI and everything else alone", () => {
-    expect(swapFor(REPO, "base", "@/components/ui/badge")).toBeUndefined()
+  it("runs a base with its own tree on that tree", () => {
     expect(
       swapFor(REPO, "radix", "@/components/niko-table/core/data-table"),
+    ).toBe(at("src/registry/bases/radix/niko-table/core/data-table.tsx"))
+    expect(swapFor(REPO, "radix", "@/components/niko-table/types")).toBe(
+      at("src/registry/bases/radix/niko-table/types.ts"),
+    )
+    // React Aria still rewrites the Base UI source.
+    expect(
+      swapFor(REPO, "aria", "@/components/niko-table/core/data-table"),
     ).toBeUndefined()
+  })
+
+  it("leaves Base UI and everything else alone", () => {
+    expect(swapFor(REPO, "base", "@/components/ui/badge")).toBeUndefined()
     expect(swapFor(REPO, "radix", "react")).toBeUndefined()
   })
 
