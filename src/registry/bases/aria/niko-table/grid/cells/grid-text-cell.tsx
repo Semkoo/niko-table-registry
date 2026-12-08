@@ -96,6 +96,7 @@ function GridTextEditor({
   onCommit,
   onFillSelection,
   onMoveFocus,
+  onTab,
 }: GridTextCellProps) {
   const commit = (value: string) => {
     // Unchanged value (including leaving an untouched empty cell via
@@ -183,7 +184,10 @@ function GridTextEditor({
           commitAndMove(1, 0)
         } else if (e.key === "Tab") {
           e.preventDefault()
-          commitAndMove(0, e.shiftKey ? -1 : 1)
+          commitDraft(e.currentTarget.value)
+          onEditingChange(false)
+          if (onTab) onTab(e.shiftKey)
+          else onMoveFocus?.(0, e.shiftKey ? -1 : 1)
         } else if (e.key === "Escape") {
           e.preventDefault()
           draftRef.current = null // cancel discards the draft
