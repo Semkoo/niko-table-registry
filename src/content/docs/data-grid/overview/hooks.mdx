@@ -5,6 +5,11 @@ description: "Niko Grid hooks: useDataGrid for rows and edits, useGridColumns fo
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Use `useDataGrid` for the grid engine. Use `useGridChanges` to track edits for saving. It is a separate install. All hooks live in `grid/hooks/`.
 

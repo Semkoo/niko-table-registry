@@ -5,6 +5,11 @@ description: "Niko Grid utilities: cell props, shared cell styles, clipboard hel
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Niko Grid has no `grid/lib/` folder. Its shared helpers live next to the cells and clipboard code. This page lists them, like the Niko Table [Library](/niko-table/overview/lib) page.
 

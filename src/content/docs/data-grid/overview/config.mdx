@@ -5,6 +5,11 @@ description: "Keyboard shortcut data and helpers for Niko Grid: one readable lis
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Use this to show users the grid's keyboard shortcuts. The `grid/config/` folder holds a readable list that mirrors the `<DataGrid>` keydown handler. Connect it to `DataGridShortcutsButton` or `GridShortcutsList` with `onRequestShortcuts`.
 

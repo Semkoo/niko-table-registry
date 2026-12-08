@@ -5,6 +5,11 @@ description: "Niko Table helpers: constants, filter functions, value formatters,
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 The `lib/` folder holds the constants and helper functions the data table uses.
 

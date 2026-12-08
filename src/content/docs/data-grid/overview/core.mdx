@@ -5,6 +5,11 @@ description: "The core of Niko Grid, the editable shadcn/ui data grid: DataGrid,
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 The core pieces live in `grid/core/`. Put `<DataGrid>` inside `DataTableRoot`, wrapping `DataTable`.
 

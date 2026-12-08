@@ -5,6 +5,11 @@ description: "Every TypeScript type and interface used by Niko Table: core and e
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 `types.ts` holds the TypeScript types used across the data table.
 

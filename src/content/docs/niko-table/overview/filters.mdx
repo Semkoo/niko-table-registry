@@ -5,6 +5,11 @@ description: "Niko Table core filter components take a TanStack Table instance a
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 These filters take a `table` prop directly. The components in `components/` use them inside. You can also use them on their own in custom components.
 
