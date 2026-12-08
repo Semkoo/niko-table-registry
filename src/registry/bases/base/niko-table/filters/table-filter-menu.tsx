@@ -62,6 +62,7 @@ import { dataTableConfig } from "../config/data-table"
 import {
   createFilterId,
   expandMergedEqualityFilters,
+  getCompatibleFilterValueForOperator,
   getDefaultFilterOperator,
   getFilterOperators,
 } from "../lib/data-table"
@@ -1509,11 +1510,7 @@ function FilterOperatorSelector<TData extends RowData>({
         const operator = value as FilterOperator
         onFilterUpdate(filter.filterId, {
           operator,
-          value:
-            operator === FILTER_OPERATORS.EMPTY ||
-            operator === FILTER_OPERATORS.NOT_EMPTY
-              ? ""
-              : filter.value,
+          value: getCompatibleFilterValueForOperator(operator, filter.value),
         })
       }}
     >

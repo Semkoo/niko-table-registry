@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   expandMergedEqualityFilters,
+  getCompatibleFilterValueForOperator,
   processFiltersForLogic,
 } from "@/components/niko-table/lib/data-table"
 import {
@@ -316,5 +317,28 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
       ["brand", "samsung"],
       ["brand", "adidas"],
     ])
+  })
+})
+
+describe("getCompatibleFilterValueForOperator", () => {
+  it("clears array values when switching to scalar operators", () => {
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.EQ, ["10", "50"]),
+    ).toBe("")
+  })
+
+  it("clears scalar values when switching to array operators", () => {
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.BETWEEN, "10"),
+    ).toBe("")
+  })
+
+  it("always clears values for empty and not-empty operators", () => {
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.EMPTY, ["10", "50"]),
+    ).toBe("")
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.NOT_EMPTY, "10"),
+    ).toBe("")
   })
 })

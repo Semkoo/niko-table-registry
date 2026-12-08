@@ -32,6 +32,7 @@ import { renderCellContent } from "../lib/render-cell-content"
 import { getCommonPinningStyles } from "../lib/styles"
 import {
   SortableContext,
+  TableRowDragHandleContextProvider,
   verticalListSortingStrategy,
   type UniqueIdentifier,
 } from "../filters/table-row-dnd"
@@ -107,7 +108,15 @@ function VirtualizedDraggableRow({
   style: styleProp,
   ...rest
 }: VirtualizedDraggableRowProps) {
-  const { transform, transition, setNodeRef, isDragging } = useSortable({
+  const {
+    transform,
+    transition,
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    isDragging,
+  } = useSortable({
     id: rowId,
   })
 
@@ -145,21 +154,28 @@ function VirtualizedDraggableRow({
   }
 
   return (
-    <TableRow
-      {...rest}
-      ref={setRefs}
-      style={{ ...styleProp, ...style }}
-      className={cn(
-        "group flex w-full",
-        isDragging && "bg-muted/50",
-        className,
-      )}
-      data-index={virtualIndex}
-      data-row-id={rowId}
-      data-state={isSelected ? "selected" : undefined}
+    <TableRowDragHandleContextProvider
+      rowId={rowId}
+      attributes={attributes}
+      listeners={listeners}
+      setActivatorNodeRef={setActivatorNodeRef}
     >
-      {children}
-    </TableRow>
+      <TableRow
+        {...rest}
+        ref={setRefs}
+        style={{ ...styleProp, ...style }}
+        className={cn(
+          "group flex w-full",
+          isDragging && "bg-muted/50",
+          className,
+        )}
+        data-index={virtualIndex}
+        data-row-id={rowId}
+        data-state={isSelected ? "selected" : undefined}
+      >
+        {children}
+      </TableRow>
+    </TableRowDragHandleContextProvider>
   )
 }
 
@@ -532,13 +548,17 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd])
 
   const isClickable = !!onRowClick
 
@@ -594,9 +614,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
               measureRef={stableMeasureElement}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
-              rowMemoKey={
-                getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-              }
+              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
               renderRowContextMenu={resolvedRenderRowContextMenu}
             />
           )
