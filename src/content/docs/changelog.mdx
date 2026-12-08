@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Number range bounds stay valid.** An explicit `0` is now treated as a real bound, and an empty or non-numeric opposite bound falls back to the column range instead of blocking input. See the [advanced example](/examples/advanced-table).
 - **Date "is between" now starts on your first click.** Date range pickers no longer preselect today, so your first date click starts the range in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **View menu drag-and-drop.** Dropping a column with Enter now only reorders it, never also hides or shows it. Closing and reopening the menu clears drag state.
 - **Column headers keep their keyboard controls.** Enter or Space in a sort button or header popover now activates the control instead of starting a column drag. This applies to every base.
