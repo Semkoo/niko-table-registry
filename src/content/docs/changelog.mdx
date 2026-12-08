@@ -88,7 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
-- **Sub-row IDs stay in their own branch.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches a sub-row in another branch.
+- **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
