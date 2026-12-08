@@ -234,6 +234,7 @@ export function TableDateFilter<TData extends RowData>({
       <Popover className="w-auto p-0" placement="bottom start">
         {multiple ? (
           <RangeCalendar
+            captionLayout="dropdown"
             value={
               rangeStart && rangeEnd
                 ? { start: rangeStart, end: rangeEnd }
@@ -248,6 +249,7 @@ export function TableDateFilter<TData extends RowData>({
           />
         ) : (
           <Calendar
+            captionLayout="dropdown"
             value={toCalendarValue(
               !getIsDateRange(selectedDates) ? selectedDates[0] : undefined,
             )}

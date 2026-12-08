@@ -123,7 +123,10 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
     >
       <Button
         variant="ghost"
-        aria-invalid={cell.status === "invalid"}
+        // React Aria's Button drops `aria-invalid`; put it on the <button>.
+        render={domProps => (
+          <button {...domProps} aria-invalid={cell.status === "invalid"} />
+        )}
         className={cellTriggerClass({
           status: cell.status,
           isFocused: true,

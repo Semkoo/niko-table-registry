@@ -410,7 +410,10 @@ export function TableSortMenu<TData extends RowData>({
         </Button>
         <Popover
           aria-labelledby={labelId}
-          aria-describedby={descriptionId}
+          // React Aria's Popover drops `aria-describedby`; put it on the <div>.
+          render={domProps => (
+            <div {...domProps} aria-describedby={descriptionId} />
+          )}
           className="flex w-fit max-w-[calc(100vw-24px)] flex-col gap-3.5 p-4 sm:min-w-[380px]"
           {...props}
         >

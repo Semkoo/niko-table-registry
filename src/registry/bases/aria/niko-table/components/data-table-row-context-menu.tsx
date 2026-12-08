@@ -62,6 +62,11 @@ export function DataTableRowContextMenu({
   const [point, setPoint] = React.useState<{ x: number; y: number } | null>(
     null,
   )
+  // A 500ms touch long-press opens the menu too, as on Base UI: iOS Safari
+  // fires no `contextmenu`.
+  const longPress = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const cancelLongPress = () => clearTimeout(longPress.current)
+  React.useEffect(() => cancelLongPress, [])
   const rowElement = trigger as React.ReactElement<
     React.HTMLAttributes<HTMLElement> & { "data-context-menu-open"?: string }
   >
@@ -77,6 +82,28 @@ export function DataTableRowContextMenu({
       if (event.defaultPrevented) return
       event.preventDefault()
       setPoint({ x: event.clientX, y: event.clientY })
+    },
+    onTouchStart: (event: React.TouchEvent<HTMLElement>) => {
+      rowElement.props.onTouchStart?.(event)
+      const touch = event.touches[0]
+      cancelLongPress()
+      if (!touch || event.touches.length > 1) return
+      longPress.current = setTimeout(
+        () => setPoint({ x: touch.clientX, y: touch.clientY }),
+        500,
+      )
+    },
+    onTouchMove: (event: React.TouchEvent<HTMLElement>) => {
+      rowElement.props.onTouchMove?.(event)
+      cancelLongPress()
+    },
+    onTouchEnd: (event: React.TouchEvent<HTMLElement>) => {
+      rowElement.props.onTouchEnd?.(event)
+      cancelLongPress()
+    },
+    onTouchCancel: (event: React.TouchEvent<HTMLElement>) => {
+      rowElement.props.onTouchCancel?.(event)
+      cancelLongPress()
     },
   })
 

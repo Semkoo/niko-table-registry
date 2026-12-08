@@ -1117,7 +1117,7 @@ export interface DataTableVirtualizedEmptyBodyProps {
  *     No matches found
  *   </DataTableEmptyFilteredMessage>
  *   <DataTableEmptyActions>
- *     <Button onClick={handleAdd}>Add Product</Button>
+ *     <Button onPress={handleAdd}>Add Product</Button>
  *   </DataTableEmptyActions>
  * </DataTableVirtualizedEmptyBody>
  */

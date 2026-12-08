@@ -197,7 +197,7 @@ export interface DataTableEmptyActionsProps {
  *
  * @example
  * <DataTableEmptyActions>
- *   <Button onClick={handleAdd}>Add Product</Button>
+ *   <Button onPress={handleAdd}>Add Product</Button>
  * </DataTableEmptyActions>
  */
 export const DataTableEmptyActions = React.memo(function DataTableEmptyActions({

@@ -89,6 +89,8 @@ export function GridColumnMenuOptions({
               <DropdownMenuGroup
                 selectionMode="single"
                 disallowEmptySelection
+                // Stays open on pick, as Base UI's radio items do.
+                shouldCloseOnSelect={false}
                 selectedKeys={currentType === undefined ? [] : [currentType]}
                 onSelectionChange={keys => {
                   const [key] = keys === "all" ? [] : keys
