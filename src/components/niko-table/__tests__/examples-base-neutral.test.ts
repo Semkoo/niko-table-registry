@@ -7,9 +7,11 @@
  * files and the tsx/jsx code blocks in the docs pages.
  *
  * - shadcn components come from `@/components/ui/<name>`, never an adapters
- *   folder: each base's build rewrites them (scripts/rewrite-for-base.mjs),
- *   so `render` and `indeterminate` work everywhere.
- * - `indeterminate` only on shadcn's checkbox, which the Radix build rewrites.
+ *   folder: every base has its own version of them (the Radix tree, the
+ *   React Aria and UI SDK builds), so `render` and `indeterminate` work
+ *   everywhere.
+ * - `indeterminate` only on shadcn's checkbox: the other bases spell it
+ *   their own way.
  * - shadcn `tabs` is not used: React Aria's Tabs take different props.
  * - Open state is styled with `aria-expanded`, which every base sets;
  *   `data-panel-open` (Base UI) and `data-[state=open]` (Radix) are not.

@@ -8,9 +8,8 @@ import { treePath, VARIANTS } from "../../scripts/build-registry-variants.mjs"
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
 // Tests are ours, not part of what users copy: they import vitest and
-// testing-library, which the user's app may not have. The panel markers are
-// dropped on Base UI and Radix and come from the adapters elsewhere.
-const EXCLUDED_FILES = ["README.md", "__tests__", "panels.tsx"]
+// testing-library, which the user's app may not have.
+const EXCLUDED_FILES = ["README.md", "__tests__"]
 
 export type ManualInstallationFile = {
   /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */
