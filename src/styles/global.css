@@ -11,7 +11,6 @@
 
 /* Live previews on every base: each base's shadcn ui and Niko Table swaps. */
 @source "../previews";
-@source "../../registry-aria/niko-table";
 @source "../../registry-ui-sdk/niko-table";
 
 /* @custom-variant dark (&:where(.dark *)); */
