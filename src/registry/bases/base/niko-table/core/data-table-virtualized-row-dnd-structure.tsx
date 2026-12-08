@@ -532,13 +532,17 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd])
 
   const isClickable = !!onRowClick
 
