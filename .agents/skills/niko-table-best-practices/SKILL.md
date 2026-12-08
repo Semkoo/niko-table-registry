@@ -47,6 +47,7 @@ Full docs and examples: **https://niko-table.com**. Registry: `https://niko-tabl
 
 - **Docs and examples**: https://niko-table.com (installation, examples, API overview)
 - **Registry URL**: `https://niko-table.com/r/{style}/{name}.json` — add to `components.json` under `registries["@niko-table"]`
+- **Styles**: Base UI (`base-*`, the default), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`), UI SDK (`ui-sdk-*`, experimental). shadcn's old `default` style is not supported: set `"style": "new-york"` and run `npx shadcn@latest add button select dropdown-menu --overwrite`.
 
 ## Communicating with the user
 
