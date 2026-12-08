@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Row dragging stays working after the handle remounts.** It now reads its sortable controls from the row, and throws clearly when used outside a [row drag-and-drop](/examples/row-dnd-table) body. Virtualized row dragging uses the same fix.
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.

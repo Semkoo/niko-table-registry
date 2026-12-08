@@ -152,6 +152,26 @@ const TableRowDragHandleContext = React.createContext<
   TableRowDragHandleContextValue | typeof missingTableRowDragHandleContext
 >(missingTableRowDragHandleContext)
 
+export interface TableRowDragHandleContextProviderProps extends TableRowDragHandleContextValue {
+  children: React.ReactNode
+}
+
+export function TableRowDragHandleContextProvider({
+  rowId,
+  attributes,
+  listeners,
+  setActivatorNodeRef,
+  children,
+}: TableRowDragHandleContextProviderProps) {
+  return (
+    <TableRowDragHandleContext.Provider
+      value={{ rowId, attributes, listeners, setActivatorNodeRef }}
+    >
+      {children}
+    </TableRowDragHandleContext.Provider>
+  )
+}
+
 export function TableDraggableRow<TData extends RowData>({
   row,
   displayIndex = row.index,
@@ -229,7 +249,7 @@ export function TableRowDragHandle({
   const dragContext = React.useContext(TableRowDragHandleContext)
   if (dragContext === missingTableRowDragHandleContext) {
     throw new Error(
-      "TableRowDragHandle must be rendered inside TableDraggableRow.",
+      "TableRowDragHandle must be rendered inside TableDraggableRow or a virtualized draggable row.",
     )
   }
   if (dragContext.rowId !== rowId) {

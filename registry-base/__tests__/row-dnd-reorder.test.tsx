@@ -11,6 +11,7 @@ import { DataTableRowDndProvider } from "@/components/niko-table/components/data
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import {
   TableDraggableRow,
+  TableRowDragHandleContextProvider,
   TableRowDragHandle,
 } from "@/components/niko-table/filters/table-row-dnd"
 import type {
@@ -72,6 +73,37 @@ const drag = (activeId: string, overId: string) =>
   } as unknown as DragEndEvent)
 
 describe("row DnD reorder", () => {
+  it("throws when the drag handle is outside a draggable row", () => {
+    expect(() => render(<TableRowDragHandle rowId="a" />)).toThrow(
+      "TableRowDragHandle must be rendered inside TableDraggableRow or a virtualized draggable row.",
+    )
+  })
+
+  it("provides sortable controls to handles through the row context", () => {
+    sortableCalls.length = 0
+    render(
+      <TableRowDragHandleContextProvider
+        rowId="a"
+        attributes={{
+          role: "button",
+          tabIndex: 0,
+          "aria-disabled": false,
+          "aria-pressed": false,
+          "aria-roledescription": "sortable",
+          "aria-describedby": "DndDescribedBy-a",
+        }}
+        listeners={{ onPointerDown: vi.fn() }}
+        setActivatorNodeRef={vi.fn()}
+      >
+        <td>
+          <TableRowDragHandle rowId="a" />
+        </td>
+      </TableRowDragHandleContextProvider>,
+    )
+
+    expect(sortableCalls).toEqual([])
+  })
+
   it("does not remount a second sortable registration when the drag handle remounts", () => {
     sortableCalls.length = 0
     activatorCalls.length = 0
