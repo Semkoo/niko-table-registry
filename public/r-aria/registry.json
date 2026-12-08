@@ -23,8 +23,8 @@
       "dependencies": [
         "@tanstack/react-table@^9",
         "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "react-aria-components",
+        "react-aria"
       ],
       "registryDependencies": [
         "skeleton",
@@ -165,11 +165,6 @@
           "target": "components/niko-table/adapters/checkbox.tsx"
         },
         {
-          "path": "src/components/niko-table/adapters/context-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/context-menu.tsx"
-        },
-        {
           "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/adapters/dropdown-menu.tsx"
@@ -192,8 +187,7 @@
         "https://niko-table.com/r-aria/data-table-ui.json",
         "alert",
         "button",
-        "dropdown-menu",
-        "tooltip"
+        "dropdown-menu"
       ],
       "files": [
         {
@@ -290,11 +284,6 @@
           "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -918,9 +907,7 @@
       "type": "registry:component",
       "title": "DataTable Selection Bar",
       "description": "Bulk actions bar that appears when rows are selected.",
-      "dependencies": [
-        "react-aria"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
         "button",
@@ -931,11 +918,6 @@
           "path": "src/components/niko-table/components/data-table-selection-bar.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-selection-bar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
         }
       ]
     },

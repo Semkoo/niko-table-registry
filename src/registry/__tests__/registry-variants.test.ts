@@ -59,7 +59,10 @@ describe.each(VARIANTS.filter(v => v.adapters))(
           expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
         const shipped = new Set<string>()
         const imported = new Set<string>(
-          SHIPPED_FOR_EXAMPLES[name as keyof typeof SHIPPED_FOR_EXAMPLES] ?? [],
+          (
+            SHIPPED_FOR_EXAMPLES[name as keyof typeof SHIPPED_FOR_EXAMPLES] ??
+            []
+          ).filter(adapter => adapters.has(adapter)),
         )
         for (const file of out.files) {
           const adapter = ADAPTER.exec(file.path)?.[1]
@@ -71,10 +74,16 @@ describe.each(VARIANTS.filter(v => v.adapters))(
             continue
           }
           expect(file.content).not.toContain("niko-table/lib/panels")
+          // A hand-converted file imports the base's own ui component; the
+          // item must then install it.
           for (const [, ui] of file.content.matchAll(
             /from "@\/components\/ui\/([a-z-]+)"/g,
           ))
-            expect(adapters, `${file.path} imports ui/${ui}`).not.toContain(ui)
+            if (adapters.has(ui!))
+              expect(
+                out.registryDependencies,
+                `${file.path} imports ui/${ui}`,
+              ).toContain(ui)
           for (const [, used] of file.content.matchAll(
             /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
           ))
@@ -85,8 +94,8 @@ describe.each(VARIANTS.filter(v => v.adapters))(
           (out.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
         )
         for (const file of out.files)
-          if (ADAPTER.test(file.path))
-            for (const pkg of npmImports(file.content))
+          for (const pkg of npmImports(file.content))
+            if (ADAPTER.test(file.path) || pkg.startsWith("react-aria"))
               expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
       },
     )

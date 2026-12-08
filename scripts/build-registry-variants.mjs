@@ -59,9 +59,13 @@ const PEERS = new Set(["react", "react-dom"])
 /**
  * Adapters an item ships for the docs examples rather than its own files:
  * the examples' selection column imports the checkbox, and every example
- * installs data-table-core.
+ * installs data-table-core. Button and dropdown-menu stay until the React
+ * Aria examples are hand-converted (core's own files no longer import them).
+ * A base without that adapter skips it.
  */
-export const SHIPPED_FOR_EXAMPLES = { "data-table-core": ["checkbox"] }
+export const SHIPPED_FOR_EXAMPLES = {
+  "data-table-core": ["button", "checkbox", "dropdown-menu"],
+}
 
 /**
  * Names `base` has an adapter for (registry-<base>/niko-table/adapters).
@@ -146,7 +150,9 @@ function treeFiles(item, base) {
 
 /** `item` for a base with adapters: its files, plus the adapters they import. */
 function withAdapters(item, files, variant, adapters) {
-  const names = new Set(SHIPPED_FOR_EXAMPLES[item.name])
+  const names = new Set(
+    SHIPPED_FOR_EXAMPLES[item.name]?.filter(name => adapters.has(name)),
+  )
   for (const file of files)
     for (const [, name] of file.content.matchAll(
       /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
@@ -161,19 +167,28 @@ function withAdapters(item, files, variant, adapters) {
   const all = [...files, ...shipped]
 
   // ui components the item needs: whatever its files import, but only the
-  // adapters may add one (e.g. data-table keeps relying on
-  // data-table-ui for table.tsx rather than a bare `table`).
+  // adapters and the swapped components a hand-converted file imports may
+  // add one (e.g. data-table keeps relying on data-table-ui for table.tsx
+  // rather than a bare `table`).
   const imported = new Set(all.flatMap(file => [...uiImports(file.content)]))
   const registryDependencies = pointAt(item.registryDependencies ?? [], variant)
     // Drop a swapped component none of the item's files import.
     .filter(dep => !adapters.has(dep) || imported.has(dep))
-  for (const file of shipped)
+  for (const file of all)
     for (const name of uiImports(file.content))
-      if (!registryDependencies.includes(name)) registryDependencies.push(name)
+      if (
+        (shipped.includes(file) || adapters.has(name)) &&
+        !registryDependencies.includes(name)
+      )
+        registryDependencies.push(name)
 
+  // npm packages: the item's own, plus any an adapter imports or a tree file
+  // imports that the Base UI source does not (e.g. react-aria-components).
   const dependencies = [...(item.dependencies ?? [])]
   const have = new Set(dependencies.map(packageName))
-  for (const file of shipped)
+  for (const file of item.files ?? [])
+    for (const pkg of npmImports(file.content)) have.add(pkg)
+  for (const file of all)
     for (const pkg of npmImports(file.content))
       if (!have.has(pkg)) {
         have.add(pkg)
