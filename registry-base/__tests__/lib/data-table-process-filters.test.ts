@@ -11,7 +11,7 @@ import {
 } from "@/components/niko-table/lib/constants"
 import type { ExtendedColumnFilter } from "@/components/niko-table/types"
 
-type Row = { brand: string; category: string }
+type Row = { brand: string; category: string; name: string }
 
 function eq(
   id: keyof Row,
@@ -217,6 +217,35 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
     expect(result.processedFilters[1].value).toBe("")
   })
 
+  it("ignores inactive non-equality rows when checking merge neighbours", () => {
+    const filters: ExtendedColumnFilter<Row>[] = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+      {
+        id: "name",
+        value: "",
+        variant: FILTER_VARIANTS.TEXT,
+        operator: FILTER_OPERATORS.ILIKE,
+        filterId: "name-empty",
+        joinOperator: JOIN_OPERATORS.AND,
+      },
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.shouldUseGlobalFilter).toBe(false)
+    expect(result.processedFilters[0]).toMatchObject({
+      id: "brand",
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
+    expect(result.processedFilters[1]).toMatchObject({
+      id: "name",
+      value: "",
+      operator: FILTER_OPERATORS.ILIKE,
+    })
+  })
+
   it("round-trips to a faceted dropdown showing both values selected", () => {
     // Reproduces the reported bug end-to-end: menu OR pair -> handler write ->
     // faceted `selectedValues` derivation (from table-faceted-filter.tsx).
@@ -326,6 +355,26 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
     expect(rows[1].filterId).toBe("brand-in-adidas")
   })
 
+  it("keeps a merged IN entry when splitting would cross an AND neighbour", () => {
+    const filters: ExtendedColumnFilter<Row>[] = [
+      {
+        id: "brand",
+        value: ["samsung", "adidas"],
+        variant: FILTER_VARIANTS.MULTI_SELECT,
+        operator: FILTER_OPERATORS.IN,
+        filterId: "brand-in",
+        joinOperator: JOIN_OPERATORS.AND,
+      },
+      eq("category", "electronics", JOIN_OPERATORS.AND),
+    ]
+
+    const rows = expandMergedEqualityFilters(filters)
+
+    expect(rows).toBe(filters)
+    expect(rows[0]?.operator).toBe(FILTER_OPERATORS.IN)
+    expect(rows[0]?.value).toEqual(["samsung", "adidas"])
+  })
+
   it("round-trips: expand → collapse reproduces the same IN entry", () => {
     const collapsed = processFiltersForLogic([
       eq("brand", "samsung", JOIN_OPERATORS.AND),
@@ -370,7 +419,7 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
     expect(rows[0].operator).toBe(FILTER_OPERATORS.NOT_IN)
   })
 
-  it("keeps surrounding filters in position when expanding in place", () => {
+  it("keeps surrounding filters in position when the IN row stays merged", () => {
     const filters: ExtendedColumnFilter<Row>[] = [
       eq("category", "electronics", JOIN_OPERATORS.AND),
       {
@@ -385,10 +434,10 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
 
     const rows = expandMergedEqualityFilters(filters)
 
+    expect(rows).toBe(filters)
     expect(rows.map(r => [r.id, r.value])).toEqual([
       ["category", "electronics"],
-      ["brand", "samsung"],
-      ["brand", "adidas"],
+      ["brand", ["samsung", "adidas"]],
     ])
   })
 })

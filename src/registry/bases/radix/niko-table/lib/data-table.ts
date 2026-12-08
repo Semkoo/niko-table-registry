@@ -88,18 +88,26 @@ const EQUALITY_OPERATORS = new Set<FilterOperator>([
 ])
 
 /**
- * A pending menu row: an equality filter whose value hasn't been chosen yet.
- * These are inert (no query effect) and must neither pollute a merged `IN`
- * nor trigger OR routing while the user is still picking a value.
+ * Mirrors {@link getValidFilters}: rows with no value are inert and should
+ * not affect merge/routing logic while the user is still editing them.
  */
-function isPendingEqualityFilter<TData>(
-  filter: ExtendedColumnFilter<TData>,
-): boolean {
+function isFilterInactive<TData>(filter: ExtendedColumnFilter<TData>): boolean {
+  if (
+    filter.operator === FILTER_OPERATORS.EMPTY ||
+    filter.operator === FILTER_OPERATORS.NOT_EMPTY
+  ) {
+    return false
+  }
+
+  if (Array.isArray(filter.value)) {
+    return (
+      filter.value.length === 0 ||
+      filter.value.some(val => val === "" || val === null || val === undefined)
+    )
+  }
+
   return (
-    EQUALITY_OPERATORS.has(filter.operator) &&
-    (filter.value === "" ||
-      filter.value == null ||
-      (Array.isArray(filter.value) && filter.value.length === 0))
+    filter.value === "" || filter.value === null || filter.value === undefined
   )
 }
 
@@ -122,6 +130,14 @@ function collapseSameColumnEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
   const groups = new Map<string, ExtendedColumnFilter<TData>[]>()
+  const activeFilters = filters.filter(member => !isFilterInactive(member))
+  const activeIndicesById = new Map<string, number[]>()
+  activeFilters.forEach((member, index) => {
+    const indices = activeIndicesById.get(member.id) ?? []
+    indices.push(index)
+    activeIndicesById.set(member.id, indices)
+  })
+
   filters.forEach(filter => {
     const group = groups.get(filter.id) ?? []
     group.push(filter)
@@ -133,24 +149,16 @@ function collapseSameColumnEqualityFilters<TData>(
 
   for (const filter of filters) {
     const group = groups.get(filter.id) ?? []
-    // Pending rows (no value yet) pass through untouched — merging them would
-    // leak "" into the IN values or make the row vanish from the menu.
-    const mergeable = group.filter(member => !isPendingEqualityFilter(member))
+    const activeGroup = group.filter(member => !isFilterInactive(member))
+    const mergeable = activeGroup.filter(member =>
+      EQUALITY_OPERATORS.has(member.operator),
+    )
     // Only collapse a contiguous run of the column's filters — nothing from
     // another column interleaved. Merging across an interleaved filter would
     // cross an AND/OR clause boundary and change the boolean grouping the
     // mixed-filter evaluator relies on: e.g. "brand=A AND category=C OR
     // brand=B" ((A ∧ C) ∨ B) must not become "brand IN (A,B) AND category=C"
     // ((A ∨ B) ∧ C).
-    const activeFilters = filters.filter(
-      member => !isPendingEqualityFilter(member),
-    )
-    const activeIndicesById = new Map<string, number[]>()
-    activeFilters.forEach((member, index) => {
-      const indices = activeIndicesById.get(member.id) ?? []
-      indices.push(index)
-      activeIndicesById.set(member.id, indices)
-    })
     const indices = activeIndicesById.get(filter.id) ?? []
     const firstIndex = indices[0]
     const lastIndex = indices[indices.length - 1]
@@ -168,16 +176,13 @@ function collapseSameColumnEqualityFilters<TData>(
       lastIndex === activeFilters.length - 1 ||
       activeFilters[lastIndex + 1]?.joinOperator === JOIN_OPERATORS.OR
     const neighboursJoinWithOr = hasOrNeighbourBefore && hasOrNeighbourAfter
-    const cameFromExpandedIn =
-      mergeable.length > 1 &&
-      mergeable.every(member => member.filterId.startsWith(`${filter.id}-in-`))
     const collapsible =
       contiguous &&
-      (neighboursJoinWithOr || cameFromExpandedIn) &&
+      neighboursJoinWithOr &&
       mergeable.length > 1 &&
-      group.every(member => EQUALITY_OPERATORS.has(member.operator))
+      mergeable.length === activeGroup.length
 
-    if (!collapsible || isPendingEqualityFilter(filter)) {
+    if (!collapsible || isFilterInactive(filter)) {
       result.push(filter)
       continue
     }
@@ -233,12 +238,34 @@ export function expandMergedEqualityFilters<TData>(
 
   if (!filters.some(isExpandable)) return filters
 
+  const activeFilters = filters.filter(member => !isFilterInactive(member))
+  const activeFilterIndex = new Map<ExtendedColumnFilter<TData>, number>()
+  activeFilters.forEach((filter, index) => {
+    activeFilterIndex.set(filter, index)
+  })
+
   const result: ExtendedColumnFilter<TData>[] = []
+  let expandedAny = false
   for (const filter of filters) {
     if (!isExpandable(filter)) {
       result.push(filter)
       continue
     }
+    const activeIndex = activeFilterIndex.get(filter)
+    const canSplitSafely =
+      activeIndex !== undefined &&
+      activeFilters[activeIndex] !== undefined &&
+      (activeIndex === 0 ||
+        activeFilters[activeIndex].joinOperator === JOIN_OPERATORS.OR) &&
+      (activeIndex === activeFilters.length - 1 ||
+        activeFilters[activeIndex + 1]?.joinOperator === JOIN_OPERATORS.OR)
+
+    if (!canSplitSafely) {
+      result.push(filter)
+      continue
+    }
+
+    expandedAny = true
     const values = filter.value as string[]
     values.forEach((value, index) => {
       result.push({
@@ -254,7 +281,7 @@ export function expandMergedEqualityFilters<TData>(
       })
     })
   }
-  return result
+  return expandedAny ? result : filters
 }
 
 /**
@@ -296,7 +323,7 @@ export function processFiltersForLogic<TData>(
   // decisions — a merged IN entry plus a just-added empty row must not
   // re-route the set to globalFilter (which would blank the faceted dropdown
   // mid-edit).
-  const activeFilters = filters.filter(f => !isPendingEqualityFilter(f))
+  const activeFilters = filters.filter(f => !isFilterInactive(f))
 
   // Check for explicit OR operators
   const hasOrFilters = activeFilters.some(
