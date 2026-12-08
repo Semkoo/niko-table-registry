@@ -47,6 +47,29 @@ export function getDefaultFilterOperator(filterVariant: FilterVariant) {
   )
 }
 
+export function getCompatibleFilterValueForOperator(
+  operator: FilterOperator,
+  value: string | string[],
+): string | string[] {
+  if (
+    operator === FILTER_OPERATORS.EMPTY ||
+    operator === FILTER_OPERATORS.NOT_EMPTY
+  ) {
+    return ""
+  }
+
+  const expectsArray =
+    operator === FILTER_OPERATORS.BETWEEN ||
+    operator === FILTER_OPERATORS.IN ||
+    operator === FILTER_OPERATORS.NOT_IN
+
+  if (expectsArray) {
+    return Array.isArray(value) ? value : ""
+  }
+
+  return Array.isArray(value) ? "" : value
+}
+
 export function getValidFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {

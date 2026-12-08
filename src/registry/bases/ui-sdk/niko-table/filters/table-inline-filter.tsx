@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/select"
 import {
   createFilterId,
+  getCompatibleFilterValueForOperator,
   getDefaultFilterOperator,
   getFilterOperators,
 } from "../lib/data-table"
@@ -614,11 +615,7 @@ function TableInlineFilterItem<TData extends RowData>({
           const operator = value as FilterOperator
           onFilterUpdate(filter.filterId, {
             operator,
-            value:
-              operator === FILTER_OPERATORS.EMPTY ||
-              operator === FILTER_OPERATORS.NOT_EMPTY
-                ? ""
-                : filter.value,
+            value: getCompatibleFilterValueForOperator(operator, filter.value),
           })
         }}
       >
