@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.
 - **Infinite scroll keeps loading while you stay near the end.** In [virtualized tables](/examples/virtualization-table), `onNearEnd` now runs again after each loaded chunk if you are still inside the prefetch range.
 - **No undo step when Delete or Cut changes nothing in the grid.** Clearing an already-empty selection, including never-filled cells, no longer creates a fake undo step or copies every selected row.
 - **Grid copy keeps trailing empty cells.** Copy and paste now keeps a last empty cell in a copied column, and a copied single empty cell clears one cell on paste, matching spreadsheet behavior.

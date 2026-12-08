@@ -39,17 +39,17 @@ export function MyTable({ data }: { data: User[] }) {
 
 #### Props
 
-| Name        | Type                                    | Description                                        |
-| ----------- | --------------------------------------- | -------------------------------------------------- |
-| `children`  | `React.ReactNode`                       | Child components (required).                       |
-| `data`      | `TData[]`                               | The data array to display in the table.            |
-| `columns`   | `DataTableColumns<TData>`               | Column definitions array.                          |
-| `table`     | `DataTableInstance<TData>`              | Pre-configured TanStack Table instance (optional). |
-| `config`    | `DataTableConfig`                       | Configuration object for feature toggles.          |
-| `isLoading` | `boolean`                               | Loading state for the table.                       |
-| `getRowId`  | `(row: TData, index: number) => string` | Custom function to get row IDs.                    |
-| `className` | `string`                                | Additional CSS classes.                            |
-| `state`     | `Partial<TableState>`                   | Controlled table state (pagination, sorting, etc). |
+| Name        | Type                                                                  | Description                                        |
+| ----------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| `children`  | `React.ReactNode`                                                     | Child components (required).                       |
+| `data`      | `TData[]`                                                             | The data array to display in the table.            |
+| `columns`   | `DataTableColumns<TData>`                                             | Column definitions array.                          |
+| `table`     | `DataTableInstance<TData>`                                            | Pre-configured TanStack Table instance (optional). |
+| `config`    | `DataTableConfig`                                                     | Configuration object for feature toggles.          |
+| `isLoading` | `boolean`                                                             | Loading state for the table.                       |
+| `getRowId`  | `(row: TData, index: number, parent?: DataTableRow<TData>) => string` | Custom function to get row IDs.                    |
+| `className` | `string`                                                              | Additional CSS classes.                            |
+| `state`     | `Partial<TableState>`                                                 | Controlled table state (pagination, sorting, etc). |
 
 `DataTableRoot` also accepts every other TanStack Table option (for example `meta`, `getSubRows`, `enableColumnPinning` or `globalFilterFn`) and passes it to `useTable`.
 
