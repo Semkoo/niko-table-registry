@@ -48,7 +48,7 @@ npx shadcn@latest add @niko-table/data-table
 npx shadcn@latest add @niko-table/data-table-grid
 \`\`\`
 
-The CLI reads \`style\` in \`components.json\` and installs the matching build: Base UI (\`base-*\`, the default), Radix UI (\`new-york\`, \`radix-*\`), React Aria (\`aria-*\`) or UI SDK (\`ui-sdk-*\`).
+The CLI reads \`style\` in \`components.json\` and installs the matching build: Base UI (\`base-*\`, the default), Radix UI (\`new-york\`, \`radix-*\`), React Aria (\`aria-*\`) or UI SDK (\`ui-sdk-*\`, experimental). shadcn's old \`default\` style is not supported: set \`"style": "new-york"\` and re-add \`button\`, \`select\` and \`dropdown-menu\` with \`--overwrite\`.
 
 Which \`Button\` do I import? In your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on React Aria and UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI and Radix installs have no \`adapters/\` folder.
 
