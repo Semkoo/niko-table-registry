@@ -13,7 +13,6 @@
  */
 import React from "react"
 
-import { DropdownMenuPanel } from "@/components/niko-table/lib/panels"
 import { cn } from "@/lib/utils"
 
 /**
@@ -27,12 +26,8 @@ export function DataTableColumnFilter({
   className?: string
 }) {
   if (children) {
-    // A panel, not an item: it sits in DataTableColumnActions' menu.
-    return (
-      <DropdownMenuPanel>
-        <div className={cn("flex items-center", className)}>{children}</div>
-      </DropdownMenuPanel>
-    )
+    // Plain content, not an item: it sits in DataTableColumnActions' menu.
+    return <div className={cn("flex items-center", className)}>{children}</div>
   }
   return null
 }

@@ -46,11 +46,13 @@ stay as written. Everything else is the same source on every base.
   `<button>` does not open the overlay.
 - React 19 is required: refs reach the `render` element as a prop, as in
   shadcn's own React Aria components.
-- Inside a menu, wrap anything that is not an item, label, separator, group or
-  submenu in `DropdownMenuPanel` (removed from the Base UI and Radix builds).
-- Inside a `CommandList`, wrap anything that is not an item, group, separator
-  or `CommandEmpty` in `CommandPanel` (removed from the Base UI and Radix
-  builds).
+- Inside a menu, anything that is not an item, label, separator, group or
+  submenu must sit in `DropdownMenuPanel`; inside a `CommandList`, anything
+  that is not an item, group, separator or `CommandEmpty` must sit in
+  `CommandPanel`. The source does not write these: it is plain shadcn code.
+  The build wraps the places listed in `PANELS` in
+  `scripts/rewrite-for-base.mjs`, and fails when one no longer matches. A new
+  place with free-form content in a menu needs a line there.
   Items inside a panel are plain rows: Tab, Enter, Space and click reach
   them, arrow keys do not.
 - Menu content is rendered by React Aria outside the JSX tree it was written in.

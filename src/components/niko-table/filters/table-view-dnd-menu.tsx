@@ -60,7 +60,6 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { CommandPanel } from "@/components/niko-table/lib/panels"
 import {
   Popover,
   PopoverContent,
@@ -336,40 +335,36 @@ export function TableViewDndMenu<TData extends RowData>({
               <CommandEmpty>No columns found.</CommandEmpty>
             ) : (
               <CommandGroup>
-                <CommandPanel>
-                  <DndContext
-                    id={dndContextId}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis]}
-                    sensors={sensors}
-                    onDragEnd={handleDragEnd}
+                <DndContext
+                  id={dndContextId}
+                  collisionDetection={closestCenter}
+                  modifiers={[restrictToVerticalAxis]}
+                  sensors={sensors}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext
+                    items={draggableIds}
+                    strategy={verticalListSortingStrategy}
                   >
-                    <SortableContext
-                      items={draggableIds}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {visibleColumns.map(column => {
-                        const item = (
-                          <MenuItem
-                            column={column}
-                            isLocked={lockedSet.has(column.id)}
-                            isVisible={column.getIsVisible()}
-                            onToggle={onToggle}
-                          />
-                        )
-                        return draggableIdSet.has(column.id) ? (
-                          <SortableMenuRow key={column.id} id={column.id}>
-                            {item}
-                          </SortableMenuRow>
-                        ) : (
-                          <React.Fragment key={column.id}>
-                            {item}
-                          </React.Fragment>
-                        )
-                      })}
-                    </SortableContext>
-                  </DndContext>
-                </CommandPanel>
+                    {visibleColumns.map(column => {
+                      const item = (
+                        <MenuItem
+                          column={column}
+                          isLocked={lockedSet.has(column.id)}
+                          isVisible={column.getIsVisible()}
+                          onToggle={onToggle}
+                        />
+                      )
+                      return draggableIdSet.has(column.id) ? (
+                        <SortableMenuRow key={column.id} id={column.id}>
+                          {item}
+                        </SortableMenuRow>
+                      ) : (
+                        <React.Fragment key={column.id}>{item}</React.Fragment>
+                      )
+                    })}
+                  </SortableContext>
+                </DndContext>
               </CommandGroup>
             )}
           </CommandList>

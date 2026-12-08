@@ -20,7 +20,6 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu"
-import { DropdownMenuPanel } from "@/components/niko-table/lib/panels"
 import {
   Tooltip,
   TooltipContent,
@@ -184,55 +183,50 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
-          <div className="px-2 py-2">
-            <Popover
-              open={showValueSelector}
-              onOpenChange={setShowValueSelector}
+        <div className="px-2 py-2">
+          <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
+            <PopoverTrigger
+              render={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "w-full justify-start rounded text-left font-normal",
+                    !columnFilterValue && "text-muted-foreground",
+                  )}
+                />
+              }
             >
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={cn(
-                      "w-full justify-start rounded text-left font-normal",
-                      !columnFilterValue && "text-muted-foreground",
-                    )}
-                  />
-                }
-              >
-                <CalendarIcon />
-                <span className="truncate">{displayValue}</span>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-auto p-0">
-                {multiple ? (
-                  <Calendar
-                    mode="range"
-                    captionLayout="dropdown"
-                    selected={selectedDates as DateRange}
-                    onSelect={onSelect as (date: DateRange | undefined) => void}
-                  />
-                ) : (
-                  <Calendar
-                    mode="single"
-                    captionLayout="dropdown"
-                    selected={(selectedDates as Date[])[0]}
-                    onSelect={onSelect as (date: Date | undefined) => void}
-                  />
-                )}
-              </PopoverContent>
-            </Popover>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onReset}
-              className="mt-2 w-full"
-            >
-              Clear
-            </Button>
-          </div>
-        </DropdownMenuPanel>
+              <CalendarIcon />
+              <span className="truncate">{displayValue}</span>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-auto p-0">
+              {multiple ? (
+                <Calendar
+                  mode="range"
+                  captionLayout="dropdown"
+                  selected={selectedDates as DateRange}
+                  onSelect={onSelect as (date: DateRange | undefined) => void}
+                />
+              ) : (
+                <Calendar
+                  mode="single"
+                  captionLayout="dropdown"
+                  selected={(selectedDates as Date[])[0]}
+                  onSelect={onSelect as (date: Date | undefined) => void}
+                />
+              )}
+            </PopoverContent>
+          </Popover>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onReset}
+            className="mt-2 w-full"
+          >
+            Clear
+          </Button>
+        </div>
       </DropdownMenuGroup>
     </>
   )
