@@ -160,21 +160,6 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
           listeners?.onKeyDown?.(event)
         }
       }}
-      onMouseDown={event => {
-        if (event.target === event.currentTarget) {
-          listeners?.onMouseDown?.(event)
-        }
-      }}
-      onPointerDown={event => {
-        if (event.target === event.currentTarget) {
-          listeners?.onPointerDown?.(event)
-        }
-      }}
-      onTouchStart={event => {
-        if (event.target === event.currentTarget) {
-          listeners?.onTouchStart?.(event)
-        }
-      }}
     >
       {children}
     </TableHead>
