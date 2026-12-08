@@ -23,6 +23,15 @@ import type { CellState } from "../types/grid-cell"
  * status bar never blocks a drag/keystroke.
  */
 const MAX_STATS_CELLS = 20_000
+const PLAIN_NUMBER_PATTERN =
+  /^[+-]?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/
+
+function parseStatusBarNumber(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (!PLAIN_NUMBER_PATTERN.test(trimmed)) return null
+  const parsed = Number(trimmed.replace(/,/g, ""))
+  return Number.isFinite(parsed) ? parsed : null
+}
 
 interface SelectionStats {
   /** Total cells in the selection rectangle. */
@@ -82,9 +91,8 @@ export function DataGridStatusBar({
           const raw = (row[col] as CellState<string> | undefined)?.raw ?? ""
           if (raw === "") continue
           count++
-          // Tolerate thousands separators; blank/whitespace isn't a number.
-          const n = Number(raw.replace(/,/g, ""))
-          if (raw.trim() !== "" && Number.isFinite(n)) {
+          const n = parseStatusBarNumber(raw)
+          if (n !== null) {
             numericCount++
             sum += n
             if (n < min) min = n
