@@ -7,10 +7,10 @@ Table's source (`src/components/niko-table`) is plain Base UI shadcn code that
 imports `@/components/ui/<name>`. React Aria's version of some of those
 components has a different shape, so this folder holds an adapter for each:
 the same exports and the same props Niko Table uses, built on shadcn's React
-Aria component. The React Aria build points every source import of
-`@/components/ui/<name>` that has a file here at
-`@/components/niko-table/adapters/<name>` and ships the file
-(`scripts/rewrite-for-base.mjs`). The adapters' own `@/components/ui` imports
+Aria component. The React Aria source tree (`src/registry/bases/aria`, a hand-kept
+copy of the Base UI source) imports
+`@/components/niko-table/adapters/<name>` where a file here exists, and the
+build ships each file an item imports. The adapters' own `@/components/ui` imports
 stay as written. Everything else is the same source on every base.
 
 ## Adapters
@@ -31,8 +31,11 @@ stay as written. Everything else is the same source on every base.
 
 ## Rules for Niko Table source
 
-- Import these components from `@/components/ui/<name>`, as for every
-  shadcn component; the build points them here.
+- The Base UI source imports these components from `@/components/ui/<name>`,
+  as for every shadcn component; its React Aria copy in
+  `src/registry/bases/aria` imports them from
+  `@/components/niko-table/adapters/<name>`. These adapters are being folded
+  into those tree files by hand, and then deleted.
 - Triggers take Base UI's `render`: `<PopoverTrigger render={<Button />}>label</PopoverTrigger>`,
   or `render={element}` with no children when the element brings its own
   label. Children given beside `render` go inside it. The trigger's own props
@@ -49,10 +52,9 @@ stay as written. Everything else is the same source on every base.
 - Inside a menu, anything that is not an item, label, separator, group or
   submenu must sit in `DropdownMenuPanel`; inside a `CommandList`, anything
   that is not an item, group, separator or `CommandEmpty` must sit in
-  `CommandPanel`. The source does not write these: it is plain shadcn code.
-  The build wraps the places listed in `PANELS` in
-  `scripts/rewrite-for-base.mjs`, and fails when one no longer matches. A new
-  place with free-form content in a menu needs a line there.
+  `CommandPanel`. The Base UI source does not write these: it is plain shadcn
+  code. The React Aria tree writes them; `PANELS` in
+  `scripts/rewrite-for-base.mjs` lists them for inline docs snippets.
   Items inside a panel are plain rows: Tab, Enter, Space and click reach
   them, arrow keys do not.
 - Menu content is rendered by React Aria outside the JSX tree it was written in.
@@ -85,8 +87,8 @@ which check the default (Base UI) source.
 ## How it ships
 
 `pnpm run registry:build` runs `shadcn build` (the default build in `public/r`)
-and then `scripts/build-registry-variants.mjs`, which writes `public/r-aria/` with
-imports pointed at these files, each item shipping the ones its files import,
+and then `scripts/build-registry-variants.mjs`, which writes `public/r-aria/` from
+`src/registry/bases/aria`, each item shipping the adapters its files import,
 niko-table dependencies pointed at `/r-aria/`, and the npm packages the files
 import. `public/_redirects` serves
 `/r/{style}/{name}.json`: `aria-*` styles get `/r-aria/`; `radix-*`, `new-york`,
