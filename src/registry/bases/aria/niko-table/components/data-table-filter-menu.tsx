@@ -15,7 +15,7 @@ import type { RowData } from "@tanstack/react-table"
 import React from "react"
 import { useDataTable } from "../core/data-table-context"
 import { TableFilterMenu } from "../filters/table-filter-menu"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { useGeneratedOptions } from "../hooks/use-generated-options"
 import type { Option } from "../types"
 
 type BaseTableFilterMenuProps<TData extends RowData> = Omit<
@@ -82,10 +82,18 @@ export function DataTableFilterMenu<TData extends RowData>({
   mergeStrategy = "preserve",
   ...props
 }: DataTableFilterMenuProps<TData>) {
-  const { table, generatedOptionsMap } = useDataTable<TData>()
+  const { table } = useDataTable<TData>()
+  const generatedOptionsMap = useGeneratedOptions(table, {
+    showCounts,
+    dynamicCounts,
+    limitToFilteredRows,
+    includeColumns,
+    excludeColumns,
+    limitPerColumn,
+    mergeStrategy,
+  })
 
-  // Batch options are computed upstream in DataTableProvider.
-  // Keep local shaping props (include/exclude/limit/showCounts) for API parity.
+  // Keep a separate render-only list so generated data never enters columnDef.
   const generatedOptions = React.useMemo(() => {
     const includeSet = includeColumns ? new Set(includeColumns) : null
     const excludeSet = excludeColumns ? new Set(excludeColumns) : null
@@ -116,77 +124,10 @@ export function DataTableFilterMenu<TData extends RowData>({
     showCounts,
   ])
 
-  // Data source selection (dynamicCounts/limitToFilteredRows) now lives in the
-  // provider-level batch computation, so these props are intentionally read-only.
-  void dynamicCounts
-  void limitToFilteredRows
-
-  /**
-   * BUG: stale counts on filter changes
-   *
-   * WHY: We mutate `column.columnDef.meta.options` to inject counts. After
-   * the first augment pass, every option already carries `count`. On the
-   * next render we'd read those (now-stale) counts back, so a `count: 5`
-   * pinned at first render would survive even after a filter narrowed the
-   * matching rows to 0.
-   *
-   * IMPACT: Cross-filter narrowing (count-0 hide rule) couldn't fire because
-   * counts were frozen at their first-render value.
-   *
-   * WHAT: Capture each column's caller-supplied options ONCE in a ref and
-   * rebuild `meta.options` from that pristine source on every augment pass.
-   * Counts always come from the fresh `countMap`, with `0` filled in for
-   * values absent from the cross-filtered row set so the count-0 hide rule
-   * has something to act on.
-   */
-  React.useMemo(() => {
-    if (!autoOptions) return
-    table.getAllColumns().forEach(column => {
-      const meta = (column.columnDef.meta ||= {})
-      const variant = String(meta.variant ?? FILTER_VARIANTS.TEXT)
-      const isSelectVariant = variant === FILTER_VARIANTS.SELECT
-      const isMultiSelectVariant = variant === FILTER_VARIANTS.MULTI_SELECT
-
-      if (!isSelectVariant && !isMultiSelectVariant) return
-      const gen = generatedOptions[column.id]
-      if (!gen || gen.length === 0) return
-
-      if (!meta.options) {
-        meta.options = gen
-        return
-      }
-
-      if (mergeStrategy === "replace") {
-        meta.options = gen
-        return
-      }
-
-      if (mergeStrategy === "augment") {
-        // Stash the caller's pristine options on the meta object itself
-        // (private prop) the first time we see this column — subsequent
-        // augments rebuild from this stash so counts can refresh instead
-        // of being pinned at first-render values.
-        const metaWithStash = meta as typeof meta & {
-          __nikoOriginalOptions?: Option[]
-        }
-        if (!metaWithStash.__nikoOriginalOptions) {
-          metaWithStash.__nikoOriginalOptions = meta.options
-        }
-        const original = metaWithStash.__nikoOriginalOptions
-        const countMap = new Map(gen.map(o => [o.value, o.count]))
-        meta.options = original.map((opt: Option) => ({
-          ...opt,
-          count: showCounts ? (countMap.get(opt.value) ?? 0) : undefined,
-        }))
-      }
-      // preserve: do nothing
-    })
-  }, [autoOptions, generatedOptions, mergeStrategy, showCounts, table])
-
   return (
     <TableFilterMenu<TData>
       table={table}
-      precomputedOptions={generatedOptions}
+      precomputedOptions={autoOptions ? generatedOptions : undefined}
       {...props}
     />
   )

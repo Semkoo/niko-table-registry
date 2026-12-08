@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Select filter options stay current.** The [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) now refresh generated options and counts when the data or other filters change.
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.

@@ -1099,9 +1099,8 @@ function FilterFacetedSelect<TData extends RowData>({
     needsPerColumnGeneration ? column.id : "__noop__",
   )
   const generatedOptions = precomputedOptions?.[column.id] ?? perColumnGenerated
-  const options = columnMeta?.options?.length
-    ? columnMeta.options
-    : generatedOptions
+  const options =
+    precomputedOptions?.[column.id] ?? columnMeta?.options ?? generatedOptions
 
   return (
     <Faceted
