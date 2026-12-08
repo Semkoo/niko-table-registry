@@ -1049,10 +1049,7 @@ function onFilterInputRender<TData extends RowData>({
                           ),
                           end: toCalendarValue(new Date(Number(dateValue[1]))),
                         }
-                      : {
-                          start: toCalendarValue(new Date()),
-                          end: toCalendarValue(new Date()),
-                        }
+                      : null
                   }
                   onChange={range => {
                     onFilterUpdate(filter.filterId, {

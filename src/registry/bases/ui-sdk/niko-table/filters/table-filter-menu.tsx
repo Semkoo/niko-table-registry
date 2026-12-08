@@ -1245,7 +1245,7 @@ function FilterDatePicker<TData extends RowData>({
                     toISODate(new Date(Number(dateValue[0]))) ?? "",
                     toISODate(new Date(Number(dateValue[1]))) ?? "",
                   ]
-                : [toISODate(new Date()) ?? "", toISODate(new Date()) ?? ""]
+                : null
             }
             // UI SDK reports a range only once both ends are picked.
             onValueChange={value => {

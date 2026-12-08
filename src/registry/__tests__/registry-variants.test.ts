@@ -89,17 +89,26 @@ it.each(["r", ...VARIANTS.map(v => v.out)])(
   },
 )
 
-it.each(["base", "radix"])(
-  "%s date range pickers start with no selected range",
-  base => {
+it.each([
+  { base: "base", emptyRange: ": undefined" },
+  { base: "radix", emptyRange: ": undefined" },
+  { base: "aria", emptyRange: ": null" },
+  { base: "ui-sdk", emptyRange: ": null" },
+])(
+  "$base date range pickers start with no selected range",
+  ({ base, emptyRange }) => {
     for (const file of [
       "niko-table/filters/table-filter-menu.tsx",
       "niko-table/filters/table-inline-filter.tsx",
     ]) {
       const text = read(`src/registry/bases/${base}/${file}`)
-      expect(text).toContain(": undefined")
-      expect(text).not.toMatch(
-        /:\s*\{\s*from:\s*new Date\(\),\s*to:\s*new Date\(\),?\s*\}/,
+      expect(text).toContain(emptyRange)
+      expect(text).not.toContain("from: new Date(),")
+      expect(text).not.toContain("to: new Date(),")
+      expect(text).not.toContain("start: toCalendarValue(new Date()),")
+      expect(text).not.toContain("end: toCalendarValue(new Date()),")
+      expect(text).not.toContain(
+        ': [toISODate(new Date()) ?? "", toISODate(new Date()) ?? ""]',
       )
     }
   },
