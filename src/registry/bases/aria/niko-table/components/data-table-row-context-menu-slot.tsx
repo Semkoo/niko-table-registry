@@ -88,6 +88,47 @@ function resolveRowContextMenuRenderer<TData extends RowData>(
 }
 
 /**
+ * Resolve whether a row menu is enabled. Bodies use this result as a memo
+ * invalidation value so an `enabledFor` predicate that depends on outside
+ * state makes memoized rows re-render when that state changes.
+ */
+export function useResolvedRowContextMenuEnabled<TData extends RowData>(
+  prop: ((row: TData) => React.ReactNode) | undefined,
+  children: React.ReactNode,
+): ((row: TData) => boolean) | undefined {
+  let slotProps: DataTableRowContextMenuSlotProps<TData> | undefined
+  React.Children.forEach(children, child => {
+    if (!React.isValidElement(child)) return
+    const type = child.type as { displayName?: string }
+    if (
+      child.type === DataTableRowContextMenuSlot ||
+      type.displayName === "DataTableRowContextMenuSlot"
+    ) {
+      slotProps = child.props as DataTableRowContextMenuSlotProps<TData>
+    }
+  })
+
+  const resolved = prop
+    ? () => true
+    : slotProps
+      ? slotProps.enabledFor
+        ? (row: TData) => slotProps!.enabledFor!(row)
+        : () => true
+      : undefined
+  const latestRef = React.useRef(resolved)
+  latestRef.current = resolved
+  const hasPredicate = !!resolved
+
+  return React.useMemo(
+    () =>
+      hasPredicate
+        ? (row: TData) => latestRef.current?.(row) ?? false
+        : undefined,
+    [hasPredicate],
+  )
+}
+
+/**
  * Body-side hook: resolve the per-row menu renderer and return a **stable**
  * callback identity, so memoized rows (`BodyRow`) don't re-render just because
  * the body re-rendered. `resolveRowContextMenuRenderer` returns a fresh
