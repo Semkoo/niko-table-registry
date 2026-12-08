@@ -9,3 +9,39 @@ reviews:
     - "!src/previews/*/ui/**"
     - "!registry-radix/__tests__/ui/**"
     - "!pnpm-lock.yaml"
+  path_instructions:
+    - path: "src/registry/bases/**"
+      instructions: |
+        Niko Table source that users copy into their apps. Flag a change that breaks any of these:
+        - Type-safe: no `any`, no unchecked casts. Extend TanStack Table only through module augmentation in `types.ts`; never invent TanStack properties.
+        - Accessible: every control has an accessible name, works by keyboard and keeps focus where the user is. No browser-native `<select>`, `<input type="date|checkbox|radio|range">` or `<details>`.
+        - Responsive: works at 390px wide. Tables scroll inside their own `overflow-auto` box. Controls are touch friendly.
+        - Customizable: no hardcoded Tailwind colours. Use theme tokens (`text-success`, `bg-destructive`, `text-info`).
+        - Composable: small nestable pieces that read state from context. Never pass UI through props (`header={<X/>}`); a new capability is a new piece, not a new boolean prop. Row actions are one `RowMenuItem` each, and the same fragment is used on every surface.
+        - Built from shadcn/ui: import shadcn components only from `@/components/ui/<name>`. No barrel `index.ts`; import by file path. A file must work copied as is.
+        - Performance: must stay smooth at hundreds of thousands of rows (1M in the grid stress test). Flag per-row work on every render, unstable callbacks passed to memoized rows, and O(n^2) loops over rows.
+        - State management: `useDataTable()` reads from context. State can be controlled and synced to the URL (nuqs), so never assume the component owns it.
+        - The four trees (`base`, `radix`, `aria`, `ui-sdk`) are hand-kept copies. A change in one must be in all four, differing only where that base's API differs (see AGENTS.md).
+        - A hook that reads a required context must throw outside its provider.
+    - path: "src/registry/bases/*/examples/**"
+      instructions: |
+        Examples users copy. Mock data must be deterministic: no `Math.random()` or `Date.now()`, so server and client render match.
+        Virtualized tables need a fixed height. Infinite scroll uses `onNearEnd` with an `isFetching` guard.
+    - path: "**/*.tsx"
+      instructions: |
+        React best practices. Flag:
+        - State copied from props or other state into `useState` and kept in sync with `useEffect`. Compute it during render or with `useMemo`.
+        - `useEffect` used for work that belongs in an event handler.
+        - State set during render without a guard that stops it running again (watch `NaN` and object comparisons).
+        - Missing or unstable `key`s, and array index keys on lists that reorder.
+        - New objects, arrays or functions passed to memoized children on every render, when that causes re-renders.
+        - Effects with missing cleanup (listeners, timers, observers) or wrong dependencies.
+        - Context values rebuilt every render without `useMemo`, re-rendering every consumer.
+    - path: "src/content/docs/**/*.mdx"
+      instructions: |
+        Docs pages. Every link must point to a real page. Code snippets must match the current API and import paths (`@/components/niko-table/...`, `@/components/ui/...`).
+        On `changelog.mdx`: plain English, point form, no em dashes, no file names, and "This is a breaking change" when it is one.
+knowledge_base:
+  code_guidelines:
+    filePatterns:
+      - "AGENTS.md"
