@@ -7,47 +7,60 @@ import type {
 /*
  * Every preview file once more per base, with `?base=<b>`: compiled by
  * scripts/vite-base-variants.mjs on that base. All lazy, so only the picked
- * base's copy of a file downloads. Keys match the Base UI maps in
- * preview-modules.ts (same relative paths). Radix runs its own tree, keyed by
- * the Base UI file it mirrors.
+ * base's copy of a file downloads. Each base runs its own tree
+ * (src/registry/bases/<b>), keyed by the Base UI file it mirrors, as the
+ * Base UI maps in preview-modules.ts are.
  */
 
-const radixTree = (loaders: Loaders): Loaders =>
+const fromTree = (base: string, loaders: Loaders): Loaders =>
   Object.fromEntries(
     Object.entries(loaders).map(([file, load]) => [
-      file.replace("/bases/radix/", "/new-york/"),
+      file.replace(`/bases/${base}/`, "/new-york/"),
       load,
     ]),
   )
 
 export const EXAMPLE_VARIANTS: VariantModules = {
-  radix: radixTree(
+  radix: fromTree(
+    "radix",
     import.meta.glob<Module>(
       "../../../registry/bases/radix/examples/niko-table/*.tsx",
       { query: "?base=radix" },
     ),
   ),
-  aria: import.meta.glob<Module>(
-    "../../../registry/new-york/examples/niko-table/*.tsx",
-    { query: "?base=aria" },
+  aria: fromTree(
+    "aria",
+    import.meta.glob<Module>(
+      "../../../registry/bases/aria/examples/niko-table/*.tsx",
+      { query: "?base=aria" },
+    ),
   ),
-  "ui-sdk": import.meta.glob<Module>(
-    "../../../registry/new-york/examples/niko-table/*.tsx",
-    { query: "?base=ui-sdk" },
+  "ui-sdk": fromTree(
+    "ui-sdk",
+    import.meta.glob<Module>(
+      "../../../registry/bases/ui-sdk/examples/niko-table/*.tsx",
+      { query: "?base=ui-sdk" },
+    ),
   ),
 }
 
 export const BLOCK_VARIANTS: VariantModules = {
-  radix: radixTree(
+  radix: fromTree(
+    "radix",
     import.meta.glob<Module>("../../../registry/bases/radix/blocks/*/*.tsx", {
       query: "?base=radix",
     }),
   ),
-  aria: import.meta.glob<Module>("../../../registry/new-york/blocks/*/*.tsx", {
-    query: "?base=aria",
-  }),
-  "ui-sdk": import.meta.glob<Module>(
-    "../../../registry/new-york/blocks/*/*.tsx",
-    { query: "?base=ui-sdk" },
+  aria: fromTree(
+    "aria",
+    import.meta.glob<Module>("../../../registry/bases/aria/blocks/*/*.tsx", {
+      query: "?base=aria",
+    }),
+  ),
+  "ui-sdk": fromTree(
+    "ui-sdk",
+    import.meta.glob<Module>("../../../registry/bases/ui-sdk/blocks/*/*.tsx", {
+      query: "?base=ui-sdk",
+    }),
   ),
 }

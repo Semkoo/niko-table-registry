@@ -1,8 +1,8 @@
 /**
  * The live previews run every base: scripts/vite-base-variants.mjs compiles
- * `example.tsx?base=<b>` against src/previews/<b>/ui, on Radix from its own
- * tree (src/registry/bases/radix), elsewhere with the registry's per-base
- * adapters, rewritten as the registry build does. Checks the resolver, that each base's ui folder holds what
+ * `example.tsx?base=<b>` from that base's own tree (src/registry/bases/<b>)
+ * against src/previews/<b>/ui and, on React Aria and UI SDK, the registry's
+ * per-base adapters. Checks the resolver, that each base's ui folder holds what
  * its previews import (scripts/sync-preview-ui.mjs; `--check` compares the
  * contents with the shadcn CLI), and that no copy still says previews run
  * Base UI only. `pnpm test:previews` renders them all in a browser.
@@ -52,33 +52,27 @@ describe("base variant resolver", () => {
     ).toBeUndefined()
   })
 
-  it("rewrites files compiled for its base only", () => {
+  it("rewrites every project source file, never a tagged one", () => {
     const plugin = rewriteForBasePlugin("radix", { repo: REPO })
     const code = `import { PopoverTrigger } from "@/components/ui/popover"\nexport const x = <PopoverTrigger render={<b />}>go</PopoverTrigger>\n`
-    const out = plugin.transform(code, `${at("src/a.tsx")}?base=radix`)
-    expect(out?.code).toContain(`<PopoverTrigger asChild><b>go</b>`)
-    expect(plugin.transform(code, at("src/a.tsx"))).toBeNull()
-    expect(plugin.transform(code, `${at("src/a.tsx")}?base=aria`)).toBeNull()
-    expect(
-      rewriteForBasePlugin("radix", { tagged: false }).transform(
-        code,
-        at("src/a.tsx"),
-      )?.code,
-    ).toContain("asChild")
+    expect(plugin.transform(code, at("src/a.tsx"))?.code).toContain(
+      `<PopoverTrigger asChild><b>go</b>`,
+    )
+    expect(plugin.transform(code, `${at("src/a.tsx")}?base=radix`)).toBeNull()
   })
 
   it("points a file at the base's adapters, never an adapter itself", () => {
     const plugin = rewriteForBasePlugin("aria", { repo: REPO })
     const code = `import { Button } from "@/components/ui/button"\n`
-    expect(
-      plugin.transform(code, `${at("src/a.tsx")}?base=aria`)?.code,
-    ).toContain(`from "@/components/niko-table/adapters/button"`)
+    expect(plugin.transform(code, at("src/a.tsx"))?.code).toContain(
+      `from "@/components/niko-table/adapters/button"`,
+    )
     for (const own of [
       "registry-aria/niko-table/adapters/button.tsx",
       "src/previews/aria/ui/calendar.tsx",
       "src/components/ui/calendar.tsx",
     ])
-      expect(plugin.transform(code, `${at(own)}?base=aria`)).toBeNull()
+      expect(plugin.transform(code, at(own))).toBeNull()
   })
 
   it("runs a base with its own tree on that tree", () => {
@@ -88,10 +82,13 @@ describe("base variant resolver", () => {
     expect(swapFor(REPO, "radix", "@/components/niko-table/types")).toBe(
       at("src/registry/bases/radix/niko-table/types.ts"),
     )
-    // React Aria still rewrites the Base UI source.
     expect(
       swapFor(REPO, "aria", "@/components/niko-table/core/data-table"),
-    ).toBeUndefined()
+    ).toBe(at("src/registry/bases/aria/niko-table/core/data-table.tsx"))
+    // An adapter import stays the base's adapter, not a tree file.
+    expect(
+      swapFor(REPO, "ui-sdk", "@/components/niko-table/adapters/popover"),
+    ).toBe(at("registry-ui-sdk/niko-table/adapters/popover.tsx"))
   })
 
   it("leaves Base UI and everything else alone", () => {

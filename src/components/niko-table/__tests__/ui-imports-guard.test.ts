@@ -5,8 +5,9 @@
  *   adapters folder (only the React Aria and UI SDK builds point some
  *   imports at their own adapters, scripts/rewrite-for-base.mjs);
  * - each base's own tree (src/registry/bases/<base>) mirrors that source file
- *   for file and is written for its base: the Radix tree imports only shadcn
- *   ui, `@/lib/utils` and itself, and its triggers take `asChild`;
+ *   for file and imports only shadcn ui, `@/lib/utils` and itself (React Aria
+ *   and UI SDK also their own adapters, for now); Radix triggers take
+ *   `asChild`;
  * - what the old adapters added is written at the call site: every
  *   `CommandInput` has an `aria-label` (cmdk's input has no name of its own)
  *   and every `CommandItem` ends with an empty `command-shortcut` slot, which
@@ -41,7 +42,14 @@ const FILES = read([
   ...sourceFiles(join(REPO, "src/registry/new-york")),
   ...sourceFiles(join(REPO, "scripts/fixtures/smoke")),
 ])
-const RADIX = read(sourceFiles(join(REPO, "src/registry/bases/radix")))
+const BASES = readdirSync(join(REPO, "src/registry/bases"))
+const TREES = Object.fromEntries(
+  BASES.map(base => [
+    base,
+    read(sourceFiles(join(REPO, "src/registry/bases", base))),
+  ]),
+)
+const RADIX = TREES.radix!
 
 /** Base UI's file list as a base tree lays it out. */
 const MIRRORED = [
@@ -159,7 +167,7 @@ describe("niko-table source imports", () => {
 
   it("names every command input and hides every item's built-in check", () => {
     expect(
-      [...FILES, ...RADIX].flatMap(({ path, text }) =>
+      [...FILES, ...Object.values(TREES).flat()].flatMap(({ path, text }) =>
         commandOffenders(path, text),
       ),
     ).toEqual([])
@@ -167,30 +175,42 @@ describe("niko-table source imports", () => {
 })
 
 describe("base trees", () => {
-  it.each(readdirSync(join(REPO, "src/registry/bases")))(
-    "%s has every Base UI source file and no other",
+  it.each(BASES)("%s has every Base UI source file and no other", base => {
+    const root = join(REPO, "src/registry/bases", base)
+    expect(
+      sourceFiles(root)
+        .map(path => path.slice(root.length + 1))
+        .sort(),
+    ).toEqual(MIRRORED)
+  })
+
+  // React Aria and UI SDK files may still import their base's adapters,
+  // until each is written for its base by hand.
+  it.each(BASES)(
+    "%s imports only shadcn ui, @/lib/utils, its own tree and its adapters",
     base => {
-      const root = join(REPO, "src/registry/bases", base)
+      const allowed =
+        /^@\/(components\/ui\/|lib\/utils$|components\/niko-table\/(?!adapters\/))/
+      const adapter = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/
+      const adapters = join(REPO, `registry-${base}/niko-table/adapters`)
       expect(
-        sourceFiles(root)
-          .map(path => path.slice(root.length + 1))
-          .sort(),
-      ).toEqual(MIRRORED)
+        TREES[base]!.flatMap(({ path, text }) =>
+          [...text.matchAll(/(?:from|import\() *"(@\/[^"]+)"/g)]
+            .map(m => m[1]!)
+            .filter(spec => {
+              if (allowed.test(spec)) return false
+              const name = adapter.exec(spec)?.[1]
+              return !(
+                name &&
+                base !== "radix" &&
+                existsSync(join(adapters, `${name}.tsx`))
+              )
+            })
+            .map(spec => `${path}: ${spec}`),
+        ),
+      ).toEqual([])
     },
   )
-
-  it("radix imports only shadcn ui, @/lib/utils and its own tree", () => {
-    const allowed =
-      /^@\/(components\/ui\/|lib\/utils$|components\/niko-table\/(?!adapters\/))/
-    expect(
-      RADIX.flatMap(({ path, text }) =>
-        [...text.matchAll(/(?:from|import\() *"(@\/[^"]+)"/g)]
-          .map(m => m[1])
-          .filter(spec => !allowed.test(spec))
-          .map(spec => `${path}: ${spec}`),
-      ),
-    ).toEqual([])
-  })
 
   it("radix triggers take asChild, never render", () => {
     expect(

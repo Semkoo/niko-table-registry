@@ -49,7 +49,7 @@ export default defineConfig({
         // shadcn Radix components, so a broken transform fails `pnpm test`.
         // The Radix registry and previews use the hand-kept Radix tree.
         extends: true,
-        plugins: [rewriteForBasePlugin("radix", { tagged: false })],
+        plugins: [rewriteForBasePlugin("radix")],
         test: {
           name: "radix",
           include: [

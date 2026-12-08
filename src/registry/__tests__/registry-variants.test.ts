@@ -1,9 +1,9 @@
 /**
  * The per-style registry: public/r/<name>.json is the default (Base UI) build,
  * and each entry in VARIANTS (scripts/build-registry-variants.mjs) writes its
- * own build: public/r-radix from the Radix tree (src/registry/bases/radix),
- * public/r-aria and public/r-ui-sdk from the source rewritten for that base
- * (scripts/rewrite-for-base.mjs). public/_redirects
+ * own build from that base's tree (src/registry/bases/<base>), e.g.
+ * public/r-radix and public/r-aria; React Aria and UI SDK also ship the
+ * adapters their files import. public/_redirects
  * routes /r/{style}/<name>.json to the right one. Run `pnpm run
  * registry:build` after changing an item.
  */
@@ -114,9 +114,11 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
   })
 })
 
-describe.each(VARIANTS.filter(v => v.tree))("$base build ($out)", variant => {
+describe.each(VARIANTS)("$base build ($out)", variant => {
   it.each(names)("%s ships its tree's files as written", name => {
     for (const file of built(variant.out, name).files) {
+      // Adapters ship from registry-<base>/, checked above.
+      if (ADAPTER.test(file.path)) continue
       const own = treePath(variant.base, file.path)
       if (own) expect(file.content, file.path).toBe(read(own))
     }

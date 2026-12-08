@@ -6,10 +6,8 @@
  * code importing `@/components/ui/<name>`) and writes, for:
  *
  * - Base UI: public/r, the source as written;
- * - a base with its own `tree` (Radix): each file's copy in that tree
- *   (`treePath`), hand-kept source;
- * - the others: every file run through scripts/rewrite-for-base.mjs, then
- *   Prettier (repo config).
+ * - every other base: each file's copy in that base's own `tree`
+ *   (`treePath`), hand-kept source.
  *
  * Every entry in VARIANTS goes to public/<out>/<name>.json, with niko-table
  * registryDependencies pointed at https://niko-table.com/<out>/. A base with
@@ -33,8 +31,6 @@ import {
 } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import * as prettier from "prettier"
-import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 /** One build per base other than the default (Base UI). */
 export const VARIANTS = [
@@ -42,6 +38,7 @@ export const VARIANTS = [
   {
     base: "aria",
     out: "r-aria",
+    tree: "src/registry/bases/aria",
     adapters: "registry-aria/niko-table/adapters",
   },
   {
@@ -49,6 +46,7 @@ export const VARIANTS = [
     // fits UI SDK's own shadcn components.
     base: "ui-sdk",
     out: "r-ui-sdk",
+    tree: "src/registry/bases/ui-sdk",
     adapters: "registry-ui-sdk/niko-table/adapters",
   },
 ]
@@ -136,23 +134,14 @@ const pointAt = (deps, variant) =>
       : dep,
   )
 
-/** `item`'s files as `base` installs them, formatted where rewritten. */
-async function rewriteFiles(item, base, adapters) {
-  return Promise.all(
-    item.files.map(async file => {
-      const own = treePath(base, file.path)
-      if (own)
-        return { ...file, content: readFileSync(join(repo, own), "utf8") }
-      const content = rewriteForBase(file.content, base, file.path, adapters)
-      if (content === file.content) return file
-      const filepath = join(repo, file.path)
-      const options = await prettier.resolveConfig(filepath)
-      return {
-        ...file,
-        content: await prettier.format(content, { ...options, filepath }),
-      }
-    }),
-  )
+/** `item`'s files as `base` installs them: each file's copy in its tree. */
+function treeFiles(item, base) {
+  return item.files.map(file => {
+    const own = treePath(base, file.path)
+    return own
+      ? { ...file, content: readFileSync(join(repo, own), "utf8") }
+      : file
+  })
 }
 
 /** `item` for a base with adapters: its files, plus the adapters they import. */
@@ -203,21 +192,19 @@ function withAdapters(item, files, variant, adapters) {
 async function build(index, defaults, base, out) {
   const variant = VARIANTS.find(v => v.base === base)
   const adapters = adapterNames(base)
-  const items = await Promise.all(
-    defaults.map(async item => {
-      const files = await rewriteFiles(item, base, adapters)
-      if (variant?.adapters) return withAdapters(item, files, variant, adapters)
-      const registryDependencies =
-        variant && item.registryDependencies
-          ? pointAt(item.registryDependencies, variant)
-          : item.registryDependencies
-      return {
-        ...item,
-        ...(registryDependencies ? { registryDependencies } : {}),
-        files,
-      }
-    }),
-  )
+  const items = defaults.map(item => {
+    const files = treeFiles(item, base)
+    if (variant?.adapters) return withAdapters(item, files, variant, adapters)
+    const registryDependencies =
+      variant && item.registryDependencies
+        ? pointAt(item.registryDependencies, variant)
+        : item.registryDependencies
+    return {
+      ...item,
+      ...(registryDependencies ? { registryDependencies } : {}),
+      files,
+    }
+  })
   const dir = join(repo, "public", out)
   const write = (name, json) =>
     writeFileSync(
