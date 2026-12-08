@@ -7,10 +7,10 @@ shadcn/ui ships four bases: Base UI, Radix, React Aria and UI SDK. Niko Table's
 source (`src/components/niko-table`) is plain Base UI shadcn code that imports
 `@/components/ui/<name>`. This folder holds an adapter for each component
 whose UI SDK version has a different shape: the same exports and the same
-props Niko Table uses. The UI SDK build points every source import of
-`@/components/ui/<name>` that has a file here at
-`@/components/niko-table/adapters/<name>` and ships the file
-(`scripts/rewrite-for-base.mjs`); the adapters' own `@/components/ui` imports
+props Niko Table uses. The UI SDK source tree (`src/registry/bases/ui-sdk`, a hand-kept
+copy of the Base UI source) imports
+`@/components/niko-table/adapters/<name>` where a file here exists, and the
+build ships each file an item imports; the adapters' own `@/components/ui` imports
 stay as written. Every other component is used as is: UI SDK's shadcn
 components take the same props there (`render` triggers, `open` /
 `onOpenChange`, `checked` / `onCheckedChange`).
@@ -30,8 +30,11 @@ components take the same props there (`render` triggers, `open` /
 
 ## Rules for Niko Table source
 
-- Import these components from `@/components/ui/<name>`, as for every
-  shadcn component; the build points them here.
+- The Base UI source imports these components from `@/components/ui/<name>`,
+  as for every shadcn component; its UI SDK copy in
+  `src/registry/bases/ui-sdk` imports them from
+  `@/components/niko-table/adapters/<name>`. These adapters are being folded
+  into those tree files by hand, and then deleted.
 - Triggers take Base UI's `render`, as on every base. UI SDK never had a Niko
   Table release with `asChild`, so the old spelling is not supported here.
 - UI SDK popups use the browser's top layer and render in place. A parent's
@@ -64,7 +67,7 @@ excluded from this repo's `astro check` and ESLint, which check the default
 
 `pnpm run registry:build` runs `shadcn build` (the default build in `public/r`)
 and then `scripts/build-registry-variants.mjs`, which writes `public/r-ui-sdk/`
-with imports pointed at these files, each item shipping the ones its files
+from `src/registry/bases/ui-sdk`, each item shipping the adapters its files
 import, and niko-table dependencies pointed at `/r-ui-sdk/`. `public/_redirects` serves `/r/{style}/{name}.json`: `ui-sdk-*`
 styles get `/r-ui-sdk/`. UI SDK users register
 `"@niko-table": "https://niko-table.com/r/{style}/{name}.json"`, or install by

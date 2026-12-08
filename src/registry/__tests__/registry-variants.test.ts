@@ -1,9 +1,9 @@
 /**
  * The per-style registry: public/r/<name>.json is the default (Base UI) build,
  * and each entry in VARIANTS (scripts/build-registry-variants.mjs) writes its
- * own build: public/r-radix from the Radix tree (src/registry/bases/radix),
- * public/r-aria and public/r-ui-sdk from the source rewritten for that base
- * (scripts/rewrite-for-base.mjs). public/_redirects
+ * own build from that base's tree (src/registry/bases/<base>), e.g.
+ * public/r-radix and public/r-aria; UI SDK also ships the adapters its files
+ * import. public/_redirects
  * routes /r/{style}/<name>.json to the right one. Run `pnpm run
  * registry:build` after changing an item.
  */
@@ -59,7 +59,10 @@ describe.each(VARIANTS.filter(v => v.adapters))(
           expect(dep).not.toMatch(/^https:\/\/niko-table\.com\/r\//)
         const shipped = new Set<string>()
         const imported = new Set<string>(
-          SHIPPED_FOR_EXAMPLES[name as keyof typeof SHIPPED_FOR_EXAMPLES] ?? [],
+          (
+            SHIPPED_FOR_EXAMPLES[name as keyof typeof SHIPPED_FOR_EXAMPLES] ??
+            []
+          ).filter(adapter => adapters.has(adapter)),
         )
         for (const file of out.files) {
           const adapter = ADAPTER.exec(file.path)?.[1]
@@ -71,10 +74,16 @@ describe.each(VARIANTS.filter(v => v.adapters))(
             continue
           }
           expect(file.content).not.toContain("niko-table/lib/panels")
+          // A hand-converted file imports the base's own ui component; the
+          // item must then install it.
           for (const [, ui] of file.content.matchAll(
             /from "@\/components\/ui\/([a-z-]+)"/g,
           ))
-            expect(adapters, `${file.path} imports ui/${ui}`).not.toContain(ui)
+            if (adapters.has(ui!))
+              expect(
+                out.registryDependencies,
+                `${file.path} imports ui/${ui}`,
+              ).toContain(ui)
           for (const [, used] of file.content.matchAll(
             /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
           ))
@@ -85,8 +94,8 @@ describe.each(VARIANTS.filter(v => v.adapters))(
           (out.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
         )
         for (const file of out.files)
-          if (ADAPTER.test(file.path))
-            for (const pkg of npmImports(file.content))
+          for (const pkg of npmImports(file.content))
+            if (ADAPTER.test(file.path) || pkg.startsWith("react-aria"))
               expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
       },
     )
@@ -114,24 +123,29 @@ describe.each(VARIANTS)("$base build ($out)", variant => {
   })
 })
 
-describe.each(VARIANTS.filter(v => v.tree))("$base build ($out)", variant => {
+describe.each(VARIANTS)("$base build ($out)", variant => {
   it.each(names)("%s ships its tree's files as written", name => {
     for (const file of built(variant.out, name).files) {
+      // Adapters ship from registry-<base>/, checked above.
+      if (ADAPTER.test(file.path)) continue
       const own = treePath(variant.base, file.path)
       if (own) expect(file.content, file.path).toBe(read(own))
     }
   })
 })
 
-it.each(["r", "r-radix"])("%s ships no adapter and no panel marker", dir => {
-  for (const [name] of names)
-    for (const file of built(dir, name).files) {
-      expect(file.path).not.toContain("/adapters/")
-      expect(file.content, `${name}: ${file.path}`).not.toMatch(
-        /niko-table\/(adapters|lib\/panels)/,
-      )
-    }
-})
+it.each(["r", "r-radix", "r-aria"])(
+  "%s ships no adapter and no panel marker",
+  dir => {
+    for (const [name] of names)
+      for (const file of built(dir, name).files) {
+        expect(file.path).not.toContain("/adapters/")
+        expect(file.content, `${name}: ${file.path}`).not.toMatch(
+          /niko-table\/(adapters|lib\/panels)/,
+        )
+      }
+  },
+)
 
 describe.each(["r", ...VARIANTS.map(v => v.out)])("%s ui imports", dir => {
   /** What `name` and the items it depends on provide: shadcn names, ui files. */
@@ -169,10 +183,29 @@ describe.each(["r", ...VARIANTS.map(v => v.out)])("%s ui imports", dir => {
 
 describe("React Aria build", () => {
   it.each(names)("%s uses shadcn's aria command, not cmdk", name => {
-    const aria = built("r-aria", name)
-    if (aria.files.some(f => f.path.endsWith("/adapters/command.tsx")))
-      expect(aria.registryDependencies).toContain("command")
-    expect(aria.dependencies ?? []).not.toContain("cmdk")
+    expect(built("r-aria", name).dependencies ?? []).not.toContain("cmdk")
+  })
+
+  // Its files are hand-written: it lists what they import, not what the
+  // Base UI files need (react-day-picker, cmdk).
+  it.each(names)("%s lists only what its files import", name => {
+    const item = built("r-aria", name)
+    const text = item.files.map(file => file.content).join("\n")
+    for (const dep of item.dependencies ?? [])
+      expect(text, dep).toContain(`from "${dep.replace(/(?!^)@.*$/, "")}`)
+    const examples = new Set<string>(
+      (SHIPPED_FOR_EXAMPLES as Record<string, string[]>)[name] ?? [],
+    )
+    for (const dep of item.registryDependencies ?? [])
+      if (!dep.includes("/") && !examples.has(dep))
+        expect(text, dep).toContain(`from "@/components/ui/${dep}"`)
+    const packages = new Set(
+      (item.dependencies ?? []).map(dep => dep.replace(/(?!^)@.*$/, "")),
+    )
+    for (const file of item.files)
+      for (const pkg of npmImports(file.content))
+        if (pkg.startsWith("react-aria") || pkg === "@internationalized/date")
+          expect(packages, `${file.path} imports ${pkg}`).toContain(pkg)
   })
 })
 

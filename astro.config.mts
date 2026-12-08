@@ -5,10 +5,7 @@ import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
-import {
-  baseVariants,
-  rewriteForBasePlugin,
-} from "./scripts/vite-base-variants.mjs"
+import { baseVariants } from "./scripts/vite-base-variants.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
 import { remarkBaseCode } from "./scripts/remark-base-code.mjs"
 import { readLastmod } from "./scripts/sitemap-lastmod.mjs"
@@ -200,15 +197,9 @@ export default defineConfig({
     }),
   ],
   vite: {
-    // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
-    // Radix runs its own tree; React Aria and UI SDK rewrite the source as their registry builds do.
-    plugins: [
-      baseVariants({ repo: import.meta.dirname }),
-      ...["aria", "ui-sdk"].map(base =>
-        rewriteForBasePlugin(base, { repo: import.meta.dirname }),
-      ),
-      tailwindcss(),
-    ],
+    // Live previews on every base: `example.tsx?base=radix` runs that base's
+    // own tree (scripts/vite-base-variants.mjs).
+    plugins: [baseVariants({ repo: import.meta.dirname }), tailwindcss()],
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,
     // which rejects some valid-in-browser selectors emitted by dependencies.
     // Keep esbuild (Astro 6 / Vite 7 behavior) to avoid breaking the build.

@@ -264,7 +264,7 @@ npx shadcn@latest add http://localhost:4321/r/data-table.json
 
 ## Contributing
 
-The source has one tree per base, like shadcn: Base UI in `src/components/niko-table` and `src/registry/new-york`, Radix in `src/registry/bases/radix`. Apply a change to every tree, adjusting only what must differ for that base.
+The source has one tree per base, like shadcn: Base UI in `src/components/niko-table` and `src/registry/new-york`, Radix, React Aria and UI SDK in `src/registry/bases/<base>`. Apply a change to every tree, adjusting only what must differ for that base.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and:
 

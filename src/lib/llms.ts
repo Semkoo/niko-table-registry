@@ -163,9 +163,9 @@ export async function llmsFullText(
 
 Every docs page as markdown. Index: ${origin}/llms.txt
 
-Imports: in your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on React Aria and UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI and Radix installs have no \`adapters/\` folder.
+Imports: in your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI, Radix and React Aria installs have no \`adapters/\` folder.
 
-The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: they show your base's code.
+The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: each example's Code tab shows your base's code. On React Aria, short snippets inside a page are Base UI only.
 
 ---
 

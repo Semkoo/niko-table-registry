@@ -5,13 +5,12 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
- * - on a base with its own tree (Radix), `@/components/niko-table/<path>`
- *   resolves to that tree (`tree` in VARIANTS), and the preview loader
- *   imports the tree's examples and blocks;
  * - `@/components/niko-table/adapters/<name>` resolves to that base's adapter
- *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
- *   ships); `rewriteForBasePlugin` first rewrites each file as the registry
- *   build does, which is what points it there;
+ *   (`adapters` in VARIANTS, scripts/build-registry-variants.mjs: the files
+ *   the registry ships; UI SDK only);
+ * - any other `@/components/niko-table/<path>` resolves to the base's own
+ *   tree (`tree` in VARIANTS), and the preview loader imports the tree's
+ *   examples and blocks;
  * - everything else resolves as usual.
  *
  * `?base=<base>` is carried to every project source file in the graph (never
@@ -47,7 +46,7 @@ export function swapFor(repo, base, source, exists = existsSync) {
   if (adapter && variant.adapters)
     file = join(repo, variant.adapters, `${adapter[1]}.tsx`)
   const own = /^@\/components\/niko-table\/(.+)$/.exec(source)
-  if (own && variant.tree) {
+  if (own && !adapter && variant.tree) {
     const stem = join(repo, variant.tree, "niko-table", own[1])
     return [".tsx", ".ts"].map(ext => stem + ext).find(path => exists(path))
   }
@@ -95,24 +94,20 @@ const NOT_REWRITTEN =
   /[\\/](?:node_modules|components[\\/]ui|previews|__tests__[\\/]ui|niko-table[\\/]adapters)[\\/]/
 
 /**
- * Vite plugin: rewrites each project source file for `base` as the registry
- * build does (scripts/rewrite-for-base.mjs). Only files compiled for that
- * base (`?base=<base>`), unless `tagged` is false: then every project source
- * file (the Vitest `radix` project).
+ * Vite plugin: rewrites every project source file for `base` as docs code
+ * snippets are (scripts/rewrite-for-base.mjs). Only the Vitest `radix`
+ * project uses it; the previews run each base's own tree.
  * @param {string} base
- * @param {{ tagged?: boolean, repo?: string }} [options]
+ * @param {{ repo?: string }} [options]
  */
-export function rewriteForBasePlugin(
-  base,
-  { tagged = true, repo = process.cwd() } = {},
-) {
+export function rewriteForBasePlugin(base, { repo = process.cwd() } = {}) {
   const adapters = adapterNames(base, repo)
   return {
     name: `niko-table:rewrite-for-${base}`,
     enforce: "pre",
     transform(code, id) {
       const [path] = id.split("?")
-      if (tagged ? baseOf(id) !== base : id.includes("?")) return null
+      if (id.includes("?")) return null
       if (NOT_REWRITTEN.test(path) || !SOURCE.test(path)) return null
       const out = rewriteForBase(code, base, path, adapters)
       return out === code ? null : { code: out, map: null }

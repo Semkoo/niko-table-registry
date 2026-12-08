@@ -6,7 +6,6 @@ import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
 const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
-const aria = path.resolve(import.meta.dirname, "./registry-aria")
 
 /** Stock shadcn Radix components the Radix tests import (test-only). */
 const RADIX_UI = [
@@ -49,7 +48,7 @@ export default defineConfig({
         // shadcn Radix components, so a broken transform fails `pnpm test`.
         // The Radix registry and previews use the hand-kept Radix tree.
         extends: true,
-        plugins: [rewriteForBasePlugin("radix", { tagged: false })],
+        plugins: [rewriteForBasePlugin("radix")],
         test: {
           name: "radix",
           include: [
@@ -92,8 +91,8 @@ export default defineConfig({
         },
       },
       {
-        // The React Aria build's adapters on shadcn's React Aria components
-        // (the docs previews' copies in src/previews/aria/ui).
+        // The React Aria tree on shadcn's React Aria components (the docs
+        // previews' copies in src/previews/aria/ui).
         extends: true,
         test: {
           name: "aria",
@@ -102,8 +101,8 @@ export default defineConfig({
         resolve: {
           alias: [
             {
-              find: /^@\/components\/niko-table\/adapters\/(.*)$/,
-              replacement: `${aria}/niko-table/adapters/$1.tsx`,
+              find: /^@\/components\/niko-table\/(.*)$/,
+              replacement: `${src}/registry/bases/aria/niko-table/$1`,
             },
             {
               find: /^@\/components\/ui\/(.*)$/,

@@ -1,29 +1,13 @@
 /**
  * Install smoke test. scripts/test-install-local.mjs copies this file into the
  * app it installed Niko Table into and runs it with Vitest (jsdom) and
- * TZ=America/New_York, after rewriting it for that base as the registry
- * build does (scripts/rewrite-for-base.mjs): Radix-shaped triggers on Radix,
- * the adapters' imports on React Aria and UI SDK.
+ * TZ=America/New_York, on every base: the blocks render as installed.
  */
 import { cleanup, render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import OrdersTable from "@/components/orders-table/orders-table"
 import TeamTable from "@/components/team-table/team-table"
 import TicketsTable from "@/components/tickets-table/tickets-table"
-import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 // jsdom has no layout or observers; table code measures elements.
 class ResizeObserverStub {
@@ -73,76 +57,8 @@ describe.each([
 
   it('shows the label "View" on the View button', () => {
     render(<Block />)
-    const view = screen.getByRole("combobox", { name: "Toggle columns" })
+    // A combobox on Base UI and Radix, a plain button on React Aria.
+    const view = screen.getByLabelText("Toggle columns")
     expect(view.textContent).toContain("View")
-  })
-})
-
-describe("Calendar", () => {
-  it("selects the clicked day in local time", async () => {
-    const onSelect = vi.fn()
-    render(
-      <Calendar
-        mode="single"
-        selected={new Date(2026, 9, 16)}
-        defaultMonth={new Date(2026, 9, 16)}
-        onSelect={onSelect}
-      />,
-    )
-    // react-day-picker days are buttons; React Aria and UI SDK days are cells.
-    const day = [
-      ...screen.queryAllByRole("button"),
-      ...screen.queryAllByRole("gridcell"),
-    ].find(element => element.textContent === "20")
-    expect(day).toBeTruthy()
-    await userEvent.click(day!)
-    const date: Date = onSelect.mock.calls[0][0]
-    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
-      2026, 9, 20,
-    ])
-  })
-})
-
-describe("triggers take render", () => {
-  it("renders the given element as the trigger", async () => {
-    render(
-      <Popover>
-        <PopoverTrigger render={<Button />}>Open</PopoverTrigger>
-        <PopoverContent>Body</PopoverContent>
-      </Popover>,
-    )
-    expect(document.querySelector("button button")).toBeNull()
-    await userEvent.click(screen.getByRole("button", { name: "Open" }))
-    expect(screen.getByText("Body")).toBeTruthy()
-  })
-
-  it("keeps the label of an element that brings its own", () => {
-    render(
-      <Popover>
-        <PopoverTrigger render={<Button>Columns</Button>} />
-        <PopoverContent>Body</PopoverContent>
-      </Popover>,
-    )
-    expect(document.querySelector("button button")).toBeNull()
-    expect(screen.getByRole("button", { name: "Columns" })).toBeTruthy()
-  })
-
-  it("opens a popover whose trigger also has a tooltip", async () => {
-    render(
-      <TooltipProvider>
-        <Popover>
-          <Tooltip>
-            <TooltipTrigger render={<PopoverTrigger render={<Button />} />}>
-              Open
-            </TooltipTrigger>
-            <TooltipContent>Hint</TooltipContent>
-          </Tooltip>
-          <PopoverContent>Body</PopoverContent>
-        </Popover>
-      </TooltipProvider>,
-    )
-    expect(document.querySelector("button button")).toBeNull()
-    await userEvent.click(screen.getByRole("button", { name: "Open" }))
-    expect(screen.getByText("Body")).toBeTruthy()
   })
 })

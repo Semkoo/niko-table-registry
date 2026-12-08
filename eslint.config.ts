@@ -25,8 +25,8 @@ export default defineConfig([
     "**/public/r-ui-sdk/",
     "**/package-lock.json",
     "**/scripts/fixtures/",
-    // React Aria adapters import React Aria-shaped modules; checked by
-    // `pnpm test:install:aria` in a React Aria app, not by this repo.
+    // Tests of the React Aria tree, which import React Aria-shaped modules;
+    // type-checked by tsconfig.aria.json.
     "registry-aria/",
     // Stock shadcn Radix components, test stand-ins only.
     "registry-radix/",

@@ -4,7 +4,6 @@ import { codeToHtml } from "shiki"
 
 import type { Base } from "@/components/markdown/base-switch/bases"
 import { treePath, VARIANTS } from "../../scripts/build-registry-variants.mjs"
-import { codeByBase } from "../../scripts/code-by-base.mjs"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
@@ -57,29 +56,13 @@ async function readComponentFiles(
   return files
 }
 
-// codeByBase works out every base at once: keep it for the other three calls.
-const byBase = new Map<string, ReturnType<typeof codeByBase>>()
-
-/** The files one base's users copy, with the code the CLI installs for it. */
+/** The files one base's users copy, as the CLI installs them for it. */
 export async function getManualInstallationFiles(
   base: Base,
 ): Promise<ManualInstallationFile[]> {
-  // A base with its own tree (Radix) installs that tree as written.
-  const own = treePath(base, "src/components/niko-table/")
-  if (own) return readComponentFiles(own, own)
-  const files = await Promise.all(
-    (await readComponentFiles(COMPONENTS_DIR, COMPONENTS_DIR)).map(
-      async file => {
-        const key = `${file.id}\n${file.content}`
-        const groups = byBase.get(key) ?? codeByBase(file.content, file.id)
-        byBase.set(key, groups)
-        // Every base is in exactly one group.
-        const code = (await groups).find(g => g.bases.includes(base))?.code
-        if (code === undefined) throw new Error(`${file.id}: no ${base} code`)
-        return { ...file, content: code }
-      },
-    ),
-  )
+  // Base UI installs the source; every other base its own tree.
+  const dir = treePath(base, "src/components/niko-table/") ?? COMPONENTS_DIR
+  const files = await readComponentFiles(dir, dir)
   // The base's own adapters, as the CLI installs them (never rewritten),
   // first, where `adapters/` sorts.
   const adapters = VARIANTS.find(variant => variant.base === base)?.adapters

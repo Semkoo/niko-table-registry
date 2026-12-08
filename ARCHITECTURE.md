@@ -13,7 +13,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field"
 import { cn } from "@/lib/utils"
 ```
 
-Niko Table's own code does the same: it is plain Base UI shadcn code that imports `@/components/ui/<name>`. Radix has its own hand-kept copy, written with Radix's shapes (`asChild`), in `src/registry/bases/radix/` (shadcn's `registry/bases/<base>` layout). Apply every change to every tree, adjusting only what must differ for that base. `scripts/build-registry-variants.mjs` rewrites the Base UI source for the other bases with `scripts/rewrite-for-base.mjs`: the React Aria and UI SDK builds point the imports whose shape differs at their own adapters (`registry-aria/`, `registry-ui-sdk/`), installed in `components/niko-table/adapters/`.
+Niko Table's own code does the same: it is plain Base UI shadcn code that imports `@/components/ui/<name>`. Every other base has its own hand-kept copy in `src/registry/bases/<base>/` (shadcn's `registry/bases/<base>` layout): Radix's is written with Radix's shapes (`asChild`); React Aria's is written with React Aria's (`onPress`, `isSelected`, `placement`) and imports `@/components/ui/<name>` like the others. UI SDK's still points the imports whose shape differs at its own adapters (`registry-ui-sdk/`, installed in `components/niko-table/adapters/`). Apply every change to every tree, adjusting only what must differ for that base. `scripts/build-registry-variants.mjs` builds each base from its tree.
 
 ### When to Customize vs Use Base Package
 

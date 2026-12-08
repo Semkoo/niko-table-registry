@@ -30,26 +30,26 @@ src
     ├── new-york             # Base UI blocks and examples
     │   ├── blocks
     │   └── examples
-    └── bases/radix          # Radix copy of niko-table, blocks and examples
+    └── bases/<base>         # Radix, React Aria and UI SDK copies of niko-table, blocks and examples
 ```
 
-| Path                             | Description                                                            |
-| -------------------------------- | ---------------------------------------------------------------------- |
-| `src/assets`                     | Logos and images for the documentation site.                           |
-| `src/components`                 | Components used to build the documentation site.                       |
-| `src/components/niko-table`      | The Niko Table source users install. `registry.json` packages it.      |
-| `src/content/docs`               | The documentation pages.                                               |
-| `src/registry/new-york/examples` | Examples the documentation pages show.                                 |
-| `src/registry/new-york/blocks`   | Full-page blocks.                                                      |
-| `src/registry/bases/radix`       | The Radix copy of `niko-table`, `blocks` and `examples`, kept by hand. |
+| Path                             | Description                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/assets`                     | Logos and images for the documentation site.                                                    |
+| `src/components`                 | Components used to build the documentation site.                                                |
+| `src/components/niko-table`      | The Niko Table source users install. `registry.json` packages it.                               |
+| `src/content/docs`               | The documentation pages.                                                                        |
+| `src/registry/new-york/examples` | Examples the documentation pages show.                                                          |
+| `src/registry/new-york/blocks`   | Full-page blocks.                                                                               |
+| `src/registry/bases/<base>`      | The Radix, React Aria and UI SDK copies of `niko-table`, `blocks` and `examples`, kept by hand. |
 
 ### One source tree per base
 
-Like shadcn, each base has its own copy of the source: Base UI is `src/components/niko-table` plus `src/registry/new-york`, Radix is `src/registry/bases/radix`.
+Like shadcn, each base has its own copy of the source: Base UI is `src/components/niko-table` plus `src/registry/new-york`, Radix, React Aria and UI SDK are `src/registry/bases/radix`, `aria` and `ui-sdk`.
 
 - Apply every change to every tree, adjusting only what must differ for that base (for example `asChild` on Radix triggers instead of `render`).
 - Add or remove a file in every tree. `ui-imports-guard.test.ts` checks the file lists match.
-- React Aria and UI SDK have no tree yet: their builds are made from the Base UI source.
+- UI SDK's copy still imports a few adapters from `registry-ui-sdk/`; they are being written into its files.
 
 ## Conventions
 

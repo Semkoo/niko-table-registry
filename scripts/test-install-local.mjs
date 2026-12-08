@@ -318,17 +318,30 @@ async function main() {
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
       // Rewritten as the registry build does, for the adapters the app got
-      // (none on Base UI and Radix). The legacy test's triggers are
-      // Radix-shaped already: without adapters it runs as written.
+      // (none on Base UI, Radix and React Aria). The legacy test's triggers
+      // are Radix-shaped already: without adapters it runs as written. React
+      // Aria's code is hand-written: it runs its own aria.test.tsx instead.
       const folder = join(app, "src/components/niko-table/adapters")
       const adapters = new Set(
         existsSync(folder)
           ? readdirSync(folder).map(file => file.replace(/\.tsx$/, ""))
           : [],
       )
-      for (const name of ["smoke.test.tsx", "legacy.test.tsx"]) {
-        if (name === "legacy.test.tsx" && !adapters.size) continue
+      for (const name of [
+        "shapes.test.tsx",
+        "legacy.test.tsx",
+        "aria.test.tsx",
+      ]) {
         const test = join(dir, name)
+        const aria = args.base === "aria"
+        if (name === "aria.test.tsx") {
+          if (!aria) rmSync(test)
+          continue
+        }
+        if (aria || (name === "legacy.test.tsx" && !adapters.size)) {
+          rmSync(test)
+          continue
+        }
         const source = readFileSync(test, "utf8")
         writeFileSync(test, rewriteForBase(source, args.base, test, adapters))
       }
