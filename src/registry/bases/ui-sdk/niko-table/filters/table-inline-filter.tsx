@@ -267,6 +267,8 @@ export function TableInline<TData extends RowData>({
       ) {
         event.preventDefault()
         setSelectedColumn(null)
+        // The keyed `<Command>` remounts its input: focus the new one.
+        requestAnimationFrame(() => inputRef.current?.focus())
       }
     },
     [inputValue, selectedColumn],

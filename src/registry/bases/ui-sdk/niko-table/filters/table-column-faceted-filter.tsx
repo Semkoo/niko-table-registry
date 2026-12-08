@@ -134,10 +134,21 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
           </Tooltip>
         </DropdownMenuLabel>
         {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
-            every key typed inside it: keep keys in the fields (Escape still closes). */}
+            every key typed inside it: keep keys in the fields (Escape and Tab
+            still reach it). */}
         <div
           onKeyDown={event => {
-            if (event.key !== "Escape") event.stopPropagation()
+            if (event.key !== "Escape" && event.key !== "Tab")
+              event.stopPropagation()
+          }}
+          // UI SDK's menu focuses itself when the pointer leaves it while an
+          // item is highlighted: keep focus in the field being typed in.
+          onBlur={event => {
+            if (
+              event.relatedTarget ===
+              event.currentTarget.closest('[role="menu"]')
+            )
+              event.target.focus()
           }}
         >
           <TableFacetedFilterContent

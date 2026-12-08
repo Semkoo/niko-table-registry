@@ -198,10 +198,22 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
           </Tooltip>
         </DropdownMenuLabel>
         {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
-            every key typed inside it: keep keys in the fields (Escape still closes). */}
+            every key typed inside it: keep keys in the fields (Escape still
+            closes). Tab moves between the fields; past the first or last it
+            reaches the menu, which closes. */}
         <div
           onKeyDown={event => {
-            if (event.key !== "Escape") event.stopPropagation()
+            if (event.key === "Escape") return
+            if (event.key === "Tab") {
+              const fields = [
+                ...event.currentTarget.querySelectorAll<HTMLElement>(
+                  "input, button",
+                ),
+              ].filter(field => field.tabIndex >= 0)
+              const index = fields.indexOf(event.target as HTMLElement)
+              if (index === (event.shiftKey ? 0 : fields.length - 1)) return
+            }
+            event.stopPropagation()
           }}
         >
           <div className="px-2 py-2">

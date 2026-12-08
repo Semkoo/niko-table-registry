@@ -27,12 +27,16 @@ export function DataTableColumnFilter({
 }) {
   if (children) {
     // Plain content, not an item: it sits in DataTableColumnActions' menu.
-    // UI SDK's menu runs typeahead and Space on every key typed inside it:
-    // keep keys in the fields (Escape still closes).
+    // UI SDK's menu runs typeahead, Enter and Space on every key pressed
+    // inside it: keep those on the triggers. Escape, Tab, arrows, Home and End
+    // still reach the menu, so arrows move back to its items.
     return (
       <div
         onKeyDown={event => {
-          if (event.key !== "Escape") event.stopPropagation()
+          if (
+            !/^(Escape|Tab|Arrow\w+|Home|End|PageUp|PageDown)$/.test(event.key)
+          )
+            event.stopPropagation()
         }}
         className={cn("flex items-center", className)}
       >
