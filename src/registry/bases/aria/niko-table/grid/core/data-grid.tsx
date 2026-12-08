@@ -324,17 +324,27 @@ export function DataGrid<TRow extends GridRow>({
       if (!selectionBounds) return
       const ids = new Set(selectedRowIds())
       const { minColIndex, maxColIndex } = selectionBounds
-      grid.updateRows(rows =>
-        rows.map(row => {
+      grid.updateRows(rows => {
+        let changed = false
+        const nextRows = rows.map(row => {
           if (!ids.has(row.id)) return row
-          const patched = { ...row } as TRow
+          let patched: TRow | null = null
           for (let c = minColIndex; c <= maxColIndex; c++) {
             const col = columnIds[c]
-            if (col) (patched as GridRow)[col] = { ...cell }
+            if (!col) continue
+            const current = (row as GridRow)[col] as
+              CellState<string> | undefined
+            if (current?.raw === cell.raw && current?.status === cell.status) {
+              continue
+            }
+            if (!patched) patched = { ...row } as TRow
+            ;(patched as GridRow)[col] = { ...cell }
+            changed = true
           }
-          return patched
-        }),
-      )
+          return patched ?? row
+        })
+        return changed ? nextRows : rows
+      })
     },
     [selectionBounds, selectedRowIds, columnIds, grid],
   )
