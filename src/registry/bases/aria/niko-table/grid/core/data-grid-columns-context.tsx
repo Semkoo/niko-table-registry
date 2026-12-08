@@ -169,25 +169,34 @@ function ColumnRetypeReconciler({
     prevSig.current = next
     if (changed.length === 0) return
 
+    const rowCache = new WeakMap<GridRow, GridRow>()
+    const resolveRetypedRow = (row: GridRow): GridRow => {
+      const cached = rowCache.get(row)
+      if (cached) return cached
+      let out = row
+      for (const id of changed) {
+        const cell = row[id] as CellState<string> | undefined
+        if (cell === undefined) continue // empty cell — nothing to resolve
+        if (out === row) out = { ...row } as GridRow
+        out[id] = resolveCell(id, cell.raw)
+      }
+      rowCache.set(row, out)
+      return out
+    }
+
     grid.updateRows(
       rows => {
         let mutated = false
         const nextRows = rows.map(row => {
-          let out = row
-          for (const id of changed) {
-            const cell = row[id] as CellState<string> | undefined
-            if (cell === undefined) continue // empty cell — nothing to resolve
-            if (out === row) out = { ...row } as GridRow
-            out[id] = resolveCell(id, cell.raw)
-            mutated = true
-          }
-          return out
+          const nextRow = resolveRetypedRow(row)
+          if (nextRow !== row) mutated = true
+          return nextRow
         })
         // All affected cells were empty — return the same array so the history
         // reducer's no-op guard holds (no phantom undo entry).
         return mutated ? nextRows : rows
       },
-      { history: false },
+      { history: false, reconcileRetypeHistory: true },
     )
   }, [columns, grid, resolveCell])
 
