@@ -5,7 +5,7 @@ import type { PageDates } from "@/lib/docs-dates"
 
 const REPO_URL = "https://github.com/Semkoo/niko-table-registry"
 const SITE_DESCRIPTION =
-  "Composable, shadcn-compatible React data table components built with TanStack Table. Copy source via the registry CLI."
+  "Composable React data table components for shadcn/ui (Base UI, Radix UI, React Aria, UI SDK), built with TanStack Table. Copy source via the registry CLI."
 
 /** Gallery pages and the pages they list, by path. */
 export const galleries: Record<string, string[]> = {
