@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Date "is between" now starts on your first click.** Date range pickers no longer preselect today, so your first date click starts the range in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **View menu drag-and-drop.** Dropping a column with Enter now only reorders it, never also hides or shows it. Closing and reopening the menu clears drag state.
 - **Column headers keep their keyboard controls.** Enter or Space in a sort button or header popover now activates the control instead of starting a column drag. This applies to every base.
 - **Row dragging stays working after the handle remounts.** It now reads its sortable controls from the row, and throws clearly when used outside a [row drag-and-drop](/examples/row-dnd-table) body. Virtualized row dragging uses the same fix.

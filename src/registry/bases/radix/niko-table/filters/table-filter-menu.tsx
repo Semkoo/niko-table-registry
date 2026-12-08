@@ -1215,10 +1215,7 @@ function FilterDatePicker<TData extends RowData>({
                     from: new Date(Number(dateValue[0])),
                     to: new Date(Number(dateValue[1])),
                   }
-                : {
-                    from: new Date(),
-                    to: new Date(),
-                  }
+                : undefined
             }
             onSelect={date => {
               onFilterUpdate(filter.filterId, {
