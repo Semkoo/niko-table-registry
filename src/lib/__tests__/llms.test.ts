@@ -148,7 +148,5 @@ describe("llmsFullText", () => {
     }
     expect(blocks).toBeGreaterThan(100)
     expect(offenders).toEqual([])
-    // Prose about the folder stays.
-    expect(text).toContain("`@/components/niko-table/adapters/`")
   }, 60_000)
 })

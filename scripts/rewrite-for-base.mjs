@@ -1,19 +1,18 @@
 /**
  * Rewrites Niko Table's source (plain Base UI shadcn code that imports
- * `@/components/ui/<name>`) into the code one base installs:
+ * `@/components/ui/<name>`) into the code one base installs. Only for docs
+ * code snippets: every base's files come from its own tree
+ * (src/registry/bases/<base>).
  *
  * - Base UI: the source as written.
  * - Radix: Base UI shapes rewritten to Radix ones at the call sites
  *   (`render` -> `asChild`, `indeterminate` folded into `checked`,
- *   `collisionPadding={5}` on popover and dropdown content). Only for docs
- *   code snippets: Radix files come from their own tree
- *   (src/registry/bases/radix).
- * - UI SDK: each `@/components/ui/<name>` import that base has an adapter for
- *   (`adapters`) points at `@/components/niko-table/adapters/<name>` instead,
- *   and the free-form content in menus (PANELS) is wrapped in that adapter's
- *   panel.
- * - React Aria: none. Its code is written by hand (src/registry/bases/aria);
- *   asking for it throws, so no React Aria code is ever made up.
+ *   `collisionPadding={5}` on popover and dropdown content).
+ * - UI SDK: its shadcn API is Base UI-shaped; only a checkbox's
+ *   `indeterminate` is folded into `checked`. Code that uses a shape UI SDK
+ *   writes differently has no UI SDK version (`hasUiSdkVersion`).
+ * - React Aria: none. Its code is written by hand; asking for it throws, so
+ *   no React Aria code is ever made up.
  *
  * Splices text at AST positions, never reprints. A shape it cannot rewrite
  * safely throws `<fileName>:<line>: <why>` instead of writing wrong code.
@@ -21,47 +20,6 @@
 import ts from "typescript"
 
 const UI = "@/components/ui/"
-const ADAPTERS = "@/components/niko-table/adapters/"
-/** The adapter each panel comes from on UI SDK. */
-const PANEL_HOME = {
-  DropdownMenuPanel: "dropdown-menu",
-  CommandPanel: "command",
-}
-/**
- * Free-form content (a calendar, a slider, a drag-and-drop list) that sits in
- * a menu or a command list. Base UI and Radix render it as written; the UI
- * SDK build wraps it in the adapter's panel (a passthrough today). Each entry:
- * file (under niko-table/), panel, and the start of the element to wrap
- * (whitespace collapsed), which must match exactly one element in that file.
- */
-const PANELS = [
-  [
-    "components/data-table-column-filter.tsx",
-    "DropdownMenuPanel",
-    '<div className={cn("flex items-center", className)}>',
-  ],
-  [
-    "filters/table-column-faceted-filter.tsx",
-    "DropdownMenuPanel",
-    "<TableFacetedFilterContent",
-  ],
-  [
-    "filters/table-column-date-filter.tsx",
-    "DropdownMenuPanel",
-    '<div className="px-2 py-2">',
-  ],
-  [
-    "filters/table-column-slider-filter.tsx",
-    "DropdownMenuPanel",
-    '<div className="px-2 py-2">',
-  ],
-  [
-    "filters/table-inline-filter.tsx",
-    "CommandPanel",
-    '<Calendar mode="single" captionLayout="dropdown" selected={value ?',
-  ],
-  ["filters/table-view-dnd-menu.tsx", "CommandPanel", "<DndContext"],
-]
 /** Radix triggers: Base UI `render` becomes `asChild`. Exact names only. */
 const TRIGGERS = new Set([
   "PopoverTrigger",
@@ -74,25 +32,25 @@ const TRIGGERS = new Set([
 ])
 const CONTENTS = new Set(["PopoverContent", "DropdownMenuContent"])
 const RADIX = new Set([...TRIGGERS, ...CONTENTS, "Checkbox"])
+const UI_SDK = new Set(["Checkbox"])
 
 /**
  * @param {string} source
  * @param {"base" | "radix" | "aria" | "ui-sdk"} base
  * @param {string} fileName
- * @param {Set<string>} [adapters] UI SDK: the names that base has an adapter for
  * @returns {string}
  */
-export function rewriteForBase(source, base, fileName, adapters = new Set()) {
-  if (base === "ui-sdk") return pointAtAdapters(source, adapters, fileName)
+export function rewriteForBase(source, base, fileName) {
   if (base === "base") return source
   if (base === "aria")
     throw new Error(
       `${fileName}:1: React Aria code is hand-written (src/registry/bases/aria), not rewritten`,
     )
-  if (base !== "radix") throw new Error(`${fileName}:1: unknown base "${base}"`)
+  if (base !== "radix" && base !== "ui-sdk")
+    throw new Error(`${fileName}:1: unknown base "${base}"`)
   const paths = [UI]
   if (!source.includes(UI)) return source
-  const watched = RADIX
+  const watched = base === "radix" ? RADIX : UI_SDK
 
   const parse = text =>
     ts.createSourceFile(
@@ -131,80 +89,54 @@ export function rewriteForBase(source, base, fileName, adapters = new Set()) {
   return text
 }
 
-/** `fileName` is a full path or one relative to niko-table/. */
-const isFile = (fileName, file) => {
-  const path = fileName.replaceAll("\\", "/")
-  return path === file || path.endsWith(`/niko-table/${file}`)
-}
-
-/** True for a file with free-form menu content to wrap (PANELS). */
-export const hasPanels = fileName =>
-  PANELS.some(([file]) => isFile(fileName, file))
+/** Menu items whose UI SDK version runs `onSelect` on a click and on Enter. */
+const MENU_ITEM =
+  /^(?:DropdownMenu|ContextMenu)(?:Item|CheckboxItem|RadioItem|SubTrigger)$/
 
 /**
- * UI SDK: `@/components/ui/<name>` imports with an adapter point
- * at it, and each PANELS element of this file is wrapped in its panel, which
- * joins its adapter's import (or gets its own after the last import).
+ * False when code uses a shadcn shape UI SDK writes differently and the
+ * rewrite does not change: a `TooltipProvider` (UI SDK has none), a
+ * react-day-picker `Calendar` (`selected` / `onSelect`), `CommandInput`
+ * `value`, `Command` `shouldFilter`, a `CommandItem` `onSelect` that reads
+ * its argument (UI SDK passes an event, not the value), a menu item's
+ * `onClick` (Enter would miss it) or a `Select`'s `items`.
+ * @param {string} source
  */
-function pointAtAdapters(source, adapters, fileName) {
-  let text = source.replace(
-    /(from ")@\/components\/ui\/([a-z-]+)"/g,
-    (m, from, name) => (adapters.has(name) ? `${from}${ADAPTERS}${name}"` : m),
+export function hasUiSdkVersion(source) {
+  const sf = ts.createSourceFile(
+    "snippet.tsx",
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
   )
-  for (const [file, panel, start] of PANELS) {
-    if (!isFile(fileName, file)) continue
-    const home = PANEL_HOME[panel]
-    if (!adapters.has(home))
-      throw new Error(`${fileName}:1: no adapter exports ${panel}`)
-    const sf = ts.createSourceFile(
-      fileName,
-      text,
-      ts.ScriptTarget.Latest,
-      true,
-      ts.ScriptKind.TSX,
-    )
-    const found = []
-    const visit = node => {
+  let ok = true
+  const visit = node => {
+    if (ts.isIdentifier(node) && node.text === "TooltipProvider") ok = false
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(sf)
+      const attr = name =>
+        node.attributes.properties.find(
+          p => ts.isJsxAttribute(p) && p.name.getText(sf) === name,
+        )
+      const has = (...names) => names.some(attr)
+      const select = attr("onSelect")?.initializer?.expression
       if (
-        (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) &&
-        node.getText(sf).replace(/\s+/g, " ").startsWith(start)
+        (tag === "Calendar" && has("selected", "onSelect")) ||
+        (tag === "CommandInput" && has("value", "onValueChange")) ||
+        (tag === "Command" && has("shouldFilter")) ||
+        (tag === "CommandItem" &&
+          select &&
+          !(ts.isArrowFunction(select) && !select.parameters.length)) ||
+        (MENU_ITEM.test(tag) && has("onClick")) ||
+        (tag === "Select" && has("items"))
       )
-        found.push(node)
-      ts.forEachChild(node, visit)
+        ok = false
     }
-    visit(sf)
-    if (found.length !== 1)
-      throw new Error(
-        `${fileName}:1: ${found.length} elements start with \`${start}\`, ` +
-          `want 1 to wrap in ${panel} (PANELS in scripts/rewrite-for-base.mjs)`,
-      )
-    const [node] = found
-    const edits = [
-      { start: node.getStart(sf), end: node.getStart(sf), text: `<${panel}>` },
-      { start: node.end, end: node.end, text: `</${panel}>` },
-    ]
-    const imports = sf.statements.filter(ts.isImportDeclaration)
-    const from = imports.find(
-      i => i.moduleSpecifier.text === `${ADAPTERS}${home}`,
-    )
-    const names = from?.importClause?.namedBindings
-    if (names && ts.isNamedImports(names))
-      edits.push({
-        start: names.elements.at(-1).end,
-        end: names.elements.at(-1).end,
-        text: `, ${panel}`,
-      })
-    else {
-      const last = imports.at(-1)
-      edits.push({
-        start: last.end,
-        end: last.end,
-        text: `\nimport { ${panel} } from "${ADAPTERS}${home}"`,
-      })
-    }
-    text = apply(text, edits)
+    if (ok) ts.forEachChild(node, visit)
   }
-  return text
+  visit(sf)
+  return ok
 }
 
 /**

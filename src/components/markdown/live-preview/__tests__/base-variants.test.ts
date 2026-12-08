@@ -1,8 +1,7 @@
 /**
  * The live previews run every base: scripts/vite-base-variants.mjs compiles
  * `example.tsx?base=<b>` from that base's own tree (src/registry/bases/<b>)
- * against src/previews/<b>/ui and, on React Aria and UI SDK, the registry's
- * per-base adapters. Checks the resolver, that each base's ui folder holds what
+ * against src/previews/<b>/ui. Checks the resolver, that each base's ui folder holds what
  * its previews import (scripts/sync-preview-ui.mjs; `--check` compares the
  * contents with the shadcn CLI), and that no copy still says previews run
  * Base UI only. `pnpm test:previews` renders them all in a browser.
@@ -42,19 +41,15 @@ describe("base variant resolver", () => {
     expect(swapFor(REPO, "radix", "@/components/ui/table")).toBeUndefined()
   })
 
-  it("swaps an adapter for the registry's per-base file", () => {
-    expect(
-      swapFor(REPO, "ui-sdk", "@/components/niko-table/adapters/command"),
-    ).toBe(at("registry-ui-sdk/niko-table/adapters/command.tsx"))
-    // The Radix and React Aria builds have no adapter folder.
-    for (const base of ["radix", "aria"])
+  it("swaps no adapter: no base has an adapter folder", () => {
+    for (const base of ["radix", "aria", "ui-sdk"])
       expect(
         swapFor(REPO, base, "@/components/niko-table/adapters/popover"),
       ).toBeUndefined()
   })
 
   it("rewrites every project source file, never a tagged one", () => {
-    const plugin = rewriteForBasePlugin("radix", { repo: REPO })
+    const plugin = rewriteForBasePlugin("radix")
     const code = `import { PopoverTrigger } from "@/components/ui/popover"\nexport const x = <PopoverTrigger render={<b />}>go</PopoverTrigger>\n`
     expect(plugin.transform(code, at("src/a.tsx"))?.code).toContain(
       `<PopoverTrigger asChild><b>go</b>`,
@@ -62,16 +57,12 @@ describe("base variant resolver", () => {
     expect(plugin.transform(code, `${at("src/a.tsx")}?base=radix`)).toBeNull()
   })
 
-  it("points a file at the base's adapters, never an adapter itself", () => {
-    const plugin = rewriteForBasePlugin("ui-sdk", { repo: REPO })
-    const code = `import { Popover } from "@/components/ui/popover"\n`
-    expect(plugin.transform(code, at("src/a.tsx"))?.code).toContain(
-      `from "@/components/niko-table/adapters/popover"`,
-    )
+  it("never rewrites shadcn's own components", () => {
+    const plugin = rewriteForBasePlugin("radix")
+    const code = `import { PopoverTrigger } from "@/components/ui/popover"\nexport const x = <PopoverTrigger render={<b />}>go</PopoverTrigger>\n`
     for (const own of [
-      "registry-ui-sdk/niko-table/adapters/popover.tsx",
-      "src/previews/ui-sdk/ui/calendar.tsx",
-      "src/components/ui/calendar.tsx",
+      "src/previews/radix/ui/popover.tsx",
+      "src/components/ui/popover.tsx",
     ])
       expect(plugin.transform(code, at(own))).toBeNull()
   })
@@ -86,10 +77,9 @@ describe("base variant resolver", () => {
     expect(
       swapFor(REPO, "aria", "@/components/niko-table/core/data-table"),
     ).toBe(at("src/registry/bases/aria/niko-table/core/data-table.tsx"))
-    // An adapter import stays the base's adapter, not a tree file.
     expect(
-      swapFor(REPO, "ui-sdk", "@/components/niko-table/adapters/popover"),
-    ).toBe(at("registry-ui-sdk/niko-table/adapters/popover.tsx"))
+      swapFor(REPO, "ui-sdk", "@/components/niko-table/core/data-table"),
+    ).toBe(at("src/registry/bases/ui-sdk/niko-table/core/data-table.tsx"))
   })
 
   it("leaves Base UI and everything else alone", () => {

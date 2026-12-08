@@ -317,34 +317,18 @@ async function main() {
       // Outside src/, so the app's own typecheck and build never see it.
       const dir = join(app, "niko-table-smoke")
       cpSync(SMOKE, dir, { recursive: true })
-      // Rewritten as the registry build does, for the adapters the app got
-      // (none on Base UI, Radix and React Aria). The legacy test's triggers
-      // are Radix-shaped already: without adapters it runs as written. React
-      // Aria's code is hand-written: it runs its own aria.test.tsx instead.
-      const folder = join(app, "src/components/niko-table/adapters")
-      const adapters = new Set(
-        existsSync(folder)
-          ? readdirSync(folder).map(file => file.replace(/\.tsx$/, ""))
-          : [],
-      )
-      for (const name of [
-        "shapes.test.tsx",
-        "legacy.test.tsx",
-        "aria.test.tsx",
-      ]) {
-        const test = join(dir, name)
-        const aria = args.base === "aria"
-        if (name === "aria.test.tsx") {
-          if (!aria) rmSync(test)
-          continue
-        }
-        if (aria || (name === "legacy.test.tsx" && !adapters.size)) {
-          rmSync(test)
-          continue
-        }
-        const source = readFileSync(test, "utf8")
-        writeFileSync(test, rewriteForBase(source, args.base, test, adapters))
-      }
+      // shapes.test.tsx is Base UI-shaped: written as is on Base UI, rewritten
+      // as the docs snippets are on Radix. React Aria and UI SDK code is
+      // hand-written: they run date-filter.test.tsx instead.
+      const own = args.base === "aria" || args.base === "ui-sdk"
+      const shapes = join(dir, "shapes.test.tsx")
+      if (own) rmSync(shapes)
+      else
+        writeFileSync(
+          shapes,
+          rewriteForBase(readFileSync(shapes, "utf8"), args.base, shapes),
+        )
+      if (!own) rmSync(join(dir, "date-filter.test.tsx"))
       const add = pm === "npm" ? ["install", "-D"] : ["add", "-D"]
       const deps = await run(pm, [...add, ...SMOKE_DEPS], app)
       results.push(["install smoke test deps", deps.code === 0])

@@ -2,12 +2,10 @@
  * Guards the rule that Niko Table's source is plain Base UI shadcn code:
  *
  * - shadcn components come from `@/components/ui/<name>`, never from an
- *   adapters folder (only the UI SDK build points some imports at its own
- *   adapters, scripts/rewrite-for-base.mjs);
+ *   adapters folder (no base has one);
  * - each base's own tree (src/registry/bases/<base>) mirrors that source file
- *   for file and imports only shadcn ui, `@/lib/utils` and itself (UI SDK
- *   also its own adapters, for now; React Aria none); Radix triggers take
- *   `asChild`;
+ *   for file and imports only shadcn ui, `@/lib/utils` and itself; Radix
+ *   triggers take `asChild`;
  * - what the old adapters added is written at the call site: every
  *   `CommandInput` has an `aria-label` (cmdk's input has no name of its own)
  *   and every `CommandItem` ends with an empty `command-shortcut` slot, which
@@ -184,28 +182,16 @@ describe("base trees", () => {
     ).toEqual(MIRRORED)
   })
 
-  // UI SDK files may still import its adapters, until each is written for
-  // UI SDK by hand. Radix and React Aria files are, and import none.
   it.each(BASES)(
-    "%s imports only shadcn ui, @/lib/utils, its own tree and its adapters",
+    "%s imports only shadcn ui, @/lib/utils and its own tree",
     base => {
       const allowed =
         /^@\/(components\/ui\/|lib\/utils$|components\/niko-table\/(?!adapters\/))/
-      const adapter = /^@\/components\/niko-table\/adapters\/([a-z-]+)$/
-      const adapters = join(REPO, `registry-${base}/niko-table/adapters`)
       expect(
         TREES[base]!.flatMap(({ path, text }) =>
           [...text.matchAll(/(?:from|import\() *"(@\/[^"]+)"/g)]
             .map(m => m[1]!)
-            .filter(spec => {
-              if (allowed.test(spec)) return false
-              const name = adapter.exec(spec)?.[1]
-              return !(
-                name &&
-                base === "ui-sdk" &&
-                existsSync(join(adapters, `${name}.tsx`))
-              )
-            })
+            .filter(spec => !allowed.test(spec))
             .map(spec => `${path}: ${spec}`),
         ),
       ).toEqual([])

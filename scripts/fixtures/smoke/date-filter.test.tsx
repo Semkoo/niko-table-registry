@@ -1,7 +1,8 @@
 /**
- * Install smoke test, React Aria only (shapes.test.tsx is Base UI-shaped, so
- * it runs on the other bases). scripts/test-install-local.mjs copies it as
- * written: it drives the installed date filter through its popover trigger.
+ * Install smoke test, React Aria and UI SDK only (their code is hand-written;
+ * shapes.test.tsx is Base UI-shaped, so it runs on the other bases).
+ * scripts/test-install-local.mjs copies it as written: it drives the installed
+ * date filter through its popover trigger.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -16,6 +17,8 @@ class ResizeObserverStub {
 }
 globalThis.ResizeObserver ??= ResizeObserverStub as never
 Element.prototype.scrollIntoView ??= () => {}
+// UI SDK waits for exit animations; jsdom has none.
+Element.prototype.getAnimations ??= () => []
 
 afterEach(cleanup)
 

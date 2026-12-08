@@ -151,16 +151,6 @@
           "path": "src/components/niko-table/types.ts",
           "type": "registry:lib",
           "target": "components/niko-table/types.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -357,11 +347,7 @@
       "title": "DataTable Sort Menu",
       "description": "Sort management menu with multi-column sorting and drag-and-drop reordering.",
       "dependencies": [
-        "lucide-react",
-        "@dnd-kit/core",
-        "@dnd-kit/modifiers",
-        "@dnd-kit/sortable",
-        "@dnd-kit/utilities"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-ui-sdk/data-table-core.json",
@@ -487,8 +473,7 @@
         "popover",
         "command",
         "select",
-        "calendar",
-        "separator"
+        "calendar"
       ],
       "files": [
         {
@@ -549,7 +534,6 @@
       "description": "Inline filter toolbar that displays active filters as editable chips.",
       "dependencies": [
         "lucide-react",
-        "react-day-picker",
         "@ui-sdk/react"
       ],
       "registryDependencies": [
@@ -621,7 +605,6 @@
       "description": "Date picker filter supporting single date and date range selection.",
       "dependencies": [
         "lucide-react",
-        "react-day-picker",
         "@ui-sdk/react"
       ],
       "registryDependencies": [
@@ -892,7 +875,6 @@
       "description": "Column header date filter with calendar picker in a dropdown.",
       "dependencies": [
         "lucide-react",
-        "react-day-picker",
         "@ui-sdk/react"
       ],
       "registryDependencies": [
@@ -1010,9 +992,7 @@
       "title": "DataTable Virtualized Column DnD",
       "description": "Virtualized column drag-and-drop header/body (`DataTableVirtualizedDndHeader`, `DataTableVirtualizedDndColumnBody`). Requires data-table-virtualized + data-table-column-dnd. Does not ship row DnD.",
       "dependencies": [
-        "@tanstack/react-virtual",
-        "@dnd-kit/sortable",
-        "@dnd-kit/utilities"
+        "@tanstack/react-virtual"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-ui-sdk/data-table-virtualized.json",

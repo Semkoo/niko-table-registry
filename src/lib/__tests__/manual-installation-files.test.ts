@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { beforeAll, describe, expect, it } from "vitest"
 
 import { BASES, type Base } from "@/components/markdown/base-switch/bases"
@@ -15,22 +15,6 @@ beforeAll(async () => {
     files[value] = await getManualInstallationFiles(value)
 }, 60_000)
 
-const adapterIds = (base: Base) =>
-  files[base].map(f => f.id).filter(id => id.startsWith("adapters/"))
-
-const importedAdapterIds = (base: Base) =>
-  [
-    ...new Set(
-      files[base].flatMap(f =>
-        [
-          ...f.content.matchAll(
-            /["']@\/components\/niko-table\/adapters\/([a-z-]+)["']/g,
-          ),
-        ].map(m => `adapters/${m[1]}.tsx`),
-      ),
-    ),
-  ].sort()
-
 it("lists component files for users to copy, never our tests", () => {
   for (const { value } of BASES) {
     expect(files[value].length).toBeGreaterThan(50)
@@ -41,15 +25,14 @@ it("lists component files for users to copy, never our tests", () => {
   }
 })
 
-it.each(["base", "radix", "aria"] as const)(
-  "%s has no adapter folder",
-  base => {
-    expect(adapterIds(base)).toEqual([])
+it("has no adapter folder on any base", () => {
+  for (const { value } of BASES) {
+    expect(files[value].filter(f => f.id.startsWith("adapters/"))).toEqual([])
     expect(
-      files[base].filter(f => f.content.includes("niko-table/adapters")),
+      files[value].filter(f => f.content.includes("niko-table/adapters")),
     ).toEqual([])
-  },
-)
+  }
+})
 
 it("never lists or imports a panels file", () => {
   for (const { value } of BASES) {
@@ -58,27 +41,6 @@ it("never lists or imports a panels file", () => {
       files[value].filter(f => f.content.includes("niko-table/lib/panels")),
     ).toEqual([])
   }
-})
-
-// Their own folder: all of it (blocks import some the components do not), no
-// pass-through, and nothing a file imports left out.
-it.each(["ui-sdk"] as const)("%s lists its adapters", base => {
-  expect(adapterIds(base).sort()).toEqual(
-    readdirSync(`registry-${base}/niko-table/adapters`)
-      .map(file => `adapters/${file}`)
-      .sort(),
-  )
-  expect(importedAdapterIds(base).length).toBeGreaterThan(0)
-  expect(adapterIds(base)).toEqual(
-    expect.arrayContaining(importedAdapterIds(base)),
-  )
-})
-
-it("serves each base's own adapter code", () => {
-  const popover = files["ui-sdk"].find(f => f.id === "adapters/popover.tsx")
-  expect(popover?.content).toBe(
-    readFileSync("registry-ui-sdk/niko-table/adapters/popover.tsx", "utf8"),
-  )
 })
 
 // The cards on component pages list the built item's files.

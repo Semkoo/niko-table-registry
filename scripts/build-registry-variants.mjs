@@ -11,12 +11,9 @@
  *
  * Every entry in VARIANTS goes to public/<out>/<name>.json, with niko-table
  * registryDependencies pointed at https://niko-table.com/<out>/. A base with
- * `ownImports` (React Aria, whose code differs most) lists the npm packages
- * and shadcn components its own files import (`withOwnImports`). A base with
- * `adapters` (UI SDK) also ships the adapter of each shadcn component its
- * files import (components/niko-table/adapters/<name>.tsx, never rewritten),
- * the shadcn components and npm packages those adapters import, and drops a
- * swapped component no file imports.
+ * `ownImports` (React Aria and UI SDK, whose files import other packages
+ * than Base UI's) lists the npm packages and shadcn components its own files
+ * import (`withOwnImports`).
  *
  * public/_redirects serves each at /r/<base>-<style>/<name>.json, so a
  * registry URL of https://niko-table.com/r/{style}/{name}.json picks the right
@@ -26,7 +23,6 @@
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -44,12 +40,10 @@ export const VARIANTS = [
     ownImports: true,
   },
   {
-    // Only the adapters whose UI SDK shape differs; the rest of the source
-    // fits UI SDK's own shadcn components.
     base: "ui-sdk",
     out: "r-ui-sdk",
     tree: "src/registry/bases/ui-sdk",
-    adapters: "registry-ui-sdk/niko-table/adapters",
+    ownImports: true,
   },
 ]
 
@@ -59,30 +53,12 @@ const LIVE = "https://niko-table.com/r/"
 // Peers every React app already has.
 const PEERS = new Set(["react", "react-dom"])
 /**
- * shadcn components (and on UI SDK their adapters) an item ships for the docs
- * examples rather than its own files: the examples' selection column imports
- * the checkbox and their row menus the dropdown menu, and every example
- * installs data-table-core. A base without that adapter skips the adapter.
+ * shadcn components an item ships for the docs examples rather than its own
+ * files: the examples' selection column imports the checkbox and their row
+ * menus the dropdown menu, and every example installs data-table-core.
  */
 export const SHIPPED_FOR_EXAMPLES = {
   "data-table-core": ["checkbox", "dropdown-menu"],
-}
-
-/**
- * Names `base` has an adapter for (registry-<base>/niko-table/adapters).
- * @param {string} base
- * @param {string} [root] the repo
- * @returns {Set<string>}
- */
-export function adapterNames(base, root = repo) {
-  const dir = VARIANTS.find(variant => variant.base === base)?.adapters
-  return new Set(
-    dir
-      ? readdirSync(join(root, dir))
-          .filter(file => file.endsWith(".tsx"))
-          .map(file => file.slice(0, -4))
-      : [],
-  )
 }
 
 /**
@@ -161,61 +137,6 @@ function treeFiles(item, base) {
   })
 }
 
-/** `item` for a base with adapters: its files, plus the adapters they import. */
-function withAdapters(item, files, variant, adapters) {
-  const names = new Set(
-    SHIPPED_FOR_EXAMPLES[item.name]?.filter(name => adapters.has(name)),
-  )
-  for (const file of files)
-    for (const [, name] of file.content.matchAll(
-      /from "@\/components\/niko-table\/adapters\/([a-z-]+)"/g,
-    ))
-      names.add(name)
-  const shipped = [...names].sort().map(name => ({
-    path: `src/components/niko-table/adapters/${name}.tsx`,
-    content: readFileSync(join(repo, variant.adapters, `${name}.tsx`), "utf8"),
-    type: "registry:component",
-    target: `components/niko-table/adapters/${name}.tsx`,
-  }))
-  const all = [...files, ...shipped]
-
-  // ui components the item needs: whatever its files import, but only the
-  // adapters and the swapped components a hand-converted file imports may
-  // add one (e.g. data-table keeps relying on data-table-ui for table.tsx
-  // rather than a bare `table`).
-  const imported = new Set(all.flatMap(file => [...uiImports(file.content)]))
-  const registryDependencies = pointAt(item.registryDependencies ?? [], variant)
-    // Drop a swapped component none of the item's files import.
-    .filter(dep => !adapters.has(dep) || imported.has(dep))
-  for (const file of all)
-    for (const name of uiImports(file.content))
-      if (
-        (shipped.includes(file) || adapters.has(name)) &&
-        !registryDependencies.includes(name)
-      )
-        registryDependencies.push(name)
-
-  // npm packages: the item's own, plus any an adapter imports or a tree file
-  // imports that the Base UI source does not (e.g. react-aria-components).
-  const dependencies = [...(item.dependencies ?? [])]
-  const have = new Set(dependencies.map(packageName))
-  for (const file of item.files ?? [])
-    for (const pkg of npmImports(file.content)) have.add(pkg)
-  for (const file of all)
-    for (const pkg of npmImports(file.content))
-      if (!have.has(pkg)) {
-        have.add(pkg)
-        dependencies.push(pkg)
-      }
-
-  return {
-    ...item,
-    ...(dependencies.length ? { dependencies } : {}),
-    ...(registryDependencies.length ? { registryDependencies } : {}),
-    files: all,
-  }
-}
-
 /**
  * `item` for a base with `ownImports`: its dependencies and shadcn
  * registryDependencies are what its own files import, not what the Base UI
@@ -262,10 +183,8 @@ function withOwnImports(item, files, variant) {
 /** Writes one build of `defaults` for `base` to public/`out`. */
 async function build(index, defaults, base, out) {
   const variant = VARIANTS.find(v => v.base === base)
-  const adapters = adapterNames(base)
   const items = defaults.map(item => {
     const files = treeFiles(item, base)
-    if (variant?.adapters) return withAdapters(item, files, variant, adapters)
     if (variant?.ownImports) return withOwnImports(item, files, variant)
     const registryDependencies =
       variant && item.registryDependencies

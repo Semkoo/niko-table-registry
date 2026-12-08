@@ -26,10 +26,10 @@ function renderBrowser() {
         base: FILES_BY_DIRECTORY,
         radix: FILES_BY_DIRECTORY,
         aria: {
-          "components/niko-table/adapters": [
+          "components/niko-table/filters": [
             {
-              id: "adapters/popover.tsx",
-              path: "components/niko-table/adapters/popover.tsx",
+              id: "filters/table-only-here.tsx",
+              path: "components/niko-table/filters/table-only-here.tsx",
             },
           ],
         },
@@ -150,11 +150,11 @@ describe("ManualInstallationCodeInternal", () => {
 
     const { clickText } = renderBrowser()
     act(() => setBase("aria"))
-    await clickText("components/niko-table/adapters/")
-    await clickText("popover.tsx")
+    await clickText("components/niko-table/filters/")
+    await clickText("table-only-here.tsx")
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "/manual-install/aria/adapters/popover.tsx.json",
+      "/manual-install/aria/filters/table-only-here.tsx.json",
     )
   })
 

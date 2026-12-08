@@ -5,7 +5,6 @@ import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
-const uiSdk = path.resolve(import.meta.dirname, "./registry-ui-sdk")
 
 /** Stock shadcn Radix components the Radix tests import (test-only). */
 const RADIX_UI = [
@@ -18,18 +17,6 @@ const RADIX_UI = [
   "sheet",
   "tooltip",
 ]
-/** Swapped by the UI SDK build; tested on recording stand-ins. */
-const UI_SDK_ADAPTERS = [
-  "calendar",
-  "checkbox",
-  "command",
-  "context-menu",
-  "dropdown-menu",
-  "popover",
-  "select",
-  "tooltip",
-]
-
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -61,31 +48,6 @@ export default defineConfig({
               find: `@/components/ui/${name}`,
               replacement: `${radix}/__tests__/ui/${name}.tsx`,
             })),
-            { find: "@", replacement: src },
-          ],
-        },
-      },
-      {
-        // The UI SDK build's converting adapters. TZ west of UTC, so a day
-        // shift in the calendar conversion fails.
-        extends: true,
-        test: {
-          name: "ui-sdk",
-          include: ["registry-ui-sdk/__tests__/**/*.test.tsx"],
-          env: { TZ: "America/New_York" },
-        },
-        resolve: {
-          alias: [
-            ...UI_SDK_ADAPTERS.flatMap(name => [
-              {
-                find: `@/components/niko-table/adapters/${name}`,
-                replacement: `${uiSdk}/niko-table/adapters/${name}.tsx`,
-              },
-              {
-                find: `@/components/ui/${name}`,
-                replacement: `${uiSdk}/__tests__/ui/${name}.tsx`,
-              },
-            ]),
             { find: "@", replacement: src },
           ],
         },

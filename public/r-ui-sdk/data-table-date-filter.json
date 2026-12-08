@@ -5,7 +5,6 @@
   "description": "Date picker filter supporting single date and date range selection.",
   "dependencies": [
     "lucide-react",
-    "react-day-picker",
     "@ui-sdk/react"
   ],
   "registryDependencies": [

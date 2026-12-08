@@ -6,7 +6,6 @@
     "scripts/fixtures",
     "registry-aria",
     "registry-radix",
-    "registry-ui-sdk",
     "src/previews",
     "src/registry/bases"
   ],

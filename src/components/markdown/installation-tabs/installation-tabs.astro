@@ -44,7 +44,7 @@ type Props = { registryItem: RegistryItem }
 const { registryItem } = Astro.props
 
 // The build each base installs by CLI: its files are what that base's code
-// imports (no adapters/ on Base UI and Radix) and its own dependencies.
+// imports and its own dependencies.
 const builds = await Promise.all(
   BASES.map(async ({ value }) => {
     const dir = VARIANTS.find(variant => variant.base === value)?.out ?? "r"
