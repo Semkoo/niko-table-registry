@@ -142,6 +142,17 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(min().value).toBe("50")
   })
 
+  it("rejects Min values above an explicit Max of 0", async () => {
+    const { user, seen, setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [0, 0] }])
+
+    await user.tripleClick(min())
+    await user.keyboard("50")
+
+    expect(max().value).toBe("0")
+    expect(seen.filters).toEqual([{ id: "price", value: [0, 0] }])
+  })
+
   it("Clear drops text that never became a value", async () => {
     const { user, min, max } = await renderFilter(variant)
     // Pasted, so no digit is applied on the way: 150 is above the column's
