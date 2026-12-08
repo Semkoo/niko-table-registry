@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Filter values clear when operators stop matching.** Switching from a range to a single-value operator now clears the old range instead of keeping an inactive value that can hide every row. The fix applies to the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
