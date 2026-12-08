@@ -169,6 +169,25 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(max().value).toBe("100")
   })
 
+  it("a full-range filter cleared from outside drops unfinished text", async () => {
+    const { user, setFromOutside, min } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [0, 100] }])
+    await user.tripleClick(min())
+    await user.paste("150")
+
+    // Neither bound changes here; only the filter goes away.
+    await setFromOutside([])
+    expect(min().value).toBe("0")
+  })
+
+  it('keeps the minus sign while typing "-0"', async () => {
+    const { user, min } = await renderFilter(variant)
+    const field = min()
+    await user.tripleClick(field)
+    await user.keyboard("-0")
+    expect(field.value).toBe("-0")
+  })
+
   it("renders a filter value that is not a number", async () => {
     // NaN never equals itself, so comparing the bounds with !== set state on
     // every render and React stopped with "Too many re-renders".
