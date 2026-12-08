@@ -79,5 +79,19 @@ describe("view DnD menu Enter handling", () => {
 
     await user.keyboard("{Enter}")
     expect(onColumnVisibilityChange).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      onDragStart?.({
+        active: { id: "name" },
+      } as DragStartEvent)
+    })
+
+    await user.keyboard("{Escape}")
+    expect(screen.queryByPlaceholderText("Search columns...")).toBeNull()
+
+    await user.click(screen.getByRole("combobox", { name: /toggle columns/i }))
+    screen.getByPlaceholderText("Search columns...").focus()
+    await user.keyboard("{Enter}")
+    expect(onColumnVisibilityChange).toHaveBeenCalledTimes(3)
   })
 })

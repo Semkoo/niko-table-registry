@@ -309,7 +309,11 @@ export function TableViewDndMenu<TData extends RowData>({
   )
 
   return (
-    <PopoverTrigger>
+    <PopoverTrigger
+      onOpenChange={open => {
+        if (!open) setIsDragging(false)
+      }}
+    >
       {React.isValidElement(trigger) ? (
         trigger
       ) : (
