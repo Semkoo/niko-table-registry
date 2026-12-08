@@ -74,6 +74,30 @@ export default defineConfig({
           ],
         },
       },
+      {
+        // The UI SDK tree on shadcn's UI SDK components (the docs previews'
+        // copies in src/previews/ui-sdk/ui). New York's TZ: a UTC parse of a
+        // `yyyy-MM-dd` day lands on the day before.
+        extends: true,
+        test: {
+          name: "ui-sdk",
+          include: ["registry-ui-sdk/__tests__/**/*.test.tsx"],
+          env: { TZ: "America/New_York" },
+        },
+        resolve: {
+          alias: [
+            {
+              find: /^@\/components\/niko-table\/(.*)$/,
+              replacement: `${src}/registry/bases/ui-sdk/niko-table/$1`,
+            },
+            {
+              find: /^@\/components\/ui\/(.*)$/,
+              replacement: `${src}/previews/ui-sdk/ui/$1.tsx`,
+            },
+            { find: "@", replacement: src },
+          ],
+        },
+      },
     ],
   },
 })
