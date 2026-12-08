@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest"
 import { codeByBase } from "../../../scripts/code-by-base.mjs"
 import {
   NO_ARIA_SNIPPET,
+  NO_ARIA_SNIPPET_NO_EXAMPLE,
   remarkBaseCode,
 } from "../../../scripts/remark-base-code.mjs"
 
@@ -137,11 +138,64 @@ describe("remarkBaseCode", () => {
         children: [
           {
             type: "paragraph",
-            children: [{ type: "text", value: NO_ARIA_SNIPPET }],
+            // No <CodePreview> in this tree to point at.
+            children: [{ type: "text", value: NO_ARIA_SNIPPET_NO_EXAMPLE }],
           },
         ],
       },
     ])
+  })
+
+  const note = (value: string) => ({
+    type: "baseCode",
+    data: { hName: "div", hProperties: { dataBases: "aria" } },
+    children: [{ type: "paragraph", children: [{ type: "text", value }] }],
+  })
+
+  it("hides shadcn and row-menu code from React Aria without an import", async () => {
+    const preview = { type: "mdxJsxFlowElement", name: "CodePreview" }
+    for (const value of [
+      `<Button onClick={save}>Save</Button>\n`,
+      `<DropdownMenuContent align="end" />\n`,
+      `<RowMenuItem onClick={edit}>Edit</RowMenuItem>\n`,
+    ]) {
+      const code = { type: "code", lang: "tsx", value }
+      const tree = { type: "root", children: [preview, code] }
+      await remarkBaseCode({ root: REPO })(tree)
+      // Other bases get the very same code node.
+      expect(tree.children).toEqual([
+        preview,
+        {
+          type: "baseCode",
+          data: {
+            hName: "div",
+            hProperties: { dataBases: "base radix ui-sdk" },
+          },
+          children: [code],
+        },
+        note(NO_ARIA_SNIPPET),
+      ])
+    }
+  })
+
+  it("points at the example pages where the page has no example", async () => {
+    const tree = {
+      type: "root",
+      children: [{ type: "code", lang: "tsx", value: `<Button />\n` }],
+    }
+    await remarkBaseCode({ root: REPO })(tree)
+    expect(tree.children.at(-1)).toEqual(note(NO_ARIA_SNIPPET_NO_EXAMPLE))
+  })
+
+  it("leaves Niko Table-only code alone", async () => {
+    const code = {
+      type: "code",
+      lang: "tsx",
+      value: `<DataTableAside side="right"><TableCell onClick={f} /></DataTableAside>\n`,
+    }
+    const tree = { type: "root", children: [code] }
+    await remarkBaseCode({ root: REPO })(tree)
+    expect(tree.children).toEqual([code])
   })
 })
 
