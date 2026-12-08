@@ -128,6 +128,33 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(max().value).toBe("100")
   })
 
+  it("keeps what is typed in Min when Max changes", async () => {
+    const { user, seen, setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [20, 40] }])
+    // "5" is applied on the way; 50 is above the maximum, so it is not.
+    await user.tripleClick(min())
+    await user.keyboard("50")
+    await user.tripleClick(max())
+    await user.keyboard("60")
+
+    expect(seen.filters).toEqual([{ id: "price", value: [5, 60] }])
+    expect(max().value).toBe("60")
+    expect(min().value).toBe("50")
+  })
+
+  it("Clear drops text that never became a value", async () => {
+    const { user, min, max } = await renderFilter(variant)
+    // Pasted, so no digit is applied on the way: 150 is above the column's
+    // maximum, and the range never changes.
+    await user.tripleClick(min())
+    await user.paste("150")
+    expect(min().value).toBe("150")
+    await user.click(screen.getAllByRole("button", { name: /clear/i }).at(-1)!)
+
+    expect(min().value).toBe("0")
+    expect(max().value).toBe("100")
+  })
+
   it("renders a filter value that is not a number", async () => {
     // NaN never equals itself, so comparing the bounds with !== set state on
     // every render and React stopped with "Too many re-renders".

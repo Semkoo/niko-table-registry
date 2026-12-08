@@ -171,12 +171,18 @@ export function TableSliderFilter<TData extends RowData>({
   }))
   // Object.is, not !==: a NaN bound (a filter value that is not a number)
   // never equals itself, and this would then set state on every render.
-  if (
-    !Object.is(inputs.range[0], range[0]) ||
-    !Object.is(inputs.range[1], range[1])
-  ) {
-    // The range changed (typed value, slider, Clear, URL): show it.
-    setInputs({ range, text: [String(range[0]), String(range[1])] })
+  const minChanged = !Object.is(inputs.range[0], range[0])
+  const maxChanged = !Object.is(inputs.range[1], range[1])
+  if (minChanged || maxChanged) {
+    // A bound that changed (typed value, slider, URL) shows its new value.
+    // The other field keeps what is being typed in it.
+    setInputs({
+      range,
+      text: [
+        minChanged ? String(range[0]) : inputs.text[0],
+        maxChanged ? String(range[1]) : inputs.text[1],
+      ],
+    })
   }
 
   const formatValue = React.useCallback((value: number) => {
@@ -254,9 +260,11 @@ export function TableSliderFilter<TData extends RowData>({
       // Always stop the bubble — the previous DIV-only check let SVG/icon
       // clicks reach the popover trigger and re-open it on Clear.
       event.stopPropagation()
+      // Clear also drops text that was typed but never became a valid value.
+      setInputs({ range: [min, max], text: [String(min), String(max)] })
       applyFilterValue(undefined)
     },
-    [applyFilterValue],
+    [applyFilterValue, min, max],
   )
 
   return (
