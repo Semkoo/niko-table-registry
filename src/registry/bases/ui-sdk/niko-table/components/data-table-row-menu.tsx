@@ -113,8 +113,16 @@ export function RowMenuItem({
   const Item =
     useRowMenuSurface() === "context" ? ContextMenuItem : DropdownMenuItem
   // UI SDK runs an item's `onSelect` on a click AND on Enter; `onClick` alone
-  // would miss the keyboard.
-  return <Item {...props} onSelect={onClick ?? props.onSelect} />
+  // would miss the keyboard. Both run when both are passed.
+  return (
+    <Item
+      {...props}
+      onSelect={event => {
+        onClick?.()
+        return props.onSelect?.(event)
+      }}
+    />
+  )
 }
 
 export function RowMenuSeparator(

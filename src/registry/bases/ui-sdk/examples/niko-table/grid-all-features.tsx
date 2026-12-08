@@ -773,7 +773,8 @@ function GridAllFeaturesInner({
               e.currentTarget
                 .closest('[data-slot="table-head"]')
                 ?.querySelector<HTMLElement>(
-                  '[data-slot="dropdown-menu-trigger"]',
+                  // UI SDK sets no `dropdown-menu-trigger` slot on the trigger.
+                  '[aria-haspopup="menu"]',
                 )
                 ?.click()
             }}
