@@ -92,6 +92,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
 - **Number range filter.** The Min and Max boxes keep focus while you type, so "50" no longer becomes "5". See the [advanced example](/examples/advanced-table).
+  - A filter value that is not a number, such as one from a hand-edited link, no longer crashes the filter.
 - **Source Code links follow your library.** Pick Radix, React Aria or UI SDK and each Source Code button opens that library's file. Block pages show that library's code too. See [Blocks](/blocks).
 - **Example install commands.** Every example page now lists every item its code needs. See [Examples](/examples).
 - **Examples use theme colors.** Examples no longer use hardcoded colors.

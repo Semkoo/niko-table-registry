@@ -127,4 +127,12 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(min().value).toBe("0")
     expect(max().value).toBe("100")
   })
+
+  it("renders a filter value that is not a number", async () => {
+    // NaN never equals itself, so comparing the bounds with !== set state on
+    // every render and React stopped with "Too many re-renders".
+    const { setFromOutside, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: ["abc", 80] }])
+    expect(max().value).toBe("80")
+  })
 })

@@ -192,7 +192,12 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
     range,
     text: [String(range[0]), String(range[1])],
   }))
-  if (inputs.range[0] !== range[0] || inputs.range[1] !== range[1]) {
+  // Object.is, not !==: a NaN bound (a filter value that is not a number)
+  // never equals itself, and this would then set state on every render.
+  if (
+    !Object.is(inputs.range[0], range[0]) ||
+    !Object.is(inputs.range[1], range[1])
+  ) {
     // The range changed (typed value, slider, Clear, URL): show it.
     setInputs({ range, text: [String(range[0]), String(range[1])] })
   }
