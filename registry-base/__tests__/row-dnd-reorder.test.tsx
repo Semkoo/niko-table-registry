@@ -9,7 +9,14 @@ import { describe, expect, it, vi } from "vitest"
 import type { DragEndEvent } from "@dnd-kit/core"
 import { DataTableRowDndProvider } from "@/components/niko-table/components/data-table-row-dnd"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
-import type { DataTableColumnDef } from "@/components/niko-table/types"
+import {
+  TableDraggableRow,
+  TableRowDragHandle,
+} from "@/components/niko-table/filters/table-row-dnd"
+import type {
+  DataTableColumnDef,
+  DataTableRow,
+} from "@/components/niko-table/types"
 
 // Capture the provider's drag-end handler instead of simulating a pointer drag.
 let onDragEnd: ((e: DragEndEvent) => void) | undefined
@@ -21,6 +28,26 @@ vi.mock("@dnd-kit/core", async importOriginal => ({
   }) => {
     onDragEnd = props.onDragEnd
     return props.children
+  },
+}))
+
+const sortableCalls = vi.hoisted(() => [] as string[])
+const activatorCalls = vi.hoisted(() => [] as string[])
+vi.mock("@dnd-kit/sortable", async importOriginal => ({
+  ...(await importOriginal<typeof import("@dnd-kit/sortable")>()),
+  useSortable: ({ id }: { id: string }) => {
+    sortableCalls.push(id)
+    return {
+      transform: null,
+      transition: undefined,
+      setNodeRef: vi.fn(),
+      setActivatorNodeRef: vi.fn(() => {
+        activatorCalls.push(id)
+      }),
+      attributes: { role: "button", tabIndex: 0 },
+      listeners: { onPointerDown: vi.fn() },
+      isDragging: false,
+    }
   },
 }))
 
@@ -45,6 +72,38 @@ const drag = (activeId: string, overId: string) =>
   } as unknown as DragEndEvent)
 
 describe("row DnD reorder", () => {
+  it("does not remount a second sortable registration when the drag handle remounts", () => {
+    sortableCalls.length = 0
+    activatorCalls.length = 0
+    const row = {
+      id: "a",
+      index: 0,
+      getIsSelected: () => false,
+    } as unknown as DataTableRow<Row>
+
+    const { rerender } = render(
+      <TableDraggableRow row={row}>
+        <td>
+          <TableRowDragHandle rowId="a" />
+        </td>
+      </TableDraggableRow>,
+    )
+
+    expect(sortableCalls).toEqual(["a"])
+    expect(activatorCalls).toEqual(["a"])
+
+    rerender(<TableDraggableRow row={row}>{null}</TableDraggableRow>)
+    rerender(
+      <TableDraggableRow row={row}>
+        <td>
+          <TableRowDragHandle rowId="a" />
+        </td>
+      </TableDraggableRow>,
+    )
+
+    expect(sortableCalls).toEqual(["a", "a", "a"])
+  })
+
   it("moves the dragged rows when the table is filtered", () => {
     const onReorder = vi.fn()
     render(
