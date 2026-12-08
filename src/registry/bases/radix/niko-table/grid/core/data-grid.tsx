@@ -340,7 +340,10 @@ export function DataGrid<TRow extends GridRow>({
             if (!col) continue
             const current = (row as GridRow)[col] as
               CellState<string> | undefined
-            if (current?.raw === cell.raw && current?.status === cell.status) {
+            if (
+              (current?.raw ?? "") === cell.raw &&
+              (current?.status ?? "empty") === cell.status
+            ) {
               continue
             }
             if (!patched) patched = { ...row } as TRow

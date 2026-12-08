@@ -163,19 +163,14 @@ test("moving the selection commits once with clipboard, fill and move mounted", 
   expect(commits).toBe(1)
 })
 
-test("Delete on an already-empty selection does not create an undo step", () => {
+test("Delete on a never-filled selection does not create an undo step", () => {
   let latestGrid: ReturnType<typeof useDataGrid<GridRow>> | null = null
 
   function Grid() {
     const grid = useDataGrid<GridRow>({
       columnIds: ["name"],
       createEmptyRow: id => ({ id }),
-      initialRows: [
-        {
-          id: "r1",
-          name: { raw: "", value: null, status: "empty" },
-        },
-      ],
+      initialRows: [{ id: "r1" }],
     })
     latestGrid = grid
     const columns = React.useMemo<DataTableColumnDef<GridRow>[]>(
