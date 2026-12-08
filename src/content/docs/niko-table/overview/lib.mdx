@@ -13,7 +13,7 @@ The `lib/` folder holds the constants and helper functions the data table uses.
 Shared constants for join operators, filter operators, filter variants, and UI settings.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/constants.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/constants.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### JOIN_OPERATORS
@@ -100,7 +100,7 @@ Default shortcut keys.
 Helpers for filter operators and validation.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/data-table.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/data-table.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### getFilterOperators
@@ -175,7 +175,7 @@ const validFilters = getValidFilters(filters)
 Functions that format dates, labels, and query strings.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/format.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/format.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### formatDate
@@ -281,7 +281,7 @@ In Table v8, `useReactTable` bundled every feature. In Table v9 you import only 
 - **Two layers:** registry items do this for the UI. This file does it for the table engine.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/data-table-features.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/data-table-features.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 A feature's API exists on the table instance only once you register it.
@@ -368,7 +368,7 @@ const columns: DataTableColumnDef<Item>[] = [
 Fast custom filter functions for TanStack Table.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/filter-functions.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/filter-functions.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 This module has optimized filter functions for TanStack Table:
@@ -481,7 +481,7 @@ const {
 Helpers for styling table parts, mainly column pinning.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/styles.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/styles.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### getCommonPinningStyles
@@ -523,7 +523,7 @@ const pinningStyles = getCommonPinningStyles(column, false)
 The scroll listener shared by every body component (`DataTableBody`, `DataTableVirtualizedBody`, `DataTableVirtualizedDndBody`, `DataTableVirtualizedDndColumnBody`). One copy means a scroll fix reaches all four bodies, and custom bodies can reuse it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/create-scroll-handler.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/create-scroll-handler.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### createScrollHandler
@@ -583,7 +583,7 @@ Single options object:
 The row-click guard shared by every body component (`DataTableBody`, `DataTableDndBody`, `DataTableDndColumnBody`, `DataTableVirtualizedBody`, `DataTableVirtualizedDndBody`, `DataTableVirtualizedDndColumnBody`). The list of interactive elements (action buttons, checkboxes, links, radix collection items, etc.) lives in one place. To ignore a new `data-slot`, edit one file instead of six.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/row-click.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/row-click.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### isInteractiveClickTarget
@@ -664,7 +664,7 @@ ERROR_MESSAGES.DEPRECATED_GLOBAL_JOIN_OPERATOR
 Faceted-filter components use it inside to turn raw column data into the `{ label, value, count }` shape the filter UI needs. Most people never import it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/build-faceted-options.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/build-faceted-options.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### buildFacetedOptions
@@ -700,7 +700,7 @@ const options = buildFacetedOptions(
 Internal helpers that turn `globalFilter` and column filters into the final visible rows. `DataTableRoot` uses them on top of the filtered row model registered in `lib/data-table-features.ts`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/filter-rows.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/filter-rows.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ### filter-rows.ts
@@ -728,7 +728,7 @@ Overrides via column or table `meta`:
 - A column the user resized keeps their width. The fill moves to the next eligible column.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -759,7 +759,7 @@ The width to render for one column. It keeps the flex and header-fit rules in on
 - **Pure layout:** `headerMinWidths` is measured and never written to `columnSizing`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -797,7 +797,7 @@ Measures each header's natural width off-DOM (a reusable canvas, so no reflow). 
 - **Recomputes:** only when visible columns, their labels, or the header font change.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/use-header-min-widths.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/use-header-min-widths.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -827,7 +827,7 @@ An even-split alternative to single-column flex fill.
 - **How to use it:** most people add the opt-in [`<DataTableColumnAutoFit />`](/niko-table/overview/components#datatablecolumnautofit) component instead of calling this hook.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/use-column-auto-fit.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/use-column-auto-fit.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -857,7 +857,7 @@ Opt-in `localStorage` saving for resized column widths. Column sizing is control
 - **Cleans bad data:** corrupt or hand-edited storage never reaches `column.getSize()`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/lib/use-column-sizing-persistence.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/use-column-sizing-persistence.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers

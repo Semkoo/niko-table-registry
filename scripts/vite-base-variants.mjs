@@ -5,9 +5,9 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
- * - `@/components/niko-table/<path>` resolves to the base's own tree (`tree`
- *   in VARIANTS, scripts/build-registry-variants.mjs), and the preview loader
- *   imports the tree's examples and blocks;
+ * - `@/components/niko-table/<path>` resolves to the base's own tree
+ *   (src/registry/bases/<base>), and the preview loader imports the tree's
+ *   examples and blocks;
  * - everything else resolves as usual.
  *
  * `?base=<base>` is carried to every project source file in the graph (never
@@ -16,7 +16,7 @@
  */
 import { existsSync } from "node:fs"
 import { join, sep } from "node:path"
-import { VARIANTS } from "./build-registry-variants.mjs"
+import { BASES_DIR, VARIANTS } from "./build-registry-variants.mjs"
 import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 const QUERY = /[?&]base=([a-z-]+)/
@@ -38,8 +38,8 @@ export function swapFor(repo, base, source, exists = existsSync) {
   const ui = /^@\/components\/ui\/([a-z-]+)$/.exec(source)
   if (ui) file = join(repo, "src/previews", base, "ui", `${ui[1]}.tsx`)
   const own = /^@\/components\/niko-table\/(.+)$/.exec(source)
-  if (own && variant.tree) {
-    const stem = join(repo, variant.tree, "niko-table", own[1])
+  if (own) {
+    const stem = join(repo, BASES_DIR, base, "niko-table", own[1])
     return [".tsx", ".ts"].map(ext => stem + ext).find(path => exists(path))
   }
   return file && exists(file) ? file : undefined

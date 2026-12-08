@@ -34,7 +34,7 @@ function src(body: string) {
   return `${imports.join("\n")}\n\n${body}\n`
 }
 
-/** Files the builds ship: niko-table and registry/new-york. */
+/** Files the builds ship: Base UI's tree. */
 function sourceFiles() {
   const walk = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -43,10 +43,7 @@ function sourceFiles() {
         return entry.name === "__tests__" ? [] : walk(path)
       return /\.tsx?$/.test(entry.name) ? [path] : []
     })
-  return [
-    ...walk(join(REPO, "src/components/niko-table")),
-    ...walk(join(REPO, "src/registry/new-york")),
-  ]
+  return walk(join(REPO, "src/registry/bases/base"))
 }
 
 /** Syntax errors in `code`, parsed as its file's kind (TS or TSX). */

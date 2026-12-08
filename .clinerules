@@ -5,7 +5,7 @@ This project is a shadcn-compatible data table registry built on top of TanStack
 
 ## Core Principles
 1. **Shadcn/UI Architecture**: Follow the shadcn pattern. Components are meant to be copied by the user (via CLI), not installed via opaque npm wrappers. Code should be readable, verbose enough to self-document, and highly modular.
-2. **No Component Barrel Imports**: Do NOT create or use barrel files (e.g., `export * from './components'`) for UI components. Always use direct file imports. The only exception is for TypeScript types (e.g., `src/components/niko-table/types.ts`), a single type-only file.
+2. **No Component Barrel Imports**: Do NOT create or use barrel files (e.g., `export * from './components'`) for UI components. Always use direct file imports. The only exception is for TypeScript types (e.g., `niko-table/types.ts`), a single type-only file.
 3. **Deterministic Mock Data**: Never use `Math.random()`, `Date.now()`, or other non-deterministic functions in mock data or component examples. This prevents SSR/CSR hydration mismatches (especially for developers copying this into Next.js/Remix). Always use deterministic, index-based values for mocks.
 
 ## Table & Component Specific Rules

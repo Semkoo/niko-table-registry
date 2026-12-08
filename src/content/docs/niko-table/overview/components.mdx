@@ -13,7 +13,7 @@ These components find the table on their own through `useDataTable`. Use them fo
 Holds your filters and actions in the toolbar.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-toolbar-section.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-toolbar-section.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -37,8 +37,8 @@ import { DataTableToolbarSection } from "@/components/niko-table/components/data
 Pagination controls with page size and page navigation.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-pagination.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-pagination.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-pagination.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-pagination.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -95,8 +95,8 @@ See it on the [home page](/), where one table switches between the three styles,
 A global search input with debouncing. Works controlled or uncontrolled.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-search-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-search-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-search-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-search-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -138,8 +138,8 @@ A command palette for adding filters, with advanced operators and AND/OR logic.
 It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed. An accessor also makes it sortable, hideable and exportable, so add `enableSorting: false` and `enableHiding: false`, and name it in the export button's `excludeColumns`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-filter-menu.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-filter-menu.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -180,8 +180,8 @@ import { DataTableFilterMenu } from "@/components/niko-table/components/data-tab
 A faceted filter for single or multiple selection. Options are generated from your data.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-faceted-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-faceted-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -233,8 +233,8 @@ Sets whether the filter lists options from all rows or only the filtered rows.
 A menu for sorting columns. You can drag to reorder the sorts.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-sort-menu.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-sort-menu.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-sort-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-sort-menu.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -258,8 +258,8 @@ import { DataTableSortMenu } from "@/components/niko-table/components/data-table
 A menu to show or hide columns, with search. For drag-to-reorder, use [`DataTableViewDndMenu`](#datatableviewdndmenu). It lives in a separate file, so you only pay the `@dnd-kit/*` bundle cost if you use it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-view-menu.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-view-menu.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-view-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-view-menu.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -296,8 +296,8 @@ A drag-to-reorder version of `DataTableViewMenu`.
 - **One state:** the table's `columnOrder` state drives the menu order. Dropping a row updates both.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-view-dnd-menu.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-view-dnd-menu.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-view-dnd-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-view-dnd-menu.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -335,8 +335,8 @@ An inline filter toolbar, with advanced operators and AND/OR logic.
 It lists every column with data. Set `enableColumnFilter: false` on a column to leave it out. A column with no data needs an `accessorFn` to be listed. An accessor also makes it sortable, hideable and exportable, so add `enableSorting: false` and `enableHiding: false`, and name it in the export button's `excludeColumns`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-inline-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-inline-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-inline-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-inline-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -359,8 +359,8 @@ Same as `DataTableFilterMenu`. See that section above.
 A slider filter for numeric ranges, with min and max inputs.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-slider-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-slider-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-slider-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-slider-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -402,8 +402,8 @@ import { DataTableSliderFilter } from "@/components/niko-table/components/data-t
 A date filter for single dates or date ranges.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-date-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-date-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-date-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-date-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -432,8 +432,8 @@ import { DataTableDateFilter } from "@/components/niko-table/components/data-tab
 A button that clears all filters, sorting, and search.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-clear-filter.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-clear-filter.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-clear-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-clear-filter.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -460,8 +460,8 @@ import { DataTableClearFilter } from "@/components/niko-table/components/data-ta
 A button that exports table data to CSV. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-export-button.tsx`} external>Source Code ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-export-button.tsx`} external>Filter Implementation ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-export-button.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-export-button.tsx`} external>Filter Implementation ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -499,7 +499,7 @@ import { DataTableExportButton } from "@/components/niko-table/components/data-t
 The container for a column header. It lays out the title, actions, and filters.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-header.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-header.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -862,7 +862,7 @@ A standalone date filter popover for the column header. It is a button with a ca
 A sidebar next to the table for extra content (filters, details, etc.).
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-aside.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-aside.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -921,7 +921,7 @@ import {
 Shows bulk actions when rows are selected.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-selection-bar.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-selection-bar.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -950,7 +950,7 @@ import { DataTableSelectionBar } from "@/components/niko-table/components/data-t
 Pieces for building your own empty state.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-empty-state.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-empty-state.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -1048,7 +1048,7 @@ The actions of an empty state (buttons, links, etc.).
 ### DataTableColumnResize
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-resize.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-resize.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 Opt-in column resizing. Put `<DataTableColumnResize />` inside `DataTableRoot` to add drag grips (plus keyboard nudge and double-click autosize) to every header that allows resizing.
@@ -1082,7 +1082,7 @@ import { DataTableColumnResize } from "@/components/niko-table/components/data-t
 ### DataTableColumnAutoFit
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-auto-fit.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-auto-fit.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 An opt-in marker that swaps the single flex column for an even split.
@@ -1120,7 +1120,7 @@ DnD wrappers that read the table from context. They pair with the core `Table*Dn
 #### DataTableRowDndProvider
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-row-dnd.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-row-dnd.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 Wraps the table with row DnD context. It finds `DataTableRoot` through `useDataTable`.
@@ -1176,7 +1176,7 @@ A grip-icon button that starts a row drag. It uses `useSortable` inside.
 #### DataTableColumnDndProvider
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-dnd.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-dnd.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 Wraps the table with column DnD context (horizontal axis).
@@ -1230,7 +1230,7 @@ The column header is split into small files.
 ### data-table-column-actions
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-actions.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-actions.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The dropdown trigger at the end of a column header (the `⋮` button). It is built from the sort, hide, pin, and faceted-filter pieces. It shows only the items that fit the column's `meta`. Used inside `DataTableColumnHeader`.
@@ -1238,7 +1238,7 @@ The dropdown trigger at the end of a column header (the `⋮` button). It is bui
 ### data-table-column-title
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-title.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-title.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The column's title text. It comes from `column.columnDef.meta?.label` or the accessor key (via `useDerivedColumnTitle`). Wraps `TableColumnTitle` from `filters/`.
@@ -1246,7 +1246,7 @@ The column's title text. It comes from `column.columnDef.meta?.label` or the acc
 ### data-table-column-sort
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-sort.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-sort.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The per-column sort items (Asc, Desc, Clear), with icons for the column variant from `SORT_ICONS` / `SORT_LABELS`. Shows nothing when `column.getCanSort()` is false. Wraps `TableColumnSort` from `filters/`.
@@ -1254,7 +1254,7 @@ The per-column sort items (Asc, Desc, Clear), with icons for the column variant 
 ### data-table-column-hide
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-hide.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-hide.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The "Hide column" item. Respects `column.getCanHide()`. Wraps `TableColumnHide` from `filters/`.
@@ -1262,7 +1262,7 @@ The "Hide column" item. Respects `column.getCanHide()`. Wraps `TableColumnHide` 
 ### data-table-column-pin
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-pin.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-pin.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin()`. Wraps `TableColumnPin` from `filters/`.
@@ -1270,7 +1270,7 @@ The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin(
 ### data-table-column-group
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-group.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-group.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`. Wraps `TableColumnGroup` from `filters/`. See [Grouping Table](/examples/grouping-table). This is not a [Tree Table](/examples/tree-table) (`getSubRows`). Use one or the other per table.
@@ -1278,7 +1278,7 @@ The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`
 ### data-table-column-filter
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 Picks the right per-column filter UI from `column.columnDef.meta?.variant` (text, number, range, date, select, multiSelect, boolean). It mounts the filter for that variant (`data-table-column-faceted-filter`, `data-table-column-slider-filter-options`, `data-table-column-date-filter-options`) only when the user opens the filter panel.
@@ -1286,7 +1286,7 @@ Picks the right per-column filter UI from `column.columnDef.meta?.variant` (text
 ### data-table-column-filter-trigger
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-filter-trigger.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-filter-trigger.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The `<button>` in the column header that opens the filter popover. Its label and active state change when the column has a filter value.
@@ -1294,7 +1294,7 @@ The `<button>` in the column header that opens the filter popover. Its label and
 ### data-table-column-faceted-filter
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The per-column faceted multi-select filter (for `select` and `multiSelect` columns). It builds options with `useGeneratedOptions` and passes `dynamicCounts` and `limitToFilteredRows` on to the option builder. Wraps `TableColumnFacetedFilter` from `filters/`.
@@ -1302,7 +1302,7 @@ The per-column faceted multi-select filter (for `select` and `multiSelect` colum
 ### data-table-column-date-filter-options
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-date-filter-options.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-date-filter-options.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The per-column date and date-range filter (date picker plus operator selector). Backed by `TableColumnDateFilter` from `filters/`. `data-table-column-filter` mounts it when the column variant is `date` or `dateRange`.
@@ -1310,7 +1310,7 @@ The per-column date and date-range filter (date picker plus operator selector). 
 ### data-table-column-slider-filter-options
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/components/data-table-column-slider-filter-options.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-slider-filter-options.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 The per-column numeric range slider. Without explicit `min` and `max`, it uses the column's faceted min and max. Backed by `TableColumnSliderFilter` from `filters/`. `data-table-column-filter` mounts it when the column variant is `range`.

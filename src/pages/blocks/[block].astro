@@ -26,7 +26,7 @@ const sources = await Promise.all(
   files.map(async file => ({
     file,
     code: await fs.readFile(
-      `./src/registry/new-york/blocks/${name}/${file}`,
+      `./src/registry/bases/base/blocks/${name}/${file}`,
       "utf-8",
     ),
   })),

@@ -2,12 +2,11 @@
 /**
  * Builds each base's version of every registry item, after `shadcn build`.
  *
- * Reads public/r/<name>.json (shadcn's output from the source: plain Base UI
- * code importing `@/components/ui/<name>`) and writes, for:
- *
- * - Base UI: public/r, the source as written;
- * - every other base: each file's copy in that base's own `tree`
- *   (`treePath`), hand-kept source.
+ * Reads public/r/<name>.json (shadcn's output from Base UI's tree: plain Base
+ * UI code importing `@/components/ui/<name>`) and writes, for every base,
+ * each file's copy in that base's own tree, src/registry/bases/<base>
+ * (`treePath`, hand-kept source): Base UI to public/r, the others to
+ * public/<out>.
  *
  * Every entry in VARIANTS goes to public/<out>/<name>.json, with niko-table
  * registryDependencies pointed at https://niko-table.com/<out>/. A base with
@@ -32,19 +31,9 @@ import { fileURLToPath } from "node:url"
 
 /** One build per base other than the default (Base UI). */
 export const VARIANTS = [
-  { base: "radix", out: "r-radix", tree: "src/registry/bases/radix" },
-  {
-    base: "aria",
-    out: "r-aria",
-    tree: "src/registry/bases/aria",
-    ownImports: true,
-  },
-  {
-    base: "ui-sdk",
-    out: "r-ui-sdk",
-    tree: "src/registry/bases/ui-sdk",
-    ownImports: true,
-  },
+  { base: "radix", out: "r-radix" },
+  { base: "aria", out: "r-aria", ownImports: true },
+  { base: "ui-sdk", out: "r-ui-sdk", ownImports: true },
 ]
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -102,20 +91,18 @@ const anyNpmImports = source =>
     ),
   )
 
+/** Every base's tree, shadcn's layout: src/registry/bases/<base>. */
+export const BASES_DIR = "src/registry/bases"
+
 /**
  * Where a Base UI source file (path from the repo root) sits in `base`'s own
- * tree, or undefined when that base has no tree or the file is not mirrored
+ * tree (Base UI's is itself), or undefined when the file is not mirrored
  * (shadcn's own components).
  */
 export function treePath(base, path) {
-  const tree = VARIANTS.find(variant => variant.base === base)?.tree
-  if (!tree) return undefined
-  for (const [from, to] of [
-    ["src/components/niko-table/", "niko-table/"],
-    ["src/registry/new-york/", ""],
-  ])
-    if (path.startsWith(from)) return `${tree}/${to}${path.slice(from.length)}`
-  return undefined
+  const from = `${BASES_DIR}/base/`
+  if (!path.startsWith(from)) return undefined
+  return `${BASES_DIR}/${base}/${path.slice(from.length)}`
 }
 
 const packageName = dep => dep.replace(/(?!^)@.*$/, "")

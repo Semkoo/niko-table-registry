@@ -16,19 +16,19 @@ const others = () =>
 
 export const EXAMPLE_MODULES: PreviewModules = {
   base: import.meta.glob<Module>(
-    "../../../registry/new-york/examples/niko-table/*.tsx",
+    "../../../registry/bases/base/examples/niko-table/*.tsx",
   ),
   others: () => others().then(m => m.EXAMPLE_VARIANTS),
 }
 
 /** Each block's entry file (`<name>/<name>.tsx`); the block page shows it in an iframe. */
 export const BLOCK_MODULES: PreviewModules = {
-  base: import.meta.glob<Module>("../../../registry/new-york/blocks/*/*.tsx"),
+  base: import.meta.glob<Module>("../../../registry/bases/base/blocks/*/*.tsx"),
   others: () => others().then(m => m.BLOCK_VARIANTS),
 }
 
 export const exampleFile = (demo: string) =>
-  `../../../registry/new-york/examples/${demo}.tsx`
+  `../../../registry/bases/base/examples/${demo}.tsx`
 
 export const blockFile = (name: string) =>
-  `../../../registry/new-york/blocks/${name}/${name}.tsx`
+  `../../../registry/bases/base/blocks/${name}/${name}.tsx`

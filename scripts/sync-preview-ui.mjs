@@ -38,7 +38,7 @@ import {
 import os from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { VARIANTS } from "./build-registry-variants.mjs"
+import { BASES_DIR, VARIANTS } from "./build-registry-variants.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -59,12 +59,6 @@ export const PREVIEW_STYLES = {
  */
 export const SHARED_UI = new Set(["table", "sortable"])
 
-const SCANNED = [
-  "src/registry/new-york/examples",
-  "src/registry/new-york/blocks",
-  "src/components/niko-table",
-]
-
 function sourceFiles(dir) {
   return readdirSync(dir).flatMap(entry => {
     const full = join(dir, entry)
@@ -82,8 +76,7 @@ export function previewUiNames(base) {
   const variant = VARIANTS.find(v => v.base === base)
   if (!variant) throw new Error(`Unknown base "${base}"`)
   const names = new Set()
-  const dirs = [...SCANNED, ...[variant.tree].filter(Boolean)]
-  for (const dir of dirs)
+  for (const dir of [`${BASES_DIR}/base`, `${BASES_DIR}/${base}`])
     for (const file of sourceFiles(join(repo, dir)))
       for (const name of uiImports(readFileSync(file, "utf8")))
         if (!SHARED_UI.has(name)) names.add(name)

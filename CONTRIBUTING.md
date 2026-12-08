@@ -18,8 +18,7 @@ This repository is structured as follows:
 ```text
 src
 ├── assets
-├── components
-│   └── niko-table           # Niko Table source (Base UI)
+├── components               # the docs site's own components
 ├── content/docs
 │   ├── getting-started
 │   ├── niko-table
@@ -27,25 +26,26 @@ src
 │   ├── examples
 │   └── contributing
 └── registry
-    ├── new-york             # Base UI blocks and examples
-    │   ├── blocks
-    │   └── examples
-    └── bases/<base>         # Radix, React Aria and UI SDK copies of niko-table, blocks and examples
+    └── bases/<base>         # one tree per base: base (Base UI), radix, aria, ui-sdk
+        ├── niko-table       # the Niko Table source users install
+        ├── blocks
+        └── examples
 ```
 
-| Path                             | Description                                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `src/assets`                     | Logos and images for the documentation site.                                                    |
-| `src/components`                 | Components used to build the documentation site.                                                |
-| `src/components/niko-table`      | The Niko Table source users install. `registry.json` packages it.                               |
-| `src/content/docs`               | The documentation pages.                                                                        |
-| `src/registry/new-york/examples` | Examples the documentation pages show.                                                          |
-| `src/registry/new-york/blocks`   | Full-page blocks.                                                                               |
-| `src/registry/bases/<base>`      | The Radix, React Aria and UI SDK copies of `niko-table`, `blocks` and `examples`, kept by hand. |
+| Path                                 | Description                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| `src/assets`                         | Logos and images for the documentation site.                                |
+| `src/components`                     | Components used to build the documentation site.                            |
+| `src/content/docs`                   | The documentation pages.                                                    |
+| `src/registry/bases/base/niko-table` | The Niko Table source users install (Base UI). `registry.json` packages it. |
+| `src/registry/bases/base/examples`   | Examples the documentation pages show.                                      |
+| `src/registry/bases/base/blocks`     | Full-page blocks.                                                           |
+| `src/registry/bases/<base>`          | The Radix, React Aria and UI SDK copies of the same files, kept by hand.    |
+| `registry-<base>/__tests__`          | Tests per base (`registry-radix` holds only Radix's shadcn fixtures).       |
 
 ### One source tree per base
 
-Like shadcn, each base has its own copy of the source: Base UI is `src/components/niko-table` plus `src/registry/new-york`, Radix, React Aria and UI SDK are `src/registry/bases/radix`, `aria` and `ui-sdk`.
+Like shadcn, each base has its own copy of the source in `src/registry/bases/<base>`: `base` (Base UI, the default), `radix`, `aria` and `ui-sdk`. Code imports `@/components/niko-table/*`, the path a user's project has; `tsconfig.json` maps it to Base UI's tree, `tsconfig.<base>.json` to that base's.
 
 - Apply every change to every tree, adjusting only what must differ for that base (for example `asChild` on Radix triggers instead of `render`).
 - Add or remove a file in every tree. `ui-imports-guard.test.ts` checks the file lists match.
@@ -54,7 +54,7 @@ Like shadcn, each base has its own copy of the source: Base UI is `src/component
 
 ### No barrel imports inside `niko-table/`
 
-Use **direct file imports** for everything under `src/components/niko-table/`. Do not add or import from `index.ts` re-export files in `core/`, `components/`, `filters/`, `hooks/`, `lib/`, or `config/`.
+Use **direct file imports** for everything under `niko-table/`. Do not add or import from `index.ts` re-export files in `core/`, `components/`, `filters/`, `hooks/`, `lib/`, or `config/`.
 
 ```ts
 // ✅ Correct — direct file path
@@ -64,7 +64,7 @@ import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTableRoot } from "@/components/niko-table/core"
 ```
 
-Shared types live in the single file `src/components/niko-table/types.ts` (type-only declarations, zero runtime cost).
+Shared types live in the single file `niko-table/types.ts` (type-only declarations, zero runtime cost).
 
 **Why:** the registry is copy-paste. Barrels defeat tree-shaking, hide circular imports, and make installed code look unlike every other shadcn component. ESLint enforces this via `no-restricted-imports` (configured in `eslint.config.ts`) — violations fail `pnpm lint` and CI.
 

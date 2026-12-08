@@ -16,7 +16,7 @@ Core components are the base of every table. They set up the table, share contex
 - **Holds the state:** it manages table state.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-root.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-root.tsx`} external>Source Code ↗</DocsLink>
   <DocsLink href="https://tanstack.com/table/latest/docs/framework/react/guide/migrating" external>Migrating to v9 ↗</DocsLink>
 </div>
 
@@ -125,7 +125,7 @@ const context = useContext(DataTableContext)
 The table container. It wraps the table and handles scrolling.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -151,7 +151,7 @@ import { DataTable } from "@/components/niko-table/core/data-table"
 Draws the header, with sortable columns.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -172,7 +172,7 @@ import { DataTableHeader } from "@/components/niko-table/core/data-table-structu
 Draws the rows. Supports scroll events and row expansion.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -227,7 +227,7 @@ The `ScrollEvent` object passed to `onScroll` contains:
 Shows a loading skeleton while `isLoading` is `true`. It matches your table's shape.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -252,7 +252,7 @@ Shows a loading skeleton while `isLoading` is `true`. It matches your table's sh
 Shows an empty state when there is no data. Build it from `DataTableEmpty*` components.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -290,7 +290,7 @@ Shows an empty state when there is no data. Build it from `DataTableEmpty*` comp
 Shows a loading indicator while `isLoading` is `true`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -318,7 +318,7 @@ A "loading more" row for infinite-scroll tables.
 - **Next page:** use `onScrolledBottom` on the body to fetch it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -351,7 +351,7 @@ See [Infinite Scroll Table](/examples/infinite-scroll-table) for a complete work
 Catches errors in the table tree and shows a fallback UI.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-error-boundary.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-error-boundary.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -388,7 +388,7 @@ For large datasets (1000+ rows), use the virtualized versions. They only render 
 Header for virtualized tables.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-virtualized-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-virtualized-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -589,7 +589,7 @@ Table body with draggable rows. Use it in place of `DataTableBody` for row drag-
 - **Registry:** `data-table-row-dnd`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-row-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-row-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -621,7 +621,7 @@ Table header with draggable columns. Use it in place of `DataTableHeader` for co
 - **Registry:** `data-table-column-dnd`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-column-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-column-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -665,7 +665,7 @@ Virtualized DnD is split by axis the same way. Registry: `data-table-virtualized
 Virtualized body for **row** drag-and-drop. It pairs `@tanstack/react-virtual` (windowing) with `@dnd-kit/sortable` (dragging). Needs a `DataTableRowDndProvider` around it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/core/data-table-virtualized-row-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-virtualized-row-dnd-structure.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers

@@ -29,14 +29,10 @@ The repo is laid out like this:
     - data-grid/
     - examples/
     - contributing/
-  - registry/new-york
-    - blocks/
-    - examples/
-  - registry/bases/radix, aria, ui-sdk
+  - registry/bases/base, radix, aria, ui-sdk
     - niko-table/
     - blocks/
     - examples/
-  - components/niko-table/
 
 </FileTree>
 
@@ -46,13 +42,12 @@ The repo is laid out like this:
 - `src/content/docs/niko-table` and `data-grid`: Overview and API, by layer.
 - `src/content/docs/examples`: Table and grid example pages you can run.
 - `src/content/docs/contributing`: How to help (code, requests, **docs**).
-- `src/registry/new-york/examples` and `blocks`: Demo components that `CodePreview` and the block pages show.
-- `src/components/niko-table`: Component sources people install. The root `registry.json` packages them.
-- `src/registry/bases/radix`, `aria`, `ui-sdk`: The Radix, React Aria and UI SDK copies of `components/niko-table`, the blocks and the examples. Same files, written for each base.
+- `src/registry/bases/base`: The Base UI source, the default. `niko-table/` is what people install (the root `registry.json` packages it); `examples/` and `blocks/` are the demos that `CodePreview` and the block pages show.
+- `src/registry/bases/radix`, `aria`, `ui-sdk`: The Radix, React Aria and UI SDK copies of the same files, written for each base.
 
 ### One source tree per base
 
-Like shadcn, each base has its own copy of the source. The Base UI copy is `src/components/niko-table` plus `src/registry/new-york`. The Radix, React Aria and UI SDK copies are `src/registry/bases/radix`, `aria` and `ui-sdk`.
+Like shadcn, each base has its own copy of the source in `src/registry/bases/<base>`: `base` (Base UI, the default), `radix`, `aria` and `ui-sdk`. Code imports `@/components/niko-table/*`, as in a user's project; a path mapping points it at the base's tree.
 
 - **Apply every change to every tree.** Change only what must differ for that base, such as `asChild` on Radix triggers instead of `render`.
 - **Add or remove a file in every tree.** A test checks that the file lists match.

@@ -13,7 +13,7 @@ const pages = Object.keys(import.meta.glob("../../content/docs/examples/*.mdx"))
 
 const demos = new Set(
   Object.keys(
-    import.meta.glob("../../registry/new-york/examples/niko-table/*.tsx"),
+    import.meta.glob("../../registry/bases/base/examples/niko-table/*.tsx"),
   ).map(
     path =>
       `niko-table/${path

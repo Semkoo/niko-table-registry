@@ -33,122 +33,122 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/core/data-table-context.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-context.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-context.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-structure.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/column-resize-handle.tsx",
+          "path": "src/registry/bases/base/niko-table/lib/column-resize-handle.tsx",
           "type": "registry:component",
           "target": "components/niko-table/lib/column-resize-handle.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/flex-columns.ts",
+          "path": "src/registry/bases/base/niko-table/lib/flex-columns.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/flex-columns.ts"
         },
         {
-          "path": "src/components/niko-table/lib/use-header-min-widths.ts",
+          "path": "src/registry/bases/base/niko-table/lib/use-header-min-widths.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/use-header-min-widths.ts"
         },
         {
-          "path": "src/components/niko-table/components/data-table-row-context-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-row-context-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-row-context-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-row-context-menu-slot.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-row-context-menu-slot.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-row-context-menu-slot.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-grouped-rows.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-grouped-rows.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-grouped-rows.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-grouped-row.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-grouped-row.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-grouped-row.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-row-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-row-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-row-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-header.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-header.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-header.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-empty-state.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-empty-state.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-empty-state.tsx"
         },
         {
-          "path": "src/components/niko-table/hooks/use-generated-options.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-generated-options.ts",
           "type": "registry:hook",
           "target": "components/niko-table/hooks/use-generated-options.ts"
         },
         {
-          "path": "src/components/niko-table/lib/constants.ts",
+          "path": "src/registry/bases/base/niko-table/lib/constants.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/constants.ts"
         },
         {
-          "path": "src/components/niko-table/lib/filter-rows.ts",
+          "path": "src/registry/bases/base/niko-table/lib/filter-rows.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/filter-rows.ts"
         },
         {
-          "path": "src/components/niko-table/lib/create-scroll-handler.ts",
+          "path": "src/registry/bases/base/niko-table/lib/create-scroll-handler.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/create-scroll-handler.ts"
         },
         {
-          "path": "src/components/niko-table/lib/row-click.ts",
+          "path": "src/registry/bases/base/niko-table/lib/row-click.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/row-click.ts"
         },
         {
-          "path": "src/components/niko-table/lib/render-cell-content.tsx",
+          "path": "src/registry/bases/base/niko-table/lib/render-cell-content.tsx",
           "type": "registry:component",
           "target": "components/niko-table/lib/render-cell-content.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/format.ts",
+          "path": "src/registry/bases/base/niko-table/lib/format.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/format.ts"
         },
         {
-          "path": "src/components/niko-table/lib/styles.ts",
+          "path": "src/registry/bases/base/niko-table/lib/styles.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/styles.ts"
         },
         {
-          "path": "src/components/niko-table/config/data-table.ts",
+          "path": "src/registry/bases/base/niko-table/config/data-table.ts",
           "type": "registry:lib",
           "target": "components/niko-table/config/data-table.ts"
         },
         {
-          "path": "src/components/niko-table/lib/filter-functions.ts",
+          "path": "src/registry/bases/base/niko-table/lib/filter-functions.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/filter-functions.ts"
         },
         {
-          "path": "src/components/niko-table/lib/data-table-features.ts",
+          "path": "src/registry/bases/base/niko-table/lib/data-table-features.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/data-table-features.ts"
         },
         {
-          "path": "src/components/niko-table/types.ts",
+          "path": "src/registry/bases/base/niko-table/types.ts",
           "type": "registry:lib",
           "target": "components/niko-table/types.ts"
         }
@@ -173,87 +173,87 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/core/data-table.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-root.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-root.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-root.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-error-boundary.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-error-boundary.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-error-boundary.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-title.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-title.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-title.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-actions.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-actions.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-actions.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-toolbar-section.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-toolbar-section.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-toolbar-section.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-actions.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-actions.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-actions.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-title.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-title.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-title.tsx"
         },
         {
-          "path": "src/components/niko-table/hooks/use-debounce.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-debounce.ts",
           "type": "registry:hook",
           "target": "components/niko-table/hooks/use-debounce.ts"
         },
         {
-          "path": "src/components/niko-table/hooks/use-derived-column-title.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-derived-column-title.ts",
           "type": "registry:hook",
           "target": "components/niko-table/hooks/use-derived-column-title.ts"
         },
         {
-          "path": "src/components/niko-table/hooks/use-keyboard-shortcut.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-keyboard-shortcut.ts",
           "type": "registry:hook",
           "target": "components/niko-table/hooks/use-keyboard-shortcut.ts"
         },
         {
-          "path": "src/components/niko-table/hooks/use-sync-filters-with-table.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-sync-filters-with-table.ts",
           "type": "registry:hook",
           "target": "components/niko-table/hooks/use-sync-filters-with-table.ts"
         },
         {
-          "path": "src/components/niko-table/lib/data-table.ts",
+          "path": "src/registry/bases/base/niko-table/lib/data-table.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/data-table.ts"
         },
         {
-          "path": "src/components/niko-table/config/feature-detection.ts",
+          "path": "src/registry/bases/base/niko-table/config/feature-detection.ts",
           "type": "registry:lib",
           "target": "components/niko-table/config/feature-detection.ts"
         },
         {
-          "path": "src/components/niko-table/hooks/use-data-table-scroll.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-scroll.ts",
           "type": "registry:component",
           "target": "components/niko-table/hooks/use-data-table-scroll.ts"
         },
         {
-          "path": "src/components/niko-table/hooks/use-data-table-flash.ts",
+          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-flash.ts",
           "type": "registry:component",
           "target": "components/niko-table/hooks/use-data-table-flash.ts"
         }
@@ -272,17 +272,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/core/data-table-virtualized-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-virtualized-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-virtualized-structure.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/measure-row-with-expansion.ts",
+          "path": "src/registry/bases/base/niko-table/lib/measure-row-with-expansion.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/measure-row-with-expansion.ts"
         },
         {
-          "path": "src/components/niko-table/lib/scaled-scroll.ts",
+          "path": "src/registry/bases/base/niko-table/lib/scaled-scroll.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/scaled-scroll.ts"
         }
@@ -305,12 +305,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-pagination.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-pagination.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-pagination.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-pagination.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-pagination.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-pagination.tsx"
         }
@@ -331,12 +331,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-search-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-search-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-search-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-search-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-search-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-search-filter.tsx"
         }
@@ -366,12 +366,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-sort-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-sort-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-sort-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-sort-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-sort-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-sort-menu.tsx"
         }
@@ -393,12 +393,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-view-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-view-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-view-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-view-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-view-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-view-menu.tsx"
         }
@@ -424,12 +424,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-view-dnd-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-view-dnd-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-view-dnd-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-view-dnd-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-view-dnd-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-view-dnd-menu.tsx"
         }
@@ -449,12 +449,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-clear-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-clear-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-clear-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-clear-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-clear-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-clear-filter.tsx"
         }
@@ -482,17 +482,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-filter-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-filter-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-filter-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-filter-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-filter-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-filter-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-range-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-range-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-range-filter.tsx"
         }
@@ -516,17 +516,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-faceted-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-faceted-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-faceted-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-faceted-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-faceted-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-faceted-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/build-faceted-options.ts",
+          "path": "src/registry/bases/base/niko-table/lib/build-faceted-options.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/build-faceted-options.ts"
         }
@@ -552,17 +552,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-inline-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-inline-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-inline-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-inline-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-inline-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-inline-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-range-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-range-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-range-filter.tsx"
         }
@@ -587,17 +587,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-slider-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-slider-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/slider-range.ts",
+          "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/slider-range.ts"
         },
         {
-          "path": "src/components/niko-table/filters/table-slider-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-slider-filter.tsx"
         }
@@ -621,12 +621,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-date-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-date-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-date-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-date-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-date-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-date-filter.tsx"
         }
@@ -646,12 +646,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-export-button.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-export-button.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-export-button.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-export-button.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-export-button.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-export-button.tsx"
         }
@@ -670,7 +670,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-aside.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-aside.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-aside.tsx"
         }
@@ -689,7 +689,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-selection-bar.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-selection-bar.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-selection-bar.tsx"
         }
@@ -712,12 +712,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-sort.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-sort.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-sort.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-sort.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-sort.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-sort.tsx"
         }
@@ -739,12 +739,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-hide.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-hide.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-hide.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-hide.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-hide.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-hide.tsx"
         }
@@ -766,12 +766,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-pin.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-pin.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-pin.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-pin.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-pin.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-pin.tsx"
         }
@@ -793,12 +793,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-group.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-group.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-group.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-group.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-group.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-group.tsx"
         }
@@ -823,17 +823,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-faceted-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-faceted-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-faceted-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-faceted-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-faceted-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-faceted-filter.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-filter-trigger.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-filter-trigger.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-filter-trigger.tsx"
         }
@@ -859,17 +859,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-slider-filter-options.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-slider-filter-options.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-slider-filter-options.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/slider-range.ts",
+          "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/slider-range.ts"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-slider-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-slider-filter.tsx"
         }
@@ -894,12 +894,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-date-filter-options.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-date-filter-options.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-date-filter-options.tsx"
         },
         {
-          "path": "src/components/niko-table/filters/table-column-date-filter.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-date-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-date-filter.tsx"
         }
@@ -923,17 +923,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/filters/table-row-dnd.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-row-dnd.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-row-dnd.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-row-dnd.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-row-dnd.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-row-dnd.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-row-dnd-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-row-dnd-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-row-dnd-structure.tsx"
         }
@@ -955,17 +955,17 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/filters/table-column-dnd.tsx",
+          "path": "src/registry/bases/base/niko-table/filters/table-column-dnd.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-dnd.tsx"
         },
         {
-          "path": "src/components/niko-table/components/data-table-column-dnd.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-dnd.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-dnd.tsx"
         },
         {
-          "path": "src/components/niko-table/core/data-table-column-dnd-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-column-dnd-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-column-dnd-structure.tsx"
         }
@@ -987,7 +987,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/core/data-table-virtualized-row-dnd-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-virtualized-row-dnd-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-virtualized-row-dnd-structure.tsx"
         }
@@ -1009,7 +1009,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/core/data-table-virtualized-column-dnd-structure.tsx",
+          "path": "src/registry/bases/base/niko-table/core/data-table-virtualized-column-dnd-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-virtualized-column-dnd-structure.tsx"
         }
@@ -1026,7 +1026,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-resize.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-resize.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-resize.tsx"
         }
@@ -1044,12 +1044,12 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/components/data-table-column-auto-fit.tsx",
+          "path": "src/registry/bases/base/niko-table/components/data-table-column-auto-fit.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-auto-fit.tsx"
         },
         {
-          "path": "src/components/niko-table/lib/use-column-auto-fit.ts",
+          "path": "src/registry/bases/base/niko-table/lib/use-column-auto-fit.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/use-column-auto-fit.ts"
         }
@@ -1067,7 +1067,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/lib/use-column-sizing-persistence.ts",
+          "path": "src/registry/bases/base/niko-table/lib/use-column-sizing-persistence.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/use-column-sizing-persistence.ts"
         }
@@ -1099,157 +1099,157 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/grid/types/grid-cell.ts",
+          "path": "src/registry/bases/base/niko-table/grid/types/grid-cell.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/types/grid-cell.ts"
         },
         {
-          "path": "src/components/niko-table/grid/config/grid-shortcuts.ts",
+          "path": "src/registry/bases/base/niko-table/grid/config/grid-shortcuts.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/config/grid-shortcuts.ts"
         },
         {
-          "path": "src/components/niko-table/grid/hooks/use-data-grid.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-data-grid.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-data-grid.ts"
         },
         {
-          "path": "src/components/niko-table/grid/hooks/use-grid-clipboard.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-grid-clipboard.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-grid-clipboard.ts"
         },
         {
-          "path": "src/components/niko-table/grid/hooks/use-grid-columns.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-grid-columns.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-grid-columns.ts"
         },
         {
-          "path": "src/components/niko-table/grid/hooks/use-grid-navigation.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-grid-navigation.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-grid-navigation.ts"
         },
         {
-          "path": "src/components/niko-table/grid/hooks/use-grid-keyboard.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-grid-keyboard.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-grid-keyboard.ts"
         },
         {
-          "path": "src/components/niko-table/grid/core/data-grid.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/core/data-grid.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/core/data-grid.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/core/data-grid-context.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/core/data-grid-context.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/core/data-grid-context.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/core/data-grid-features.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/core/data-grid-features.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/core/data-grid-features.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/core/data-grid-columns-context.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/core/data-grid-columns-context.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/core/data-grid-columns-context.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/cell-props.ts",
+          "path": "src/registry/bases/base/niko-table/grid/cells/cell-props.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/cell-props.ts"
         },
         {
-          "path": "src/components/niko-table/grid/cells/cell-styles.ts",
+          "path": "src/registry/bases/base/niko-table/grid/cells/cell-styles.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/cell-styles.ts"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-cell-display.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-cell-display.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-cell-display.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-marching-ants.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-marching-ants.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-marching-ants.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-text-cell.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-text-cell.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-text-cell.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-checkbox-cell.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-checkbox-cell.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-checkbox-cell.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-date-cell.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-date-cell.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-date-cell.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-combobox-cell.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-combobox-cell.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-combobox-cell.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/cells/grid-select-cell.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/cells/grid-select-cell.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/cells/grid-select-cell.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-clipboard.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-clipboard.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-clipboard.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-fill-handle.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-fill-handle.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-fill-handle.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-move.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-move.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-move.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-row-reorder.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-row-reorder.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-row-reorder.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-cross-highlight.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-cross-highlight.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-cross-highlight.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-status-bar.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-status-bar.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-status-bar.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-column-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-column-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-column-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-add-column.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-add-column.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-add-column.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-row-menu.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-row-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-row-menu.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-toolbar.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-toolbar.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-toolbar.tsx"
         },
         {
-          "path": "src/components/niko-table/grid/components/grid-shortcuts-dialog.tsx",
+          "path": "src/registry/bases/base/niko-table/grid/components/grid-shortcuts-dialog.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-shortcuts-dialog.tsx"
         }
@@ -1265,7 +1265,7 @@
       ],
       "files": [
         {
-          "path": "src/components/niko-table/grid/hooks/use-grid-changes.ts",
+          "path": "src/registry/bases/base/niko-table/grid/hooks/use-grid-changes.ts",
           "type": "registry:component",
           "target": "components/niko-table/grid/hooks/use-grid-changes.ts"
         }
@@ -1316,27 +1316,27 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/customers-table/customers-table.tsx",
+          "path": "src/registry/bases/base/blocks/customers-table/customers-table.tsx",
           "type": "registry:component",
           "target": "components/customers-table/customers-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/customers-table/customers-data.ts",
+          "path": "src/registry/bases/base/blocks/customers-table/customers-data.ts",
           "type": "registry:component",
           "target": "components/customers-table/customers-data.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/customers-table/customers-format.ts",
+          "path": "src/registry/bases/base/blocks/customers-table/customers-format.ts",
           "type": "registry:component",
           "target": "components/customers-table/customers-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/customers-table/customer-sheet.tsx",
+          "path": "src/registry/bases/base/blocks/customers-table/customer-sheet.tsx",
           "type": "registry:component",
           "target": "components/customers-table/customer-sheet.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/customers-table/add-customer-sheet.tsx",
+          "path": "src/registry/bases/base/blocks/customers-table/add-customer-sheet.tsx",
           "type": "registry:component",
           "target": "components/customers-table/add-customer-sheet.tsx"
         }
@@ -1383,22 +1383,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/orders-table/orders-table.tsx",
+          "path": "src/registry/bases/base/blocks/orders-table/orders-table.tsx",
           "type": "registry:component",
           "target": "components/orders-table/orders-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/orders-table/order-details.tsx",
+          "path": "src/registry/bases/base/blocks/orders-table/order-details.tsx",
           "type": "registry:component",
           "target": "components/orders-table/order-details.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/orders-table/orders-format.ts",
+          "path": "src/registry/bases/base/blocks/orders-table/orders-format.ts",
           "type": "registry:component",
           "target": "components/orders-table/orders-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/orders-table/orders-data.ts",
+          "path": "src/registry/bases/base/blocks/orders-table/orders-data.ts",
           "type": "registry:component",
           "target": "components/orders-table/orders-data.ts"
         }
@@ -1444,22 +1444,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/tickets-table/tickets-table.tsx",
+          "path": "src/registry/bases/base/blocks/tickets-table/tickets-table.tsx",
           "type": "registry:component",
           "target": "components/tickets-table/tickets-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/tickets-table/ticket-views.tsx",
+          "path": "src/registry/bases/base/blocks/tickets-table/ticket-views.tsx",
           "type": "registry:component",
           "target": "components/tickets-table/ticket-views.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/tickets-table/tickets-format.ts",
+          "path": "src/registry/bases/base/blocks/tickets-table/tickets-format.ts",
           "type": "registry:component",
           "target": "components/tickets-table/tickets-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/tickets-table/tickets-data.ts",
+          "path": "src/registry/bases/base/blocks/tickets-table/tickets-data.ts",
           "type": "registry:component",
           "target": "components/tickets-table/tickets-data.ts"
         }
@@ -1508,22 +1508,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/team-table/team-table.tsx",
+          "path": "src/registry/bases/base/blocks/team-table/team-table.tsx",
           "type": "registry:component",
           "target": "components/team-table/team-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/team-table/invite-member-dialog.tsx",
+          "path": "src/registry/bases/base/blocks/team-table/invite-member-dialog.tsx",
           "type": "registry:component",
           "target": "components/team-table/invite-member-dialog.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/team-table/team-format.ts",
+          "path": "src/registry/bases/base/blocks/team-table/team-format.ts",
           "type": "registry:component",
           "target": "components/team-table/team-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/team-table/team-data.ts",
+          "path": "src/registry/bases/base/blocks/team-table/team-data.ts",
           "type": "registry:component",
           "target": "components/team-table/team-data.ts"
         }
@@ -1567,22 +1567,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/request-logs-table/request-logs-table.tsx",
+          "path": "src/registry/bases/base/blocks/request-logs-table/request-logs-table.tsx",
           "type": "registry:component",
           "target": "components/request-logs-table/request-logs-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/request-logs-table/log-sheet.tsx",
+          "path": "src/registry/bases/base/blocks/request-logs-table/log-sheet.tsx",
           "type": "registry:component",
           "target": "components/request-logs-table/log-sheet.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/request-logs-table/logs-format.ts",
+          "path": "src/registry/bases/base/blocks/request-logs-table/logs-format.ts",
           "type": "registry:component",
           "target": "components/request-logs-table/logs-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/request-logs-table/logs-data.ts",
+          "path": "src/registry/bases/base/blocks/request-logs-table/logs-data.ts",
           "type": "registry:component",
           "target": "components/request-logs-table/logs-data.ts"
         }
@@ -1628,17 +1628,17 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/invoices-table/invoices-table.tsx",
+          "path": "src/registry/bases/base/blocks/invoices-table/invoices-table.tsx",
           "type": "registry:component",
           "target": "components/invoices-table/invoices-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/invoices-table/invoices-format.ts",
+          "path": "src/registry/bases/base/blocks/invoices-table/invoices-format.ts",
           "type": "registry:component",
           "target": "components/invoices-table/invoices-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/invoices-table/invoices-data.ts",
+          "path": "src/registry/bases/base/blocks/invoices-table/invoices-data.ts",
           "type": "registry:component",
           "target": "components/invoices-table/invoices-data.ts"
         }
@@ -1681,22 +1681,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/backlog-table/backlog-table.tsx",
+          "path": "src/registry/bases/base/blocks/backlog-table/backlog-table.tsx",
           "type": "registry:component",
           "target": "components/backlog-table/backlog-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/backlog-table/backlog-cells.tsx",
+          "path": "src/registry/bases/base/blocks/backlog-table/backlog-cells.tsx",
           "type": "registry:component",
           "target": "components/backlog-table/backlog-cells.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/backlog-table/backlog-format.ts",
+          "path": "src/registry/bases/base/blocks/backlog-table/backlog-format.ts",
           "type": "registry:component",
           "target": "components/backlog-table/backlog-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/backlog-table/backlog-data.ts",
+          "path": "src/registry/bases/base/blocks/backlog-table/backlog-data.ts",
           "type": "registry:component",
           "target": "components/backlog-table/backlog-data.ts"
         }
@@ -1742,22 +1742,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/shipments-table/shipments-table.tsx",
+          "path": "src/registry/bases/base/blocks/shipments-table/shipments-table.tsx",
           "type": "registry:component",
           "target": "components/shipments-table/shipments-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/shipments-table/shipments-layout.ts",
+          "path": "src/registry/bases/base/blocks/shipments-table/shipments-layout.ts",
           "type": "registry:component",
           "target": "components/shipments-table/shipments-layout.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/shipments-table/shipments-format.ts",
+          "path": "src/registry/bases/base/blocks/shipments-table/shipments-format.ts",
           "type": "registry:component",
           "target": "components/shipments-table/shipments-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/shipments-table/shipments-data.ts",
+          "path": "src/registry/bases/base/blocks/shipments-table/shipments-data.ts",
           "type": "registry:component",
           "target": "components/shipments-table/shipments-data.ts"
         }
@@ -1798,22 +1798,22 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/transactions-table/transactions-table.tsx",
+          "path": "src/registry/bases/base/blocks/transactions-table/transactions-table.tsx",
           "type": "registry:component",
           "target": "components/transactions-table/transactions-table.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/transactions-table/transaction-sheet.tsx",
+          "path": "src/registry/bases/base/blocks/transactions-table/transaction-sheet.tsx",
           "type": "registry:component",
           "target": "components/transactions-table/transaction-sheet.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/transactions-table/transactions-format.ts",
+          "path": "src/registry/bases/base/blocks/transactions-table/transactions-format.ts",
           "type": "registry:component",
           "target": "components/transactions-table/transactions-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/transactions-table/transactions-data.ts",
+          "path": "src/registry/bases/base/blocks/transactions-table/transactions-data.ts",
           "type": "registry:component",
           "target": "components/transactions-table/transactions-data.ts"
         }
@@ -1855,17 +1855,17 @@
       },
       "files": [
         {
-          "path": "src/registry/new-york/blocks/inventory-grid/inventory-grid.tsx",
+          "path": "src/registry/bases/base/blocks/inventory-grid/inventory-grid.tsx",
           "type": "registry:component",
           "target": "components/inventory-grid/inventory-grid.tsx"
         },
         {
-          "path": "src/registry/new-york/blocks/inventory-grid/inventory-format.ts",
+          "path": "src/registry/bases/base/blocks/inventory-grid/inventory-format.ts",
           "type": "registry:component",
           "target": "components/inventory-grid/inventory-format.ts"
         },
         {
-          "path": "src/registry/new-york/blocks/inventory-grid/inventory-data.ts",
+          "path": "src/registry/bases/base/blocks/inventory-grid/inventory-data.ts",
           "type": "registry:component",
           "target": "components/inventory-grid/inventory-data.ts"
         }

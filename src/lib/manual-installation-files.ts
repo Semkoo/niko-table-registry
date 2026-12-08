@@ -3,16 +3,15 @@ import path from "node:path"
 import { codeToHtml } from "shiki"
 
 import type { Base } from "@/components/markdown/base-switch/bases"
-import { treePath } from "../../scripts/build-registry-variants.mjs"
+import { BASES_DIR } from "../../scripts/build-registry-variants.mjs"
 
-const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
 // Tests are ours, not part of what users copy: they import vitest and
 // testing-library, which the user's app may not have.
 const EXCLUDED_FILES = ["README.md", "__tests__"]
 
 export type ManualInstallationFile = {
-  /** Path relative to `src/components/niko-table`, also the JSON endpoint id. */
+  /** Path relative to the base's `niko-table` tree, also the JSON endpoint id. */
   id: string
   /** Path as the user should create it in their own project. */
   path: string
@@ -60,8 +59,8 @@ async function readComponentFiles(
 export async function getManualInstallationFiles(
   base: Base,
 ): Promise<ManualInstallationFile[]> {
-  // Base UI installs the source; every other base its own tree.
-  const dir = treePath(base, "src/components/niko-table/") ?? COMPONENTS_DIR
+  // Every base installs its own tree.
+  const dir = `${BASES_DIR}/${base}/niko-table`
   return readComponentFiles(dir, dir)
 }
 
