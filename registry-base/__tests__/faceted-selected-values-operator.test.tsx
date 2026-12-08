@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react"
+import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
 import {
@@ -55,5 +55,26 @@ describe("useTableFacetedFilter selected values", () => {
     const { result } = renderHook(() => useTableFacetedFilter({ column }))
 
     expect([...result.current.selectedValues]).toEqual(["apple"])
+  })
+
+  it("does not overwrite a non-eq/in filter when an option is selected", () => {
+    const setFilterValue = vi.fn()
+    const column = createColumn(
+      makeExtendedFilter(FILTER_OPERATORS.NOT_IN, ["apple"]),
+    )
+    column.setFilterValue = setFilterValue
+
+    const { result } = renderHook(() =>
+      useTableFacetedFilter({
+        column,
+        multiple: true,
+      }),
+    )
+
+    act(() => {
+      result.current.onItemSelect({ label: "Samsung", value: "samsung" }, false)
+    })
+
+    expect(setFilterValue).not.toHaveBeenCalled()
   })
 })

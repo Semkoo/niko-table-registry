@@ -108,6 +108,17 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
     (option: Option, isSelected: boolean) => {
       if (!column) return
 
+      if (
+        columnFilterValue &&
+        typeof columnFilterValue === "object" &&
+        !Array.isArray(columnFilterValue) &&
+        "operator" in columnFilterValue &&
+        columnFilterValue.operator !== FILTER_OPERATORS.EQ &&
+        columnFilterValue.operator !== FILTER_OPERATORS.IN
+      ) {
+        return
+      }
+
       if (multiple) {
         const newSelectedValues = new Set(selectedValues)
         if (isSelected) {
@@ -155,7 +166,7 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
         }
       }
     },
-    [column, multiple, selectedValues, onValueChange],
+    [column, columnFilterValue, multiple, selectedValues, onValueChange],
   )
 
   const onReset = React.useCallback(
