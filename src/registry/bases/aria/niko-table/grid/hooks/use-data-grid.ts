@@ -139,26 +139,30 @@ function historyReducer<TRow extends { id: string }>(
       // A non-undoable row update: re-settling derived state (e.g. validation
       // status folded onto cells after an edit) must NOT push a history entry
       // or clear the redo stack, or undo/redo would step through the settle
-      // instead of the user's actual edits. Past/future are left untouched…
+      // instead of the user's actual edits.
       const next = action.updater(state.rows)
       if (isSameRowList(state.rows, next)) return state // converged → no change, no seq bump
-      // …unless the settle added or removed rows (e.g. a server page load):
+      // Apply the same settle to history snapshots so undo/redo cannot restore
+      // stale derived state (for example, a cell valid under an old column
+      // type). When the settle added or removed rows (e.g. a server page load):
       // older snapshots lack those rows, so undoing into one would drop them
       // and a change tracker would report them deleted. Apply the same
       // settle to every snapshot instead, so undo keeps the user's edits AND
-      // the loaded rows. Cost: one pass per snapshot, on id changes only.
-      if (!hasSameIds(state.rows, next)) {
-        // Trim to the budget for the new row count first: expanding every
-        // snapshot of a big load would hold far more than the budget.
-        const depth = historyDepth(next.length)
-        return {
-          rows: next,
-          past: state.past.slice(-depth).map(action.updater),
-          future: state.future.slice(0, depth).map(action.updater),
-          lastCommit: { kind: "bulk", seq },
-        }
+      // the loaded rows. Trim to the budget for the new row count first when
+      // ids change.
+      const idsChanged = !hasSameIds(state.rows, next)
+      const depth = idsChanged ? historyDepth(next.length) : null
+      return {
+        rows: next,
+        past: (depth === null ? state.past : state.past.slice(-depth)).map(
+          action.updater,
+        ),
+        future: (depth === null
+          ? state.future
+          : state.future.slice(0, depth)
+        ).map(action.updater),
+        lastCommit: { kind: "bulk", seq },
       }
-      return { ...state, rows: next, lastCommit: { kind: "bulk", seq } }
     }
     case "undo": {
       if (state.past.length === 0) return state
@@ -236,8 +240,8 @@ export interface UseDataGrid<TRow extends GridRow> {
    * Replace the whole rows array (paste expand + fill, sort, etc.). Undoable by
    * default; pass `{ history: false }` to re-settle derived state (validation)
    * without pushing an undo entry or clearing the redo stack. If such an
-   * update adds or removes rows (a server page load), the updater also runs on
-   * every undo/redo snapshot, so keep it a pure function of the rows it gets.
+   * update, the updater also runs on every undo/redo snapshot, so keep it a
+   * pure function of the rows it gets.
    */
   updateRows: (
     updater: (rows: TRow[]) => TRow[],
