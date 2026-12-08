@@ -16,10 +16,7 @@ import { cn } from "@/lib/utils"
 import { useDataTable } from "./data-table-context"
 import { TableRow, TableBody, TableCell } from "@/components/ui/table"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
 import { getCommonPinningStyles } from "../lib/styles"
@@ -278,10 +275,6 @@ export function DataTableDndBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
-    renderRowContextMenu,
-    children,
-  )
 
   // Capture / restore table inline sizing when resize turns on (same as
   // `DataTableBody`) so `w-full` cannot compress columns while dragging.
@@ -353,7 +346,7 @@ export function DataTableDndBody<TData extends RowData>({
               isSelected={row.getIsSelected()}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
-              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
               renderRowContextMenu={
                 resolvedRenderRowContextMenu as
                   ((row: unknown) => React.ReactNode) | undefined

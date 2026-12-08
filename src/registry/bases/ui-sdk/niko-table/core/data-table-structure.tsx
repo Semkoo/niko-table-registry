@@ -25,10 +25,7 @@ import React from "react"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { resolveGroupedRowsSlot } from "../components/data-table-grouped-rows"
 import { GroupedBodyRow } from "./data-table-grouped-row"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
@@ -491,10 +488,6 @@ export function DataTableBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
-    renderRowContextMenu,
-    children,
-  )
 
   // Composable path: group rows render only when `<DataTableGroupedRows>` is
   // nested in the body. Its presence is also what feature detection reads to
@@ -605,7 +598,7 @@ export function DataTableBody<TData extends RowData>({
                 isSelected={row.getIsSelected()}
                 columnWidths={columnWidths}
                 columnLayoutSignature={columnLayoutSignature}
-                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
                 isRowFlashing={flashingRowIds.has(row.id)}
                 flashingCellKeys={flashingCellKeys}
                 renderRowContextMenu={

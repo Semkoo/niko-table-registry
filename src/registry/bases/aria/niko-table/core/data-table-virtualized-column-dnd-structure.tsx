@@ -33,10 +33,7 @@ import {
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { createScrollHandler } from "../lib/create-scroll-handler"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
@@ -536,10 +533,6 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
-    renderRowContextMenu,
-    children,
-  )
 
   // Stable wrapper for the virtualizer's measure ref so it doesn't
   // invalidate the memoized row on every parent render. See
@@ -584,7 +577,7 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
             measureRef={stableMeasureElement}
             columnSizingEnabled={resizing}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             renderRowContextMenu={resolvedRenderRowContextMenu}
           />
         )

@@ -25,10 +25,7 @@ import { cn } from "@/lib/utils"
 import { useDataTable } from "./data-table-context"
 import { TableRow, TableBody, TableCell } from "@/components/ui/table"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { createScrollHandler } from "../lib/create-scroll-handler"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
@@ -551,10 +548,6 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
-    renderRowContextMenu,
-    children,
-  )
 
   // Stable wrapper around the virtualizer's measure callback (see
   // `DataTableVirtualizedBody` for full rationale — `measureElement`
@@ -601,7 +594,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
               measureRef={stableMeasureElement}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
-              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
               renderRowContextMenu={resolvedRenderRowContextMenu}
             />
           )
