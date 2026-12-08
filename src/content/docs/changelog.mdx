@@ -40,6 +40,7 @@ The short version of each release. For every technical detail, see the [full cha
   - **React Aria and UI SDK:** the folder is now `adapters/`. Reinstall all your Niko Table items together.
     - Its `CommandItem` no longer hides shadcn's extra check for you. In your own code, add the `command-shortcut` span above.
   - Our source on GitHub imports from `components/ui` too, so it reads like the code you install.
+  - Every Niko Table file on GitHub now works copied as is into a Base UI project. No helper file is missing.
   - Code examples and manual install files on this site follow the base you pick.
 - **React Aria is no longer marked experimental.** shadcn treats it as a main base, and so do we.
   - The [known gaps](/getting-started/installation) are still listed.
@@ -52,8 +53,9 @@ The short version of each release. For every technical detail, see the [full cha
 - **Better for search engines and AI assistants.** The sitemap now says when each page last changed. [llms.txt](/llms.txt) lists every page, Niko Grid included, and [llms-full.txt](/llms-full.txt) has every docs page in one file. AI agents may now read the registry files. `niko-table.com/docs` and `niko-table.com/sitemap.xml` take you to the right place.
 - **Shorter page addresses.** Docs pages no longer end with a slash: `niko-table.com/examples/basic-table` instead of `niko-table.com/examples/basic-table/`. Old links and bookmarks still work and take you straight to the page.
 - **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation) before your next install or update. Tables already in your project keep working.
-- **Radix has its own build.** The `new-york`, `new-york-v4`, `default` and `radix-*` styles install it.
+- **Radix has its own build.** The `new-york`, `new-york-v4` and `radix-*` styles install it.
   - Nothing to do if you use the `registries` line.
+- **The old `default` style is not supported.** shadcn retired it, and its button, select and dropdown menu lack sizes the table uses. [How to switch](/getting-started/installation#prerequisites)
 - **Menu headings sit in a group.** Column and filter menus wrap their headings in a menu group, as Base UI requires.
   - Nothing changes on Radix.
 - **Newer table styles.** The table's styles now match shadcn's current Base UI table.
