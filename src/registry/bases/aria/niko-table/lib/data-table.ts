@@ -122,14 +122,10 @@ function collapseSameColumnEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
   const groups = new Map<string, ExtendedColumnFilter<TData>[]>()
-  const indicesById = new Map<string, number[]>()
-  filters.forEach((filter, index) => {
+  filters.forEach(filter => {
     const group = groups.get(filter.id) ?? []
     group.push(filter)
     groups.set(filter.id, group)
-    const indices = indicesById.get(filter.id) ?? []
-    indices.push(index)
-    indicesById.set(filter.id, indices)
   })
 
   const emitted = new Set<string>()
@@ -146,7 +142,16 @@ function collapseSameColumnEqualityFilters<TData>(
     // mixed-filter evaluator relies on: e.g. "brand=A AND category=C OR
     // brand=B" ((A ∧ C) ∨ B) must not become "brand IN (A,B) AND category=C"
     // ((A ∨ B) ∧ C).
-    const indices = indicesById.get(filter.id) ?? []
+    const activeFilters = filters.filter(
+      member => !isPendingEqualityFilter(member),
+    )
+    const activeIndicesById = new Map<string, number[]>()
+    activeFilters.forEach((member, index) => {
+      const indices = activeIndicesById.get(member.id) ?? []
+      indices.push(index)
+      activeIndicesById.set(member.id, indices)
+    })
+    const indices = activeIndicesById.get(filter.id) ?? []
     const firstIndex = indices[0]
     const lastIndex = indices[indices.length - 1]
     const contiguous =
@@ -157,15 +162,18 @@ function collapseSameColumnEqualityFilters<TData>(
     const hasOrNeighbourBefore =
       firstIndex === undefined ||
       firstIndex === 0 ||
-      filters[firstIndex].joinOperator === JOIN_OPERATORS.OR
+      activeFilters[firstIndex].joinOperator === JOIN_OPERATORS.OR
     const hasOrNeighbourAfter =
       lastIndex === undefined ||
-      lastIndex === filters.length - 1 ||
-      filters[lastIndex + 1]?.joinOperator === JOIN_OPERATORS.OR
+      lastIndex === activeFilters.length - 1 ||
+      activeFilters[lastIndex + 1]?.joinOperator === JOIN_OPERATORS.OR
     const neighboursJoinWithOr = hasOrNeighbourBefore && hasOrNeighbourAfter
+    const cameFromExpandedIn =
+      mergeable.length > 1 &&
+      mergeable.every(member => member.filterId.startsWith(`${filter.id}-in-`))
     const collapsible =
       contiguous &&
-      neighboursJoinWithOr &&
+      (neighboursJoinWithOr || cameFromExpandedIn) &&
       mergeable.length > 1 &&
       group.every(member => EQUALITY_OPERATORS.has(member.operator))
 

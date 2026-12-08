@@ -176,6 +176,47 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
     })
   })
 
+  it("round-trips an expanded IN filter with an AND neighbour", () => {
+    const inFilter: ExtendedColumnFilter<Row> = {
+      id: "brand",
+      value: ["apple", "samsung"],
+      variant: FILTER_VARIANTS.MULTI_SELECT,
+      operator: FILTER_OPERATORS.IN,
+      filterId: "brand-in",
+      joinOperator: JOIN_OPERATORS.AND,
+    }
+
+    const expanded = expandMergedEqualityFilters([
+      inFilter,
+      eq("category", "clothing", JOIN_OPERATORS.AND),
+    ])
+    const result = processFiltersForLogic(expanded)
+
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters.find(f => f.id === "brand")).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
+  })
+
+  it("ignores an empty pending AND row when checking merge neighbours", () => {
+    const filters = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+      eq("brand", "", JOIN_OPERATORS.AND),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.shouldUseGlobalFilter).toBe(false)
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters[0]).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
+    expect(result.processedFilters[1].value).toBe("")
+  })
+
   it("round-trips to a faceted dropdown showing both values selected", () => {
     // Reproduces the reported bug end-to-end: menu OR pair -> handler write ->
     // faceted `selectedValues` derivation (from table-faceted-filter.tsx).
