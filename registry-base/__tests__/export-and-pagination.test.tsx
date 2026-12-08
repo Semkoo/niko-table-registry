@@ -5,6 +5,12 @@
  *   unless `defaultPageSize` is passed.
  */
 import { act, render, screen, waitFor } from "@testing-library/react"
+import {
+  functionalUpdate,
+  type PaginationState,
+  type Updater,
+} from "@tanstack/react-table"
+import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
@@ -42,6 +48,31 @@ function PageIndexProbe() {
         {table.state.pagination.pageIndex}
       </output>
     </>
+  )
+}
+
+function ControlledLoadingPaginationTable() {
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 2,
+    pageSize: 10,
+  })
+
+  const handlePaginationChange = (updater: Updater<PaginationState>) => {
+    setPagination(previous => functionalUpdate(updater, previous))
+  }
+
+  return (
+    <DataTableRoot
+      data={[]}
+      columns={columns}
+      state={{ pagination }}
+      onPaginationChange={handlePaginationChange}
+      isLoading
+      config={{ enablePagination: true }}
+    >
+      <DataTablePagination />
+      <PageIndexProbe />
+    </DataTableRoot>
   )
 }
 
@@ -112,6 +143,14 @@ describe("pagination page clamping", () => {
     await waitFor(() => {
       expect(screen.getByTestId("page-index").textContent).toBe("0")
       expect(screen.getByText("1-6 of 6 items")).toBeTruthy()
+    })
+  })
+
+  it("keeps a controlled URL page while loading empty data", async () => {
+    render(<ControlledLoadingPaginationTable />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("2")
     })
   })
 })

@@ -888,7 +888,7 @@ function DataTableRootInternal<TData extends RowData>({
   const table = useTable<DataTableFeatures, TData>(tableOptions)
 
   React.useEffect(() => {
-    if (detectFeatures.manualPagination) return
+    if (table.options.manualPagination || isLoading) return
     const pageIndex = table.state.pagination.pageIndex
     const pageCount = table.getPageCount()
     if (pageIndex > 0 && pageIndex >= pageCount) {
@@ -896,10 +896,11 @@ function DataTableRootInternal<TData extends RowData>({
     }
   }, [
     table,
+    isLoading,
     data,
     controlledColumnFilters,
     controlledGlobalFilter,
-    detectFeatures.manualPagination,
+    table.options.manualPagination,
   ])
 
   // Fire `onRowSelection` when the selection changes (not on mount). Watch
