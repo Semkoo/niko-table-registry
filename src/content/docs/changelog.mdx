@@ -88,7 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
-- **Repeated filters keep their meaning.** The [advanced filter menu](/examples/advanced-table) no longer merges a same-column filter run across an AND rule, so mixed AND/OR filters keep matching the intended rows.
+- **Repeated filters keep their meaning.** The [advanced filter menu](/examples/advanced-table) shows a multi-select "is any of" rule as one row, so adding a category AND rule does not turn it into unintended OR logic.
 - **Row context menus now follow live permissions.** A `DataTableRowContextMenuSlot enabledFor` predicate updates as soon as outside state changes, instead of leaving previously locked or unlocked rows stale. See the [row context menu example](/examples/row-context-menu-table).
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.

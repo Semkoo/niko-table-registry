@@ -176,9 +176,16 @@ function collapseSameColumnEqualityFilters<TData>(
       lastIndex === activeFilters.length - 1 ||
       activeFilters[lastIndex + 1]?.joinOperator === JOIN_OPERATORS.OR
     const neighboursJoinWithOr = hasOrNeighbourBefore && hasOrNeighbourAfter
+    const runJoinsOnlyAnd =
+      indices.length > 1 &&
+      indices
+        .slice(1)
+        .every(
+          index => activeFilters[index]?.joinOperator === JOIN_OPERATORS.AND,
+        )
     const collapsible =
       contiguous &&
-      neighboursJoinWithOr &&
+      (runJoinsOnlyAnd || neighboursJoinWithOr) &&
       mergeable.length > 1 &&
       mergeable.length === activeGroup.length
 
@@ -231,57 +238,7 @@ function collapseSameColumnEqualityFilters<TData>(
 export function expandMergedEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
-  const isExpandable = (filter: ExtendedColumnFilter<TData>) =>
-    filter.operator === FILTER_OPERATORS.IN &&
-    Array.isArray(filter.value) &&
-    filter.value.length > 0
-
-  if (!filters.some(isExpandable)) return filters
-
-  const activeFilters = filters.filter(member => !isFilterInactive(member))
-  const activeFilterIndex = new Map<ExtendedColumnFilter<TData>, number>()
-  activeFilters.forEach((filter, index) => {
-    activeFilterIndex.set(filter, index)
-  })
-
-  const result: ExtendedColumnFilter<TData>[] = []
-  let expandedAny = false
-  for (const filter of filters) {
-    if (!isExpandable(filter)) {
-      result.push(filter)
-      continue
-    }
-    const activeIndex = activeFilterIndex.get(filter)
-    const canSplitSafely =
-      activeIndex !== undefined &&
-      activeFilters[activeIndex] !== undefined &&
-      (activeIndex === 0 ||
-        activeFilters[activeIndex].joinOperator === JOIN_OPERATORS.OR) &&
-      (activeIndex === activeFilters.length - 1 ||
-        activeFilters[activeIndex + 1]?.joinOperator === JOIN_OPERATORS.OR)
-
-    if (!canSplitSafely) {
-      result.push(filter)
-      continue
-    }
-
-    expandedAny = true
-    const values = filter.value as string[]
-    values.forEach((value, index) => {
-      result.push({
-        ...filter,
-        value,
-        variant: FILTER_VARIANTS.SELECT,
-        operator: FILTER_OPERATORS.EQ,
-        filterId: `${filter.id}-in-${value}`,
-        joinOperator:
-          index === 0
-            ? (filter.joinOperator ?? JOIN_OPERATORS.AND)
-            : JOIN_OPERATORS.OR,
-      })
-    })
-  }
-  return expandedAny ? result : filters
+  return filters
 }
 
 /**

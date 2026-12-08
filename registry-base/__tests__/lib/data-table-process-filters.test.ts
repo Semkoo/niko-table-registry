@@ -176,6 +176,50 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
     })
   })
 
+  it("collapses a same-column run joined only by AND with a category AND neighbour", () => {
+    const filters = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      eq("brand", "samsung", JOIN_OPERATORS.AND),
+      eq("category", "clothing", JOIN_OPERATORS.AND),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters.find(f => f.id === "brand")).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
+    expect(
+      result.processedFilters.find(f => f.id === "category"),
+    ).toMatchObject({
+      value: "clothing",
+    })
+  })
+
+  it("keeps a faceted IN plus category AND filter local", () => {
+    const filters: ExtendedColumnFilter<Row>[] = [
+      {
+        id: "brand",
+        value: ["nike", "adidas"],
+        variant: FILTER_VARIANTS.MULTI_SELECT,
+        operator: FILTER_OPERATORS.IN,
+        filterId: "brand-in",
+        joinOperator: JOIN_OPERATORS.AND,
+      },
+      eq("category", "clothing", JOIN_OPERATORS.AND),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.shouldUseGlobalFilter).toBe(false)
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters[0]).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["nike", "adidas"],
+    })
+  })
+
   it("round-trips an expanded IN filter with an AND neighbour", () => {
     const inFilter: ExtendedColumnFilter<Row> = {
       id: "brand",
@@ -327,7 +371,7 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
 })
 
 describe("expandMergedEqualityFilters — menu display rows", () => {
-  it("expands a merged IN entry into one 'is' row per value, OR-joined", () => {
+  it("keeps a merged IN entry as one 'is any of' row", () => {
     const collapsed = processFiltersForLogic([
       eq("brand", "samsung", JOIN_OPERATORS.AND),
       eq("brand", "adidas", JOIN_OPERATORS.OR),
@@ -335,24 +379,14 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
 
     const rows = expandMergedEqualityFilters(collapsed)
 
-    expect(rows).toHaveLength(2)
+    expect(rows).toBe(collapsed)
+    expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
       id: "brand",
-      value: "samsung",
-      operator: FILTER_OPERATORS.EQ,
-      variant: FILTER_VARIANTS.SELECT,
-      joinOperator: JOIN_OPERATORS.AND, // first row inherits the group's join
+      value: ["samsung", "adidas"],
+      operator: FILTER_OPERATORS.IN,
+      variant: FILTER_VARIANTS.MULTI_SELECT,
     })
-    expect(rows[1]).toMatchObject({
-      id: "brand",
-      value: "adidas",
-      operator: FILTER_OPERATORS.EQ,
-      variant: FILTER_VARIANTS.SELECT,
-      joinOperator: JOIN_OPERATORS.OR,
-    })
-    // Stable identities across derive cycles (no remount churn)
-    expect(rows[0].filterId).toBe("brand-in-samsung")
-    expect(rows[1].filterId).toBe("brand-in-adidas")
   })
 
   it("keeps a merged IN entry when splitting would cross an AND neighbour", () => {
