@@ -14,7 +14,7 @@
 import React from "react"
 import { AlertCircle } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 
 export interface DataTableErrorBoundaryProps {
   /**
@@ -139,7 +139,7 @@ export class DataTableErrorBoundary extends React.Component<
               <Button
                 variant="outline"
                 size="sm"
-                onClick={this.handleReset}
+                onPress={this.handleReset}
                 className="mt-2 w-fit"
               >
                 {resetButtonText}

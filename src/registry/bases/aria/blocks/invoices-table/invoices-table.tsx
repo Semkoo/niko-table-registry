@@ -98,8 +98,8 @@ function MarkPaidItem({ markPaid }: Pick<Actions, "markPaid">) {
   const invoice = useDataTableRow<Invoice>()
   return (
     <RowMenuItem
-      disabled={!canMarkPaid(invoice)}
-      onClick={() => markPaid([invoice])}
+      isDisabled={!canMarkPaid(invoice)}
+      onAction={() => markPaid([invoice])}
     >
       Mark as paid
     </RowMenuItem>
@@ -110,8 +110,8 @@ function SendReminderItem({ remind }: Pick<Actions, "remind">) {
   const invoice = useDataTableRow<Invoice>()
   return (
     <RowMenuItem
-      disabled={!canMarkPaid(invoice)}
-      onClick={() => remind(invoice)}
+      isDisabled={!canMarkPaid(invoice)}
+      onAction={() => remind(invoice)}
     >
       Send reminder
     </RowMenuItem>
@@ -121,7 +121,7 @@ function SendReminderItem({ remind }: Pick<Actions, "remind">) {
 function CopyLinkItem({ copyLink }: Pick<Actions, "copyLink">) {
   const invoice = useDataTableRow<Invoice>()
   return (
-    <RowMenuItem onClick={() => copyLink(invoice)}>
+    <RowMenuItem onAction={() => copyLink(invoice)}>
       Copy invoice link
     </RowMenuItem>
   )
@@ -132,8 +132,8 @@ function VoidItem({ voidInvoices }: Pick<Actions, "voidInvoices">) {
   return (
     <RowMenuItem
       variant="destructive"
-      disabled={!canVoid(invoice)}
-      onClick={() => voidInvoices([invoice])}
+      isDisabled={!canVoid(invoice)}
+      onAction={() => voidInvoices([invoice])}
     >
       Void invoice
     </RowMenuItem>

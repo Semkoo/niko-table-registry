@@ -73,12 +73,12 @@ type Actions = {
  */
 function ViewDetailsItem({ view }: Pick<Actions, "view">) {
   const log = useDataTableRow<RequestLog>()
-  return <RowMenuItem onClick={() => view(log)}>View details</RowMenuItem>
+  return <RowMenuItem onAction={() => view(log)}>View details</RowMenuItem>
 }
 
 function CopyRequestIdItem({ copyId }: Pick<Actions, "copyId">) {
   const log = useDataTableRow<RequestLog>()
-  return <RowMenuItem onClick={() => copyId(log)}>Copy request ID</RowMenuItem>
+  return <RowMenuItem onAction={() => copyId(log)}>Copy request ID</RowMenuItem>
 }
 
 function FilterByPathItem({
@@ -90,8 +90,8 @@ function FilterByPathItem({
   const { table } = useDataTable<RequestLog>()
   return (
     <RowMenuItem
-      disabled={table.state.globalFilter === log.path}
-      onClick={() => {
+      isDisabled={table.state.globalFilter === log.path}
+      onAction={() => {
         table.setGlobalFilter(log.path)
         onFiltered(log.path)
       }}

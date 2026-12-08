@@ -11,7 +11,7 @@
  */
 
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
 interface DataTableSelectionBarProps {
@@ -45,7 +45,7 @@ export const DataTableSelectionBar = React.memo(function DataTableSelectionBar({
             <Button
               variant="ghost"
               size="sm"
-              onClick={onClear}
+              onPress={onClear}
               className="h-7 px-2 text-xs"
             >
               Clear

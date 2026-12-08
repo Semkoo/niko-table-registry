@@ -55,9 +55,9 @@ function PlayerRowMenu({
   const player = useDataTableRow<Player>()
   return (
     <>
-      <RowMenuItem onClick={() => onView(player)}>View profile</RowMenuItem>
+      <RowMenuItem onAction={() => onView(player)}>View profile</RowMenuItem>
       <RowMenuSeparator />
-      <RowMenuItem variant="destructive" onClick={() => onRemove(player)}>
+      <RowMenuItem variant="destructive" onAction={() => onRemove(player)}>
         Remove player
       </RowMenuItem>
     </>

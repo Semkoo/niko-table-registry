@@ -83,14 +83,14 @@ type Actions = {
 function ViewDetailsItem({ view }: Pick<Actions, "view">) {
   const transaction = useDataTableRow<Transaction>()
   return (
-    <RowMenuItem onClick={() => view(transaction)}>View details</RowMenuItem>
+    <RowMenuItem onAction={() => view(transaction)}>View details</RowMenuItem>
   )
 }
 
 function CopyTransactionIdItem({ copyId }: Pick<Actions, "copyId">) {
   const transaction = useDataTableRow<Transaction>()
   return (
-    <RowMenuItem onClick={() => copyId(transaction)}>
+    <RowMenuItem onAction={() => copyId(transaction)}>
       Copy transaction ID
     </RowMenuItem>
   )
@@ -102,7 +102,10 @@ function ShowOnlyCategoryItem({ onlyCategory }: Pick<Actions, "onlyCategory">) {
   const current = selectedValues(table.state.columnFilters, "category")
   const already = current.length === 1 && current[0] === transaction.category
   return (
-    <RowMenuItem disabled={already} onClick={() => onlyCategory(transaction)}>
+    <RowMenuItem
+      isDisabled={already}
+      onAction={() => onlyCategory(transaction)}
+    >
       Show only {transaction.category}
     </RowMenuItem>
   )

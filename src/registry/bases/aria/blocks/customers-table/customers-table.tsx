@@ -75,7 +75,7 @@ import { AddCustomerSheet, type NewCustomer } from "./add-customer-sheet"
 function ViewCustomerItem({ onView }: { onView: (c: Customer) => void }) {
   const customer = useDataTableRow<Customer>()
   return (
-    <RowMenuItem onClick={() => onView(customer)}>View customer</RowMenuItem>
+    <RowMenuItem onAction={() => onView(customer)}>View customer</RowMenuItem>
   )
 }
 
@@ -83,7 +83,7 @@ function CopyEmailItem({ onCopied }: { onCopied: (c: Customer) => void }) {
   const customer = useDataTableRow<Customer>()
   return (
     <RowMenuItem
-      onClick={() => {
+      onAction={() => {
         void navigator.clipboard?.writeText(customer.email)
         onCopied(customer)
       }}
@@ -102,8 +102,8 @@ function CancelSubscriptionItem({
   return (
     <RowMenuItem
       variant="destructive"
-      disabled={customer.status === "churned"}
-      onClick={() => onCancel(customer)}
+      isDisabled={customer.status === "churned"}
+      onAction={() => onCancel(customer)}
     >
       Cancel subscription
     </RowMenuItem>

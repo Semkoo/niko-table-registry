@@ -52,23 +52,23 @@ export function GridRowMenu() {
       {clipboard && (
         <>
           <RowMenuItem
-            onClick={clipboard.copySelection}
-            disabled={!hasSelection}
+            onAction={clipboard.copySelection}
+            isDisabled={!hasSelection}
           >
             <Copy className="size-4" />
             Copy
           </RowMenuItem>
           <RowMenuItem
-            onClick={clipboard.cutSelection}
-            disabled={!hasSelection}
+            onAction={clipboard.cutSelection}
+            isDisabled={!hasSelection}
           >
             <Scissors className="size-4" />
             Cut
           </RowMenuItem>
           {clipboard.canPaste && (
             <RowMenuItem
-              onClick={clipboard.pasteFromClipboard}
-              disabled={!hasSelection}
+              onAction={clipboard.pasteFromClipboard}
+              isDisabled={!hasSelection}
             >
               <ClipboardPaste className="size-4" />
               Paste
@@ -77,23 +77,23 @@ export function GridRowMenu() {
           <RowMenuSeparator />
         </>
       )}
-      <RowMenuItem onClick={insertRowsAbove} disabled={!hasSelection}>
+      <RowMenuItem onAction={insertRowsAbove} isDisabled={!hasSelection}>
         <ArrowUpToLine className="size-4" />
         Insert rows above
       </RowMenuItem>
-      <RowMenuItem onClick={insertRowsBelow} disabled={!hasSelection}>
+      <RowMenuItem onAction={insertRowsBelow} isDisabled={!hasSelection}>
         <ArrowDownToLine className="size-4" />
         Insert rows below
       </RowMenuItem>
       <RowMenuSeparator />
-      <RowMenuItem onClick={clearSelection} disabled={!hasSelection}>
+      <RowMenuItem onAction={clearSelection} isDisabled={!hasSelection}>
         <Eraser className="size-4" />
         Clear contents
       </RowMenuItem>
       <RowMenuItem
         variant="destructive"
-        onClick={deleteSelectedRows}
-        disabled={!hasSelection}
+        onAction={deleteSelectedRows}
+        isDisabled={!hasSelection}
       >
         <Trash2 className="size-4" />
         Delete rows

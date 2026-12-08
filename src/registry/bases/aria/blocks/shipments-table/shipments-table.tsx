@@ -80,7 +80,9 @@ type Actions = {
 function CopyIdItem({ copyId }: Pick<Actions, "copyId">) {
   const shipment = useDataTableRow<Shipment>()
   return (
-    <RowMenuItem onClick={() => copyId(shipment)}>Copy tracking ID</RowMenuItem>
+    <RowMenuItem onAction={() => copyId(shipment)}>
+      Copy tracking ID
+    </RowMenuItem>
   )
 }
 
@@ -88,8 +90,8 @@ function MarkDeliveredItem({ markDelivered }: Pick<Actions, "markDelivered">) {
   const shipment = useDataTableRow<Shipment>()
   return (
     <RowMenuItem
-      disabled={shipment.status === "delivered"}
-      onClick={() => markDelivered(shipment)}
+      isDisabled={shipment.status === "delivered"}
+      onAction={() => markDelivered(shipment)}
     >
       Mark delivered
     </RowMenuItem>
@@ -101,10 +103,10 @@ function FlagExceptionItem({ flagException }: Pick<Actions, "flagException">) {
   return (
     <RowMenuItem
       variant="destructive"
-      disabled={
+      isDisabled={
         shipment.status === "delivered" || shipment.status === "exception"
       }
-      onClick={() => flagException(shipment)}
+      onAction={() => flagException(shipment)}
     >
       Flag exception
     </RowMenuItem>

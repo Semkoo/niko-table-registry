@@ -80,7 +80,10 @@ const canShip = (order: Order) =>
 function MarkShippedItem({ onShip }: { onShip: (ids: string[]) => void }) {
   const order = useDataTableRow<Order>()
   return (
-    <RowMenuItem disabled={!canShip(order)} onClick={() => onShip([order.id])}>
+    <RowMenuItem
+      isDisabled={!canShip(order)}
+      onAction={() => onShip([order.id])}
+    >
       Mark as shipped
     </RowMenuItem>
   )
@@ -90,7 +93,7 @@ function CopyOrderIdItem({ onCopied }: { onCopied: (id: string) => void }) {
   const order = useDataTableRow<Order>()
   return (
     <RowMenuItem
-      onClick={() => {
+      onAction={() => {
         void navigator.clipboard?.writeText(order.id)
         onCopied(order.id)
       }}
@@ -105,8 +108,8 @@ function RefundItem({ onRefund }: { onRefund: (order: Order) => void }) {
   return (
     <RowMenuItem
       variant="destructive"
-      disabled={order.payment !== "paid"}
-      onClick={() => onRefund(order)}
+      isDisabled={order.payment !== "paid"}
+      onAction={() => onRefund(order)}
     >
       Refund order
     </RowMenuItem>

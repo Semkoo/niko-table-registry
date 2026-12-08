@@ -10,7 +10,7 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
-} from "@/components/niko-table/adapters/context-menu"
+} from "@/components/ui/context-menu"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -19,7 +19,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 /**
  * Composable row menu for niko-table — the shadcn-style, write-once way to give
@@ -33,9 +33,9 @@ import {
  *   const team = useDataTableRow<TeamRow>()
  *   return (
  *     <>
- *       <RowMenuItem onClick={() => onEdit(team)}>Edit</RowMenuItem>
+ *       <RowMenuItem onAction={() => onEdit(team)}>Edit</RowMenuItem>
  *       <RowMenuSeparator />
- *       <RowMenuItem variant="destructive" onClick={() => onDelete(team.id)}>
+ *       <RowMenuItem variant="destructive" onAction={() => onDelete(team.id)}>
  *         Delete
  *       </RowMenuItem>
  *     </>

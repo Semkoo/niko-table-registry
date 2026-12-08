@@ -81,8 +81,8 @@ function MoveToTopItem({ moveTo }: Pick<Actions, "moveTo">) {
   const { top } = React.useContext(LineContext)
   return (
     <RowMenuItem
-      disabled={issue.key === top}
-      onClick={() => moveTo(issue, "top")}
+      isDisabled={issue.key === top}
+      onAction={() => moveTo(issue, "top")}
     >
       Move to top
     </RowMenuItem>
@@ -94,8 +94,8 @@ function MoveToBottomItem({ moveTo }: Pick<Actions, "moveTo">) {
   const { bottom } = React.useContext(LineContext)
   return (
     <RowMenuItem
-      disabled={issue.key === bottom}
-      onClick={() => moveTo(issue, "bottom")}
+      isDisabled={issue.key === bottom}
+      onAction={() => moveTo(issue, "bottom")}
     >
       Move to bottom
     </RowMenuItem>
@@ -111,8 +111,8 @@ function StatusSubmenu({ setStatus }: Pick<Actions, "setStatus">) {
         {statusOptions.map(option => (
           <RowMenuItem
             key={option.value}
-            disabled={option.value === issue.status}
-            onClick={() => setStatus(issue, option.value as IssueStatus)}
+            isDisabled={option.value === issue.status}
+            onAction={() => setStatus(issue, option.value as IssueStatus)}
           >
             {option.label}
           </RowMenuItem>
@@ -125,7 +125,7 @@ function StatusSubmenu({ setStatus }: Pick<Actions, "setStatus">) {
 function RemoveItem({ remove }: Pick<Actions, "remove">) {
   const issue = useDataTableRow<Issue>()
   return (
-    <RowMenuItem variant="destructive" onClick={() => remove(issue)}>
+    <RowMenuItem variant="destructive" onAction={() => remove(issue)}>
       Remove from sprint
     </RowMenuItem>
   )

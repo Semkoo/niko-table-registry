@@ -92,6 +92,21 @@ export interface UseKeyboardShortcutOptions {
  * })
  * ```
  */
+/**
+ * True for an element the user types into. Checked on the event target and on
+ * the focused element: React Aria's Autocomplete (shadcn's Command) replays
+ * the keys typed in its search box on the list, so those events target the
+ * list while focus stays in the input.
+ */
+function isTextEntry(element: EventTarget | null) {
+  return (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLSelectElement ||
+    (element instanceof HTMLElement && element.isContentEditable)
+  )
+}
+
 export function useKeyboardShortcut({
   key,
   onTrigger,
@@ -146,12 +161,7 @@ export function useKeyboardShortcut({
 
     if (p.condition && !p.condition()) return
 
-    if (
-      event.target instanceof HTMLInputElement ||
-      event.target instanceof HTMLTextAreaElement ||
-      event.target instanceof HTMLSelectElement ||
-      (event.target as HTMLElement)?.isContentEditable
-    ) {
+    if (isTextEntry(event.target) || isTextEntry(document.activeElement)) {
       return
     }
 
@@ -223,12 +233,7 @@ export function useKeyboardShortcuts(shortcuts: UseKeyboardShortcutOptions[]) {
       if (condition && !condition()) continue
 
       // Skip if user is typing in an input field
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement ||
-        (event.target as HTMLElement)?.isContentEditable
-      ) {
+      if (isTextEntry(event.target) || isTextEntry(document.activeElement)) {
         continue
       }
 

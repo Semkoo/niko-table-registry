@@ -13,7 +13,7 @@ import { flexRender, type RowData } from "@tanstack/react-table"
 import { ChevronDown, ChevronRight } from "lucide-react"
 import type { ReactNode } from "react"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import type { DataTableCell } from "../types"
@@ -68,13 +68,12 @@ export function renderCellContent<TData extends RowData, TValue>(
       <div className="flex min-w-0 items-center gap-1">
         {canExpand ? (
           <Button
-            type="button"
             variant="ghost"
             size="icon"
             className={cn("size-7 shrink-0", "dark:text-muted-foreground")}
             aria-expanded={isExpanded}
             aria-label={isExpanded ? "Collapse group" : "Expand group"}
-            onClick={row.getToggleExpandedHandler()}
+            onPress={row.getToggleExpandedHandler()}
           >
             {isExpanded ? (
               <ChevronDown className="size-4" aria-hidden />

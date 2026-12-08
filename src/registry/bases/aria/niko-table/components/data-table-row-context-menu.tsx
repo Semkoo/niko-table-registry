@@ -1,12 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
+import { Pressable } from "react-aria-components"
 
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-} from "@/components/niko-table/adapters/context-menu"
+import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu"
 
 import { DataTableRowMenuScope } from "./data-table-row-menu"
 
@@ -18,9 +16,9 @@ export interface DataTableRowContextMenuProps {
    */
   row: unknown
   /**
-   * The `<TableRow>` element the menu anchors to. `ContextMenuTrigger`'s
-   * `render` merges the right-click listener onto this element, so no wrapper
-   * node is introduced and table markup (`<tbody> > <tr>`) stays valid.
+   * The `<TableRow>` element the menu anchors to. The right-click listener is
+   * merged onto this element, so no wrapper node is introduced and table
+   * markup (`<tbody> > <tr>`) stays valid.
    */
   trigger: React.ReactElement
   /**
@@ -60,27 +58,66 @@ export function DataTableRowContextMenu({
   children,
   className,
 }: DataTableRowContextMenuProps) {
+  // The point the user right-clicked; the menu is open while it is set.
+  const [point, setPoint] = React.useState<{ x: number; y: number } | null>(
+    null,
+  )
+  const rowElement = trigger as React.ReactElement<
+    React.HTMLAttributes<HTMLElement> & { "data-context-menu-open"?: string }
+  >
   // Keep the anchored row visually highlighted while its menu is open, so the
   // user can see which row they're acting on. We stamp `data-context-menu-open`
   // on the row element; the table's row/cell styles react to it the same way
   // they react to `data-state="selected"`.
-  const [open, setOpen] = React.useState(false)
-  const anchoredTrigger = open
-    ? React.cloneElement(
-        trigger as React.ReactElement<{ "data-context-menu-open"?: string }>,
-        { "data-context-menu-open": "" },
-      )
-    : trigger
+  const anchoredRow = React.cloneElement(rowElement, {
+    ...(point ? { "data-context-menu-open": "" } : {}),
+    onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
+      // The row's own handler runs first and may preventDefault to opt out.
+      rowElement.props.onContextMenu?.(event)
+      if (event.defaultPrevented) return
+      event.preventDefault()
+      setPoint({ x: event.clientX, y: event.clientY })
+    },
+  })
 
+  // shadcn's ContextMenuTrigger wants a pressable child; a pressable <tr>
+  // would block text selection and add a Tab stop per row. The menu anchors
+  // to a zero-size point at the pointer instead, mounted only while open.
   return (
-    <ContextMenu onOpenChange={setOpen}>
-      <ContextMenuTrigger render={anchoredTrigger} />
-      <ContextMenuContent className={className}>
-        <DataTableRowMenuScope row={row} surface="context">
-          {children}
-        </DataTableRowMenuScope>
-      </ContextMenuContent>
-    </ContextMenu>
+    <>
+      {anchoredRow}
+      {point
+        ? createPortal(
+            <ContextMenuTrigger
+              isOpen
+              onOpenChange={open => {
+                if (!open) setPoint(null)
+              }}
+            >
+              <Pressable>
+                <span
+                  role="button"
+                  aria-hidden
+                  tabIndex={-1}
+                  style={{
+                    position: "fixed",
+                    left: point.x,
+                    top: point.y,
+                    width: 0,
+                    height: 0,
+                  }}
+                />
+              </Pressable>
+              <ContextMenu autoFocus="first" offset={0} className={className}>
+                <DataTableRowMenuScope row={row} surface="context">
+                  {children}
+                </DataTableRowMenuScope>
+              </ContextMenu>
+            </ContextMenuTrigger>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }
 

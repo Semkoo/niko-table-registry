@@ -96,15 +96,15 @@ function RoleSubmenu({ setRole }: Pick<Actions, "setRole">) {
   const member = useDataTableRow<Member>()
   return (
     <RowMenuSub>
-      <RowMenuSubTrigger disabled={member.role === "owner"}>
+      <RowMenuSubTrigger isDisabled={member.role === "owner"}>
         Role
       </RowMenuSubTrigger>
       <RowMenuSubContent>
         {assignableRoles.map(option => (
           <RowMenuItem
             key={option.value}
-            disabled={option.value === member.role}
-            onClick={() => setRole(member, option.value as MemberRole)}
+            isDisabled={option.value === member.role}
+            onAction={() => setRole(member, option.value as MemberRole)}
           >
             {option.label}
           </RowMenuItem>
@@ -118,8 +118,8 @@ function ResendInviteItem({ resendInvite }: Pick<Actions, "resendInvite">) {
   const member = useDataTableRow<Member>()
   return (
     <RowMenuItem
-      disabled={member.status !== "invited"}
-      onClick={() => resendInvite(member)}
+      isDisabled={member.status !== "invited"}
+      onAction={() => resendInvite(member)}
     >
       Resend invite
     </RowMenuItem>
@@ -131,8 +131,8 @@ function SuspendItem({ setStatus }: Pick<Actions, "setStatus">) {
   const suspended = member.status === "suspended"
   return (
     <RowMenuItem
-      disabled={member.role === "owner" || member.status === "invited"}
-      onClick={() => setStatus(member, suspended ? "active" : "suspended")}
+      isDisabled={member.role === "owner" || member.status === "invited"}
+      onAction={() => setStatus(member, suspended ? "active" : "suspended")}
     >
       {suspended ? "Reactivate" : "Suspend"}
     </RowMenuItem>
@@ -144,8 +144,8 @@ function RemoveItem({ remove }: Pick<Actions, "remove">) {
   return (
     <RowMenuItem
       variant="destructive"
-      disabled={member.role === "owner"}
-      onClick={() => remove([member])}
+      isDisabled={member.role === "owner"}
+      onAction={() => remove([member])}
     >
       Remove member
     </RowMenuItem>

@@ -115,8 +115,10 @@ function AssignToMeItem({ assign }: Pick<Actions, "assign">) {
   const ticket = useDataTableRow<Ticket>()
   return (
     <RowMenuItem
-      disabled={ticket.assignee === CURRENT_AGENT || ticket.status === "solved"}
-      onClick={() => assign([ticket.id], CURRENT_AGENT)}
+      isDisabled={
+        ticket.assignee === CURRENT_AGENT || ticket.status === "solved"
+      }
+      onAction={() => assign([ticket.id], CURRENT_AGENT)}
     >
       Assign to me
     </RowMenuItem>
@@ -132,8 +134,8 @@ function PrioritySubmenu({ setPriority }: Pick<Actions, "setPriority">) {
         {priorityOptions.map(option => (
           <RowMenuItem
             key={option.value}
-            disabled={option.value === ticket.priority}
-            onClick={() =>
+            isDisabled={option.value === ticket.priority}
+            onAction={() =>
               setPriority(ticket.id, option.value as TicketPriority)
             }
           >
@@ -149,8 +151,8 @@ function SolveItem({ solve }: Pick<Actions, "solve">) {
   const ticket = useDataTableRow<Ticket>()
   return (
     <RowMenuItem
-      disabled={ticket.status === "solved"}
-      onClick={() => solve([ticket.id])}
+      isDisabled={ticket.status === "solved"}
+      onAction={() => solve([ticket.id])}
     >
       Mark as solved
     </RowMenuItem>

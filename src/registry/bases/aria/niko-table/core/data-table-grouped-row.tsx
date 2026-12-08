@@ -16,7 +16,7 @@ import { flexRender, type RowData } from "@tanstack/react-table"
 import { ChevronRight } from "lucide-react"
 import React from "react"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
@@ -60,7 +60,6 @@ export function DataTableGroupedRowCells() {
           content = (
             <div className="flex min-w-0 items-center gap-2">
               <Button
-                type="button"
                 variant="ghost"
                 size="icon-sm"
                 aria-expanded={isExpanded}
@@ -69,10 +68,9 @@ export function DataTableGroupedRowCells() {
                     ? `Collapse the ${groupLabel} group`
                     : `Expand the ${groupLabel} group`
                 }
-                onClick={event => {
-                  event.stopPropagation()
-                  toggle()
-                }}
+                // A press does not bubble `click` to the row, so the row's
+                // own click handler stays out of it.
+                onPress={toggle}
               >
                 <ChevronRight
                   className={cn(

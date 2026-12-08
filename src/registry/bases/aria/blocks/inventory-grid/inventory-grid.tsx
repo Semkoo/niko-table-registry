@@ -163,8 +163,8 @@ function DuplicateItem({
   const { grid } = useDataGridContext<GridRow>()
   return (
     <RowMenuItem
-      disabled={grid.rows.length >= grid.maxRows}
-      onClick={() => {
+      isDisabled={grid.rows.length >= grid.maxRows}
+      onAction={() => {
         const sku = makeSku()
         const name = rawOf(row, "name")
         const copy: GridRow = {
@@ -195,8 +195,8 @@ function DeleteItem({ announce }: { announce: (note: string) => void }) {
     <RowMenuItem
       variant="destructive"
       // The grid always keeps one row.
-      disabled={grid.rows.length <= 1}
-      onClick={() => {
+      isDisabled={grid.rows.length <= 1}
+      onAction={() => {
         grid.removeRow(row.id)
         announce(`Deleted ${rawOf(row, "name") || row.id}`)
       }}
