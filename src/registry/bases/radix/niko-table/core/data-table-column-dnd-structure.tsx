@@ -54,6 +54,8 @@ interface DndColumnBodyRowProps {
   columnSizingEnabled: boolean
   /** Column layout signature — invalidates React.memo on visibility/order/pinning change. */
   columnLayoutSignature: string
+  /** Column definitions reference — invalidates React.memo when same-id columns are rebuilt. */
+  columns: unknown[]
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -427,6 +429,7 @@ export function DataTableDndColumnBody<TData extends RowData>({
               isSelected={row.getIsSelected()}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
+              columns={columns}
               rowMemoKey={
                 getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
               }
