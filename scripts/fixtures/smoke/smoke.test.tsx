@@ -57,7 +57,8 @@ describe.each([
 
   it('shows the label "View" on the View button', () => {
     render(<Block />)
-    const view = screen.getByRole("combobox", { name: "Toggle columns" })
+    // A combobox on Base UI and Radix, a plain button on React Aria.
+    const view = screen.getByLabelText("Toggle columns")
     expect(view.textContent).toContain("View")
   })
 })
