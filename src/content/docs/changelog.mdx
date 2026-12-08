@@ -38,7 +38,7 @@ The short version of each release. For every technical detail, see the [full cha
     - On Radix, add `collisionPadding={5}` to your popover and dropdown menu content, so popups keep a gap from the screen edge.
     - If your `CommandItem` draws its own check, put `<span data-slot="command-shortcut" hidden />` inside it, so shadcn's extra check stays hidden.
   - **React Aria:** see "React Aria code uses React Aria's own props" below.
-  - **UI SDK:** the folder is now `adapters/`. Reinstall all your Niko Table items together.
+  - **UI SDK:** see "UI SDK code uses UI SDK's own props" below.
     - Its `CommandItem` no longer hides shadcn's extra check for you. In your own code, add the `command-shortcut` span above.
   - Our source on GitHub imports from `components/ui` too, so it reads like the code you install.
   - Every Niko Table file on GitHub now works copied as is into a Base UI project. No helper file is missing.
@@ -69,6 +69,14 @@ The short version of each release. For every technical detail, see the [full cha
   - Buttons take `onPress`, checkboxes `isSelected`, and popups `placement`, as in shadcn's React Aria components.
   - Row menu pieces take `onAction` and `isDisabled`.
   - Short code snippets on docs pages are written for Base UI. On React Aria, open the example's Code tab.
+- **UI SDK code uses UI SDK's own props.** This is a breaking change if you import from `components/niko-table/adapters/`. [Installation](/getting-started/installation#which-button-do-i-import)
+  - No install has an `adapters/` folder now, on any base.
+  - Reinstall all your Niko Table items together, in one command.
+  - Import shadcn components from your own `components/ui`.
+  - Delete `components/niko-table/adapters/` once nothing imports it.
+  - Menu items take `onSelect`, a partly checked checkbox takes `checked="indeterminate"`, and calendars take dates as text like `2026-03-05`.
+  - Short code snippets on docs pages show UI SDK code where it matches Base UI. Where it differs, open the example's Code tab.
+- **Fewer packages on UI SDK.** Date filters, the filter menu, the inline filter and the Niko Grid no longer install `react-day-picker` or `date-fns`.
 - **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl` and `serializeFiltersForUrl` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
   - Updating the filter menu or inline filter? Update `data-table` in the same command, or the build fails: `npx shadcn add @niko-table/data-table @niko-table/data-table-filter-menu --overwrite`.
 - **Deleting the last grid row.** In the [Niko Grid](/data-grid/introduction), deleting the last row now leaves one blank row, whether you delete one row or many.
@@ -79,6 +87,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Enter works in UI SDK menus.** Enter on a column menu item, a [Niko Grid](/data-grid/introduction) column menu item or an example's row menu item now runs it. Before, it only closed the menu. See the [advanced example](/examples/advanced-table).
+  - Shift+Enter adds a sort, like Shift+click.
+- **Typing in UI SDK column menus.** The search box and the number fields inside a column menu now keep every key you type, Space included. See the [faceted filter example](/examples/faceted-filter-table).
 - **React Aria grids keep focus.** In the [Niko Grid](/data-grid/introduction), closing a select or date editor puts focus back on the cell, so arrow keys work right away.
   - Clicking a checkbox cell now selects that cell too.
 - **React Aria selects have a name.** Screen readers now name the sort direction, page size and form selects in the [blocks](/blocks).

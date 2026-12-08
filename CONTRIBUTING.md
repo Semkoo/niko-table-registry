@@ -49,7 +49,6 @@ Like shadcn, each base has its own copy of the source: Base UI is `src/component
 
 - Apply every change to every tree, adjusting only what must differ for that base (for example `asChild` on Radix triggers instead of `render`).
 - Add or remove a file in every tree. `ui-imports-guard.test.ts` checks the file lists match.
-- UI SDK's copy still imports a few adapters from `registry-ui-sdk/`; they are being written into its files.
 
 ## Conventions
 
