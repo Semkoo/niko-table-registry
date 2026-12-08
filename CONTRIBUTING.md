@@ -158,8 +158,6 @@ Use this format for commits:
 
 For breaking changes, add `BREAKING CHANGE:` in the body or footer.
 
-Commit messages are validated on commit via commitlint. If a message is rejected, fix it and try again.
-
 ### Updating the changelogs
 
 There are two. Update both when a change is user-facing:
@@ -169,4 +167,4 @@ There are two. Update both when a change is user-facing:
 
 ## Requests for new components
 
-If you have a request for a new component, please open a discussion on GitHub. We'll be happy to help you out.
+If you have a request for a new component, please [open an issue](https://github.com/Semkoo/niko-table-registry/issues/new?template=feature_request.yaml) on GitHub. We'll be happy to help you out.

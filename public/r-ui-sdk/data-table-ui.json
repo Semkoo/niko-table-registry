@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "data-table-ui",
   "title": "Data Table UI (table.tsx)",
-  "description": "Shadcn table primitive extended with TableComponent and a keyboard-focusable scroll container (tabIndex={0}, WCAG 2.1.1). Optional when you already ship a compatible components/ui/table.tsx — install explicitly or via @niko-table/data-table. À-la-carte controls that only pull data-table-core do not install this file, so customized tables are not overwritten.",
+  "description": "Shadcn table primitive extended with TableComponent and a keyboard-focusable scroll container (tabIndex={0}, WCAG 2.1.1). Installed by data-table-core, so every Niko Table item brings it.",
   "files": [
     {
       "path": "src/components/ui/table.tsx",

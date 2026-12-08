@@ -336,7 +336,7 @@ export default function InlineEditTable() {
                   // React Aria's Button drops `title`; put it on the <button>.
                   render={domProps => <button {...domProps} title="Save" />}
                 >
-                  <Check className="h-3.5 w-3.5 text-green-600" />
+                  <Check className="h-3.5 w-3.5 text-success" />
                 </Button>
                 <Button
                   size="icon"
@@ -345,7 +345,7 @@ export default function InlineEditTable() {
                   onPress={cancel}
                   render={domProps => <button {...domProps} title="Cancel" />}
                 >
-                  <X className="h-3.5 w-3.5 text-red-600" />
+                  <X className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>
             )

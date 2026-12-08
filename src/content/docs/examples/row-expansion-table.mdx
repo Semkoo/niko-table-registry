@@ -27,9 +27,9 @@ Install the Niko Table core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
-This example also uses `card` and `separator` from Shadcn UI:
+This example also uses `badge`, `card` and `separator` from Shadcn UI:
 
-<CliCommandCode action="run" command="shadcn@latest add card separator" />
+<CliCommandCode action="run" command="shadcn@latest add badge card separator" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -406,7 +406,7 @@ You can export table data to CSV. For row expansion tables, keep these in mind:
 
 - **Expanded content is not exported.** The CSV has only the main row data.
 - **Exclude the expand column.** It is just a UI control.
-- **Export respects filters.** Only visible, filtered rows are exported.
+- **Export respects filters.** It exports every matching row on every page, not just the current page.
 
 ### Using DataTableExportButton
 
@@ -543,7 +543,7 @@ function ExportSelectedButton() {
 excludeColumns={["expand"] as unknown as (keyof Order)[]}
 ```
 
-3. **Export respects current filters.** It follows all active filters, sorting, and pagination. Only the rows currently visible are exported.
+3. **Export respects current filters.** It follows active filters and sorting. It exports every matching row on every page, not just the current page.
 
 ## When to Use
 

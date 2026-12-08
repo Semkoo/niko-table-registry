@@ -18,16 +18,8 @@ import {
 type Props = { demo: Demo }
 
 const { demo } = Astro.props
-const componentName = demo?.split("/")[0] ?? ""
 const fileName = `${demo?.split("/")[1] ?? ""}.tsx`
-const read = async (path: string) =>
-  (await fs.readFile(path, "utf-8")).replace(
-    new RegExp(
-      `from "@\\/registry\\/new-york\\/items\\/${componentName}\\/components\\/${componentName}"`,
-      "g",
-    ),
-    `from "@/components/ui/${componentName}"`,
-  )
+const read = (path: string) => fs.readFile(path, "utf-8")
 const path = `src/registry/bases/base/examples/${demo}.tsx`
 const fileContents = await read(`./${path}`)
 // Each other base shows its own tree's copy.

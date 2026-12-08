@@ -186,6 +186,19 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
     return columnFilterValue ?? [min, max]
   }, [columnFilterValue, min, max])
 
+  // What the Min and Max fields show: the filter's range, or what is being
+  // typed (empty, "-", a number below the minimum) until it is a valid value.
+  // State rather than a `key` on each input, which remounted the field and
+  // dropped focus after every accepted keystroke.
+  const [inputs, setInputs] = React.useState(() => ({
+    range,
+    text: [String(range[0]), String(range[1])],
+  }))
+  if (inputs.range[0] !== range[0] || inputs.range[1] !== range[1]) {
+    // The range changed (typed value, slider, Clear, URL): show it.
+    setInputs({ range, text: [String(range[0]), String(range[1])] })
+  }
+
   const derivedTitle = useDerivedColumnTitle(column, column.id, title)
   const labelText = "Range Filter"
   const tooltipText = "Set a range to filter values"
@@ -202,6 +215,12 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
     (value: string | number, isMin?: boolean) => {
       const numValue = Number(value)
       const currentValues = range
+      setInputs(prev => ({
+        ...prev,
+        text: isMin
+          ? [String(value), prev.text[1]]
+          : [prev.text[0], String(value)],
+      }))
 
       if (value === "") {
         // Allow empty value, don't update filter
@@ -287,7 +306,6 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                 </Label>
                 <div className="relative flex-1">
                   <Input
-                    key={`${id}-from-${range[0]}`}
                     id={`${id}-from`}
                     type="number"
                     aria-label={`${derivedTitle} minimum value`}
@@ -298,7 +316,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                     placeholder={min.toString()}
                     min={min}
                     max={max}
-                    defaultValue={String(range[0])}
+                    value={inputs.text[0]}
                     onChange={event =>
                       onRangeValueChange(String(event.target.value), true)
                     }
@@ -315,7 +333,6 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                 </Label>
                 <div className="relative flex-1">
                   <Input
-                    key={`${id}-to-${range[1]}`}
                     id={`${id}-to`}
                     type="number"
                     aria-label={`${derivedTitle} maximum value`}
@@ -326,7 +343,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                     placeholder={max.toString()}
                     min={min}
                     max={max}
-                    defaultValue={String(range[1])}
+                    value={inputs.text[1]}
                     onChange={event =>
                       onRangeValueChange(String(event.target.value))
                     }

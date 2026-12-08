@@ -52,9 +52,9 @@ Install the Niko Table core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
-This example also uses `input` and `badge` from Shadcn UI:
+This example also uses `badge`, `card` and `input` from Shadcn UI:
 
-<CliCommandCode action="run" command="shadcn@latest add input badge" />
+<CliCommandCode action="run" command="shadcn@latest add badge card input" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -187,10 +187,10 @@ const columns = useMemo<DataTableColumnDef<Product>[]>(
           return (
             <div className="flex gap-1">
               <Button size="icon" variant="ghost" onClick={inlineEdit.save}>
-                <Check className="h-3.5 w-3.5 text-green-600" />
+                <Check className="h-3.5 w-3.5 text-success" />
               </Button>
               <Button size="icon" variant="ghost" onClick={inlineEdit.cancel}>
-                <X className="h-3.5 w-3.5 text-red-600" />
+                <X className="h-3.5 w-3.5 text-destructive" />
               </Button>
             </div>
           )

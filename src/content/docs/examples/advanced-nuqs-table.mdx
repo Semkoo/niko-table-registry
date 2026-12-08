@@ -7,7 +7,7 @@ import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-This example stores filter, sort and pagination state in the URL with [nuqs](https://nuqs.dev/). Use it when users should be able to paste a filtered view into a teammate's browser and see the same table. It pairs the rule-builder filter UI with links that survive refresh and work with the back button.
+This example stores filter, sort and pagination state in the URL with [nuqs](https://nuqs.dev/). Use it when users should be able to paste a filtered view into a teammate's browser and see the same table. It pairs the rule-builder filter UI with links that survive refresh.
 
 <CodePreview demo="niko-table/advanced-nuqs-state" />
 
@@ -19,7 +19,7 @@ This example combines rule-based filtering with URL state from [nuqs](https://nu
 
 Install the Niko Table core and add-ons for this example:
 
-<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter @niko-table/data-table-inline-filter" />
 
 Install additional dependencies:
 
@@ -27,9 +27,9 @@ Install additional dependencies:
 
 **Note:** [nuqs](https://nuqs.dev/) manages URL search params with types. It keeps table state in the URL so you can share and bookmark it.
 
-This example also uses `checkbox` from Shadcn UI:
+This example also uses `card` and `checkbox` from Shadcn UI:
 
-<CliCommandCode action="run" command="shadcn@latest add checkbox" />
+<CliCommandCode action="run" command="shadcn@latest add card checkbox" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -349,18 +349,22 @@ function AdvancedNuqsTableContent({ data }: { data: Product[] }) {
       onGlobalFilterChange={search =>
         setUrlParams({ search: search as string })
       }
-      onSortingChange={sort => setUrlParams({ sort })}
-      onColumnFiltersChange={filters => {
-        const extendedFilters = filters.map(
-          f => f.value as ExtendedColumnFilter<Product>,
-        )
-        setUrlParams({ filters: extendedFilters })
+      // TanStack passes an updater: a new value or a function of the old one
+      onSortingChange={updater => {
+        const next = typeof updater === "function" ? updater(sorting) : updater
+        setUrlParams({ sort: next.length > 0 ? next : null })
       }}
-      onPaginationChange={pagination => {
+      onColumnFiltersChange={updater => {
+        const next =
+          typeof updater === "function" ? updater(columnFilters) : updater
         setUrlParams({
-          pageIndex: pagination.pageIndex,
-          pageSize: pagination.pageSize,
+          filters: next.map(f => f.value as ExtendedColumnFilter<Product>),
         })
+      }}
+      onPaginationChange={updater => {
+        const next =
+          typeof updater === "function" ? updater(pagination) : updater
+        setUrlParams({ pageIndex: next.pageIndex, pageSize: next.pageSize })
       }}
     >
       <FilterToolbar
@@ -427,7 +431,7 @@ const tableStateParsers = {
 
 - You need shareable URLs with table state
 - Users should be able to bookmark filtered or sorted views
-- You want the browser back and forward buttons to work
+- You want the browser back and forward buttons to step through views (switch to `history: "push"`)
 - Table state should survive a page refresh
 - You need state to work with server-side rendering
 

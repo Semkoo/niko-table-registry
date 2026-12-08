@@ -311,7 +311,7 @@ export default function InfiniteScrollVirtualizedTableExample() {
           return (
             <div className="flex items-center gap-1">
               <span>{rating}</span>
-              <span className="text-yellow-500">★</span>
+              <span className="text-warning">★</span>
             </div>
           )
         },

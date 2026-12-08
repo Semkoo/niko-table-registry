@@ -16,6 +16,7 @@ Table foundation: root provider, scroll container, context, and structure (heade
 | `data-table-virtualized-row-dnd-structure.tsx`    | Virtualized row DnD                                                      |
 | `data-table-virtualized-column-dnd-structure.tsx` | Virtualized column DnD                                                   |
 | `data-table-error-boundary.tsx`                   | Error boundary                                                           |
+| `data-table-grouped-row.tsx`                      | `GroupedBodyRow`, `DataTableGroupedRowCells` (grouped-row rendering)     |
 
 Import from the file path (no barrels):
 

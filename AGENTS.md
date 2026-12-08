@@ -8,11 +8,12 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 
 ## Commands
 
-- `npm run dev` — Start dev server (http://localhost:4321)
-- `npm run build` — Full build: `astro check && shadcn build && astro build`
-- `npm run registry:build` — Rebuild component registry from `registry.json`
-- `npm run lint` — ESLint with auto-fix
-- `npm run format` — Prettier formatting
+- `pnpm dev` — Start dev server (http://localhost:4321)
+- `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `pnpm run registry:build`, `astro build`
+- `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree
+- `pnpm test` — Vitest (projects `base`, `radix`, `aria`, `ui-sdk`)
+- `pnpm lint` — ESLint with auto-fix
+- `pnpm format` — Prettier formatting
 
 ## Project Structure
 
@@ -35,7 +36,7 @@ src/
 registry-<base>/__tests__/  # tests per base (registry-base: Base UI's; registry-radix: only the Radix shadcn fixtures its test project uses)
 ```
 
-`@/components/niko-table/*` is a path mapping, not a folder: `tsconfig.json` and the Vitest `base` project point it at `src/registry/bases/base/niko-table/*`; `tsconfig.<base>.json`, the `aria` and `ui-sdk` Vitest projects and the live previews (`scripts/vite-base-variants.mjs`) point it at that base's tree (the `radix` Vitest project runs Base UI's tree against Radix's shadcn components). Each other tree has a one-line `tsconfig.json` that extends its `tsconfig.<base>.json`, so an editor resolves imports in that tree. Base UI's tree also holds the source notes (`niko-table/README.md` and the folder READMEs, `CHANGELOG.md`, `EMPTY_STATE_COMPOSITION.md`, `PERFORMANCE_ANALYSIS.md`); they exist once and nothing ships them.
+`@/components/niko-table/*` is a path mapping, not a folder: `tsconfig.json` and the Vitest `base` project point it at `src/registry/bases/base/niko-table/*`; `tsconfig.<base>.json`, the `aria` and `ui-sdk` Vitest projects and the live previews (`scripts/vite-base-variants.mjs`) point it at that base's tree (the `radix` Vitest project runs `triggers-render.test.tsx` on Base UI's tree, rewritten as docs snippets are, against stock Radix components in `registry-radix/__tests__/ui`). Each other tree has a one-line `tsconfig.json` that extends its `tsconfig.<base>.json`, so an editor resolves imports in that tree. Base UI's tree also holds the source notes (`niko-table/README.md` and the folder READMEs, `CHANGELOG.md`, `EMPTY_STATE_COMPOSITION.md`, `PERFORMANCE_ANALYSIS.md`); they exist once and nothing ships them.
 
 ## Architecture Rules
 
@@ -44,7 +45,8 @@ registry-<base>/__tests__/  # tests per base (registry-base: Base UI's; registry
   - `components/` = context-aware (`DataTable*` prefix, use `useDataTable()` hook)
   - `filters/` = direct prop (`Table*` prefix, accept `table` prop)
 - **No barrel exports**: Use direct file imports only (e.g. `@/components/niko-table/core/data-table-root`, `@/components/niko-table/lib/constants`) for tree-shaking and to follow the shadcn pattern. Do not add or use `index.ts` re-exports for core, components, filters, hooks, lib, or config. Types live in the single file `types.ts`.
-- Registry examples must be self-contained (import only from `@/components/niko-table/*` direct paths and `@/components/ui`)
+- Registry examples must be self-contained (import only `@/components/niko-table/*` direct paths, `@/components/ui/*`, `@/lib/utils` and sibling example files)
+- **Registry items list every file they import**: each `registry.json` item's `files` must include every Niko Table file those files import (or the item must depend on the item that ships it). A test in `src/registry/__tests__` fails if an item imports a file its install does not ship.
 - Use semantic color tokens (`bg-success`, `text-destructive`) not hardcoded Tailwind colors
 - **shadcn imports**: Niko Table's Base UI source is plain Base UI shadcn code. Import every shadcn component from `@/components/ui/<name>`, never an adapters path. Triggers take `render`, never `asChild`. Write at the call site what a base needs: every `CommandInput` gets an `aria-label` (its placeholder), and every `CommandItem` ends with `<span data-slot="command-shortcut" hidden />`. A source file imports only `@/components/ui/*` and files the install ships, so it works copied as is.
 - **One source tree per base (shadcn's `registry/bases/` layout)**: every base has its own hand-kept copy of every file in `src/registry/bases/<base>/{niko-table,blocks,examples}/` (`base` for Base UI, the default; `radix`, `aria`, `ui-sdk`), importing the same paths a user's project has (`@/components/niko-table/*`, `@/components/ui/*`, `@/lib/utils`). Radix's is written for Radix (triggers take `asChild`, `checked="indeterminate"`, `collisionPadding={5}` on popover and dropdown content). React Aria's is written for React Aria (`onPress`, `isSelected`, `placement`, `TooltipTrigger` around its trigger) and imports only `@/components/ui/*`; `registry-aria/` holds its tests (`registry-base/` holds Base UI's). UI SDK's is written for UI SDK (Base UI-shaped, plus: menu items take `onSelect` so Enter runs them too, `checked="indeterminate"`, `Command` `query`/`onQueryChange`, ISO-string `Calendar` `value`/`onValueChange`, `container` on popovers and the row context menu, `delay` on each table tooltip) and imports only `@/components/ui/*`. Apply every change to every tree, adjusting only what must differ for that base; add or remove a file in every tree. Each base's registry (`public/r` for Base UI, `public/r-<base>`), live previews and docs code read its tree; `tsc -p tsconfig.<base>.json` type-checks it against `src/previews/<base>/ui` in `pnpm build`. Inline docs code snippets (not files) get Radix's and UI SDK's code from `scripts/rewrite-for-base.mjs` (UI SDK: only `indeterminate` is folded into `checked`; a snippet in a shape UI SDK writes differently, `hasUiSdkVersion`, shows UI SDK readers the same note as React Aria's); React Aria has no snippet code: a snippet that uses a shadcn component or a row-menu piece, with or without its import line (`usesAriaShapedUi` in `scripts/code-by-base.mjs`), shows React Aria readers a note pointing at the example's Code tab instead (`scripts/remark-base-code.mjs`); a snippet that uses only Niko Table components shows on every base, so keep such snippets to props every base shares. Guarded by `src/registry/__tests__/ui-imports-guard.test.ts` (same file list in every tree, each tree's imports, Radix triggers).
@@ -73,7 +75,7 @@ Built on `@dnd-kit`. Three tiers of components:
 - MDX files in `src/content/docs/niko-table/`
 - Overview API docs in `overview/` subdirectory (`core.mdx`, `components.mdx`, `filters.mdx`)
 - Example pages in `src/content/docs/examples/` (`row-dnd-table.mdx`, `column-dnd-table.mdx`, etc.)
-- Sidebar navigation defined in `astro.config.mts`
+- Sidebar navigation defined in `src/data/sidebar.ts` (read by `astro.config.mts`; `pnpm check:sidebar` checks every slug has a page)
 - `CodePreview` component references registry examples by name: `<CodePreview demo="niko-table/example-name" />`
 - Source code buttons link to GitHub using `GITHUB_REPO_URL` env variable
 - Doc page pattern: frontmatter → overview with CodePreview → installation → code examples → props tables → key points → when to use → next steps
@@ -102,10 +104,15 @@ There are two changelogs. Update both when a change is user-facing.
 
 ## Adding New Components
 
-1. Create component in appropriate directory (`core/`, `components/`, or `filters/`) of `src/registry/bases/base/niko-table/`, and its copy in every other base tree (`src/registry/bases/<base>/niko-table/`)
-2. Do not add barrel `index.ts`; consumers import from the component file directly
-3. Add registry entry in `registry.json` if installable
-4. Create example in `src/registry/bases/base/examples/niko-table/`, and its copy in every other base tree (`src/registry/bases/<base>/examples/niko-table/`)
-5. Document in corresponding `overview/` MDX file
-6. Create example page MDX in `src/content/docs/examples/`
-7. Add sidebar entry in `astro.config.mts`
+Do every step in all four trees: `base` (Base UI), `radix`, `aria`, `ui-sdk`. `ui-imports-guard.test.ts` fails if the file lists differ.
+
+1. **Source file**: create it in the right folder (`core/`, `components/`, `filters/`, `hooks/`, `lib/`, `grid/…`) of `src/registry/bases/base/niko-table/`, then its copy at the same path in `src/registry/bases/{radix,aria,ui-sdk}/niko-table/`, written for that base. No barrel `index.ts`; import by file path.
+2. **Registry item** (if installable): add an item to `registry.json` whose `files` point at the Base UI tree (`src/registry/bases/base/niko-table/…`) and list every file it imports, or depend on the item that ships it (`registryDependencies: ["https://niko-table.com/r/<item>.json"]`). The other bases' builds read the same paths from their trees.
+3. **Example**: add `src/registry/bases/base/examples/niko-table/<demo>.tsx` (deterministic mock data) and its copy in `src/registry/bases/{radix,aria,ui-sdk}/examples/niko-table/`. The examples smoke test picks it up by glob.
+4. **Demo name**: add `"niko-table/<demo>"` to the `Demo` union in `src/components/markdown/code-preview/_code-preview-internal.tsx`.
+5. **Example page**: create `src/content/docs/examples/<feature>-table.mdx` (or `-grid.mdx`) with `<CodePreview demo="niko-table/<demo>" />` and the install line for its items.
+6. **Gallery**: add `{ slug, demo }` to the right group in `src/data/example-gallery.ts` (`src/data/__tests__/example-gallery.test.ts` fails if an example page is missing).
+7. **Sidebar**: add the page to `src/data/sidebar.ts`; run `pnpm check:sidebar`.
+8. **API docs**: document the component in the matching `src/content/docs/niko-table/overview/*.mdx` (or `data-grid/overview/*.mdx`), and list a new registry item in `src/content/docs/getting-started/components.mdx` and `installation.mdx`.
+9. **Changelogs**: update `CHANGELOG.md` and `src/content/docs/changelog.mdx` (see Changelog Rules).
+10. **Check**: `pnpm test`, `pnpm lint` and `pnpm build`. The build type-checks the other three trees (`tsc -p tsconfig.<base>.json`) and rebuilds `public/r*`; commit the regenerated registry output.

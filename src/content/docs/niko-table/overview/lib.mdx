@@ -5,6 +5,11 @@ description: "Niko Table helpers: constants, filter functions, value formatters,
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 The `lib/` folder holds the constants and helper functions the data table uses.
 
@@ -669,7 +674,7 @@ Faceted-filter components use it inside to turn raw column data into the `{ labe
 
 ### buildFacetedOptions
 
-Builds unique `{ label, value, count }` entries for the faceted-filter dropdown from a TanStack Table column and rows. With `dynamicCounts`, counts update when other filters change. `DataTableFacetedFilter` and `TableColumnFacetedFilter` use it inside.
+Builds unique `{ label, value, count }` entries for the faceted-filter dropdown from a TanStack Table column and rows. With `dynamicCounts`, counts update when other filters change. `DataTableFacetedFilter` uses it inside.
 
 ```tsx showLineNumbers
 import { buildFacetedOptions } from "@/components/niko-table/lib/build-faceted-options"
@@ -692,22 +697,32 @@ const options = buildFacetedOptions(
 
 #### Notes
 
-- The faceted-filter wrappers use this module. For a custom faceted UI, use `useGeneratedOptions` (in `hooks/`). It wraps this helper with React state.
+- The faceted-filter wrappers use this module. For a custom faceted UI, use `useGeneratedOptions` (in `hooks/`).
 - It runs in O(n) over the column's cell values. Calling it on each render is fine for typical column counts.
 
 ## Row Filtering Helpers
 
-Internal helpers that turn `globalFilter` and column filters into the final visible rows. `DataTableRoot` uses them on top of the filtered row model registered in `lib/data-table-features.ts`.
+An internal helper for faceted option counts. `useGeneratedOptions` uses it.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/filter-rows.ts`} external>Source Code ↗</DocsLink>
 </div>
 
-### filter-rows.ts
+### getFilteredRowsExcludingColumn
 
-The row-filtering logic behind the table's filtered row model. It combines column filters with the global filter, picks the right `extendedFilter` / `globalFilter` / `numberRangeFilter` / `dateRangeFilter` from column meta, and returns the visible rows.
+Returns the rows that pass every filter except the given column's own. Faceted counts use it, so a column's options still show while that column is filtered.
 
-This module is internal to the filter pipeline. You normally reach it through the `filterFns` registered in `tableFeatures()` (see `lib/data-table-features.ts`). `DataTableRoot` passes them to the table for you. For a fully custom filter pipeline, import the named helpers from this file. See the source for the current exports.
+```tsx showLineNumbers
+import { getFilteredRowsExcludingColumn } from "@/components/niko-table/lib/filter-rows"
+
+const rows = getFilteredRowsExcludingColumn(
+  table,
+  table.getCoreRowModel().rows,
+  "category",
+  table.state.columnFilters,
+  table.state.globalFilter,
+)
+```
 
 ## Column Sizing Layout
 

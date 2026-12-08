@@ -4,7 +4,15 @@
  * Use in MDX instead of React `<Button render={<a />}>` — Starlight MDX strips
  * that component and multiline `<a>` text becomes a `<p>`, which breaks
  * alignment.
+ *
+ * A link to a file in the Base UI tree (`/src/registry/bases/base/…`) renders
+ * once per base that has the file, marked `data-bases`, so CSS shows only the
+ * picked base's copy (Base UI before a pick and without JavaScript).
  */
+import { existsSync } from "node:fs"
+import { BASES } from "@/components/markdown/base-switch/bases"
+import { baseLinks } from "@/components/markdown/docs-link-bases"
+
 interface Props {
   href: string
   /** Opens in a new tab with rel="noopener noreferrer". */
@@ -12,17 +20,30 @@ interface Props {
 }
 
 const { href, external = false } = Astro.props
+const links = baseLinks(
+  href,
+  BASES.map(({ value }) => value),
+  existsSync,
+)
+const label = await Astro.slots.render("default")
+const linkClass = [
+  "inline-flex h-8 items-center justify-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium whitespace-nowrap shadow-xs transition-colors",
+  "hover:bg-accent hover:text-accent-foreground",
+  "dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+  "no-underline!",
+]
+const rel = external ? { target: "_blank", rel: "noopener noreferrer" } : {}
 ---
 
-<a
-  href={href}
-  class:list={[
-    "inline-flex h-8 items-center justify-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium whitespace-nowrap shadow-xs transition-colors",
-    "hover:bg-accent hover:text-accent-foreground",
-    "dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-    "no-underline!",
-  ]}
-  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
->
-  <slot />
-</a>
+{links.map(({ bases, href }) => (
+  <a
+    href={href}
+    class:list={linkClass}
+    data-bases={bases}
+    data-pagefind-ignore={
+      bases && !bases.split(" ").includes("base") ? "" : undefined
+    }
+    {...rel}
+    set:html={label}
+  />
+))}

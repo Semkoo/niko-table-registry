@@ -5,6 +5,11 @@ description: "The core pieces of every Niko Table: DataTableRoot, DataTable, hea
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Core components are the base of every table. They set up the table, share context, and draw the structure.
 
@@ -38,13 +43,15 @@ export function MyTable({ data }: { data: User[] }) {
 | ----------- | --------------------------------------- | -------------------------------------------------- |
 | `children`  | `React.ReactNode`                       | Child components (required).                       |
 | `data`      | `TData[]`                               | The data array to display in the table.            |
-| `columns`   | `DataTableColumnDef<TData>[]`           | Column definitions array.                          |
+| `columns`   | `DataTableColumns<TData>`               | Column definitions array.                          |
 | `table`     | `DataTableInstance<TData>`              | Pre-configured TanStack Table instance (optional). |
 | `config`    | `DataTableConfig`                       | Configuration object for feature toggles.          |
 | `isLoading` | `boolean`                               | Loading state for the table.                       |
 | `getRowId`  | `(row: TData, index: number) => string` | Custom function to get row IDs.                    |
 | `className` | `string`                                | Additional CSS classes.                            |
 | `state`     | `Partial<TableState>`                   | Controlled table state (pagination, sorting, etc). |
+
+`DataTableRoot` also accepts every other TanStack Table option (for example `meta`, `getSubRows`, `enableColumnPinning` or `globalFilterFn`) and passes it to `useTable`.
 
 #### Event Handlers
 
@@ -59,30 +66,33 @@ export function MyTable({ data }: { data: User[] }) {
 | `onExpandedChange`         | `(updater: Updater<ExpandedState>) => void`         | Called when expanded state changes.    |
 | `onColumnPinningChange`    | `(updater: Updater<ColumnPinningState>) => void`    | Called when column pinning changes.    |
 | `onColumnOrderChange`      | `(updater: Updater<ColumnOrderState>) => void`      | Called when column order changes.      |
+| `onColumnSizingChange`     | `(updater: Updater<ColumnSizingState>) => void`     | Called when column widths change.      |
+| `onGroupingChange`         | `(updater: Updater<GroupingState>) => void`         | Called when grouping changes.          |
 | `onRowSelection`           | `(selectedRows: TData[]) => void`                   | Called with selected row data.         |
 
 #### Config Object
 
 The `config` prop takes a `DataTableConfig` object:
 
-| Name                   | Type      | Default | Description                                                                                                     |
-| ---------------------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------- |
-| `enablePagination`     | `boolean` | `false` | Turns on pagination. On automatically when `DataTablePagination` is used.                                       |
-| `enableFilters`        | `boolean` | `false` | Turns on filtering. On automatically when filter components are used.                                           |
-| `enableSorting`        | `boolean` | `false` | Turns on sorting. On automatically when sort components are used.                                               |
-| `enableRowSelection`   | `boolean` | `false` | Enable row selection.                                                                                           |
-| `enableMultiSort`      | `boolean` | `true`  | Enable multi-column sorting.                                                                                    |
-| `enableGrouping`       | `boolean` | `false` | Turns on column grouping. On automatically when column group UI is used. Do not combine with tree `getSubRows`. |
-| `enableExpanding`      | `boolean` | `false` | Enable row expansion.                                                                                           |
-| `manualSorting`        | `boolean` | `false` | Enable server-side sorting.                                                                                     |
-| `manualPagination`     | `boolean` | `false` | Enable server-side pagination.                                                                                  |
-| `manualFiltering`      | `boolean` | `false` | Enable server-side filtering.                                                                                   |
-| `pageCount`            | `number`  | -       | Total pages (required for server-side pagination).                                                              |
-| `initialPageSize`      | `number`  | `10`    | Initial page size.                                                                                              |
-| `initialPageIndex`     | `number`  | `0`     | Initial page index.                                                                                             |
-| `autoResetPageIndex`   | `boolean` | `false` | Resets the page when filters or sorting change. Off by default (avoids flushSync warnings).                     |
-| `autoResetExpanded`    | `boolean` | `false` | Auto-reset expanded rows on filter/sort change.                                                                 |
-| `enableColumnResizing` | `boolean` | `false` | Turns on column resizing. On automatically when `DataTableColumnResize` is used.                                |
+| Name                   | Type                             | Default     | Description                                                                                                     |
+| ---------------------- | -------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `enablePagination`     | `boolean`                        | `false`     | Turns on pagination. On automatically when `DataTablePagination` is used.                                       |
+| `enableFilters`        | `boolean`                        | `false`     | Turns on filtering. On automatically when filter components are used.                                           |
+| `enableSorting`        | `boolean`                        | `false`     | Turns on sorting. On automatically when sort components are used.                                               |
+| `enableRowSelection`   | `boolean`                        | -           | Enable row selection. Defaults to `true` when a column has the id `select`, else `false`.                       |
+| `enableMultiSort`      | `boolean`                        | `true`      | Enable multi-column sorting.                                                                                    |
+| `enableGrouping`       | `boolean`                        | `false`     | Turns on column grouping. On automatically when column group UI is used. Do not combine with tree `getSubRows`. |
+| `enableExpanding`      | `boolean`                        | -           | Enable row expansion. Defaults to `true` when a column has the id `expand`, else `false`.                       |
+| `manualSorting`        | `boolean`                        | `false`     | Enable server-side sorting.                                                                                     |
+| `manualPagination`     | `boolean`                        | `false`     | Enable server-side pagination.                                                                                  |
+| `manualFiltering`      | `boolean`                        | `false`     | Enable server-side filtering.                                                                                   |
+| `pageCount`            | `number`                         | -           | Total pages (required for server-side pagination).                                                              |
+| `initialPageSize`      | `number`                         | `10`        | Initial page size.                                                                                              |
+| `initialPageIndex`     | `number`                         | `0`         | Initial page index.                                                                                             |
+| `autoResetPageIndex`   | `boolean`                        | `false`     | Resets the page when filters or sorting change. Off by default (avoids flushSync warnings).                     |
+| `autoResetExpanded`    | `boolean`                        | `false`     | Auto-reset expanded rows on filter/sort change.                                                                 |
+| `enableColumnResizing` | `boolean`                        | `false`     | Turns on column resizing. On automatically when `DataTableColumnResize` is used.                                |
+| `groupedColumnMode`    | `false \| "reorder" \| "remove"` | `"reorder"` | Where grouped columns go: moved to the start, hidden, or left in place (`false`).                               |
 
 ### DataTableProvider
 
@@ -193,16 +203,17 @@ import {
 
 #### Props
 
-| Name               | Type                                                         | Default | Description                                                                                                                                                                         |
-| ------------------ | ------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `className`        | `string`                                                     | -       | Additional CSS classes.                                                                                                                                                             |
-| `children`         | `React.ReactNode`                                            | -       | Child components (Skeleton, EmptyBody).                                                                                                                                             |
-| `onScroll`         | `(event: ScrollEvent) => void`                               | -       | Scroll event handler.                                                                                                                                                               |
-| `onScrolledTop`    | `() => void`                                                 | -       | Called when scrolled to top.                                                                                                                                                        |
-| `onScrolledBottom` | `() => void`                                                 | -       | Called when scrolled to bottom.                                                                                                                                                     |
-| `scrollThreshold`  | `number`                                                     | `50`    | Threshold for scroll events.                                                                                                                                                        |
-| `onRowClick`       | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                                                                       |
-| `getRowMemoKey`    | `(row: TData) => string`                                     | -       | A per-row key for state kept outside the table (inline edits, optimistic updates). When it changes, only that row re-renders. See [Inline Edit Table](/examples/inline-edit-table). |
+| Name                   | Type                                                         | Default | Description                                                                                                                                                                         |
+| ---------------------- | ------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `className`            | `string`                                                     | -       | Additional CSS classes.                                                                                                                                                             |
+| `children`             | `React.ReactNode`                                            | -       | Child components (Skeleton, EmptyBody).                                                                                                                                             |
+| `onScroll`             | `(event: ScrollEvent) => void`                               | -       | Scroll event handler.                                                                                                                                                               |
+| `onScrolledTop`        | `() => void`                                                 | -       | Called when scrolled to top.                                                                                                                                                        |
+| `onScrolledBottom`     | `() => void`                                                 | -       | Called when scrolled to bottom.                                                                                                                                                     |
+| `scrollThreshold`      | `number`                                                     | `50`    | Threshold for scroll events.                                                                                                                                                        |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                                                                       |
+| `getRowMemoKey`        | `(row: TData) => string`                                     | -       | A per-row key for state kept outside the table (inline edits, optimistic updates). When it changes, only that row re-renders. See [Inline Edit Table](/examples/inline-edit-table). |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`                            | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child.                                                   |
 
 > **Row memo invalidation:** all six body components use `React.memo` for speed.
 >
@@ -418,20 +429,24 @@ Body for virtualized tables. Handles thousands of rows, up to a million and more
 
 #### Props
 
-| Name                | Type                                            | Default | Description                                                                                                                                                                  |
-| ------------------- | ----------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `children`          | `React.ReactNode`                               | -       | Child components (VirtualizedSkeleton, VirtualizedEmptyBody).                                                                                                                |
-| `estimateSize`      | `number`                                        | `34`    | Estimated row height in pixels.                                                                                                                                              |
-| `overscan`          | `number`                                        | `20`    | Number of items to render outside visible area.                                                                                                                              |
-| `className`         | `string`                                        | -       | Additional CSS classes.                                                                                                                                                      |
-| `onScroll`          | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                                                                                                        |
-| `onScrolledTop`     | `() => void`                                    | -       | Called when scrolled to top.                                                                                                                                                 |
-| `onScrolledBottom`  | `() => void`                                    | -       | Called when scrolled to bottom (scroll-event-driven).                                                                                                                        |
-| `scrollThreshold`   | `number`                                        | `50`    | Pixel threshold for scroll events.                                                                                                                                           |
-| `onNearEnd`         | `() => void`                                    | -       | Fires when the last rendered virtual row is within `prefetchThreshold` rows of the end. Driven by the virtualizer index, so it beats `onScrolledBottom` for infinite scroll. |
-| `prefetchThreshold` | `number`                                        | `10`    | How many rows from the end to trigger `onNearEnd`.                                                                                                                           |
-| `onRowClick`        | `(row: TData, event: React.MouseEvent) => void` | -       | Called when a row is clicked.                                                                                                                                                |
-| `getRowMemoKey`     | `(row: TData) => string`                        | -       | A per-row key for state kept outside the table. When it changes, only that row (and its size measurement) re-renders.                                                        |
+| Name                   | Type                                                    | Default | Description                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | `React.ReactNode`                                       | -       | Child components (VirtualizedSkeleton, VirtualizedEmptyBody).                                                                                                                |
+| `estimateSize`         | `number`                                                | `34`    | Estimated row height in pixels.                                                                                                                                              |
+| `overscan`             | `number`                                                | `20`    | Number of items to render outside visible area.                                                                                                                              |
+| `className`            | `string`                                                | -       | Additional CSS classes.                                                                                                                                                      |
+| `onScroll`             | `(event: ScrollEvent) => void`                          | -       | Scroll event handler.                                                                                                                                                        |
+| `onScrolledTop`        | `() => void`                                            | -       | Called when scrolled to top.                                                                                                                                                 |
+| `onScrolledBottom`     | `() => void`                                            | -       | Called when scrolled to bottom (scroll-event-driven).                                                                                                                        |
+| `scrollThreshold`      | `number`                                                | `50`    | Pixel threshold for scroll events.                                                                                                                                           |
+| `onNearEnd`            | `() => void`                                            | -       | Fires when the last rendered virtual row is within `prefetchThreshold` rows of the end. Driven by the virtualizer index, so it beats `onScrolledBottom` for infinite scroll. |
+| `prefetchThreshold`    | `number`                                                | `10`    | How many rows from the end to trigger `onNearEnd`.                                                                                                                           |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent) => void`         | -       | Called when a row is clicked.                                                                                                                                                |
+| `getRowMemoKey`        | `(row: TData) => string`                                | -       | A per-row key for state kept outside the table. When it changes, only that row (and its size measurement) re-renders.                                                        |
+| `fixedRowHeight`       | `boolean`                                               | `false` | Every row is exactly `estimateSize` tall, so rows are never measured. Smoother scrolling for uniform rows. Do not use with row expansion or variable-height rows.            |
+| `getRowClassName`      | `(row: TData) => string \| undefined`                   | -       | Extra classes for one row.                                                                                                                                                   |
+| `getCellClassName`     | `(row: TData, columnId: string) => string \| undefined` | -       | Extra classes for one cell.                                                                                                                                                  |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`                       | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child.                                            |
 
 #### DataTableVirtualizedEmptyBody
 
@@ -606,12 +621,13 @@ import { DataTableRowDndProvider } from "@/components/niko-table/components/data
 
 #### Props
 
-| Name            | Type                                                         | Default | Description                                                                                   |
-| --------------- | ------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------- |
-| `children`      | `React.ReactNode`                                            | -       | Child components.                                                                             |
-| `className`     | `string`                                                     | -       | Additional CSS classes.                                                                       |
-| `onRowClick`    | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                 |
-| `getRowMemoKey` | `(row: TData) => string`                                     | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders. |
+| Name                   | Type                                                         | Default | Description                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | `React.ReactNode`                                            | -       | Child components.                                                                                                                 |
+| `className`            | `string`                                                     | -       | Additional CSS classes.                                                                                                           |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                     |
+| `getRowMemoKey`        | `(row: TData) => string`                                     | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders.                                     |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`                            | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child. |
 
 #### DataTableDndHeader
 
@@ -649,12 +665,13 @@ Table body for column drag-and-drop. Each cell follows its column's drag positio
 
 #### Props
 
-| Name            | Type                                                         | Default | Description                                                                                   |
-| --------------- | ------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------- |
-| `children`      | `React.ReactNode`                                            | -       | Child components.                                                                             |
-| `className`     | `string`                                                     | -       | Additional CSS classes.                                                                       |
-| `onRowClick`    | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                 |
-| `getRowMemoKey` | `(row: TData) => string`                                     | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders. |
+| Name                   | Type                                                         | Default | Description                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | `React.ReactNode`                                            | -       | Child components.                                                                                                                 |
+| `className`            | `string`                                                     | -       | Additional CSS classes.                                                                                                           |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent<HTMLElement>) => void` | -       | Called when a row is clicked.                                                                                                     |
+| `getRowMemoKey`        | `(row: TData) => string`                                     | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders.                                     |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`                            | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child. |
 
 ### Virtualized DnD Components
 
@@ -675,7 +692,7 @@ import { DataTableRowDndProvider } from "@/components/niko-table/components/data
 
 <DataTableRowDndProvider data={data} onReorder={setData}>
   <DataTable height={500}>
-    <DataTableVirtualizedHeader />
+    <DataTableVirtualizedFlexHeader />
     <DataTableVirtualizedDndBody estimateSize={40} overscan={10}>
       <DataTableVirtualizedEmptyBody />
     </DataTableVirtualizedDndBody>
@@ -685,18 +702,42 @@ import { DataTableRowDndProvider } from "@/components/niko-table/components/data
 
 #### Props
 
-| Name               | Type                                            | Default | Description                                                                                   |
-| ------------------ | ----------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
-| `children`         | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`).                                      |
-| `estimateSize`     | `number`                                        | `34`    | Estimated row height in pixels.                                                               |
-| `overscan`         | `number`                                        | `20`    | Number of items to render outside visible area.                                               |
-| `className`        | `string`                                        | -       | Additional CSS classes.                                                                       |
-| `onScroll`         | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                         |
-| `onScrolledTop`    | `() => void`                                    | -       | Called when scrolled to top.                                                                  |
-| `onScrolledBottom` | `() => void`                                    | -       | Called when scrolled to bottom.                                                               |
-| `scrollThreshold`  | `number`                                        | `50`    | Pixel threshold for top/bottom scroll events.                                                 |
-| `onRowClick`       | `(row: TData, event: React.MouseEvent) => void` | -       | Called when a row is clicked.                                                                 |
-| `getRowMemoKey`    | `(row: TData) => string`                        | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders. |
+| Name                   | Type                                            | Default | Description                                                                                                                       |
+| ---------------------- | ----------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`).                                                                          |
+| `estimateSize`         | `number`                                        | `34`    | Estimated row height in pixels.                                                                                                   |
+| `overscan`             | `number`                                        | `20`    | Number of items to render outside visible area.                                                                                   |
+| `className`            | `string`                                        | -       | Additional CSS classes.                                                                                                           |
+| `onScroll`             | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                                                             |
+| `onScrolledTop`        | `() => void`                                    | -       | Called when scrolled to top.                                                                                                      |
+| `onScrolledBottom`     | `() => void`                                    | -       | Called when scrolled to bottom.                                                                                                   |
+| `scrollThreshold`      | `number`                                        | `50`    | Pixel threshold for top/bottom scroll events.                                                                                     |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent) => void` | -       | Called when a row is clicked.                                                                                                     |
+| `getRowMemoKey`        | `(row: TData) => string`                        | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders.                                     |
+| `onNearEnd`            | `() => void`                                    | -       | Fires when the last rendered row is within `prefetchThreshold` rows of the end. Use it for infinite scroll.                       |
+| `prefetchThreshold`    | `number`                                        | `10`    | How many rows from the end to trigger `onNearEnd`.                                                                                |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`               | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child. |
+
+#### DataTableVirtualizedFlexHeader
+
+Header for `DataTableVirtualizedDndBody` (row drag-and-drop). It sizes its cells like the body, so the columns line up. Use `DataTableVirtualizedHeader` for plain virtualized tables and `DataTableVirtualizedDndHeader` for column drag-and-drop.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-virtualized-structure.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { DataTableVirtualizedFlexHeader } from "@/components/niko-table/core/data-table-virtualized-structure"
+
+<DataTableVirtualizedFlexHeader sticky />
+```
+
+#### Props
+
+| Name        | Type      | Default | Description                                        |
+| ----------- | --------- | ------- | -------------------------------------------------- |
+| `className` | `string`  | -       | Additional CSS classes.                            |
+| `sticky`    | `boolean` | `true`  | Makes the header sticky at the top when scrolling. |
 
 #### DataTableVirtualizedDndHeader
 
@@ -730,14 +771,47 @@ Virtualized body for **column** drag-and-drop. Each cell follows its column's dr
 
 #### Props
 
-| Name               | Type                                            | Default | Description                                              |
-| ------------------ | ----------------------------------------------- | ------- | -------------------------------------------------------- |
-| `children`         | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`). |
-| `estimateSize`     | `number`                                        | `34`    | Estimated row height in pixels.                          |
-| `overscan`         | `number`                                        | `20`    | Number of items to render outside visible area.          |
-| `className`        | `string`                                        | -       | Additional CSS classes.                                  |
-| `onScroll`         | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                    |
-| `onScrolledTop`    | `() => void`                                    | -       | Called when scrolled to top.                             |
-| `onScrolledBottom` | `() => void`                                    | -       | Called when scrolled to bottom.                          |
-| `scrollThreshold`  | `number`                                        | `50`    | Pixel threshold for top/bottom scroll events.            |
-| `onRowClick`       | `(row: TData, event: React.MouseEvent) => void` | -       | Called when a row is clicked.                            |
+| Name                   | Type                                            | Default | Description                                                                                                                       |
+| ---------------------- | ----------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`).                                                                          |
+| `estimateSize`         | `number`                                        | `34`    | Estimated row height in pixels.                                                                                                   |
+| `overscan`             | `number`                                        | `20`    | Number of items to render outside visible area.                                                                                   |
+| `className`            | `string`                                        | -       | Additional CSS classes.                                                                                                           |
+| `onScroll`             | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                                                             |
+| `onScrolledTop`        | `() => void`                                    | -       | Called when scrolled to top.                                                                                                      |
+| `onScrolledBottom`     | `() => void`                                    | -       | Called when scrolled to bottom.                                                                                                   |
+| `scrollThreshold`      | `number`                                        | `50`    | Pixel threshold for top/bottom scroll events.                                                                                     |
+| `onRowClick`           | `(row: TData, event: React.MouseEvent) => void` | -       | Called when a row is clicked.                                                                                                     |
+| `onNearEnd`            | `() => void`                                    | -       | Fires when the last rendered row is within `prefetchThreshold` rows of the end. Use it for infinite scroll.                       |
+| `prefetchThreshold`    | `number`                                        | `10`    | How many rows from the end to trigger `onNearEnd`.                                                                                |
+| `getRowMemoKey`        | `(row: TData) => string`                        | -       | Per-row key encoding external row state. When it changes for a row, only that row re-renders.                                     |
+| `renderRowContextMenu` | `(row: TData) => React.ReactNode`               | -       | Low-level escape hatch: returns the right-click menu for a row, or `null` for none. Prefer a `DataTableRowContextMenuSlot` child. |
+
+### Grouped Rows
+
+#### DataTableGroupedRowCells
+
+The built-in group row: a chevron, the group value, a `· N rows` count, and one aggregated cell per column that defines `aggregatedCell` or `aggregationFn`. Render it inside your own group row (a child of [`DataTableGroupedRows`](/niko-table/overview/components#datatablegroupedrows)) to reuse it for the groups you do not change. It takes no props and reads the group from `useDataTableGroupRow()`.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-grouped-row.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { DataTableGroupedRowCells } from "@/components/niko-table/core/data-table-grouped-row"
+import { useDataTableGroupRow } from "@/components/niko-table/components/data-table-grouped-rows"
+import { TableCell } from "@/components/ui/table"
+
+function RegionGroupRow() {
+  const { groupLabel } = useDataTableGroupRow()
+  if (groupLabel !== "EU") return <DataTableGroupedRowCells />
+  return <TableCell colSpan={4}>Europe</TableCell>
+}
+```
+
+### Internal
+
+Exported for the bodies. You rarely need them.
+
+- `GroupedBodyRow`: the memoized group row each body renders for a grouped row.
+- `flashCellKey(rowId, columnId)`: the key of a flashing cell in `flashingCellKeys`.

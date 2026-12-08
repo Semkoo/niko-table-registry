@@ -1,0 +1,130 @@
+/**
+ * The Min and Max fields of a range filter were keyed by the current range, so
+ * every accepted keystroke remounted the field: focus dropped and the next
+ * digit landed nowhere ("50" became "5"). They must stay mounted while typing
+ * and still follow a range changed from outside (slider, Clear, URL).
+ */
+import * as React from "react"
+import { act, cleanup, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it } from "vitest"
+
+import type { ColumnFiltersState } from "@tanstack/react-table"
+import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
+import { TableSliderFilter } from "@/components/niko-table/filters/table-slider-filter"
+import { TableColumnSliderFilterMenu } from "@/components/niko-table/filters/table-column-slider-filter"
+import type { DataTableColumnDef } from "@/components/niko-table/types"
+
+type Row = { id: string; price: number }
+
+const rows: Row[] = [10, 40, 60, 90].map((price, i) => ({
+  id: String(i),
+  price,
+}))
+
+const columns: DataTableColumnDef<Row>[] = [
+  {
+    accessorKey: "price",
+    header: "Price",
+    meta: { label: "Price", range: [0, 100] },
+  },
+]
+
+const variants = ["toolbar", "column menu"] as const
+type Variant = (typeof variants)[number]
+
+function Filter({ variant }: { variant: Variant }) {
+  const { table } = useDataTable<Row>()
+  const column = table.getColumn("price")!
+  return variant === "toolbar" ? (
+    <TableSliderFilter column={column} />
+  ) : (
+    <TableColumnSliderFilterMenu column={column} />
+  )
+}
+
+async function renderFilter(variant: Variant) {
+  const user = userEvent.setup()
+  // Mirrors a URL-backed table: the caller owns columnFilters state.
+  const seen: {
+    filters: ColumnFiltersState
+    setFilters?: (next: ColumnFiltersState) => void
+  } = { filters: [] }
+
+  function Harness() {
+    const [state, setState] = React.useState<ColumnFiltersState>([])
+    seen.filters = state
+    seen.setFilters = setState
+    return (
+      <DataTableRoot
+        data={rows}
+        columns={columns}
+        getRowId={row => row.id}
+        state={{ columnFilters: state }}
+        onColumnFiltersChange={updater =>
+          setState(prev =>
+            typeof updater === "function" ? updater(prev) : updater,
+          )
+        }
+      >
+        <Filter variant={variant} />
+      </DataTableRoot>
+    )
+  }
+
+  await act(async () => {
+    render(<Harness />)
+  })
+  const trigger =
+    variant === "toolbar"
+      ? screen.getByRole("button", { name: /price/i })
+      : screen.getByRole("button", { name: /filter by range/i })
+  await user.click(trigger)
+  return {
+    user,
+    seen,
+    setFromOutside: (next: ColumnFiltersState) =>
+      act(async () => seen.setFilters?.(next)),
+    min: () => screen.getByLabelText("Price minimum value") as HTMLInputElement,
+    max: () => screen.getByLabelText("Price maximum value") as HTMLInputElement,
+  }
+}
+
+afterEach(cleanup)
+
+describe.each(variants)("%s range filter fields", variant => {
+  it("keeps focus and every digit while typing in Min", async () => {
+    const { user, seen, min } = await renderFilter(variant)
+    const field = min()
+    await user.tripleClick(field)
+    await user.keyboard("50")
+
+    expect(min()).toBe(field)
+    expect(document.activeElement).toBe(field)
+    expect(field.value).toBe("50")
+    expect(seen.filters).toEqual([{ id: "price", value: [50, 100] }])
+  })
+
+  it("keeps focus and every digit while typing in Max", async () => {
+    const { user, seen, max } = await renderFilter(variant)
+    const field = max()
+    await user.tripleClick(field)
+    await user.keyboard("75")
+
+    expect(document.activeElement).toBe(field)
+    expect(field.value).toBe("75")
+    expect(seen.filters).toEqual([{ id: "price", value: [0, 75] }])
+  })
+
+  it("shows a range changed from outside", async () => {
+    const { setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [20, 80] }])
+    expect(min().value).toBe("20")
+    expect(max().value).toBe("80")
+
+    await setFromOutside([])
+    expect(min().value).toBe("0")
+    expect(max().value).toBe("100")
+  })
+})

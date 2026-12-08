@@ -276,7 +276,7 @@ const columns: DataTableColumnDef<Product>[] = [
     cell: ({ row }) => {
       const stock = Number(row.getValue("stock"))
       return (
-        <div className={stock < 10 ? "font-medium text-red-600" : ""}>
+        <div className={stock < 10 ? "font-medium text-destructive" : ""}>
           {stock}
         </div>
       )
@@ -300,7 +300,7 @@ const columns: DataTableColumnDef<Product>[] = [
       return (
         <div className="flex items-center gap-1">
           <span>{rating}</span>
-          <span className="text-yellow-500">★</span>
+          <span className="text-warning">★</span>
         </div>
       )
     },
@@ -1375,27 +1375,21 @@ function AdvancedNuqsTableContent() {
           variant={urlLengthStatus === "critical" ? "destructive" : "default"}
           className={
             urlLengthStatus === "critical"
-              ? "border-orange-500 bg-orange-50 dark:bg-orange-950"
-              : "border-yellow-500 bg-yellow-50 dark:bg-yellow-950"
+              ? "border-destructive bg-destructive/10"
+              : "border-warning bg-warning/10"
           }
         >
           {urlLengthStatus === "critical" ? (
-            <AlertTriangle className="text-orange-600 dark:text-orange-400" />
+            <AlertTriangle className="text-destructive" />
           ) : (
-            <Info className="text-yellow-600 dark:text-yellow-400" />
+            <Info className="text-warning" />
           )}
-          <AlertTitle className="text-orange-900 dark:text-orange-100">
+          <AlertTitle className="text-foreground">
             {urlLengthStatus === "critical"
               ? "URL Length Approaching Limit"
               : "URL Length Warning"}
           </AlertTitle>
-          <AlertDescription
-            className={
-              urlLengthStatus === "critical"
-                ? "text-orange-800 dark:text-orange-200"
-                : "text-yellow-800 dark:text-yellow-200"
-            }
-          >
+          <AlertDescription className="text-foreground">
             <p className="mb-2">
               Your URL is currently <strong>{urlLength} characters</strong>{" "}
               long.
@@ -1614,9 +1608,9 @@ function AdvancedNuqsTableContent() {
               <span
                 className={`text-foreground ${
                   urlLength >= URL_LENGTH_CRITICAL
-                    ? "font-bold text-orange-600 dark:text-orange-400"
+                    ? "font-bold text-destructive"
                     : urlLength >= URL_LENGTH_WARNING
-                      ? "font-semibold text-yellow-600 dark:text-yellow-400"
+                      ? "font-semibold text-warning"
                       : ""
                 }`}
               >
@@ -1793,8 +1787,8 @@ function AdvancedNuqsTableContent() {
             </div>
           </details>
 
-          <div className="rounded-md border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-950">
-            <p className="text-xs text-blue-900 dark:text-blue-100">
+          <div className="rounded-md border border-info/30 bg-info/10 p-3">
+            <p className="text-xs text-foreground">
               <strong>💡 Tip:</strong> Try adding filters, sorting, or changing
               pages, then copy the URL and paste it in a new tab. All your table
               state will be preserved!

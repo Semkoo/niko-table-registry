@@ -5,6 +5,11 @@ description: "Ready-to-use Niko Table components that read the table from contex
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 These components find the table on their own through `useDataTable`. Use them for most tables.
 
@@ -62,7 +67,6 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 | `isFetching`          | `boolean`  | -                   | Fetching state (for TanStack Query).                                                                                                                                                  |
 | `disableNextPage`     | `boolean`  | -                   | Explicitly disable next page button.                                                                                                                                                  |
 | `disablePreviousPage` | `boolean`  | -                   | Explicitly disable previous page button.                                                                                                                                              |
-| `className`           | `string`   | -                   | Additional CSS classes.                                                                                                                                                               |
 
 #### Event Handlers
 
@@ -123,13 +127,14 @@ const [search, setSearch] = useQueryState('search')
 
 #### Props
 
-| Name              | Type                      | Default       | Description                             |
-| ----------------- | ------------------------- | ------------- | --------------------------------------- |
-| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                 |
-| `value`           | `string`                  | -             | Controlled value.                       |
-| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.     |
-| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value. |
-| `className`       | `string`                  | -             | Additional CSS classes.                 |
+| Name              | Type                      | Default       | Description                                                            |
+| ----------------- | ------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                                                |
+| `value`           | `string`                  | -             | Controlled value.                                                      |
+| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.                                    |
+| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value.                                |
+| `debounceMs`      | `number`                  | `0`           | Delay before the typed text filters the table. Uncontrolled mode only. |
+| `className`       | `string`                  | -             | Additional CSS classes.                                                |
 
 ### DataTableFilterMenu
 
@@ -155,17 +160,26 @@ import { DataTableFilterMenu } from "@/components/niko-table/components/data-tab
 
 #### Props
 
-| Name                  | Type                                   | Default      | Description                                           |
-| --------------------- | -------------------------------------- | ------------ | ----------------------------------------------------- |
-| `autoOptions`         | `boolean`                              | `true`       | Auto-generate options for select/multiSelect columns. |
-| `showCounts`          | `boolean`                              | `true`       | Show counts beside each option.                       |
-| `dynamicCounts`       | `boolean`                              | `true`       | Recompute counts based on filtered rows.              |
-| `limitToFilteredRows` | `boolean`                              | `true`       | Generate options from filtered rows only.             |
-| `includeColumns`      | `string[]`                             | -            | Only generate options for these column ids.           |
-| `excludeColumns`      | `string[]`                             | -            | Exclude these column ids from generation.             |
-| `limitPerColumn`      | `number`                               | -            | Limit number of generated options per column.         |
-| `mergeStrategy`       | `"preserve" \| "augment" \| "replace"` | `"preserve"` | How to handle existing static options.                |
-| `className`           | `string`                               | -            | Additional CSS classes.                               |
+| Name                   | Type                                                       | Default      | Description                                                                 |
+| ---------------------- | ---------------------------------------------------------- | ------------ | --------------------------------------------------------------------------- |
+| `autoOptions`          | `boolean`                                                  | `true`       | Auto-generate options for select/multiSelect columns.                       |
+| `showCounts`           | `boolean`                                                  | `true`       | Show counts beside each option.                                             |
+| `dynamicCounts`        | `boolean`                                                  | `true`       | Recompute counts based on filtered rows.                                    |
+| `limitToFilteredRows`  | `boolean`                                                  | `true`       | Generate options from filtered rows only.                                   |
+| `includeColumns`       | `string[]`                                                 | -            | Only generate options for these column ids.                                 |
+| `excludeColumns`       | `string[]`                                                 | -            | Exclude these column ids from generation.                                   |
+| `limitPerColumn`       | `number`                                                   | -            | Limit number of generated options per column.                               |
+| `mergeStrategy`        | `"preserve" \| "augment" \| "replace"`                     | `"preserve"` | How to handle existing static options.                                      |
+| `filters`              | `ExtendedColumnFilter<TData>[]`                            | -            | Controlled filter rules. When set, the menu does not write to the table.    |
+| `onFiltersChange`      | `(filters: ExtendedColumnFilter<TData>[] \| null) => void` | -            | Called with the new rules (`null` when cleared). Use with `filters`.        |
+| `precomputedOptions`   | `Record<string, Option[]>`                                 | -            | Options per column id, built once elsewhere. Skips the per-column row scan. |
+| `joinOperator`         | `JoinOperator`                                             | -            | Ignored. Each rule carries its own join operator.                           |
+| `onJoinOperatorChange` | `(operator: JoinOperator) => void`                         | -            | Ignored. Kept so older code still compiles.                                 |
+| `className`            | `string`                                                   | -            | Additional CSS classes.                                                     |
+
+Other props go to the popover content.
+
+On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
 
 #### Merge Strategy
 
@@ -207,15 +221,17 @@ import { DataTableFacetedFilter } from "@/components/niko-table/components/data-
 
 #### Props
 
-| Name                  | Type                   | Default     | Description                                              |
-| --------------------- | ---------------------- | ----------- | -------------------------------------------------------- |
-| `accessorKey`         | `keyof TData & string` | -           | Column accessor key (required).                          |
-| `title`               | `string`               | -           | Custom title (uses `column.meta.label` if not provided). |
-| `options`             | `Option[]`             | -           | Static options array.                                    |
-| `multiple`            | `boolean`              | -           | Allow multiple selection.                                |
-| `showCounts`          | `boolean`              | `true`      | Show counts beside each option.                          |
-| `dynamicCounts`       | `boolean`              | `true`      | Recompute counts based on filtered rows.                 |
-| `limitToFilteredRows` | `boolean`              | `!multiple` | Show only options from filtered rows.                    |
+| Name                  | Type                                     | Default     | Description                                               |
+| --------------------- | ---------------------------------------- | ----------- | --------------------------------------------------------- |
+| `accessorKey`         | `keyof TData & string`                   | -           | Column accessor key (required).                           |
+| `title`               | `string`                                 | -           | Custom title (uses `column.meta.label` if not provided).  |
+| `options`             | `Option[]`                               | -           | Static options array.                                     |
+| `multiple`            | `boolean`                                | -           | Allow multiple selection.                                 |
+| `showCounts`          | `boolean`                                | `true`      | Show counts beside each option.                           |
+| `dynamicCounts`       | `boolean`                                | `true`      | Recompute counts based on filtered rows.                  |
+| `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows.                     |
+| `trigger`             | `React.ReactNode`                        | -           | Your own trigger element, in place of the default button. |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                            |
 
 #### limitToFilteredRows
 
@@ -227,6 +243,35 @@ Sets whether the filter lists options from all rows or only the filtered rows.
 - **`false`:** options come from all rows, whatever the other filters say.
   - Good for a "Category" filter where you want every option.
   - Default for multi-select (`multiple={true}`).
+
+### DataTableFacetedFilterContent
+
+The list inside `DataTableFacetedFilter` (search box, options, counts and Clear) without the popover and trigger. Put it in your own popover, sheet or side panel. Takes the same props as `DataTableFacetedFilter` except `trigger`.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { DataTableFacetedFilterContent } from "@/components/niko-table/components/data-table-faceted-filter"
+
+<aside className="w-64 rounded-md border">
+  <DataTableFacetedFilterContent accessorKey="category" title="Category" multiple />
+</aside>
+```
+
+#### Props
+
+| Name                  | Type                                     | Default     | Description                                              |
+| --------------------- | ---------------------------------------- | ----------- | -------------------------------------------------------- |
+| `accessorKey`         | `keyof TData & string`                   | -           | Column accessor key (required).                          |
+| `title`               | `string`                                 | -           | Custom title (uses `column.meta.label` if not provided). |
+| `options`             | `Option[]`                               | -           | Static options array.                                    |
+| `multiple`            | `boolean`                                | -           | Allow multiple selection.                                |
+| `showCounts`          | `boolean`                                | `true`      | Show counts beside each option.                          |
+| `dynamicCounts`       | `boolean`                                | `true`      | Recompute counts based on filtered rows.                 |
+| `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows.                    |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                           |
 
 ### DataTableSortMenu
 
@@ -252,6 +297,8 @@ import { DataTableSortMenu } from "@/components/niko-table/components/data-table
 | `throttleMs`      | `number`                          | -       | Throttle delay for sort updates.       |
 | `shallow`         | `boolean`                         | -       | Use shallow comparison for sort state. |
 | `onSortingChange` | `(sorting: ColumnSort[]) => void` | -       | Callback when sorting changes.         |
+
+Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
 
 ### DataTableViewMenu
 
@@ -287,6 +334,7 @@ import { DataTableViewMenu } from "@/components/niko-table/components/data-table
 | `lockedColumnIds`          | `string[]`                                       | -                     | Columns shown in the menu but disabled. Good for required columns marked `enableHiding: false`. |
 | `onReset`                  | `() => void`                                     | -                     | Shows a Reset button at the bottom of the menu when set.                                        |
 | `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                                                     |
+| `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.                                       |
 
 ### DataTableViewDndMenu
 
@@ -327,6 +375,7 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 | `lockedColumnIds`          | `string[]`                                       | -                     | Columns shown in the menu but rendered disabled.             |
 | `onReset`                  | `() => void`                                     | -                     | Shows a Reset button below a separator when set.             |
 | `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                  |
+| `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.    |
 
 ### DataTableInlineFilter
 
@@ -387,15 +436,16 @@ import { DataTableSliderFilter } from "@/components/niko-table/components/data-t
 
 #### Props
 
-| Name          | Type                   | Default | Description                                                      |
-| ------------- | ---------------------- | ------- | ---------------------------------------------------------------- |
-| `accessorKey` | `keyof TData & string` | -       | Column accessor key (required).                                  |
-| `title`       | `string`               | -       | Custom title.                                                    |
-| `min`         | `number`               | -       | Minimum value (read from your data if not set).                  |
-| `max`         | `number`               | -       | Maximum value (read from your data if not set).                  |
-| `step`        | `number`               | auto    | Step size. Calculated from the range (`1` only for ranges ≤ 20). |
-| `range`       | `[number, number]`     | -       | Range array `[min, max]` (overrides min/max).                    |
-| `unit`        | `string`               | -       | Unit label (e.g., "$", "kg").                                    |
+| Name            | Type                                             | Default | Description                                                      |
+| --------------- | ------------------------------------------------ | ------- | ---------------------------------------------------------------- |
+| `accessorKey`   | `keyof TData & string`                           | -       | Column accessor key (required).                                  |
+| `title`         | `string`                                         | -       | Custom title.                                                    |
+| `min`           | `number`                                         | -       | Minimum value (read from your data if not set).                  |
+| `max`           | `number`                                         | -       | Maximum value (read from your data if not set).                  |
+| `step`          | `number`                                         | auto    | Step size. Calculated from the range (`1` only for ranges ≤ 20). |
+| `range`         | `[number, number]`                               | -       | Range array `[min, max]` (overrides min/max).                    |
+| `unit`          | `string`                                         | -       | Unit label (e.g., "$", "kg").                                    |
+| `onValueChange` | `(value: [number, number] \| undefined) => void` | -       | Called with the picked range.                                    |
 
 ### DataTableDateFilter
 
@@ -421,11 +471,12 @@ import { DataTableDateFilter } from "@/components/niko-table/components/data-tab
 
 #### Props
 
-| Name          | Type                   | Default | Description                     |
-| ------------- | ---------------------- | ------- | ------------------------------- |
-| `accessorKey` | `keyof TData & string` | -       | Column accessor key (required). |
-| `title`       | `string`               | -       | Custom title.                   |
-| `multiple`    | `boolean`              | `false` | Enable date range selection.    |
+| Name          | Type                   | Default | Description                                               |
+| ------------- | ---------------------- | ------- | --------------------------------------------------------- |
+| `accessorKey` | `keyof TData & string` | -       | Column accessor key (required).                           |
+| `title`       | `string`               | -       | Custom title.                                             |
+| `multiple`    | `boolean`              | `false` | Enable date range selection.                              |
+| `trigger`     | `React.ReactNode`      | -       | Your own trigger element, in place of the default button. |
 
 ### DataTableClearFilter
 
@@ -444,16 +495,17 @@ import { DataTableClearFilter } from "@/components/niko-table/components/data-ta
 
 #### Props
 
-| Name                       | Type              | Default     | Description                              |
-| -------------------------- | ----------------- | ----------- | ---------------------------------------- |
-| `variant`                  | `ButtonVariant`   | `"outline"` | Button variant.                          |
-| `size`                     | `ButtonSize`      | `"sm"`      | Button size.                             |
-| `showIcon`                 | `boolean`         | `true`      | Show clear icon.                         |
-| `children`                 | `React.ReactNode` | -           | Button content.                          |
-| `enableResetColumnFilters` | `boolean`         | `true`      | Enable resetting column filters.         |
-| `enableResetGlobalFilter`  | `boolean`         | `true`      | Enable resetting global filter (search). |
-| `enableResetSorting`       | `boolean`         | `true`      | Enable resetting sorting.                |
-| `className`                | `string`          | -           | Additional CSS classes.                  |
+| Name                       | Type                | Default     | Description                                                                                                                |
+| -------------------------- | ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `variant`                  | `ButtonVariant`     | `"outline"` | Button variant.                                                                                                            |
+| `size`                     | `ButtonSize`        | `"sm"`      | Button size.                                                                                                               |
+| `showIcon`                 | `boolean`           | `true`      | Show clear icon.                                                                                                           |
+| `children`                 | `React.ReactNode`   | -           | Button content.                                                                                                            |
+| `enableResetColumnFilters` | `boolean`           | `true`      | Enable resetting column filters.                                                                                           |
+| `enableResetGlobalFilter`  | `boolean`           | `true`      | Enable resetting global filter (search).                                                                                   |
+| `enableResetSorting`       | `boolean`           | `true`      | Enable resetting sorting.                                                                                                  |
+| `excludeColumnIds`         | `readonly string[]` | `[]`        | Column filters that are not user filters (such as a tab kept in the URL). They do not show the button and are not cleared. |
+| `className`                | `string`            | -           | Additional CSS classes.                                                                                                    |
 
 ### DataTableExportButton
 
@@ -676,20 +728,24 @@ function CustomHeaderButton() {
 
 Shows the column title. Click it to toggle sort. Reads the column from context.
 
-| Name        | Type     | Default | Description                                              |
-| ----------- | -------- | ------- | -------------------------------------------------------- |
-| `title`     | `string` | -       | Custom title (uses `column.meta.label` if not provided). |
-| `className` | `string` | -       | Additional CSS classes.                                  |
+| Name        | Type              | Default | Description                                              |
+| ----------- | ----------------- | ------- | -------------------------------------------------------- |
+| `title`     | `string`          | -       | Custom title (uses `column.meta.label` if not provided). |
+| `children`  | `React.ReactNode` | -       | Content to show in place of the title.                   |
+| `className` | `string`          | -       | Additional CSS classes.                                  |
 
 ##### DataTableColumnActions
 
 Holds the action icons and the dropdown menu for column options. It detects the active state (sorted, pinned, filtered) itself.
 
-| Name        | Type              | Default | Description                                         |
-| ----------- | ----------------- | ------- | --------------------------------------------------- |
-| `children`  | `React.ReactNode` | -       | Action option components.                           |
-| `isActive`  | `boolean`         | auto    | Override active state (auto-detected from context). |
-| `className` | `string`          | -       | Additional CSS classes.                             |
+| Name        | Type                           | Default            | Description                                                              |
+| ----------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------ |
+| `children`  | `React.ReactNode`              | -                  | Action option components.                                                |
+| `label`     | `string`                       | `"Column Actions"` | Label at the top of the dropdown, also the trigger's screen reader text. |
+| `trigger`   | `React.ReactNode`              | -                  | Your own trigger element, in place of the default icon button.           |
+| `align`     | `"start" \| "center" \| "end"` | `"end"`            | Alignment of the dropdown.                                               |
+| `isActive`  | `boolean`                      | auto               | Override active state (auto-detected from context).                      |
+| `className` | `string`                       | -                  | Additional CSS classes.                                                  |
 
 ##### DataTableColumnFilter
 
@@ -708,24 +764,25 @@ A funnel icon button that opens column filters. Reads the column from context.
 | ----------- | -------- | ----------------------- |
 | `className` | `string` | Additional CSS classes. |
 
+It also takes every `Button` prop. On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
+
 ##### DataTableColumnSortOptions
 
 Sort options to put inside `DataTableColumnActions`. Shows ascending, descending and clear in a dropdown.
 
-| Name            | Type              | Default  | Description                                                                                   |
-| --------------- | ----------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `variant`       | `SortIconVariant` | `"text"` | Sort icon variant (`"text"`, `"number"`, `"date"`). Auto-detected from `column.meta.variant`. |
-| `withSeparator` | `boolean`         | `true`   | Show a separator before the options.                                                          |
-| `className`     | `string`          | -        | Additional CSS classes.                                                                       |
+| Name            | Type            | Default                                   | Description                          |
+| --------------- | --------------- | ----------------------------------------- | ------------------------------------ |
+| `variant`       | `FilterVariant` | from `column.meta.variant`, else `"text"` | Picks the sort icons and labels.     |
+| `withSeparator` | `boolean`       | `true`                                    | Show a separator before the options. |
 
 ##### DataTableColumnSortMenu
 
 A standalone sort button for use outside dropdown menus. It is a button with a dropdown of sort options.
 
-| Name        | Type              | Default  | Description                                                                                   |
-| ----------- | ----------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `variant`   | `SortIconVariant` | `"text"` | Sort icon variant (`"text"`, `"number"`, `"date"`). Auto-detected from `column.meta.variant`. |
-| `className` | `string`          | -        | Additional CSS classes.                                                                       |
+| Name        | Type            | Default                                   | Description                      |
+| ----------- | --------------- | ----------------------------------------- | -------------------------------- |
+| `variant`   | `FilterVariant` | from `column.meta.variant`, else `"text"` | Picks the sort icons and labels. |
+| `className` | `string`        | -                                         | Additional CSS classes.          |
 
 ##### DataTableSortHint
 
@@ -746,9 +803,9 @@ A one-line hint for multi-sort: "Hold Shift and click a column's sort to sort by
 
 Pin options to put inside `DataTableColumnActions`. Shows pin left, pin right and unpin.
 
-| Name        | Type     | Description             |
-| ----------- | -------- | ----------------------- |
-| `className` | `string` | Additional CSS classes. |
+| Name            | Type      | Default | Description                          |
+| --------------- | --------- | ------- | ------------------------------------ |
+| `withSeparator` | `boolean` | `true`  | Show a separator before the options. |
 
 ##### DataTableColumnPinMenu
 
@@ -778,9 +835,9 @@ A standalone group menu for the column header. It is a button.
 
 A hide-column option to put inside `DataTableColumnActions`.
 
-| Name        | Type     | Description             |
-| ----------- | -------- | ----------------------- |
-| `className` | `string` | Additional CSS classes. |
+| Name            | Type      | Default | Description                          |
+| --------------- | --------- | ------- | ------------------------------------ |
+| `withSeparator` | `boolean` | `true`  | Show a separator before the options. |
 
 ##### DataTableColumnHideMenu
 
@@ -794,68 +851,83 @@ A standalone hide menu for the column header. It is a button.
 
 Faceted filter options to put inside `DataTableColumnActions`. Shows a multi-select list.
 
-| Name        | Type                     | Description                                     |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Optional override (auto-detected from context). |
-| `options`   | `Option[]`               | Static options array.                           |
-| `multiple`  | `boolean`                | Allow multiple selection.                       |
-| `className` | `string`                 | Additional CSS classes.                         |
+| Name            | Type                                     | Default | Description                                                    |
+| --------------- | ---------------------------------------- | ------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData>`                 | -       | Optional override (read from context).                         |
+| `title`         | `string`                                 | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `options`       | `Option[]`                               | `[]`    | Static options (generated from data when empty).               |
+| `multiple`      | `boolean`                                | `true`  | Allow multiple selection.                                      |
+| `onValueChange` | `(value: string[] \| undefined) => void` | -       | Called with the picked values.                                 |
+| `withSeparator` | `boolean`                                | `true`  | Show a separator before the options.                           |
 
 ##### DataTableColumnFacetedFilterMenu
 
 A standalone faceted filter popover for the column header. It is a button with a filter icon. Without explicit options, it builds them from your row data.
 
-| Name                  | Type                     | Default     | Description                                                                                              |
-| --------------------- | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `column`              | `DataTableColumn<TData>` | -           | Optional override (auto-detected from context).                                                          |
-| `options`             | `Option[]`               | -           | Static options array (auto-generated if omitted).                                                        |
-| `multiple`            | `boolean`                | -           | Allow multiple selection.                                                                                |
-| `limitToFilteredRows` | `boolean`                | `!multiple` | Show only options from filtered rows (`false` = all rows); defaults on for single-select, off for multi. |
-| `className`           | `string`                 | -           | Additional CSS classes.                                                                                  |
+| Name                  | Type                                     | Default     | Description                                                                                              |
+| --------------------- | ---------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `column`              | `DataTableColumn<TData>`                 | -           | Optional override (read from context).                                                                   |
+| `title`               | `string`                                 | -           | Title shown in the menu (uses `column.meta.label` if not set).                                           |
+| `options`             | `Option[]`                               | -           | Static options array (auto-generated if omitted).                                                        |
+| `multiple`            | `boolean`                                | -           | Allow multiple selection.                                                                                |
+| `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows (`false` = all rows); defaults on for single-select, off for multi. |
+| `dynamicCounts`       | `boolean`                                | `true`      | Recompute counts based on filtered rows.                                                                 |
+| `precomputedOptions`  | `Record<string, Option[]>`               | -           | Options per column id, built once elsewhere.                                                             |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                                                                           |
 
 ##### DataTableColumnSliderFilterOptions
 
 Slider options to put inside `DataTableColumnActions`. Shows a range slider for numeric columns.
 
-| Name        | Type                     | Description                                     |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Optional override (auto-detected from context). |
-| `min`       | `number`                 | Minimum value.                                  |
-| `max`       | `number`                 | Maximum value.                                  |
-| `step`      | `number`                 | Step increment.                                 |
-| `className` | `string`                 | Additional CSS classes.                         |
+| Name            | Type                                             | Default | Description                                                    |
+| --------------- | ------------------------------------------------ | ------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData>`                         | -       | Optional override (read from context).                         |
+| `title`         | `string`                                         | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `min`           | `number`                                         | -       | Minimum value (read from data if not set).                     |
+| `max`           | `number`                                         | -       | Maximum value (read from data if not set).                     |
+| `step`          | `number`                                         | auto    | Step increment.                                                |
+| `range`         | `[number, number]`                               | -       | Range `[min, max]` (overrides min/max).                        |
+| `unit`          | `string`                                         | -       | Unit label (e.g. "$").                                         |
+| `onValueChange` | `(value: [number, number] \| undefined) => void` | -       | Called with the picked range.                                  |
+| `withSeparator` | `boolean`                                        | `true`  | Show a separator before the options.                           |
 
 ##### DataTableColumnSliderFilterMenu
 
 A standalone slider filter popover for the column header. It is a button with a slider icon.
 
-| Name        | Type                     | Description                                     |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Optional override (auto-detected from context). |
-| `min`       | `number`                 | Minimum value.                                  |
-| `max`       | `number`                 | Maximum value.                                  |
-| `step`      | `number`                 | Step increment.                                 |
-| `className` | `string`                 | Additional CSS classes.                         |
+| Name            | Type                                             | Default | Description                                                    |
+| --------------- | ------------------------------------------------ | ------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData>`                         | -       | Optional override (read from context).                         |
+| `title`         | `string`                                         | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `min`           | `number`                                         | -       | Minimum value (read from data if not set).                     |
+| `max`           | `number`                                         | -       | Maximum value (read from data if not set).                     |
+| `step`          | `number`                                         | auto    | Step increment.                                                |
+| `range`         | `[number, number]`                               | -       | Range `[min, max]` (overrides min/max).                        |
+| `unit`          | `string`                                         | -       | Unit label (e.g. "$").                                         |
+| `onValueChange` | `(value: [number, number] \| undefined) => void` | -       | Called with the picked range.                                  |
+| `className`     | `string`                                         | -       | Additional CSS classes.                                        |
 
 ##### DataTableColumnDateFilterOptions
 
 Date options to put inside `DataTableColumnActions`. Shows a date picker for date columns.
 
-| Name        | Type                     | Description                                     |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Optional override (auto-detected from context). |
-| `multiple`  | `boolean`                | Enable date range selection.                    |
-| `className` | `string`                 | Additional CSS classes.                         |
+| Name            | Type                     | Default | Description                                                    |
+| --------------- | ------------------------ | ------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData>` | -       | Optional override (read from context).                         |
+| `title`         | `string`                 | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `multiple`      | `boolean`                | `true`  | Enable date range selection.                                   |
+| `withSeparator` | `boolean`                | `true`  | Show a separator before the options.                           |
 
 ##### DataTableColumnDateFilterMenu
 
 A standalone date filter popover for the column header. It is a button with a calendar icon.
 
-| Name        | Type                     | Description                                     |
-| ----------- | ------------------------ | ----------------------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Optional override (auto-detected from context). |
-| `multiple`  | `boolean`                | Enable date range selection.                    |
-| `className` | `string`                 | Additional CSS classes.                         |
+| Name        | Type                     | Default | Description                                                    |
+| ----------- | ------------------------ | ------- | -------------------------------------------------------------- |
+| `column`    | `DataTableColumn<TData>` | -       | Optional override (read from context).                         |
+| `title`     | `string`                 | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `multiple`  | `boolean`                | -       | Enable date range selection.                                   |
+| `className` | `string`                 | -       | Additional CSS classes.                                        |
 
 ### DataTableAside
 
@@ -1136,11 +1208,12 @@ import { DataTableRowDndProvider, DataTableRowDragHandle } from "@/components/ni
 </DataTableRowDndProvider>
 ```
 
-| Name        | Type                                                                                      | Default | Description                                                                                                |
-| ----------- | ----------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
-| `data`      | `TData[]`                                                                                 | -       | The current data array (required).                                                                         |
-| `onReorder` | `(data: TData[], move: { activeId: UniqueIdentifier; overId: UniqueIdentifier }) => void` | -       | Callback with the reordered data array (required). The second argument says which row id moved onto which. |
-| `children`  | `React.ReactNode`                                                                         | -       | Table components to wrap.                                                                                  |
+| Name        | Type                                                                                      | Default                    | Description                                                                                                |
+| ----------- | ----------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `data`      | `TData[]`                                                                                 | -                          | The current data array (required).                                                                         |
+| `onReorder` | `(data: TData[], move: { activeId: UniqueIdentifier; overId: UniqueIdentifier }) => void` | -                          | Callback with the reordered data array (required). The second argument says which row id moved onto which. |
+| `children`  | `React.ReactNode`                                                                         | -                          | Table components to wrap.                                                                                  |
+| `modifiers` | `Modifier[]`                                                                              | `[restrictToVerticalAxis]` | dnd-kit modifiers for the drag.                                                                            |
 
 #### DataTableDraggableRow
 
@@ -1158,11 +1231,13 @@ import { DataTableDraggableRow } from "@/components/niko-table/components/data-t
 </DataTableDraggableRow>
 ```
 
-| Name        | Type                  | Default | Description                             |
-| ----------- | --------------------- | ------- | --------------------------------------- |
-| `row`       | `DataTableRow<TData>` | -       | TanStack Table row instance (required). |
-| `children`  | `React.ReactNode`     | -       | Row content (e.g. cells).               |
-| `className` | `string`              | -       | Additional CSS classes.                 |
+| Name           | Type                             | Default     | Description                                                                                             |
+| -------------- | -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `row`          | `DataTableRow<TData>`            | -           | TanStack Table row instance (required).                                                                 |
+| `ref`          | `React.Ref<HTMLTableRowElement>` | -           | Ref to the `<tr>` element.                                                                              |
+| `displayIndex` | `number`                         | `row.index` | Position in the current row model (after sort and filter). Used by `scrollRowIntoView` and `flashRows`. |
+| `children`     | `React.ReactNode`                | -           | Row content (e.g. cells).                                                                               |
+| `className`    | `string`                         | -           | Additional CSS classes.                                                                                 |
 
 #### DataTableRowDragHandle
 
@@ -1192,31 +1267,264 @@ import { DataTableColumnDndProvider } from "@/components/niko-table/components/d
 </DataTableColumnDndProvider>
 ```
 
-| Name                  | Type                              | Default | Description                                    |
-| --------------------- | --------------------------------- | ------- | ---------------------------------------------- |
-| `columnOrder`         | `string[]`                        | -       | Current column order array (required).         |
-| `onColumnOrderChange` | `(columnOrder: string[]) => void` | -       | Callback with the new column order (required). |
-| `children`            | `React.ReactNode`                 | -       | Table components to wrap.                      |
+| Name                  | Type                              | Default                      | Description                                    |
+| --------------------- | --------------------------------- | ---------------------------- | ---------------------------------------------- |
+| `columnOrder`         | `string[]`                        | -                            | Current column order array (required).         |
+| `onColumnOrderChange` | `(columnOrder: string[]) => void` | -                            | Callback with the new column order (required). |
+| `children`            | `React.ReactNode`                 | -                            | Table components to wrap.                      |
+| `modifiers`           | `Modifier[]`                      | `[restrictToHorizontalAxis]` | dnd-kit modifiers for the drag.                |
 
 #### DataTableDraggableHeader
 
 Wraps `TableDraggableHeader` and makes header cells draggable.
 
-| Name        | Type                             | Default | Description                                |
-| ----------- | -------------------------------- | ------- | ------------------------------------------ |
-| `header`    | `DataTableHeader<TData, TValue>` | -       | TanStack Table header instance (required). |
-| `children`  | `React.ReactNode`                | -       | Header content.                            |
-| `className` | `string`                         | -       | Additional CSS classes.                    |
+| Name        | Type                             | Default | Description                                          |
+| ----------- | -------------------------------- | ------- | ---------------------------------------------------- |
+| `header`    | `DataTableHeader<TData, TValue>` | -       | TanStack Table header instance (required).           |
+| `children`  | `React.ReactNode`                | -       | Header content.                                      |
+| `className` | `string`                         | -       | Additional CSS classes.                              |
+| `style`     | `React.CSSProperties`            | -       | Extra inline styles, merged with the drag transform. |
 
 #### DataTableDragAlongCell
 
 Wraps `TableDragAlongCell`. The cell follows its column while it is dragged.
 
-| Name        | Type                           | Default | Description                              |
-| ----------- | ------------------------------ | ------- | ---------------------------------------- |
-| `cell`      | `DataTableCell<TData, TValue>` | -       | TanStack Table cell instance (required). |
-| `children`  | `React.ReactNode`              | -       | Cell content.                            |
-| `className` | `string`                       | -       | Additional CSS classes.                  |
+| Name        | Type                           | Default | Description                                          |
+| ----------- | ------------------------------ | ------- | ---------------------------------------------------- |
+| `cell`      | `DataTableCell<TData, TValue>` | -       | TanStack Table cell instance (required).             |
+| `children`  | `React.ReactNode`              | -       | Cell content.                                        |
+| `className` | `string`                       | -       | Additional CSS classes.                              |
+| `style`     | `React.CSSProperties`          | -       | Extra inline styles, merged with the drag transform. |
+
+### Row Menus
+
+Write a row's actions once and show them in two places: the kebab (`⋯`) dropdown in an actions column and the right-click menu on the row. Build one component from the `RowMenu*` pieces. Each piece renders as a dropdown item or a context menu item, depending on where it is mounted.
+
+1. Write the menu once. Read the row with `useDataTableRow()`.
+2. In the kebab cell, put it inside `DataTableRowMenuScope surface="dropdown"`, inside your `DropdownMenuContent`.
+3. In the body, put the same element inside `DataTableRowContextMenuSlot`.
+
+See [Row Context Menu Table](/examples/row-context-menu-table).
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-row-menu.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import {
+  DataTableRowMenuScope,
+  RowMenuItem,
+  RowMenuSeparator,
+  useDataTableRow,
+} from "@/components/niko-table/components/data-table-row-menu"
+import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/data-table-row-context-menu-slot"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import { MoreHorizontal } from "lucide-react"
+import { DataTableBody } from "@/components/niko-table/core/data-table-structure"
+import type { DataTableColumnDef } from "@/components/niko-table/types"
+
+function PlayerRowMenu({ onView, onRemove }: PlayerRowMenuProps) {
+  const player = useDataTableRow<Player>()
+  return (
+    <>
+      <RowMenuItem onClick={() => onView(player)}>View profile</RowMenuItem>
+      <RowMenuSeparator />
+      <RowMenuItem variant="destructive" onClick={() => onRemove(player)}>
+        Remove
+      </RowMenuItem>
+    </>
+  )
+}
+
+const rowMenu = <PlayerRowMenu onView={onView} onRemove={onRemove} />
+
+// In the actions column
+const actionsColumn: DataTableColumnDef<Player> = {
+  id: "actions",
+  cell: ({ row }) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon" aria-label="Open actions" />}
+      >
+        <MoreHorizontal />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DataTableRowMenuScope row={row.original} surface="dropdown">
+          {rowMenu}
+        </DataTableRowMenuScope>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ),
+}
+
+// In the table
+function PlayersBody() {
+  return (
+    <DataTableBody>
+      <DataTableRowContextMenuSlot>{rowMenu}</DataTableRowContextMenuSlot>
+    </DataTableBody>
+  )
+}
+```
+
+Show an action only when the viewer may take it: `{canRemove ? <RowMenuItem …/> : null}`.
+
+#### DataTableRowMenuScope
+
+Gives the row and the menu surface to the pieces inside it. The bodies set it up for the right-click menu. Wrap your kebab dropdown's content in it with `surface="dropdown"`.
+
+| Name       | Type                      | Default | Description                                        |
+| ---------- | ------------------------- | ------- | -------------------------------------------------- |
+| `row`      | `unknown`                 | -       | The row's data, usually `row.original` (required). |
+| `surface`  | `"dropdown" \| "context"` | -       | Which menu the pieces render as (required).        |
+| `children` | `React.ReactNode`         | -       | The row menu.                                      |
+
+#### useDataTableRow
+
+Returns the row data of the menu being shown. Throws when used outside a `DataTableRowMenuScope`.
+
+```tsx showLineNumbers
+const player = useDataTableRow<Player>()
+```
+
+#### RowMenuItem, RowMenuSeparator, RowMenuGroup, RowMenuLabel
+
+Render as `DropdownMenuItem`, `DropdownMenuSeparator`, `DropdownMenuGroup` and `DropdownMenuLabel` in a dropdown, and as the `ContextMenu*` versions in a right-click menu. Each takes the props of the dropdown version. They throw outside a `DataTableRowMenuScope`.
+
+- Put a `RowMenuLabel` inside a `RowMenuGroup`.
+- `RowMenuItem` takes `variant="destructive"` for a delete action.
+
+On React Aria, `RowMenuItem` takes `onAction` and `isDisabled` instead of `onClick` and `disabled`, as React Aria menu items do.
+
+#### RowMenuSub, RowMenuSubTrigger, RowMenuSubContent
+
+A submenu. Put a `RowMenuSubTrigger` first and a `RowMenuSubContent` second inside `RowMenuSub`. Items in the submenu can still call `useDataTableRow()`.
+
+```tsx showLineNumbers
+<RowMenuSub>
+  <RowMenuSubTrigger>Move to</RowMenuSubTrigger>
+  <RowMenuSubContent>
+    <RowMenuItem onClick={() => onMove(player, "bench")}>Bench</RowMenuItem>
+  </RowMenuSubContent>
+</RowMenuSub>
+```
+
+#### DataTableRowContextMenuSlot
+
+Adds a right-click menu to every row of a body. It renders nothing itself: the body finds it among its children. Works in `DataTableBody`, `DataTableVirtualizedBody` and the four drag-and-drop bodies.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-row-context-menu-slot.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+<DataTableVirtualizedBody estimateSize={44}>
+  <DataTableRowContextMenuSlot enabledFor={player => !player.isLocked}>
+    {rowMenu}
+  </DataTableRowContextMenuSlot>
+</DataTableVirtualizedBody>
+```
+
+| Name         | Type                                                   | Default | Description                                                                                         |
+| ------------ | ------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| `children`   | `React.ReactNode \| ((row: TData) => React.ReactNode)` | -       | The menu (required). A function of the row also works.                                              |
+| `enabledFor` | `(row: TData) => boolean`                              | -       | Return `false` to give a row no menu. To hide the menu for the whole table, do not render the slot. |
+
+The body's `renderRowContextMenu` prop wins when both are set.
+
+#### DataTableRowContextMenu
+
+Adds a right-click menu to one element. The bodies use it for each row. Use it yourself for a card or list view, so it shows the same menu as the table.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-row-context-menu.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { DataTableRowContextMenu } from "@/components/niko-table/components/data-table-row-context-menu"
+
+<DataTableRowContextMenu row={player} trigger={<PlayerCard player={player} />}>
+  {rowMenu}
+</DataTableRowContextMenu>
+```
+
+| Name        | Type                 | Default | Description                                                |
+| ----------- | -------------------- | ------- | ---------------------------------------------------------- |
+| `row`       | `unknown`            | -       | The row's data, read by `useDataTableRow()` (required).    |
+| `trigger`   | `React.ReactElement` | -       | The element that opens the menu on right-click (required). |
+| `children`  | `React.ReactNode`    | -       | The menu (required).                                       |
+| `className` | `string`             | -       | Extra classes for the menu popup.                          |
+
+### Grouped Rows
+
+#### DataTableGroupedRows
+
+Turns on row grouping for a body. It renders nothing itself: nesting it in a body turns on grouping and expanding, and the body draws a group row for each group. Pair it with `DataTableColumnGroupOptions` so people can pick the column to group by. See [Grouping Table](/examples/grouping-table).
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-grouped-rows.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { DataTableGroupedRows, useDataTableGroupRow } from "@/components/niko-table/components/data-table-grouped-rows"
+import { TableCell } from "@/components/ui/table"
+
+// Built-in group row
+<DataTableBody>
+  <DataTableGroupedRows />
+</DataTableBody>
+
+// Your own group row
+function RegionGroupRow() {
+  const { groupLabel, count, toggle } = useDataTableGroupRow()
+  return (
+    <TableCell colSpan={4} onClick={toggle}>
+      {groupLabel} ({count})
+    </TableCell>
+  )
+}
+
+<DataTableBody>
+  <DataTableGroupedRows>
+    <RegionGroupRow />
+  </DataTableGroupedRows>
+</DataTableBody>
+```
+
+| Name         | Type                                    | Default | Description                                                  |
+| ------------ | --------------------------------------- | ------- | ------------------------------------------------------------ |
+| `children`   | `React.ReactNode`                       | -       | Your own group row cells. Leave it out for the built-in row. |
+| `enabledFor` | `(row: DataTableRow<TData>) => boolean` | -       | Return `false` to use the built-in row for that group.       |
+
+To reuse the built-in row inside your own, render [`DataTableGroupedRowCells`](/niko-table/overview/core#datatablegroupedrowcells).
+
+#### useDataTableGroupRow
+
+Reads the group row being drawn. Throws outside `DataTableGroupedRows`.
+
+| Property       | Type                                                 | Description                                         |
+| -------------- | ---------------------------------------------------- | --------------------------------------------------- |
+| `row`          | `DataTableRow<TData>`                                | The grouped row.                                    |
+| `groupValue`   | `unknown`                                            | The value the rows in the group share.              |
+| `groupLabel`   | `string`                                             | `groupValue` as text (empty for null or undefined). |
+| `count`        | `number`                                             | How many rows the group holds.                      |
+| `isExpanded`   | `boolean`                                            | Whether the group is open.                          |
+| `toggle`       | `() => void`                                         | Opens or closes the group.                          |
+| `displayIndex` | `number`                                             | Position in the current row model.                  |
+| `columnWidths` | `ReadonlyMap<string, number \| string \| undefined>` | Width per column id, so your cells line up.         |
+
+### Internal
+
+Exported for the bodies. You rarely need them.
+
+- `DataTableGroupRowProvider`: the provider the body puts around each group row.
+- `resolveGroupedRowsSlot(children)`: finds a nested `DataTableGroupedRows` among a body's children.
+- `useResolvedRowContextMenuRenderer(prop, children)`: turns `renderRowContextMenu` or a `DataTableRowContextMenuSlot` child into a per-row function with a stable identity.
 
 ## Column Header Internal Helpers
 
@@ -1249,7 +1557,7 @@ The column's title text. It comes from `column.columnDef.meta?.label` or the acc
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-sort.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The per-column sort items (Asc, Desc, Clear), with icons for the column variant from `SORT_ICONS` / `SORT_LABELS`. Shows nothing when `column.getCanSort()` is false. Wraps `TableColumnSort` from `filters/`.
+The per-column sort items (Asc, Desc, Clear), with icons for the column variant from `SORT_ICONS` / `SORT_LABELS`. Shows nothing when `column.getCanSort()` is false. Wraps `TableColumnSortOptions` and `TableColumnSortMenu` from `filters/`.
 
 ### data-table-column-hide
 
@@ -1257,7 +1565,7 @@ The per-column sort items (Asc, Desc, Clear), with icons for the column variant 
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-hide.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The "Hide column" item. Respects `column.getCanHide()`. Wraps `TableColumnHide` from `filters/`.
+The "Hide column" item. Respects `column.getCanHide()`. Wraps `TableColumnHideOptions` and `TableColumnHideMenu` from `filters/`.
 
 ### data-table-column-pin
 
@@ -1265,7 +1573,7 @@ The "Hide column" item. Respects `column.getCanHide()`. Wraps `TableColumnHide` 
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-pin.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin()`. Wraps `TableColumnPin` from `filters/`.
+The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin()`. Wraps `TableColumnPinOptions` and `TableColumnPinMenu` from `filters/`.
 
 ### data-table-column-group
 
@@ -1273,7 +1581,7 @@ The "Pin to left", "Pin to right" and "Unpin" items. Respects `column.getCanPin(
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-group.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`. Wraps `TableColumnGroup` from `filters/`. See [Grouping Table](/examples/grouping-table). This is not a [Tree Table](/examples/tree-table) (`getSubRows`). Use one or the other per table.
+The **Group by** and **Stop grouping by** items. Respects `column.getCanGroup()`. Wraps `TableColumnGroupOptions` and `TableColumnGroupMenu` from `filters/`. See [Grouping Table](/examples/grouping-table). This is not a [Tree Table](/examples/tree-table) (`getSubRows`). Use one or the other per table.
 
 ### data-table-column-filter
 
@@ -1297,7 +1605,7 @@ The `<button>` in the column header that opens the filter popover. Its label and
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The per-column faceted multi-select filter (for `select` and `multiSelect` columns). It builds options with `useGeneratedOptions` and passes `dynamicCounts` and `limitToFilteredRows` on to the option builder. Wraps `TableColumnFacetedFilter` from `filters/`.
+The per-column faceted multi-select filter (for `select` and `multiSelect` columns). It builds options with `useGeneratedOptions` and passes `dynamicCounts` and `limitToFilteredRows` on to the option builder. Wraps `TableColumnFacetedFilterOptions` and `TableColumnFacetedFilterMenu` from `filters/`.
 
 ### data-table-column-date-filter-options
 
@@ -1305,7 +1613,7 @@ The per-column faceted multi-select filter (for `select` and `multiSelect` colum
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-date-filter-options.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The per-column date and date-range filter (date picker plus operator selector). Backed by `TableColumnDateFilter` from `filters/`. `data-table-column-filter` mounts it when the column variant is `date` or `dateRange`.
+The per-column date and date-range filter (date picker plus operator selector). Backed by `TableColumnDateFilterOptions` and `TableColumnDateFilterMenu` from `filters/`. `data-table-column-filter` mounts it when the column variant is `date` or `dateRange`.
 
 ### data-table-column-slider-filter-options
 
@@ -1313,4 +1621,4 @@ The per-column date and date-range filter (date picker plus operator selector). 
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-column-slider-filter-options.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
-The per-column numeric range slider. Without explicit `min` and `max`, it uses the column's faceted min and max. Backed by `TableColumnSliderFilter` from `filters/`. `data-table-column-filter` mounts it when the column variant is `range`.
+The per-column numeric range slider. Without explicit `min` and `max`, it uses the column's faceted min and max. Backed by `TableColumnSliderFilterOptions` and `TableColumnSliderFilterMenu` from `filters/`. `data-table-column-filter` mounts it when the column variant is `range`.

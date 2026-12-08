@@ -395,7 +395,7 @@ function ProductDetails({ product }: { product: Product }) {
                 <span className="text-muted-foreground">Stock:</span>
                 <span
                   className={
-                    product.stock < 10 ? "font-medium text-red-600" : ""
+                    product.stock < 10 ? "font-medium text-destructive" : ""
                   }
                 >
                   {product.stock} units
@@ -405,7 +405,7 @@ function ProductDetails({ product }: { product: Product }) {
                 <span className="text-muted-foreground">Rating:</span>
                 <div className="flex items-center gap-1">
                   <span>{product.rating}</span>
-                  <span className="text-yellow-500">★</span>
+                  <span className="text-warning">★</span>
                 </div>
               </div>
               <div className="flex justify-between">
@@ -937,7 +937,7 @@ export default function AllFeaturesTableExample() {
         cell: ({ row }) => {
           const stock = Number(row.getValue("stock"))
           return (
-            <div className={stock < 10 ? "font-medium text-red-600" : ""}>
+            <div className={stock < 10 ? "font-medium text-destructive" : ""}>
               {stock}
             </div>
           )
@@ -968,7 +968,7 @@ export default function AllFeaturesTableExample() {
           return (
             <div className="flex items-center gap-1">
               <span>{rating}</span>
-              <span className="text-yellow-500">★</span>
+              <span className="text-warning">★</span>
             </div>
           )
         },
@@ -1051,7 +1051,7 @@ export default function AllFeaturesTableExample() {
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => console.log("Delete", product.id)}
-                    className="text-red-600"
+                    className="text-destructive"
                   >
                     Delete
                   </DropdownMenuItem>

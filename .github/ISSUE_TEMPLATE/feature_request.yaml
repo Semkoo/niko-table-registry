@@ -8,11 +8,6 @@ body:
       value: |
         ### Thanks for taking the time to create a feature request! Please search open/closed issues before submitting, as the issue may have already been reported/addressed.
 
-  - type: markdown
-    attributes:
-      value: |
-        #### If you aren't sure this is a bug or not, please open a discussion instead: - [Discussions](https://github.com/Semkoo/niko-table-registry/discussions/new?category=general)
-
   - type: textarea
     id: feature-description
     attributes:
@@ -28,7 +23,7 @@ body:
     attributes:
       label: Affected component/components
       description: Is this feature request relevant to any of the already existing components?
-      placeholder: ex. Action Button, Loading Swap...
+      placeholder: ex. DataTableFilterMenu, DataGrid...
     validations:
       required: false
 

@@ -335,7 +335,7 @@ export default function InlineEditTable() {
                   onClick={save}
                   title="Save"
                 >
-                  <Check className="h-3.5 w-3.5 text-green-600" />
+                  <Check className="h-3.5 w-3.5 text-success" />
                 </Button>
                 <Button
                   size="icon"
@@ -344,7 +344,7 @@ export default function InlineEditTable() {
                   onClick={cancel}
                   title="Cancel"
                 >
-                  <X className="h-3.5 w-3.5 text-red-600" />
+                  <X className="h-3.5 w-3.5 text-destructive" />
                 </Button>
               </div>
             )

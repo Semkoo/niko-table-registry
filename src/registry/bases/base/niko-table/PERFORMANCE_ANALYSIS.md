@@ -1,5 +1,7 @@
 # Data Table Performance Analysis & Optimization Guide
 
+> Historical analysis (2025). Most items below are already implemented; file names and line numbers are out of date.
+
 ## Executive Summary
 
 Overall, the data-table component is well-structured with good performance foundations. However, there are **5 critical optimizations** and **several moderate improvements** that can significantly reduce CPU usage and memory consumption, especially for large datasets (1,000+ rows) and frequent filter/search operations.

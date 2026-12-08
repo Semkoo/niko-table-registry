@@ -5,6 +5,11 @@ description: "Niko Grid hooks: useDataGrid for rows and edits, useGridColumns fo
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Use `useDataGrid` for the grid engine. Use `useGridChanges` to track edits for saving. It is a separate install. All hooks live in `grid/hooks/`.
 
@@ -61,6 +66,8 @@ const grid = useDataGrid<TRow extends GridRow>({
 | `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                             |
 | `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                          |
 | `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                           |
+| `editSeed`                                                                        | The character that started editing by typing, else `null`         |
+| `columnIds` / `maxRows`                                                           | The options you passed, echoed back                               |
 
 `updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid). Rows it adds, like a loaded page, are kept when you undo: the function also runs on the undo history, so keep it pure (no side effects, same output for the same rows).
 
@@ -77,6 +84,13 @@ import { useGridColumns } from "@/components/niko-table/grid/hooks/use-grid-colu
 
 const cols = useGridColumns({ initialColumns })
 ```
+
+| Name             | Type               | Description                                       |
+| ---------------- | ------------------ | ------------------------------------------------- |
+| `initialColumns` | `GridColumnSpec[]` | Starting columns (required).                      |
+| `makeColumnId`   | `() => string`     | Id maker for columns added at runtime (optional). |
+
+Pass the result to [`DataGridColumns`](/data-grid/overview/core#datagridcolumns).
 
 ### useGridChanges
 

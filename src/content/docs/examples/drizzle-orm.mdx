@@ -4,6 +4,7 @@ description: "Turn shadcn/ui data table filters, sorting, pagination and facet c
 ---
 
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
 The [Server-Side Table](/examples/server-side-table) examples call one function with a request that can be sent as JSON. This guide builds that function with [Drizzle ORM](https://orm.drizzle.team/) on Postgres. Use it when your data lives in a real database.
 
@@ -25,6 +26,22 @@ The demo runs this guide's `buildWhere`, `buildOrderBy` and `computeFacets` code
 Filter, search and sort. The **Generated SQL** card shows the exact statement a real Postgres would get:
 
 <CodePreview demo="niko-table/drizzle-state" />
+
+## Installation
+
+Install the Niko Table core and add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+
+This example also uses `card` from Shadcn UI:
+
+<CliCommandCode action="run" command="shadcn@latest add card" />
+
+Install additional dependencies:
+
+<CliCommandCode action="install" command="@tanstack/react-query" />
+
+> First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 ## 1. Schema
 

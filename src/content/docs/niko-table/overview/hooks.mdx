@@ -5,6 +5,11 @@ description: "Niko Table React hooks for reading the table from context, debounc
 
 import { GITHUB_REPO_URL } from "@/data/env"
 import DocsLink from "@/components/markdown/docs-link.astro"
+import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+
+<div className="not-content mb-6 flex justify-end">
+  <BaseSwitch client:load />
+</div>
 
 Hooks you can use inside your table components.
 
@@ -38,12 +43,78 @@ export function CustomComponent() {
 
 #### Return Values
 
-| Property       | Type                           | Description                              |
-| -------------- | ------------------------------ | ---------------------------------------- |
-| `table`        | `DataTableInstance<TData>`     | The TanStack Table instance.             |
-| `columns`      | `DataTableColumnDef<TData>[]`  | Column definitions array.                |
-| `isLoading`    | `boolean`                      | Whether the table is in a loading state. |
-| `setIsLoading` | `(isLoading: boolean) => void` | Updates the loading state.               |
+| Property                 | Type                                                                                 | Description                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table`                  | `DataTableInstance<TData>`                                                           | The TanStack Table instance.                                                                                                                  |
+| `columns`                | `DataTableColumnDef<TData>[]`                                                        | Column definitions array.                                                                                                                     |
+| `isLoading`              | `boolean`                                                                            | Whether the table is in a loading state.                                                                                                      |
+| `setIsLoading`           | `(isLoading: boolean) => void`                                                       | Updates the loading state.                                                                                                                    |
+| `generatedOptionsMap`    | `Record<string, Option[]>`                                                           | Options generated from the data for each select and multi-select column.                                                                      |
+| `flashRows`              | `(ids: string[], opts?: FlashRowsOptions) => void`                                   | Briefly highlights rows by id and scrolls the first one into view. Options: `durationMs` (default `1400`), `scrollIntoView` (default `true`). |
+| `flashCells`             | `(cells: { rowId: string; columnId: string }[], opts?: FlashRowsOptions) => void`    | Briefly highlights single cells. Same options as `flashRows`.                                                                                 |
+| `flashingRowIds`         | `ReadonlySet<string>`                                                                | Ids of the rows flashing now.                                                                                                                 |
+| `flashingCellKeys`       | `ReadonlySet<string>`                                                                | Keys of the cells flashing now.                                                                                                               |
+| `scrollRowIntoView`      | `(index: number, opts?: { align?: "auto" \| "start" \| "center" \| "end" }) => void` | Scrolls a row into view by its position in the current row model. Works on plain and virtualized bodies.                                      |
+| `scrollContainer`        | `HTMLElement \| null`                                                                | The table's scroll container, once `DataTable` has mounted.                                                                                   |
+| `headerMinWidths`        | `ReadonlyMap<string, number>`                                                        | The measured minimum width of each column's header label. Empty when resizing is off.                                                         |
+| `setColumnResizePreview` | `(info: ColumnResizeInfo \| null) => void`                                           | Drives the resize guide line for a custom drag. Pass `null` on release.                                                                       |
+| `toggleRowSelection`     | `(rowId: string, shiftKey: boolean) => void`                                         | Toggles a row. With Shift, selects every row between the last clicked row and this one.                                                       |
+
+`registerRowScroller` and `registerScrollContainer` are also on the value. The bodies and `DataTable` call them; you do not need them.
+
+### useDataTableActiveCell
+
+Reads the cell selection that the header and body light up (the grid's cross-highlight). Returns `null` when nothing is active, which is always the case in a read-only table. It lives in its own context, so only the components that call it re-render when it changes.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/core/data-table-context.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import { useDataTableActiveCell } from "@/components/niko-table/core/data-table-context"
+
+function HeaderMark({ columnId }: { columnId: string }) {
+  const activeCell = useDataTableActiveCell()
+  const isActive = activeCell?.columnIds.has(columnId) ?? false
+  return isActive ? <span className="sr-only">Selected column</span> : null
+}
+```
+
+#### Returns
+
+`ActiveCell`: `{ columnIds: ReadonlySet<string>; rowRange: { min: number; max: number } } | null`. `rowRange` is an inclusive range of display indexes (positions in `table.getRowModel().rows`), not `row.index`.
+
+### useDataTableActiveCellSetter
+
+Returns a stable function that sets the active cell, or clears it with `null`. The grid's `DataGridCrossHighlight` uses it. Throws outside `DataTableRoot`.
+
+```tsx showLineNumbers
+import { useDataTableActiveCellSetter } from "@/components/niko-table/core/data-table-context"
+
+const setActiveCell = useDataTableActiveCellSetter()
+
+setActiveCell({ columnIds: new Set(["name"]), rowRange: { min: 0, max: 2 } })
+setActiveCell(null)
+```
+
+### useColumnResizeInfo
+
+Reads the column resize in progress, for a guide line that follows the pointer. Widths only change when the drag ends, so nothing else re-renders during the drag.
+
+```tsx showLineNumbers
+import { useColumnResizeInfo } from "@/components/niko-table/core/data-table-context"
+
+const { resizingColumnId, deltaOffset } = useColumnResizeInfo()
+```
+
+#### Returns
+
+| Property           | Type             | Description                                                   |
+| ------------------ | ---------------- | ------------------------------------------------------------- |
+| `resizingColumnId` | `string \| null` | Id of the column being dragged, or `null` when no drag is on. |
+| `deltaOffset`      | `number`         | Pixels moved since the drag started.                          |
+
+Outside a table, or with no drag, it returns `{ resizingColumnId: null, deltaOffset: 0 }`.
 
 ### useDebounce
 
@@ -100,7 +171,7 @@ import { useDerivedColumnTitle } from "@/components/niko-table/hooks/use-derived
 function ColumnHeader({ column }: { column: Column<Product> }) {
   // Priority: title prop → column.meta.label → formatted accessorKey
   const title = useDerivedColumnTitle(column, "first_name")
-  // Returns "FirstName" (formatLabel capitalizes; dashes/underscores become spaces, camelCase does not)
+  // Returns "First Name" (formatLabel capitalizes; dashes/underscores become spaces, camelCase does not)
 
   const titleWithMeta = useDerivedColumnTitle(column, "firstName")
   // Returns column.columnDef.meta.label if set, otherwise "FirstName"

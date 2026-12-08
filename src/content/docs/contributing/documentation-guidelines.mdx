@@ -65,7 +65,7 @@ src/registry/bases/base/examples/niko-table/
    - Optional short “What’s included” or usage notes
    - Next links to related overview pages or examples
 
-4. **Sidebar**: add an entry under **Niko Grid Examples** in `astro.config.mts` (`slug: "examples/<name>-grid"`).
+4. **Sidebar**: add an entry under **Niko Grid Examples** in `src/data/sidebar.ts` (`slug: "examples/<name>-grid"`).
 
    - The slug must match a file at `src/content/docs/<slug>.mdx` or `src/content/docs/<slug>/index.mdx`.
    - A missing file throws Starlight’s `The slug "…" specified in the Starlight sidebar config does not exist` error.
@@ -125,7 +125,7 @@ Scroll restore for the theme sidebar lives in `src/components/overrides/head.ast
 - [ ] Demo is registered and renders in `CodePreview` on every base (Base UI, Radix UI, React Aria, UI SDK)
 - [ ] The Radix, React Aria and UI SDK copies of each new or changed example are updated too
 - [ ] Mock data is deterministic
-- [ ] Sidebar entry added in `astro.config.mts` and `pnpm run check:sidebar` passes
+- [ ] Sidebar entry added in `src/data/sidebar.ts` and `pnpm run check:sidebar` passes
 - [ ] Internal links point at the new paths (homepage, changelog, related Next Steps when relevant)
 - [ ] `pnpm run build` (or at least `astro check`) passes
 

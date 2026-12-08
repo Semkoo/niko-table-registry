@@ -360,7 +360,7 @@ See the [Components](/niko-table/overview/components) page for detailed document
 | -------------------------- | --------------------------------------------------- | -------------------------------------------------- |
 | `children`                 | `React.ReactNode`                                   | Child components (required).                       |
 | `data`                     | `TData[]`                                           | The data array to display in the table.            |
-| `columns`                  | `DataTableColumnDef<TData>[]`                       | Column definitions array.                          |
+| `columns`                  | `DataTableColumns<TData>`                           | Column definitions array.                          |
 | `table`                    | `DataTableInstance<TData>`                          | Pre-configured TanStack Table instance (optional). |
 | `config`                   | `DataTableConfig`                                   | Configuration object for feature toggles.          |
 | `state`                    | `Partial<TableState>`                               | Controlled table state (pagination, sorting, etc). |
@@ -374,29 +374,37 @@ See the [Components](/niko-table/overview/components) page for detailed document
 | `onColumnVisibilityChange` | `(updater: Updater<ColumnVisibilityState>) => void` | Callback when column visibility changes.           |
 | `onRowSelectionChange`     | `(updater: Updater<RowSelectionState>) => void`     | Callback when row selection changes.               |
 | `onExpandedChange`         | `(updater: Updater<ExpandedState>) => void`         | Callback when expanded state changes.              |
+| `onGroupingChange`         | `(updater: Updater<GroupingState>) => void`         | Callback when grouping changes.                    |
+| `onColumnOrderChange`      | `(updater: Updater<ColumnOrderState>) => void`      | Callback when column order changes.                |
+| `onColumnPinningChange`    | `(updater: Updater<ColumnPinningState>) => void`    | Callback when column pinning changes.              |
+| `onColumnSizingChange`     | `(updater: Updater<ColumnSizingState>) => void`     | Callback when column widths change.                |
 | `onRowSelection`           | `(selectedRows: TData[]) => void`                   | Callback with selected row data.                   |
+
+It also accepts every other TanStack Table option (for example `meta` or `getSubRows`) and passes it to `useTable`.
 
 ### Config
 
 The `config` prop accepts a `DataTableConfig` object:
 
-| Name                 | Type      | Default | Description                                                                        |
-| -------------------- | --------- | ------- | ---------------------------------------------------------------------------------- |
-| `enablePagination`   | `boolean` | `false` | Enable pagination (auto-enabled when `DataTablePagination` is rendered).           |
-| `enableFilters`      | `boolean` | `false` | Enable filtering (auto-enabled when filter components are rendered).               |
-| `enableSorting`      | `boolean` | `false` | Enable sorting (auto-enabled when sort components are rendered).                   |
-| `enableRowSelection` | `boolean` | `false` | Enable row selection.                                                              |
-| `enableMultiSort`    | `boolean` | `true`  | Enable multi-column sorting.                                                       |
-| `enableGrouping`     | `boolean` | `false` | Enable column grouping (not tree `getSubRows`). Auto-enabled from column group UI. |
-| `enableExpanding`    | `boolean` | `false` | Enable row expansion.                                                              |
-| `manualSorting`      | `boolean` | `false` | Enable server-side sorting.                                                        |
-| `manualPagination`   | `boolean` | `false` | Enable server-side pagination.                                                     |
-| `manualFiltering`    | `boolean` | `false` | Enable server-side filtering.                                                      |
-| `pageCount`          | `number`  | -       | Total pages (for server-side pagination).                                          |
-| `initialPageSize`    | `number`  | `10`    | Initial page size.                                                                 |
-| `initialPageIndex`   | `number`  | `0`     | Initial page index.                                                                |
-| `autoResetPageIndex` | `boolean` | -       | Auto-reset page on filter/sort. Defaults to `false` when `manualPagination: true`. |
-| `autoResetExpanded`  | `boolean` | `true`  | Auto-reset expanded rows on filter/sort change.                                    |
+| Name                   | Type                             | Default     | Description                                                                        |
+| ---------------------- | -------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| `enablePagination`     | `boolean`                        | `false`     | Enable pagination (auto-enabled when `DataTablePagination` is rendered).           |
+| `enableFilters`        | `boolean`                        | `false`     | Enable filtering (auto-enabled when filter components are rendered).               |
+| `enableSorting`        | `boolean`                        | `false`     | Enable sorting (auto-enabled when sort components are rendered).                   |
+| `enableRowSelection`   | `boolean`                        | -           | Enable row selection. Defaults to `true` when a column has the id `select`.        |
+| `enableMultiSort`      | `boolean`                        | `true`      | Enable multi-column sorting.                                                       |
+| `enableGrouping`       | `boolean`                        | `false`     | Enable column grouping (not tree `getSubRows`). Auto-enabled from column group UI. |
+| `enableExpanding`      | `boolean`                        | -           | Enable row expansion. Defaults to `true` when a column has the id `expand`.        |
+| `manualSorting`        | `boolean`                        | `false`     | Enable server-side sorting.                                                        |
+| `manualPagination`     | `boolean`                        | `false`     | Enable server-side pagination.                                                     |
+| `manualFiltering`      | `boolean`                        | `false`     | Enable server-side filtering.                                                      |
+| `pageCount`            | `number`                         | -           | Total pages (for server-side pagination).                                          |
+| `initialPageSize`      | `number`                         | `10`        | Initial page size.                                                                 |
+| `initialPageIndex`     | `number`                         | `0`         | Initial page index.                                                                |
+| `autoResetPageIndex`   | `boolean`                        | `false`     | Auto-reset page on filter/sort change.                                             |
+| `autoResetExpanded`    | `boolean`                        | `false`     | Auto-reset expanded rows on filter/sort change.                                    |
+| `enableColumnResizing` | `boolean`                        | `false`     | Enable column resizing (auto-enabled when `DataTableColumnResize` is rendered).    |
+| `groupedColumnMode`    | `false \| "reorder" \| "remove"` | `"reorder"` | Where grouped columns go: moved to the start, hidden, or left in place.            |
 
 ## useDataTable
 
@@ -425,6 +433,8 @@ export function CustomComponent() {
 | `columns`      | `DataTableColumnDef<TData>[]`  | The column definitions.                  |
 | `isLoading`    | `boolean`                      | Whether the table is in a loading state. |
 | `setIsLoading` | `(isLoading: boolean) => void` | Sets the loading state from code.        |
+
+It also returns generated options, row and cell flashing, `scrollRowIntoView` and more. See [Hooks](/niko-table/overview/hooks#usedatatable) for the full list.
 
 ## Controlled State
 
@@ -699,7 +709,7 @@ Filter components that take a `table` prop directly. The user-facing components 
 - `TableDateFilter` - Core date filter
 - `TableSortMenu` - Core sort menu
 - `TableViewMenu` - Core view menu
-- `TableInlineFilter` - Core inline filter
+- `TableInline` - Core inline filter
 - `TableClearFilter` - Core clear filter
 - `TableExportButton` - Core export button
 - `TableRangeFilter` - Core range filter
@@ -742,7 +752,7 @@ Following the Shadcn philosophy: **"Nobody's table, everyone's solution."**
 
 - Copy and paste the code into your project
 - Own the code: change it as needed
-- No extra packages (only TanStack Table and Shadcn UI)
+- Few packages: TanStack Table, shadcn/ui and lucide-react icons
 - Fully customizable and themeable
 - Written in TypeScript
 

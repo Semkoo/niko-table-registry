@@ -8,6 +8,11 @@ import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
 import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
 import { blocks } from "@/data/blocks"
+import { codeByBase } from "../../../scripts/code-by-base.mjs"
+import {
+  treePath,
+  VARIANTS,
+} from "../../../scripts/build-registry-variants.mjs"
 
 export function getStaticPaths() {
   return blocks.map(block => ({ params: { block: block.name }, props: block }))
@@ -22,14 +27,21 @@ const usage = `import ${componentName} from "@/components/${name}/${name}"
 export default function Page() {
   return <${componentName} />
 }`
+// Each file as every base installs it; CSS shows the picked base's copy.
 const sources = await Promise.all(
-  files.map(async file => ({
-    file,
-    code: await fs.readFile(
-      `./src/registry/bases/base/blocks/${name}/${file}`,
-      "utf-8",
-    ),
-  })),
+  files.map(async file => {
+    const path = `src/registry/bases/base/blocks/${name}/${file}`
+    const own = Object.fromEntries(
+      await Promise.all(
+        VARIANTS.map(async ({ base }) => [
+          base,
+          await fs.readFile(`./${treePath(base, path)}`, "utf-8"),
+        ]),
+      ),
+    )
+    const code = await fs.readFile(`./${path}`, "utf-8")
+    return { file, groups: await codeByBase(code, file, undefined, own) }
+  }),
 )
 ---
 
@@ -101,13 +113,17 @@ const sources = await Promise.all(
       </div>
     </div>
     <div class="block-code-panel flex flex-col gap-4">
-      {sources.map(({ file, code }) => (
-        <Code
-          code={code}
-          lang={file.endsWith(".ts") ? "ts" : "tsx"}
-          title={file}
-        />
-      ))}
+      {sources.map(({ file, groups }) =>
+        groups.map(({ bases, code }) => (
+          <div data-bases={bases.join(" ")}>
+            <Code
+              code={code}
+              lang={file.endsWith(".ts") ? "ts" : "tsx"}
+              title={file}
+            />
+          </div>
+        )),
+      )}
     </div>
   </div>
 

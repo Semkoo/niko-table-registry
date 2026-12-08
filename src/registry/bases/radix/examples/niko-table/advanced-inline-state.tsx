@@ -198,7 +198,7 @@ const columns: DataTableColumnDef<Product>[] = [
     cell: ({ row }) => {
       const stock = Number(row.getValue("stock"))
       return (
-        <div className={stock < 10 ? "font-medium text-red-600" : ""}>
+        <div className={stock < 10 ? "font-medium text-destructive" : ""}>
           {stock}
         </div>
       )
@@ -222,7 +222,7 @@ const columns: DataTableColumnDef<Product>[] = [
       return (
         <div className="flex items-center gap-1">
           <span>{rating}</span>
-          <span className="text-yellow-500">★</span>
+          <span className="text-warning">★</span>
         </div>
       )
     },

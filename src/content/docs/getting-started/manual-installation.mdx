@@ -48,9 +48,11 @@ Niko Table has two layers:
 
 2.  **Install the required Shadcn UI components**
 
-    The registry adds most Shadcn dependencies for you. For a manual install, you need:
+    The registry adds the Shadcn dependencies for you. For a manual install of the core table, you need:
 
-      <CliCommandCode action="run" command="shadcn@latest add button input dropdown-menu"/>
+      <CliCommandCode action="run" command="shadcn@latest add alert button checkbox context-menu dropdown-menu skeleton tooltip"/>
+
+    Each feature you copy may need more (for example `popover` and `command` for the filters). Check the `@/components/ui/` imports at the top of each file.
 
 3.  **Copy the custom table component**
 
@@ -117,7 +119,6 @@ your-project/
 │   │   ├── ui/
 │   │   │   ├── table.tsx          # Updated Shadcn table component
 │   │   │   ├── button.tsx
-│   │   │   ├── input.tsx
 │   │   │   ├── dropdown-menu.tsx
 │   │   │   └── ...                # Other Shadcn components
 │   │   │
@@ -133,6 +134,7 @@ your-project/
 │   │       │   ├── data-table-column-dnd-structure.tsx            # Column DnD header/body
 │   │       │   ├── data-table-virtualized-structure.tsx            # VirtualizedHeader, VirtualizedBody, VirtualizedEmptyBody, VirtualizedSkeleton, VirtualizedLoading, VirtualizedLoadingMore
 │   │       │   ├── data-table-virtualized-row-dnd-structure.tsx   # Virtualized row DnD body
+│   │       │   ├── data-table-grouped-row.tsx                      # Built-in group row (grouping)
 │   │       │   └── data-table-virtualized-column-dnd-structure.tsx # Virtualized column DnD header/body
 │   │       │
 │   │       ├── components/                  # Context-aware user-facing components
@@ -170,11 +172,12 @@ your-project/
 │   │       │   ├── data-table-row-context-menu.tsx                 # Per-row right-click menu primitive (+ open-row highlight)
 │   │       │   ├── data-table-row-context-menu-slot.tsx            # Declarative <DataTableRowContextMenuSlot> for a body
 │   │       │   ├── data-table-row-menu.tsx                         # Polymorphic RowMenuItem/Sub/… + DataTableRowMenuScope + useDataTableRow
+│   │       │   ├── data-table-grouped-rows.tsx                     # <DataTableGroupedRows> + useDataTableGroupRow
 │   │       │   └── data-table-empty-state.tsx
 │   │       │
 │   │       ├── grid/                        # Niko Grid (optional — editable spreadsheet layer)
 │   │       │   ├── core/                      # DataGrid, context, features, columns context
-│   │       │   ├── cells/                     # Text / number / select / date / checkbox editors
+│   │       │   ├── cells/                     # Text / number / select / combobox / date / checkbox editors
 │   │       │   ├── components/                # Clipboard, fill, move, toolbar, status bar, …
 │   │       │   ├── hooks/                     # useDataGrid, useGridColumns, useGridChanges, …
 │   │       │   ├── config/                    # Keyboard shortcuts map
@@ -215,6 +218,7 @@ your-project/
 │   │       │   ├── use-derived-column-title.ts
 │   │       │   ├── use-generated-options.ts
 │   │       │   ├── use-keyboard-shortcut.ts
+│   │       │   ├── use-sync-filters-with-table.ts               # Keeps filter menu rules in sync with table state
 │   │       │   ├── use-data-table-flash.ts                      # flashRows / flashCells helpers
 │   │       │   └── use-data-table-scroll.ts                     # scrollRowIntoView helper
 │   │       │
@@ -234,10 +238,12 @@ your-project/
 │   │       │   ├── use-column-sizing-persistence.ts             # Opt-in: persist resized widths to localStorage
 │   │       │   ├── create-scroll-handler.ts                     # Shared scroll-listener factory used by every body
 │   │       │   ├── render-cell-content.tsx                      # Grouped / aggregated / placeholder cell renderer
+│   │       │   ├── measure-row-with-expansion.ts                # Virtualized row height with expanded content
+│   │       │   ├── scaled-scroll.ts                             # Scaled scrolling past browser height caps
+│   │       │   ├── slider-range.ts                              # Slider range and step helpers
 │   │       │   └── row-click.ts                                    # Shared row-click guard used by every body
 │   │       │
-│   │       └── types/                       # TypeScript types
-│   │           └── index.ts
+│   │       └── types.ts                     # TypeScript types
 │   │
 │   └── lib/
 │       └── utils.ts                         # cn() utility (already in your project)
@@ -272,7 +278,7 @@ For virtualized tables (and Niko Grid):
 
 ### Sortable Rows / Column DnD
 
-For drag-and-drop row or column reordering, install `@dnd-kit/*` as the row-dnd and column-dnd registry items do. Or follow the [DiceUI Sortable installation guide](https://www.diceui.com/docs/components/sortable).
+For drag-and-drop row or column reordering, install the `@dnd-kit/*` packages the row-dnd and column-dnd registry items use: `@dnd-kit/core`, `@dnd-kit/modifiers`, `@dnd-kit/sortable` and `@dnd-kit/utilities`.
 
 ## Next Steps
 

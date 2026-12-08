@@ -33,16 +33,18 @@ const grid = useDataGrid<TRow extends GridRow>({
 - Blank seeds from `initialRowCount` get fixed ids like `row-0` (safe for SSR).
 - Runtime `addRows`, `insertRows`, and `clearAll` use `makeId`.
 
-| Field                                                                             | Purpose                                                             |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `rows`                                                                            | Pass to `DataTableRoot data`                                        |
-| `lastCommit`                                                                      | Last change signal. See [Persistence](#persistence--usegridchanges) |
-| `focusedCell` / `editingCell` / `selectionAnchor`                                 | Cursor + range by `{ rowId, columnId }`                             |
-| `selectCell` / `deselect` / `extendSelectionTo`                                   | Move, clear, or extend selection (all leave edit mode)              |
-| `startEditing` / `stopEditing`                                                    | Open / close the editor                                             |
-| `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                               |
-| `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                            |
-| `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                             |
+| Field                                                                             | Purpose                                                            |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `rows`                                                                            | Pass to `DataTableRoot data`                                       |
+| `lastCommit`                                                                      | Last change signal. See [Persistence](#persistence-usegridchanges) |
+| `focusedCell` / `editingCell` / `selectionAnchor`                                 | Cursor + range by `{ rowId, columnId }`                            |
+| `selectCell` / `deselect` / `extendSelectionTo`                                   | Move, clear, or extend selection (all leave edit mode)             |
+| `startEditing` / `stopEditing`                                                    | Open / close the editor                                            |
+| `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                              |
+| `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                           |
+| `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                            |
+| `editSeed`                                                                        | The character that started editing by typing, else `null`          |
+| `columnIds` / `maxRows`                                                           | The options you passed, echoed back                                |
 
 - `updateRows(fn, { history: false })` updates derived state (like cross-field validation) without adding an undo step. See [Validation](/examples/validation-grid). Rows it adds, like a loaded page, are kept when you undo: the function also runs on the undo history, so keep it pure (no side effects, same output for the same rows).
 - `clearAll` replaces every row with a blank one. The count matches `initialRows.length` or `initialRowCount`.
@@ -109,7 +111,7 @@ From `grid-toolbar`: `DataGridToolbar`, `DataGridUndo`, `DataGridRedo`, `DataGri
 
 ## Row menu
 
-Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cut, Clear, Delete, and Insert. Clipboard items show only when `DataGridClipboard` is mounted.
+Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cut, Paste, Insert rows above and below, Clear contents and Delete rows. Clipboard items show only when `DataGridClipboard` is mounted, and Paste only when it has `resolveCell`.
 
 ## Persistence: `useGridChanges`
 
@@ -126,4 +128,4 @@ It reads `grid.lastCommit`. `seq` goes up only on real commits. See [Persistence
 
 ## Core deps
 
-Installing `data-table-grid` also adds `scrollRowIntoView`, flash helpers, `toggleRowSelection`, and column resize.
+Installing `data-table-grid` also adds `data-table-core` (with `scrollRowIntoView`, the flash helpers and `toggleRowSelection`), virtualization and column resize. It does not add `DataTableRoot` or `DataTable`, so install it together with `@niko-table/data-table`.

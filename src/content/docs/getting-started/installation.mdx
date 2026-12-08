@@ -113,7 +113,7 @@ Install in two steps, or all at once:
 1. **Install the owner once.** `@niko-table/data-table` copies `DataTableRoot`, the table chrome, `data-table-core` and `data-table-ui` into your project.
 2. **Add features one by one.** Run the CLI for each feature you need (pagination, search filter, DnD, etc.).
    - Each add-on depends on `data-table-core`. The CLI installs or reuses it.
-   - It does not pull in Root or overwrite `table.tsx`.
+   - It does not pull in `DataTableRoot` or `DataTable`. Every file it imports comes with it.
 
 Install the owner now:
 
@@ -306,22 +306,19 @@ Niko Table has two layers:
 - **`Table*` filters:** import from filters (e.g. `@/components/niko-table/filters/table-pagination`). Use them to build your own components or manage the table instance yourself.
 - **Your control:** all filter components use TanStack Table hooks directly.
 
-Learn more in the [Introduction](/getting-started/introduction#state-management-with-react-context).
+Learn more in the [Introduction](/getting-started/introduction#how-it-works).
 
 ## Custom Table Component
 
-`@niko-table/data-table` pulls in `@niko-table/data-table-ui`. That installs a custom `components/ui/table.tsx`, which adds these to the default Shadcn table:
+Every Niko Table item pulls in `@niko-table/data-table-ui` (through `data-table-core`). That installs a custom `components/ui/table.tsx`, which adds these to the default Shadcn table:
 
 - **`TableComponent` export.** A plain `<table>` without the scroll wrapper. Niko Table uses it internally.
 - **`data-slot` attributes** on all elements.
 - **A focusable scroll container** (`tabIndex={0}`). Keyboard users can focus it and scroll with the arrow keys (WCAG 2.1.1).
 
-Controls that only depend on `data-table-core` **do not** install this file. Your customized `table.tsx` is safe.
+- Want to keep your own `table.tsx`? Answer No when the CLI asks to overwrite it. It must export `TableComponent`.
 
-- Want our version? Install `@niko-table/data-table-ui` yourself.
-- Want to keep yours? That works if it exports `TableComponent`.
-
-> **Note:** Our `table.tsx` is **100% backward compatible** with existing Shadcn tables. If you already have a `table.tsx` and install `data-table` or `data-table-ui`, the CLI asks before overwriting.
+> **Note:** Our `table.tsx` is **100% backward compatible** with existing Shadcn tables. If you already have a `table.tsx`, the CLI asks before overwriting it when you install any Niko Table item.
 
 ### Monorepo / Non-Standard Layouts
 
@@ -447,69 +444,13 @@ Build a simple table first. Add features later.
 
 ## Dependencies by Example
 
-Each example needs different dependencies. Here is the list:
+The CLI installs the shadcn components and npm packages each registry item needs, so you do not add them by hand. Beyond the core install, the examples need:
 
-### Simple Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`
-
-### Basic Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `dropdown-menu`
-
-### Search Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`
-
-### Faceted Filter Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`, `popover`, `command`, `checkbox`, `select`
-
-### Row Selection Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `checkbox`, `dropdown-menu`
-
-### Row Expansion Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`
-
-### Tree Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`
-
-### Grouping Table
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`
-- Registry: `@niko-table/data-table-column-group`
-
-### Virtualization Table
-
-- `@tanstack/react-table@^9`
-- `@tanstack/react-virtual`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`, `scroll-area`
-
-### Advanced Table (All Features)
-
-- `@tanstack/react-table@^9`
-- Shadcn: `table`, `button`, `input`, `dropdown-menu`, `popover`, `command`, `checkbox`, `select`, `scroll-area`, `separator`, `skeleton`, `tooltip`
-- **Inline Filters**: included in Niko Table components (no extra dependencies)
-- **Sortable Rows** (optional): `@niko-table/data-table-row-dnd`. It installs its `@dnd-kit` dependencies for you (built on [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns).
-
-### Advanced Table with URL State (nuqs)
-
-- `@tanstack/react-table@^9`
-- `nuqs` ([nuqs.dev](https://nuqs.dev/)): type-safe URL state
-- Shadcn: All components from Advanced Table
-- **Inline Filters**: included in Niko Table components (no extra dependencies)
-- **Sortable Rows** (optional): `@niko-table/data-table-row-dnd`. It installs its `@dnd-kit` dependencies for you (built on [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns).
+- **Simple, Basic, Search, Faceted Filter, Row Selection, Row Expansion and Tree Table:** `@tanstack/react-table@^9` and the registry items each example imports (see its Code tab).
+- **Grouping Table:** also `@niko-table/data-table-column-group`.
+- **Virtualization Table:** also `@niko-table/data-table-virtualized`, which brings `@tanstack/react-virtual`.
+- **Advanced Table:** the filter, sort, view, pagination and export items it imports. **Sortable rows** (optional) come from `@niko-table/data-table-row-dnd`, which brings its `@dnd-kit` packages.
+- **Advanced Table with URL State:** the same, plus `nuqs` ([nuqs.dev](https://nuqs.dev/)) for type-safe URL state.
 
 ## Optional Dependencies
 
@@ -531,7 +472,7 @@ For drag-and-drop row reordering, install the registry block. It brings its `@dn
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-row-dnd" />
 
-See the [Row DnD Table example](/examples/row-dnd-table). The sortable parts follow [DiceUI Sortable](https://www.diceui.com/docs/components/sortable) patterns.
+See the [Row DnD Table example](/examples/row-dnd-table). Row drag-and-drop is built on `@dnd-kit` directly.
 
 ## Project Structure
 
@@ -543,12 +484,13 @@ src/
 │   ├── ui/          # Shadcn UI components
 │   └── niko-table/  # DataTable components
 │       ├── core/
-│       ├── types/
-│       ├── hooks/
 │       ├── components/
 │       ├── filters/
+│       ├── hooks/
 │       ├── config/
-│       └── lib/
+│       ├── lib/
+│       ├── grid/       # only with data-table-grid
+│       └── types.ts
 └── lib/
     └── utils.ts
 ```
