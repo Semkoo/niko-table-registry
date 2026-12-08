@@ -122,10 +122,16 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
   className,
   style: externalStyle,
 }: TableDraggableHeaderProps<TData, TValue>) {
-  const { attributes, isDragging, listeners, setNodeRef, transform } =
-    useSortable({
-      id: header.column.id,
-    })
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+  } = useSortable({
+    id: header.column.id,
+  })
 
   const style: CSSProperties = {
     opacity: isDragging ? 0.8 : 1,
@@ -141,11 +147,34 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
   return (
     <TableHead
       colSpan={header.colSpan}
-      ref={setNodeRef}
+      ref={node => {
+        setNodeRef(node)
+        setActivatorNodeRef(node)
+      }}
       style={style}
       className={cn(isDragging && "bg-muted/50", className)}
       {...attributes}
       {...listeners}
+      onKeyDown={event => {
+        if (event.target === event.currentTarget) {
+          listeners?.onKeyDown?.(event)
+        }
+      }}
+      onMouseDown={event => {
+        if (event.target === event.currentTarget) {
+          listeners?.onMouseDown?.(event)
+        }
+      }}
+      onPointerDown={event => {
+        if (event.target === event.currentTarget) {
+          listeners?.onPointerDown?.(event)
+        }
+      }}
+      onTouchStart={event => {
+        if (event.target === event.currentTarget) {
+          listeners?.onTouchStart?.(event)
+        }
+      }}
     >
       {children}
     </TableHead>

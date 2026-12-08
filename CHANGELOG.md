@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Draggable column headers no longer capture Enter or Space from nested controls** — `TableDraggableHeader` in all four base trees now combines `setNodeRef` and `setActivatorNodeRef` on the `<th>` and guards DnD pointer, mouse, touch and keyboard listeners so nested sort buttons and popover inputs only receive their own activation events. (#377)
+
 ### Changed
 
 - **Per-base prop notes on the reference pages** — `niko-table/overview/{filters,components}.mdx` per-base notes now sit in `<div data-base-only="<base>">` (global.css shows them only to that base's readers); new React Aria note under every props table with `trigger?: React.ReactNode` (`TableFacetedFilter`, `TableDateFilter`, `TableViewMenu`, `TableViewDndMenu`, `TableColumnActions` and their `DataTable*` wrappers: the element sits in a React Aria `DialogTrigger`/`MenuTrigger`, so it must be a pressable such as shadcn's `Button`); new UI SDK note on `RowMenuItem` (`onClick?: () => void`, run from the item's `onSelect`, so Enter runs it too). A props-surface diff of all 466 top-level declarations in the four `niko-table/` trees found no other prop name, type or default that differs.
