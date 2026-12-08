@@ -155,7 +155,7 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
         }
       }
     },
-    [column, columnFilterValue, multiple, selectedValues, onValueChange],
+    [column, multiple, selectedValues, onValueChange],
   )
 
   const hasFilter = columnFilterValue != null
