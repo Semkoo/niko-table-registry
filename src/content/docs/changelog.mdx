@@ -90,6 +90,11 @@ The short version of each release. For every technical detail, see the [full cha
 - **Enter works in UI SDK menus.** Enter on a column menu item, a [Niko Grid](/data-grid/introduction) column menu item or an example's row menu item now runs it. Before, it only closed the menu. See the [advanced example](/examples/advanced-table).
   - Shift+Enter adds a sort, like Shift+click.
 - **Typing in UI SDK column menus.** The search box and the number fields inside a column menu now keep every key you type, Space included. See the [faceted filter example](/examples/faceted-filter-table).
+  - The field keeps focus when the mouse leaves the menu.
+  - Tab moves between the fields, then leaves the menu.
+  - Arrow keys from a filter button inside a column menu move to the menu items.
+- **UI SDK menus open outside the table.** Clicking a row menu's gap or divider no longer opens the row, as in the [customers block](/blocks/customers-table). Column menu text no longer turns bold.
+- **Right-click a Niko Grid header on UI SDK.** It opens the column menu again. See the [composed grid](/examples/composed-grid).
 - **React Aria grids keep focus.** In the [Niko Grid](/data-grid/introduction), closing a select or date editor puts focus back on the cell, so arrow keys work right away.
   - Clicking a checkbox cell now selects that cell too.
 - **React Aria selects have a name.** Screen readers now name the sort direction, page size and form selects in the [blocks](/blocks).

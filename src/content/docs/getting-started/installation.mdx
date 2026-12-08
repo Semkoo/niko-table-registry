@@ -68,12 +68,14 @@ The same line works for all four. The CLI reads `style` in your `components.json
     - In the drag-to-reorder column menu, arrow keys do not move between rows. Tab, Enter and the mouse do.
     - A picked date cannot be cleared by clicking it again, and a date range only reports once both ends are picked. A range with only a start date shows no dates picked.
     - Tooltips open on hover only after a first click on the page.
+    - Tooltips you write inside a table open with shadcn's default delay, not the table's 1 second. Pass `delay` on your `Tooltip` to match.
     - shadcn's React Aria `components/ui/label.tsx` imports `React` but never uses it. That fails strict TypeScript (`noUnusedLocals`). Delete the import line. This is a shadcn issue, not Niko Table.
 - **UI SDK** (`ui-sdk-*`): new and experimental. UI SDK itself is in beta, so its API can still change.
   - Known gaps:
     - A date range only reports once both dates are picked.
     - When a calendar opens, focus does not start on a day. Tab or click to reach the days.
     - Tests that run in jsdom must stub `Element.prototype.getAnimations`. jsdom has no Web Animations, and UI SDK popups wait for them before they open.
+    - Tooltips you write inside a table open with shadcn's default delay, not the table's 1 second. Pass `delay` on your `Tooltip` to match.
 - **No `registries` line?** The CLI uses the shadcn directory entry for `@niko-table`. It also picks the version that matches your style.
 - **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix, React Aria or UI SDK, switch to the line above before your next install or update. Tables already in your project keep working.
 
