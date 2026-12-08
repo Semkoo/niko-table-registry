@@ -41,6 +41,7 @@ import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+
 /** Same shape as react-day-picker's `DateRange`, which UI SDK does not use. */
 type DateRange = { from: Date | undefined; to?: Date | undefined }
 type DateSelection = Date[] | DateRange

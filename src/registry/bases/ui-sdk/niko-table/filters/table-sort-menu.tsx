@@ -155,7 +155,7 @@ function TableSortItem({
         <PopoverContent
           id={fieldListboxId}
           // fill-mode-forwards: hold the closed style until unmount, no flash.
-          className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+          className="w-(--anchor-width) p-0 data-closed:fill-mode-forwards"
         >
           <Command>
             <CommandInput
@@ -169,7 +169,6 @@ function TableSortItem({
                   <CommandItem
                     key={column.id}
                     value={column.id}
-                    // cmdk matched on the value too.
                     keywords={[column.id]}
                     onSelect={() => {
                       const value = column.id
@@ -216,7 +215,7 @@ function TableSortItem({
         </SelectTrigger>
         <SelectContent
           id={directionListboxId}
-          className="min-w-[var(--radix-select-trigger-width,var(--anchor-width))] origin-[var(--radix-select-content-transform-origin,var(--transform-origin))]"
+          className="min-w-(--anchor-width)"
         >
           <SelectItem value="asc">{labels.asc}</SelectItem>
           <SelectItem value="desc">{labels.desc}</SelectItem>
@@ -440,7 +439,7 @@ export function TableSortMenu<TData extends RowData>({
         <PopoverContent
           aria-labelledby={labelId}
           aria-describedby={descriptionId}
-          className="flex w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] flex-col gap-3.5 p-4 sm:min-w-[380px] data-closed:fill-mode-forwards"
+          className="flex w-fit max-w-(--available-width) flex-col gap-3.5 p-4 sm:min-w-[380px] data-closed:fill-mode-forwards"
           {...props}
         >
           <div className="flex flex-col gap-1">

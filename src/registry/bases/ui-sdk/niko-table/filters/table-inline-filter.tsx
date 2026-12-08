@@ -376,7 +376,7 @@ export function TableInline<TData extends RowData>({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+            className="w-fit max-w-(--available-width) p-0 data-closed:fill-mode-forwards"
           >
             <Command
               // A fresh command per step: UI SDK keeps the value list
@@ -422,7 +422,6 @@ export function TableInline<TData extends RowData>({
                         <CommandItem
                           key={column.id}
                           value={column.id}
-                          // cmdk matched on the value too.
                           keywords={[column.id]}
                           onSelect={() => {
                             setSelectedColumn(column)
@@ -550,7 +549,7 @@ function TableInlineFilterItem<TData extends RowData>({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+          className="w-48 p-0 data-closed:fill-mode-forwards"
         >
           <Command loop>
             <CommandInput
@@ -564,7 +563,6 @@ function TableInlineFilterItem<TData extends RowData>({
                   <CommandItem
                     key={column.id}
                     value={column.id}
-                    // cmdk matched on the value too.
                     keywords={[column.id]}
                     onSelect={() => {
                       onFilterUpdate(filter.filterId, {
@@ -630,10 +628,7 @@ function TableInlineFilterItem<TData extends RowData>({
         >
           <SelectValue placeholder={filter.operator} />
         </SelectTrigger>
-        <SelectContent
-          id={operatorListboxId}
-          className="origin-[var(--radix-select-content-transform-origin,var(--transform-origin))]"
-        >
+        <SelectContent id={operatorListboxId}>
           {filterOperators.map(operator => (
             <SelectItem
               key={operator.value}
@@ -952,7 +947,7 @@ function onFilterInputRender<TData extends RowData>({
           <PopoverContent
             id={inputListboxId}
             align="start"
-            className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+            className="w-48 p-0 data-closed:fill-mode-forwards"
           >
             <Command>
               <CommandInput
@@ -966,7 +961,6 @@ function onFilterInputRender<TData extends RowData>({
                     <CommandItem
                       key={option.value}
                       value={option.value}
-                      // cmdk matched on the value too.
                       keywords={[option.value]}
                       onSelect={() => {
                         const value =
@@ -1046,7 +1040,7 @@ function onFilterInputRender<TData extends RowData>({
           <PopoverContent
             id={inputListboxId}
             align="start"
-            className="w-auto origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+            className="w-auto p-0 data-closed:fill-mode-forwards"
           >
             {filter.operator === FILTER_OPERATORS.BETWEEN ? (
               <Calendar

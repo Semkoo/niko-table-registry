@@ -131,8 +131,9 @@ export function TableViewMenu<TData extends RowData>({
   trigger,
   resetLabel,
 }: TableViewMenuProps<TData>) {
-  // Controlled search. cmdk's built-in filter hides non-matching `CommandItem`s
-  // but still renders all of them — at 200+ columns that's the bottleneck.
+  // Controlled search. The command's built-in filter hides non-matching
+  // `CommandItem`s but still renders all of them — at 200+ columns that's the
+  // bottleneck.
   // Filtering at this layer means non-matching rows skip rendering entirely.
   const [search, setSearch] = React.useState("")
 

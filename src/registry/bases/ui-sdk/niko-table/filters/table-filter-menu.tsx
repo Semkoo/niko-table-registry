@@ -314,10 +314,7 @@ function FacetedContent(
     <PopoverContent
       {...contentProps}
       align="start"
-      className={cn(
-        "w-[200px] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards",
-        className,
-      )}
+      className={cn("w-[200px] p-0 data-closed:fill-mode-forwards", className)}
     >
       <Command>{children}</Command>
     </PopoverContent>
@@ -720,7 +717,7 @@ export function TableFilterMenu<TData extends RowData>({
           <PopoverContent
             aria-describedby={descriptionId}
             aria-labelledby={labelId}
-            className="flex w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] flex-col gap-3.5 p-4 sm:min-w-[380px] data-closed:fill-mode-forwards"
+            className="flex w-fit max-w-(--available-width) flex-col gap-3.5 p-4 sm:min-w-[380px] data-closed:fill-mode-forwards"
             {...props}
           >
             <div className="flex flex-col gap-1">
@@ -1139,10 +1136,7 @@ function FilterFacetedSelect<TData extends RowData>({
           }
         />
       </PopoverTrigger>
-      <FacetedContent
-        id={inputListboxId}
-        className="w-[200px] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))]"
-      >
+      <FacetedContent id={inputListboxId} className="w-[200px]">
         <CommandInput
           aria-label={`Search ${columnMeta?.label} options`}
           placeholder={columnMeta?.placeholder ?? "Search options..."}
@@ -1238,7 +1232,7 @@ function FilterDatePicker<TData extends RowData>({
       <PopoverContent
         id={inputListboxId}
         align="start"
-        className="w-auto origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+        className="w-auto p-0 data-closed:fill-mode-forwards"
       >
         {filter.operator === FILTER_OPERATORS.BETWEEN ? (
           <Calendar
@@ -1401,7 +1395,7 @@ function FilterJoinOperator<TData extends RowData>({
         </SelectTrigger>
         <SelectContent
           id={joinOperatorListboxId}
-          className="min-w-[var(--radix-select-trigger-width,var(--anchor-width))] lowercase"
+          className="min-w-(--anchor-width) lowercase"
         >
           {dataTableConfig.joinOperators.map(operator => (
             <SelectItem key={operator} value={operator}>
@@ -1466,7 +1460,7 @@ function FilterFieldSelector<TData extends RowData>({
       <PopoverContent
         id={fieldListboxId}
         align="start"
-        className="w-40 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
+        className="w-40 p-0 data-closed:fill-mode-forwards"
       >
         <Command>
           <CommandInput
@@ -1480,7 +1474,6 @@ function FilterFieldSelector<TData extends RowData>({
                 <CommandItem
                   key={column.id}
                   value={column.id}
-                  // cmdk matched on the value too.
                   keywords={[column.id]}
                   onSelect={() => {
                     onFilterUpdate(filter.filterId, {
@@ -1569,10 +1562,7 @@ function FilterOperatorSelector<TData extends RowData>({
           <SelectValue placeholder={filter.operator} />
         </div>
       </SelectTrigger>
-      <SelectContent
-        id={operatorListboxId}
-        className="origin-[var(--radix-select-content-transform-origin,var(--transform-origin))]"
-      >
+      <SelectContent id={operatorListboxId}>
         {filterOperators.map(operator => (
           <SelectItem
             key={operator.value}

@@ -199,7 +199,7 @@ export function TableViewDndMenu<TData extends RowData>({
   // Stable across SSR + hydration — see TableColumnDndProvider.
   const dndContextId = React.useId()
 
-  // Controlled search. cmdk's built-in filter only hides the inner
+  // Controlled search. The command's built-in filter only hides the inner
   // CommandItem, which would leave SortableMenuRow's grip handle visible
   // as an orphan. Filtering at this layer means non-matching rows don't
   // render at all, wrapper and all.
