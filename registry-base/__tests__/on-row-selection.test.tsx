@@ -1,0 +1,164 @@
+/**
+ * `onRowSelection` reports the selected rows' data: also when the caller
+ * controls `rowSelection`, and for selected sub-rows.
+ */
+import * as React from "react"
+import { act, render, screen } from "@testing-library/react"
+import { expect, test, vi } from "vitest"
+
+import type { RowSelectionState } from "@tanstack/react-table"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
+import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import type { DataTableColumnDef } from "@/components/niko-table/types"
+
+type Row = { id: string; name: string; children?: Row[] }
+const data: Row[] = [
+  { id: "a", name: "A", children: [{ id: "a1", name: "A1" }] },
+  { id: "b", name: "B" },
+]
+const columns: DataTableColumnDef<Row>[] = [
+  { accessorKey: "name", header: "Name" },
+]
+
+function SelectButton({ id }: { id: string }) {
+  const { table } = useDataTable<Row>()
+  return (
+    <button onClick={() => table.getRow(id, true).toggleSelected(true)}>
+      select {id}
+    </button>
+  )
+}
+
+test("fires with controlled rowSelection and finds sub-rows", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
+      {},
+    )
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        getSubRows={r => r.children}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection }}
+        onRowSelectionChange={setRowSelection}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="a1" />
+      </DataTableRoot>
+    )
+  }
+  render(<Parent />)
+  expect(onRowSelection).not.toHaveBeenCalled()
+
+  act(() => screen.getByText("select a1").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "a1", name: "A1" }])
+})
+
+test("fires in uncontrolled mode, not on mount", () => {
+  const onRowSelection = vi.fn()
+  render(
+    <React.StrictMode>
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="b" />
+      </DataTableRoot>
+    </React.StrictMode>,
+  )
+  expect(onRowSelection).not.toHaveBeenCalled()
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
+
+test("a selected id no longer in data is skipped, not thrown on", () => {
+  const onRowSelection = vi.fn()
+  function Page() {
+    const [rows, setRows] = React.useState(data)
+    return (
+      <>
+        <button onClick={() => setRows([data[1]!])}>next page</button>
+        <DataTableRoot
+          data={rows}
+          columns={columns}
+          getRowId={r => r.id}
+          config={{ enableRowSelection: true }}
+          onRowSelection={onRowSelection}
+        >
+          <SelectButton id={rows.length === 2 ? "a" : "b"} />
+        </DataTableRoot>
+      </>
+    )
+  }
+  render(<Page />)
+  act(() => screen.getByText("select a").click())
+  act(() => screen.getByText("next page").click())
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
+
+test("a new selection object with the same ids does not fire again", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [ids, setIds] = React.useState<string[]>([])
+    const [, rerender] = React.useReducer((n: number) => n + 1, 0)
+    // Rebuilt on every render, as a caller deriving it from its own state does.
+    const rowSelection: RowSelectionState = {}
+    for (const id of ids) rowSelection[id] = true
+    return (
+      <>
+        <button onClick={() => setIds(["b"])}>pick b</button>
+        <button onClick={rerender}>rerender</button>
+        <DataTableRoot
+          data={data}
+          columns={columns}
+          getRowId={r => r.id}
+          config={{ enableRowSelection: true }}
+          state={{ rowSelection }}
+          onRowSelection={onRowSelection}
+        >
+          <span />
+        </DataTableRoot>
+      </>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("pick b").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+  act(() => screen.getByText("rerender").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+})
+
+test("getRowId added after mount, with new data in the same render", () => {
+  function RowIds() {
+    const { table } = useDataTable<Row>()
+    return (
+      <p>
+        {table
+          .getRowModel()
+          .rows.map(r => r.id)
+          .join(",")}
+      </p>
+    )
+  }
+  function Parent({ byName }: { byName: boolean }) {
+    return (
+      <DataTableRoot
+        data={byName ? [{ id: "c", name: "C" }] : data}
+        columns={columns}
+        getRowId={byName ? r => r.name : undefined}
+      >
+        <RowIds />
+      </DataTableRoot>
+    )
+  }
+  const { rerender } = render(<Parent byName={false} />)
+  rerender(<Parent byName />)
+  expect(screen.getByText("C")).toBeTruthy()
+})
