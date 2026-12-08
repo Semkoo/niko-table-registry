@@ -29,6 +29,7 @@ src/
     config/         # Feature detection
   content/docs/     # Astro Starlight MDX documentation
   registry/new-york/examples/  # Registry example implementations
+  registry/bases/radix/        # Radix copy of niko-table/, blocks/, examples/ (hand-kept)
 ```
 
 ## Architecture Rules
@@ -40,7 +41,8 @@ src/
 - **No barrel exports**: Use direct file imports only (e.g. `@/components/niko-table/core/data-table-root`, `@/components/niko-table/lib/constants`) for tree-shaking and to follow the shadcn pattern. Do not add or use `index.ts` re-exports for core, components, filters, hooks, lib, or config. Types live in the single file `types.ts`.
 - Registry examples must be self-contained (import only from `@/components/niko-table/*` direct paths and `@/components/ui`)
 - Use semantic color tokens (`bg-success`, `text-destructive`) not hardcoded Tailwind colors
-- **shadcn imports**: Niko Table's source is plain Base UI shadcn code. Import every shadcn component from `@/components/ui/<name>`, never an adapters path. Triggers take `render`, never `asChild`. Write at the call site what a base needs: every `CommandInput` gets an `aria-label` (its placeholder), and every `CommandItem` ends with `<span data-slot="command-shortcut" hidden />`. A source file imports only `@/components/ui/*` and files the install ships, so it works copied as is. Free-form content inside a menu or command list (a calendar, a slider) is written plainly; add its file to `PANELS` in `scripts/rewrite-for-base.mjs` so the React Aria and UI SDK builds wrap it. `scripts/build-registry-variants.mjs` runs every file through `scripts/rewrite-for-base.mjs`: Base UI is the source as written, Radix gets `asChild` and its other shapes, React Aria and UI SDK point imports at their adapters in `registry-aria/` and `registry-ui-sdk/` (see their READMEs). The docs previews and code blocks use the same rewrite. Guarded by `__tests__/ui-imports-guard.test.ts`.
+- **shadcn imports**: Niko Table's Base UI source is plain Base UI shadcn code. Import every shadcn component from `@/components/ui/<name>`, never an adapters path. Triggers take `render`, never `asChild`. Write at the call site what a base needs: every `CommandInput` gets an `aria-label` (its placeholder), and every `CommandItem` ends with `<span data-slot="command-shortcut" hidden />`. A source file imports only `@/components/ui/*` and files the install ships, so it works copied as is. Free-form content inside a menu or command list (a calendar, a slider) is written plainly; add its file to `PANELS` in `scripts/rewrite-for-base.mjs` so the React Aria and UI SDK builds wrap it.
+- **One source tree per base (shadcn's `registry/bases/` layout)**: Base UI is `src/components/niko-table/` and `src/registry/new-york/{blocks,examples}/`. Radix has its own hand-kept copy of every one of those files in `src/registry/bases/radix/{niko-table,blocks,examples}/`, written for Radix (triggers take `asChild`, `checked="indeterminate"`, `collisionPadding={5}` on popover and dropdown content) and importing the same paths a user's project has (`@/components/niko-table/*`, `@/components/ui/*`, `@/lib/utils`). Apply every change to every tree, adjusting only what must differ for that base; add or remove a file in every tree. The Radix registry (`public/r-radix`), live previews and docs code read that tree; `pnpm exec tsc -p tsconfig.radix.json` type-checks it against `src/previews/radix/ui`. React Aria and UI SDK have no tree yet: `scripts/build-registry-variants.mjs` runs the Base UI source through `scripts/rewrite-for-base.mjs`, pointing imports at their adapters in `registry-aria/` and `registry-ui-sdk/` (see their READMEs), and the docs previews do the same. Inline docs code snippets (not files) still get their Radix code from that rewrite. Guarded by `__tests__/ui-imports-guard.test.ts` (same file list in every tree, Radix imports and triggers).
 - **What users import**: their own `@/components/ui/<name>`. `adapters/` is internal; Base UI and Radix installs have none. The one exception is code copied from an example on React Aria or UI SDK, which keeps its `adapters/` imports.
 
 ## Row Menu & Hook Conventions
@@ -95,10 +97,10 @@ There are two changelogs. Update both when a change is user-facing.
 
 ## Adding New Components
 
-1. Create component in appropriate directory (`core/`, `components/`, or `filters/`)
+1. Create component in appropriate directory (`core/`, `components/`, or `filters/`), and its copy in every base tree (`src/registry/bases/<base>/niko-table/`)
 2. Do not add barrel `index.ts`; consumers import from the component file directly
 3. Add registry entry in `registry.json` if installable
-4. Create example in `src/registry/new-york/examples/niko-table/`
+4. Create example in `src/registry/new-york/examples/niko-table/`, and its copy in every base tree (`src/registry/bases/<base>/examples/niko-table/`)
 5. Document in corresponding `overview/` MDX file
 6. Create example page MDX in `src/content/docs/examples/`
 7. Add sidebar entry in `astro.config.mts`

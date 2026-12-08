@@ -18,7 +18,7 @@ import {
 } from "@/components/ui"
 ```
 
-Niko Table's own code does the same: it is plain Base UI shadcn code that imports `@/components/ui/<name>`. `scripts/build-registry-variants.mjs` rewrites it for each base with `scripts/rewrite-for-base.mjs`: the Radix build gets Radix's shapes (`asChild`) at the call sites, and the React Aria and UI SDK builds point the imports whose shape differs at their own adapters (`registry-aria/`, `registry-ui-sdk/`), installed in `components/niko-table/adapters/`.
+Niko Table's own code does the same: it is plain Base UI shadcn code that imports `@/components/ui/<name>`. Radix has its own hand-kept copy, written with Radix's shapes (`asChild`), in `src/registry/bases/radix/` (shadcn's `registry/bases/<base>` layout). `scripts/build-registry-variants.mjs` rewrites the Base UI source for the other bases with `scripts/rewrite-for-base.mjs`: the React Aria and UI SDK builds point the imports whose shape differs at their own adapters (`registry-aria/`, `registry-ui-sdk/`), installed in `components/niko-table/adapters/`.
 
 ### When to Customize vs Use Base Package
 
