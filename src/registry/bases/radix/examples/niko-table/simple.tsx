@@ -39,7 +39,9 @@ const columns: DataTableColumnDef<User>[] = [
     cell: ({ row }) => (
       <span
         className={
-          row.original.status === "active" ? "text-green-600" : "text-gray-400"
+          row.original.status === "active"
+            ? "text-success"
+            : "text-muted-foreground"
         }
       >
         {row.original.status}

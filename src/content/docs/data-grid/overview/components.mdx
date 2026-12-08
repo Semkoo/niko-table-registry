@@ -60,7 +60,7 @@ Add these as children of `<DataGrid>`. Anything you do not mount is tree-shaken.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/components/grid-row-reorder.tsx`} external>Reorder ↗</DocsLink>
 </div>
 
-No required props. Mount them inside `<DataGrid>`, next to the table.
+`DataGridFillHandle` and `DataGridMove` take no props. `DataGridRowReorder` takes an optional `className`. Mount them inside `<DataGrid>`, next to the table.
 
 ### DataGridCrossHighlight / DataGridStatusBar
 
@@ -70,7 +70,14 @@ No required props. Mount them inside `<DataGrid>`, next to the table.
 </div>
 
 - **Cross highlight** marks the header and gutter for the selection.
-- **Status bar** shows totals for the selected range.
+- **Status bar** shows Count, Sum, Avg, Min and Max for the selected range.
+
+`DataGridCrossHighlight` takes no props. `DataGridStatusBar` props:
+
+| Prop        | Type     | Default | Description                                            |
+| ----------- | -------- | ------- | ------------------------------------------------------ |
+| `minCells`  | `number` | `2`     | Shows nothing until the selection has this many cells. |
+| `className` | `string` | -       | Additional CSS classes.                                |
 
 ## Toolbar
 
@@ -96,6 +103,13 @@ From `grid-toolbar`:
 </DataGridToolbar>
 ```
 
+| Component                                                               | Props                                                                                   |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `DataGridToolbar`                                                       | `children`, `className`                                                                 |
+| `DataGridAddRows`                                                       | `count` (default `5`), `label` (`React.ReactNode`), `className`                         |
+| `DataGridShortcutsButton`                                               | `open` and `onOpenChange` to control the dialog (for example from `onRequestShortcuts`) |
+| `DataGridUndo`, `DataGridRedo`, `DataGridClearAll`, `DataGridPasteHint` | None                                                                                    |
+
 ## Dynamic columns UI
 
 See [Dynamic Columns](/examples/dynamic-columns-grid).
@@ -105,9 +119,11 @@ See [Dynamic Columns](/examples/dynamic-columns-grid).
 | `DataGridAddColumnButton` | Add a column at runtime              |
 | `GridColumnMenuOptions`   | Column type / remove options in menu |
 
+`DataGridAddColumnButton` takes `label` (default `"Add column"`). `GridColumnMenuOptions` takes `withSeparator` (default `true`).
+
 ## Row menu
 
-Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cut, Clear, Delete, and Insert. Clipboard items show only when `DataGridClipboard` is mounted.
+Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cut, Paste, Insert rows above and below, Clear contents and Delete rows. Clipboard items show only when `DataGridClipboard` is mounted, and Paste only when it has `resolveCell`. It takes no props.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/components/grid-row-menu.tsx`} external>Source Code ↗</DocsLink>

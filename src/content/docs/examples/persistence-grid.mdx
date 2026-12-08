@@ -17,7 +17,11 @@ Niko Grid does not track saves on its own. Add `useGridChanges` to watch edits a
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-grid @niko-table/data-table-grid-changes" />
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-grid-changes" />
+
+This example also uses `badge`, `card` and `collapsible` from Shadcn UI:
+
+<CliCommandCode action="run" command="shadcn@latest add badge card collapsible" />
 
 Pass the **same** `initialRows` you gave the grid. Those ids count as "existing". Any other id is a create. For a blank import, pass `[]`.
 

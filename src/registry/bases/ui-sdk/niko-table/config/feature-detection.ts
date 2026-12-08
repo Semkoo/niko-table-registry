@@ -76,7 +76,7 @@ const COMPONENT_FEATURES: Record<string, FeatureRequirements> = {
 
   DataTableDateFilter: { enableFilters: true },
   DataTableInlineFilter: { enableFilters: true },
-  TableInlineFilter: { enableFilters: true },
+  TableInline: { enableFilters: true },
   DataTableClearFilter: { enableFilters: true },
   TableClearFilter: { enableFilters: true },
 
@@ -99,7 +99,6 @@ const COMPONENT_FEATURES: Record<string, FeatureRequirements> = {
 
   // Sorting components (most components support sorting by default)
   DataTableColumnHeader: { enableSorting: true },
-  TableColumnHeader: { enableSorting: true },
   TableColumnSortMenu: { enableSorting: true, enableMultiSort: true },
   DataTableColumnSortMenu: { enableSorting: true, enableMultiSort: true },
   TableColumnSortOptions: { enableSorting: true, enableMultiSort: true },
@@ -110,7 +109,6 @@ const COMPONENT_FEATURES: Record<string, FeatureRequirements> = {
   // `DataTableGroupedRows` is the body-side marker: composing it is the whole
   // opt-in, so a table that renders group rows never has to set a config flag.
   DataTableGroupedRows: { enableGrouping: true, enableExpanding: true },
-  TableGroupedRows: { enableGrouping: true, enableExpanding: true },
   TableColumnGroupOptions: { enableGrouping: true, enableExpanding: true },
   DataTableColumnGroupOptions: { enableGrouping: true, enableExpanding: true },
   TableColumnGroupMenu: { enableGrouping: true, enableExpanding: true },

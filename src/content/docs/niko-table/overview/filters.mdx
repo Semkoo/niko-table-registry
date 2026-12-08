@@ -24,14 +24,15 @@ import { TableSearchFilter } from "@/components/niko-table/filters/table-search-
 
 #### Props
 
-| Name              | Type                       | Default       | Description                             |
-| ----------------- | -------------------------- | ------------- | --------------------------------------- |
-| `table`           | `DataTableInstance<TData>` | -             | TanStack Table instance (required).     |
-| `placeholder`     | `string`                   | `"Search..."` | Input placeholder text.                 |
-| `value`           | `string`                   | -             | Controlled value.                       |
-| `onChange`        | `(value: string) => void`  | -             | Change handler for controlled mode.     |
-| `showClearButton` | `boolean`                  | `true`        | Show clear button when input has value. |
-| `className`       | `string`                   | -             | Additional CSS classes.                 |
+| Name              | Type                       | Default       | Description                                                            |
+| ----------------- | -------------------------- | ------------- | ---------------------------------------------------------------------- |
+| `table`           | `DataTableInstance<TData>` | -             | TanStack Table instance (required).                                    |
+| `placeholder`     | `string`                   | `"Search..."` | Input placeholder text.                                                |
+| `value`           | `string`                   | -             | Controlled value.                                                      |
+| `onChange`        | `(value: string) => void`  | -             | Change handler for controlled mode.                                    |
+| `showClearButton` | `boolean`                  | `true`        | Show clear button when input has value.                                |
+| `debounceMs`      | `number`                   | `0`           | Delay before the typed text filters the table. Uncontrolled mode only. |
+| `className`       | `string`                   | -             | Additional CSS classes.                                                |
 
 ### TablePagination
 
@@ -90,12 +91,16 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
 #### Props
 
-| Name              | Type                                                       | Description                         |
-| ----------------- | ---------------------------------------------------------- | ----------------------------------- |
-| `table`           | `DataTableInstance<TData>`                                 | TanStack Table instance (required). |
-| `filters`         | `ExtendedColumnFilter<TData>[]`                            | Controlled filters array.           |
-| `onFiltersChange` | `(filters: ExtendedColumnFilter<TData>[] \| null) => void` | Callback when filters change.       |
-| `className`       | `string`                                                   | Additional CSS classes.             |
+| Name                   | Type                                                       | Default | Description                                                                 |
+| ---------------------- | ---------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| `table`                | `DataTableInstance<TData>`                                 | -       | TanStack Table instance (required).                                         |
+| `filters`              | `ExtendedColumnFilter<TData>[]`                            | -       | Controlled filters array.                                                   |
+| `onFiltersChange`      | `(filters: ExtendedColumnFilter<TData>[] \| null) => void` | -       | Callback when filters change (`null` when cleared).                         |
+| `precomputedOptions`   | `Record<string, Option[]>`                                 | -       | Options per column id, built once elsewhere. Skips the per-column row scan. |
+| `joinOperator`         | `JoinOperator`                                             | -       | Ignored. Each rule carries its own join operator.                           |
+| `onJoinOperatorChange` | `(operator: JoinOperator) => void`                         | -       | Ignored. Kept so older code still compiles.                                 |
+
+Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
 
 #### URL serialization helpers
 
@@ -149,13 +154,77 @@ import { TableFacetedFilter } from "@/components/niko-table/filters/table-facete
 
 #### Props
 
-| Name            | Type                                     | Description                       |
-| --------------- | ---------------------------------------- | --------------------------------- |
-| `column`        | `DataTableColumn<TData, TValue>`         | Table column instance (required). |
-| `title`         | `string`                                 | Filter title.                     |
-| `options`       | `Option[]`                               | Static options array.             |
-| `multiple`      | `boolean`                                | Allow multiple selection.         |
-| `onValueChange` | `(value: string[] \| undefined) => void` | Callback when value changes.      |
+| Name            | Type                                     | Default | Description                                               |
+| --------------- | ---------------------------------------- | ------- | --------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>`         | -       | Table column instance.                                    |
+| `title`         | `string`                                 | -       | Filter title.                                             |
+| `options`       | `Option[]`                               | `[]`    | Static options array.                                     |
+| `multiple`      | `boolean`                                | -       | Allow multiple selection.                                 |
+| `onValueChange` | `(value: string[] \| undefined) => void` | -       | Callback when value changes.                              |
+| `trigger`       | `React.ReactNode`                        | -       | Your own trigger element, in place of the default button. |
+
+### TableFacetedFilterContent
+
+The list inside `TableFacetedFilter` (search box, options, counts and Clear) without the popover and trigger. Pair it with `useTableFacetedFilter` to put a faceted filter in your own popover or panel.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import {
+  TableFacetedFilterContent,
+  useTableFacetedFilter,
+} from "@/components/niko-table/filters/table-faceted-filter"
+
+function CategoryPanel({ column, options }: CategoryPanelProps) {
+  const { selectedValues, onItemSelect, onReset } = useTableFacetedFilter({
+    column,
+    multiple: true,
+  })
+  return (
+    <TableFacetedFilterContent
+      title="Category"
+      options={options}
+      selectedValues={selectedValues}
+      onItemSelect={onItemSelect}
+      onReset={onReset}
+      multiple
+    />
+  )
+}
+```
+
+#### Props
+
+| Name             | Type                                            | Default | Description                                  |
+| ---------------- | ----------------------------------------------- | ------- | -------------------------------------------- |
+| `title`          | `string`                                        | -       | Search box label and placeholder.            |
+| `options`        | `Option[]`                                      | -       | Options to list (required).                  |
+| `selectedValues` | `Set<string>`                                   | -       | Values picked now (required).                |
+| `onItemSelect`   | `(option: Option, isSelected: boolean) => void` | -       | Called when an option is clicked (required). |
+| `onReset`        | `(event?: React.MouseEvent) => void`            | -       | Called by the Clear button (required).       |
+| `multiple`       | `boolean`                                       | -       | Shows a short "Select one or more" hint.     |
+
+### useTableFacetedFilter
+
+The filter logic of `TableFacetedFilter`: reads the column's picked values and writes new ones in the format the filter menu also reads.
+
+#### Parameters
+
+| Name            | Type                                     | Description                    |
+| --------------- | ---------------------------------------- | ------------------------------ |
+| `column`        | `DataTableColumn<TData, TValue>`         | The column to filter.          |
+| `multiple`      | `boolean`                                | Allow multiple selection.      |
+| `onValueChange` | `(value: string[] \| undefined) => void` | Called with the picked values. |
+
+#### Returns
+
+| Property         | Type                                            | Description                 |
+| ---------------- | ----------------------------------------------- | --------------------------- |
+| `selectedValues` | `Set<string>`                                   | Values picked now.          |
+| `onItemSelect`   | `(option: Option, isSelected: boolean) => void` | Picks or unpicks an option. |
+| `onReset`        | `(event?: React.MouseEvent) => void`            | Clears the column's filter. |
 
 ### TableSliderFilter
 
@@ -233,11 +302,12 @@ import { TableDateFilter } from "@/components/niko-table/filters/table-date-filt
 
 #### Props
 
-| Name       | Type                     | Description                       |
-| ---------- | ------------------------ | --------------------------------- |
-| `column`   | `DataTableColumn<TData>` | Table column instance (required). |
-| `title`    | `string`                 | Filter title.                     |
-| `multiple` | `boolean`                | Enable date range selection.      |
+| Name       | Type                     | Default | Description                                               |
+| ---------- | ------------------------ | ------- | --------------------------------------------------------- |
+| `column`   | `DataTableColumn<TData>` | -       | Table column instance (required).                         |
+| `title`    | `string`                 | -       | Filter title.                                             |
+| `multiple` | `boolean`                | -       | Enable date range selection.                              |
+| `trigger`  | `React.ReactNode`        | -       | Your own trigger element, in place of the default button. |
 
 ### TableSortMenu
 
@@ -278,6 +348,8 @@ import { TableSortMenu } from "@/components/niko-table/filters/table-sort-menu"
 | `shallow`         | `boolean`                         | Use shallow comparison for sort state. |
 | `className`       | `string`                          | Additional CSS classes.                |
 | `onSortingChange` | `(sorting: ColumnSort[]) => void` | Callback when sorting changes.         |
+
+Other props go to the popover content. On React Aria, the popover takes React Aria props such as `placement` instead of `align` and `side`.
 
 ### TableViewMenu
 
@@ -322,6 +394,7 @@ import { TableViewMenu } from "@/components/niko-table/filters/table-view-menu"
 | `lockedColumnIds`          | `string[]`                                       | Columns shown in the menu but disabled. Good for required columns marked `enableHiding: false`. |
 | `onReset`                  | `() => void`                                     | Shows a Reset button at the bottom of the menu when set.                                        |
 | `resetLabel`               | `string`                                         | Label for the reset button. Defaults to `"Reset to defaults"`.                                  |
+| `trigger`                  | `React.ReactNode`                                | Your own trigger element, in place of the default button.                                       |
 
 ### TableViewDndMenu
 
@@ -364,24 +437,25 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 | `lockedColumnIds`          | `string[]`                                       | Columns shown in the menu but rendered disabled.               |
 | `onReset`                  | `() => void`                                     | Shows a Reset button below a separator when set.               |
 | `resetLabel`               | `string`                                         | Label for the reset button. Defaults to `"Reset to defaults"`. |
+| `trigger`                  | `React.ReactNode`                                | Your own trigger element, in place of the default button.      |
 
-### TableInlineFilter
+### TableInline
 
-The core inline filter, with advanced operators.
+The core inline filter, with advanced operators. Other props go to the wrapping `<div>`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-inline-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
-import { TableInlineFilter } from "@/components/niko-table/filters/table-inline-filter"
+import { TableInline } from "@/components/niko-table/filters/table-inline-filter"
 import { useState } from "react"
 import type { ExtendedColumnFilter } from "@/components/niko-table/types"
 
 // Controlled mode with filters
 const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
-<TableInlineFilter
+<TableInline
   table={table}
   filters={filters}
   onFiltersChange={setFilters}
@@ -432,17 +506,18 @@ import { TableClearFilter } from "@/components/niko-table/filters/table-clear-fi
 
 #### Props
 
-| Name                       | Type                                | Default     | Description                              |
-| -------------------------- | ----------------------------------- | ----------- | ---------------------------------------- |
-| `table`                    | `DataTableInstance<TData>`          | -           | TanStack Table instance (required).      |
-| `variant`                  | `"default" \| "outline" \| "ghost"` | `"outline"` | Button variant.                          |
-| `size`                     | `"default" \| "sm" \| "lg"`         | `"sm"`      | Button size.                             |
-| `showIcon`                 | `boolean`                           | `true`      | Show clear icon.                         |
-| `children`                 | `React.ReactNode`                   | -           | Button content.                          |
-| `enableResetColumnFilters` | `boolean`                           | `true`      | Enable resetting column filters.         |
-| `enableResetGlobalFilter`  | `boolean`                           | `true`      | Enable resetting global filter (search). |
-| `enableResetSorting`       | `boolean`                           | `true`      | Enable resetting sorting.                |
-| `className`                | `string`                            | -           | Additional CSS classes.                  |
+| Name                       | Type                                | Default     | Description                                                                                                                |
+| -------------------------- | ----------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `table`                    | `DataTableInstance<TData>`          | -           | TanStack Table instance (required).                                                                                        |
+| `variant`                  | `"default" \| "outline" \| "ghost"` | `"outline"` | Button variant.                                                                                                            |
+| `size`                     | `"default" \| "sm" \| "lg"`         | `"sm"`      | Button size.                                                                                                               |
+| `showIcon`                 | `boolean`                           | `true`      | Show clear icon.                                                                                                           |
+| `children`                 | `React.ReactNode`                   | -           | Button content.                                                                                                            |
+| `enableResetColumnFilters` | `boolean`                           | `true`      | Enable resetting column filters.                                                                                           |
+| `enableResetGlobalFilter`  | `boolean`                           | `true`      | Enable resetting global filter (search).                                                                                   |
+| `enableResetSorting`       | `boolean`                           | `true`      | Enable resetting sorting.                                                                                                  |
+| `excludeColumnIds`         | `readonly string[]`                 | `[]`        | Column filters that are not user filters (such as a tab kept in the URL). They do not show the button and are not cleared. |
+| `className`                | `string`                            | -           | Additional CSS classes.                                                                                                    |
 
 ### TableExportButton
 
@@ -488,18 +563,18 @@ import { TableExportButton, exportTableToCSV } from "@/components/niko-table/fil
 
 #### Props
 
-| Name              | Type                       | Default        | Description                                                             |
-| ----------------- | -------------------------- | -------------- | ----------------------------------------------------------------------- |
-| `table`           | `DataTableInstance<TData>` | -              | TanStack Table instance (required).                                     |
-| `filename`        | `string`                   | `"table"`      | Filename for exported CSV (without extension).                          |
-| `excludeColumns`  | `(keyof TData)[]`          | -              | Columns to exclude from export.                                         |
-| `onlySelected`    | `boolean`                  | `false`        | Export only selected rows.                                              |
-| `useHeaderLabels` | `boolean`                  | `false`        | Use `column.columnDef.meta.label` as CSV headers instead of column IDs. |
-| `variant`         | `ButtonVariant`            | `"outline"`    | Button variant.                                                         |
-| `size`            | `ButtonSize`               | `"sm"`         | Button size.                                                            |
-| `label`           | `string`                   | `"Export CSV"` | Button label.                                                           |
-| `showIcon`        | `boolean`                  | `true`         | Show download icon.                                                     |
-| `className`       | `string`                   | -              | Additional CSS classes.                                                 |
+| Name              | Type                                                                          | Default        | Description                                                             |
+| ----------------- | ----------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- |
+| `table`           | `DataTableInstance<TData>`                                                    | -              | TanStack Table instance (required).                                     |
+| `filename`        | `string`                                                                      | `"table"`      | Filename for exported CSV (without extension).                          |
+| `excludeColumns`  | `(keyof TData)[]`                                                             | -              | Columns to exclude from export.                                         |
+| `onlySelected`    | `boolean`                                                                     | `false`        | Export only selected rows.                                              |
+| `useHeaderLabels` | `boolean`                                                                     | `false`        | Use `column.columnDef.meta.label` as CSV headers instead of column IDs. |
+| `variant`         | `"default" \| "outline" \| "ghost" \| "secondary" \| "destructive" \| "link"` | `"outline"`    | Button variant.                                                         |
+| `size`            | `"default" \| "sm" \| "lg" \| "icon"`                                         | `"sm"`         | Button size.                                                            |
+| `label`           | `string`                                                                      | `"Export CSV"` | Button label.                                                           |
+| `showIcon`        | `boolean`                                                                     | `true`         | Show download icon.                                                     |
+| `className`       | `string`                                                                      | -              | Additional CSS classes.                                                 |
 
 ### exportTableToCSV
 
@@ -530,6 +605,8 @@ exportTableToCSV(table, {
 | `excludeColumns`  | `(keyof TData)[]` | `[]`      | Columns to exclude from export.                                         |
 | `onlySelected`    | `boolean`         | `false`   | Export only selected rows.                                              |
 | `useHeaderLabels` | `boolean`         | `false`   | Use `column.columnDef.meta.label` as CSV headers instead of column IDs. |
+
+`escapeCsvValue(value)` is also exported. It encodes one CSV field (quotes it when needed and neutralises spreadsheet formulas) and is what `exportTableToCSV` applies to every cell.
 
 ### TableRangeFilter
 
@@ -564,13 +641,14 @@ const filter: ExtendedColumnFilter<Product> = {
 
 #### Props
 
-| Name             | Type                                                                                          | Description                       |
-| ---------------- | --------------------------------------------------------------------------------------------- | --------------------------------- |
-| `filter`         | `ExtendedColumnFilter<TData>`                                                                 | Filter configuration (required).  |
-| `column`         | `DataTableColumn<TData>`                                                                      | Table column instance (required). |
-| `inputId`        | `string`                                                                                      | Unique input ID (required).       |
-| `onFilterUpdate` | `(filterId: string, updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>) => void` | Callback when filter updates.     |
-| `className`      | `string`                                                                                      | Additional CSS classes.           |
+| Name             | Type                                                                                          | Description                              |
+| ---------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `filter`         | `ExtendedColumnFilter<TData>`                                                                 | Filter configuration (required).         |
+| `column`         | `DataTableColumn<TData>`                                                                      | Table column instance (required).        |
+| `inputId`        | `string`                                                                                      | Unique input ID (required).              |
+| `onFilterUpdate` | `(filterId: string, updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>) => void` | Callback when filter updates (required). |
+
+Other props go to the inputs.
 
 ---
 
@@ -594,11 +672,12 @@ import { TableColumnTitle } from "@/components/niko-table/filters/table-column-t
 
 #### Props
 
-| Name        | Type                             | Description                                              |
-| ----------- | -------------------------------- | -------------------------------------------------------- |
-| `column`    | `DataTableColumn<TData, TValue>` | Table column instance (required).                        |
-| `title`     | `string`                         | Custom title (uses `column.meta.label` if not provided). |
-| `className` | `string`                         | Additional CSS classes.                                  |
+| Name        | Type                             | Default | Description                                              |
+| ----------- | -------------------------------- | ------- | -------------------------------------------------------- |
+| `column`    | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                        |
+| `title`     | `string`                         | -       | Custom title (uses `column.meta.label` if not provided). |
+| `children`  | `React.ReactNode`                | -       | Content to show in place of the title.                   |
+| `className` | `string`                         | -       | Additional CSS classes.                                  |
 
 ### TableColumnActions
 
@@ -618,11 +697,14 @@ import { TableColumnActions } from "@/components/niko-table/filters/table-column
 
 #### Props
 
-| Name        | Type              | Default | Description                                        |
-| ----------- | ----------------- | ------- | -------------------------------------------------- |
-| `children`  | `React.ReactNode` | -       | Action option components.                          |
-| `isActive`  | `boolean`         | `false` | Whether to show active indicator (dot on trigger). |
-| `className` | `string`          | -       | Additional CSS classes.                            |
+| Name        | Type                           | Default            | Description                                                              |
+| ----------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------ |
+| `children`  | `React.ReactNode`              | -                  | Action option components.                                                |
+| `isActive`  | `boolean`                      | `false`            | Whether to show active indicator (dot on trigger).                       |
+| `label`     | `string`                       | `"Column Actions"` | Label at the top of the dropdown, also the trigger's screen reader text. |
+| `trigger`   | `React.ReactNode`              | -                  | Your own trigger element, in place of the default icon button.           |
+| `align`     | `"start" \| "center" \| "end"` | `"end"`            | Alignment of the dropdown.                                               |
+| `className` | `string`                       | -                  | Additional CSS classes.                                                  |
 
 ### TableColumnSortOptions / TableColumnSortMenu
 
@@ -650,11 +732,13 @@ import {
 
 #### Props
 
-| Name        | Type                       | Description                         |
-| ----------- | -------------------------- | ----------------------------------- |
-| `column`    | `DataTableColumn<TData>`   | Table column instance (required).   |
-| `table`     | `DataTableInstance<TData>` | TanStack Table instance (required). |
-| `className` | `string`                   | Additional CSS classes.             |
+| Name            | Type                             | Default                                   | Description                                        |
+| --------------- | -------------------------------- | ----------------------------------------- | -------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>` | -                                         | Table column instance (required).                  |
+| `table`         | `DataTableInstance<TData>`       | -                                         | Optional. Used for multi-sort.                     |
+| `variant`       | `FilterVariant`                  | from `column.meta.variant`, else `"text"` | Picks the sort icons and labels.                   |
+| `withSeparator` | `boolean`                        | `true`                                    | Options only. Show a separator before the options. |
+| `className`     | `string`                         | -                                         | Menu only. Additional CSS classes.                 |
 
 ### TableColumnHideOptions / TableColumnHideMenu
 
@@ -682,10 +766,11 @@ import {
 
 #### Props
 
-| Name        | Type                             | Description                       |
-| ----------- | -------------------------------- | --------------------------------- |
-| `column`    | `DataTableColumn<TData, TValue>` | Table column instance (required). |
-| `className` | `string`                         | Additional CSS classes.           |
+| Name            | Type                             | Default | Description                                       |
+| --------------- | -------------------------------- | ------- | ------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                 |
+| `withSeparator` | `boolean`                        | `true`  | Options only. Show a separator before the option. |
+| `className`     | `string`                         | -       | Menu only. Additional CSS classes.                |
 
 ### TableColumnPinOptions / TableColumnPinMenu
 
@@ -713,10 +798,43 @@ import {
 
 #### Props
 
-| Name        | Type                             | Description                       |
-| ----------- | -------------------------------- | --------------------------------- |
-| `column`    | `DataTableColumn<TData, TValue>` | Table column instance (required). |
-| `className` | `string`                         | Additional CSS classes.           |
+| Name            | Type                             | Default | Description                                        |
+| --------------- | -------------------------------- | ------- | -------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                  |
+| `withSeparator` | `boolean`                        | `true`  | Options only. Show a separator before the options. |
+| `className`     | `string`                         | -       | Menu only. Additional CSS classes.                 |
+
+### TableColumnGroupOptions / TableColumnGroupMenu
+
+Core grouping pieces. See [Grouping Table](/examples/grouping-table).
+
+- **`TableColumnGroupOptions`:** **Group by** and **Stop grouping by** items inside a dropdown menu.
+- **`TableColumnGroupMenu`:** a standalone button.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-group.tsx`} external>Source Code ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import {
+  TableColumnGroupOptions,
+  TableColumnGroupMenu,
+} from "@/components/niko-table/filters/table-column-group"
+
+// Inside a dropdown menu
+<TableColumnGroupOptions column={column} />
+
+// Standalone button
+<TableColumnGroupMenu column={column} />
+```
+
+#### Props
+
+| Name            | Type                             | Default | Description                                        |
+| --------------- | -------------------------------- | ------- | -------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                  |
+| `withSeparator` | `boolean`                        | `true`  | Options only. Show a separator before the options. |
+| `className`     | `string`                         | -       | Menu only. Additional CSS classes.                 |
 
 ### TableColumnFacetedFilterOptions / TableColumnFacetedFilterMenu
 
@@ -744,13 +862,18 @@ import {
 
 #### Props
 
-| Name        | Type                       | Description                          |
-| ----------- | -------------------------- | ------------------------------------ |
-| `column`    | `DataTableColumn<TData>`   | Table column instance (required).    |
-| `table`     | `DataTableInstance<TData>` | TanStack Table instance (Menu only). |
-| `options`   | `Option[]`                 | Static options array.                |
-| `multiple`  | `boolean`                  | Allow multiple selection.            |
-| `className` | `string`                   | Additional CSS classes.              |
+| Name                  | Type                                     | Default          | Description                                                    |
+| --------------------- | ---------------------------------------- | ---------------- | -------------------------------------------------------------- |
+| `column`              | `DataTableColumn<TData, TValue>`         | -                | Table column instance (required).                              |
+| `title`               | `string`                                 | -                | Title shown in the menu (uses `column.meta.label` if not set). |
+| `options`             | `Option[]`                               | `[]` (Options)   | Static options array (Menu generates them when omitted).       |
+| `multiple`            | `boolean`                                | `true` (Options) | Allow multiple selection.                                      |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -                | Called with the picked values.                                 |
+| `withSeparator`       | `boolean`                                | `true`           | Options only. Show a separator before the options.             |
+| `table`               | `DataTableInstance<TData>`               | -                | Menu only. Used to generate options.                           |
+| `limitToFilteredRows` | `boolean`                                | `!multiple`      | Menu only. Show only options from filtered rows.               |
+| `dynamicCounts`       | `boolean`                                | `true`           | Menu only. Recompute counts based on filtered rows.            |
+| `precomputedOptions`  | `Record<string, Option[]>`               | -                | Menu only. Options per column id, built once elsewhere.        |
 
 ### TableColumnFilterTrigger
 
@@ -773,11 +896,11 @@ import { TableColumnFilterTrigger } from "@/components/niko-table/filters/table-
 | `column`    | `DataTableColumn<TData, TValue>` | -       | TanStack Table column instance (required). |
 | `className` | `string`                         | -       | Additional CSS classes.                    |
 
-All other props are passed through to the underlying `Button` component.
+All other props are passed through to the underlying `Button` component. On React Aria those are React Aria `Button` props, so use `onPress` and `isDisabled` instead of `onClick` and `disabled`.
 
-### TableColumnSliderFilterOptions
+### TableColumnSliderFilterOptions / TableColumnSliderFilterMenu
 
-The core slider filter for column headers. It shows a range slider in a dropdown menu.
+The core slider filter for column headers. `TableColumnSliderFilterOptions` shows a range slider in a dropdown menu. `TableColumnSliderFilterMenu` is a standalone popover button.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-slider-filter.tsx`} external>Source Code ↗</DocsLink>
@@ -791,17 +914,22 @@ import { TableColumnSliderFilterOptions } from "@/components/niko-table/filters/
 
 #### Props
 
-| Name        | Type                     | Description                       |
-| ----------- | ------------------------ | --------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Table column instance (required). |
-| `min`       | `number`                 | Minimum value.                    |
-| `max`       | `number`                 | Maximum value.                    |
-| `step`      | `number`                 | Step increment.                   |
-| `className` | `string`                 | Additional CSS classes.           |
+| Name            | Type                                             | Default | Description                                                    |
+| --------------- | ------------------------------------------------ | ------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>`                 | -       | Table column instance (required).                              |
+| `title`         | `string`                                         | -       | Title shown in the menu (uses `column.meta.label` if not set). |
+| `min`           | `number`                                         | -       | Minimum value (read from data if not set).                     |
+| `max`           | `number`                                         | -       | Maximum value (read from data if not set).                     |
+| `step`          | `number`                                         | auto    | Step increment.                                                |
+| `range`         | `[number, number]`                               | -       | Range `[min, max]` (overrides min/max).                        |
+| `unit`          | `string`                                         | -       | Unit label (e.g. "$").                                         |
+| `onValueChange` | `(value: [number, number] \| undefined) => void` | -       | Called with the picked range.                                  |
+| `withSeparator` | `boolean`                                        | `true`  | Options only. Show a separator before the options.             |
+| `className`     | `string`                                         | -       | Menu only. Additional CSS classes.                             |
 
-### TableColumnDateFilterOptions
+### TableColumnDateFilterOptions / TableColumnDateFilterMenu
 
-The core date filter for column headers. It shows a date picker in a dropdown menu.
+The core date filter for column headers. `TableColumnDateFilterOptions` shows a date picker in a dropdown menu. `TableColumnDateFilterMenu` is a standalone popover button.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-date-filter.tsx`} external>Source Code ↗</DocsLink>
@@ -815,11 +943,13 @@ import { TableColumnDateFilterOptions } from "@/components/niko-table/filters/ta
 
 #### Props
 
-| Name        | Type                     | Description                       |
-| ----------- | ------------------------ | --------------------------------- |
-| `column`    | `DataTableColumn<TData>` | Table column instance (required). |
-| `multiple`  | `boolean`                | Enable date range selection.      |
-| `className` | `string`                 | Additional CSS classes.           |
+| Name            | Type                             | Default          | Description                                                    |
+| --------------- | -------------------------------- | ---------------- | -------------------------------------------------------------- |
+| `column`        | `DataTableColumn<TData, TValue>` | -                | Table column instance (required).                              |
+| `title`         | `string`                         | -                | Title shown in the menu (uses `column.meta.label` if not set). |
+| `multiple`      | `boolean`                        | `true` (Options) | Enable date range selection.                                   |
+| `withSeparator` | `boolean`                        | `true`           | Options only. Show a separator before the options.             |
+| `className`     | `string`                         | -                | Menu only. Additional CSS classes.                             |
 
 ---
 
@@ -836,7 +966,7 @@ Wraps the table with row DnD context and sensors. It runs `arrayMove` for you an
 ```tsx showLineNumbers
 import { TableRowDndProvider, TableDraggableRow, TableRowDragHandle } from "@/components/niko-table/filters/table-row-dnd"
 
-<TableRowDndProvider data={data} onReorder={setData}>
+<TableRowDndProvider table={table} data={data} onReorder={setData}>
   {/* table content */}
 </TableRowDndProvider>
 ```
@@ -845,6 +975,7 @@ import { TableRowDndProvider, TableDraggableRow, TableRowDragHandle } from "@/co
 
 | Name        | Type                                                                                      | Description                                                                                                |
 | ----------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `table`     | `DataTableInstance<TData>`                                                                | TanStack Table instance (required).                                                                        |
 | `data`      | `TData[]`                                                                                 | The current data array (required).                                                                         |
 | `onReorder` | `(data: TData[], move: { activeId: UniqueIdentifier; overId: UniqueIdentifier }) => void` | Callback with the reordered data array (required). The second argument says which row id moved onto which. |
 | `children`  | `React.ReactNode`                                                                         | Table components to wrap.                                                                                  |
@@ -856,11 +987,15 @@ Makes a table row draggable (via `@dnd-kit/sortable`).
 
 #### Props
 
-| Name        | Type              | Description                                    |
-| ----------- | ----------------- | ---------------------------------------------- |
-| `children`  | `React.ReactNode` | Row cell content.                              |
-| `rowId`     | `string`          | Unique row identifier for sortable (required). |
-| `className` | `string`          | Additional CSS classes.                        |
+| Name           | Type                             | Default     | Description                                                                                             |
+| -------------- | -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------- |
+| `row`          | `DataTableRow<TData>`            | -           | TanStack Table row instance (required).                                                                 |
+| `displayIndex` | `number`                         | `row.index` | Position in the current row model (after sort and filter). Used by `scrollRowIntoView` and `flashRows`. |
+| `children`     | `React.ReactNode`                | -           | Row cell content (required).                                                                            |
+| `className`    | `string`                         | -           | Additional CSS classes.                                                                                 |
+| `ref`          | `React.Ref<HTMLTableRowElement>` | -           | Ref to the `<tr>` element.                                                                              |
+
+Other props go to the `<TableRow>`.
 
 ### TableRowDragHandle
 

@@ -22,6 +22,8 @@ import {
 } from "../../../scripts/build-registry-variants.mjs"
 
 const REPO = join(__dirname, "../../..")
+// Peers every React app already has.
+const PEERS = new Set(["react", "react-dom"])
 
 type BuiltItem = {
   registryDependencies?: string[]
@@ -87,37 +89,79 @@ it.each(["r", ...VARIANTS.map(v => v.out)])(
   },
 )
 
-describe.each(["r", ...VARIANTS.map(v => v.out)])("%s ui imports", dir => {
-  /** What `name` and the items it depends on provide: shadcn names, ui files. */
-  const provided = (name: string, seen = new Set<string>()) => {
-    const have = new Set<string>()
+/**
+ * Installed on its own (`shadcn add @niko-table/<name>`), an item gets its own
+ * files plus everything its Niko Table registryDependencies bring, transitively
+ * (its closure). Every import in its files must resolve in that closure.
+ */
+describe.each(["r", ...VARIANTS.map(v => v.out)])("%s import graph", dir => {
+  type Closure = { targets: Set<string>; ui: Set<string>; npm: Set<string> }
+  const closure = (name: string, into?: Closure, seen = new Set<string>()) => {
+    const have = into ?? { targets: new Set(), ui: new Set(), npm: new Set() }
     if (seen.has(name)) return have
     seen.add(name)
-    const item = built(dir, name)
-    for (const file of item.files) {
-      const ui = /^src\/components\/ui\/([a-z-]+)\.tsx$/.exec(file.path)
-      if (ui) have.add(ui[1]!)
+    const item = built(dir, name) as BuiltItem & {
+      files: { target?: string }[]
     }
+    for (const file of item.files) {
+      // registry:ui files carry no target: shadcn puts them in components/ui.
+      const target = file.target ?? file.path.replace(/^src\//, "")
+      have.targets.add(target)
+      const ui = /^components\/ui\/([a-z-]+)\.tsx$/.exec(target)
+      if (ui) have.ui.add(ui[1]!)
+    }
+    for (const dep of item.dependencies ?? [])
+      have.npm.add(dep.replace(/(?!^)@.*$/, ""))
     for (const dep of item.registryDependencies ?? []) {
       const niko =
         /^https:\/\/niko-table\.com\/r(?:-[a-z-]+)?\/([a-z0-9-]+)\.json$/.exec(
           dep,
         )?.[1]
-      if (niko) for (const n of provided(niko, seen)) have.add(n)
-      else have.add(/([a-z0-9-]+)\.json$/.exec(dep)?.[1] ?? dep)
+      if (niko) closure(niko, have, seen)
+      else have.ui.add(/([a-z0-9-]+)\.json$/.exec(dep)?.[1] ?? dep)
     }
     return have
   }
+  /** Every module specifier a file names (`from "x"`, `import "x"`), type-only too. */
+  const specifiers = (source: string) =>
+    [...source.matchAll(/(?:\bfrom|^import) "([^"]+)"/gm)].map(m => m[1]!)
+  const resolves = (targets: Set<string>, path: string) =>
+    ["", ".ts", ".tsx", "/index.ts", "/index.tsx"].some(ext =>
+      targets.has(path + ext),
+    )
 
-  it.each(names)("%s lists every shadcn component it imports", name => {
-    const have = provided(name)
-    // Known gap on main: data-table-core imports ui/table without listing data-table-ui.
-    have.add("table")
-    for (const file of built(dir, name).files)
-      for (const [, ui] of file.content.matchAll(
-        /from "@\/components\/ui\/([a-z-]+)"/g,
-      ))
-        expect(have, `${file.path} imports ui/${ui}`).toContain(ui)
+  it.each(names)("%s resolves every import in what it installs", name => {
+    const have = closure(name)
+    const missing: string[] = []
+    for (const file of built(dir, name).files as {
+      path: string
+      target?: string
+      content: string
+    }[]) {
+      const at = (file.target ?? file.path.replace(/^src\//, "")).split("/")
+      const found = (spec: string) => {
+        if (spec.startsWith(".")) {
+          const parts = at.slice(0, -1)
+          for (const part of spec.split("/"))
+            if (part === "..") parts.pop()
+            else if (part !== ".") parts.push(part)
+          return resolves(have.targets, parts.join("/"))
+        }
+        if (spec.startsWith("@/components/ui/"))
+          return have.ui.has(spec.slice("@/components/ui/".length))
+        if (spec === "@/lib/utils") return true // shadcn init writes it
+        if (spec.startsWith("@/")) return resolves(have.targets, spec.slice(2))
+        const pkg = spec
+          .split("/")
+          .slice(0, spec.startsWith("@") ? 2 : 1)
+          .join("/")
+        // Type-only imports count: the app still needs the package to type-check.
+        return PEERS.has(pkg) || have.npm.has(pkg)
+      }
+      for (const spec of specifiers(file.content))
+        if (!found(spec)) missing.push(`${file.path} imports ${spec}`)
+    }
+    expect(missing).toEqual([])
   })
 })
 

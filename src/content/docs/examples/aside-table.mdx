@@ -23,11 +23,11 @@ Sidebars hold filters, details or other context without cluttering the table.
 
 Install the Niko Table core and add-ons for this example:
 
-<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-aside @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-aside @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter" />
 
-This example also uses `scroll-area` from Shadcn UI:
+This example also uses `card` and `scroll-area` from Shadcn UI:
 
-<CliCommandCode action="run" command="shadcn@latest add scroll-area" />
+<CliCommandCode action="run" command="shadcn@latest add card scroll-area" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -133,9 +133,10 @@ Add the sidebar components.
 ```tsx showLineNumbers title="aside-table.tsx"
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTable } from "@/components/niko-table/core/data-table"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import {
   DataTableHeader,
   DataTableBody,
@@ -160,6 +161,7 @@ import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Filter, Eye } from "lucide-react"
 
 type Customer = {
@@ -232,6 +234,52 @@ const columns: DataTableColumnDef<Customer>[] = [
   },
 ]
 
+function AsideFilters({ data }: { data: Customer[] }) {
+  const { table } = useDataTable<Customer>()
+  const column = table.getColumn("company")
+  const filterValue = (column?.getFilterValue() as string[]) || []
+
+  const toggleCompany = (company: string, checked: boolean) => {
+    if (checked) {
+      column?.setFilterValue([...filterValue, company])
+    } else {
+      column?.setFilterValue(filterValue.filter(v => v !== company))
+    }
+  }
+
+  const companies = useMemo(
+    () => Array.from(new Set(data.map(c => c.company))).sort(),
+    [data],
+  )
+
+  return (
+    <div className="mt-4 space-y-4">
+      <h4 className="text-sm font-medium">Company</h4>
+      <ScrollArea className="h-[400px]">
+        <div className="space-y-4 pr-4">
+          {companies.map(company => (
+            <div key={company} className="flex items-center space-x-2">
+              <Checkbox
+                id={`company-${company}`}
+                checked={filterValue.includes(company)}
+                onCheckedChange={checked =>
+                  toggleCompany(company, checked === true)
+                }
+              />
+              <label
+                htmlFor={`company-${company}`}
+                className="text-sm leading-none font-medium"
+              >
+                {company}
+              </label>
+            </div>
+          ))}
+        </div>
+      </ScrollArea>
+    </div>
+  )
+}
+
 export function AsideTable({ data }: { data: Customer[] }) {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
@@ -275,24 +323,7 @@ export function AsideTable({ data }: { data: Customer[] }) {
                 <DataTableAsideClose />
               </div>
             </DataTableAsideHeader>
-            <div className="mt-4 space-y-4">
-              <h4 className="text-sm font-medium">Company</h4>
-              <ScrollArea className="h-[400px]">
-                <div className="space-y-2 pr-4">
-                  {Array.from(new Set(data.map(c => c.company))).map(
-                    company => (
-                      <label
-                        key={company}
-                        className="flex cursor-pointer items-center space-x-2"
-                      >
-                        <input type="checkbox" className="rounded" />
-                        <span className="text-sm">{company}</span>
-                      </label>
-                    ),
-                  )}
-                </div>
-              </ScrollArea>
-            </div>
+            <AsideFilters data={data} />
           </DataTableAsideContent>
         </DataTableAside>
 

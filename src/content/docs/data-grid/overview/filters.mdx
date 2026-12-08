@@ -24,7 +24,7 @@ Niko Grid has no filters of its own. Sort, filter, and faceted UIs come from Nik
 <DataTableRoot data={grid.rows} columns={columns} getRowId={(r) => r.id}>
   <DataTableToolbarSection>
     <DataTableSearchFilter />
-    <DataTableFacetedFilter columnId="status" title="Status" />
+    <DataTableFacetedFilter accessorKey="status" title="Status" />
   </DataTableToolbarSection>
   <DataGrid grid={grid}>
     <DataTable>…</DataTable>

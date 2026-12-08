@@ -227,11 +227,11 @@ export default function PaginationLoadingExample() {
             <div className="flex items-center gap-1">
               {isLoading ? (
                 <>
-                  <Loader2 className="h-3 w-3 animate-spin text-blue-600" />
-                  <span className="text-blue-600">Loading</span>
+                  <Loader2 className="h-3 w-3 animate-spin text-info" />
+                  <span className="text-info">Loading</span>
                 </>
               ) : (
-                <span className="text-green-600">✓ Ready</span>
+                <span className="text-success">✓ Ready</span>
               )}
             </div>
           </div>
@@ -241,11 +241,11 @@ export default function PaginationLoadingExample() {
             <div className="flex items-center gap-1">
               {!isPaginationReady ? (
                 <>
-                  <Loader2 className="h-3 w-3 animate-spin text-orange-600" />
-                  <span className="text-orange-600">Initializing</span>
+                  <Loader2 className="h-3 w-3 animate-spin text-warning" />
+                  <span className="text-warning">Initializing</span>
                 </>
               ) : (
-                <span className="text-green-600">✓ Ready</span>
+                <span className="text-success">✓ Ready</span>
               )}
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function PaginationLoadingExample() {
                   <span className="text-muted-foreground">{loadingReason}</span>
                 </>
               ) : (
-                <span className="text-green-600">
+                <span className="text-success">
                   ✓ Ready ({data.length} orders)
                 </span>
               )}

@@ -92,7 +92,7 @@ Built on `@dnd-kit`. Import axis-specific structure files (no combined DnD struc
 
 Under `grid/`:
 
-- **Core**: `useDataGrid`, `<DataGrid>`, context, feature registration
+- **Core**: `<DataGrid>`, context, feature registration (the engine hook `useDataGrid` is in `grid/hooks/`)
 - **Components**: clipboard, fill, move, toolbar, status bar, row reorder, …
 - **Cells**: display shell + typed editors (`GridTextCell`, …)
 - **Hooks / types / config**: persistence helpers, column APIs, shortcuts metadata

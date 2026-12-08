@@ -59,11 +59,12 @@ cell: (ctx) => (
 )
 ```
 
-| Prop       | Type               | Description                |
-| ---------- | ------------------ | -------------------------- |
-| `row`      | `TRow`             | Row original (`GridRow`)   |
-| `columnId` | `string`           | Editable column id         |
-| `children` | `(p) => ReactNode` | Render prop with cell APIs |
+| Prop           | Type                                | Description                                                                  |
+| -------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| `row`          | `TRow`                              | Row original (`GridRow`)                                                     |
+| `columnId`     | `string`                            | Editable column id                                                           |
+| `children`     | `(p: CellEditorProps) => ReactNode` | Render prop with cell APIs                                                   |
+| `displayIndex` | `number`                            | Optional fallback, used only when the row id is not in the current row model |
 
 ### useDataGridContext
 
@@ -103,7 +104,11 @@ const cols = useGridColumns({ initialColumns })
 </DataGridColumns>
 ```
 
-| Hook / component     | Role                                            |
-| -------------------- | ----------------------------------------------- |
-| `DataGridColumns`    | Provides column API to descendants              |
-| `useDataGridColumns` | Read and write column specs (throws if missing) |
+| Prop          | Type                                                   | Description                                                                         |
+| ------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `value`       | `GridColumnsApi`                                       | The API from `useGridColumns` (required).                                           |
+| `columnTypes` | `GridColumnTypeOption[]`                               | Types for the header "Change type" submenu. Leave it out to hide retype.            |
+| `resolveCell` | `(columnId: string, raw: string) => CellState<string>` | Re-checks existing cells after a type change. Same resolver as `DataGridClipboard`. |
+| `children`    | `React.ReactNode`                                      | The grid.                                                                           |
+
+`useDataGridColumns()` reads and writes the column specs. It throws outside `DataGridColumns`.

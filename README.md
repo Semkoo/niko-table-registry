@@ -201,7 +201,7 @@ niko-table/
 ├── components/    # Context-aware DataTable* wrappers
 ├── filters/       # Direct-prop Table* primitives
 ├── grid/          # Niko Grid (useDataGrid, DataGrid, cells, features)
-├── hooks/         # Table and grid hooks
+├── hooks/         # Table hooks (grid hooks live in grid/hooks/)
 ├── config/        # Feature detection
 ├── lib/           # Utilities, constants, formatting
 └── types.ts       # TypeScript types
@@ -235,7 +235,7 @@ Interactive docs and examples: **[niko-table.com](https://niko-table.com)**
 
 ### Prerequisites
 
-- Node.js 22+ (see `.nvmrc`)
+- Node.js 24+ (see `.nvmrc`)
 - pnpm (recommended) or npm
 
 ### Setup

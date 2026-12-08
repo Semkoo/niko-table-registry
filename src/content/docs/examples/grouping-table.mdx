@@ -24,11 +24,15 @@ Grouping folds rows that share a value into one expandable band. The group row c
 
 - Add **Group by** to a column's actions menu. Users choose the grouping at runtime.
 - Group by more than one column to nest bands.
-- It uses TanStack Table's `getGroupedRowModel`. You add one registry piece and mount the option where you want it.
+- It uses TanStack Table's grouped row model (`createGroupedRowModel`). You add one registry piece and mount the option where you want it.
 
 ## Installation
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-column-group @niko-table/data-table-column-sort @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu" />
+
+This example also uses `badge` and `card` from Shadcn UI:
+
+<CliCommandCode action="run" command="shadcn@latest add badge card" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -146,7 +150,7 @@ Put `<GroupingExpansionControls />` inside `DataTableToolbarSection`, next to th
 
 ## Aggregations
 
-Set `aggregationFn` on columns that should roll up on group rows. Built-ins include `sum`, `count`, `min`, `max`, `mean`, `median` and more. See [TanStack Grouping](https://tanstack.com/table/v8/docs/guide/grouping).
+Set `aggregationFn` on columns that should roll up on group rows. Built-ins include `sum`, `count`, `min`, `max`, `mean`, `median` and more. See [TanStack Grouping](https://tanstack.com/table/latest/docs/guide/grouping).
 
 ```tsx showLineNumbers
 {

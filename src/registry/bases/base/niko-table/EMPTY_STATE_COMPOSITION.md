@@ -117,11 +117,13 @@ Consistent styling for descriptions.
 import {
   DataTableBody,
   DataTableEmptyBody,
+} from "@/components/niko-table/core/data-table-structure"
+import {
   DataTableEmptyIcon,
   DataTableEmptyMessage,
   DataTableEmptyTitle,
   DataTableEmptyDescription,
-} from "@/components/niko-table/components"
+} from "@/components/niko-table/components/data-table-empty-state"
 import { PackageOpen } from "lucide-react"
 
 <DataTableBody>
@@ -196,13 +198,15 @@ import { Button } from "@/components/ui/button"
 import {
   DataTableBody,
   DataTableEmptyBody,
+} from "@/components/niko-table/core/data-table-structure"
+import {
   DataTableEmptyIcon,
   DataTableEmptyMessage,
   DataTableEmptyFilteredMessage,
   DataTableEmptyActions,
   DataTableEmptyTitle,
   DataTableEmptyDescription,
-} from "@/components/niko-table/components"
+} from "@/components/niko-table/components/data-table-empty-state"
 import { PackageOpen, SearchX } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -261,26 +265,31 @@ Works exactly the same with `DataTableVirtualizedEmptyBody`:
 import {
   DataTableVirtualizedBody,
   DataTableVirtualizedEmptyBody,
+} from "@/components/niko-table/core/data-table-virtualized-structure"
+import {
   DataTableEmptyIcon,
   DataTableEmptyMessage,
   DataTableEmptyTitle,
   DataTableEmptyDescription,
-} from "@/components/niko-table/components"
+} from "@/components/niko-table/components/data-table-empty-state"
+import { DataTable } from "@/components/niko-table/core/data-table"
 import { Database } from "lucide-react"
 
-<DataTableVirtualizedBody height={600}>
-  <DataTableVirtualizedEmptyBody>
-    <DataTableEmptyIcon>
-      <Database className="size-12" />
-    </DataTableEmptyIcon>
-    <DataTableEmptyMessage>
-      <DataTableEmptyTitle>No logs found</DataTableEmptyTitle>
-      <DataTableEmptyDescription>
-        Logs will appear here as they are generated
-      </DataTableEmptyDescription>
-    </DataTableEmptyMessage>
-  </DataTableVirtualizedEmptyBody>
-</DataTableVirtualizedBody>
+<DataTable height={600}>
+  <DataTableVirtualizedBody>
+    <DataTableVirtualizedEmptyBody>
+      <DataTableEmptyIcon>
+        <Database className="size-12" />
+      </DataTableEmptyIcon>
+      <DataTableEmptyMessage>
+        <DataTableEmptyTitle>No logs found</DataTableEmptyTitle>
+        <DataTableEmptyDescription>
+          Logs will appear here as they are generated
+        </DataTableEmptyDescription>
+      </DataTableEmptyMessage>
+    </DataTableVirtualizedEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
 ```
 
 ### Custom Styling
@@ -333,7 +342,7 @@ import { PackageOpen, SearchX } from "lucide-react"
 </DataTableBody>
 
 // Or use the context to determine state:
-import { useDataTable } from "@/components/niko-table/core"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
 
 function CustomEmptyState() {
   const { table } = useDataTable()
@@ -443,7 +452,7 @@ import type {
   DataTableEmptyActionsProps,
   DataTableEmptyTitleProps,
   DataTableEmptyDescriptionProps,
-} from "@/components/niko-table/components"
+} from "@/components/niko-table/components/data-table-empty-state"
 
 // All accept children and className
 interface DataTableEmptyIconProps {
@@ -522,13 +531,15 @@ All components are included in the data-table package:
 import {
   DataTableBody,
   DataTableEmptyBody,
+} from "@/components/niko-table/core/data-table-structure"
+import {
   DataTableEmptyIcon,
   DataTableEmptyMessage,
   DataTableEmptyFilteredMessage,
   DataTableEmptyActions,
   DataTableEmptyTitle,
   DataTableEmptyDescription,
-} from "@/components/niko-table/components"
+} from "@/components/niko-table/components/data-table-empty-state"
 ```
 
 ### Step 2: Build Your Empty State

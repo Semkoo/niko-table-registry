@@ -7,7 +7,7 @@
       "name": "data-table-ui",
       "type": "registry:ui",
       "title": "Data Table UI (table.tsx)",
-      "description": "Shadcn table primitive extended with TableComponent and a keyboard-focusable scroll container (tabIndex={0}, WCAG 2.1.1). Optional when you already ship a compatible components/ui/table.tsx — install explicitly or via @niko-table/data-table. À-la-carte controls that only pull data-table-core do not install this file, so customized tables are not overwritten.",
+      "description": "Shadcn table primitive extended with TableComponent and a keyboard-focusable scroll container (tabIndex={0}, WCAG 2.1.1). Installed by data-table-core, so every Niko Table item brings it.",
       "files": [
         {
           "path": "src/components/ui/table.tsx",
@@ -19,7 +19,7 @@
       "name": "data-table-core",
       "type": "registry:block",
       "title": "Data Table Core",
-      "description": "Shared floor for Niko Table: context, non-virtualized structure, types, config, and the lib/hooks bodies and controls need. Does not include DataTableRoot or components/ui/table.tsx — install @niko-table/data-table for the full owner (pulls table.tsx), @niko-table/data-table-ui for the table primitive alone, or bring your own compatible table.tsx with a TableComponent export.",
+      "description": "Shared floor for Niko Table: context, non-virtualized structure, types, config, and the lib/hooks bodies and controls need. Installs components/ui/table.tsx through data-table-ui. Does not include DataTableRoot — install @niko-table/data-table for the full owner.",
       "dependencies": [
         "@tanstack/react-table@^9",
         "lucide-react",
@@ -30,7 +30,8 @@
         "button",
         "context-menu",
         "dropdown-menu",
-        "checkbox"
+        "checkbox",
+        "https://niko-table.com/r-aria/data-table-ui.json"
       ],
       "files": [
         {
@@ -149,17 +150,69 @@
           "target": "components/niko-table/lib/data-table-features.ts"
         },
         {
+          "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/slider-range.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/lib/data-table.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/data-table.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/hooks/use-derived-column-title.ts",
+          "type": "registry:hook",
+          "target": "components/niko-table/hooks/use-derived-column-title.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/hooks/use-keyboard-shortcut.ts",
+          "type": "registry:hook",
+          "target": "components/niko-table/hooks/use-keyboard-shortcut.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/hooks/use-sync-filters-with-table.ts",
+          "type": "registry:hook",
+          "target": "components/niko-table/hooks/use-sync-filters-with-table.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-scroll.ts",
+          "type": "registry:component",
+          "target": "components/niko-table/hooks/use-data-table-scroll.ts"
+        },
+        {
+          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-flash.ts",
+          "type": "registry:component",
+          "target": "components/niko-table/hooks/use-data-table-flash.ts"
+        },
+        {
           "path": "src/registry/bases/base/niko-table/types.ts",
           "type": "registry:lib",
           "target": "components/niko-table/types.ts"
         }
-      ]
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)",
+          "color-info": "var(--info)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)",
+          "info": "oklch(0.546 0.245 262.881)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)",
+          "info": "oklch(0.707 0.165 254.624)"
+        }
+      }
     },
     {
       "name": "data-table",
       "type": "registry:block",
       "title": "Data Table",
-      "description": "Full DataTable owner (DataTableRoot, DataTable chrome, feature detection) on top of data-table-core, plus the Table UI primitive via data-table-ui. Prefer this for typical installs; à-la-carte controls depend on data-table-core instead and will not overwrite a customized components/ui/table.tsx.",
+      "description": "Full DataTable owner (DataTableRoot, DataTable chrome, feature detection) on top of data-table-core, plus the Table UI primitive via data-table-ui. Prefer this for typical installs; à-la-carte controls depend on data-table-core instead.",
       "dependencies": [
         "@tanstack/react-table@^9",
         "lucide-react",
@@ -224,39 +277,9 @@
           "target": "components/niko-table/hooks/use-debounce.ts"
         },
         {
-          "path": "src/registry/bases/base/niko-table/hooks/use-derived-column-title.ts",
-          "type": "registry:hook",
-          "target": "components/niko-table/hooks/use-derived-column-title.ts"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/hooks/use-keyboard-shortcut.ts",
-          "type": "registry:hook",
-          "target": "components/niko-table/hooks/use-keyboard-shortcut.ts"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/hooks/use-sync-filters-with-table.ts",
-          "type": "registry:hook",
-          "target": "components/niko-table/hooks/use-sync-filters-with-table.ts"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/lib/data-table.ts",
-          "type": "registry:lib",
-          "target": "components/niko-table/lib/data-table.ts"
-        },
-        {
           "path": "src/registry/bases/base/niko-table/config/feature-detection.ts",
           "type": "registry:lib",
           "target": "components/niko-table/config/feature-detection.ts"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-scroll.ts",
-          "type": "registry:component",
-          "target": "components/niko-table/hooks/use-data-table-scroll.ts"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/hooks/use-data-table-flash.ts",
-          "type": "registry:component",
-          "target": "components/niko-table/hooks/use-data-table-flash.ts"
         }
       ]
     },
@@ -592,11 +615,6 @@
           "target": "components/niko-table/components/data-table-slider-filter.tsx"
         },
         {
-          "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
-          "type": "registry:lib",
-          "target": "components/niko-table/lib/slider-range.ts"
-        },
-        {
           "path": "src/registry/bases/base/niko-table/filters/table-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-slider-filter.tsx"
@@ -862,11 +880,6 @@
           "path": "src/registry/bases/base/niko-table/components/data-table-column-slider-filter-options.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-slider-filter-options.tsx"
-        },
-        {
-          "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
-          "type": "registry:lib",
-          "target": "components/niko-table/lib/slider-range.ts"
         },
         {
           "path": "src/registry/bases/base/niko-table/filters/table-column-slider-filter.tsx",

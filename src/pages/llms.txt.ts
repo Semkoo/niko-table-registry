@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
 
   const text = `# Niko Table
 
-> Niko Table is a composable React data table and editable data grid for shadcn/ui, built on TanStack Table and Tailwind CSS. You install the code into your project with the shadcn CLI and own it. Each component reuses your own shadcn/ui components, so tables follow your theme. Niko Table covers sorting, filtering, pagination, row selection and expansion, row context menus, column pinning, grouping and resizing, drag and drop, virtualization for 500,000+ rows, infinite scroll, server-side data and URL state (nuqs). Niko Grid adds spreadsheet editing on top: keyboard navigation, clipboard, fill, undo and redo, typed cell editors and validation.
+> Niko Table is a composable React data table and editable data grid for shadcn/ui, built on TanStack Table and Tailwind CSS. You install the code into your project with the shadcn CLI and own it. Each component reuses your own shadcn/ui components, so tables follow your theme. Niko Table covers sorting, filtering, pagination, row selection and expansion, row context menus, column pinning, grouping and resizing, drag and drop, virtualization for 1,000,000 rows, infinite scroll, server-side data and URL state (nuqs). Niko Grid adds spreadsheet editing on top: keyboard navigation, clipboard, fill, undo and redo, typed cell editors and validation.
 
 ## Install
 

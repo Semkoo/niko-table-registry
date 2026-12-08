@@ -151,7 +151,7 @@ export const columns: DataTableColumnDef<User>[] = [
       const status = row.getValue("status") as string
       return (
         <span
-          className={status === "active" ? "text-green-600" : "text-gray-400"}
+          className={status === "active" ? "text-success" : "text-muted-foreground"}
         >
           {status}
         </span>

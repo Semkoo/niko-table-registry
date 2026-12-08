@@ -7,31 +7,27 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 
 A cheat sheet of every item in the niko-table registry. Browse by category, or search this page.
 
-- **Every add-on pulls in `data-table-core`.** That is context, structure, types and `lib/data-table-features.ts`. It does not include `DataTableRoot` or `table.tsx`.
-- **Own the TanStack instance?** Any control gives you enough to render a body.
+- **Every add-on pulls in `data-table-core`.** That is context, structure, types, `lib/data-table-features.ts` and the table primitive (`data-table-ui`). Every import resolves. It does not include `DataTableRoot` or `DataTable`.
+- **Own the TanStack instance?** Install only the controls you need. Each one brings `data-table-core`.
 - **Want the usual setup?** Add `@niko-table/data-table`. It depends on `data-table-core` and `data-table-ui`.
 
 > First time using `@niko-table`? Set up the registry once. See the [Installation Guide](/getting-started/installation#configure-the-registry).
 
 ## Core
 
-The shared base (`data-table-core`), the optional table primitive (`data-table-ui`) and the full owner (`data-table`).
+The shared base (`data-table-core`), the table primitive every item brings (`data-table-ui`) and the full owner (`data-table`).
 
-| Name              | What it does                                                                                                                                                                     |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-table-ui`   | Optional `components/ui/table.tsx` with `TableComponent` and a keyboard-focusable scroll container (`tabIndex={0}`). Skip it if you already have a compatible table.             |
-| `data-table-core` | Context, non-virtualized structure, types, config, and the lib and hooks that bodies and controls need. No `DataTableRoot`, no `table.tsx`.                                      |
-| `data-table`      | Full owner on top of core: `DataTableRoot`, `DataTable`, toolbar and column chrome, feature detection, scroll and flash hooks. Pulls in `data-table-ui` for the Table primitive. |
+| Name              | What it does                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-table-ui`   | `components/ui/table.tsx` with `TableComponent` and a keyboard-focusable scroll container (`tabIndex={0}`). Comes with every item.                                                          |
+| `data-table-core` | Context, non-virtualized structure, types, config, and the lib and hooks that bodies and controls need, including the scroll and flash hooks. Pulls in `data-table-ui`. No `DataTableRoot`. |
+| `data-table`      | Full owner on top of core: `DataTableRoot`, `DataTable`, the error boundary, toolbar and column chrome, and feature detection.                                                              |
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table" />
 
-If you own the table instance (manual server-driven mode), install controls only. They pull in `data-table-core` and skip Root **and** `table.tsx`, so your customized Shadcn table is safe:
+If you own the table instance (manual server-driven mode), install controls only. They pull in `data-table-core` (with `table.tsx`), not `DataTableRoot`. If you already have a `table.tsx`, the CLI asks before replacing it:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-clear-filter @niko-table/data-table-column-sort" />
-
-Want our table primitive without the full owner?
-
-<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-ui" />
 
 ## Virtualization
 
@@ -113,12 +109,12 @@ Extra UI that goes with the table.
 
 Editable spreadsheet layer on the virtualized table. See the [Niko Grid docs](/data-grid/introduction).
 
-| Name                      | What it does                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `data-table-grid`         | Niko Grid core: keyboard navigation, clipboard, fill and typed cells. Pulls in virtualization and column resize. |
-| `data-table-grid-changes` | Optional change tracking (`useGridChanges`) to save creates, updates and deletes.                                |
+| Name                      | What it does                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-table-grid`         | Niko Grid core: keyboard navigation, clipboard, fill and typed cells. Pulls in virtualization and column resize. Add `data-table` for `DataTableRoot`. |
+| `data-table-grid-changes` | Optional change tracking (`useGridChanges`) to save creates, updates and deletes.                                                                      |
 
-<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-grid" />
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-grid" />
 
 ## Picking a starting point
 

@@ -33,7 +33,7 @@ Each data type has its own sort icons:
 
 - **Text**: `ArrowDownAZ` (asc), `ArrowDownZA` (desc), `ArrowUpDown` (unsorted)
 - **Number**: `ArrowDown01` (asc), `ArrowDown10` (desc), `ArrowUpDown` (unsorted)
-- **Date**: `ArrowUpDown` (asc), `ArrowUpDown` (desc), `Calendar` (unsorted)
+- **Date**: `CalendarArrowUp` (asc), `CalendarArrowDown` (desc), `ArrowUpDown` (unsorted)
 - **Boolean**: `XIcon` (asc, false first), `Check` (desc, true first), `ArrowUpDown` (unsorted)
 
 ### Sort Labels
@@ -155,7 +155,7 @@ These components are registered for you:
 - `TableFilterMenu` - `{ enableFilters: true }`
 - `DataTableDateFilter` - `{ enableFilters: true }`
 - `DataTableInlineFilter` - `{ enableFilters: true }`
-- `TableInlineFilter` - `{ enableFilters: true }`
+- `TableInline` - `{ enableFilters: true }`
 - `DataTableClearFilter` - `{ enableFilters: true }`
 - `TableClearFilter` - `{ enableFilters: true }`
 - `DataTableViewMenu` - `{ enableFilters: true }`
@@ -183,11 +183,18 @@ These components are registered for you:
 - `DataTableSortMenu` - `{ enableSorting: true }`
 - `TableSortMenu` - `{ enableSorting: true }`
 - `DataTableColumnHeader` - `{ enableSorting: true }`
-- `TableColumnHeader` - `{ enableSorting: true }`
 - `TableColumnSortMenu` - `{ enableSorting: true, enableMultiSort: true }`
 - `DataTableColumnSortMenu` - `{ enableSorting: true, enableMultiSort: true }`
 - `TableColumnSortOptions` - `{ enableSorting: true, enableMultiSort: true }`
 - `DataTableColumnSortOptions` - `{ enableSorting: true, enableMultiSort: true }`
+
+### Grouping Components
+
+- `DataTableGroupedRows` - `{ enableGrouping: true, enableExpanding: true }`
+- `DataTableColumnGroupOptions` - `{ enableGrouping: true, enableExpanding: true }`
+- `TableColumnGroupOptions` - `{ enableGrouping: true, enableExpanding: true }`
+- `DataTableColumnGroupMenu` - `{ enableGrouping: true, enableExpanding: true }`
+- `TableColumnGroupMenu` - `{ enableGrouping: true, enableExpanding: true }`
 
 ### Column Resize Components
 

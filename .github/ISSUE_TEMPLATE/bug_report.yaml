@@ -8,12 +8,6 @@ body:
       value: |
         ### Thanks for taking the time to create a bug report. Please search open/closed issues before submitting, as the issue may have already been reported/addressed.
 
-  - type: markdown
-    attributes:
-      value: |
-        #### If you aren't sure this is a bug or not, please open a discussion instead:
-        - [Discussions](https://github.com/Semkoo/niko-table-registry/discussions/new?category=general)
-
   - type: textarea
     id: bug-description
     attributes:
@@ -28,7 +22,7 @@ body:
     attributes:
       label: Affected component/components
       description: Which components are affected?
-      placeholder: ex. Action Button, Loading Swap...
+      placeholder: ex. DataTableFilterMenu, DataGrid...
     validations:
       required: true
 
@@ -49,10 +43,7 @@ body:
     attributes:
       label: Codesandbox/StackBlitz link
       description: |
-        A link to a CodeSandbox or StackBlitz that includes a minimal reproduction of the problem. In rare cases when not applicable, you can link to a GitHub repository that we can easily run to recreate the issue. If a report is vague and does not have a reproduction, it will be closed without warning. 
-
-        > [!CAUTION]
-        > If you skip this step, this issue might be **labeled** with `please add a reproduction` and **closed**.
+        A link to a CodeSandbox or StackBlitz that includes a minimal reproduction of the problem. In rare cases when not applicable, you can link to a GitHub repository that we can easily run to recreate the issue. If a report is vague and does not have a reproduction, it will be closed without warning.
     validations:
       required: false
 

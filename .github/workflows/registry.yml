@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # Weekly, so a new shadcn radix-* or aria-* style is flagged even without a push.
+  # Weekly, so a new shadcn radix-*, aria-* or ui-sdk-* style is flagged even without a push.
   schedule:
     - cron: "0 6 * * 1"
 
@@ -19,15 +19,15 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # Track the current Node LTS automatically. Astro 6 requires
-          # >= 22.12.0; LTS is already past that floor.
+          # Track the current Node LTS automatically. package.json engines
+          # require Node >= 24; LTS is already past that floor.
           node-version: "lts/*"
           cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Every shadcn radix-* and aria-* style is routed to its build
+      - name: Every shadcn radix-*, aria-* and ui-sdk-* style is routed to its build
         run: node scripts/check-styles.mjs
 
       - name: Test registry URLs

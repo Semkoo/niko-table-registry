@@ -87,6 +87,15 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
+  - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
+  - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
+- **Number range filter.** The Min and Max boxes keep focus while you type, so "50" no longer becomes "5". See the [advanced example](/examples/advanced-table).
+- **Source Code links follow your library.** Pick Radix, React Aria or UI SDK and each Source Code button opens that library's file. Block pages show that library's code too. See [Blocks](/blocks).
+- **Example install commands.** Every example page now lists every item its code needs. See [Examples](/examples).
+- **Examples use theme colors.** Examples no longer use hardcoded colors.
+  - Every install now adds three theme colors: `success`, `warning` and `info`.
+- **Reference pages.** Props tables match the code, and the row menu pieces are documented. See [Components](/niko-table/overview/components).
 - **Enter works in UI SDK menus.** Enter on a column menu item, a [Niko Grid](/data-grid/introduction) column menu item or an example's row menu item now runs it. Before, it only closed the menu. See the [advanced example](/examples/advanced-table).
   - Shift+Enter adds a sort, like Shift+click.
 - **Typing in UI SDK column menus.** The search box and the number fields inside a column menu now keep every key you type, Space included. See the [faceted filter example](/examples/faceted-filter-table).

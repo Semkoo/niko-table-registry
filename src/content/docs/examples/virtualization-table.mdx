@@ -25,6 +25,10 @@ Install the Niko Table core and add-ons for this example:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
 
+This example also uses `badge` and `card` from Shadcn UI:
+
+<CliCommandCode action="run" command="shadcn@latest add badge card" />
+
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
 For other add-ons or manual copy-paste, see the [Installation Guide](/getting-started/installation).
@@ -48,8 +52,8 @@ const largeData: Product[] = Array.from({ length: 100_000 }, (_, i) => ({
   id: `product-${i + 1}`,
   name: `Product ${i + 1}`,
   category: "Electronics",
-  price: Math.floor(Math.random() * 500) + 10,
-  stock: Math.floor(Math.random() * 150),
+  price: ((i * 13) % 490) + 10,
+  stock: (i * 37) % 150,
   status: "in-stock",
 }))
 ```
@@ -350,7 +354,7 @@ export function ControlledVirtualizationTable({ data }: { data: Product[] }) {
     pageIndex: 0,
     pageSize: 50,
   })
-  const [globalFilter, setGlobalFilter] = useState("")
+  const [globalFilter, setGlobalFilter] = useState<string | object>("")
 
   return (
     <DataTableRoot

@@ -31,8 +31,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           # Track the current Node LTS automatically so we don't have to
-          # bump this file each release cycle. Astro 6 requires >= 22.12.0;
-          # LTS has already crossed that floor, and the next LTS will too.
+          # bump this file each release cycle. package.json engines require
+          # Node >= 24; LTS is past that floor.
           node-version: "lts/*"
           cache: "pnpm"
 
@@ -48,7 +48,7 @@ jobs:
       - name: Test (vitest)
         run: pnpm test
 
-      - name: Build (astro check · shadcn build · astro build)
+      - name: Build (sidebar check · astro check · tsc per base · registry build · astro build)
         run: pnpm build
 
       - name: Search engines can index every page

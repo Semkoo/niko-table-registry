@@ -45,7 +45,7 @@ Niko Table's own code does the same: it is plain Base UI shadcn code that import
 
 **Purpose**: Core table component library - the main product being documented
 
-- ✅ **Can import from**: Shared layer (`@/components/ui`, `@/lib`, `@/hooks`)
+- ✅ **Can import from**: `@/components/ui/*`, `@/lib/utils` and its own tree (`@/components/niko-table/*`), enforced by `src/registry/__tests__/ui-imports-guard.test.ts`
 - ✅ **Can be imported by**: Documentation layer, Registry examples
 - ❌ **Cannot import from**: Documentation or Registry layers
 - ❌ **Cannot import from**: Other feature components
@@ -64,7 +64,8 @@ One tree per base, shadcn's layout: `base` (Base UI, the default), `radix`, `ari
   /config/        # Configuration and feature detection
   /hooks/         # Table-specific hooks
   /lib/           # Table utilities (formatting, filtering, etc.)
-  /types/         # TypeScript types for table
+  /grid/          # Niko Grid (editable spreadsheet layer)
+  types.ts        # TypeScript types (TanStack module augmentation)
 ```
 
 **Two-Layer Component Architecture**:
@@ -157,8 +158,8 @@ DnD components follow a three-layer pattern built on `@dnd-kit`:
 **Components** (`/components/`) - Context-aware, recommended:
 
 ```typescript
-// ✅ Use DataTable* components from "@/components/niko-table/components"
-import { DataTableSearchFilter } from "@/components/niko-table/components"
+// ✅ Import DataTable* components from their own file (no barrels)
+import { DataTableSearchFilter } from "@/components/niko-table/components/data-table-search-filter"
 
 // Automatically gets table from DataTableRoot context
 <DataTableSearchFilter placeholder="Search..." />
@@ -168,8 +169,8 @@ import { DataTableSearchFilter } from "@/components/niko-table/components"
 
 ```typescript
 // ✅ Use Table* components from filters when building custom components
-import { TableSearchFilter } from "@/components/niko-table/filters"
-import { useDataTable } from "@/components/niko-table/core"
+import { TableSearchFilter } from "@/components/niko-table/filters/table-search-filter"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
 
 function CustomSearch() {
   const { table } = useDataTable()
@@ -189,13 +190,11 @@ function CustomSearch() {
 
 ```astro
 ---
-// installation-tabs.astro
-import { InstallationTabsInternal } from "./_installation-tabs-internal"
+// installation-tabs/installation-tabs.astro
+import { InstallationTabBar } from "@/components/markdown/installation-tabs/_installation-tabs-internal"
 ---
 
-<InstallationTabsInternal client:load>
-  <!-- Content -->
-</InstallationTabsInternal>
+<InstallationTabBar client:load />
 ```
 
 ### Registry Examples
@@ -203,7 +202,7 @@ import { InstallationTabsInternal } from "./_installation-tabs-internal"
 **Example Files** (`/registry/bases/<base>/examples/niko-table/`):
 
 - Self-contained example implementations
-- Import from `@/components/niko-table`
+- Import from `@/components/niko-table/<folder>/<file>` (direct file paths, no barrels)
 - Should be runnable standalone
 - Used for documentation rendering
 
@@ -211,12 +210,12 @@ import { InstallationTabsInternal } from "./_installation-tabs-internal"
 
 ```typescript
 // basic.tsx
+import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import { DataTable } from "@/components/niko-table/core/data-table"
 import {
-  DataTableRoot,
-  DataTable,
   DataTableHeader,
   DataTableBody,
-} from "@/components/niko-table/core"
+} from "@/components/niko-table/core/data-table-structure"
 
 export function BasicTable() {
   // Example implementation
@@ -235,10 +234,10 @@ export function BasicTable() {
 
 ### Import Rules
 
-- [ ] Base UI components are imported from `@/components/ui`
-- [ ] Niko Table components are imported from `@/components/niko-table`
-- [ ] Shared utilities are imported from `@/lib` or `@/hooks`
-- [ ] Documentation doesn't import from Registry (read-only rendering)
+- [ ] shadcn components are imported from `@/components/ui/<name>`
+- [ ] Niko Table components are imported from `@/components/niko-table/<folder>/<file>` (direct file paths, no barrels)
+- [ ] Shared utilities are imported from `@/lib` or `@/hooks` (Niko Table itself: only `@/lib/utils`)
+- [ ] Documentation only renders registry examples (never modifies them)
 - [ ] Registry examples don't import from Documentation
 - [ ] Niko Table doesn't import from Documentation or Registry
 
@@ -255,7 +254,7 @@ export function BasicTable() {
 ### Architecture
 
 - [ ] Shared layer doesn't import from other layers
-- [ ] Niko Table only imports from Shared layer
+- [ ] Niko Table only imports `@/components/ui/*`, `@/lib/utils` and its own tree
 - [ ] Documentation imports from Niko Table and Registry
 - [ ] Registry examples import from Niko Table and Shared
 - [ ] One-way data flow is maintained
@@ -268,7 +267,7 @@ export function BasicTable() {
 
 ## 📚 Additional Resources
 
-- [Niko Table Documentation](/getting-started/introduction)
-- [Component Architecture](/data-table/components)
-- [Installation Guide](/getting-started/installation)
-- [Contributing Guide](/contributing)
+- [Niko Table Documentation](https://niko-table.com/getting-started/introduction)
+- [Component Architecture](https://niko-table.com/niko-table/components)
+- [Installation Guide](https://niko-table.com/getting-started/installation)
+- [Contributing Guide](https://niko-table.com/contributing)
