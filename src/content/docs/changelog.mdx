@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Column headers keep their keyboard controls.** Enter or Space in a sort button or header popover now activates the control instead of starting a column drag. This applies to every base.
 - **Row dragging stays working after the handle remounts.** It now reads its sortable controls from the row, and throws clearly when used outside a [row drag-and-drop](/examples/row-dnd-table) body. Virtualized row dragging uses the same fix.
 - **Filter values clear when operators stop matching.** Switching from a range to a single-value operator now clears the old range instead of keeping an inactive value that can hide every row. The fix applies to the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.

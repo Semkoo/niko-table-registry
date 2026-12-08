@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Draggable column headers no longer capture Enter or Space from nested controls** — `TableDraggableHeader` in all four base trees now combines `setNodeRef` and `setActivatorNodeRef` on the `<th>` and guards DnD pointer, mouse, touch and keyboard listeners so nested sort buttons and popover inputs only receive their own activation events. (#377)
 - **Filter operator changes now normalize value shapes** — `TableFilterMenu` and `TableInlineFilter` use `getCompatibleFilterValueForOperator()` across Base UI, Radix, React Aria and UI SDK. Switching from range/array operators to scalar operators clears stale array values, and switching to empty/not-empty clears the value. (#371)
 - **Row context menu predicates follow live state** — `useResolvedRowContextMenuEnabled` now resolves the `DataTableRowContextMenuSlot.enabledFor` predicate in each body render, and body row memo keys include the result so `DataTableBody`, virtualized bodies and DnD bodies re-render a row when outside state changes. This fixes locked/unlocked menus staying stale without changing each row's TanStack Table data or menu callback identity. (#382)
 
