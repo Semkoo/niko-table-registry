@@ -89,6 +89,12 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Filter values clear when operators stop matching.** Switching from a range to a single-value operator now clears the old range instead of keeping an inactive value that can hide every row. The fix applies to the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
+- **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.
+- **Infinite scroll keeps loading while you stay near the end.** In [virtualized tables](/examples/virtualization-table), `onNearEnd` now runs again after each loaded chunk if you are still inside the prefetch range.
+- **No undo step when Delete or Cut changes nothing in the grid.** Clearing an already-empty selection, including never-filled cells, no longer creates a fake undo step or copies every selected row.
+- **Grid copy keeps trailing empty cells.** Copy and paste now keeps a last empty cell in a copied column, and a copied single empty cell clears one cell on paste, matching spreadsheet behavior.
+- **Grid status totals keep plain decimal cells.** [Niko Grid](/data-grid/introduction) Sum, Avg, Min and Max now include values like `.5`, `5.` and `-.5`, while hex and exponent text stays excluded.
+- **Row context menus now follow live permissions.** A `DataTableRowContextMenuSlot enabledFor` predicate updates as soon as outside state changes, instead of leaving previously locked or unlocked rows stale. See the [row context menu example](/examples/row-context-menu-table).
 - **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
   - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
   - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
@@ -148,10 +154,13 @@ The short version of each release. For every technical detail, see the [full cha
 - **Row menus stay up to date.** A [row right-click menu](/examples/row-context-menu-table) shows its current items, not the ones from an earlier render.
 - **Row drag on very long lists.** Virtualized drag tables reach their last rows on lists of a million rows, and scrolling to a row finds it in the right table.
 - **Grid undo after loading more rows.** In the [server-side grid](/examples/server-side-grid), undo no longer drops rows that loaded after your edit. Undo and redo keep working.
+- **Grid undo after a column type change.** In the [validation grid](/examples/validation-grid), undo no longer makes an old value look valid again after you change that column's type.
+  - Retyping still does not add its own undo step.
 - **Grid saves an edit made while saving.** Pass the change set you saved to `reconcile` as `sent`, and an edit made while the save runs stays marked unsaved. See [Persistence](/examples/persistence-grid).
 - **Grid paste with stray quotes.** Pasting text with a quote mark inside a cell keeps the text as is.
 - **Grid range kept while editing.** Starting to edit the focused cell keeps your selected range.
 - **Grid Tab on a filtered grid.** Tab on the last cell of a filtered grid no longer adds a row.
+- **Grid Tab while editing text cells.** In the [Niko Grid](/data-grid/introduction), Tab and Shift+Tab in a text cell now follow the same row-wrap behavior as Tab in navigation mode.
 - **Validation example checks every row.** The [validation grid](/examples/validation-grid) now flags an end time before its start on load, and the error no longer turns on and off by itself.
 - **Fewer re-renders.** Passing `state={{...}}` inline no longer re-renders the whole table when an unrelated part of your page changes.
 - **Manual install lists only real files.** The Manual install tab no longer lists our test files.

@@ -121,5 +121,5 @@ export function serializeSelection(
     }
     lines.push(cells.join("\t"))
   }
-  return lines.join("\n")
+  return lines.join("\n") + "\n"
 }

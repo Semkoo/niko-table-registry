@@ -98,6 +98,7 @@ Built on `@dnd-kit`. Three tiers of components:
 
 ## Agent Rules
 
+- **Before you finish any change**: keep all four base trees in sync, then run `pnpm test`, `pnpm lint` and `pnpm build`, and commit the regenerated `public/r*`. A user-facing change also gets both changelogs (see Changelog Rules).
 - **Deterministic mock data**: never use `Math.random()` or `Date.now()` in examples or mock data; use index-based values so SSR and client render match when users copy the code into Next.js or Remix.
 - **Virtualized tables need a height**: the `<DataTable>` around `DataTableVirtualizedBody` must have a fixed height (`height={600}` or `className="max-h-[600px]"`).
 - **Infinite scroll**: on virtualized tables use `onNearEnd` (index-driven), not `onScrolledBottom`, and guard loaders with an `isFetching` state against double fetches.

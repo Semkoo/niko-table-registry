@@ -25,6 +25,7 @@ import {
   type GroupingState,
   type PaginationState,
   type ReactTable,
+  type Row,
   type RowData,
   type RowSelectionState,
   type SortingState,
@@ -131,7 +132,11 @@ interface TableRootProps<TData extends RowData> extends Omit<
 
   // Configuration object
   config?: DataTableConfig
-  getRowId?: (originalRow: TData, index: number) => string
+  getRowId?: (
+    originalRow: TData,
+    index: number,
+    parent?: Row<DataTableFeatures, TData>,
+  ) => string
 
   // Loading state
   isLoading?: boolean
@@ -809,17 +814,17 @@ function DataTableRootInternal<TData extends RowData>({
       globalFilterFn:
         (restGlobalFilterFn as FilterFn<DataTableFeatures, TData>) ??
         (globalFilterFn as unknown as FilterFn<DataTableFeatures, TData>),
-      // Use provided getRowId or fallback to checking for 'id' property, then index
+      // Use provided getRowId or fallback to checking for 'id' property,
+      // then parent-aware index path IDs (TanStack default behaviour).
       getRowId:
         getRowId ??
-        ((originalRow, index) => {
-          // Try to use 'id' property if it exists
+        ((originalRow, index, parent) => {
           const rowWithId = originalRow as { id?: string | number }
           if (rowWithId.id !== undefined && rowWithId.id !== null) {
             return String(rowWithId.id)
           }
-          // Fallback to index
-          return String(index)
+
+          return parent ? `${parent.id}.${index}` : String(index)
         }),
       pageCount: (() => {
         if (!detectFeatures.manualPagination) return undefined
