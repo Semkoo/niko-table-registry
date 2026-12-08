@@ -15,13 +15,11 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   ArrowLeft,
   ArrowLeftToLine,
@@ -77,50 +75,70 @@ export function GridColumnMenuOptions({
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Column
         </DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => beginRename(id)}>
+        <DropdownMenuItem textValue="Rename" onAction={() => beginRename(id)}>
           <Pencil className="mr-2 size-4 text-muted-foreground/70" />
           Rename
         </DropdownMenuItem>
         {columnTypes.length > 0 && (
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger textValue="Column type">
               <Shapes className="mr-2 size-4 text-muted-foreground/70" />
               Column type
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
-              <DropdownMenuRadioGroup
-                value={currentType}
-                onValueChange={v => changeColumnType(id, v)}
+              <DropdownMenuGroup
+                selectionMode="single"
+                disallowEmptySelection
+                selectedKeys={currentType === undefined ? [] : [currentType]}
+                onSelectionChange={keys => {
+                  const [key] = keys === "all" ? [] : keys
+                  if (key !== undefined) changeColumnType(id, String(key))
+                }}
               >
                 {columnTypes.map(t => (
-                  <DropdownMenuRadioItem key={t.value} value={t.value}>
+                  <DropdownMenuItem key={t.value} id={t.value}>
                     {t.label}
-                  </DropdownMenuRadioItem>
+                  </DropdownMenuItem>
                 ))}
-              </DropdownMenuRadioGroup>
+              </DropdownMenuGroup>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}
-        <DropdownMenuItem onClick={() => addColumn({}, index)}>
+        <DropdownMenuItem
+          textValue="Insert column left"
+          onAction={() => addColumn({}, index)}
+        >
           <ArrowLeftToLine className="mr-2 size-4 text-muted-foreground/70" />
           Insert column left
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => addColumn({}, index + 1)}>
+        <DropdownMenuItem
+          textValue="Insert column right"
+          onAction={() => addColumn({}, index + 1)}
+        >
           <ArrowRightToLine className="mr-2 size-4 text-muted-foreground/70" />
           Insert column right
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isFirst} onClick={() => moveColumn(id, -1)}>
+        <DropdownMenuItem
+          textValue="Move left"
+          isDisabled={isFirst}
+          onAction={() => moveColumn(id, -1)}
+        >
           <ArrowLeft className="mr-2 size-4 text-muted-foreground/70" />
           Move left
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isLast} onClick={() => moveColumn(id, 1)}>
+        <DropdownMenuItem
+          textValue="Move right"
+          isDisabled={isLast}
+          onAction={() => moveColumn(id, 1)}
+        >
           <ArrowRight className="mr-2 size-4 text-muted-foreground/70" />
           Move right
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
-          disabled={isOnly}
-          onClick={() => removeColumn(id)}
+          textValue="Delete column"
+          isDisabled={isOnly}
+          onAction={() => removeColumn(id)}
         >
           <Trash2 className="mr-2 size-4" />
           Delete column

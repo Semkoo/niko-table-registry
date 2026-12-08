@@ -9,7 +9,7 @@
  * six cell types (text / number / currency / checkbox / date / select). Remove
  * any child and the grid drops that capability — and its listeners — entirely.
  */
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Collapsible,
   CollapsibleContent,
@@ -376,10 +376,8 @@ function GutterCell({
             className="absolute inset-0 hidden items-center justify-center group-hover:flex group-data-[state=selected]:flex"
           >
             <Checkbox
-              checked={isSelected}
-              onCheckedChange={() =>
-                toggleRowSelection(rowId, shiftRef.current)
-              }
+              isSelected={isSelected}
+              onChange={() => toggleRowSelection(rowId, shiftRef.current)}
               aria-label={`Toggle row ${displayIndex + 1}`}
             />
           </span>
@@ -437,7 +435,7 @@ function RowSelectionBar() {
       <Button
         variant="destructive"
         size="sm"
-        onClick={() => {
+        onPress={() => {
           grid.removeRows(selectedIds)
           table.resetRowSelection()
         }}
@@ -561,7 +559,7 @@ function CurrentTableStatePanel({
           Live view of table + grid state for demonstration
         </CardDescription>
         <CardAction>
-          <Button variant="outline" size="sm" onClick={onReset}>
+          <Button variant="outline" size="sm" onPress={onReset}>
             Reset All State
           </Button>
         </CardAction>
@@ -742,11 +740,11 @@ function GridAllFeaturesInner({
           <div className="size-3.5 shrink-0" aria-hidden />
           <div className="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
-              checked={table.getIsAllRowsSelected()}
-              indeterminate={
+              isSelected={table.getIsAllRowsSelected()}
+              isIndeterminate={
                 table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
               }
-              onCheckedChange={v => table.toggleAllRowsSelected(!!v)}
+              onChange={v => table.toggleAllRowsSelected(!!v)}
               aria-label="Select all rows"
             />
           </div>

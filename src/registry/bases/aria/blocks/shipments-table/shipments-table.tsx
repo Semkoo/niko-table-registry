@@ -39,12 +39,11 @@ import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { ArrowRight, MoreHorizontal, PackageX, SearchX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -298,25 +297,21 @@ function useShipmentColumns(rowMenu: React.ReactNode) {
         header: () => <span className="sr-only">Actions</span>,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Open actions for ${row.original.id}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`Open actions for ${row.original.id}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },
@@ -424,7 +419,7 @@ export default function ShipmentsTable() {
             <DataTableFacetedFilter accessorKey="carrier" multiple />
             <DataTableClearFilter />
             <div className="ml-auto flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={resetAll}>
+              <Button variant="outline" size="sm" onPress={resetAll}>
                 Reset layout
               </Button>
               <DataTableViewMenu />

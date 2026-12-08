@@ -25,7 +25,7 @@
  */
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -447,16 +447,16 @@ export default function GridServerSideExample() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={onDiscard}
-                disabled={!changes.isDirty || save.phase === "saving"}
+                onPress={onDiscard}
+                isDisabled={!changes.isDirty || save.phase === "saving"}
               >
                 <RotateCcw className="mr-1 size-3.5" aria-hidden="true" />
                 Discard
               </Button>
               <Button
                 size="sm"
-                onClick={onSave}
-                disabled={
+                onPress={onSave}
+                isDisabled={
                   !changes.isDirty ||
                   invalidCount > 0 ||
                   save.phase === "saving"

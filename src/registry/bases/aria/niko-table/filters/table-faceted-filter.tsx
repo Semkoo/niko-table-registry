@@ -20,7 +20,7 @@ import { Check, PlusCircle, XCircle } from "lucide-react"
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -29,12 +29,8 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/niko-table/adapters/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/command"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"
@@ -189,71 +185,67 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
   )
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          React.isValidElement(trigger) ? (
-            trigger
+    <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
+      {React.isValidElement(trigger) ? (
+        trigger
+      ) : (
+        <Button variant="outline" size="sm" className="h-8 border-dashed">
+          {selectedValues?.size > 0 ? (
+            <div
+              role="button"
+              aria-label={`Clear ${title} filter`}
+              tabIndex={0}
+              onClick={onReset}
+              onKeyDown={e => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  onReset(e as unknown as React.MouseEvent)
+                }
+              }}
+              className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <XCircle className="size-4" />
+            </div>
           ) : (
-            <Button variant="outline" size="sm" className="h-8 border-dashed">
-              {selectedValues?.size > 0 ? (
-                <div
-                  role="button"
-                  aria-label={`Clear ${title} filter`}
-                  tabIndex={0}
-                  onClick={onReset}
-                  onKeyDown={e => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault()
-                      onReset(e as unknown as React.MouseEvent)
-                    }
-                  }}
-                  className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <XCircle className="size-4" />
-                </div>
-              ) : (
-                <PlusCircle className="size-4" />
-              )}
-              {title}
-              {selectedValues?.size > 0 && (
-                <>
-                  <Separator orientation="vertical" className="mx-2 h-4" />
+            <PlusCircle className="size-4" />
+          )}
+          {title}
+          {selectedValues?.size > 0 && (
+            <>
+              <Separator orientation="vertical" className="mx-2 h-4" />
+              <Badge
+                variant="secondary"
+                className="rounded-sm px-1 font-normal lg:hidden"
+              >
+                {selectedValues.size}
+              </Badge>
+              <div className="hidden items-center gap-1 lg:flex">
+                {selectedValues.size > 2 ? (
                   <Badge
                     variant="secondary"
-                    className="rounded-sm px-1 font-normal lg:hidden"
+                    className="rounded-sm px-1 font-normal"
                   >
-                    {selectedValues.size}
+                    {selectedValues.size} selected
                   </Badge>
-                  <div className="hidden items-center gap-1 lg:flex">
-                    {selectedValues.size > 2 ? (
+                ) : (
+                  options
+                    .filter(option => selectedValues.has(option.value))
+                    .map(option => (
                       <Badge
                         variant="secondary"
+                        key={option.value}
                         className="rounded-sm px-1 font-normal"
                       >
-                        {selectedValues.size} selected
+                        {option.label}
                       </Badge>
-                    ) : (
-                      options
-                        .filter(option => selectedValues.has(option.value))
-                        .map(option => (
-                          <Badge
-                            variant="secondary"
-                            key={option.value}
-                            className="rounded-sm px-1 font-normal"
-                          >
-                            {option.label}
-                          </Badge>
-                        ))
-                    )}
-                  </div>
-                </>
-              )}
-            </Button>
-          )
-        }
-      />
-      <PopoverContent className="w-52 p-0" align="start">
+                    ))
+                )}
+              </div>
+            </>
+          )}
+        </Button>
+      )}
+      <Popover className="w-52 p-0" placement="bottom start">
         <TableFacetedFilterContent
           title={title}
           options={options}
@@ -262,8 +254,8 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
           onReset={onReset}
           multiple={multiple}
         />
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 
@@ -287,8 +279,15 @@ export function TableFacetedFilterContent({
     <>
       <Command>
         <CommandInput aria-label={title} placeholder={title} className="pl-2" />
-        <CommandList className="max-h-full">
-          <CommandEmpty>No results found.</CommandEmpty>
+        <CommandList
+          aria-label="Suggestions"
+          // cmdk never closed its popover; single select closes it itself.
+          shouldCloseOnSelect={false}
+          className="max-h-full"
+          renderEmptyState={() => (
+            <CommandEmpty>No results found.</CommandEmpty>
+          )}
+        >
           <CommandGroup className="max-h-75 overflow-x-hidden overflow-y-auto">
             {options.map(option => {
               const isSelected = selectedValues.has(option.value)
@@ -296,7 +295,8 @@ export function TableFacetedFilterContent({
               return (
                 <CommandItem
                   key={option.value}
-                  onSelect={() => onItemSelect(option, isSelected)}
+                  textValue={option.label}
+                  onAction={() => onItemSelect(option, isSelected)}
                 >
                   <div
                     className={cn(
@@ -325,7 +325,8 @@ export function TableFacetedFilterContent({
               <CommandSeparator />
               <CommandGroup>
                 <CommandItem
-                  onSelect={() => onReset()}
+                  textValue="Clear filters"
+                  onAction={() => onReset()}
                   className="justify-center text-center"
                 >
                   Clear filters

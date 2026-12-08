@@ -81,8 +81,8 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { SearchX, UserSearch } from "lucide-react"
 import {
   Card,
@@ -103,10 +103,9 @@ import {
 } from "lucide-react"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 type Product = {
   id: string
@@ -480,11 +479,11 @@ function BulkActions() {
       selectedCount={selectedCount}
       onClear={() => table.resetRowSelection()}
     >
-      <Button size="sm" variant="outline" onClick={handleBulkExport}>
+      <Button size="sm" variant="outline" onPress={handleBulkExport}>
         <Download className="mr-2 h-4 w-4" />
         Export Selected
       </Button>
-      <Button size="sm" variant="destructive" onClick={handleBulkDelete}>
+      <Button size="sm" variant="destructive" onPress={handleBulkDelete}>
         <Trash2 className="mr-2 h-4 w-4" />
         Delete Selected
       </Button>
@@ -754,19 +753,19 @@ export default function AllFeaturesTableExample() {
         size: 40, // Compact width for checkbox column
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
+            isSelected={table.getIsAllPageRowsSelected()}
+            isIndeterminate={
               table.getIsSomePageRowsSelected() &&
               !table.getIsAllPageRowsSelected()
             }
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+            onChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
+            isSelected={row.getIsSelected()}
+            onChange={value => row.toggleSelected(!!value)}
             aria-label="Select row"
           />
         ),
@@ -783,7 +782,7 @@ export default function AllFeaturesTableExample() {
               variant="ghost"
               size="sm"
               className="h-6 w-6 p-0"
-              onClick={row.getToggleExpandedHandler()}
+              onPress={row.getToggleExpandedHandler()}
             >
               {row.getIsExpanded() ? (
                 <ChevronDown className="h-4 w-4" />
@@ -1029,33 +1028,31 @@ export default function AllFeaturesTableExample() {
           const product = row.original
           return (
             <div className="flex justify-end">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={<Button variant="ghost" className="h-8 w-8 p-0" />}
-                >
+              <DropdownMenuTrigger>
+                <Button variant="ghost" className="h-8 w-8 p-0">
                   <MoreHorizontal className="h-4 w-4" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                </Button>
+                <DropdownMenu placement="bottom end">
                   <DropdownMenuItem
-                    onClick={() => {
+                    onAction={() => {
                       setSelectedProductId(product.id)
                     }}
                   >
                     View Details
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Edit", product.id)}
+                    onAction={() => console.log("Edit", product.id)}
                   >
                     Edit
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Delete", product.id)}
+                    onAction={() => console.log("Delete", product.id)}
                     className="text-red-600"
                   >
                     Delete
                   </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                </DropdownMenu>
+              </DropdownMenuTrigger>
             </div>
           )
         },
@@ -1141,7 +1138,7 @@ export default function AllFeaturesTableExample() {
                   </DataTableEmptyDescription>
                 </DataTableEmptyFilteredMessage>
                 <DataTableEmptyActions>
-                  <Button onClick={() => alert("Add product clicked")}>
+                  <Button onPress={() => alert("Add product clicked")}>
                     Add Product
                   </Button>
                 </DataTableEmptyActions>
@@ -1182,7 +1179,7 @@ export default function AllFeaturesTableExample() {
             Live view of all table state for demonstration
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

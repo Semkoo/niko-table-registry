@@ -13,7 +13,7 @@
  */
 import * as React from "react"
 import type { RowData } from "@tanstack/react-table"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 
 import type { DataTableInstance } from "../types"
@@ -289,7 +289,7 @@ export function TableExportButton<TData extends RowData>({
     <Button
       variant={variant}
       size={size}
-      onClick={handleExport}
+      onPress={handleExport}
       className={className}
     >
       {showIcon && <Download className="mr-2 h-4 w-4" />}

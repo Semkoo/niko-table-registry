@@ -11,12 +11,8 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+import { buttonVariants } from "@/components/ui/button"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import { cn } from "@/lib/utils"
 import type { CellStatus } from "../types/grid-cell"
@@ -59,13 +55,15 @@ export function GridCellDisplay({
   error,
   children,
 }: GridCellDisplayProps) {
+  // A plain button styled as shadcn's ghost Button: React Aria's Button stops
+  // every left mousedown, and the grid selects cells on mousedown.
   const button = (
-    <Button
+    <button
       type="button"
-      variant="ghost"
       tabIndex={-1}
       aria-invalid={status === "invalid"}
       className={cn(
+        buttonVariants({ variant: "ghost" }),
         cellTriggerClass({
           status,
           isFocused,
@@ -80,7 +78,7 @@ export function GridCellDisplay({
       >
         {children}
       </span>
-    </Button>
+    </button>
   )
 
   // Only invalid cells with a reason get the tooltip wrapper — valid/empty
@@ -89,9 +87,9 @@ export function GridCellDisplay({
   if (status !== "invalid" || !error) return button
 
   return (
-    <Tooltip>
-      <TooltipTrigger render={button} />
-      <TooltipContent>{error}</TooltipContent>
-    </Tooltip>
+    <TooltipTrigger closeDelay={0}>
+      {button}
+      <Tooltip>{error}</Tooltip>
+    </TooltipTrigger>
   )
 }

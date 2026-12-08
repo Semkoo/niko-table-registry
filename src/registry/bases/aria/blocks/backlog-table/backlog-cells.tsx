@@ -6,7 +6,7 @@ import { DataTableRowDragHandle } from "@/components/niko-table/components/data-
 import type { DataTableRow } from "@/components/niko-table/types"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Bug, GripVertical, Sparkles, Wrench } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Issue, IssueStatus, IssueType } from "./backlog-data"
@@ -52,7 +52,7 @@ export function ReorderHandle({ row }: { row: DataTableRow<Issue> }) {
         variant="ghost"
         size="icon"
         className="size-8"
-        disabled
+        isDisabled
         aria-label={`Reordering ${row.original.key} is off. ${reason}`}
       >
         <GripVertical className="size-4 text-muted-foreground" />

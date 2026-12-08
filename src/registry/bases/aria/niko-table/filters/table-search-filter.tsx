@@ -13,7 +13,7 @@
  */
 import * as React from "react"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Search, X } from "lucide-react"
 
@@ -163,9 +163,8 @@ export function TableSearchFilter<TData extends RowData>({
         <Button
           variant="ghost"
           size="sm"
-          onClick={handleClear}
+          onPress={handleClear}
           className="absolute right-1 h-7 w-7 p-0 hover:bg-muted"
-          type="button"
           aria-label="Clear search"
         >
           <X className="h-3 w-3" aria-hidden="true" />

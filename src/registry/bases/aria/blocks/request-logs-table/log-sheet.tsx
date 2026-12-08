@@ -2,14 +2,13 @@
 
 import * as React from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Sheet,
-  SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/niko-table/adapters/sheet"
+} from "@/components/ui/sheet"
 import { Check, Copy } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { RequestLog } from "./logs-data"
@@ -43,7 +42,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       size="icon"
       className="size-6"
       aria-label={label}
-      onClick={() => {
+      onPress={() => {
         void navigator.clipboard?.writeText(value)
         setCopied(true)
         setTimeout(() => setCopied(false), 1500)
@@ -63,78 +62,80 @@ export function LogSheet({
   onOpenChange: (open: boolean) => void
 }) {
   return (
-    <Sheet open={log !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-lg">
-        {log && (
-          <>
-            <SheetHeader className="border-b">
-              <SheetTitle className="flex items-center gap-2">
-                <Badge
-                  variant="outline"
-                  className={cn("border-0 font-mono", methodStyle[log.method])}
+    <Sheet
+      isOpen={log !== null}
+      onOpenChange={onOpenChange}
+      className="flex w-full flex-col gap-0 sm:max-w-lg"
+    >
+      {log && (
+        <>
+          <SheetHeader className="border-b">
+            <SheetTitle className="flex items-center gap-2">
+              <Badge
+                variant="outline"
+                className={cn("border-0 font-mono", methodStyle[log.method])}
+              >
+                {log.method}
+              </Badge>
+              <span className="truncate font-mono text-sm">{log.path}</span>
+            </SheetTitle>
+            <SheetDescription>Request {log.id}</SheetDescription>
+          </SheetHeader>
+
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
+            <dl className="divide-y">
+              <DetailRow label="Request ID">
+                <span className="flex items-center justify-end gap-1 font-mono text-xs">
+                  {log.id}
+                  <CopyButton value={log.id} label="Copy request ID" />
+                </span>
+              </DetailRow>
+              <DetailRow label="Status">
+                <span
+                  className={cn(
+                    "font-medium tabular-nums",
+                    statusStyle(log.status),
+                  )}
                 >
-                  {log.method}
-                </Badge>
-                <span className="truncate font-mono text-sm">{log.path}</span>
-              </SheetTitle>
-              <SheetDescription>Request {log.id}</SheetDescription>
-            </SheetHeader>
+                  {log.status}
+                </span>
+              </DetailRow>
+              <DetailRow label="Latency">
+                <span className="tabular-nums">{log.latencyMs} ms</span>
+              </DetailRow>
+              <DetailRow label="Region">
+                <span className="font-mono">{log.region}</span>
+              </DetailRow>
+              <DetailRow label="User agent">
+                <span className="font-mono text-xs">{log.userAgent}</span>
+              </DetailRow>
+              <DetailRow label="Timestamp">
+                <span className="font-mono text-xs tabular-nums">
+                  {formatDateTime(log.timestamp)}
+                </span>
+              </DetailRow>
+            </dl>
 
-            <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
-              <dl className="divide-y">
-                <DetailRow label="Request ID">
-                  <span className="flex items-center justify-end gap-1 font-mono text-xs">
-                    {log.id}
-                    <CopyButton value={log.id} label="Copy request ID" />
-                  </span>
-                </DetailRow>
-                <DetailRow label="Status">
-                  <span
-                    className={cn(
-                      "font-medium tabular-nums",
-                      statusStyle(log.status),
-                    )}
-                  >
-                    {log.status}
-                  </span>
-                </DetailRow>
-                <DetailRow label="Latency">
-                  <span className="tabular-nums">{log.latencyMs} ms</span>
-                </DetailRow>
-                <DetailRow label="Region">
-                  <span className="font-mono">{log.region}</span>
-                </DetailRow>
-                <DetailRow label="User agent">
-                  <span className="font-mono text-xs">{log.userAgent}</span>
-                </DetailRow>
-                <DetailRow label="Timestamp">
-                  <span className="font-mono text-xs tabular-nums">
-                    {formatDateTime(log.timestamp)}
-                  </span>
-                </DetailRow>
-              </dl>
+            {log.error && (
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+              >
+                {log.error}
+              </p>
+            )}
 
-              {log.error && (
-                <p
-                  role="alert"
-                  className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                >
-                  {log.error}
-                </p>
-              )}
-
-              <section className="flex flex-col gap-2">
-                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Response body
-                </h3>
-                <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs">
-                  {JSON.stringify(sampleResponse(log), null, 2)}
-                </pre>
-              </section>
-            </div>
-          </>
-        )}
-      </SheetContent>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                Response body
+              </h3>
+              <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs">
+                {JSON.stringify(sampleResponse(log), null, 2)}
+              </pre>
+            </section>
+          </div>
+        </>
+      )}
     </Sheet>
   )
 }

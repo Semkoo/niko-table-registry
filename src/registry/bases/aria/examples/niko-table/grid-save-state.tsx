@@ -4,7 +4,7 @@
  * niko-table/grid — staging save with a live state panel for docs.
  */
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -221,8 +221,8 @@ function GridSaveStateInner({ onReset }: { onReset: () => void }) {
               )}
               <Button
                 size="sm"
-                onClick={onSave}
-                disabled={!changes.isDirty || save.phase === "saving"}
+                onPress={onSave}
+                isDisabled={!changes.isDirty || save.phase === "saving"}
               >
                 {save.phase === "saving" ? (
                   <Loader2 className="size-4 animate-spin" />
@@ -282,7 +282,7 @@ function GridSaveStateInner({ onReset }: { onReset: () => void }) {
             Live view of the grid engine state for demonstration
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={onReset}>
+            <Button variant="outline" size="sm" onPress={onReset}>
               Reset All State
             </Button>
           </CardAction>

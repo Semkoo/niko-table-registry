@@ -24,7 +24,7 @@ import { DataTableSearchFilter } from "@/components/niko-table/components/data-t
 import { DataTableViewMenu } from "@/components/niko-table/components/data-table-view-menu"
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { UserSearch, SearchX } from "lucide-react"
 
 type Customer = {
@@ -194,7 +194,7 @@ export default function SearchTableExample() {
         <div className="text-sm text-muted-foreground">
           {isLoading ? "Loading data..." : `Showing ${data.length} customers`}
         </div>
-        <Button onClick={handleRefresh} disabled={isLoading} size="sm">
+        <Button onPress={handleRefresh} isDisabled={isLoading} size="sm">
           {isLoading ? "Loading..." : "Refresh Data"}
         </Button>
       </div>

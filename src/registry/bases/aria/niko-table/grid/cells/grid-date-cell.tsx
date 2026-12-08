@@ -11,13 +11,15 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+} from "@internationalized/date"
+
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 
 import type { CellEditorProps } from "./cell-props"
 import { cellTriggerClass } from "./cell-styles"
@@ -82,53 +84,48 @@ function GridDateEditor({
   onEditingChange,
 }: GridDateCellProps) {
   const selected = parseISODate(cell.raw)
+  const value = selected
+    ? toCalendarDate(fromDate(selected, getLocalTimeZone()))
+    : null
   return (
-    <Popover
-      open
+    <PopoverTrigger
+      isOpen
       onOpenChange={open => {
         if (!open) onEditingChange(false)
       }}
     >
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            aria-invalid={cell.status === "invalid"}
-            className={cellTriggerClass({
-              status: cell.status,
-              isFocused: true,
-              isSelected,
-              isEmpty: cell.status === "empty",
-            })}
-          />
-        }
+      <Button
+        variant="ghost"
+        aria-invalid={cell.status === "invalid"}
+        className={cellTriggerClass({
+          status: cell.status,
+          isFocused: true,
+          isSelected,
+          isEmpty: cell.status === "empty",
+        })}
       >
         <span className="flex-1 truncate">{cell.raw || placeholder}</span>
-      </PopoverTrigger>
-      <PopoverContent
+      </Button>
+      <Popover
         data-grid-cell-editor=""
-        align="start"
+        placement="bottom start"
         className="w-auto p-0"
       >
         <Calendar
-          mode="single"
           autoFocus
-          selected={selected}
-          defaultMonth={selected}
-          onSelect={d => {
-            if (d) {
-              const iso = toISODate(d)
-              // Only commit a real change — re-picking the same day would
-              // otherwise push a phantom undo-history entry.
-              if (iso !== cell.raw) {
-                onCommit({ raw: iso, value: iso, status: "valid" })
-              }
+          value={value}
+          defaultFocusedValue={value ?? undefined}
+          onChange={next => {
+            const iso = toISODate(next.toDate(getLocalTimeZone()))
+            // Only commit a real change — re-picking the same day would
+            // otherwise push a phantom undo-history entry.
+            if (iso !== cell.raw) {
+              onCommit({ raw: iso, value: iso, status: "valid" })
             }
             onEditingChange(false)
           }}
         />
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }

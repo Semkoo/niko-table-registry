@@ -21,13 +21,10 @@
  * same way.
  */
 import * as React from "react"
+import { Pressable } from "react-aria-components"
 
-import { Button } from "@/components/niko-table/adapters/button"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+import { buttonVariants } from "@/components/ui/button"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
@@ -134,51 +131,50 @@ function SwatchEditor({
   onEditingChange,
 }: CellEditorProps) {
   return (
-    <Popover
-      open
+    <PopoverTrigger
+      isOpen
       onOpenChange={open => {
         // Click-away / Escape closes the popover → leave edit mode.
         if (!open) onEditingChange(false)
       }}
     >
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            aria-invalid={cell.status === "invalid"}
-            className={cn(
-              cellTriggerClass({
-                status: cell.status,
-                isFocused: true,
-                isSelected,
-                isEmpty: cell.status === "empty",
-              }),
-              "gap-2",
-            )}
-          />
-        }
-      >
-        {cell.value ? (
-          <>
-            <ColorDot name={cell.value} />
-            <span className="flex-1 truncate text-left">{cell.value}</span>
-          </>
-        ) : (
-          <span className="flex-1 truncate text-left text-muted-foreground">
-            Pick a color
-          </span>
-        )}
-      </PopoverTrigger>
+      {/* A host button keeps `aria-invalid` (React Aria's Button drops it). */}
+      <Pressable>
+        <button
+          type="button"
+          aria-invalid={cell.status === "invalid"}
+          className={cn(
+            buttonVariants({ variant: "ghost" }),
+            cellTriggerClass({
+              status: cell.status,
+              isFocused: true,
+              isSelected,
+              isEmpty: cell.status === "empty",
+            }),
+            "gap-2",
+          )}
+        >
+          {cell.value ? (
+            <>
+              <ColorDot name={cell.value} />
+              <span className="flex-1 truncate text-left">{cell.value}</span>
+            </>
+          ) : (
+            <span className="flex-1 truncate text-left text-muted-foreground">
+              Pick a color
+            </span>
+          )}
+        </button>
+      </Pressable>
 
       {/*
         THE KEY LINE. The palette portals out of the cell's DOM; `data-grid-cell-editor`
         tells the grid to ignore pointer events inside it, so clicking a swatch
         commits instead of unmounting the editor first.
       */}
-      <PopoverContent
+      <Popover
         data-grid-cell-editor=""
-        align="start"
+        placement="bottom start"
         className="w-auto p-2"
       >
         <div className="grid grid-cols-5 gap-1">
@@ -206,8 +202,8 @@ function SwatchEditor({
             )
           })}
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

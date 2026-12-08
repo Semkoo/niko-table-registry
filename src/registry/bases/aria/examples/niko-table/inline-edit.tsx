@@ -22,7 +22,7 @@ import { DataTableSearchFilter } from "@/components/niko-table/components/data-t
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Pencil, Check, X, PackageSearch, AlertCircle } from "lucide-react"
@@ -328,37 +328,43 @@ export default function InlineEditTable() {
           if (isEditing) {
             return (
               <div className="flex items-center gap-1">
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
+                <button
+                  type="button"
+                  className={cn(
+                    buttonVariants({ size: "icon", variant: "ghost" }),
+                    "h-7 w-7",
+                  )}
                   onClick={save}
                   title="Save"
                 >
                   <Check className="h-3.5 w-3.5 text-green-600" />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7"
+                </button>
+                <button
+                  type="button"
+                  className={cn(
+                    buttonVariants({ size: "icon", variant: "ghost" }),
+                    "h-7 w-7",
+                  )}
                   onClick={cancel}
                   title="Cancel"
                 >
                   <X className="h-3.5 w-3.5 text-red-600" />
-                </Button>
+                </button>
               </div>
             )
           }
           return (
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100"
+            <button
+              type="button"
+              className={cn(
+                buttonVariants({ size: "icon", variant: "ghost" }),
+                "h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100",
+              )}
               onClick={() => startEditing(row.original)}
               title="Edit"
             >
               <Pencil className="h-3.5 w-3.5" />
-            </Button>
+            </button>
           )
         },
       },

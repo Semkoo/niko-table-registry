@@ -25,16 +25,15 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, PackageSearch } from "lucide-react"
 
 // Types
@@ -279,18 +278,16 @@ const columns: DataTableColumnDef<Order>[] = [
       </DataTableColumnHeader>
     ),
     cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="ghost" className="h-8 w-8 p-0" />}
-        >
+      <DropdownMenuTrigger>
+        <Button variant="ghost" className="h-8 w-8 p-0">
           <span className="sr-only">Open menu</span>
           <MoreHorizontal className="h-4 w-4" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        </Button>
+        <DropdownMenu placement="bottom end">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(row.original.id)}
+              onAction={() => navigator.clipboard.writeText(row.original.id)}
             >
               Copy order ID
             </DropdownMenuItem>
@@ -298,8 +295,8 @@ const columns: DataTableColumnDef<Order>[] = [
           <DropdownMenuSeparator />
           <DropdownMenuItem>View order</DropdownMenuItem>
           <DropdownMenuItem>Track shipment</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </DropdownMenu>
+      </DropdownMenuTrigger>
     ),
   },
 ]

@@ -12,22 +12,18 @@
 import type { RowData } from "@tanstack/react-table"
 import { CircleHelp, Group, Ungroup } from "lucide-react"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
 /**
@@ -60,21 +56,18 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Group</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
+          <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+            <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+            <Tooltip placement="right">
               Group rows by this column&apos;s values. Nested groups follow the
               order you group columns.
-            </TooltipContent>
-          </Tooltip>
+            </Tooltip>
+          </TooltipTrigger>
         </DropdownMenuLabel>
         {isGrouped ? (
           <DropdownMenuItem
-            onClick={() => column.toggleGrouping()}
+            textValue="Stop grouping by"
+            onAction={() => column.toggleGrouping()}
             className="flex items-center"
           >
             <Ungroup className="mr-2 size-4" />
@@ -82,7 +75,8 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem
-            onClick={() => column.toggleGrouping()}
+            textValue="Group by"
+            onAction={() => column.toggleGrouping()}
             className="flex items-center"
           >
             <Group className="mr-2 size-4" />
@@ -115,42 +109,35 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
   if (!canGroup) return null
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
-              isGrouped ? "text-primary opacity-100" : "opacity-0",
-              className,
-            )}
-          />
-        }
+    <DropdownMenuTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
+          isGrouped ? "text-primary opacity-100" : "opacity-0",
+          className,
+        )}
       >
         <Group className="size-4" />
         <span className="sr-only">Group column</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      </Button>
+      <DropdownMenu placement="bottom end" className="w-48">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
             <span>Column Group</span>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-                }
-              />
-              <TooltipContent side="right">
+            <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+              <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              <Tooltip placement="right">
                 Group rows by this column&apos;s values. Nested groups follow
                 the order you group columns.
-              </TooltipContent>
-            </Tooltip>
+              </Tooltip>
+            </TooltipTrigger>
           </DropdownMenuLabel>
           {isGrouped ? (
             <DropdownMenuItem
-              onClick={() => column.toggleGrouping()}
+              textValue="Stop grouping by"
+              onAction={() => column.toggleGrouping()}
               className="flex items-center"
             >
               <Ungroup className="mr-2 size-4" />
@@ -158,7 +145,8 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem
-              onClick={() => column.toggleGrouping()}
+              textValue="Group by"
+              onAction={() => column.toggleGrouping()}
               className="flex items-center"
             >
               <Group className="mr-2 size-4" />
@@ -166,8 +154,8 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
             </DropdownMenuItem>
           )}
         </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   )
 }
 

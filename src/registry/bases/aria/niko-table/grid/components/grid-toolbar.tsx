@@ -11,12 +11,8 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { Plus, Redo2, Undo2, X } from "lucide-react"
 
@@ -27,23 +23,18 @@ import type { GridRow } from "../types/grid-cell"
 export function DataGridUndo() {
   const { grid } = useDataGridContext<GridRow>()
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => grid.undo()}
-            disabled={!grid.canUndo}
-            aria-label="Undo"
-          />
-        }
+    <TooltipTrigger closeDelay={0}>
+      <Button
+        variant="outline"
+        size="icon"
+        onPress={() => grid.undo()}
+        isDisabled={!grid.canUndo}
+        aria-label="Undo"
       >
         <Undo2 className="size-4" />
-      </TooltipTrigger>
-      <TooltipContent>Undo the last change (Cmd/Ctrl+Z)</TooltipContent>
-    </Tooltip>
+      </Button>
+      <Tooltip>Undo the last change (Cmd/Ctrl+Z)</Tooltip>
+    </TooltipTrigger>
   )
 }
 
@@ -51,25 +42,18 @@ export function DataGridUndo() {
 export function DataGridRedo() {
   const { grid } = useDataGridContext<GridRow>()
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => grid.redo()}
-            disabled={!grid.canRedo}
-            aria-label="Redo"
-          />
-        }
+    <TooltipTrigger closeDelay={0}>
+      <Button
+        variant="outline"
+        size="icon"
+        onPress={() => grid.redo()}
+        isDisabled={!grid.canRedo}
+        aria-label="Redo"
       >
         <Redo2 className="size-4" />
-      </TooltipTrigger>
-      <TooltipContent>
-        Redo the last undone change (Cmd/Ctrl+Shift+Z)
-      </TooltipContent>
-    </Tooltip>
+      </Button>
+      <Tooltip>Redo the last undone change (Cmd/Ctrl+Shift+Z)</Tooltip>
+    </TooltipTrigger>
   )
 }
 
@@ -107,10 +91,9 @@ export function DataGridAddRows({
   const atCap = grid.rows.length >= grid.maxRows
   return (
     <Button
-      type="button"
       variant="outline"
       className={className}
-      onClick={() => {
+      onPress={() => {
         const created = grid.addRows(count)
         // Focus the first new row's first cell — the container scrolls on focus
         // change, so this brings the new rows into view and readies them for typing.
@@ -119,7 +102,7 @@ export function DataGridAddRows({
           grid.selectCell({ rowId: first.id, columnId: columnIds[0] })
         }
       }}
-      disabled={atCap}
+      isDisabled={atCap}
     >
       <Plus className="size-4" />
       {label ?? (count === 1 ? "Add row" : `Add ${count} rows`)}
@@ -131,7 +114,7 @@ export function DataGridAddRows({
 export function DataGridClearAll() {
   const { grid } = useDataGridContext<GridRow>()
   return (
-    <Button type="button" variant="outline" onClick={() => grid.clearAll()}>
+    <Button variant="outline" onPress={() => grid.clearAll()}>
       <X className="size-4" />
       Clear all
     </Button>

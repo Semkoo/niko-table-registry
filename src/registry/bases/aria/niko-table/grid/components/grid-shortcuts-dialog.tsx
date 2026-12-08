@@ -12,21 +12,16 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
-  DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/niko-table/adapters/dialog"
+} from "@/components/ui/dialog"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { Separator } from "@/components/ui/separator"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { Keyboard } from "lucide-react"
 
 import {
@@ -82,27 +77,14 @@ export function DataGridShortcutsButton({
   onOpenChange?: (open: boolean) => void
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <DialogTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label="Keyboard shortcuts"
-                />
-              }
-            />
-          }
-        >
+    <DialogTrigger isOpen={open} onOpenChange={onOpenChange}>
+      <TooltipTrigger closeDelay={0}>
+        <Button variant="outline" size="icon" aria-label="Keyboard shortcuts">
           <Keyboard className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent>Keyboard shortcuts (?)</TooltipContent>
-      </Tooltip>
-      <DialogContent className="sm:max-w-md">
+        </Button>
+        <Tooltip>Keyboard shortcuts (?)</Tooltip>
+      </TooltipTrigger>
+      <Dialog className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Keyboard shortcuts</DialogTitle>
         </DialogHeader>
@@ -110,7 +92,7 @@ export function DataGridShortcutsButton({
           <Separator />
         </div>
         <GridShortcutsList />
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </DialogTrigger>
   )
 }

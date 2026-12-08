@@ -39,7 +39,7 @@ import {
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -235,7 +235,7 @@ export default function InfiniteScrollVirtualizedTableStateExample() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={row.getToggleExpandedHandler()}
+              onPress={row.getToggleExpandedHandler()}
               className="h-6 w-6 p-0 hover:bg-accent"
             >
               {row.getIsExpanded() ? (
@@ -491,7 +491,7 @@ export default function InfiniteScrollVirtualizedTableStateExample() {
             {TOTAL_POOL.length.toLocaleString("en-US")} total products
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

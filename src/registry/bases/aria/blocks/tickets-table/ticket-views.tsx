@@ -6,7 +6,7 @@ import {
   FILTER_VARIANTS,
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { CURRENT_AGENT, type Ticket } from "./tickets-data"
 
@@ -75,7 +75,7 @@ export function TicketViews() {
           size="sm"
           variant={view === active ? "secondary" : "outline"}
           aria-pressed={view === active}
-          onClick={() => {
+          onPress={() => {
             table.setColumnFilters(toFilters(view))
             table.setPageIndex(0)
           }}

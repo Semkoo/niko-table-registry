@@ -14,22 +14,18 @@
 import type { RowData } from "@tanstack/react-table"
 import { Check, CircleHelp, Pin, PinOff } from "lucide-react"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
 /**
@@ -63,19 +59,16 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Pin</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
+          <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+            <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+            <Tooltip placement="right">
               Pin column to left or right side
-            </TooltipContent>
-          </Tooltip>
+            </Tooltip>
+          </TooltipTrigger>
         </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={() => column.pin("start")}
+          textValue="Pin to Left"
+          onAction={() => column.pin("start")}
           className={cn(
             "flex items-center",
             isPinned === "start" && "bg-accent text-accent-foreground",
@@ -86,7 +79,8 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
           {isPinned === "start" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={() => column.pin("end")}
+          textValue="Pin to Right"
+          onAction={() => column.pin("end")}
           className={cn(
             "flex items-center",
             isPinned === "end" && "bg-accent text-accent-foreground",
@@ -98,7 +92,8 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
         </DropdownMenuItem>
         {isPinned && (
           <DropdownMenuItem
-            onClick={() => column.pin(false)}
+            textValue="Unpin"
+            onAction={() => column.pin(false)}
             className="flex items-center"
           >
             <PinOff className="mr-2 size-4" />
@@ -133,40 +128,33 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
   if (!canPin) return null
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
-              isPinned ? "text-primary opacity-100" : "opacity-0",
-              className,
-            )}
-          />
-        }
+    <DropdownMenuTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity group-hover:opacity-100 dark:text-muted-foreground",
+          isPinned ? "text-primary opacity-100" : "opacity-0",
+          className,
+        )}
       >
         <Pin className="size-4" />
         <span className="sr-only">Pin column</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      </Button>
+      <DropdownMenu placement="bottom end" className="w-48">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
             <span>Column Pin</span>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-                }
-              />
-              <TooltipContent side="right">
+            <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+              <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+              <Tooltip placement="right">
                 Pin column to left or right side
-              </TooltipContent>
-            </Tooltip>
+              </Tooltip>
+            </TooltipTrigger>
           </DropdownMenuLabel>
           <DropdownMenuItem
-            onClick={() => column.pin("start")}
+            textValue="Pin to Left"
+            onAction={() => column.pin("start")}
             className={cn(
               "flex items-center",
               isPinned === "start" && "bg-accent text-accent-foreground",
@@ -177,7 +165,8 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             {isPinned === "start" && <Check className="ml-2 size-4" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => column.pin("end")}
+            textValue="Pin to Right"
+            onAction={() => column.pin("end")}
             className={cn(
               "flex items-center",
               isPinned === "end" && "bg-accent text-accent-foreground",
@@ -188,15 +177,16 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             {isPinned === "end" && <Check className="ml-2 size-4" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => column.pin(false)}
+            textValue="Unpin"
+            onAction={() => column.pin(false)}
             className="flex items-center"
           >
             <PinOff className="mr-2 size-4" />
             <span className="flex-1">Unpin</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   )
 }
 

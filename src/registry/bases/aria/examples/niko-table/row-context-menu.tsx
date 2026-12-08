@@ -19,10 +19,9 @@ import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import { Button } from "@/components/niko-table/adapters/button"
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 import { MoreHorizontal } from "lucide-react"
 
 type Player = {
@@ -122,26 +121,22 @@ export default function RowContextMenuExample() {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Open actions for ${row.original.name}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`Open actions for ${row.original.name}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 {/* Same menu as right-click, rendered as a dropdown. */}
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },

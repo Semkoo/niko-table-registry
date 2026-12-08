@@ -141,7 +141,7 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -1448,7 +1448,7 @@ function AdvancedNuqsTableContent() {
                   variant="ghost"
                   size="sm"
                   aria-pressed={filterMode === mode.value}
-                  onClick={() => changeFilterMode(mode.value)}
+                  onPress={() => changeFilterMode(mode.value)}
                   className="h-7 aria-pressed:bg-background aria-pressed:shadow-sm"
                 >
                   {mode.label}
@@ -1595,7 +1595,7 @@ function AdvancedNuqsTableContent() {
             All state is persisted in the URL and survives page refreshes
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

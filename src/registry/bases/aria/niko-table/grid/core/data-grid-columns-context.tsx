@@ -11,14 +11,13 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
-  DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/niko-table/adapters/dialog"
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import * as React from "react"
@@ -200,32 +199,31 @@ function ColumnRenameDialog() {
 
   return (
     <Dialog
-      open={renameTarget !== null}
+      isOpen={renameTarget !== null}
       onOpenChange={open => {
         if (!open) endRename()
       }}
+      className="sm:max-w-sm"
     >
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Rename column</DialogTitle>
-        </DialogHeader>
-        <div className="-mx-4">
-          <Separator />
-        </div>
-        {/* Keyed on the column id: remounting re-seeds the draft from the new
+      <DialogHeader>
+        <DialogTitle>Rename column</DialogTitle>
+      </DialogHeader>
+      <div className="-mx-4">
+        <Separator />
+      </div>
+      {/* Keyed on the column id: remounting re-seeds the draft from the new
             column's label, so we never setState-in-an-effect to reseed. */}
-        {column && (
-          <RenameForm
-            key={column.id}
-            initialLabel={column.label}
-            onSave={label => {
-              renameColumn(column.id, label)
-              endRename()
-            }}
-            onCancel={endRename}
-          />
-        )}
-      </DialogContent>
+      {column && (
+        <RenameForm
+          key={column.id}
+          initialLabel={column.label}
+          onSave={label => {
+            renameColumn(column.id, label)
+            endRename()
+          }}
+          onCancel={endRename}
+        />
+      )}
     </Dialog>
   )
 }
@@ -261,10 +259,10 @@ function RenameForm({
         <Separator />
       </div>
       <DialogFooter>
-        <Button variant="outline" onClick={onCancel}>
+        <Button variant="outline" onPress={onCancel}>
           Cancel
         </Button>
-        <Button onClick={commit}>Save</Button>
+        <Button onPress={commit}>Save</Button>
       </DialogFooter>
     </>
   )

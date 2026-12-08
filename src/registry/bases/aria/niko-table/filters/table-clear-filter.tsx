@@ -12,7 +12,7 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { X } from "lucide-react"
 
@@ -137,7 +137,7 @@ export function TableClearFilter<TData extends RowData>({
     <Button
       variant={variant}
       size={size}
-      onClick={handleClearAll}
+      onPress={handleClearAll}
       className={cn("h-8", className)}
     >
       {showIcon && <X className="mr-2 h-4 w-4" />}

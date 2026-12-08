@@ -11,7 +11,7 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import * as React from "react"
 
@@ -81,9 +81,9 @@ export function GridCheckboxCell({
       )}
     >
       <Checkbox
-        tabIndex={-1}
-        checked={checked}
-        onCheckedChange={() => toggleRef.current()}
+        excludeFromTabOrder
+        isSelected={checked}
+        onChange={() => toggleRef.current()}
         aria-label={ariaLabel ?? (checked ? "Checked" : "Unchecked")}
       />
     </div>

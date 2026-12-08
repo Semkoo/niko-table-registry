@@ -35,7 +35,7 @@ import {
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
   Card,
@@ -292,7 +292,7 @@ export default function RowExpansionStateExample() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={row.getToggleExpandedHandler()}
+              onPress={row.getToggleExpandedHandler()}
               className="h-6 w-6 p-0 hover:bg-accent"
             >
               {row.getIsExpanded() ? (
@@ -512,7 +512,7 @@ export default function RowExpansionStateExample() {
             Live view of the row expansion table state with order details
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

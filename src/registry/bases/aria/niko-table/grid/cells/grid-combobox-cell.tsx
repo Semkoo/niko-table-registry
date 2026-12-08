@@ -11,7 +11,7 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -19,12 +19,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/command"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import * as React from "react"
 
 import type { CellEditorProps, GridComboboxOption } from "./cell-props"
@@ -119,52 +115,54 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
   }
 
   return (
-    <Popover
-      open
+    <PopoverTrigger
+      isOpen
       onOpenChange={open => {
         if (!open) onEditingChange(false)
       }}
     >
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            aria-invalid={cell.status === "invalid"}
-            className={cellTriggerClass({
-              status: cell.status,
-              isFocused: true,
-              isSelected,
-              isEmpty: cell.status === "empty",
-            })}
-          />
-        }
+      <Button
+        variant="ghost"
+        aria-invalid={cell.status === "invalid"}
+        className={cellTriggerClass({
+          status: cell.status,
+          isFocused: true,
+          isSelected,
+          isEmpty: cell.status === "empty",
+        })}
       >
         <span className="flex-1 truncate">{triggerText}</span>
-      </PopoverTrigger>
-      <PopoverContent
+      </Button>
+      <Popover
         data-grid-cell-editor=""
-        align="start"
-        className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] min-w-48 p-0"
+        placement="bottom start"
+        className="w-(--trigger-width) min-w-48 p-0"
       >
-        <Command>
+        {/* Without a search box, a seeded search would filter invisibly. */}
+        <Command
+          inputValue={searchable ? search : ""}
+          onInputChange={setSearch}
+        >
           {searchable && (
             <CommandInput
               aria-label={searchPlaceholder ?? "Search…"}
               autoFocus
-              value={search}
-              onValueChange={setSearch}
               placeholder={searchPlaceholder ?? "Search…"}
             />
           )}
-          <CommandList>
-            <CommandEmpty>No match found.</CommandEmpty>
+          <CommandList
+            aria-label="Suggestions"
+            shouldCloseOnSelect={false}
+            renderEmptyState={() => (
+              <CommandEmpty>No match found.</CommandEmpty>
+            )}
+          >
             <CommandGroup>
               {options.map(item => (
                 <CommandItem
                   key={item.value}
-                  value={item.label}
-                  onSelect={() => commit(item)}
+                  textValue={item.label}
+                  onAction={() => commit(item)}
                 >
                   <span className="truncate">{item.label}</span>
                   <span data-slot="command-shortcut" hidden />
@@ -173,7 +171,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
             </CommandGroup>
           </CommandList>
         </Command>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }

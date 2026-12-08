@@ -23,7 +23,7 @@ import {
 } from "@/components/niko-table/components/data-table-row-dnd"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -241,7 +241,7 @@ export default function RowDndStateExample() {
             Drag rows to reorder. The order is tracked in state.
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetData}>
+            <Button variant="outline" size="sm" onPress={resetData}>
               Reset Order
             </Button>
           </CardAction>

@@ -36,12 +36,11 @@ import {
 import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/data-table-row-context-menu-slot"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { Landmark, MoreHorizontal, SearchX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -104,6 +103,7 @@ function ShowOnlyCategoryItem({ onlyCategory }: Pick<Actions, "onlyCategory">) {
   return (
     <RowMenuItem
       isDisabled={already}
+      textValue={`Show only ${transaction.category}`}
       onAction={() => onlyCategory(transaction)}
     >
       Show only {transaction.category}
@@ -270,25 +270,21 @@ function useTransactionColumns(rowMenu: React.ReactNode) {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-6"
-                    aria-label={`Open actions for transaction ${row.original.id}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-6"
+                aria-label={`Open actions for transaction ${row.original.id}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },
@@ -589,7 +585,7 @@ export default function TransactionsTable() {
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <p aria-live="polite">{footer}</p>
             {!done && fetching === null && (
-              <Button variant="ghost" size="sm" onClick={loadMore}>
+              <Button variant="ghost" size="sm" onPress={loadMore}>
                 Load more
               </Button>
             )}

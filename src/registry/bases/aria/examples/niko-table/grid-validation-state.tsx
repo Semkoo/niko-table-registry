@@ -4,7 +4,7 @@
  * niko-table/grid — Zod validation with a live state panel for docs.
  */
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -283,7 +283,7 @@ function GridValidationStateInner({ onReset }: { onReset: () => void }) {
             Live view of the grid engine state for demonstration
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={onReset}>
+            <Button variant="outline" size="sm" onPress={onReset}>
               Reset All State
             </Button>
           </CardAction>

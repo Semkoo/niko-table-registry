@@ -29,7 +29,7 @@ import type {
   GridRow,
 } from "@/components/niko-table/grid/types/grid-cell"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -271,7 +271,7 @@ function GridCellTypesStateInner({ onReset }: { onReset: () => void }) {
             Live view of the grid engine state for demonstration
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={onReset}>
+            <Button variant="outline" size="sm" onPress={onReset}>
               Reset All State
             </Button>
           </CardAction>

@@ -27,7 +27,7 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { ChevronsDownUp, ChevronsUpDown, PackageSearch } from "lucide-react"
 
 type Order = {
@@ -331,8 +331,8 @@ function GroupingExpansionControls() {
         variant="outline"
         size="sm"
         className="h-8"
-        disabled={!hasGrouping}
-        onClick={() => table.toggleAllRowsExpanded(true)}
+        isDisabled={!hasGrouping}
+        onPress={() => table.toggleAllRowsExpanded(true)}
       >
         <ChevronsDownUp className="mr-2 size-4" />
         Expand All
@@ -341,8 +341,8 @@ function GroupingExpansionControls() {
         variant="outline"
         size="sm"
         className="h-8"
-        disabled={!hasGrouping}
-        onClick={() => table.toggleAllRowsExpanded(false)}
+        isDisabled={!hasGrouping}
+        onPress={() => table.toggleAllRowsExpanded(false)}
       >
         <ChevronsUpDown className="mr-2 size-4" />
         Collapse All

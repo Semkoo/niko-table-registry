@@ -11,7 +11,7 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Columns3 } from "lucide-react"
 
 import { useDataGridColumns } from "../core/data-grid-columns-context"
@@ -28,9 +28,8 @@ export function DataGridAddColumnButton({
   const { addColumn, beginRename } = useDataGridColumns()
   return (
     <Button
-      type="button"
       variant="outline"
-      onClick={() => {
+      onPress={() => {
         const created = addColumn()
         beginRename(created.id)
       }}

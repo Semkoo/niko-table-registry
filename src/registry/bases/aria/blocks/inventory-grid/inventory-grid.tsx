@@ -60,12 +60,11 @@ import {
 import { useDataGrid } from "@/components/niko-table/grid/hooks/use-data-grid"
 import { useGridChanges } from "@/components/niko-table/grid/hooks/use-grid-changes"
 import type { GridRow } from "@/components/niko-table/grid/types/grid-cell"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 import { categoryOptions, products } from "./inventory-data"
 import {
@@ -164,6 +163,7 @@ function DuplicateItem({
   return (
     <RowMenuItem
       isDisabled={grid.rows.length >= grid.maxRows}
+      textValue="Duplicate"
       onAction={() => {
         const sku = makeSku()
         const name = rawOf(row, "name")
@@ -196,6 +196,7 @@ function DeleteItem({ announce }: { announce: (note: string) => void }) {
       variant="destructive"
       // The grid always keeps one row.
       isDisabled={grid.rows.length <= 1}
+      textValue="Delete product"
       onAction={() => {
         grid.removeRow(row.id)
         announce(`Deleted ${rawOf(row, "name") || row.id}`)
@@ -258,25 +259,21 @@ function useInventoryColumns(rowMenu: React.ReactNode) {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-center">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Open actions for ${row.original.id}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`Open actions for ${row.original.id}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },
@@ -476,15 +473,15 @@ export default function InventoryGrid({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={onDiscard}
-                  disabled={saving}
+                  onPress={onDiscard}
+                  isDisabled={saving}
                 >
                   Discard
                 </Button>
                 <Button
                   size="sm"
-                  onClick={onSave}
-                  disabled={saving || invalidCells > 0 || unsaved === 0}
+                  onPress={onSave}
+                  isDisabled={saving || invalidCells > 0 || unsaved === 0}
                 >
                   {saving ? <Loader2 className="size-4 animate-spin" /> : null}
                   Save

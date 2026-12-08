@@ -18,24 +18,29 @@
  * Users can search for columns and toggle their visibility.
  */
 
+import {
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+} from "@internationalized/date"
 import { CalendarIcon, XCircle } from "lucide-react"
 import * as React from "react"
-import type { DateRange } from "react-day-picker"
 
-import { Button } from "@/components/niko-table/adapters/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+import { Button } from "@/components/ui/button"
+import { Calendar, RangeCalendar } from "@/components/ui/calendar"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { formatDate } from "../lib/format"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+/** Same shape as react-day-picker's `DateRange`. */
+type DateRange = { from: Date | undefined; to?: Date | undefined }
 type DateSelection = Date[] | DateRange
+
+const toCalendarValue = (date: Date | undefined) =>
+  date ? toCalendarDate(fromDate(date, getLocalTimeZone())) : null
 
 function getIsDateRange(value: DateSelection): value is DateRange {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -194,56 +199,61 @@ export function TableDateFilter<TData extends RowData>({
     )
   }, [selectedDates, multiple, formatDateRange, title])
 
+  // React Aria's range calendar shows a range only once both ends are set.
+  const rangeStart = getIsDateRange(selectedDates)
+    ? toCalendarValue(selectedDates.from)
+    : null
+  const rangeEnd = getIsDateRange(selectedDates)
+    ? toCalendarValue(selectedDates.to)
+    : null
+
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          React.isValidElement(trigger) ? (
-            trigger
+    <PopoverTrigger>
+      {React.isValidElement(trigger) ? (
+        trigger
+      ) : (
+        <Button variant="outline" size="sm" className="h-8 border-dashed">
+          {hasValue ? (
+            <div
+              role="button"
+              aria-label={`Clear ${title} filter`}
+              tabIndex={0}
+              onClick={onReset}
+              className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <XCircle className="size-4" />
+            </div>
           ) : (
-            <Button variant="outline" size="sm" className="h-8 border-dashed">
-              {hasValue ? (
-                <div
-                  role="button"
-                  aria-label={`Clear ${title} filter`}
-                  tabIndex={0}
-                  onClick={onReset}
-                  className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <XCircle className="size-4" />
-                </div>
-              ) : (
-                <CalendarIcon className="size-4" />
-              )}
-              {label}
-            </Button>
-          )
-        }
-      />
-      <PopoverContent className="w-auto p-0" align="start">
+            <CalendarIcon className="size-4" />
+          )}
+          {label}
+        </Button>
+      )}
+      <Popover className="w-auto p-0" placement="bottom start">
         {multiple ? (
-          <Calendar
-            captionLayout="dropdown"
-            mode="range"
-            selected={
-              getIsDateRange(selectedDates)
-                ? selectedDates
-                : { from: undefined, to: undefined }
+          <RangeCalendar
+            value={
+              rangeStart && rangeEnd
+                ? { start: rangeStart, end: rangeEnd }
+                : null
             }
-            onSelect={onSelect}
+            onChange={range =>
+              onSelect({
+                from: range.start.toDate(getLocalTimeZone()),
+                to: range.end.toDate(getLocalTimeZone()),
+              })
+            }
           />
         ) : (
           <Calendar
-            captionLayout="dropdown"
-            mode="single"
-            selected={
-              !getIsDateRange(selectedDates) ? selectedDates[0] : undefined
-            }
-            onSelect={onSelect}
+            value={toCalendarValue(
+              !getIsDateRange(selectedDates) ? selectedDates[0] : undefined,
+            )}
+            onChange={date => onSelect(date.toDate(getLocalTimeZone()))}
           />
         )}
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

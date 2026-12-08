@@ -46,14 +46,13 @@ import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/
 import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { TableCell } from "@/components/ui/table"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   CheckCheck,
   ChevronRight,
@@ -158,15 +157,11 @@ function StatusGroupRow() {
       <TableCell colSpan={lead}>
         <div className="flex items-center gap-2">
           <Button
-            type="button"
             variant="ghost"
             size="icon-sm"
             aria-expanded={isExpanded}
             aria-label={`${isExpanded ? "Collapse" : "Expand"} the ${groupLabel} group`}
-            onClick={event => {
-              event.stopPropagation()
-              toggle()
-            }}
+            onPress={toggle}
           >
             <ChevronRight
               className={cn(
@@ -229,15 +224,15 @@ function useInvoiceColumns(rowMenu: React.ReactNode) {
         header: ({ table }) => (
           <Checkbox
             // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
-            checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+            isSelected={table.getIsAllPageRowsSelected()}
+            onChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all invoices on this page"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
+            isSelected={row.getIsSelected()}
+            onChange={value => row.toggleSelected(!!value)}
             aria-label={`Select invoice ${row.original.number}`}
           />
         ),
@@ -339,25 +334,21 @@ function useInvoiceColumns(rowMenu: React.ReactNode) {
         enableGrouping: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Open actions for invoice ${row.original.number}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`Open actions for invoice ${row.original.number}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },
@@ -444,7 +435,7 @@ function GroupToggle() {
       size="sm"
       className="h-8"
       aria-pressed={grouped}
-      onClick={() => table.setGrouping(grouped ? [] : ["status"])}
+      onPress={() => table.setGrouping(grouped ? [] : ["status"])}
     >
       <Layers className="size-4" aria-hidden="true" />
       Group by status
@@ -464,8 +455,8 @@ function InvoicesSelectionBar({ markPaid }: Pick<Actions, "markPaid">) {
       <Button
         size="sm"
         variant="outline"
-        disabled={payable.length === 0}
-        onClick={() => {
+        isDisabled={payable.length === 0}
+        onPress={() => {
           markPaid(payable.map(row => row.original))
           table.resetRowSelection()
         }}

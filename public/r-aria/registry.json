@@ -179,7 +179,6 @@
       "dependencies": [
         "@tanstack/react-table@^9",
         "lucide-react",
-        "react-aria",
         "react-aria-components"
       ],
       "registryDependencies": [
@@ -274,16 +273,6 @@
           "path": "src/components/niko-table/hooks/use-data-table-flash.ts",
           "type": "registry:component",
           "target": "components/niko-table/hooks/use-data-table-flash.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -322,8 +311,7 @@
       "title": "DataTable Pagination",
       "description": "Full-featured pagination controls with page size selector, page navigation, and row count display.",
       "dependencies": [
-        "lucide-react",
-        "react-aria"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -342,16 +330,6 @@
           "path": "src/components/niko-table/filters/table-pagination.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-pagination.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
         }
       ]
     },
@@ -361,8 +339,7 @@
       "title": "DataTable Search Filter",
       "description": "Global search input with debouncing for filtering table data.",
       "dependencies": [
-        "lucide-react",
-        "react-aria"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -379,11 +356,6 @@
           "path": "src/components/niko-table/filters/table-search-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-search-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
         }
       ]
     },
@@ -397,9 +369,7 @@
         "@dnd-kit/core",
         "@dnd-kit/modifiers",
         "@dnd-kit/sortable",
-        "@dnd-kit/utilities",
-        "react-aria",
-        "react-aria-components"
+        "@dnd-kit/utilities"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -421,31 +391,6 @@
           "path": "src/components/niko-table/filters/table-sort-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-sort-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -455,9 +400,7 @@
       "title": "DataTable View Menu",
       "description": "Column visibility toggle menu for showing/hiding table columns.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -475,21 +418,6 @@
           "path": "src/components/niko-table/filters/table-view-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-view-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
         }
       ]
     },
@@ -504,7 +432,6 @@
         "@dnd-kit/sortable",
         "@dnd-kit/utilities",
         "lucide-react",
-        "react-aria",
         "react-aria-components"
       ],
       "registryDependencies": [
@@ -523,21 +450,6 @@
           "path": "src/components/niko-table/filters/table-view-dnd-menu.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-view-dnd-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
         }
       ]
     },
@@ -547,8 +459,7 @@
       "title": "DataTable Clear Filter",
       "description": "Button to clear all active table filters at once.",
       "dependencies": [
-        "lucide-react",
-        "react-aria"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -564,11 +475,6 @@
           "path": "src/components/niko-table/filters/table-clear-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-clear-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
         }
       ]
     },
@@ -579,9 +485,7 @@
       "description": "Command palette-style filter interface for adding and managing column filters.",
       "dependencies": [
         "lucide-react",
-        "react-aria",
-        "@internationalized/date",
-        "react-aria-components"
+        "@internationalized/date"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -610,31 +514,6 @@
           "path": "src/components/niko-table/filters/table-range-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-range-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/calendar.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/calendar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
         }
       ]
     },
@@ -644,9 +523,7 @@
       "title": "DataTable Faceted Filter",
       "description": "Faceted filter for single/multiple selection with option counts and search.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -671,21 +548,6 @@
           "path": "src/components/niko-table/lib/build-faceted-options.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/build-faceted-options.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
         }
       ]
     },
@@ -697,7 +559,6 @@
       "dependencies": [
         "lucide-react",
         "react-day-picker",
-        "react-aria",
         "@internationalized/date",
         "react-aria-components"
       ],
@@ -725,31 +586,6 @@
           "path": "src/components/niko-table/filters/table-range-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-range-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/calendar.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/calendar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
         }
       ]
     },
@@ -759,9 +595,7 @@
       "title": "DataTable Slider Filter",
       "description": "Slider-based filter for numeric range filtering.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -787,21 +621,6 @@
           "path": "src/components/niko-table/filters/table-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-slider-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/slider.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/slider.tsx"
         }
       ]
     },
@@ -813,9 +632,7 @@
       "dependencies": [
         "lucide-react",
         "react-day-picker",
-        "react-aria",
-        "@internationalized/date",
-        "react-aria-components"
+        "@internationalized/date"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -834,21 +651,6 @@
           "path": "src/components/niko-table/filters/table-date-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-date-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/calendar.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/calendar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
         }
       ]
     },
@@ -858,8 +660,7 @@
       "title": "DataTable Export Button",
       "description": "Export table data to CSV with configurable options.",
       "dependencies": [
-        "lucide-react",
-        "react-aria"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -875,11 +676,6 @@
           "path": "src/components/niko-table/filters/table-export-button.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-export-button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
         }
       ]
     },
@@ -927,9 +723,7 @@
       "title": "DataTable Column Sort",
       "description": "Column header sort options with ascending/descending/clear controls, plus a Shift + click multi-sort hint.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -948,21 +742,6 @@
           "path": "src/components/niko-table/filters/table-column-sort.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-sort.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -972,9 +751,7 @@
       "title": "DataTable Column Hide",
       "description": "Column header option to hide/show individual columns.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -992,21 +769,6 @@
           "path": "src/components/niko-table/filters/table-column-hide.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-hide.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1016,9 +778,7 @@
       "title": "DataTable Column Pin",
       "description": "Column header option to pin columns to left or right.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -1036,21 +796,6 @@
           "path": "src/components/niko-table/filters/table-column-pin.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-pin.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1060,9 +805,7 @@
       "title": "DataTable Column Group",
       "description": "Column header option to group rows by column values with TanStack aggregation support.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -1080,21 +823,6 @@
           "path": "src/components/niko-table/filters/table-column-group.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-group.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1105,7 +833,6 @@
       "description": "Column header faceted filter with multi-select options in a dropdown.",
       "dependencies": [
         "lucide-react",
-        "react-aria",
         "react-aria-components"
       ],
       "registryDependencies": [
@@ -1130,21 +857,6 @@
           "path": "src/components/niko-table/components/data-table-column-filter-trigger.tsx",
           "type": "registry:component",
           "target": "components/niko-table/components/data-table-column-filter-trigger.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1155,7 +867,6 @@
       "description": "Column header slider filter for numeric range filtering in a dropdown.",
       "dependencies": [
         "lucide-react",
-        "react-aria",
         "react-aria-components"
       ],
       "registryDependencies": [
@@ -1183,31 +894,6 @@
           "path": "src/components/niko-table/filters/table-column-slider-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-slider-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/slider.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/slider.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1219,7 +905,6 @@
       "dependencies": [
         "lucide-react",
         "react-day-picker",
-        "react-aria",
         "@internationalized/date",
         "react-aria-components"
       ],
@@ -1241,31 +926,6 @@
           "path": "src/components/niko-table/filters/table-column-date-filter.tsx",
           "type": "registry:component",
           "target": "components/niko-table/filters/table-column-date-filter.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/calendar.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/calendar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1279,8 +939,7 @@
         "@dnd-kit/modifiers",
         "@dnd-kit/sortable",
         "@dnd-kit/utilities",
-        "lucide-react",
-        "react-aria"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -1301,11 +960,6 @@
           "path": "src/components/niko-table/core/data-table-row-dnd-structure.tsx",
           "type": "registry:component",
           "target": "components/niko-table/core/data-table-row-dnd-structure.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
         }
       ]
     },
@@ -1450,9 +1104,7 @@
       "description": "Composable editable spreadsheet grid: a headless engine (focus, selection, edit lifecycle, undo/redo, clipboard — all rowId-addressed so sort/filter work while editing) + a skin composed with DataTableRoot and the virtualized body. Keyboard cell nav, drag range-select with edge auto-scroll, quote-aware TSV copy/cut/paste with one-to-many tiling, fill handle, drag-move, dynamic columns, row drag-to-reorder, selection status bar, cross-highlight, and text/number/checkbox/date/select/combobox cells. Virtualized to 100k+ rows.",
       "dependencies": [
         "lucide-react",
-        "react-aria",
-        "@internationalized/date",
-        "react-aria-components"
+        "@internationalized/date"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table-core.json",
@@ -1625,46 +1277,6 @@
           "path": "src/components/niko-table/grid/components/grid-shortcuts-dialog.tsx",
           "type": "registry:component",
           "target": "components/niko-table/grid/components/grid-shortcuts-dialog.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/calendar.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/calendar.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/command.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/command.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dialog.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dialog.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/popover.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/popover.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/tooltip.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/tooltip.tsx"
         }
       ]
     },
@@ -1690,9 +1302,7 @@
       "title": "Customers Table",
       "description": "A complete customers screen: search, status and plan filters, sortable columns, bulk selection, CSV export, a details panel on row click, an add-customer form, and a row menu that also opens on right-click.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -1754,31 +1364,6 @@
           "path": "src/registry/new-york/blocks/customers-table/add-customer-sheet.tsx",
           "type": "registry:component",
           "target": "components/customers-table/add-customer-sheet.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/sheet.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/sheet.tsx"
         }
       ]
     },
@@ -1788,9 +1373,7 @@
       "title": "Orders Table",
       "description": "An orders screen with live totals, payment and fulfillment filters, a price slider, a date range, expandable rows with line items, and ship and refund actions shared by the row menu and right-click.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -1843,21 +1426,6 @@
           "path": "src/registry/new-york/blocks/orders-table/orders-data.ts",
           "type": "registry:component",
           "target": "components/orders-table/orders-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -1867,9 +1435,7 @@
       "title": "Support Tickets",
       "description": "A support inbox with quick views (Mine, Unassigned, At risk, Solved), SLA timers, priority/status/assignee filters, a priority submenu in the row menu, and assign / solve actions per ticket or in bulk.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -1921,21 +1487,6 @@
           "path": "src/registry/new-york/blocks/tickets-table/tickets-data.ts",
           "type": "registry:component",
           "target": "components/tickets-table/tickets-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -1945,9 +1496,7 @@
       "title": "Team Members",
       "description": "A workspace members screen: pinned member and actions columns that stay put while the table scrolls sideways, a Role submenu in the row menu, suspend and remove actions, bulk remove, and an invite dialog.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2002,31 +1551,6 @@
           "path": "src/registry/new-york/blocks/team-table/team-data.ts",
           "type": "registry:component",
           "target": "components/team-table/team-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dialog.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dialog.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/select.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/select.tsx"
         }
       ]
     },
@@ -2036,9 +1560,7 @@
       "title": "API Request Logs",
       "description": "A developer request log with 5,000 virtualized rows, live error rate and p95 latency, method / status class / region filters, a latency slider, and a details panel with a response preview.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2088,21 +1610,6 @@
           "path": "src/registry/new-york/blocks/request-logs-table/logs-data.ts",
           "type": "registry:component",
           "target": "components/request-logs-table/logs-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/sheet.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/sheet.tsx"
         }
       ]
     },
@@ -2112,9 +1619,7 @@
       "title": "Invoices",
       "description": "A billing screen with invoices grouped by status (count and summed amount per group, switchable off), due-date tracking, KPIs, a due date range filter, and mark paid / send reminder / copy link / void actions per invoice, plus bulk mark paid.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2161,21 +1666,6 @@
           "path": "src/registry/new-york/blocks/invoices-table/invoices-data.ts",
           "type": "registry:component",
           "target": "components/invoices-table/invoices-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/checkbox.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/checkbox.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -2185,9 +1675,7 @@
       "title": "Sprint Backlog",
       "description": "A sprint backlog you prioritize by dragging rows, with a capacity line that moves as you reorder, column order from a drag-and-drop view menu, handles that switch off while filtering, and move to top / bottom, status and remove actions.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2236,16 +1724,6 @@
           "path": "src/registry/new-york/blocks/backlog-table/backlog-data.ts",
           "type": "registry:component",
           "target": "components/backlog-table/backlog-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -2255,9 +1733,7 @@
       "title": "Shipments",
       "description": "A wide logistics table you shape yourself: drag-resizable columns with saved widths, pin left / right / unpin and hide from each column menu, a Reset layout button, route and late ETA cells, and copy ID / mark delivered / flag exception actions.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2309,16 +1785,6 @@
           "path": "src/registry/new-york/blocks/shipments-table/shipments-data.ts",
           "type": "registry:component",
           "target": "components/shipments-table/shipments-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     },
@@ -2328,9 +1794,7 @@
       "title": "Transactions Ledger",
       "description": "A bank-style ledger that loads as you scroll: 20,000 transactions served 100 at a time by a fake server, a virtualized body, server-side search, category and type filters, money in and out totals, and a details panel with a copy ID button.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2377,21 +1841,6 @@
           "path": "src/registry/new-york/blocks/transactions-table/transactions-data.ts",
           "type": "registry:component",
           "target": "components/transactions-table/transactions-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/sheet.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/sheet.tsx"
         }
       ]
     },
@@ -2401,9 +1850,7 @@
       "title": "Inventory Grid",
       "description": "An editable product inventory on Niko Grid: typed cells (text, number, select, checkbox, date), inline validation, low-stock markers, live totals, an unsaved changes bar with Save and Discard, add, duplicate and delete product, undo and redo, copy and paste, and a virtualized body.",
       "dependencies": [
-        "lucide-react",
-        "react-aria",
-        "react-aria-components"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-aria/data-table.json",
@@ -2446,16 +1893,6 @@
           "path": "src/registry/new-york/blocks/inventory-grid/inventory-data.ts",
           "type": "registry:component",
           "target": "components/inventory-grid/inventory-data.ts"
-        },
-        {
-          "path": "src/components/niko-table/adapters/button.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/button.tsx"
-        },
-        {
-          "path": "src/components/niko-table/adapters/dropdown-menu.tsx",
-          "type": "registry:component",
-          "target": "components/niko-table/adapters/dropdown-menu.tsx"
         }
       ]
     }

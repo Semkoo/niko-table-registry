@@ -79,7 +79,7 @@ import type {
   ExtendedColumnFilter,
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -1175,8 +1175,8 @@ function DrizzleTableContent() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => refetch()}
-              disabled={isFetching}
+              onPress={() => refetch()}
+              isDisabled={isFetching}
             >
               Retry
             </Button>
@@ -1295,7 +1295,7 @@ function DrizzleTableContent() {
             executes it with a mocked query builder in your browser).
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

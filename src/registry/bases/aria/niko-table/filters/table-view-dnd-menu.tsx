@@ -51,21 +51,15 @@ import {
   Settings2,
 } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Header } from "react-aria-components"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
-  CommandGroup,
   CommandInput,
-  CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/adapters/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/command"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -164,12 +158,25 @@ const MenuItem = React.memo(function MenuItem<TData extends RowData>({
   isVisible,
   onToggle,
 }: MenuItemProps<TData>) {
+  const select = () => {
+    if (isLocked) return
+    onToggle(column.id)
+  }
   return (
-    <CommandItem
+    // A plain row, not a CommandItem: it sits in the list's free-form panel
+    // beside its drag handle, outside the list's arrow-key navigation.
+    // Tab, Enter and Space reach it.
+    <div
+      role="button"
+      tabIndex={0}
+      data-slot="command-item"
       data-disabled={isLocked ? "" : undefined}
-      onSelect={() => {
-        if (isLocked) return
-        onToggle(column.id)
+      className="relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none hover:bg-muted focus-visible:bg-muted [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+      onClick={select}
+      onKeyDown={event => {
+        if (event.key !== "Enter" && event.key !== " ") return
+        event.preventDefault()
+        select()
       }}
     >
       <span className={cn("truncate", isLocked && "text-muted-foreground")}>
@@ -181,8 +188,7 @@ const MenuItem = React.memo(function MenuItem<TData extends RowData>({
           isLocked ? "opacity-50" : isVisible ? "opacity-100" : "opacity-0",
         )}
       />
-      <span data-slot="command-shortcut" hidden />
-    </CommandItem>
+    </div>
   )
 }) as <TData extends RowData>(props: MenuItemProps<TData>) => React.ReactElement
 
@@ -303,74 +309,88 @@ export function TableViewDndMenu<TData extends RowData>({
   )
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          React.isValidElement(trigger) ? (
-            trigger
-          ) : (
-            <Button
-              aria-label="Toggle columns"
-              role="combobox"
-              variant="outline"
-              size="sm"
-              className="ml-auto hidden h-8 lg:flex"
-            >
-              <Settings2 />
-              View
-              <ChevronsUpDown className="ml-auto opacity-50" />
-            </Button>
-          )
-        }
-      />
-      <PopoverContent align="end" className="w-fit p-0">
-        <Command shouldFilter={false}>
+    <PopoverTrigger>
+      {React.isValidElement(trigger) ? (
+        trigger
+      ) : (
+        <Button
+          aria-label="Toggle columns"
+          variant="outline"
+          size="sm"
+          className="ml-auto hidden h-8 lg:flex"
+        >
+          <Settings2 />
+          View
+          <ChevronsUpDown className="ml-auto opacity-50" />
+        </Button>
+      )}
+      <Popover placement="bottom end" className="w-fit p-0">
+        <Command
+          filter={() => true}
+          inputValue={search}
+          onInputChange={setSearch}
+        >
           <CommandInput
             aria-label="Search columns..."
             placeholder="Search columns..."
-            value={search}
-            onValueChange={setSearch}
           />
-          <CommandList>
-            {visibleColumns.length === 0 ? (
-              <CommandEmpty>No columns found.</CommandEmpty>
-            ) : (
-              <CommandGroup>
-                <CommandPanel>
-                  <DndContext
-                    id={dndContextId}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis]}
-                    sensors={sensors}
-                    onDragEnd={handleDragEnd}
+          <CommandList
+            aria-label="Suggestions"
+            shouldCloseOnSelect={false}
+            // Only when no column matches: the panel is not an item, so the
+            // list may count as empty while it shows the panel.
+            renderEmptyState={
+              visibleColumns.length === 0
+                ? () => <CommandEmpty>No columns found.</CommandEmpty>
+                : undefined
+            }
+          >
+            {visibleColumns.length === 0 ? null : (
+              // Free-form content: React Aria menus drop anything that is not
+              // a menu node, so the sortable list sits in a non-focusable
+              // Header at the list's top level.
+              <Header
+                role="presentation"
+                className="overflow-hidden p-1 text-foreground"
+                // Tab moves between the panel's handles and rows instead of
+                // leaving the list.
+                onKeyDown={event => {
+                  if (event.key === "Tab") event.stopPropagation()
+                }}
+                // The list moves focus to its first item when focus enters it.
+                onFocus={event => event.stopPropagation()}
+              >
+                <DndContext
+                  id={dndContextId}
+                  collisionDetection={closestCenter}
+                  modifiers={[restrictToVerticalAxis]}
+                  sensors={sensors}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext
+                    items={draggableIds}
+                    strategy={verticalListSortingStrategy}
                   >
-                    <SortableContext
-                      items={draggableIds}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {visibleColumns.map(column => {
-                        const item = (
-                          <MenuItem
-                            column={column}
-                            isLocked={lockedSet.has(column.id)}
-                            isVisible={column.getIsVisible()}
-                            onToggle={onToggle}
-                          />
-                        )
-                        return draggableIdSet.has(column.id) ? (
-                          <SortableMenuRow key={column.id} id={column.id}>
-                            {item}
-                          </SortableMenuRow>
-                        ) : (
-                          <React.Fragment key={column.id}>
-                            {item}
-                          </React.Fragment>
-                        )
-                      })}
-                    </SortableContext>
-                  </DndContext>
-                </CommandPanel>
-              </CommandGroup>
+                    {visibleColumns.map(column => {
+                      const item = (
+                        <MenuItem
+                          column={column}
+                          isLocked={lockedSet.has(column.id)}
+                          isVisible={column.getIsVisible()}
+                          onToggle={onToggle}
+                        />
+                      )
+                      return draggableIdSet.has(column.id) ? (
+                        <SortableMenuRow key={column.id} id={column.id}>
+                          {item}
+                        </SortableMenuRow>
+                      ) : (
+                        <React.Fragment key={column.id}>{item}</React.Fragment>
+                      )
+                    })}
+                  </SortableContext>
+                </DndContext>
+              </Header>
             )}
           </CommandList>
           {onReset ? (
@@ -380,7 +400,7 @@ export function TableViewDndMenu<TData extends RowData>({
                 variant="ghost"
                 size="sm"
                 className="w-full justify-start gap-2 rounded-none text-muted-foreground"
-                onClick={onReset}
+                onPress={onReset}
               >
                 <RotateCcw className="size-4" />
                 {resetLabel ?? "Reset to defaults"}
@@ -388,8 +408,8 @@ export function TableViewDndMenu<TData extends RowData>({
             </>
           ) : null}
         </Command>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

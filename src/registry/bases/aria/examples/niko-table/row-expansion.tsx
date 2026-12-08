@@ -27,7 +27,7 @@ import {
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -265,7 +265,7 @@ export default function RowExpansionSimpleExample() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={row.getToggleExpandedHandler()}
+              onPress={row.getToggleExpandedHandler()}
               className="h-6 w-6 p-0 hover:bg-accent"
             >
               {row.getIsExpanded() ? (

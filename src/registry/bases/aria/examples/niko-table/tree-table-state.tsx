@@ -37,7 +37,7 @@ import type {
   DataTableColumnDef,
   DataTableRow,
 } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
   ChevronRight,
@@ -48,7 +48,7 @@ import {
   SearchX,
   UserSearch,
 } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Card,
   CardAction,
@@ -516,9 +516,11 @@ export default function TreeTableStateExample() {
         header: () => (
           <div className="flex items-center gap-2">
             <Checkbox
-              checked={areAllTopLevelSelected}
-              indeterminate={areSomeTopLevelSelected && !areAllTopLevelSelected}
-              onCheckedChange={value => {
+              isSelected={areAllTopLevelSelected}
+              isIndeterminate={
+                areSomeTopLevelSelected && !areAllTopLevelSelected
+              }
+              onChange={value => {
                 const newSelection: RowSelectionState = {}
 
                 if (value) {
@@ -594,7 +596,7 @@ export default function TreeTableStateExample() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={row.getToggleExpandedHandler()}
+                      onPress={row.getToggleExpandedHandler()}
                       className="h-4 w-4 p-0 hover:bg-accent"
                     >
                       {isExpanded ? (
@@ -609,11 +611,9 @@ export default function TreeTableStateExample() {
 
               {/* Checkbox */}
               <Checkbox
-                checked={getCheckboxState(project) === true}
-                indeterminate={getCheckboxState(project) === "indeterminate"}
-                onCheckedChange={value =>
-                  handleCheckboxChange(project, !!value)
-                }
+                isSelected={getCheckboxState(project) === true}
+                isIndeterminate={getCheckboxState(project) === "indeterminate"}
+                onChange={value => handleCheckboxChange(project, !!value)}
                 aria-label="Select row"
               />
 
@@ -799,7 +799,7 @@ export default function TreeTableStateExample() {
             <Button
               variant="outline"
               size="sm"
-              onClick={expandAll}
+              onPress={expandAll}
               className="h-8"
             >
               <ChevronsDownUp className="mr-2 h-4 w-4" />
@@ -808,7 +808,7 @@ export default function TreeTableStateExample() {
             <Button
               variant="outline"
               size="sm"
-              onClick={collapseAll}
+              onPress={collapseAll}
               className="h-8"
             >
               <ChevronsUpDown className="mr-2 h-4 w-4" />
@@ -826,7 +826,7 @@ export default function TreeTableStateExample() {
           <Button
             variant="destructive"
             size="sm"
-            onClick={handleDeleteSelected}
+            onPress={handleDeleteSelected}
           >
             <Trash2 className="mr-2 h-4 w-4" />
             Delete Selected
@@ -872,7 +872,7 @@ export default function TreeTableStateExample() {
             selection
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

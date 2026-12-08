@@ -14,6 +14,11 @@
 // Inline-filter module: utilities, sync hooks, value-input renderers, and the
 // `TableInline` toolbar.
 
+import {
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+} from "@internationalized/date"
 import type { RowData } from "@tanstack/react-table"
 import {
   BadgeCheck,
@@ -24,9 +29,10 @@ import {
   X,
 } from "lucide-react"
 import * as React from "react"
+import { Header, type KeyboardEvent } from "react-aria-components"
 
-import { Button } from "@/components/niko-table/adapters/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Button } from "@/components/ui/button"
+import { Calendar, RangeCalendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -34,21 +40,16 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   createFilterId,
   getDefaultFilterOperator,
@@ -77,6 +78,11 @@ import type {
   Option,
 } from "../types"
 import { TableRangeFilter } from "./table-range-filter"
+
+/** A JS `Date` as the calendar's date, in the user's time zone. */
+function toCalendarValue(date: Date) {
+  return toCalendarDate(fromDate(date, getLocalTimeZone()))
+}
 
 export interface TableInlineProps<
   TData extends RowData,
@@ -140,7 +146,6 @@ export function TableInline<TData extends RowData>({
     React.useState<DataTableColumn<TData> | null>(null)
   const [inputValue, setInputValue] = React.useState("")
   const triggerRef = React.useRef<HTMLButtonElement>(null)
-  const inputRef = React.useRef<HTMLInputElement>(null)
 
   const onOpenChange = React.useCallback((open: boolean) => {
     setOpen(open)
@@ -267,7 +272,7 @@ export function TableInline<TData extends RowData>({
   )
 
   const onTriggerKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
       if (
         (key === KEYBOARD_SHORTCUTS.BACKSPACE ||
@@ -297,12 +302,13 @@ export function TableInline<TData extends RowData>({
             {/* Show join operator selector before filter (except for first filter) */}
             {index > 0 && (
               <Select
+                aria-label="Select join operator"
                 value={filter.joinOperator || JOIN_OPERATORS.AND}
-                onValueChange={(value: string | null) =>
-                  // The value type allows null (Base UI); skip null and empty
-                  value &&
+                onChange={key =>
+                  // The key is null when nothing is selected; skip null and empty
+                  key &&
                   onFilterUpdate(filter.filterId, {
-                    joinOperator: value as JoinOperator,
+                    joinOperator: String(key) as JoinOperator,
                   })
                 }
               >
@@ -310,13 +316,19 @@ export function TableInline<TData extends RowData>({
                   size="sm"
                   className="w-20 text-xs font-medium uppercase"
                 >
-                  <SelectValue placeholder={filter.joinOperator || "and"} />
+                  <SelectValue>
+                    {({ isPlaceholder, defaultChildren }) =>
+                      isPlaceholder
+                        ? filter.joinOperator || "and"
+                        : defaultChildren
+                    }
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {dataTableConfig.joinOperators.map(operator => (
                     <SelectItem
                       key={operator}
-                      value={operator}
+                      id={operator}
                       className="uppercase"
                     >
                       {operator}
@@ -337,36 +349,38 @@ export function TableInline<TData extends RowData>({
         {filters.length > 0 && (
           <Button
             aria-label="Clear all filters"
-            title="Clear all filters"
             variant="outline"
             size="icon"
             className="size-8"
-            onClick={onFiltersReset}
+            onPress={onFiltersReset}
+            // React Aria's Button drops `title`; put it on the <button>.
+            render={domProps => (
+              <button {...domProps} title="Clear all filters" />
+            )}
           >
             <X />
           </Button>
         )}
-        <Popover open={open} onOpenChange={onOpenChange}>
-          <PopoverTrigger
-            render={
-              <Button
-                aria-label="Open filter command menu"
-                title="Add filter (Press F)"
-                variant="outline"
-                size="sm"
-                ref={triggerRef}
-                onKeyDown={onTriggerKeyDown}
-              />
-            }
+        <PopoverTrigger isOpen={open} onOpenChange={onOpenChange}>
+          <Button
+            aria-label="Open filter command menu"
+            variant="outline"
+            size="sm"
+            ref={triggerRef}
+            onKeyDown={onTriggerKeyDown}
+            render={domProps => (
+              <button {...domProps} title="Add filter (Press F)" />
+            )}
           >
             <ListFilter />
             Add filter
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+          </Button>
+          <Popover
+            placement="bottom start"
+            // 24px: React Aria keeps 12px from each viewport edge.
+            className="w-fit max-w-[calc(100vw-24px)] p-0"
           >
-            <Command loop>
+            <Command inputValue={inputValue} onInputChange={setInputValue}>
               <CommandInput
                 aria-label={
                   selectedColumn
@@ -374,61 +388,62 @@ export function TableInline<TData extends RowData>({
                       selectedColumn.id)
                     : "Search fields..."
                 }
-                ref={inputRef}
                 placeholder={
                   selectedColumn
                     ? (selectedColumn.columnDef.meta?.label ??
                       selectedColumn.id)
                     : "Search fields..."
                 }
-                value={inputValue}
-                onValueChange={setInputValue}
                 onKeyDown={onInputKeyDown}
               />
-              <CommandList>
+              <CommandList
+                aria-label="Suggestions"
+                // cmdk never closed its popover; onFilterAdd closes it.
+                shouldCloseOnSelect={false}
+                shouldFocusWrap
+                renderEmptyState={
+                  selectedColumn
+                    ? selectedColumn.columnDef.meta?.options
+                      ? () => <CommandEmpty>No options found.</CommandEmpty>
+                      : undefined
+                    : () => <CommandEmpty>No fields found.</CommandEmpty>
+                }
+              >
                 {selectedColumn ? (
-                  <>
-                    {selectedColumn.columnDef.meta?.options && (
-                      <CommandEmpty>No options found.</CommandEmpty>
-                    )}
-                    <FilterValueSelector
-                      column={selectedColumn}
-                      value={inputValue}
-                      onSelect={value => onFilterAdd(selectedColumn, value)}
-                    />
-                  </>
+                  <FilterValueSelector
+                    column={selectedColumn}
+                    value={inputValue}
+                    onSelect={value => onFilterAdd(selectedColumn, value)}
+                  />
                 ) : (
-                  <>
-                    <CommandEmpty>No fields found.</CommandEmpty>
-                    <CommandGroup>
-                      {columns.map(column => (
-                        <CommandItem
-                          key={column.id}
-                          value={column.id}
-                          onSelect={() => {
-                            setSelectedColumn(column)
-                            setInputValue("")
-                            requestAnimationFrame(() => {
-                              inputRef.current?.focus()
-                            })
-                          }}
-                        >
-                          {column.columnDef.meta?.icon && (
-                            <column.columnDef.meta.icon />
-                          )}
-                          <span className="truncate">
-                            {column.columnDef.meta?.label ?? column.id}
-                          </span>
-                          <span data-slot="command-shortcut" hidden />
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </>
+                  <CommandGroup>
+                    {columns.map(column => (
+                      <CommandItem
+                        key={column.id}
+                        // Filters on the column id, as cmdk did.
+                        textValue={column.id}
+                        onAction={() => {
+                          setSelectedColumn(column)
+                          // Focus stays in the search box: React Aria's
+                          // list focuses its items virtually.
+                          setInputValue("")
+                        }}
+                      >
+                        {column.columnDef.meta?.icon && (
+                          <column.columnDef.meta.icon />
+                        )}
+                        <span className="truncate">
+                          {column.columnDef.meta?.label ?? column.id}
+                        </span>
+                        <span data-slot="command-shortcut" hidden />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
                 )}
               </CommandList>
             </Command>
-          </PopoverContent>
-        </Popover>
+          </Popover>
+        </PopoverTrigger>
       </div>
       <div className="flex items-center gap-2">{children}</div>
     </div>
@@ -460,7 +475,6 @@ function TableInlineFilterItem<TData extends RowData>({
 
   const column = columns.find(column => column.id === filter.id)
 
-  const operatorListboxId = `${filterItemId}-operator-listbox`
   const inputId = `${filterItemId}-input`
 
   const columnMeta = column?.columnDef.meta
@@ -507,39 +521,44 @@ function TableInlineFilterItem<TData extends RowData>({
       className="flex h-8 items-center rounded-md bg-background"
       onKeyDown={onItemKeyDown}
     >
-      <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-        <PopoverTrigger
-          render={
-            <Button
-              title="Change field"
-              variant="ghost"
-              size="sm"
-              className="rounded-none rounded-l-md border border-r-0 border-input font-normal dark:bg-input/30"
-            />
-          }
+      <PopoverTrigger
+        isOpen={showFieldSelector}
+        onOpenChange={setShowFieldSelector}
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          className="rounded-none rounded-l-md border border-r-0 border-input font-normal dark:bg-input/30"
+          // React Aria's Button drops `title`; put it on the <button>.
+          render={domProps => <button {...domProps} title="Change field" />}
         >
           {columnMeta?.icon && (
             <columnMeta.icon className="text-muted-foreground" />
           )}
           {columnMeta?.label ?? column.id}
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
-        >
-          <Command loop>
+        </Button>
+        <Popover placement="bottom start" className="w-48 p-0">
+          <Command>
             <CommandInput
               aria-label="Search fields..."
               placeholder="Search fields..."
             />
-            <CommandList>
-              <CommandEmpty>No fields found.</CommandEmpty>
+            <CommandList
+              aria-label="Suggestions"
+              // cmdk never closed its popover; the item closes it.
+              shouldCloseOnSelect={false}
+              shouldFocusWrap
+              renderEmptyState={() => (
+                <CommandEmpty>No fields found.</CommandEmpty>
+              )}
+            >
               <CommandGroup>
                 {columns.map(column => (
                   <CommandItem
                     key={column.id}
-                    value={column.id}
-                    onSelect={() => {
+                    // Filters on the column id, as cmdk did.
+                    textValue={column.id}
+                    onAction={() => {
                       onFilterUpdate(filter.filterId, {
                         id: column.id as Extract<keyof TData, string>,
                         variant:
@@ -573,19 +592,17 @@ function TableInlineFilterItem<TData extends RowData>({
               </CommandGroup>
             </CommandList>
           </Command>
-        </PopoverContent>
-      </Popover>
+        </Popover>
+      </PopoverTrigger>
       <Select
-        open={showOperatorSelector}
+        aria-label="Change operator"
+        isOpen={showOperatorSelector}
         onOpenChange={setShowOperatorSelector}
         value={filter.operator}
-        // Spread so it type-checks against Radix too: Base UI reads the closed
-        // trigger's label only from `items`, Radix ignores the prop.
-        {...{ items: filterOperators }}
-        onValueChange={(value: string | null) => {
-          // The value type allows null (Base UI); skip null and empty
-          if (!value) return
-          const operator = value as FilterOperator
+        onChange={key => {
+          // The key is null when nothing is selected; skip null and empty
+          if (!key) return
+          const operator = String(key) as FilterOperator
           onFilterUpdate(filter.filterId, {
             operator,
             value:
@@ -597,22 +614,22 @@ function TableInlineFilterItem<TData extends RowData>({
         }}
       >
         <SelectTrigger
-          title="Change operator"
-          aria-controls={operatorListboxId}
           size="sm"
           className="rounded-none border-r-0 px-2.5 lowercase shadow-none [&_svg]:hidden"
+          render={domProps => <button {...domProps} title="Change operator" />}
         >
-          <SelectValue placeholder={filter.operator} />
+          <SelectValue>
+            {({ isPlaceholder, defaultChildren }) =>
+              isPlaceholder ? filter.operator : defaultChildren
+            }
+          </SelectValue>
         </SelectTrigger>
-        <SelectContent
-          id={operatorListboxId}
-          className="origin-[var(--radix-select-content-transform-origin,var(--transform-origin))]"
-        >
+        <SelectContent>
           {filterOperators.map(operator => (
             <SelectItem
               key={operator.value}
               className="lowercase"
-              value={operator.value}
+              id={operator.value}
             >
               {operator.label}
             </SelectItem>
@@ -629,11 +646,16 @@ function TableInlineFilterItem<TData extends RowData>({
       })}
       <Button
         aria-controls={filterItemId}
-        title={`Remove ${columnMeta?.label ?? column.id} filter`}
+        render={domProps => (
+          <button
+            {...domProps}
+            title={`Remove ${columnMeta?.label ?? column.id} filter`}
+          />
+        )}
         variant="ghost"
         size="sm"
         className="h-full rounded-none rounded-r-md border border-l-0 border-input px-1.5 font-normal dark:bg-input/30"
-        onClick={() => onFilterRemove(filter.filterId)}
+        onPress={() => onFilterRemove(filter.filterId)}
       >
         <X className="size-3.5" />
       </Button>
@@ -659,11 +681,11 @@ function FilterValueSelector<TData extends RowData>({
     case FILTER_VARIANTS.BOOLEAN:
       return (
         <CommandGroup>
-          <CommandItem value="true" onSelect={() => onSelect("true")}>
+          <CommandItem textValue="true" onAction={() => onSelect("true")}>
             True
             <span data-slot="command-shortcut" hidden />
           </CommandItem>
-          <CommandItem value="false" onSelect={() => onSelect("false")}>
+          <CommandItem textValue="false" onAction={() => onSelect("false")}>
             False
             <span data-slot="command-shortcut" hidden />
           </CommandItem>
@@ -683,8 +705,8 @@ function FilterValueSelector<TData extends RowData>({
             .map((option: Option) => (
               <CommandItem
                 key={option.value}
-                value={option.value}
-                onSelect={() => onSelect(option.value)}
+                textValue={option.value}
+                onAction={() => onSelect(option.value)}
               >
                 {option.icon && <option.icon />}
                 <span className="truncate">{option.label}</span>
@@ -702,14 +724,27 @@ function FilterValueSelector<TData extends RowData>({
     case FILTER_VARIANTS.DATE:
     case FILTER_VARIANTS.DATE_RANGE:
       return (
-        <CommandPanel>
+        // A Menu drops anything that is not a menu node: the calendar sits in
+        // a non-focusable Header (top level, as a section holding only it
+        // would be filtered out as empty).
+        <Header
+          role="presentation"
+          // The menu's Tab handler moves focus out of the list; Tab moves
+          // between the calendar's own controls instead.
+          onKeyDown={event => {
+            if (event.key === "Tab") event.stopPropagation()
+          }}
+          // The menu moves focus to its first item when focus enters it.
+          onFocus={event => event.stopPropagation()}
+        >
           <Calendar
-            mode="single"
             captionLayout="dropdown"
-            selected={value ? new Date(value) : undefined}
-            onSelect={date => onSelect(date?.getTime().toString() ?? "")}
+            value={value ? toCalendarValue(new Date(value)) : null}
+            onChange={date =>
+              onSelect(date.toDate(getLocalTimeZone()).getTime().toString())
+            }
           />
-        </CommandPanel>
+        </Header>
       )
 
     default: {
@@ -718,9 +753,9 @@ function FilterValueSelector<TData extends RowData>({
       return (
         <CommandGroup>
           <CommandItem
-            value={value}
-            onSelect={() => onSelect(value)}
-            disabled={isEmpty}
+            textValue={value}
+            onAction={() => onSelect(value)}
+            isDisabled={isEmpty}
           >
             {isEmpty ? (
               <>
@@ -817,31 +852,34 @@ function onFilterInputRender<TData extends RowData>({
     }
 
     case FILTER_VARIANTS.BOOLEAN: {
-      const inputListboxId = `${inputId}-listbox`
-
       return (
         <Select
-          open={showValueSelector}
+          aria-label={`${column.columnDef.meta?.label} boolean filter`}
+          isOpen={showValueSelector}
           onOpenChange={setShowValueSelector}
           value={typeof filter.value === "string" ? filter.value : "true"}
-          onValueChange={(value: string | null) =>
-            // The value type allows null (Base UI); skip null and empty
-            value && onFilterUpdate(filter.filterId, { value })
+          onChange={key =>
+            // The key is null when nothing is selected; skip null and empty
+            key && onFilterUpdate(filter.filterId, { value: String(key) })
           }
-          // Spread so it type-checks against Radix too: Base UI reads the
-          // closed trigger's label only from `items`, Radix ignores the prop.
-          {...{ items: dataTableConfig.booleanValues }}
         >
           <SelectTrigger
             id={inputId}
-            aria-controls={inputListboxId}
             className="rounded-none bg-transparent px-1.5 py-0.5 [&_svg]:hidden"
           >
-            <SelectValue placeholder={filter.value ? "True" : "False"} />
+            <SelectValue>
+              {({ isPlaceholder, defaultChildren }) =>
+                isPlaceholder
+                  ? filter.value
+                    ? "True"
+                    : "False"
+                  : defaultChildren
+              }
+            </SelectValue>
           </SelectTrigger>
-          <SelectContent id={inputListboxId}>
+          <SelectContent>
             {dataTableConfig.booleanValues.map(option => (
-              <SelectItem key={option.value} value={option.value}>
+              <SelectItem key={option.value} id={option.value}>
                 {option.label}
               </SelectItem>
             ))}
@@ -864,17 +902,16 @@ function onFilterInputRender<TData extends RowData>({
       )
 
       return (
-        <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-          <PopoverTrigger
-            render={
-              <Button
-                id={inputId}
-                aria-controls={inputListboxId}
-                variant="ghost"
-                size="sm"
-                className="h-full min-w-16 rounded-none border border-input px-1.5 font-normal dark:bg-input/30"
-              />
-            }
+        <PopoverTrigger
+          isOpen={showValueSelector}
+          onOpenChange={setShowValueSelector}
+        >
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            variant="ghost"
+            size="sm"
+            className="h-full min-w-16 rounded-none border border-input px-1.5 font-normal dark:bg-input/30"
           >
             {selectedOptions.length === 0 ? (
               filter.variant === FILTER_VARIANTS.MULTI_SELECT ? (
@@ -903,54 +940,60 @@ function onFilterInputRender<TData extends RowData>({
                 </span>
               </>
             )}
-          </PopoverTrigger>
-          <PopoverContent
-            id={inputListboxId}
-            align="start"
-            className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
-          >
-            <Command>
-              <CommandInput
-                aria-label="Search options..."
-                placeholder="Search options..."
-              />
-              <CommandList>
-                <CommandEmpty>No options found.</CommandEmpty>
-                <CommandGroup>
-                  {options.map((option: Option) => (
-                    <CommandItem
-                      key={option.value}
-                      value={option.value}
-                      onSelect={() => {
-                        const value =
-                          filter.variant === FILTER_VARIANTS.MULTI_SELECT
-                            ? selectedValues.includes(option.value)
-                              ? selectedValues.filter(v => v !== option.value)
-                              : [...selectedValues, option.value]
-                            : option.value
-                        onFilterUpdate(filter.filterId, { value })
-                      }}
-                    >
-                      {option.icon && <option.icon />}
-                      <span className="truncate">{option.label}</span>
-                      {filter.variant === FILTER_VARIANTS.MULTI_SELECT && (
-                        <Check
-                          className={cn(
-                            "ml-auto",
-                            selectedValues.includes(option.value)
-                              ? "opacity-100"
-                              : "opacity-0",
-                          )}
-                        />
-                      )}
-                      <span data-slot="command-shortcut" hidden />
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
+          </Button>
+          <Popover placement="bottom start" className="w-48 p-0">
+            {/* React Aria's popover takes no `id`; it goes on a wrapper. */}
+            <div id={inputListboxId} className="contents">
+              <Command>
+                <CommandInput
+                  aria-label="Search options..."
+                  placeholder="Search options..."
+                />
+                <CommandList
+                  aria-label="Suggestions"
+                  // cmdk never closed its popover; it stays open to pick more.
+                  shouldCloseOnSelect={false}
+                  renderEmptyState={() => (
+                    <CommandEmpty>No options found.</CommandEmpty>
+                  )}
+                >
+                  <CommandGroup>
+                    {options.map((option: Option) => (
+                      <CommandItem
+                        key={option.value}
+                        // Filters on the option's value, as cmdk did.
+                        textValue={option.value}
+                        onAction={() => {
+                          const value =
+                            filter.variant === FILTER_VARIANTS.MULTI_SELECT
+                              ? selectedValues.includes(option.value)
+                                ? selectedValues.filter(v => v !== option.value)
+                                : [...selectedValues, option.value]
+                              : option.value
+                          onFilterUpdate(filter.filterId, { value })
+                        }}
+                      >
+                        {option.icon && <option.icon />}
+                        <span className="truncate">{option.label}</span>
+                        {filter.variant === FILTER_VARIANTS.MULTI_SELECT && (
+                          <Check
+                            className={cn(
+                              "ml-auto",
+                              selectedValues.includes(option.value)
+                                ? "opacity-100"
+                                : "opacity-0",
+                            )}
+                          />
+                        )}
+                        <span data-slot="command-shortcut" hidden />
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </div>
+          </Popover>
+        </PopoverTrigger>
       )
     }
 
@@ -972,71 +1015,77 @@ function onFilterInputRender<TData extends RowData>({
             : "Pick date..."
 
       return (
-        <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
-          <PopoverTrigger
-            render={
-              <Button
-                id={inputId}
-                aria-controls={inputListboxId}
-                variant="ghost"
-                size="sm"
-                className={cn(
-                  "h-full rounded-none border border-input px-1.5 font-normal dark:bg-input/30",
-                  !filter.value && "text-muted-foreground",
-                )}
-              />
-            }
+        <PopoverTrigger
+          isOpen={showValueSelector}
+          onOpenChange={setShowValueSelector}
+        >
+          <Button
+            id={inputId}
+            aria-controls={inputListboxId}
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-full rounded-none border border-input px-1.5 font-normal dark:bg-input/30",
+              !filter.value && "text-muted-foreground",
+            )}
           >
             <CalendarIcon className="size-3.5" />
             <span className="truncate">{displayValue}</span>
-          </PopoverTrigger>
-          <PopoverContent
-            id={inputListboxId}
-            align="start"
-            className="w-auto origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
-          >
-            {filter.operator === FILTER_OPERATORS.BETWEEN ? (
-              <Calendar
-                mode={FILTER_VARIANTS.RANGE}
-                captionLayout="dropdown"
-                selected={
-                  dateValue.length === 2
-                    ? {
-                        from: new Date(Number(dateValue[0])),
-                        to: new Date(Number(dateValue[1])),
-                      }
-                    : {
-                        from: new Date(),
-                        to: new Date(),
-                      }
-                }
-                onSelect={date => {
-                  onFilterUpdate(filter.filterId, {
-                    value: date
-                      ? [
-                          (date.from?.getTime() ?? "").toString(),
-                          (date.to?.getTime() ?? "").toString(),
-                        ]
-                      : [],
-                  })
-                }}
-              />
-            ) : (
-              <Calendar
-                mode="single"
-                captionLayout="dropdown"
-                selected={
-                  dateValue[0] ? new Date(Number(dateValue[0])) : undefined
-                }
-                onSelect={date => {
-                  onFilterUpdate(filter.filterId, {
-                    value: (date?.getTime() ?? "").toString(),
-                  })
-                }}
-              />
-            )}
-          </PopoverContent>
-        </Popover>
+          </Button>
+          <Popover placement="bottom start" className="w-auto p-0">
+            <div id={inputListboxId} className="contents">
+              {filter.operator === FILTER_OPERATORS.BETWEEN ? (
+                <RangeCalendar
+                  captionLayout="dropdown"
+                  value={
+                    dateValue.length === 2
+                      ? {
+                          start: toCalendarValue(
+                            new Date(Number(dateValue[0])),
+                          ),
+                          end: toCalendarValue(new Date(Number(dateValue[1]))),
+                        }
+                      : {
+                          start: toCalendarValue(new Date()),
+                          end: toCalendarValue(new Date()),
+                        }
+                  }
+                  onChange={range => {
+                    onFilterUpdate(filter.filterId, {
+                      value: [
+                        range.start
+                          .toDate(getLocalTimeZone())
+                          .getTime()
+                          .toString(),
+                        range.end
+                          .toDate(getLocalTimeZone())
+                          .getTime()
+                          .toString(),
+                      ],
+                    })
+                  }}
+                />
+              ) : (
+                <Calendar
+                  captionLayout="dropdown"
+                  value={
+                    dateValue[0]
+                      ? toCalendarValue(new Date(Number(dateValue[0])))
+                      : null
+                  }
+                  onChange={date => {
+                    onFilterUpdate(filter.filterId, {
+                      value: date
+                        .toDate(getLocalTimeZone())
+                        .getTime()
+                        .toString(),
+                    })
+                  }}
+                />
+              )}
+            </div>
+          </Popover>
+        </PopoverTrigger>
       )
     }
 

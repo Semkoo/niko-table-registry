@@ -14,20 +14,17 @@
 import React from "react"
 import type { RowData } from "@tanstack/react-table"
 import { CircleHelp, Filter, FilterX } from "lucide-react"
+import { Header } from "react-aria-components"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import {
   TableFacetedFilter,
   TableFacetedFilterContent,
@@ -38,6 +35,11 @@ import { useGeneratedOptionsForColumn } from "../hooks/use-generated-options"
 import { extractFilterSelectedValues } from "../lib/build-faceted-options"
 import { formatLabel } from "../lib/format"
 import type { DataTableColumn, DataTableInstance, Option } from "../types"
+
+/** Keeps typing and arrows in the filter's own controls; Escape still closes. */
+function stopMenuKeys(event: React.KeyboardEvent) {
+  if (event.key !== "Escape") event.stopPropagation()
+}
 
 /**
  * A standard filter trigger button (Funnel icon).
@@ -121,19 +123,23 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>{labelText}</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
+          <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+            <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+            <Tooltip placement="right">
               {tooltipText}
               {derivedTitle && ` - ${derivedTitle}`}
-            </TooltipContent>
-          </Tooltip>
+            </Tooltip>
+          </TooltipTrigger>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
+        {/* Plain content, not an item: React Aria renders only menu nodes in a
+            menu, so it rides in a Header. */}
+        <Header
+          role="presentation"
+          onKeyDown={stopMenuKeys}
+          onKeyUp={stopMenuKeys}
+          // The menu moves focus to its first item when focus enters it.
+          onFocus={event => event.stopPropagation()}
+        >
           <TableFacetedFilterContent
             title={derivedTitle}
             options={options}
@@ -142,7 +148,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             onReset={onReset}
             multiple={multiple}
           />
-        </DropdownMenuPanel>
+        </Header>
       </DropdownMenuGroup>
     </>
   )

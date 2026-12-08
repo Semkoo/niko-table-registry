@@ -38,14 +38,13 @@ import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -130,15 +129,15 @@ function useCustomerColumns(rowMenu: React.ReactNode) {
         header: ({ table }) => (
           <Checkbox
             // Plain boolean: Radix and Base UI checkboxes take indeterminate differently.
-            checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+            isSelected={table.getIsAllPageRowsSelected()}
+            onChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all customers on this page"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
+            isSelected={row.getIsSelected()}
+            onChange={value => row.toggleSelected(!!value)}
             aria-label={`Select ${row.original.name}`}
           />
         ),
@@ -280,25 +279,21 @@ function useCustomerColumns(rowMenu: React.ReactNode) {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label={`Open actions for ${row.original.name}`}
-                  />
-                }
+            <DropdownMenuTrigger>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-8"
+                aria-label={`Open actions for ${row.original.name}`}
               >
                 <MoreHorizontal className="size-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              </Button>
+              <DropdownMenu placement="bottom end">
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
                   {rowMenu}
                 </DataTableRowMenuScope>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </DropdownMenu>
+            </DropdownMenuTrigger>
           </div>
         ),
       },
@@ -322,7 +317,7 @@ function CustomersHeader({ onAddCustomer }: { onAddCustomer: () => void }) {
       </div>
       <div className="flex items-center gap-2">
         <DataTableExportButton filename="customers" useHeaderLabels />
-        <Button size="sm" onClick={onAddCustomer}>
+        <Button size="sm" onPress={onAddCustomer}>
           <UserPlus className="size-4" aria-hidden="true" />
           Add customer
         </Button>
@@ -346,7 +341,7 @@ function CustomersSelectionBar({
       <Button
         size="sm"
         variant="outline"
-        onClick={() => {
+        onPress={() => {
           onAction(`Emailed ${selected.length} customers`)
           table.resetRowSelection()
         }}

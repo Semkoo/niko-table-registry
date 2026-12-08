@@ -19,9 +19,10 @@
 import type { ColumnSort, RowData } from "@tanstack/react-table"
 import { ArrowDownUp, Trash2, CircleHelp } from "lucide-react"
 import * as React from "react"
+import type { KeyboardEvent } from "react-aria-components"
 
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -29,24 +30,16 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/command"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
@@ -60,7 +53,7 @@ import { ChevronsUpDown, Grip } from "lucide-react"
 
 // Import sort labels from TableColumnHeader for consistency
 import { SORT_LABELS } from "../config/data-table"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { FILTER_VARIANTS, TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableInstance } from "../types"
 interface TableSortItemProps {
@@ -89,7 +82,6 @@ function TableSortItem({
   const sortItemId = getSortItemId(menuId, sort.id)
   const fieldListboxId = `${sortItemId}-field-listbox`
   const fieldTriggerId = `${sortItemId}-field-trigger`
-  const directionListboxId = `${sortItemId}-direction-listbox`
 
   const [showFieldSelector, setShowFieldSelector] = React.useState(false)
   const [showDirectionSelector, setShowDirectionSelector] =
@@ -132,82 +124,77 @@ function TableSortItem({
       className="flex items-center gap-2"
       onKeyDown={onItemKeyDown}
     >
-      <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
-        <PopoverTrigger
-          render={
-            <Button
-              id={fieldTriggerId}
-              aria-controls={fieldListboxId}
-              variant="outline"
-              className="w-44 justify-between rounded font-normal"
-            />
-          }
+      <PopoverTrigger
+        isOpen={showFieldSelector}
+        onOpenChange={setShowFieldSelector}
+      >
+        <Button
+          id={fieldTriggerId}
+          aria-controls={fieldListboxId}
+          variant="outline"
+          className="w-44 justify-between rounded font-normal"
         >
           <span className="truncate">{columnLabels.get(sort.id)}</span>
           <ChevronsUpDown className="opacity-50" />
-        </PopoverTrigger>
-        <PopoverContent
-          id={fieldListboxId}
-          className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
-        >
-          <Command>
-            <CommandInput
-              aria-label="Search fields..."
-              placeholder="Search fields..."
-            />
-            <CommandList>
-              <CommandEmpty>No fields found.</CommandEmpty>
-              <CommandGroup>
-                {columns.map(column => (
-                  <CommandItem
-                    key={column.id}
-                    value={column.id}
-                    onSelect={value => {
-                      onSortUpdate(sort.id, { id: value })
-                      // The row is keyed by field, so it re-mounts: move
-                      // focus to the new row's trigger, not the body.
-                      requestAnimationFrame(() =>
-                        document
-                          .getElementById(
-                            `${getSortItemId(menuId, value)}-field-trigger`,
-                          )
-                          ?.focus(),
-                      )
-                    }}
-                  >
-                    <span className="truncate">{column.label}</span>
-                    <span data-slot="command-shortcut" hidden />
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
-        </PopoverContent>
-      </Popover>
+        </Button>
+        <Popover className="w-[var(--trigger-width)] p-0">
+          <div id={fieldListboxId} className="contents">
+            <Command>
+              <CommandInput
+                aria-label="Search fields..."
+                placeholder="Search fields..."
+              />
+              <CommandList
+                aria-label="Suggestions"
+                shouldCloseOnSelect={false}
+                renderEmptyState={() => (
+                  <CommandEmpty>No fields found.</CommandEmpty>
+                )}
+              >
+                <CommandGroup>
+                  {columns.map(column => (
+                    <CommandItem
+                      key={column.id}
+                      textValue={column.id}
+                      onAction={() => {
+                        const value = column.id
+                        onSortUpdate(sort.id, { id: value })
+                        // The row is keyed by field, so it re-mounts: move
+                        // focus to the new row's trigger, not the body.
+                        requestAnimationFrame(() =>
+                          document
+                            .getElementById(
+                              `${getSortItemId(menuId, value)}-field-trigger`,
+                            )
+                            ?.focus(),
+                        )
+                      }}
+                    >
+                      <span className="truncate">{column.label}</span>
+                      <span data-slot="command-shortcut" hidden />
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </div>
+        </Popover>
+      </PopoverTrigger>
       <Select
-        open={showDirectionSelector}
+        isOpen={showDirectionSelector}
         onOpenChange={setShowDirectionSelector}
         value={sort.desc ? "desc" : "asc"}
-        // Spread so it type-checks against Radix too: Base UI reads the
-        // closed trigger's label only from `items`, Radix ignores the prop.
-        {...{ items: labels }}
-        onValueChange={(value: string | null) =>
-          // The value type allows null (Base UI); skip null and empty
-          value && onSortUpdate(sort.id, { desc: value === "desc" })
+        onChange={key =>
+          // The key type allows null; skip it
+          key !== null && onSortUpdate(sort.id, { desc: key === "desc" })
         }
       >
-        <SelectTrigger
-          aria-controls={directionListboxId}
-          className="h-8 w-24 rounded data-size:h-8"
-        >
+        <SelectTrigger className="h-8 w-24 rounded data-size:h-8">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent
-          id={directionListboxId}
-          className="min-w-[var(--radix-select-trigger-width,var(--anchor-width))] origin-[var(--radix-select-content-transform-origin,var(--transform-origin))]"
-        >
-          <SelectItem value="asc">{labels.asc}</SelectItem>
-          <SelectItem value="desc">{labels.desc}</SelectItem>
+        <SelectContent className="min-w-[var(--trigger-width)]">
+          <SelectItem id="asc">{labels.asc}</SelectItem>
+          <SelectItem id="desc">{labels.desc}</SelectItem>
         </SelectContent>
       </Select>
       <Button
@@ -215,7 +202,7 @@ function TableSortItem({
         variant="outline"
         size="icon"
         className="size-8 shrink-0 rounded"
-        onClick={() => onSortRemove(sort.id)}
+        onPress={() => onSortRemove(sort.id)}
       >
         <Trash2 />
       </Button>
@@ -234,7 +221,7 @@ function TableSortItem({
 
 export interface TableSortMenuProps<
   TData extends RowData,
-> extends React.ComponentProps<typeof PopoverContent> {
+> extends React.ComponentProps<typeof Popover> {
   table: DataTableInstance<TData>
   debounceMs?: number
   throttleMs?: number
@@ -375,14 +362,18 @@ export function TableSortMenu<TData extends RowData>({
 
   // Trigger button keyboard shortcuts (Backspace/Delete to reset)
   const onTriggerKeyDown = React.useCallback(
-    (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    (event: KeyboardEvent) => {
       if (
         ["backspace", "delete"].includes(event.key.toLowerCase()) &&
         sorting.length > 0
       ) {
         event.preventDefault()
         onSortingReset()
+        return
       }
+      // React Aria stops every key the button handles; let the rest bubble
+      // (the S shortcut listens on window).
+      event.continuePropagation()
     },
     [sorting.length, onSortingReset],
   )
@@ -397,16 +388,12 @@ export function TableSortMenu<TData extends RowData>({
       onValueChange={onSortingChange}
       getItemValue={item => item.id}
     >
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          render={
-            <Button
-              variant="outline"
-              size="sm"
-              onKeyDown={onTriggerKeyDown}
-              className={className}
-            />
-          }
+      <PopoverTrigger isOpen={open} onOpenChange={setOpen}>
+        <Button
+          variant="outline"
+          size="sm"
+          onKeyDown={onTriggerKeyDown}
+          className={className}
         >
           <ArrowDownUp />
           Sort
@@ -418,11 +405,11 @@ export function TableSortMenu<TData extends RowData>({
               {sorting.length}
             </Badge>
           )}
-        </PopoverTrigger>
-        <PopoverContent
+        </Button>
+        <Popover
           aria-labelledby={labelId}
           aria-describedby={descriptionId}
-          className="flex w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] flex-col gap-3.5 p-4 sm:min-w-[380px]"
+          className="flex w-fit max-w-[calc(100vw-24px)] flex-col gap-3.5 p-4 sm:min-w-[380px]"
           {...props}
         >
           <div className="flex flex-col gap-1">
@@ -431,19 +418,15 @@ export function TableSortMenu<TData extends RowData>({
                 {sorting.length > 0 ? "Sort by" : "No sorting applied"}
               </h4>
               {sorting.length > 1 && (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <CircleHelp
-                        tabIndex={-1}
-                        className="size-3.5 cursor-help text-muted-foreground"
-                      />
-                    }
+                <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+                  <CircleHelp
+                    tabIndex={-1}
+                    className="size-3.5 cursor-help text-muted-foreground"
                   />
-                  <TooltipContent side="right">
+                  <Tooltip placement="right">
                     The order of fields determines sort priority
-                  </TooltipContent>
-                </Tooltip>
+                  </Tooltip>
+                </TooltipTrigger>
               )}
             </div>
             <p
@@ -483,8 +466,8 @@ export function TableSortMenu<TData extends RowData>({
                 size="sm"
                 className="rounded"
                 ref={addButtonRef}
-                onClick={onSortAdd}
-                disabled={columns.length === 0}
+                onPress={onSortAdd}
+                isDisabled={columns.length === 0}
               >
                 Add sort
               </Button>
@@ -494,14 +477,14 @@ export function TableSortMenu<TData extends RowData>({
                 variant="outline"
                 size="sm"
                 className="rounded"
-                onClick={onSortingReset}
+                onPress={onSortingReset}
               >
                 Reset sorting
               </Button>
             )}
           </div>
-        </PopoverContent>
-      </Popover>
+        </Popover>
+      </PopoverTrigger>
       <SortableOverlay>
         <div className="flex items-center gap-2">
           <div className="h-8 w-[180px] rounded-sm bg-primary/10" />

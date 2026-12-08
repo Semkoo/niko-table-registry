@@ -3,16 +3,15 @@
 import * as React from "react"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/niko-table/adapters/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import {
   Sheet,
-  SheetContent,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@/components/niko-table/adapters/sheet"
+} from "@/components/ui/sheet"
 import { Check, Copy, Mail } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Customer } from "./customers-data"
@@ -58,7 +57,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       size="icon"
       className="size-6"
       aria-label={label}
-      onClick={() => {
+      onPress={() => {
         void navigator.clipboard?.writeText(value)
         setCopied(true)
         setTimeout(() => setCopied(false), 1500)
@@ -80,92 +79,94 @@ export function CustomerSheet({
   onCancelSubscription: (customer: Customer) => void
 }) {
   return (
-    <Sheet open={customer !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
-        {customer && (
-          <>
-            <SheetHeader className="flex-row items-center gap-3 border-b">
-              <Avatar className="size-10">
-                <AvatarFallback>{initials(customer.name)}</AvatarFallback>
-              </Avatar>
-              <div className="flex min-w-0 flex-col">
-                <SheetTitle className="truncate">{customer.name}</SheetTitle>
-                <SheetDescription className="flex items-center gap-2 capitalize">
-                  <span
-                    className={cn(
-                      "size-2 rounded-full",
-                      statusDot[customer.status],
-                    )}
-                    aria-hidden="true"
-                  />
-                  {customer.status} · {customer.plan} plan
-                </SheetDescription>
-              </div>
-            </SheetHeader>
-
-            <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
-              <DetailSection title="Subscription">
-                <DetailRow label="Plan">
-                  <Badge variant="secondary" className="capitalize">
-                    {customer.plan}
-                  </Badge>
-                </DetailRow>
-                <DetailRow label="MRR">
-                  <span className="tabular-nums">
-                    {customer.status === "active"
-                      ? `${money.format(customer.mrr)} (${customer.mrrChange >= 0 ? "+" : ""}${customer.mrrChange}%)`
-                      : "—"}
-                  </span>
-                </DetailRow>
-                <DetailRow label="Seats">
-                  <div className="flex w-36 flex-col items-end gap-1">
-                    <span className="tabular-nums">
-                      {customer.seatsUsed} of {customer.seatsTotal} used
-                    </span>
-                    <Progress
-                      value={(customer.seatsUsed / customer.seatsTotal) * 100}
-                      className="h-1.5"
-                      aria-label="Seats used"
-                    />
-                  </div>
-                </DetailRow>
-                <DetailRow label="Customer since">
-                  {formatDate(customer.signedUp)}
-                </DetailRow>
-              </DetailSection>
-
-              <DetailSection title="Account">
-                <DetailRow label="Customer ID">
-                  <span className="flex items-center gap-1 font-mono text-xs">
-                    {customer.id}
-                    <CopyButton value={customer.id} label="Copy customer ID" />
-                  </span>
-                </DetailRow>
-                <DetailRow label="Email">{customer.email}</DetailRow>
-                <DetailRow label="Region">{customer.region}</DetailRow>
-              </DetailSection>
+    <Sheet
+      isOpen={customer !== null}
+      onOpenChange={onOpenChange}
+      className="flex w-full flex-col gap-0 sm:max-w-md"
+    >
+      {customer && (
+        <>
+          <SheetHeader className="flex-row items-center gap-3 border-b">
+            <Avatar className="size-10">
+              <AvatarFallback>{initials(customer.name)}</AvatarFallback>
+            </Avatar>
+            <div className="flex min-w-0 flex-col">
+              <SheetTitle className="truncate">{customer.name}</SheetTitle>
+              <SheetDescription className="flex items-center gap-2 capitalize">
+                <span
+                  className={cn(
+                    "size-2 rounded-full",
+                    statusDot[customer.status],
+                  )}
+                  aria-hidden="true"
+                />
+                {customer.status} · {customer.plan} plan
+              </SheetDescription>
             </div>
+          </SheetHeader>
 
-            <SheetFooter className="flex-row justify-between border-t">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={customer.status === "churned"}
-                onClick={() => onCancelSubscription(customer)}
-              >
-                Cancel subscription
-              </Button>
-              <a
-                href={`mailto:${customer.email}`}
-                className={buttonVariants({ size: "sm" })}
-              >
-                <Mail className="size-4" aria-hidden="true" />
-                Email
-              </a>
-            </SheetFooter>
-          </>
-        )}
-      </SheetContent>
+          <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-4">
+            <DetailSection title="Subscription">
+              <DetailRow label="Plan">
+                <Badge variant="secondary" className="capitalize">
+                  {customer.plan}
+                </Badge>
+              </DetailRow>
+              <DetailRow label="MRR">
+                <span className="tabular-nums">
+                  {customer.status === "active"
+                    ? `${money.format(customer.mrr)} (${customer.mrrChange >= 0 ? "+" : ""}${customer.mrrChange}%)`
+                    : "—"}
+                </span>
+              </DetailRow>
+              <DetailRow label="Seats">
+                <div className="flex w-36 flex-col items-end gap-1">
+                  <span className="tabular-nums">
+                    {customer.seatsUsed} of {customer.seatsTotal} used
+                  </span>
+                  <Progress
+                    value={(customer.seatsUsed / customer.seatsTotal) * 100}
+                    className="h-1.5"
+                    aria-label="Seats used"
+                  />
+                </div>
+              </DetailRow>
+              <DetailRow label="Customer since">
+                {formatDate(customer.signedUp)}
+              </DetailRow>
+            </DetailSection>
+
+            <DetailSection title="Account">
+              <DetailRow label="Customer ID">
+                <span className="flex items-center gap-1 font-mono text-xs">
+                  {customer.id}
+                  <CopyButton value={customer.id} label="Copy customer ID" />
+                </span>
+              </DetailRow>
+              <DetailRow label="Email">{customer.email}</DetailRow>
+              <DetailRow label="Region">{customer.region}</DetailRow>
+            </DetailSection>
+          </div>
+
+          <SheetFooter className="flex-row justify-between border-t">
+            <Button
+              variant="outline"
+              size="sm"
+              isDisabled={customer.status === "churned"}
+              onPress={() => onCancelSubscription(customer)}
+            >
+              Cancel subscription
+            </Button>
+            <a
+              href={`mailto:${customer.email}`}
+              className={buttonVariants({ size: "sm" })}
+            >
+              <Mail className="size-4" aria-hidden="true" />
+              Email
+            </a>
+          </SheetFooter>
+        </>
+      )}
     </Sheet>
   )
 }

@@ -13,35 +13,32 @@
  */
 import React from "react"
 import { CircleHelp, SlidersHorizontal } from "lucide-react"
+import { Header } from "react-aria-components"
 
 import {
   DropdownMenuSeparator,
-  DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/dropdown-menu"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Button } from "@/components/niko-table/adapters/button"
-import { Slider } from "@/components/niko-table/adapters/slider"
+import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
 import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 type RangeValue = [number, number]
+
+/** Keeps typing and arrows in the filter's own controls; Escape still closes. */
+function stopMenuKeys(event: React.KeyboardEvent) {
+  if (event.key !== "Escape") event.stopPropagation()
+}
 
 function parseValuesAsNumbers(value: unknown): RangeValue | undefined {
   if (
@@ -238,119 +235,120 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuGroup>
-        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-          <span>{labelText}</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
-              {tooltipText}
-              {derivedTitle && ` - ${derivedTitle}`}
-            </TooltipContent>
+      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+        <span>{labelText}</span>
+        <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+          <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+          <Tooltip placement="right">
+            {tooltipText}
+            {derivedTitle && ` - ${derivedTitle}`}
           </Tooltip>
-        </DropdownMenuLabel>
-        <DropdownMenuPanel>
-          <div className="px-2 py-2">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
-                <Label htmlFor={`${id}-from`} className="sr-only">
-                  From
-                </Label>
-                <div className="relative flex-1">
-                  <Input
-                    key={`${id}-from-${range[0]}`}
-                    id={`${id}-from`}
-                    type="number"
-                    aria-label={`${derivedTitle} minimum value`}
-                    aria-valuemin={min}
-                    aria-valuemax={max}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder={min.toString()}
-                    min={min}
-                    max={max}
-                    defaultValue={String(range[0])}
-                    onChange={event =>
-                      onRangeValueChange(String(event.target.value), true)
-                    }
-                    className={cn("h-8 w-full", unit && "pr-8")}
-                  />
-                  {unit && (
-                    <span className="absolute top-0 right-0 bottom-0 mt-0.5 mr-0.5 flex h-7 items-center rounded-r-md bg-accent px-2 text-sm text-muted-foreground">
-                      {unit}
-                    </span>
-                  )}
-                </div>
-                <Label htmlFor={`${id}-to`} className="sr-only">
-                  to
-                </Label>
-                <div className="relative flex-1">
-                  <Input
-                    key={`${id}-to-${range[1]}`}
-                    id={`${id}-to`}
-                    type="number"
-                    aria-label={`${derivedTitle} maximum value`}
-                    aria-valuemin={min}
-                    aria-valuemax={max}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder={max.toString()}
-                    min={min}
-                    max={max}
-                    defaultValue={String(range[1])}
-                    onChange={event =>
-                      onRangeValueChange(String(event.target.value))
-                    }
-                    className={cn("h-8 w-full", unit && "pr-8")}
-                  />
-                  {unit && (
-                    <span className="absolute top-0 right-0 bottom-0 mt-0.5 mr-0.5 flex h-7 items-center rounded-r-md bg-accent px-2 text-sm text-muted-foreground">
-                      {unit}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <Label
-                id={`${id}-slider-label`}
-                htmlFor={`${id}-slider`}
-                className="sr-only"
-              >
-                {derivedTitle} slider
+        </TooltipTrigger>
+      </DropdownMenuLabel>
+      {/* Plain content, not an item: React Aria renders only menu nodes in a
+          menu, so it rides in a Header. No DropdownMenuGroup around it: the
+          standalone menu below shows these options outside a menu, where a
+          group cannot render (a label and a Header can). */}
+      <Header
+        role="presentation"
+        onKeyDown={stopMenuKeys}
+        onKeyUp={stopMenuKeys}
+        // The menu moves focus to its first item when focus enters it.
+        onFocus={event => event.stopPropagation()}
+      >
+        <div className="px-2 py-2">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Label htmlFor={`${id}-from`} className="sr-only">
+                From
               </Label>
-              <Slider
-                id={`${id}-slider`}
-                // Names the thumbs: a label's `for` can't point at a slider. Base UI
-                // passes aria-labelledby on to each thumb; React Aria points each
-                // thumb at the group, which only its aria-label names. The group role
-                // lets the root carry a name on Radix UI, whose root has no role (the
-                // other bases' roots are groups already).
-                role="group"
-                aria-labelledby={`${id}-slider-label`}
-                aria-label={`${derivedTitle} slider`}
-                min={min}
-                max={max}
-                step={step}
-                value={range}
-                onValueChange={onSliderValueChange}
-                className="w-full"
-              />
-              <Button
-                aria-label={`Clear ${derivedTitle} filter`}
-                variant="outline"
-                size="sm"
-                onClick={onReset}
-                className="w-full"
-              >
-                Clear
-              </Button>
+              <div className="relative flex-1">
+                <Input
+                  key={`${id}-from-${range[0]}`}
+                  id={`${id}-from`}
+                  type="number"
+                  aria-label={`${derivedTitle} minimum value`}
+                  aria-valuemin={min}
+                  aria-valuemax={max}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder={min.toString()}
+                  min={min}
+                  max={max}
+                  defaultValue={String(range[0])}
+                  onChange={event =>
+                    onRangeValueChange(String(event.target.value), true)
+                  }
+                  className={cn("h-8 w-full", unit && "pr-8")}
+                />
+                {unit && (
+                  <span className="absolute top-0 right-0 bottom-0 mt-0.5 mr-0.5 flex h-7 items-center rounded-r-md bg-accent px-2 text-sm text-muted-foreground">
+                    {unit}
+                  </span>
+                )}
+              </div>
+              <Label htmlFor={`${id}-to`} className="sr-only">
+                to
+              </Label>
+              <div className="relative flex-1">
+                <Input
+                  key={`${id}-to-${range[1]}`}
+                  id={`${id}-to`}
+                  type="number"
+                  aria-label={`${derivedTitle} maximum value`}
+                  aria-valuemin={min}
+                  aria-valuemax={max}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  placeholder={max.toString()}
+                  min={min}
+                  max={max}
+                  defaultValue={String(range[1])}
+                  onChange={event =>
+                    onRangeValueChange(String(event.target.value))
+                  }
+                  className={cn("h-8 w-full", unit && "pr-8")}
+                />
+                {unit && (
+                  <span className="absolute top-0 right-0 bottom-0 mt-0.5 mr-0.5 flex h-7 items-center rounded-r-md bg-accent px-2 text-sm text-muted-foreground">
+                    {unit}
+                  </span>
+                )}
+              </div>
             </div>
+            <Label
+              id={`${id}-slider-label`}
+              htmlFor={`${id}-slider`}
+              className="sr-only"
+            >
+              {derivedTitle} slider
+            </Label>
+            <Slider
+              id={`${id}-slider`}
+              // Names the thumbs: a label's `for` can't point at a slider. React
+              // Aria points each thumb at the group, which only its aria-label
+              // names.
+              aria-labelledby={`${id}-slider-label`}
+              aria-label={`${derivedTitle} slider`}
+              minValue={min}
+              maxValue={max}
+              step={step}
+              value={range}
+              onChange={onSliderValueChange}
+              className="w-full"
+            />
+            <Button
+              aria-label={`Clear ${derivedTitle} filter`}
+              variant="outline"
+              size="sm"
+              onPress={onReset}
+              className="w-full"
+            >
+              Clear
+            </Button>
           </div>
-        </DropdownMenuPanel>
-      </DropdownMenuGroup>
+        </div>
+      </Header>
     </>
   )
 }
@@ -384,32 +382,28 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
   className?: string
 }) {
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 transition-opacity dark:text-muted-foreground",
-              column.getIsFiltered() && "text-primary",
-              className,
-            )}
-          />
-        }
+    <PopoverTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity dark:text-muted-foreground",
+          column.getIsFiltered() && "text-primary",
+          className,
+        )}
       >
         <SlidersHorizontal className="size-3.5" />
         <span className="sr-only">Filter by range</span>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-52 p-0">
+      </Button>
+      <Popover placement="bottom end" className="w-52 p-0">
         <TableColumnSliderFilterOptions
           column={column}
           title={title}
           withSeparator={false}
           {...props}
         />
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

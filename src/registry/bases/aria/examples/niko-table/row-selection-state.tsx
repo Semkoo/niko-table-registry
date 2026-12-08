@@ -38,8 +38,8 @@ import {
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { exportTableToCSV } from "@/components/niko-table/filters/table-export-button"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Download, Trash2, UserSearch, SearchX } from "lucide-react"
 import {
@@ -162,11 +162,11 @@ function SelectionBar({
 
   return (
     <DataTableSelectionBar selectedCount={selectedCount} onClear={onClear}>
-      <Button size="sm" variant="outline" onClick={handleExport}>
+      <Button size="sm" variant="outline" onPress={handleExport}>
         <Download className="mr-2 h-4 w-4" />
         Export Selected
       </Button>
-      <Button size="sm" variant="destructive" onClick={handleDelete}>
+      <Button size="sm" variant="destructive" onPress={handleDelete}>
         <Trash2 className="mr-2 h-4 w-4" />
         Delete Selected
       </Button>
@@ -244,19 +244,19 @@ export default function RowSelectionStateExample() {
         size: 40, // Compact width for checkbox column
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
+            isSelected={table.getIsAllPageRowsSelected()}
+            isIndeterminate={
               table.getIsSomePageRowsSelected() &&
               !table.getIsAllPageRowsSelected()
             }
-            onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
+            onChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
           />
         ),
         cell: ({ row }) => (
           <Checkbox
-            checked={row.getIsSelected()}
-            onCheckedChange={value => row.toggleSelected(!!value)}
+            isSelected={row.getIsSelected()}
+            onChange={value => row.toggleSelected(!!value)}
             aria-label="Select row"
           />
         ),
@@ -383,7 +383,7 @@ export default function RowSelectionStateExample() {
             Live view of the row selection table state with customer data
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>
@@ -461,10 +461,10 @@ export default function RowSelectionStateExample() {
 
           {/* Selection Actions */}
           <div className="flex gap-2 border-t pt-4">
-            <Button variant="outline" size="sm" onClick={selectAllRows}>
+            <Button variant="outline" size="sm" onPress={selectAllRows}>
               Select All
             </Button>
-            <Button variant="outline" size="sm" onClick={selectNone}>
+            <Button variant="outline" size="sm" onPress={selectNone}>
               Select None
             </Button>
           </div>

@@ -12,35 +12,43 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import React from "react"
-import type { DateRange } from "react-day-picker"
+import {
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+} from "@internationalized/date"
 import { CircleHelp, CalendarIcon, CalendarX2 } from "lucide-react"
+import { Header } from "react-aria-components"
 
 import {
   DropdownMenuSeparator,
-  DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
-import { Button } from "@/components/niko-table/adapters/button"
+} from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar, RangeCalendar } from "@/components/ui/calendar"
+import { Button } from "@/components/ui/button"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+/** Same shape as react-day-picker's `DateRange`, which React Aria does not use. */
+type DateRange = { from: Date | undefined; to?: Date | undefined }
 type DateSelection = Date[] | DateRange
+
+/** A JS `Date` as React Aria's calendar value, in the user's time zone. */
+function toCalendarValue(date: Date | undefined) {
+  return date ? toCalendarDate(fromDate(date, getLocalTimeZone())) : null
+}
+
+/** Keeps typing and arrows in the filter's own controls; Escape still closes. */
+function stopMenuKeys(event: React.KeyboardEvent) {
+  if (event.key !== "Escape") event.stopPropagation()
+}
 
 function parseAsDate(timestamp: number | string | undefined): Date | undefined {
   if (!timestamp) return undefined
@@ -166,74 +174,82 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
     column.setFilterValue(undefined)
   }, [column])
 
+  const rangeStart = toCalendarValue((selectedDates as DateRange).from)
+  const rangeEnd = toCalendarValue((selectedDates as DateRange).to)
+  const rangeValue =
+    rangeStart && rangeEnd ? { start: rangeStart, end: rangeEnd } : null
+
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
-      <DropdownMenuGroup>
-        <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
-          <span>{labelText}</span>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
-              {tooltipText}
-              {derivedTitle && ` - ${derivedTitle}`}
-            </TooltipContent>
+      <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
+        <span>{labelText}</span>
+        <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+          <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+          <Tooltip placement="right">
+            {tooltipText}
+            {derivedTitle && ` - ${derivedTitle}`}
           </Tooltip>
-        </DropdownMenuLabel>
-        <DropdownMenuPanel>
-          <div className="px-2 py-2">
-            <Popover
-              open={showValueSelector}
-              onOpenChange={setShowValueSelector}
-            >
-              <PopoverTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={cn(
-                      "w-full justify-start rounded text-left font-normal",
-                      !columnFilterValue && "text-muted-foreground",
-                    )}
-                  />
-                }
-              >
-                <CalendarIcon />
-                <span className="truncate">{displayValue}</span>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="w-auto p-0">
-                {multiple ? (
-                  <Calendar
-                    mode="range"
-                    captionLayout="dropdown"
-                    selected={selectedDates as DateRange}
-                    onSelect={onSelect as (date: DateRange | undefined) => void}
-                  />
-                ) : (
-                  <Calendar
-                    mode="single"
-                    captionLayout="dropdown"
-                    selected={(selectedDates as Date[])[0]}
-                    onSelect={onSelect as (date: Date | undefined) => void}
-                  />
-                )}
-              </PopoverContent>
-            </Popover>
+        </TooltipTrigger>
+      </DropdownMenuLabel>
+      {/* Plain content, not an item: React Aria renders only menu nodes in a
+          menu, so it rides in a Header. No DropdownMenuGroup around it: the
+          standalone menu below shows these options outside a menu, where a
+          group cannot render (a label and a Header can). */}
+      <Header
+        role="presentation"
+        onKeyDown={stopMenuKeys}
+        onKeyUp={stopMenuKeys}
+        // The menu moves focus to its first item when focus enters it.
+        onFocus={event => event.stopPropagation()}
+      >
+        <div className="px-2 py-2">
+          <PopoverTrigger
+            isOpen={showValueSelector}
+            onOpenChange={setShowValueSelector}
+          >
             <Button
               variant="outline"
               size="sm"
-              onClick={onReset}
-              className="mt-2 w-full"
+              className={cn(
+                "w-full justify-start rounded text-left font-normal",
+                !columnFilterValue && "text-muted-foreground",
+              )}
             >
-              Clear
+              <CalendarIcon />
+              <span className="truncate">{displayValue}</span>
             </Button>
-          </div>
-        </DropdownMenuPanel>
-      </DropdownMenuGroup>
+            <Popover placement="bottom start" className="w-auto p-0">
+              {multiple ? (
+                <RangeCalendar
+                  captionLayout="dropdown"
+                  value={rangeValue}
+                  onChange={range =>
+                    onSelect({
+                      from: range.start.toDate(getLocalTimeZone()),
+                      to: range.end.toDate(getLocalTimeZone()),
+                    })
+                  }
+                />
+              ) : (
+                <Calendar
+                  captionLayout="dropdown"
+                  value={toCalendarValue((selectedDates as Date[])[0])}
+                  onChange={date => onSelect(date.toDate(getLocalTimeZone()))}
+                />
+              )}
+            </Popover>
+          </PopoverTrigger>
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={onReset}
+            className="mt-2 w-full"
+          >
+            Clear
+          </Button>
+        </div>
+      </Header>
     </>
   )
 }
@@ -266,19 +282,15 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
   className?: string
 }) {
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 transition-opacity dark:text-muted-foreground",
-              column.getIsFiltered() && "text-primary",
-              className,
-            )}
-          />
-        }
+    <PopoverTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity dark:text-muted-foreground",
+          column.getIsFiltered() && "text-primary",
+          className,
+        )}
       >
         {column.getIsFiltered() ? (
           <CalendarX2 className="size-3.5" />
@@ -286,16 +298,16 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
           <CalendarIcon className="size-3.5" />
         )}
         <span className="sr-only">Filter by date</span>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto p-0">
+      </Button>
+      <Popover placement="bottom end" className="w-auto p-0">
         <TableColumnDateFilterOptions
           column={column}
           title={title}
           withSeparator={false}
           {...props}
         />
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

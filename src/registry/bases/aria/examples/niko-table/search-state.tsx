@@ -30,7 +30,7 @@ import { DataTableSearchFilter } from "@/components/niko-table/components/data-t
 import { DataTableViewMenu } from "@/components/niko-table/components/data-table-view-menu"
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { UserSearch, SearchX } from "lucide-react"
 import {
   Card,
@@ -258,7 +258,7 @@ export default function SearchTableStateExample() {
         <div className="text-sm text-muted-foreground">
           {isLoading ? "Loading data..." : `Showing ${data.length} customers`}
         </div>
-        <Button onClick={handleRefresh} disabled={isLoading} size="sm">
+        <Button onPress={handleRefresh} isDisabled={isLoading} size="sm">
           {isLoading ? "Loading..." : "Refresh Data"}
         </Button>
       </div>
@@ -328,7 +328,7 @@ export default function SearchTableStateExample() {
             Live view of the search table state with loading and data management
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

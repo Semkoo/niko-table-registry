@@ -25,7 +25,7 @@ import { DataTableViewMenu } from "@/components/niko-table/components/data-table
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Loader2, ShoppingCart, SearchX } from "lucide-react"
 
@@ -202,16 +202,16 @@ export default function PaginationLoadingExample() {
           </div>
           <div className="flex gap-2">
             <Button
-              onClick={handleQuickRefresh}
-              disabled={showLoadingState}
+              onPress={handleQuickRefresh}
+              isDisabled={showLoadingState}
               size="sm"
               variant="outline"
             >
               Quick Refresh (500ms)
             </Button>
             <Button
-              onClick={handleSlowRefresh}
-              disabled={showLoadingState}
+              onPress={handleSlowRefresh}
+              isDisabled={showLoadingState}
               size="sm"
               variant="outline"
             >

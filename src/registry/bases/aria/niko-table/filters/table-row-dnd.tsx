@@ -36,7 +36,7 @@ import { CSS } from "@dnd-kit/utilities"
 import { GripVertical } from "lucide-react"
 
 import { TableRow } from "@/components/ui/table"
-import { Button } from "@/components/niko-table/adapters/button"
+import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 import type { DataTableInstance, DataTableRow } from "../types"
@@ -205,16 +205,19 @@ export function TableRowDragHandle({
   })
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className={cn("size-8 cursor-grab active:cursor-grabbing", className)}
+    <button
+      type="button"
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "size-8 cursor-grab active:cursor-grabbing",
+        className,
+      )}
       {...attributes}
       {...listeners}
     >
       <GripVertical className="size-4 text-muted-foreground" />
       <span className="sr-only">Drag to reorder</span>
-    </Button>
+    </button>
   )
 }
 

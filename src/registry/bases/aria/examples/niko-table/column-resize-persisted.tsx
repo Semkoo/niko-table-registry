@@ -12,7 +12,7 @@ import { DataTableColumnResize } from "@/components/niko-table/components/data-t
 import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 
 type Order = {
   id: string
@@ -140,7 +140,7 @@ export default function ColumnResizePersistedTable() {
           <code>localStorage</code>. On first load, before anything is saved,
           the columns fill the container width.
         </p>
-        <Button variant="outline" size="sm" onClick={resetColumnSizing}>
+        <Button variant="outline" size="sm" onPress={resetColumnSizing}>
           Reset widths
         </Button>
       </div>

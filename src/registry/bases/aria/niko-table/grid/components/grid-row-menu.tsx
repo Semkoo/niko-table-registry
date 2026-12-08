@@ -52,6 +52,7 @@ export function GridRowMenu() {
       {clipboard && (
         <>
           <RowMenuItem
+            textValue="Copy"
             onAction={clipboard.copySelection}
             isDisabled={!hasSelection}
           >
@@ -59,6 +60,7 @@ export function GridRowMenu() {
             Copy
           </RowMenuItem>
           <RowMenuItem
+            textValue="Cut"
             onAction={clipboard.cutSelection}
             isDisabled={!hasSelection}
           >
@@ -67,6 +69,7 @@ export function GridRowMenu() {
           </RowMenuItem>
           {clipboard.canPaste && (
             <RowMenuItem
+              textValue="Paste"
               onAction={clipboard.pasteFromClipboard}
               isDisabled={!hasSelection}
             >
@@ -77,21 +80,34 @@ export function GridRowMenu() {
           <RowMenuSeparator />
         </>
       )}
-      <RowMenuItem onAction={insertRowsAbove} isDisabled={!hasSelection}>
+      <RowMenuItem
+        textValue="Insert rows above"
+        onAction={insertRowsAbove}
+        isDisabled={!hasSelection}
+      >
         <ArrowUpToLine className="size-4" />
         Insert rows above
       </RowMenuItem>
-      <RowMenuItem onAction={insertRowsBelow} isDisabled={!hasSelection}>
+      <RowMenuItem
+        textValue="Insert rows below"
+        onAction={insertRowsBelow}
+        isDisabled={!hasSelection}
+      >
         <ArrowDownToLine className="size-4" />
         Insert rows below
       </RowMenuItem>
       <RowMenuSeparator />
-      <RowMenuItem onAction={clearSelection} isDisabled={!hasSelection}>
+      <RowMenuItem
+        textValue="Clear contents"
+        onAction={clearSelection}
+        isDisabled={!hasSelection}
+      >
         <Eraser className="size-4" />
         Clear contents
       </RowMenuItem>
       <RowMenuItem
         variant="destructive"
+        textValue="Delete rows"
         onAction={deleteSelectedRows}
         isDisabled={!hasSelection}
       >

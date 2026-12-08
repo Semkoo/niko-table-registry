@@ -12,9 +12,14 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import React from "react"
+import { Header } from "react-aria-components"
 
 import { cn } from "@/lib/utils"
-import { DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"
+
+/** Keeps typing and arrows in the filter's own controls; Escape still closes. */
+function stopMenuKeys(event: React.KeyboardEvent) {
+  if (event.key !== "Escape") event.stopPropagation()
+}
 
 /**
  * Wrapper for groups of column filters.
@@ -27,11 +32,18 @@ export function DataTableColumnFilter({
   className?: string
 }) {
   if (children) {
-    // Plain content, not an item: it sits in DataTableColumnActions' menu.
+    // Plain content, not an item: it sits in DataTableColumnActions' menu,
+    // where React Aria renders only menu nodes, so it rides in a Header.
     return (
-      <DropdownMenuPanel>
+      <Header
+        role="presentation"
+        onKeyDown={stopMenuKeys}
+        onKeyUp={stopMenuKeys}
+        // The menu moves focus to its first item when focus enters it.
+        onFocus={event => event.stopPropagation()}
+      >
         <div className={cn("flex items-center", className)}>{children}</div>
-      </DropdownMenuPanel>
+      </Header>
     )
   }
   return null

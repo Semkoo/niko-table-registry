@@ -10,7 +10,7 @@
  * Email) stay dirty and highlight via `failedRowIds`.
  */
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/data-table-row-context-menu-slot"
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
@@ -202,8 +202,8 @@ export function GridSave() {
             )}
             <Button
               size="sm"
-              onClick={onSave}
-              disabled={!changes.isDirty || save.phase === "saving"}
+              onPress={onSave}
+              isDisabled={!changes.isDirty || save.phase === "saving"}
             >
               {save.phase === "saving" ? (
                 <Loader2 className="size-4 animate-spin" />

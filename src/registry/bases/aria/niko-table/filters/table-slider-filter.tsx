@@ -18,16 +18,12 @@
 
 import { PlusCircle, XCircle } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
-import { Slider } from "@/components/niko-table/adapters/slider"
+import { Slider } from "@/components/ui/slider"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
@@ -220,8 +216,8 @@ export function TableSliderFilter<TData extends RowData>({
   )
 
   const onSliderValueChange = React.useCallback(
-    // Radix sliders emit number[]; Base UI emits number | readonly number[]
-    (value: RangeValue | number | readonly number[]) => {
+    // React Aria emits number | number[]
+    (value: number | number[]) => {
       if (Array.isArray(value) && value.length === 2) {
         applyFilterValue([value[0], value[1]])
       }
@@ -240,12 +236,8 @@ export function TableSliderFilter<TData extends RowData>({
   )
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button variant="outline" size="sm" className="h-8 border-dashed" />
-        }
-      >
+    <PopoverTrigger>
+      <Button variant="outline" size="sm" className="h-8 border-dashed">
         {columnFilterValue ? (
           <div
             role="button"
@@ -271,9 +263,9 @@ export function TableSliderFilter<TData extends RowData>({
             {unit ? ` ${unit}` : ""}
           </>
         ) : null}
-      </PopoverTrigger>
-      <PopoverContent
-        align="start"
+      </Button>
+      <Popover
+        placement="bottom start"
         // Capped so a long description wraps instead of stretching the
         // popover across the screen.
         className="flex w-auto max-w-80 flex-col gap-4"
@@ -354,31 +346,28 @@ export function TableSliderFilter<TData extends RowData>({
           </Label>
           <Slider
             id={`${id}-slider`}
-            // Names the thumbs: a label's `for` can't point at a slider. Base UI
-            // passes aria-labelledby on to each thumb; React Aria points each
-            // thumb at the group, which only its aria-label names. The group role
-            // lets the root carry a name on Radix UI, whose root has no role (the
-            // other bases' roots are groups already).
-            role="group"
+            // Names the thumbs: a label's `for` can't point at a slider. React
+            // Aria points each thumb at the group, which only its aria-label
+            // names. The root is a group already.
             aria-labelledby={`${id}-slider-label`}
             aria-label={`${label} slider`}
-            min={min}
-            max={max}
+            minValue={min}
+            maxValue={max}
             step={step}
             value={range}
-            onValueChange={onSliderValueChange}
+            onChange={onSliderValueChange}
           />
         </div>
         <Button
           aria-label={`Clear ${label} filter`}
           variant="outline"
           size="sm"
-          onClick={onReset}
+          onPress={() => applyFilterValue(undefined)}
         >
           Clear
         </Button>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

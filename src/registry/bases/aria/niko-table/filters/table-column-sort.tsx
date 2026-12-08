@@ -15,22 +15,18 @@ import React from "react"
 import type { RowData } from "@tanstack/react-table"
 import { Check, CircleHelp } from "lucide-react"
 
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/dropdown-menu"
+import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import { useDataTable } from "../core/data-table-context"
 
 import { SORT_ICONS, SORT_LABELS } from "../config/data-table"
@@ -132,37 +128,31 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           <div className="flex items-center gap-2">
             <span>Column Sort</span>
             {showSortBadge && (
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    // Out of the tab order: a menu's only stops are its items.
-                    <span
-                      tabIndex={-1}
-                      className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground"
-                    />
-                  }
+              <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+                {/* Out of the tab order: a menu's only stops are its items. */}
+                <span
+                  tabIndex={-1}
+                  className="flex size-4 cursor-help items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground"
                 >
                   {sortIndex + 1}
-                </TooltipTrigger>
-                <TooltipContent side="right">
+                </span>
+                <Tooltip placement="right">
                   Sort priority (order in which columns are sorted)
-                </TooltipContent>
-              </Tooltip>
+                </Tooltip>
+              </TooltipTrigger>
             )}
           </div>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
-              }
-            />
-            <TooltipContent side="right">
+          <TooltipTrigger delay={TABLE_TOOLTIP_DELAY_MS} closeDelay={0}>
+            <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
+            <Tooltip placement="right">
               TIP: Hold &apos;shift&apos; key to enable multi sort
-            </TooltipContent>
-          </Tooltip>
+            </Tooltip>
+          </TooltipTrigger>
         </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={e => handleSort("asc", e)}
+          textValue={labels.asc}
+          // onPress, not onAction: its event carries `shiftKey`.
+          onPress={e => handleSort("asc", e)}
           className={cn(
             "flex items-center",
             sortState === "asc" && "bg-accent text-accent-foreground",
@@ -173,7 +163,8 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "asc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={e => handleSort("desc", e)}
+          textValue={labels.desc}
+          onPress={e => handleSort("desc", e)}
           className={cn(
             "flex items-center",
             sortState === "desc" && "bg-accent text-accent-foreground",
@@ -184,7 +175,10 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "desc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         {sortState && (
-          <DropdownMenuItem onClick={() => column.clearSorting()}>
+          <DropdownMenuItem
+            textValue="Clear Sort"
+            onAction={() => column.clearSorting()}
+          >
             <icons.unsorted className="mr-2 size-4 text-muted-foreground/70" />
             Clear Sort
           </DropdownMenuItem>
@@ -245,19 +239,15 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
   const showSortBadge = isMultiSort && sortIndex !== -1
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "size-7 transition-opacity dark:text-muted-foreground",
-              sortState && "text-primary",
-              className,
-            )}
-          />
-        }
+    <DropdownMenuTrigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity dark:text-muted-foreground",
+          sortState && "text-primary",
+          className,
+        )}
       >
         <div className="relative flex items-center justify-center">
           <SortIcon className="size-4" />
@@ -268,16 +258,16 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
           )}
         </div>
         <span className="sr-only">Sort column</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      </Button>
+      <DropdownMenu placement="bottom end" className="w-48">
         <TableColumnSortOptions
           column={column}
           table={table}
           variant={variant}
           withSeparator={false}
         />
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   )
 }
 

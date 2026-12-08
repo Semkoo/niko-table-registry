@@ -13,14 +13,14 @@
  */
 
 import React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -205,20 +205,19 @@ export function TablePagination<TData extends RowData>({
         </span>
         <Select
           value={`${Number(pageSize) === 0 ? defaultPageSize : Number(pageSize)}`}
-          onValueChange={handlePageSizeChange}
-          disabled={isLoading}
+          onChange={key =>
+            handlePageSizeChange(key === null ? null : String(key))
+          }
+          isDisabled={isLoading}
+          aria-label="Select page size"
+          aria-labelledby="pagination-page-size-label"
         >
-          <SelectTrigger
-            size="sm"
-            className="w-auto min-w-16 focus:ring-0"
-            aria-label="Select page size"
-            aria-labelledby="pagination-page-size-label"
-          >
+          <SelectTrigger size="sm" className="w-auto min-w-16 focus:ring-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {pageSizeOptions?.map(size => (
-              <SelectItem key={size} value={`${size}`}>
+              <SelectItem key={size} id={`${size}`}>
                 {size}
               </SelectItem>
             ))}
@@ -268,10 +267,9 @@ export function TablePagination<TData extends RowData>({
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0"
-            onClick={handlePreviousPage}
-            disabled={!canGoPrevious}
+            onPress={handlePreviousPage}
+            isDisabled={!canGoPrevious}
             aria-label={`Go to previous page, page ${pageIndex}`}
-            title="Go to previous page"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -279,10 +277,9 @@ export function TablePagination<TData extends RowData>({
             variant="ghost"
             size="sm"
             className="h-8 w-8 p-0"
-            onClick={handleNextPage}
-            disabled={!canGoNext}
+            onPress={handleNextPage}
+            isDisabled={!canGoNext}
             aria-label={`Go to next page, page ${pageIndex + 2}`}
-            title="Go to next page"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>

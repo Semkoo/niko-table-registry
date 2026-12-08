@@ -22,7 +22,7 @@ import { DataTableToolbarSection } from "@/components/niko-table/components/data
 import { DataTableViewDndMenu } from "@/components/niko-table/components/data-table-view-dnd-menu"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -245,7 +245,7 @@ export default function ColumnDndStateExample() {
             live state.
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAll}>
+            <Button variant="outline" size="sm" onPress={resetAll}>
               Reset
             </Button>
           </CardAction>

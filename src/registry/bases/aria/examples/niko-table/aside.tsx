@@ -33,11 +33,11 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Filter, Eye, UserSearch, SearchX } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 
 type Customer = {
   id: string
@@ -147,10 +147,8 @@ function AsideFilters({ data }: { data: Customer[] }) {
             <div key={company} className="flex items-center space-x-2">
               <Checkbox
                 id={`company-${company}`}
-                checked={filterValue.includes(company)}
-                onCheckedChange={checked =>
-                  toggleCompany(company, checked === true)
-                }
+                isSelected={filterValue.includes(company)}
+                onChange={checked => toggleCompany(company, checked === true)}
               />
               <label
                 htmlFor={`company-${company}`}
@@ -233,8 +231,8 @@ export default function AsideTableExample() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={e => {
-                e.stopPropagation() // Prevent row click
+              onPress={() => {
+                // A press does not bubble a click, so the row click stays out.
                 setSelectedCustomer(row.original)
                 setShowFilters(false) // Close filters when customer is selected
               }}

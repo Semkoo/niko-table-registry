@@ -46,7 +46,7 @@ import { DataTableFacetedFilter } from "@/components/niko-table/components/data-
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -58,7 +58,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Filter, UserSearch, SearchX } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 
 type Customer = {
   id: string
@@ -467,8 +467,8 @@ export default function AsideTableStateExample() {
                         >
                           <Checkbox
                             id={`company-state-${company}`}
-                            checked={isChecked}
-                            onCheckedChange={checked => {
+                            isSelected={isChecked}
+                            onChange={checked => {
                               const existing = columnFilters.find(
                                 f => f.id === "company",
                               )
@@ -650,7 +650,7 @@ export default function AsideTableStateExample() {
             detailed sidebar
           </CardDescription>
           <CardAction>
-            <Button variant="outline" size="sm" onClick={resetAllState}>
+            <Button variant="outline" size="sm" onPress={resetAllState}>
               Reset All State
             </Button>
           </CardAction>

@@ -28,7 +28,7 @@ import {
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import { ChevronRight, ChevronDown, UserSearch, SearchX } from "lucide-react"
 
 // Example data type
@@ -132,7 +132,7 @@ export default function VirtualizedTableExample() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={row.getToggleExpandedHandler()}
+              onPress={row.getToggleExpandedHandler()}
               className="h-6 w-6 p-0 hover:bg-accent"
             >
               {row.getIsExpanded() ? (

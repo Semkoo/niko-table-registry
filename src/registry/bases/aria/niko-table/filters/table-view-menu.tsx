@@ -32,7 +32,7 @@
 import type { RowData } from "@tanstack/react-table"
 import { Check, ChevronsUpDown, RotateCcw, Settings2 } from "lucide-react"
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Command,
   CommandEmpty,
@@ -40,12 +40,8 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/command"
+import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -102,8 +98,9 @@ const MenuRow = React.memo(function MenuRow<TData extends RowData>({
 }: MenuRowProps<TData>) {
   return (
     <CommandItem
+      textValue={getColumnTitle(column)}
       data-disabled={isLocked ? "" : undefined}
-      onSelect={() => {
+      onAction={() => {
         if (isLocked) return
         onToggle(column.id)
       }}
@@ -175,36 +172,38 @@ export function TableViewMenu<TData extends RowData>({
   )
 
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          React.isValidElement(trigger) ? (
-            trigger
-          ) : (
-            <Button
-              aria-label="Toggle columns"
-              role="combobox"
-              variant="outline"
-              size="sm"
-              className="ml-auto hidden h-8 lg:flex"
-            >
-              <Settings2 />
-              View
-              <ChevronsUpDown className="ml-auto opacity-50" />
-            </Button>
-          )
-        }
-      />
-      <PopoverContent align="end" className="w-fit p-0">
-        <Command shouldFilter={false}>
+    <PopoverTrigger>
+      {React.isValidElement(trigger) ? (
+        trigger
+      ) : (
+        <Button
+          aria-label="Toggle columns"
+          variant="outline"
+          size="sm"
+          className="ml-auto hidden h-8 lg:flex"
+        >
+          <Settings2 />
+          View
+          <ChevronsUpDown className="ml-auto opacity-50" />
+        </Button>
+      )}
+      <Popover placement="bottom end" className="w-fit p-0">
+        <Command
+          filter={() => true}
+          inputValue={search}
+          onInputChange={setSearch}
+        >
           <CommandInput
             aria-label="Search columns..."
             placeholder="Search columns..."
-            value={search}
-            onValueChange={setSearch}
           />
-          <CommandList>
-            <CommandEmpty>No columns found.</CommandEmpty>
+          <CommandList
+            aria-label="Suggestions"
+            shouldCloseOnSelect={false}
+            renderEmptyState={() => (
+              <CommandEmpty>No columns found.</CommandEmpty>
+            )}
+          >
             <CommandGroup>
               {visibleColumns.map(column => (
                 <MenuRow
@@ -224,7 +223,7 @@ export function TableViewMenu<TData extends RowData>({
                 variant="ghost"
                 size="sm"
                 className="w-full justify-start gap-2 rounded-none text-muted-foreground"
-                onClick={onReset}
+                onPress={onReset}
               >
                 <RotateCcw className="size-4" />
                 {resetLabel ?? "Reset to defaults"}
@@ -232,8 +231,8 @@ export function TableViewMenu<TData extends RowData>({
             </>
           ) : null}
         </Command>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </PopoverTrigger>
   )
 }
 

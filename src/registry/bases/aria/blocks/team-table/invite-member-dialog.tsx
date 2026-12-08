@@ -1,17 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { Button } from "@/components/niko-table/adapters/button"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogClose,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/niko-table/adapters/dialog"
+} from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
@@ -20,7 +19,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import { UserPlus } from "lucide-react"
 import { assignableRoles, type Member, type MemberRole } from "./team-data"
 
@@ -49,12 +48,12 @@ export function InviteMemberDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" />}>
+    <DialogTrigger isOpen={open} onOpenChange={setOpen}>
+      <Button size="sm">
         <UserPlus className="size-4" aria-hidden="true" />
         Invite member
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      </Button>
+      <Dialog className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Invite a member</DialogTitle>
           <DialogDescription>
@@ -87,18 +86,18 @@ export function InviteMemberDialog({
             <Field>
               <FieldLabel htmlFor="invite-role">Role</FieldLabel>
               <Select
+                className="w-full"
                 value={role}
-                {...{ items: assignableRoles }}
-                onValueChange={(value: string | null) =>
-                  value && setRole(value as MemberRole)
-                }
+                onChange={key => {
+                  if (key !== null) setRole(String(key) as MemberRole)
+                }}
               >
                 <SelectTrigger id="invite-role" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {assignableRoles.map(option => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem key={option.value} id={option.value}>
                       {option.label}
                     </SelectItem>
                   ))}
@@ -108,14 +107,12 @@ export function InviteMemberDialog({
           </FieldGroup>
         </form>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" size="sm" />}>
-            Cancel
-          </DialogClose>
+          <DialogClose size="sm">Cancel</DialogClose>
           <Button type="submit" form="invite-member" size="sm">
             Send invite
           </Button>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </DialogTrigger>
   )
 }
