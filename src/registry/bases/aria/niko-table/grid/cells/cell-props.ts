@@ -38,6 +38,8 @@ export interface CellEditorProps {
   onFillSelection?: (next: CellState<string>) => void
   /** Move the active cell after committing (e.g. Enter in a text cell). */
   onMoveFocus?: (deltaRow: number, deltaCol: number) => void
+  /** Tab in display order (matches grid navigation behavior). */
+  onTab?: (reverse: boolean) => void
   /** Resolved display label for the cell's value (entity/select cells). */
   displayLabel?: string | null
 }
