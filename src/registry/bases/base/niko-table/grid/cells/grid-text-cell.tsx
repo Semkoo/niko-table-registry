@@ -186,8 +186,7 @@ function GridTextEditor({
           e.preventDefault()
           commitDraft(e.currentTarget.value)
           onEditingChange(false)
-          if (onTab) onTab(e.shiftKey)
-          else onMoveFocus?.(0, e.shiftKey ? -1 : 1)
+          onTab?.(e.shiftKey)
         } else if (e.key === "Escape") {
           e.preventDefault()
           draftRef.current = null // cancel discards the draft
