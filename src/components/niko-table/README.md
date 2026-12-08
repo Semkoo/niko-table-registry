@@ -6,7 +6,7 @@ Composable, shadcn-compatible data table source you copy into your project. Buil
 
 Full docs and live examples: **[niko-table.com](https://niko-table.com)**
 
-This folder is the source that the registry ships. Prefer installing via the CLI (`@niko-table/...`) or following [Manual Installation](https://niko-table.com/getting-started/manual-installation).
+This folder is the Base UI source that the registry ships. It imports shadcn components from `@/components/ui/<name>`, so every file works copied as is into a Base UI project. The Radix version lives in [`src/registry/bases/radix/niko-table`](../../registry/bases/radix/niko-table). The React Aria and UI SDK versions live next to it, in `src/registry/bases/aria` and `src/registry/bases/ui-sdk`. Prefer installing via the CLI (`@niko-table/...`) or following [Manual Installation](https://niko-table.com/getting-started/manual-installation).
 
 ## What lives here
 

@@ -52,8 +52,9 @@ src/registry/new-york/examples/niko-table/
 
    - Import only from `@/components/niko-table/...` direct paths and `@/components/ui`.
    - Use fixed mock data (no `Math.random()` or `Date.now()`).
+   - Add a copy for each other base at the same path under `src/registry/bases/<base>/examples/niko-table/` (`radix`, `aria`, `ui-sdk`). Change only what that base needs (`asChild` on Radix triggers, `onPress` and `isSelected` on React Aria). Each base's preview and code tab read its copy.
 
-2. **Register the demo name**: add the string to the `Demo` union in `src/components/markdown/code-preview/_code-preview-internal.tsx`. Add it to the lazy import map there too.
+2. **Register the demo name**: add the string to the `Demo` union in `src/components/markdown/code-preview/_code-preview-internal.tsx`. The preview finds the file by that name.
 
 3. **Example MDX**: create `src/content/docs/examples/<name>-grid.mdx` with:
 
@@ -121,7 +122,8 @@ Scroll restore for the theme sidebar lives in `src/components/overrides/head.ast
 ## Checklist before PR
 
 - [ ] Overview vs Examples split is clear (no duplicate nav items)
-- [ ] Demo is registered and renders in `CodePreview`
+- [ ] Demo is registered and renders in `CodePreview` on every base (Base UI, Radix UI, React Aria, UI SDK)
+- [ ] The Radix, React Aria and UI SDK copies of each new or changed example are updated too
 - [ ] Mock data is deterministic
 - [ ] Sidebar entry added in `astro.config.mts` and `pnpm run check:sidebar` passes
 - [ ] Internal links point at the new paths (homepage, changelog, related Next Steps when relevant)
