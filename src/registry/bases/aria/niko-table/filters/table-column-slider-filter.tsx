@@ -33,6 +33,15 @@ import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+
+// Whether two range bounds are the same. NaN (a filter value that is not a
+// number) never equals itself, so it is compared explicitly; otherwise the
+// fields would set state on every render. === keeps 0 and -0 equal, so a
+// typed "-0" keeps its minus sign.
+function sameBound(a: number, b: number) {
+  return a === b || (Number.isNaN(a) && Number.isNaN(b))
+}
+
 type RangeValue = [number, number]
 
 /** Keeps typing and arrows in the filter's own controls; Escape still closes. */
@@ -188,11 +197,25 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
   // dropped focus after every accepted keystroke.
   const [inputs, setInputs] = React.useState(() => ({
     range,
+    filtered: !!columnFilterValue,
     text: [String(range[0]), String(range[1])],
   }))
-  if (inputs.range[0] !== range[0] || inputs.range[1] !== range[1]) {
-    // The range changed (typed value, slider, Clear, URL): show it.
-    setInputs({ range, text: [String(range[0]), String(range[1])] })
+  const filtered = !!columnFilterValue
+  const minChanged = !sameBound(inputs.range[0], range[0])
+  const maxChanged = !sameBound(inputs.range[1], range[1])
+  if (minChanged || maxChanged || inputs.filtered !== filtered) {
+    // A bound that changed (typed value, slider, URL) shows its new value.
+    // The other field keeps what is being typed in it.
+    // With no filter left (cleared by another control) both show the range,
+    // even when the cleared filter was the full range.
+    setInputs({
+      range,
+      filtered,
+      text: [
+        minChanged || !filtered ? String(range[0]) : inputs.text[0],
+        maxChanged || !filtered ? String(range[1]) : inputs.text[1],
+      ],
+    })
   }
 
   const derivedTitle = useDerivedColumnTitle(column, column.id, title)
@@ -248,8 +271,14 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
   )
 
   const onReset = React.useCallback(() => {
+    // Clear also drops text that was typed but never became a valid value.
+    setInputs({
+      range: [min, max],
+      filtered: false,
+      text: [String(min), String(max)],
+    })
     applyFilterValue(undefined)
-  }, [applyFilterValue])
+  }, [applyFilterValue, min, max])
 
   return (
     <>

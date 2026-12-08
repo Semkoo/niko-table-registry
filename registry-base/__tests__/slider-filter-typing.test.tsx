@@ -127,4 +127,72 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(min().value).toBe("0")
     expect(max().value).toBe("100")
   })
+
+  it("keeps what is typed in Min when Max changes", async () => {
+    const { user, seen, setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [20, 40] }])
+    // "5" is applied on the way; 50 is above the maximum, so it is not.
+    await user.tripleClick(min())
+    await user.keyboard("50")
+    await user.tripleClick(max())
+    await user.keyboard("60")
+
+    expect(seen.filters).toEqual([{ id: "price", value: [5, 60] }])
+    expect(max().value).toBe("60")
+    expect(min().value).toBe("50")
+  })
+
+  it("Clear drops text that never became a value", async () => {
+    const { user, min, max } = await renderFilter(variant)
+    // Pasted, so no digit is applied on the way: 150 is above the column's
+    // maximum, and the range never changes.
+    await user.tripleClick(min())
+    await user.paste("150")
+    expect(min().value).toBe("150")
+    await user.click(screen.getAllByRole("button", { name: /clear/i }).at(-1)!)
+
+    expect(min().value).toBe("0")
+    expect(max().value).toBe("100")
+  })
+
+  it("a filter cleared from outside drops text that never became a value", async () => {
+    const { user, setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [0, 80] }])
+    await user.tripleClick(min())
+    await user.paste("150")
+    expect(min().value).toBe("150")
+
+    // Another control (DataTableClearFilter) removes the filter: only Max
+    // changes, and Min must not keep "150" with no filter active.
+    await setFromOutside([])
+    expect(min().value).toBe("0")
+    expect(max().value).toBe("100")
+  })
+
+  it("a full-range filter cleared from outside drops unfinished text", async () => {
+    const { user, setFromOutside, min } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [0, 100] }])
+    await user.tripleClick(min())
+    await user.paste("150")
+
+    // Neither bound changes here; only the filter goes away.
+    await setFromOutside([])
+    expect(min().value).toBe("0")
+  })
+
+  it('keeps the minus sign while typing "-0"', async () => {
+    const { user, min } = await renderFilter(variant)
+    const field = min()
+    await user.tripleClick(field)
+    await user.keyboard("-0")
+    expect(field.value).toBe("-0")
+  })
+
+  it("renders a filter value that is not a number", async () => {
+    // NaN never equals itself, so comparing the bounds with !== set state on
+    // every render and React stopped with "Too many re-renders".
+    const { setFromOutside, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: ["abc", 80] }])
+    expect(max().value).toBe("80")
+  })
 })
