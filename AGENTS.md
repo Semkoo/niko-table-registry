@@ -32,10 +32,10 @@ src/
     examples/niko-table/  # Docs examples (CodePreview)
     blocks/         # Full-page blocks
   content/docs/     # Astro Starlight MDX documentation
-registry-<base>/__tests__/  # each tree's own tests (registry-base holds Base UI's)
+registry-<base>/__tests__/  # tests per base (registry-base: Base UI's; registry-radix: only the Radix shadcn fixtures its test project uses)
 ```
 
-`@/components/niko-table/*` is a path mapping, not a folder: `tsconfig.json` and the Vitest `base` project point it at `src/registry/bases/base/niko-table/*`; `tsconfig.<base>.json`, the other Vitest projects and the live previews (`scripts/vite-base-variants.mjs`) point it at that base's tree. Base UI's tree also holds the source notes (`niko-table/README.md` and the folder READMEs, `CHANGELOG.md`, `EMPTY_STATE_COMPOSITION.md`, `PERFORMANCE_ANALYSIS.md`); they exist once and nothing ships them.
+`@/components/niko-table/*` is a path mapping, not a folder: `tsconfig.json` and the Vitest `base` project point it at `src/registry/bases/base/niko-table/*`; `tsconfig.<base>.json`, the `aria` and `ui-sdk` Vitest projects and the live previews (`scripts/vite-base-variants.mjs`) point it at that base's tree (the `radix` Vitest project runs Base UI's tree against Radix's shadcn components). Each other tree has a one-line `tsconfig.json` that extends its `tsconfig.<base>.json`, so an editor resolves imports in that tree. Base UI's tree also holds the source notes (`niko-table/README.md` and the folder READMEs, `CHANGELOG.md`, `EMPTY_STATE_COMPOSITION.md`, `PERFORMANCE_ANALYSIS.md`); they exist once and nothing ships them.
 
 ## Architecture Rules
 

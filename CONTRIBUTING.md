@@ -41,7 +41,7 @@ src
 | `src/registry/bases/base/examples`   | Examples the documentation pages show.                                      |
 | `src/registry/bases/base/blocks`     | Full-page blocks.                                                           |
 | `src/registry/bases/<base>`          | The Radix, React Aria and UI SDK copies of the same files, kept by hand.    |
-| `registry-<base>/__tests__`          | Each tree's own tests.                                                      |
+| `registry-<base>/__tests__`          | Tests per base (`registry-radix` holds only Radix's shadcn fixtures).       |
 
 ### One source tree per base
 
