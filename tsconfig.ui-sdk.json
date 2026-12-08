@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/registry/bases/ui-sdk"],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@/components/ui/*": [
+        "./src/previews/ui-sdk/ui/*",
+        "./src/components/ui/*"
+      ],
+      "@/components/niko-table/adapters/*": [
+        "./registry-ui-sdk/niko-table/adapters/*"
+      ],
+      "@/components/niko-table/*": ["./src/registry/bases/ui-sdk/niko-table/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

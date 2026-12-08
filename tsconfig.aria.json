@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/registry/bases/aria"],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@/components/ui/*": [
+        "./src/previews/aria/ui/*",
+        "./src/components/ui/*"
+      ],
+      "@/components/niko-table/adapters/*": [
+        "./registry-aria/niko-table/adapters/*"
+      ],
+      "@/components/niko-table/*": ["./src/registry/bases/aria/niko-table/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}
