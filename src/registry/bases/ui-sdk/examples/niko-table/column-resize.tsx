@@ -408,7 +408,7 @@ const columns: DataTableColumnDef<Order>[] = [
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(row.original.id)}
+              onSelect={() => navigator.clipboard.writeText(row.original.id)}
             >
               Copy order ID
             </DropdownMenuItem>

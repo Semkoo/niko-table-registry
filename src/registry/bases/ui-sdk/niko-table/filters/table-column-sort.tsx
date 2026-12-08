@@ -102,13 +102,15 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
 
   const handleSort = (
     direction: "asc" | "desc" | false,
-    // Only `shiftKey` is read: a click event, or a React Aria press event.
-    e: { shiftKey: boolean },
+    // The click or key press that ran the item (UI SDK's `onSelect`).
+    e: Event,
   ) => {
-    // Keyboard activation synthesizes a click whose `shiftKey` is false, so the
-    // window-level ref is what carries Shift for Enter/Space; the event's own
-    // flag covers a plain shift-click.
-    const isMulti = isShiftPressedRef.current || isShiftPressed || e.shiftKey
+    // The window-level ref carries a held Shift; the event's own flag covers a
+    // plain shift-click.
+    const isMulti =
+      isShiftPressedRef.current ||
+      isShiftPressed ||
+      ("shiftKey" in e && e.shiftKey === true)
 
     if (direction === false) {
       column.clearSorting()
@@ -162,7 +164,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           </Tooltip>
         </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={e => handleSort("asc", e)}
+          onSelect={e => handleSort("asc", e)}
           className={cn(
             "flex items-center",
             sortState === "asc" && "bg-accent text-accent-foreground",
@@ -173,7 +175,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "asc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={e => handleSort("desc", e)}
+          onSelect={e => handleSort("desc", e)}
           className={cn(
             "flex items-center",
             sortState === "desc" && "bg-accent text-accent-foreground",
@@ -184,7 +186,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "desc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         {sortState && (
-          <DropdownMenuItem onClick={() => column.clearSorting()}>
+          <DropdownMenuItem onSelect={() => column.clearSorting()}>
             <icons.unsorted className="mr-2 size-4 text-muted-foreground/70" />
             Clear Sort
           </DropdownMenuItem>

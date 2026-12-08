@@ -1038,19 +1038,19 @@ export default function AllFeaturesTableExample() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
-                    onClick={() => {
+                    onSelect={() => {
                       setSelectedProductId(product.id)
                     }}
                   >
                     View Details
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Edit", product.id)}
+                    onSelect={() => console.log("Edit", product.id)}
                   >
                     Edit
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Delete", product.id)}
+                    onSelect={() => console.log("Delete", product.id)}
                     className="text-red-600"
                   >
                     Delete
