@@ -511,6 +511,7 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 | `filters`            | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.           |
 | `onFiltersChange`    | `(filters: ExtendedColumnFilter<TData>[]) => void` | Callback when filters change.       |
 | `precomputedOptions` | `Record<string, Option[]>`                         | Generated options per column id.    |
+| `mergeStrategy`      | `"preserve" \| "augment" \| "replace"`             | Option merge behavior per column.   |
 | `className`          | `string`                                           | Additional CSS classes.             |
 
 ### TableClearFilter

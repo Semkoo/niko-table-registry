@@ -346,6 +346,7 @@ export function TableInline<TData extends RowData>({
               filterItemId={`${id}-filter-${filter.filterId}`}
               columns={columns}
               precomputedOptions={precomputedOptions}
+              mergeStrategy={mergeStrategy}
               onFilterUpdate={onFilterUpdate}
               onFilterRemove={onFilterRemove}
             />
@@ -409,9 +410,7 @@ export function TableInline<TData extends RowData>({
                       selectedColumn,
                       precomputedOptions?.[selectedColumn.id],
                       mergeStrategy,
-                    )?.length && (
-                      <CommandEmpty>No options found.</CommandEmpty>
-                    )}
+                    )?.length && <CommandEmpty>No options found.</CommandEmpty>}
                     <FilterValueSelector
                       column={selectedColumn}
                       options={resolveInlineOptions(
@@ -467,6 +466,7 @@ interface TableInlineFilterItemProps<TData extends RowData> {
   filterItemId: string
   columns: DataTableColumn<TData>[]
   precomputedOptions?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
   onFilterUpdate: (
     filterId: string,
     updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
@@ -479,6 +479,7 @@ function TableInlineFilterItem<TData extends RowData>({
   filterItemId,
   columns,
   precomputedOptions,
+  mergeStrategy,
   onFilterUpdate,
   onFilterRemove,
 }: TableInlineFilterItemProps<TData>) {

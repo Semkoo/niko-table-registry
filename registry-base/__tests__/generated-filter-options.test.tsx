@@ -113,4 +113,65 @@ describe("generated filter options", () => {
       expect(columns[0]!.meta?.options).toBe(options)
     },
   )
+
+  it.each([
+    ["filter menu", "menu", <DataTableFilterMenu key="menu" />],
+    ["inline filter", "inline", <DataTableInlineFilter key="inline" />],
+  ] as const)(
+    "%s keeps static options when data is a one-page subset",
+    async (_, kind, filter) => {
+      const user = userEvent.setup()
+      const columns = statusColumns([
+        { label: "Active", value: "active" },
+        { label: "Inactive", value: "inactive" },
+      ])
+
+      render(
+        <DataTableRoot
+          data={firstRow}
+          columns={columns}
+          getRowId={row => row.id}
+        >
+          {filter}
+        </DataTableRoot>,
+      )
+
+      await openStatusOptions(kind, user)
+      expect(
+        (await screen.findAllByRole("option", { name: /active/i })).length,
+      ).toBeGreaterThan(0)
+      expect(
+        (await screen.findAllByRole("option", { name: /inactive/i })).length,
+      ).toBeGreaterThan(0)
+    },
+  )
+
+  it.each([
+    ["filter menu", "menu", <DataTableFilterMenu key="menu" />],
+    ["inline filter", "inline", <DataTableInlineFilter key="inline" />],
+  ] as const)(
+    "%s falls back to generated options when meta.options is empty",
+    async (_, kind, filter) => {
+      const user = userEvent.setup()
+      const columns = statusColumns([])
+
+      render(
+        <DataTableRoot
+          data={bothRows}
+          columns={columns}
+          getRowId={row => row.id}
+        >
+          {filter}
+        </DataTableRoot>,
+      )
+
+      await openStatusOptions(kind, user)
+      expect(
+        (await screen.findAllByRole("option", { name: /active/i })).length,
+      ).toBeGreaterThan(0)
+      expect(
+        (await screen.findAllByRole("option", { name: /inactive/i })).length,
+      ).toBeGreaterThan(0)
+    },
+  )
 })

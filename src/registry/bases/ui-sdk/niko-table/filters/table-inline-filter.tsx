@@ -91,6 +91,20 @@ export interface TableInlineProps<
   filters?: ExtendedColumnFilter<TData>[]
   onFiltersChange?: (filters: ExtendedColumnFilter<TData>[]) => void
   precomputedOptions?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
+}
+
+function resolveInlineOptions<TData extends RowData>(
+  column: DataTableColumn<TData>,
+  generatedOptions: Option[] | undefined,
+  mergeStrategy: "preserve" | "augment" | "replace" = "preserve",
+): Option[] | undefined {
+  const meta = column.columnDef.meta
+  const staticOptions = meta?.options?.length ? meta.options : undefined
+  const effectiveMerge = meta?.mergeStrategy ?? mergeStrategy
+
+  if (effectiveMerge === "preserve" && staticOptions) return staticOptions
+  return generatedOptions?.length ? generatedOptions : staticOptions
 }
 
 export function TableInline<TData extends RowData>({
@@ -98,6 +112,7 @@ export function TableInline<TData extends RowData>({
   filters: controlledFilters,
   onFiltersChange: controlledOnFiltersChange,
   precomputedOptions,
+  mergeStrategy,
   children,
   className,
   ...props
@@ -340,6 +355,7 @@ export function TableInline<TData extends RowData>({
               filterItemId={`${id}-filter-${filter.filterId}`}
               columns={columns}
               precomputedOptions={precomputedOptions}
+              mergeStrategy={mergeStrategy}
               onFilterUpdate={onFilterUpdate}
               onFilterRemove={onFilterRemove}
             />
@@ -410,13 +426,18 @@ export function TableInline<TData extends RowData>({
               <CommandList>
                 {selectedColumn ? (
                   <>
-                    {(precomputedOptions?.[selectedColumn.id] ??
-                      selectedColumn.columnDef.meta?.options) && (
-                      <CommandEmpty>No options found.</CommandEmpty>
-                    )}
+                    {resolveInlineOptions(
+                      selectedColumn,
+                      precomputedOptions?.[selectedColumn.id],
+                      mergeStrategy,
+                    )?.length && <CommandEmpty>No options found.</CommandEmpty>}
                     <FilterValueSelector
                       column={selectedColumn}
-                      options={precomputedOptions?.[selectedColumn.id]}
+                      options={resolveInlineOptions(
+                        selectedColumn,
+                        precomputedOptions?.[selectedColumn.id],
+                        mergeStrategy,
+                      )}
                       value={inputValue}
                       onSelect={value => onFilterAdd(selectedColumn, value)}
                     />
@@ -466,6 +487,7 @@ interface TableInlineFilterItemProps<TData extends RowData> {
   filterItemId: string
   columns: DataTableColumn<TData>[]
   precomputedOptions?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
   onFilterUpdate: (
     filterId: string,
     updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,
@@ -478,6 +500,7 @@ function TableInlineFilterItem<TData extends RowData>({
   filterItemId,
   columns,
   precomputedOptions,
+  mergeStrategy,
   onFilterUpdate,
   onFilterRemove,
 }: TableInlineFilterItemProps<TData>) {
@@ -657,6 +680,7 @@ function TableInlineFilterItem<TData extends RowData>({
         showValueSelector,
         setShowValueSelector,
         precomputedOptions,
+        mergeStrategy,
       })}
       <Button
         aria-controls={filterItemId}
@@ -796,6 +820,7 @@ function onFilterInputRender<TData extends RowData>({
   showValueSelector,
   setShowValueSelector,
   precomputedOptions,
+  mergeStrategy,
 }: {
   filter: ExtendedColumnFilter<TData>
   column: DataTableColumn<TData>
@@ -807,6 +832,7 @@ function onFilterInputRender<TData extends RowData>({
   showValueSelector: boolean
   setShowValueSelector: (value: boolean) => void
   precomputedOptions?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
 }) {
   if (
     filter.operator === FILTER_OPERATORS.EMPTY ||
@@ -903,7 +929,11 @@ function onFilterInputRender<TData extends RowData>({
       const inputListboxId = `${inputId}-listbox`
 
       const options =
-        precomputedOptions?.[column.id] ?? column.columnDef.meta?.options ?? []
+        resolveInlineOptions(
+          column,
+          precomputedOptions?.[column.id],
+          mergeStrategy,
+        ) ?? []
       const selectedValues = Array.isArray(filter.value)
         ? filter.value
         : [filter.value]
