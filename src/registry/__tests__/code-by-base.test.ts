@@ -2,7 +2,9 @@
  * The docs show each base's real code (scripts/code-by-base.mjs): a base's
  * own copy of the file where it has one, else the source run through
  * scripts/rewrite-for-base.mjs. React Aria has no rewrite: without its own
- * copy, code that imports a shadcn component has no React Aria version.
+ * copy, code that imports a shadcn component has no React Aria version. UI
+ * SDK's shadcn API is Base UI-shaped: code in a shape it writes differently
+ * has no UI SDK version.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
@@ -11,20 +13,25 @@ import { codeByBase } from "../../../scripts/code-by-base.mjs"
 import {
   NO_ARIA_SNIPPET,
   NO_ARIA_SNIPPET_NO_EXAMPLE,
+  noSnippetNote,
   remarkBaseCode,
 } from "../../../scripts/remark-base-code.mjs"
 
 const REPO = join(__dirname, "../../..")
 
 const SOURCE = `import { Button } from "@/components/ui/button"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 export function Demo() {
   return (
-    <Popover>
-      <PopoverTrigger render={<Button />}>Open</PopoverTrigger>
-      <PopoverContent>Hi</PopoverContent>
-    </Popover>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button />}>Open</DropdownMenuTrigger>
+      <DropdownMenuContent>Hi</DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 `
@@ -47,16 +54,33 @@ describe("codeByBase", () => {
 
     const base = groupOf(groups, "base").code
     expect(base).toContain("render=")
-    expect(base).toContain("@/components/ui/popover")
+    expect(base).toContain("@/components/ui/dropdown-menu")
     expect(base).not.toContain("niko-table/adapters")
 
     const radix = groupOf(groups, "radix").code
     expect(radix).toContain("asChild")
     expect(radix).not.toContain("niko-table/adapters")
 
+    // UI SDK's dropdown menu is Base UI-shaped: the same code.
+    expect(groupOf(groups, "ui-sdk")).toBe(groupOf(groups, "base"))
+  })
+
+  it("folds a UI SDK checkbox's indeterminate into checked", async () => {
+    const code = `import { Checkbox } from "@/components/ui/checkbox"\n\nexport const c = <Checkbox checked={all} indeterminate={some} />\n`
+    const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
     expect(groupOf(groups, "ui-sdk").code).toContain(
-      "niko-table/adapters/popover",
+      `checked={some ? "indeterminate" : all}`,
     )
+  })
+
+  it("gives UI SDK no group for a shape it writes differently", async () => {
+    for (const code of [
+      `import { TooltipProvider } from "@/components/ui/tooltip"\n\nexport const t = <TooltipProvider />\n`,
+      `<Calendar onSelect={f} />\n`,
+    ]) {
+      const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
+      expect(groups.flatMap(group => group.bases)).not.toContain("ui-sdk")
+    }
   })
 
   it("gives React Aria only its own copy", async () => {
@@ -86,16 +110,6 @@ describe("codeByBase", () => {
       })
       expect(groupOf(groups, "radix")).toEqual({ bases: ["radix"], code: own })
     }
-  })
-
-  it("points a single-quoted import at the base's adapter", async () => {
-    const code = `import { Popover } from '@/components/ui/popover'\nimport { Button } from '@/components/ui/button'\n\nexport const b = <Popover><Button /></Popover>\n`
-    const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
-    expect(groupOf(groups, "ui-sdk").code).toContain(
-      '"@/components/niko-table/adapters/popover"',
-    )
-    // UI SDK has no button adapter.
-    expect(groupOf(groups, "ui-sdk").code).toContain('"@/components/ui/button"')
   })
 
   it("throws on a snippet it cannot rewrite", async () => {
@@ -185,6 +199,29 @@ describe("remarkBaseCode", () => {
     }
     await remarkBaseCode({ root: REPO })(tree)
     expect(tree.children.at(-1)).toEqual(note(NO_ARIA_SNIPPET_NO_EXAMPLE))
+  })
+
+  it("gives UI SDK readers a note for a shape UI SDK writes differently", async () => {
+    const preview = { type: "mdxJsxFlowElement", name: "CodePreview" }
+    const code = {
+      type: "code",
+      lang: "tsx",
+      value: `<Calendar onSelect={f} />\n`,
+    }
+    const tree = { type: "root", children: [preview, code] }
+    await remarkBaseCode({ root: REPO })(tree)
+    expect(tree.children.slice(1)).toEqual([
+      {
+        type: "baseCode",
+        data: { hName: "div", hProperties: { dataBases: "base radix" } },
+        children: [code],
+      },
+      note(NO_ARIA_SNIPPET),
+      {
+        ...note(noSnippetNote("ui-sdk", true)),
+        data: { hName: "div", hProperties: { dataBases: "ui-sdk" } },
+      },
+    ])
   })
 
   it("leaves Niko Table-only code alone", async () => {

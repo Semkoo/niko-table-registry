@@ -1,9 +1,9 @@
 /**
  * Install smoke test, shadcn component shapes. scripts/test-install-local.mjs
  * copies this file next to smoke.test.tsx and rewrites it for the base as the
- * registry build does (scripts/rewrite-for-base.mjs): Radix-shaped triggers on
- * Radix, the adapters' imports on UI SDK. Skipped on React Aria, whose code is
- * hand-written and has no Base UI-shaped components: aria.test.tsx runs there.
+ * docs snippets are (scripts/rewrite-for-base.mjs): Radix-shaped triggers on
+ * Radix. Skipped on React Aria and UI SDK, whose code is hand-written:
+ * date-filter.test.tsx runs there.
  */
 import { cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"

@@ -21,7 +21,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 export interface TableColumnActionsProps {
@@ -76,7 +76,11 @@ export function TableColumnActions({
   align = "end",
 }: TableColumnActionsProps) {
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      // UI SDK renders popups in place: in a table header or cell the
+      // content would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <DropdownMenuTrigger
         render={
           React.isValidElement(trigger) ? (

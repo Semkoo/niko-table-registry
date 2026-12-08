@@ -12,12 +12,12 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 
 import type { CellEditorProps } from "./cell-props"
 import { cellTriggerClass } from "./cell-styles"
@@ -40,11 +40,6 @@ function parseISODate(raw: string): Date | undefined {
     return undefined
   }
   return d
-}
-
-function toISODate(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
 /**
@@ -81,13 +76,17 @@ function GridDateEditor({
   onCommit,
   onEditingChange,
 }: GridDateCellProps) {
-  const selected = parseISODate(cell.raw)
+  // UI SDK's calendar takes the ISO string the cell already stores.
+  const valid = parseISODate(cell.raw) ? cell.raw.trim() : null
   return (
     <Popover
       open
       onOpenChange={open => {
         if (!open) onEditingChange(false)
       }}
+      // UI SDK renders popups in place: in a grid cell the content would take
+      // the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
     >
       <PopoverTrigger
         render={
@@ -109,16 +108,15 @@ function GridDateEditor({
       <PopoverContent
         data-grid-cell-editor=""
         align="start"
-        className="w-auto p-0"
+        className="w-auto p-0 data-closed:fill-mode-forwards"
       >
         <Calendar
           mode="single"
-          autoFocus
-          selected={selected}
-          defaultMonth={selected}
-          onSelect={d => {
-            if (d) {
-              const iso = toISODate(d)
+          deselectable
+          value={valid}
+          defaultMonth={valid?.slice(0, 7)}
+          onValueChange={iso => {
+            if (typeof iso === "string") {
               // Only commit a real change — re-picking the same day would
               // otherwise push a phantom undo-history entry.
               if (iso !== cell.raw) {

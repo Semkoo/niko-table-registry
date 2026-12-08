@@ -25,7 +25,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
@@ -240,7 +240,11 @@ export function TableSliderFilter<TData extends RowData>({
   )
 
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header or cell the content
+      // would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           <Button variant="outline" size="sm" className="h-8 border-dashed" />
@@ -275,8 +279,9 @@ export function TableSliderFilter<TData extends RowData>({
       <PopoverContent
         align="start"
         // Capped so a long description wraps instead of stretching the
-        // popover across the screen.
-        className="flex w-auto max-w-80 flex-col gap-4"
+        // popover across the screen. fill-mode-forwards holds the closed
+        // style until unmount, so the content does not flash.
+        className="flex w-auto max-w-80 flex-col gap-4 data-closed:fill-mode-forwards"
       >
         <div className="flex flex-col gap-3">
           <div className="flex h-5 items-center justify-between gap-2">

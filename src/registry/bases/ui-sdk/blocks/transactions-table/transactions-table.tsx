@@ -41,7 +41,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { Landmark, MoreHorizontal, SearchX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
@@ -267,7 +267,11 @@ function useTransactionColumns(rowMenu: React.ReactNode) {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
+            <DropdownMenu
+              // UI SDK renders popups in place: in a table header or cell the
+              // content would take the cell's styles, so it goes to the body.
+              container={typeof document === "undefined" ? null : document.body}
+            >
               <DropdownMenuTrigger
                 render={
                   <Button

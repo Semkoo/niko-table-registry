@@ -24,18 +24,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { useDataTable } from "../core/data-table-context"
 
 import { SORT_ICONS, SORT_LABELS } from "../config/data-table"
 import type { SortIconVariant } from "../config/data-table"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { FILTER_VARIANTS, TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import type { FilterVariant } from "../lib/constants"
 
 import type { DataTableColumn, DataTableInstance } from "../types"
@@ -102,13 +102,15 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
 
   const handleSort = (
     direction: "asc" | "desc" | false,
-    // Only `shiftKey` is read: a click event, or a React Aria press event.
-    e: { shiftKey: boolean },
+    // The click or key press that ran the item (UI SDK's `onSelect`).
+    e: Event,
   ) => {
-    // Keyboard activation synthesizes a click whose `shiftKey` is false, so the
-    // window-level ref is what carries Shift for Enter/Space; the event's own
-    // flag covers a plain shift-click.
-    const isMulti = isShiftPressedRef.current || isShiftPressed || e.shiftKey
+    // The window-level ref carries a held Shift; the event's own flag covers a
+    // plain shift-click.
+    const isMulti =
+      isShiftPressedRef.current ||
+      isShiftPressed ||
+      ("shiftKey" in e && e.shiftKey === true)
 
     if (direction === false) {
       column.clearSorting()
@@ -132,7 +134,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           <div className="flex items-center gap-2">
             <span>Column Sort</span>
             {showSortBadge && (
-              <Tooltip>
+              <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
                 <TooltipTrigger
                   render={
                     // Out of the tab order: a menu's only stops are its items.
@@ -150,7 +152,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
               </Tooltip>
             )}
           </div>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -162,7 +164,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           </Tooltip>
         </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={e => handleSort("asc", e)}
+          onSelect={e => handleSort("asc", e)}
           className={cn(
             "flex items-center",
             sortState === "asc" && "bg-accent text-accent-foreground",
@@ -173,7 +175,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "asc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={e => handleSort("desc", e)}
+          onSelect={e => handleSort("desc", e)}
           className={cn(
             "flex items-center",
             sortState === "desc" && "bg-accent text-accent-foreground",
@@ -184,7 +186,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           {sortState === "desc" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         {sortState && (
-          <DropdownMenuItem onClick={() => column.clearSorting()}>
+          <DropdownMenuItem onSelect={() => column.clearSorting()}>
             <icons.unsorted className="mr-2 size-4 text-muted-foreground/70" />
             Clear Sort
           </DropdownMenuItem>
@@ -245,7 +247,11 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
   const showSortBadge = isMultiSort && sortIndex !== -1
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      // UI SDK renders popups in place: in a table header or cell the
+      // content would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <DropdownMenuTrigger
         render={
           <Button

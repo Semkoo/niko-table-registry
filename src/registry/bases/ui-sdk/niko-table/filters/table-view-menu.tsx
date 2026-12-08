@@ -40,12 +40,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -131,8 +131,9 @@ export function TableViewMenu<TData extends RowData>({
   trigger,
   resetLabel,
 }: TableViewMenuProps<TData>) {
-  // Controlled search. cmdk's built-in filter hides non-matching `CommandItem`s
-  // but still renders all of them — at 200+ columns that's the bottleneck.
+  // Controlled search. The command's built-in filter hides non-matching
+  // `CommandItem`s but still renders all of them — at 200+ columns that's the
+  // bottleneck.
   // Filtering at this layer means non-matching rows skip rendering entirely.
   const [search, setSearch] = React.useState("")
 
@@ -175,7 +176,11 @@ export function TableViewMenu<TData extends RowData>({
   )
 
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header or cell the content
+      // would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           React.isValidElement(trigger) ? (
@@ -195,13 +200,15 @@ export function TableViewMenu<TData extends RowData>({
           )
         }
       />
-      <PopoverContent align="end" className="w-fit p-0">
-        <Command shouldFilter={false}>
+      <PopoverContent
+        align="end"
+        // Hold the closed style until unmount, so the content does not flash.
+        className="w-fit p-0 data-closed:fill-mode-forwards"
+      >
+        <Command filter={false} query={search} onQueryChange={setSearch}>
           <CommandInput
             aria-label="Search columns..."
             placeholder="Search columns..."
-            value={search}
-            onValueChange={setSearch}
           />
           <CommandList>
             <CommandEmpty>No columns found.</CommandEmpty>

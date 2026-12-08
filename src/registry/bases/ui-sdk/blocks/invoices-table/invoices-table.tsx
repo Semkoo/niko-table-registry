@@ -48,12 +48,12 @@ import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TableCell } from "@/components/ui/table"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   CheckCheck,
   ChevronRight,
@@ -339,7 +339,11 @@ function useInvoiceColumns(rowMenu: React.ReactNode) {
         enableGrouping: false,
         cell: ({ row }) => (
           <div className="flex justify-end">
-            <DropdownMenu>
+            <DropdownMenu
+              // UI SDK renders popups in place: in a table header or cell the
+              // content would take the cell's styles, so it goes to the body.
+              container={typeof document === "undefined" ? null : document.body}
+            >
               <DropdownMenuTrigger
                 render={
                   <Button

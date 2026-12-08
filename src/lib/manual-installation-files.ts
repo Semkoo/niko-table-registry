@@ -3,7 +3,7 @@ import path from "node:path"
 import { codeToHtml } from "shiki"
 
 import type { Base } from "@/components/markdown/base-switch/bases"
-import { treePath, VARIANTS } from "../../scripts/build-registry-variants.mjs"
+import { treePath } from "../../scripts/build-registry-variants.mjs"
 
 const COMPONENTS_DIR = "./src/components/niko-table"
 const DISPLAY_PREFIX = "components/niko-table"
@@ -62,15 +62,7 @@ export async function getManualInstallationFiles(
 ): Promise<ManualInstallationFile[]> {
   // Base UI installs the source; every other base its own tree.
   const dir = treePath(base, "src/components/niko-table/") ?? COMPONENTS_DIR
-  const files = await readComponentFiles(dir, dir)
-  // The base's own adapters, as the CLI installs them (never rewritten),
-  // first, where `adapters/` sorts.
-  const adapters = VARIANTS.find(variant => variant.base === base)?.adapters
-  if (adapters)
-    files.unshift(
-      ...(await readComponentFiles(adapters, path.dirname(adapters))),
-    )
-  return files
+  return readComponentFiles(dir, dir)
 }
 
 /**

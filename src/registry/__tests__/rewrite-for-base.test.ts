@@ -6,7 +6,10 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
-import { rewriteForBase } from "../../../scripts/rewrite-for-base.mjs"
+import {
+  hasUiSdkVersion,
+  rewriteForBase,
+} from "../../../scripts/rewrite-for-base.mjs"
 
 const REPO = join(__dirname, "../../..")
 
@@ -61,13 +64,7 @@ const syntaxErrors = (code: string, fileName: string) =>
   )
 
 const radix = (code: string) => rewriteForBase(code, "radix", "x.tsx")
-const uiSdk = (code: string) =>
-  rewriteForBase(
-    code,
-    "ui-sdk",
-    "x.tsx",
-    new Set(["popover", "command", "dropdown-menu"]),
-  )
+const uiSdk = (code: string) => rewriteForBase(code, "ui-sdk", "x.tsx")
 const squash = (s: string) => s.replace(/\s+/g, " ")
 
 describe("rewriteForBase", () => {
@@ -103,63 +100,19 @@ describe("rewriteForBase", () => {
     const plain = src(`<PopoverTrigger render={<Button />} />`)
     expect(rewriteForBase(plain, "base", "x.tsx")).toBe(plain)
   })
-  it("points imports a base has an adapter for at it, others not", () => {
-    const out = uiSdk(src(`<PopoverContent /><Checkbox />`))
+  it("on UI SDK folds indeterminate into checked, and changes nothing else", () => {
+    const body = `<PopoverTrigger render={<Button />} /><PopoverContent /><Checkbox checked={all} indeterminate={some} />`
+    const out = uiSdk(src(body))
+    expect(out).toContain(`checked={some ? "indeterminate" : all}`)
     expect(out).toContain(
-      `import { PopoverContent } from "@/components/niko-table/adapters/popover"`,
+      `<PopoverTrigger render={<Button />} /><PopoverContent />`,
     )
-    expect(out).toContain(`import { Checkbox } from "@/components/ui/checkbox"`)
+    expect(out).not.toContain("adapters")
   })
   it("has no React Aria rewrite: that code is written by hand", () => {
     expect(() => rewriteForBase(src(`<Button />`), "aria", "x.tsx")).toThrow(
       /x\.tsx:1: React Aria code is hand-written/,
     )
-  })
-  const SLIDER = "filters/table-column-slider-filter.tsx"
-  const menus = new Set(["dropdown-menu", "command"])
-  it("wraps a listed element in its adapter's panel", () => {
-    const body = `<DropdownMenuContent><div className="px-2 py-2"><a /></div></DropdownMenuContent>`
-    const out = rewriteForBase(src(body), "ui-sdk", SLIDER, menus)
-    expect(out).toContain(
-      `import { DropdownMenuContent, DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"`,
-    )
-    expect(out).toContain(
-      `<DropdownMenuPanel><div className="px-2 py-2"><a /></div></DropdownMenuPanel>`,
-    )
-    // The same code in a file that is not listed is left alone.
-    expect(rewriteForBase(src(body), "ui-sdk", "x.tsx", menus)).not.toContain(
-      "Panel",
-    )
-  })
-  it("imports the panel when the file has no import from its adapter", () => {
-    const out = rewriteForBase(
-      `import { cn } from "@/lib/utils"\n\nconst x = <div className="px-2 py-2"></div>\n`,
-      "ui-sdk",
-      `src/components/niko-table/${SLIDER}`,
-      menus,
-    )
-    expect(out).toContain(
-      `import { DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"`,
-    )
-    expect(out).toContain(
-      `<DropdownMenuPanel><div className="px-2 py-2"></div></DropdownMenuPanel>`,
-    )
-  })
-  it.each([
-    ["no element", `const x = <p />`],
-    [
-      "two elements",
-      `const x = <><div className="px-2 py-2"></div><div className="px-2 py-2"></div></>`,
-    ],
-  ])("refuses a listed file with %s to wrap", (_, body) => {
-    expect(() => rewriteForBase(src(body), "ui-sdk", SLIDER, menus)).toThrow(
-      /want 1 to wrap in DropdownMenuPanel/,
-    )
-  })
-  it("refuses a panel its base has no adapter for", () => {
-    expect(() =>
-      rewriteForBase(src(`<p />`), "ui-sdk", SLIDER, new Set()),
-    ).toThrow(/no adapter exports DropdownMenuPanel/)
   })
   it.each([
     `const T = PopoverTrigger`,
@@ -211,5 +164,36 @@ describe("rewriteForBase", () => {
         if (base === "radix")
           expect(out, file).not.toMatch(/(Trigger|Close)\s[^>]*\brender=/)
       }
+  })
+})
+
+describe("hasUiSdkVersion", () => {
+  it.each([
+    `<Checkbox checked={a} indeterminate={b} />`,
+    `<PopoverTrigger render={<Button />} />`,
+    `<CommandItem onSelect={() => pick(x)}>X</CommandItem>`,
+    `<RowMenuItem onClick={edit}>Edit</RowMenuItem>`,
+    `<DropdownMenuItem onSelect={edit}>Edit</DropdownMenuItem>`,
+    `<DropdownMenuContent><DropdownMenuGroup><DropdownMenuLabel>A</DropdownMenuLabel></DropdownMenuGroup><DropdownMenuSeparator /></DropdownMenuContent>`,
+  ])("keeps %s", code => {
+    expect(hasUiSdkVersion(code)).toBe(true)
+  })
+  it.each([
+    `import { TooltipProvider } from "@/components/ui/tooltip"`,
+    `<Calendar onSelect={f} />`,
+    `<Calendar mode="single" selected={d} />`,
+    `<CommandInput value={q} onValueChange={setQ} />`,
+    `<Command shouldFilter={false} />`,
+    `<CommandItem onSelect={value => pick(value)}>X</CommandItem>`,
+    `<DropdownMenuItem onClick={() => copy(id)}>Copy</DropdownMenuItem>`,
+    `<ContextMenuCheckboxItem onClick={f} />`,
+    `<Select items={labels} />`,
+    `<Popover><PopoverTrigger /></Popover>`,
+    `<ContextMenuContent>X</ContextMenuContent>`,
+    `<Tooltip><TooltipTrigger /></Tooltip>`,
+    `<><DropdownMenuLabel>A</DropdownMenuLabel><DropdownMenuSeparator /></>`,
+    `<ContextMenuGroup>X</ContextMenuGroup>`,
+  ])("has none for %s", code => {
+    expect(hasUiSdkVersion(code)).toBe(false)
   })
 })

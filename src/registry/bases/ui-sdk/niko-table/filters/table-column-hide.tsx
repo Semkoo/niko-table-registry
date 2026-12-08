@@ -23,13 +23,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
 /**
@@ -62,7 +63,7 @@ export function TableColumnHideOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Hide</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -73,7 +74,7 @@ export function TableColumnHideOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+        <DropdownMenuItem onSelect={() => column.toggleVisibility(false)}>
           <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
           Hide Column
         </DropdownMenuItem>
@@ -104,7 +105,11 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
   if (!canHide) return null
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      // UI SDK renders popups in place: in a table header or cell the
+      // content would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <DropdownMenuTrigger
         render={
           <Button
@@ -125,7 +130,7 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
             <span>Column Hide</span>
-            <Tooltip>
+            <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
               <TooltipTrigger
                 render={
                   <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -136,7 +141,7 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
               </TooltipContent>
             </Tooltip>
           </DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
+          <DropdownMenuItem onSelect={() => column.toggleVisibility(false)}>
             <EyeOff className="mr-2 size-4 text-muted-foreground/70" />
             Hide Column
           </DropdownMenuItem>

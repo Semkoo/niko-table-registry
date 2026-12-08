@@ -26,7 +26,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { Keyboard } from "lucide-react"
 
 import {

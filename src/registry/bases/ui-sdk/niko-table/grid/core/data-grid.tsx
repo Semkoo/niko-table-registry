@@ -13,8 +13,6 @@
  */
 import * as React from "react"
 
-import { TooltipProvider } from "@/components/niko-table/adapters/tooltip"
-
 import { useDataTable } from "../../core/data-table-context"
 import { useDataTableScroll } from "../../hooks/use-data-table-scroll"
 import type { UseDataGrid } from "../hooks/use-data-grid"
@@ -69,10 +67,6 @@ export interface DataGridProps<TRow extends GridRow> {
  *   <DataTable>…</DataTable>
  * </DataGrid>
  */
-
-// Radix's TooltipProvider reads `delayDuration`, Base UI's reads `delay`;
-// spread so it typechecks in both shadcn generations.
-const gridTooltipDelay = { delayDuration: 0, delay: 0 }
 
 export function DataGrid<TRow extends GridRow>({
   grid,
@@ -599,25 +593,23 @@ export function DataGrid<TRow extends GridRow>({
   )
 
   return (
-    <TooltipProvider {...gridTooltipDelay}>
-      <DataGridContextProvider value={contextValue}>
-        <DataGridInternalsProvider value={internals}>
-          <DataGridFeaturesProvider
-            features={features}
-            register={registerFeature}
+    <DataGridContextProvider value={contextValue}>
+      <DataGridInternalsProvider value={internals}>
+        <DataGridFeaturesProvider
+          features={features}
+          register={registerFeature}
+        >
+          <div
+            ref={wrapperRef}
+            role="grid"
+            tabIndex={0}
+            onKeyDownCapture={onKeyDownCapture}
+            className={className ?? "outline-none"}
           >
-            <div
-              ref={wrapperRef}
-              role="grid"
-              tabIndex={0}
-              onKeyDownCapture={onKeyDownCapture}
-              className={className ?? "outline-none"}
-            >
-              {children}
-            </div>
-          </DataGridFeaturesProvider>
-        </DataGridInternalsProvider>
-      </DataGridContextProvider>
-    </TooltipProvider>
+            {children}
+          </div>
+        </DataGridFeaturesProvider>
+      </DataGridInternalsProvider>
+    </DataGridContextProvider>
   )
 }

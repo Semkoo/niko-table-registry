@@ -19,12 +19,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import * as React from "react"
 
 import type { CellEditorProps, GridComboboxOption } from "./cell-props"
@@ -124,6 +124,9 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
       onOpenChange={open => {
         if (!open) onEditingChange(false)
       }}
+      // UI SDK renders popups in place: in a grid cell the content would take
+      // the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
     >
       <PopoverTrigger
         render={
@@ -145,15 +148,14 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
       <PopoverContent
         data-grid-cell-editor=""
         align="start"
-        className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] min-w-48 p-0"
+        className="w-(--anchor-width) min-w-48 p-0 data-closed:fill-mode-forwards"
       >
-        <Command>
+        {/* Without a search box, a seeded search would filter invisibly. */}
+        <Command query={searchable ? search : ""} onQueryChange={setSearch}>
           {searchable && (
             <CommandInput
               aria-label={searchPlaceholder ?? "Search…"}
               autoFocus
-              value={search}
-              onValueChange={setSearch}
               placeholder={searchPlaceholder ?? "Search…"}
             />
           )}

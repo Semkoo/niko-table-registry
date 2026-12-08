@@ -38,7 +38,7 @@ import {
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { exportTableToCSV } from "@/components/niko-table/filters/table-export-button"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Download, Trash2, UserSearch, SearchX } from "lucide-react"
@@ -244,10 +244,11 @@ export default function RowSelectionStateExample() {
         size: 40, // Compact width for checkbox column
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
+            checked={
               table.getIsSomePageRowsSelected() &&
               !table.getIsAllPageRowsSelected()
+                ? "indeterminate"
+                : table.getIsAllPageRowsSelected()
             }
             onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"

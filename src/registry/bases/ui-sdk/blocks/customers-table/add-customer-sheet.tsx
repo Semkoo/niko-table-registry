@@ -15,7 +15,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   Sheet,
   SheetClose,
@@ -109,7 +109,7 @@ export function AddCustomerSheet({
                 <FieldLabel htmlFor="customer-plan">Plan</FieldLabel>
                 <Select
                   value={plan}
-                  {...{ items: planOptions }}
+                  items={planOptions}
                   onValueChange={(value: string | null) =>
                     value && setPlan(value as CustomerPlan)
                   }

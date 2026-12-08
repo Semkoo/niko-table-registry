@@ -23,13 +23,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
 /**
@@ -63,7 +64,7 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Pin</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -75,7 +76,7 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
           </Tooltip>
         </DropdownMenuLabel>
         <DropdownMenuItem
-          onClick={() => column.pin("start")}
+          onSelect={() => column.pin("start")}
           className={cn(
             "flex items-center",
             isPinned === "start" && "bg-accent text-accent-foreground",
@@ -86,7 +87,7 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
           {isPinned === "start" && <Check className="ml-2 size-4" />}
         </DropdownMenuItem>
         <DropdownMenuItem
-          onClick={() => column.pin("end")}
+          onSelect={() => column.pin("end")}
           className={cn(
             "flex items-center",
             isPinned === "end" && "bg-accent text-accent-foreground",
@@ -98,7 +99,7 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
         </DropdownMenuItem>
         {isPinned && (
           <DropdownMenuItem
-            onClick={() => column.pin(false)}
+            onSelect={() => column.pin(false)}
             className="flex items-center"
           >
             <PinOff className="mr-2 size-4" />
@@ -133,7 +134,11 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
   if (!canPin) return null
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      // UI SDK renders popups in place: in a table header or cell the
+      // content would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <DropdownMenuTrigger
         render={
           <Button
@@ -154,7 +159,7 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
             <span>Column Pin</span>
-            <Tooltip>
+            <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
               <TooltipTrigger
                 render={
                   <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -166,7 +171,7 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             </Tooltip>
           </DropdownMenuLabel>
           <DropdownMenuItem
-            onClick={() => column.pin("start")}
+            onSelect={() => column.pin("start")}
             className={cn(
               "flex items-center",
               isPinned === "start" && "bg-accent text-accent-foreground",
@@ -177,7 +182,7 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             {isPinned === "start" && <Check className="ml-2 size-4" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => column.pin("end")}
+            onSelect={() => column.pin("end")}
             className={cn(
               "flex items-center",
               isPinned === "end" && "bg-accent text-accent-foreground",
@@ -188,7 +193,7 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
             {isPinned === "end" && <Check className="ml-2 size-4" />}
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => column.pin(false)}
+            onSelect={() => column.pin(false)}
             className="flex items-center"
           >
             <PinOff className="mr-2 size-4" />

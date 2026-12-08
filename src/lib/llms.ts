@@ -121,7 +121,7 @@ export function mdxToMarkdown(body: string) {
 const REACT_FENCE =
   /^([ \t]*)(`{3,}|~{3,})((?:tsx|jsx)\b[^\n]*)\n([\s\S]*?)\n\1\2[ \t]*$/gm
 
-/** Markdown with each tsx/jsx block as Base UI installs it (no adapters). */
+/** Markdown with each tsx/jsx block as Base UI installs it. */
 async function baseUiCode(markdown: string) {
   const blocks = await Promise.all(
     [...markdown.matchAll(REACT_FENCE)].map(
@@ -163,9 +163,9 @@ export async function llmsFullText(
 
 Every docs page as markdown. Index: ${origin}/llms.txt
 
-Imports: in your own code, import shadcn components from \`@/components/ui/\`. Code copied from a Niko Table example keeps its imports (on UI SDK some point at \`@/components/niko-table/adapters/\`, which is otherwise internal). Base UI, Radix and React Aria installs have no \`adapters/\` folder.
+Imports: import shadcn components from \`@/components/ui/\`, on every base. No install has an \`adapters/\` folder.
 
-The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: each example's Code tab shows your base's code. On React Aria, short snippets inside a page are Base UI only.
+The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: each example's Code tab shows your base's code. On React Aria, and on UI SDK where its code differs, short snippets inside a page are Base UI only.
 
 ---
 

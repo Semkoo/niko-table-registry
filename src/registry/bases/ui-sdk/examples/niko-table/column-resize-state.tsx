@@ -49,7 +49,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { MoreHorizontal, PackageSearch } from "lucide-react"
 
 // Types
@@ -411,7 +411,11 @@ const columns: DataTableColumnDef<Order>[] = [
       </DataTableColumnHeader>
     ),
     cell: ({ row }) => (
-      <DropdownMenu>
+      <DropdownMenu
+        // UI SDK renders popups in place: in a table header or cell the
+        // content would take the cell's styles, so it goes to the body.
+        container={typeof document === "undefined" ? null : document.body}
+      >
         <DropdownMenuTrigger
           render={<Button variant="ghost" className="h-8 w-8 p-0" />}
         >
@@ -422,7 +426,9 @@ const columns: DataTableColumnDef<Order>[] = [
           <DropdownMenuGroup>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(row.original.id)}
+              onSelect={() => {
+                void navigator.clipboard.writeText(row.original.id)
+              }}
             >
               Copy order ID
             </DropdownMenuItem>

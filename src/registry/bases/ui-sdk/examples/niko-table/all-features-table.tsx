@@ -82,7 +82,7 @@ import type {
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import { SearchX, UserSearch } from "lucide-react"
 import {
   Card,
@@ -106,7 +106,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 type Product = {
   id: string
@@ -754,10 +754,11 @@ export default function AllFeaturesTableExample() {
         size: 40, // Compact width for checkbox column
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
+            checked={
               table.getIsSomePageRowsSelected() &&
               !table.getIsAllPageRowsSelected()
+                ? "indeterminate"
+                : table.getIsAllPageRowsSelected()
             }
             onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
@@ -1029,7 +1030,13 @@ export default function AllFeaturesTableExample() {
           const product = row.original
           return (
             <div className="flex justify-end">
-              <DropdownMenu>
+              <DropdownMenu
+                // UI SDK renders popups in place: in a table header or cell the
+                // content would take the cell's styles, so it goes to the body.
+                container={
+                  typeof document === "undefined" ? null : document.body
+                }
+              >
                 <DropdownMenuTrigger
                   render={<Button variant="ghost" className="h-8 w-8 p-0" />}
                 >
@@ -1037,19 +1044,19 @@ export default function AllFeaturesTableExample() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem
-                    onClick={() => {
+                    onSelect={() => {
                       setSelectedProductId(product.id)
                     }}
                   >
                     View Details
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Edit", product.id)}
+                    onSelect={() => console.log("Edit", product.id)}
                   >
                     Edit
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => console.log("Delete", product.id)}
+                    onSelect={() => console.log("Delete", product.id)}
                     className="text-red-600"
                   >
                     Delete

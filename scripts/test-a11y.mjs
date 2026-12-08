@@ -139,7 +139,7 @@ const KNOWN_ISSUES = new Map([
       reason:
         "shadcn's UI SDK slider gives no way to name the thumbs from the " +
         "root (a root aria-labelledby is not passed on). Upstream; naming " +
-        "would need a UI SDK slider adapter.",
+        "would need a change to that slider.",
     },
   ],
 ])

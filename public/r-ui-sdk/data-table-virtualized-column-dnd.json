@@ -4,9 +4,7 @@
   "title": "DataTable Virtualized Column DnD",
   "description": "Virtualized column drag-and-drop header/body (`DataTableVirtualizedDndHeader`, `DataTableVirtualizedDndColumnBody`). Requires data-table-virtualized + data-table-column-dnd. Does not ship row DnD.",
   "dependencies": [
-    "@tanstack/react-virtual",
-    "@dnd-kit/sortable",
-    "@dnd-kit/utilities"
+    "@tanstack/react-virtual"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-ui-sdk/data-table-virtualized.json",

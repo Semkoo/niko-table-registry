@@ -20,14 +20,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import {
   TableFacetedFilter,
   TableFacetedFilterContent,
@@ -121,7 +121,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>{labelText}</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -133,7 +133,21 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
+        {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
+            every key typed inside it: keep keys in the fields (Escape and Tab
+            still reach it). */}
+        <div
+          onKeyDown={event => {
+            if (event.key !== "Escape" && event.key !== "Tab")
+              event.stopPropagation()
+          }}
+          // UI SDK's menu focuses itself when the pointer leaves it while an
+          // item is highlighted: keep focus in the field being typed in.
+          onBlur={event => {
+            const menu = event.currentTarget.closest('[role="menu"]')
+            if (menu && event.relatedTarget === menu) event.target.focus()
+          }}
+        >
           <TableFacetedFilterContent
             title={derivedTitle}
             options={options}
@@ -142,7 +156,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             onReset={onReset}
             multiple={multiple}
           />
-        </DropdownMenuPanel>
+        </div>
       </DropdownMenuGroup>
     </>
   )

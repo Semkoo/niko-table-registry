@@ -6,17 +6,26 @@
  * Runs before Expressive Code (a rehype plugin), so each block is highlighted
  * and copies its own code. A snippet the transform cannot rewrite fails the
  * build. React Aria code is hand-written, so a snippet has no React Aria
- * version: React Aria readers get a note pointing at the example's own code.
+ * version, and a snippet in a shape UI SDK writes differently has no UI SDK
+ * version: those readers get a note pointing at the example's own code.
  */
 import { codeByBase, usesAriaShapedUi } from "./code-by-base.mjs"
 
-/** Shown to React Aria readers in place of a snippet that has no React Aria version. */
-export const NO_ARIA_SNIPPET =
-  "This snippet is written for Base UI. On React Aria the code differs: open the Code tab of the example at the top of this page for the React Aria version."
+const NAMES = { aria: "React Aria", "ui-sdk": "UI SDK" }
 
-/** The note on a page with no example (no `<CodePreview>`) to point at. */
-export const NO_ARIA_SNIPPET_NO_EXAMPLE =
-  "This snippet is written for Base UI. On React Aria the code differs: the Code tab of each example page shows the React Aria version."
+/**
+ * Shown to a base's readers in place of a snippet that has no version for
+ * that base; `hasExample` false on a page with no `<CodePreview>` to point at.
+ * @param {"aria" | "ui-sdk"} base
+ * @param {boolean} hasExample
+ */
+export const noSnippetNote = (base, hasExample) =>
+  hasExample
+    ? `This snippet is written for Base UI. On ${NAMES[base]} the code differs: open the Code tab of the example at the top of this page for the ${NAMES[base]} version.`
+    : `This snippet is written for Base UI. On ${NAMES[base]} the code differs: the Code tab of each example page shows the ${NAMES[base]} version.`
+
+export const NO_ARIA_SNIPPET = noSnippetNote("aria", true)
+export const NO_ARIA_SNIPPET_NO_EXAMPLE = noSnippetNote("aria", false)
 
 /** @param {{ root?: string }} [options] root: the repo (defaults to cwd) */
 export function remarkBaseCode({ root = process.cwd() } = {}) {
@@ -65,21 +74,16 @@ export function remarkBaseCode({ root = process.cwd() } = {}) {
         ...groups.map(({ bases, code }) =>
           wrap(bases, { ...node, value: code }),
         ),
-        ...(groups.some(({ bases }) => bases.includes("aria"))
-          ? []
-          : [
-              wrap(["aria"], {
-                type: "paragraph",
-                children: [
-                  {
-                    type: "text",
-                    value: hasExample
-                      ? NO_ARIA_SNIPPET
-                      : NO_ARIA_SNIPPET_NO_EXAMPLE,
-                  },
-                ],
-              }),
-            ]),
+        ...["aria", "ui-sdk"]
+          .filter(base => !groups.some(({ bases }) => bases.includes(base)))
+          .map(base =>
+            wrap([base], {
+              type: "paragraph",
+              children: [
+                { type: "text", value: noSnippetNote(base, hasExample) },
+              ],
+            }),
+          ),
       )
     }
   }

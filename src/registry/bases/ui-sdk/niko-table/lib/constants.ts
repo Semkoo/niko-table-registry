@@ -11,6 +11,14 @@
  */
 
 /**
+ * Delay (ms) before a tooltip inside a data table opens. Deliberately long so
+ * header help/sort tooltips don't pop while the assigner is scanning or
+ * clicking through sorts — they only appear on a considered hover. UI SDK's
+ * shadcn tooltip has no provider, so each table tooltip passes it as `delay`.
+ */
+export const TABLE_TOOLTIP_DELAY_MS = 1000
+
+/**
  * Data table constants
  * @description Centralized constants for the data table components
  */

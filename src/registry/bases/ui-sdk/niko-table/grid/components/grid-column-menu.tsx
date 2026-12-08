@@ -21,7 +21,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   ArrowLeft,
   ArrowLeftToLine,
@@ -77,7 +77,7 @@ export function GridColumnMenuOptions({
         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
           Column
         </DropdownMenuLabel>
-        <DropdownMenuItem onClick={() => beginRename(id)}>
+        <DropdownMenuItem onSelect={() => beginRename(id)}>
           <Pencil className="mr-2 size-4 text-muted-foreground/70" />
           Rename
         </DropdownMenuItem>
@@ -101,26 +101,29 @@ export function GridColumnMenuOptions({
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         )}
-        <DropdownMenuItem onClick={() => addColumn({}, index)}>
+        <DropdownMenuItem onSelect={() => addColumn({}, index)}>
           <ArrowLeftToLine className="mr-2 size-4 text-muted-foreground/70" />
           Insert column left
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => addColumn({}, index + 1)}>
+        <DropdownMenuItem onSelect={() => addColumn({}, index + 1)}>
           <ArrowRightToLine className="mr-2 size-4 text-muted-foreground/70" />
           Insert column right
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isFirst} onClick={() => moveColumn(id, -1)}>
+        <DropdownMenuItem
+          disabled={isFirst}
+          onSelect={() => moveColumn(id, -1)}
+        >
           <ArrowLeft className="mr-2 size-4 text-muted-foreground/70" />
           Move left
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={isLast} onClick={() => moveColumn(id, 1)}>
+        <DropdownMenuItem disabled={isLast} onSelect={() => moveColumn(id, 1)}>
           <ArrowRight className="mr-2 size-4 text-muted-foreground/70" />
           Move right
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
           disabled={isOnly}
-          onClick={() => removeColumn(id)}
+          onSelect={() => removeColumn(id)}
         >
           <Trash2 className="mr-2 size-4" />
           Delete column
