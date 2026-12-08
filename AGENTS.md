@@ -33,7 +33,7 @@ src/
     examples/niko-table/  # Docs examples (CodePreview)
     blocks/         # Full-page blocks
   content/docs/     # Astro Starlight MDX documentation
-registry-<base>/__tests__/  # tests per base (registry-base: Base UI's; registry-radix: only the Radix shadcn fixtures its test project uses)
+registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, registry-ui-sdk; registry-radix: only the Radix shadcn fixtures its test project uses)
 ```
 
 `@/components/niko-table/*` is a path mapping, not a folder: `tsconfig.json` and the Vitest `base` project point it at `src/registry/bases/base/niko-table/*`; `tsconfig.<base>.json`, the `aria` and `ui-sdk` Vitest projects and the live previews (`scripts/vite-base-variants.mjs`) point it at that base's tree (the `radix` Vitest project runs `triggers-render.test.tsx` on Base UI's tree, rewritten as docs snippets are, against stock Radix components in `registry-radix/__tests__/ui`). Each other tree has a one-line `tsconfig.json` that extends its `tsconfig.<base>.json`, so an editor resolves imports in that tree. Base UI's tree also holds the source notes (`niko-table/README.md` and the folder READMEs, `CHANGELOG.md`, `EMPTY_STATE_COMPOSITION.md`, `PERFORMANCE_ANALYSIS.md`); they exist once and nothing ships them.
@@ -47,10 +47,26 @@ registry-<base>/__tests__/  # tests per base (registry-base: Base UI's; registry
 - **No barrel exports**: Use direct file imports only (e.g. `@/components/niko-table/core/data-table-root`, `@/components/niko-table/lib/constants`) for tree-shaking and to follow the shadcn pattern. Do not add or use `index.ts` re-exports for core, components, filters, hooks, lib, or config. Types live in the single file `types.ts`.
 - Registry examples must be self-contained (import only `@/components/niko-table/*` direct paths, `@/components/ui/*`, `@/lib/utils` and sibling example files)
 - **Registry items list every file they import**: each `registry.json` item's `files` must include every Niko Table file those files import (or the item must depend on the item that ships it). A test in `src/registry/__tests__` fails if an item imports a file its install does not ship.
-- Use semantic color tokens (`bg-success`, `text-destructive`) not hardcoded Tailwind colors
 - **shadcn imports**: Niko Table's Base UI source is plain Base UI shadcn code. Import every shadcn component from `@/components/ui/<name>`, never an adapters path. Triggers take `render`, never `asChild`. Write at the call site what a base needs: every `CommandInput` gets an `aria-label` (its placeholder), and every `CommandItem` ends with `<span data-slot="command-shortcut" hidden />`. A source file imports only `@/components/ui/*` and files the install ships, so it works copied as is.
 - **One source tree per base (shadcn's `registry/bases/` layout)**: every base has its own hand-kept copy of every file in `src/registry/bases/<base>/{niko-table,blocks,examples}/` (`base` for Base UI, the default; `radix`, `aria`, `ui-sdk`), importing the same paths a user's project has (`@/components/niko-table/*`, `@/components/ui/*`, `@/lib/utils`). Radix's is written for Radix (triggers take `asChild`, `checked="indeterminate"`, `collisionPadding={5}` on popover and dropdown content). React Aria's is written for React Aria (`onPress`, `isSelected`, `placement`, `TooltipTrigger` around its trigger) and imports only `@/components/ui/*`; `registry-aria/` holds its tests (`registry-base/` holds Base UI's). UI SDK's is written for UI SDK (Base UI-shaped, plus: menu items take `onSelect` so Enter runs them too, `checked="indeterminate"`, `Command` `query`/`onQueryChange`, ISO-string `Calendar` `value`/`onValueChange`, `container` on popovers and the row context menu, `delay` on each table tooltip) and imports only `@/components/ui/*`. Apply every change to every tree, adjusting only what must differ for that base; add or remove a file in every tree. Each base's registry (`public/r` for Base UI, `public/r-<base>`), live previews and docs code read its tree; `tsc -p tsconfig.<base>.json` type-checks it against `src/previews/<base>/ui` in `pnpm build`. Inline docs code snippets (not files) get Radix's and UI SDK's code from `scripts/rewrite-for-base.mjs` (UI SDK: only `indeterminate` is folded into `checked`; a snippet in a shape UI SDK writes differently, `hasUiSdkVersion`, shows UI SDK readers the same note as React Aria's); React Aria has no snippet code: a snippet that uses a shadcn component or a row-menu piece, with or without its import line (`usesAriaShapedUi` in `scripts/code-by-base.mjs`), shows React Aria readers a note pointing at the example's Code tab instead (`scripts/remark-base-code.mjs`); a snippet that uses only Niko Table components shows on every base, so keep such snippets to props every base shares. Guarded by `src/registry/__tests__/ui-imports-guard.test.ts` (same file list in every tree, each tree's imports, Radix triggers).
 - **What users import**: their own `@/components/ui/<name>`, on every base. No install has an `adapters/` folder.
+
+## Design Rules
+
+The Key Features on the home page (`src/content/docs/index.mdx`) are promises to users. Every change keeps all eight:
+
+- **Type-safe**: full TypeScript, no `any`. Extend `@tanstack/react-table` through module augmentation in `types.ts`, using only properties TanStack defines.
+- **Accessible**: every control has an accessible name and works by keyboard alone, with visible focus (`focus-visible:` styles on controls that are hidden until hover). Form controls are the shadcn ones from `@/components/ui/*` (Select, Checkbox, Calendar in a Popover, Collapsible); a control posted with a form keeps its `name` through a hidden input. jsx-a11y lints this.
+- **Responsive**: phone first. Every page works at 390px wide with no sideways page scroll; tables scroll inside their own `overflow-auto` box.
+- **Customizable**: users own the source, so colours come from theme tokens (`text-success`, `bg-destructive`, `text-info`).
+- **Composable**: small pieces the caller nests, each reading shared state from context. UI arrives as children or slots; a new capability is a new nestable piece. Library props that are the API contract (Base UI `render`, Suspense `fallback`) are the only UI-valued props.
+- **Built from shadcn/ui**: components reuse the user's own `@/components/ui/*`. Treat `src/components/ui/**`, `src/previews/*/ui/**` and `registry-radix/__tests__/ui/**` as read-only vendored copies of shadcn and Dice UI: change Niko Table code to fit them, and report a bug in them upstream.
+- **Performance**: smooth at hundreds of thousands of client rows (the grid stress test loads 1,000,000). Per-row work stays out of the render path and memoized rows get stable props.
+- **State management**: state can be controlled and synced to the URL (nuqs), so a component follows the state it is given. TanStack features are registered once, in `lib/data-table-features.ts`, and only the ones used.
+
+Breaking changes are clean breaks: move every caller to the new shape and list the rename in both changelogs.
+
+Done means seen working: run UI changes in a real browser, at desktop width and at 390px, on each base the change touches. `pnpm test:previews` and `pnpm test:a11y` run against a built site (`pnpm build` first).
 
 ## Row Menu & Hook Conventions
 
@@ -85,7 +101,6 @@ Built on `@dnd-kit`. Three tiers of components:
 - **Deterministic mock data**: never use `Math.random()` or `Date.now()` in examples or mock data; use index-based values so SSR and client render match when users copy the code into Next.js or Remix.
 - **Virtualized tables need a height**: the `<DataTable>` around `DataTableVirtualizedBody` must have a fixed height (`height={600}` or `className="max-h-[600px]"`).
 - **Infinite scroll**: on virtualized tables use `onNearEnd` (index-driven), not `onScrolledBottom`, and guard loaders with an `isFetching` state against double fetches.
-- **Types**: extend `@tanstack/react-table` through module augmentation in `types.ts`; never invent TanStack properties.
 - **Commits**: never add an AI co-author trailer (`Co-authored-by: Cursor`, `Co-Authored-By: Claude`) or a "Generated with" line. Strip one a tool added before pushing.
 - **Skills**: the `niko-table-best-practices` skill lives once, in `.agents/skills/`; `.claude/skills/` links to it. Edit only that copy.
 
