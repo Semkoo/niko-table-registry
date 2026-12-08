@@ -57,7 +57,7 @@ describe("useTableFacetedFilter selected values", () => {
     expect([...result.current.selectedValues]).toEqual(["apple"])
   })
 
-  it("does not overwrite a non-eq/in filter when an option is selected", () => {
+  it("writes a fresh faceted filter for a non-eq/in filter", () => {
     const setFilterValue = vi.fn()
     const column = createColumn(
       makeExtendedFilter(FILTER_OPERATORS.NOT_IN, ["apple"]),
@@ -75,6 +75,11 @@ describe("useTableFacetedFilter selected values", () => {
       result.current.onItemSelect({ label: "Samsung", value: "samsung" }, false)
     })
 
-    expect(setFilterValue).not.toHaveBeenCalled()
+    expect(setFilterValue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        value: ["samsung"],
+        operator: FILTER_OPERATORS.IN,
+      }),
+    )
   })
 })

@@ -108,17 +108,6 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
     (option: Option, isSelected: boolean) => {
       if (!column) return
 
-      if (
-        columnFilterValue &&
-        typeof columnFilterValue === "object" &&
-        !Array.isArray(columnFilterValue) &&
-        "operator" in columnFilterValue &&
-        columnFilterValue.operator !== FILTER_OPERATORS.EQ &&
-        columnFilterValue.operator !== FILTER_OPERATORS.IN
-      ) {
-        return
-      }
-
       if (multiple) {
         const newSelectedValues = new Set(selectedValues)
         if (isSelected) {
@@ -169,6 +158,8 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
     [column, columnFilterValue, multiple, selectedValues, onValueChange],
   )
 
+  const hasFilter = columnFilterValue != null
+
   const onReset = React.useCallback(
     (event?: React.MouseEvent) => {
       event?.stopPropagation()
@@ -180,6 +171,7 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
 
   return {
     selectedValues,
+    hasFilter,
     onItemSelect,
     onReset,
   }
@@ -195,11 +187,12 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
 }: TableFacetedFilterProps<TData, TValue>) {
   const [open, setOpen] = React.useState(false)
 
-  const { selectedValues, onItemSelect, onReset } = useTableFacetedFilter({
-    column,
-    onValueChange,
-    multiple,
-  })
+  const { selectedValues, hasFilter, onItemSelect, onReset } =
+    useTableFacetedFilter({
+      column,
+      onValueChange,
+      multiple,
+    })
 
   // Wrap onItemSelect to close multiple=false popover
   const handleItemSelect = React.useCallback(
@@ -220,7 +213,7 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
             trigger
           ) : (
             <Button variant="outline" size="sm" className="h-8 border-dashed">
-              {selectedValues?.size > 0 ? (
+              {hasFilter ? (
                 <div
                   role="button"
                   aria-label={`Clear ${title} filter`}
@@ -282,6 +275,7 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
           title={title}
           options={options}
           selectedValues={selectedValues}
+          hasFilter={hasFilter}
           onItemSelect={handleItemSelect}
           onReset={onReset}
           multiple={multiple}
@@ -298,10 +292,12 @@ export function TableFacetedFilterContent({
   onItemSelect,
   onReset,
   multiple,
+  hasFilter = false,
 }: {
   title?: string
   options: Option[]
   selectedValues: Set<string>
+  hasFilter?: boolean
   onItemSelect: (option: Option, isSelected: boolean) => void
   onReset: (event?: React.MouseEvent) => void
   /** Multi-select: shows a short "Select one or more" hint under the list. */
@@ -344,7 +340,7 @@ export function TableFacetedFilterContent({
               )
             })}
           </CommandGroup>
-          {selectedValues.size > 0 && (
+          {hasFilter && (
             <>
               <CommandSeparator />
               <CommandGroup>
