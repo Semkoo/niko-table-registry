@@ -6,6 +6,12 @@ import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
 
+/** `@/components/niko-table/*` as `base`'s own tree (src/registry/bases/<base>). */
+const tree = (base: string) => ({
+  find: /^@\/components\/niko-table\/(.*)$/,
+  replacement: `${src}/registry/bases/${base}/niko-table/$1`,
+})
+
 /** Stock shadcn Radix components the Radix tests import (test-only). */
 const RADIX_UI = [
   "button",
@@ -26,8 +32,14 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "base", include: ["src/**/*.{test,spec}.{ts,tsx}"] },
-        resolve: { alias: { "@": src } },
+        test: {
+          name: "base",
+          include: [
+            "src/**/*.{test,spec}.{ts,tsx}",
+            "registry-base/__tests__/**/*.test.{ts,tsx}",
+          ],
+        },
+        resolve: { alias: [tree("base"), { find: "@", replacement: src }] },
       },
       {
         // The Radix code docs snippets show: the test rewritten as
@@ -38,9 +50,7 @@ export default defineConfig({
         plugins: [rewriteForBasePlugin("radix")],
         test: {
           name: "radix",
-          include: [
-            "src/components/niko-table/__tests__/triggers-render.test.tsx",
-          ],
+          include: ["registry-base/__tests__/triggers-render.test.tsx"],
         },
         resolve: {
           alias: [
@@ -48,6 +58,7 @@ export default defineConfig({
               find: `@/components/ui/${name}`,
               replacement: `${radix}/__tests__/ui/${name}.tsx`,
             })),
+            tree("base"),
             { find: "@", replacement: src },
           ],
         },
@@ -62,10 +73,7 @@ export default defineConfig({
         },
         resolve: {
           alias: [
-            {
-              find: /^@\/components\/niko-table\/(.*)$/,
-              replacement: `${src}/registry/bases/aria/niko-table/$1`,
-            },
+            tree("aria"),
             {
               find: /^@\/components\/ui\/(.*)$/,
               replacement: `${src}/previews/aria/ui/$1.tsx`,
@@ -86,10 +94,7 @@ export default defineConfig({
         },
         resolve: {
           alias: [
-            {
-              find: /^@\/components\/niko-table\/(.*)$/,
-              replacement: `${src}/registry/bases/ui-sdk/niko-table/$1`,
-            },
+            tree("ui-sdk"),
             {
               find: /^@\/components\/ui\/(.*)$/,
               replacement: `${src}/previews/ui-sdk/ui/$1.tsx`,

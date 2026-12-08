@@ -7,12 +7,15 @@
     "registry-aria",
     "registry-radix",
     "src/previews",
-    "src/registry/bases"
+    "src/registry/bases/aria",
+    "src/registry/bases/radix",
+    "src/registry/bases/ui-sdk"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {
+      "@/components/niko-table/*": ["./src/registry/bases/base/niko-table/*"],
       "@/*": ["./src/*"]
     },
     "verbatimModuleSyntax": true

@@ -1,6 +1,6 @@
 /**
  * Blocks: full, ready-to-copy screens built from niko-table pieces.
- * Each one lives in src/registry/new-york/blocks/<name>/<name>.tsx (default
+ * Each one lives in src/registry/bases/base/blocks/<name>/<name>.tsx (default
  * export), ships as the `<name>` registry item, and gets a page at
  * /blocks/<name>/ plus a bare full-screen view at /view/<name>/.
  */

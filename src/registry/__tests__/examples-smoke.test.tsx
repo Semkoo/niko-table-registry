@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 type ExampleModule = { default?: React.ComponentType }
 
 const modules = import.meta.glob<ExampleModule>(
-  "../new-york/examples/niko-table/*.tsx",
+  "../bases/base/examples/niko-table/*.tsx",
 )
 
 const names = Object.keys(modules)
@@ -42,7 +42,7 @@ describe("registry examples", () => {
       })
 
     try {
-      const path = `../new-york/examples/niko-table/${name}.tsx`
+      const path = `../bases/base/examples/niko-table/${name}.tsx`
       const mod = await modules[path]!()
       const Component =
         mod.default ??

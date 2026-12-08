@@ -115,9 +115,9 @@ function toDependencyLink(dep: string) {
 }
 
 // The card loads code from /manual-install/<base>/<id>.json, which only serves files
-// under src/components/niko-table — fail the build rather than ship a dead card.
+// under src/registry/bases/base/niko-table — fail the build rather than ship a dead card.
 function toManualInstallId(filePath: string) {
-  const prefix = "src/components/niko-table/"
+  const prefix = "src/registry/bases/base/niko-table/"
   if (!filePath.startsWith(prefix)) {
     throw new Error(
       `${registryItem}: ${filePath} is not served by /manual-install`,

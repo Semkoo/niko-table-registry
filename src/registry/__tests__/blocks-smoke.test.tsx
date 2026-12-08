@@ -11,13 +11,13 @@ import registry from "../../../registry.json"
 import {
   categories,
   products,
-} from "../new-york/blocks/inventory-grid/inventory-data"
+} from "../bases/base/blocks/inventory-grid/inventory-data"
 import {
   PAGE_SIZE,
   queryTransactions,
   TRANSACTION_COUNT,
   transactionAt,
-} from "../new-york/blocks/transactions-table/transactions-data"
+} from "../bases/base/blocks/transactions-table/transactions-data"
 import { arrayMove } from "@dnd-kit/sortable"
 import type { DragEndEvent } from "@dnd-kit/core"
 // Capture the provider's onDragEnd: jsdom has no layout, so the keyboard
@@ -35,15 +35,15 @@ vi.mock("@dnd-kit/core", async importOriginal => {
     },
   }
 })
-import { formatSigned } from "../new-york/blocks/transactions-table/transactions-format"
+import { formatSigned } from "../bases/base/blocks/transactions-table/transactions-format"
 import {
   invoices,
   statusOptions as invoiceStatuses,
-} from "../new-york/blocks/invoices-table/invoices-data"
+} from "../bases/base/blocks/invoices-table/invoices-data"
 
 const modules = import.meta.glob<{
   default: React.ComponentType<Record<string, unknown>>
-}>("../new-york/blocks/*/*.tsx")
+}>("../bases/base/blocks/*/*.tsx")
 
 afterEach(cleanup)
 
@@ -52,7 +52,7 @@ async function mount(
   props: Record<string, unknown> = {},
   { strict = false } = {},
 ) {
-  const load = modules[`../new-york/blocks/${name}/${name}.tsx`]
+  const load = modules[`../bases/base/blocks/${name}/${name}.tsx`]
   expect(load, `no block file for ${name}`).toBeTruthy()
   const { default: Block } = await load!()
   let container: HTMLElement | undefined
@@ -225,7 +225,8 @@ describe("team-table", () => {
     const container = await mount("team-table")
     const text = container.textContent ?? ""
     expect(text).toMatch(/[1-9]\d* pending invites/)
-    const { members } = await import("../new-york/blocks/team-table/team-data")
+    const { members } =
+      await import("../bases/base/blocks/team-table/team-data")
     expect(members.some(m => m.status === "invited" && !m.lastActive)).toBe(
       true,
     )
@@ -399,9 +400,9 @@ describe("invoices-table", () => {
 
 describe("backlog-table", () => {
   const dataModule = () =>
-    import("../new-york/blocks/backlog-table/backlog-data")
+    import("../bases/base/blocks/backlog-table/backlog-data")
   const formatModule = () =>
-    import("../new-york/blocks/backlog-table/backlog-format")
+    import("../bases/base/blocks/backlog-table/backlog-format")
   const rowKeys = () =>
     [...document.querySelectorAll("tbody tr[data-row-id]")].map(row =>
       row.getAttribute("data-row-id"),
@@ -658,7 +659,7 @@ describe("shipments-table", () => {
     localStorage.clear()
     const container = await mount("shipments-table")
     const { shipments, NOW } =
-      await import("../new-york/blocks/shipments-table/shipments-data")
+      await import("../bases/base/blocks/shipments-table/shipments-data")
     expect(shipments).toHaveLength(45)
     const byStatus = (status: string) =>
       shipments.filter(s => s.status === status).length

@@ -2,7 +2,7 @@
  * Drives real registry examples the way a user does — clicking the sort menu,
  * typing in search, paging, selecting and expanding rows — and asserts the
  * rendered rows change. The API-level coverage lives in
- * `src/components/niko-table/__tests__/table-features.test.tsx`; this file
+ * `registry-base/__tests__/table-features.test.tsx`; this file
  * proves the wiring between the components and TanStack Table v9 still holds.
  */
 import * as React from "react"
@@ -17,11 +17,11 @@ import {
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import BasicExample from "../new-york/examples/niko-table/basic"
-import SearchExample from "../new-york/examples/niko-table/search"
-import RowSelectionExample from "../new-york/examples/niko-table/row-selection"
-import RowExpansionExample from "../new-york/examples/niko-table/row-expansion"
-import FacetedExample from "../new-york/examples/niko-table/faceted"
+import BasicExample from "../bases/base/examples/niko-table/basic"
+import SearchExample from "../bases/base/examples/niko-table/search"
+import RowSelectionExample from "../bases/base/examples/niko-table/row-selection"
+import RowExpansionExample from "../bases/base/examples/niko-table/row-expansion"
+import FacetedExample from "../bases/base/examples/niko-table/faceted"
 
 afterEach(() => {
   cleanup()

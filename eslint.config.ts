@@ -147,10 +147,10 @@ export default defineConfig([
     // aggressive rules don't flag intentional, correct patterns. Consistent
     // with this project already disabling `react-hooks/set-state-in-effect`.
     files: [
-      "src/components/niko-table/**/*.{ts,tsx}",
-      "src/registry/new-york/examples/niko-table/**/*.{ts,tsx}",
       "src/registry/bases/*/niko-table/**/*.{ts,tsx}",
       "src/registry/bases/*/examples/niko-table/**/*.{ts,tsx}",
+      // Base UI's tests, which lived in the tree and keep its stance.
+      "registry-base/__tests__/**/*.{ts,tsx}",
     ],
     rules: {
       // The engine uses `!` on invariant array/map access (matching upstream);

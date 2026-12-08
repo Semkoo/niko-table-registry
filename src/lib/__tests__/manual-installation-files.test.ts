@@ -54,12 +54,15 @@ describe.each([
     const json = (name: string) =>
       JSON.parse(readFileSync(`public/${out}/${name}.json`, "utf8"))
     const served = new Map(
-      files[base].map(f => [`src/components/niko-table/${f.id}`, f.content]),
+      files[base].map(f => [
+        `src/registry/bases/base/niko-table/${f.id}`,
+        f.content,
+      ]),
     )
     const wrong = (json("registry").items as { name: string }[]).flatMap(
       ({ name }) =>
         (json(name).files as { path: string; content: string }[])
-          .filter(f => f.path.startsWith("src/components/niko-table/"))
+          .filter(f => f.path.startsWith("src/registry/bases/base/niko-table/"))
           .filter(f => served.get(f.path) !== f.content)
           .map(f => `${name}: ${f.path}`),
     )

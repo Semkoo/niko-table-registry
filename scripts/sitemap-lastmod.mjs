@@ -21,7 +21,7 @@ const SOURCES = [
   "src/content/docs",
   "src/pages/blocks.astro",
   "src/data/blocks.ts",
-  "src/registry/new-york/blocks",
+  "src/registry/bases/base/blocks",
 ]
 
 /** The page path a source file renders, or null. */
@@ -30,7 +30,7 @@ export function pageForFile(file) {
   if (doc) return `/${doc[1] === "index" ? "" : doc[1]}`
   if (file === "src/pages/blocks.astro" || file === "src/data/blocks.ts")
     return "/blocks"
-  const block = /^src\/registry\/new-york\/blocks\/([^/]+)\//.exec(file)
+  const block = /^src\/registry\/bases\/base\/blocks\/([^/]+)\//.exec(file)
   if (block) return `/blocks/${block[1]}`
   return null
 }

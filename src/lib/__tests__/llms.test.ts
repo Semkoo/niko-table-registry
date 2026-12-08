@@ -81,9 +81,9 @@ describe("sitemap lastmod", () => {
       "/examples/basic-table",
     )
     expect(pageForFile("src/data/blocks.ts")).toBe("/blocks")
-    expect(pageForFile("src/registry/new-york/blocks/orders-table/x.tsx")).toBe(
-      "/blocks/orders-table",
-    )
+    expect(
+      pageForFile("src/registry/bases/base/blocks/orders-table/x.tsx"),
+    ).toBe("/blocks/orders-table")
     expect(pageForFile("src/lib/x.ts")).toBeNull()
   })
 

@@ -15,7 +15,7 @@ import type {
 const fromTree = (base: string, loaders: Loaders): Loaders =>
   Object.fromEntries(
     Object.entries(loaders).map(([file, load]) => [
-      file.replace(`/bases/${base}/`, "/new-york/"),
+      file.replace(`/bases/${base}/`, "/bases/base/"),
       load,
     ]),
   )
