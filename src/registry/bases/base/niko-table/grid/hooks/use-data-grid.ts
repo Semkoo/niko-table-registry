@@ -83,6 +83,7 @@ interface HistoryState<TRow> {
 type HistoryAction<TRow> =
   | { type: "commit"; updater: (rows: TRow[]) => TRow[]; meta: GridCommitMeta }
   | { type: "settle"; updater: (rows: TRow[]) => TRow[] }
+  | { type: "retype"; updater: (rows: TRow[]) => TRow[] }
   | { type: "undo" }
   | { type: "redo" }
 
@@ -159,6 +160,43 @@ function historyReducer<TRow extends { id: string }>(
         }
       }
       return { ...state, rows: next, lastCommit: { kind: "bulk", seq } }
+    }
+    case "retype": {
+      // Column retype reconciliation should never push an undo entry, but it
+      // must re-resolve historical snapshots too so undo/redo can't revive
+      // stale validity from the old type/options.
+      const next = action.updater(state.rows)
+      const idsChanged = !hasSameIds(state.rows, next)
+      const depth = idsChanged ? historyDepth(next.length) : null
+      const pastBase = depth === null ? state.past : state.past.slice(-depth)
+      const futureBase =
+        depth === null ? state.future : state.future.slice(0, depth)
+
+      let pastChanged = false
+      const nextPast = pastBase.map(snapshot => {
+        const settled = action.updater(snapshot)
+        if (settled !== snapshot) pastChanged = true
+        return settled
+      })
+
+      let futureChanged = false
+      const nextFuture = futureBase.map(snapshot => {
+        const settled = action.updater(snapshot)
+        if (settled !== snapshot) futureChanged = true
+        return settled
+      })
+
+      const rowsChanged = !isSameRowList(state.rows, next)
+      const trimmed = depth !== null
+      if (!rowsChanged && !pastChanged && !futureChanged && !trimmed)
+        return state
+
+      return {
+        rows: rowsChanged ? next : state.rows,
+        past: pastChanged || trimmed ? nextPast : state.past,
+        future: futureChanged || trimmed ? nextFuture : state.future,
+        lastCommit: { kind: "bulk", seq },
+      }
     }
     case "undo": {
       if (state.past.length === 0) return state
@@ -241,7 +279,7 @@ export interface UseDataGrid<TRow extends GridRow> {
    */
   updateRows: (
     updater: (rows: TRow[]) => TRow[],
-    opts?: { history?: boolean },
+    opts?: { history?: boolean; reconcileRetypeHistory?: boolean },
   ) => void
   /** Append `count` empty rows; returns the created rows (with ids). */
   addRows: (count: number) => TRow[]
@@ -374,7 +412,10 @@ export function useDataGrid<TRow extends GridRow>(
   )
 
   const updateRows = useCallback(
-    (updater: (rows: TRow[]) => TRow[], opts?: { history?: boolean }) => {
+    (
+      updater: (rows: TRow[]) => TRow[],
+      opts?: { history?: boolean; reconcileRetypeHistory?: boolean },
+    ) => {
       const boundedUpdater = (prev: TRow[]) => {
         // Preserve the updater's no-op identity (`prev` back out) so the
         // reducer's no-op guard holds and no phantom history entry is pushed.
@@ -387,7 +428,9 @@ export function useDataGrid<TRow extends GridRow>(
       // `settle` case). Everything else stays undoable.
       dispatch(
         opts?.history === false
-          ? { type: "settle", updater: boundedUpdater }
+          ? opts.reconcileRetypeHistory
+            ? { type: "retype", updater: boundedUpdater }
+            : { type: "settle", updater: boundedUpdater }
           : { type: "commit", meta: { kind: "bulk" }, updater: boundedUpdater },
       )
     },
