@@ -275,11 +275,8 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
           // UI SDK's menu focuses itself when the pointer leaves it while an
           // item is highlighted: keep focus in the field being typed in.
           onBlur={event => {
-            if (
-              event.relatedTarget ===
-              event.currentTarget.closest('[role="menu"]')
-            )
-              event.target.focus()
+            const menu = event.currentTarget.closest('[role="menu"]')
+            if (menu && event.relatedTarget === menu) event.target.focus()
           }}
         >
           <div className="px-2 py-2">
