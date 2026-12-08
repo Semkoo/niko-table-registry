@@ -29,12 +29,12 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"
@@ -189,7 +189,13 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
   )
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      // UI SDK renders popups in place: in a table header or cell the content
+      // would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           React.isValidElement(trigger) ? (
@@ -253,7 +259,11 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
           )
         }
       />
-      <PopoverContent className="w-52 p-0" align="start">
+      <PopoverContent
+        // Hold the closed style until unmount, so the content does not flash.
+        className="w-52 p-0 data-closed:fill-mode-forwards"
+        align="start"
+      >
         <TableFacetedFilterContent
           title={title}
           options={options}

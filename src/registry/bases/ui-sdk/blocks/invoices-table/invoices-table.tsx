@@ -48,12 +48,12 @@ import type { DataTableColumnDef } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TableCell } from "@/components/ui/table"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   CheckCheck,
   ChevronRight,

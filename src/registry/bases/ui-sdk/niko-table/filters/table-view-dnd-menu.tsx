@@ -59,13 +59,12 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { formatLabel } from "../lib/format"
 
@@ -303,7 +302,11 @@ export function TableViewDndMenu<TData extends RowData>({
   )
 
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header or cell the content
+      // would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           React.isValidElement(trigger) ? (
@@ -323,53 +326,51 @@ export function TableViewDndMenu<TData extends RowData>({
           )
         }
       />
-      <PopoverContent align="end" className="w-fit p-0">
-        <Command shouldFilter={false}>
+      <PopoverContent
+        align="end"
+        // Hold the closed style until unmount, so the content does not flash.
+        className="w-fit p-0 data-closed:fill-mode-forwards"
+      >
+        <Command filter={false} query={search} onQueryChange={setSearch}>
           <CommandInput
             aria-label="Search columns..."
             placeholder="Search columns..."
-            value={search}
-            onValueChange={setSearch}
           />
           <CommandList>
             {visibleColumns.length === 0 ? (
               <CommandEmpty>No columns found.</CommandEmpty>
             ) : (
               <CommandGroup>
-                <CommandPanel>
-                  <DndContext
-                    id={dndContextId}
-                    collisionDetection={closestCenter}
-                    modifiers={[restrictToVerticalAxis]}
-                    sensors={sensors}
-                    onDragEnd={handleDragEnd}
+                <DndContext
+                  id={dndContextId}
+                  collisionDetection={closestCenter}
+                  modifiers={[restrictToVerticalAxis]}
+                  sensors={sensors}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext
+                    items={draggableIds}
+                    strategy={verticalListSortingStrategy}
                   >
-                    <SortableContext
-                      items={draggableIds}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {visibleColumns.map(column => {
-                        const item = (
-                          <MenuItem
-                            column={column}
-                            isLocked={lockedSet.has(column.id)}
-                            isVisible={column.getIsVisible()}
-                            onToggle={onToggle}
-                          />
-                        )
-                        return draggableIdSet.has(column.id) ? (
-                          <SortableMenuRow key={column.id} id={column.id}>
-                            {item}
-                          </SortableMenuRow>
-                        ) : (
-                          <React.Fragment key={column.id}>
-                            {item}
-                          </React.Fragment>
-                        )
-                      })}
-                    </SortableContext>
-                  </DndContext>
-                </CommandPanel>
+                    {visibleColumns.map(column => {
+                      const item = (
+                        <MenuItem
+                          column={column}
+                          isLocked={lockedSet.has(column.id)}
+                          isVisible={column.getIsVisible()}
+                          onToggle={onToggle}
+                        />
+                      )
+                      return draggableIdSet.has(column.id) ? (
+                        <SortableMenuRow key={column.id} id={column.id}>
+                          {item}
+                        </SortableMenuRow>
+                      ) : (
+                        <React.Fragment key={column.id}>{item}</React.Fragment>
+                      )
+                    })}
+                  </SortableContext>
+                </DndContext>
               </CommandGroup>
             )}
           </CommandList>

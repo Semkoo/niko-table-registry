@@ -20,14 +20,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import {
   TableFacetedFilter,
   TableFacetedFilterContent,
@@ -121,7 +121,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>{labelText}</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -133,7 +133,13 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
+        {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
+            every key typed inside it: keep keys in the fields (Escape still closes). */}
+        <div
+          onKeyDown={event => {
+            if (event.key !== "Escape") event.stopPropagation()
+          }}
+        >
           <TableFacetedFilterContent
             title={derivedTitle}
             options={options}
@@ -142,7 +148,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
             onReset={onReset}
             multiple={multiple}
           />
-        </DropdownMenuPanel>
+        </div>
       </DropdownMenuGroup>
     </>
   )

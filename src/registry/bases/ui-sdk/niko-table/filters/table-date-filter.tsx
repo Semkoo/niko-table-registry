@@ -20,21 +20,31 @@
 
 import { CalendarIcon, XCircle } from "lucide-react"
 import * as React from "react"
-import type { DateRange } from "react-day-picker"
+import { dateParts, toISODate } from "@ui-sdk/react/date"
 
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { formatDate } from "../lib/format"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+
+/** Same shape as react-day-picker's `DateRange`, which UI SDK does not use. */
+type DateRange = { from: Date | undefined; to?: Date | undefined }
+
+/** A `yyyy-MM-dd` string as local midnight (`new Date(iso)` would be UTC). */
+function fromISODate(iso: string): Date | undefined {
+  const parts = dateParts(iso)
+  return parts ? new Date(parts.year, parts.month - 1, parts.day) : undefined
+}
+
 type DateSelection = Date[] | DateRange
 
 function getIsDateRange(value: DateSelection): value is DateRange {
@@ -194,8 +204,16 @@ export function TableDateFilter<TData extends RowData>({
     )
   }, [selectedDates, multiple, formatDateRange, title])
 
+  const range = getIsDateRange(selectedDates) ? selectedDates : undefined
+  const rangeStart = toISODate(range?.from)
+  const rangeEnd = toISODate(range?.to)
+
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header or cell the content
+      // would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           React.isValidElement(trigger) ? (
@@ -220,26 +238,38 @@ export function TableDateFilter<TData extends RowData>({
           )
         }
       />
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent
+        // Hold the closed style until unmount, so the content does not flash.
+        className="w-auto p-0 data-closed:fill-mode-forwards"
+        align="start"
+      >
         {multiple ? (
           <Calendar
             captionLayout="dropdown"
             mode="range"
-            selected={
-              getIsDateRange(selectedDates)
-                ? selectedDates
-                : { from: undefined, to: undefined }
+            value={rangeStart && rangeEnd ? [rangeStart, rangeEnd] : null}
+            onValueChange={value =>
+              onSelect(
+                Array.isArray(value) && value.length === 2
+                  ? { from: fromISODate(value[0]), to: fromISODate(value[1]) }
+                  : undefined,
+              )
             }
-            onSelect={onSelect}
           />
         ) : (
           <Calendar
             captionLayout="dropdown"
             mode="single"
-            selected={
-              !getIsDateRange(selectedDates) ? selectedDates[0] : undefined
+            deselectable
+            value={
+              (!getIsDateRange(selectedDates) && toISODate(selectedDates[0])) ||
+              null
             }
-            onSelect={onSelect}
+            onValueChange={value =>
+              onSelect(
+                typeof value === "string" ? fromISODate(value) : undefined,
+              )
+            }
           />
         )}
       </PopoverContent>

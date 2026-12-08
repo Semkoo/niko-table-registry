@@ -31,7 +31,6 @@ import {
   type TableOptions,
   type Updater,
 } from "@tanstack/react-table"
-import { TooltipProvider } from "@/components/niko-table/adapters/tooltip"
 import { cn } from "@/lib/utils"
 import React from "react"
 import {
@@ -52,26 +51,6 @@ import {
   type GlobalFilter,
 } from "../types"
 import { DataTableProvider } from "./data-table-context"
-
-/**
- * Delay (ms) before a tooltip inside a data table opens. Deliberately long so
- * header help/sort tooltips don't pop while the assigner is scanning or
- * clicking through sorts — they only appear on a considered hover. Scopes to
- * the table via a nested `TooltipProvider`, so action-button tooltips outside
- * the table keep their own (faster) provider delay.
- */
-const TABLE_TOOLTIP_DELAY_MS = 1000
-
-/**
- * Dual-generation tooltip delay: Radix's provider reads `delayDuration`,
- * Base UI's reads `delay`, and each ignores the other prop. Spread as an
- * object (not literal attributes) so it typechecks against both shadcn
- * generations and the CLI's Base UI codemod leaves it alone.
- */
-const tooltipProviderDelay = {
-  delayDuration: TABLE_TOOLTIP_DELAY_MS,
-  delay: TABLE_TOOLTIP_DELAY_MS,
-}
 
 export interface DataTableConfig {
   // Feature toggles
@@ -919,11 +898,9 @@ function DataTableRootInternal<TData extends RowData>({
       columns={processedColumns as DataTableColumnDef<TData>[]}
       isLoading={isLoading}
     >
-      <TooltipProvider {...tooltipProviderDelay}>
-        <div className={cn("w-full min-w-0 space-y-4", className)}>
-          {children}
-        </div>
-      </TooltipProvider>
+      <div className={cn("w-full min-w-0 space-y-4", className)}>
+        {children}
+      </div>
     </DataTableProvider>
   )
 }
@@ -946,11 +923,9 @@ export function DataTableRoot<TData extends RowData>({
         columns={columns as DataTableColumnDef<TData>[]}
         isLoading={isLoading}
       >
-        <TooltipProvider {...tooltipProviderDelay}>
-          <div className={cn("w-full min-w-0 space-y-4", className)}>
-            {children}
-          </div>
-        </TooltipProvider>
+        <div className={cn("w-full min-w-0 space-y-4", className)}>
+          {children}
+        </div>
       </DataTableProvider>
     )
   }

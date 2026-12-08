@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Collapsible,
   CollapsibleContent,
@@ -742,9 +742,10 @@ function GridAllFeaturesInner({
           <div className="size-3.5 shrink-0" aria-hidden />
           <div className="flex size-4 shrink-0 items-center justify-center">
             <Checkbox
-              checked={table.getIsAllRowsSelected()}
-              indeterminate={
+              checked={
                 table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()
+                  ? "indeterminate"
+                  : table.getIsAllRowsSelected()
               }
               onCheckedChange={v => table.toggleAllRowsSelected(!!v)}
               aria-label="Select all rows"

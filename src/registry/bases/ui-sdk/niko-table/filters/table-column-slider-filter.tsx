@@ -15,21 +15,21 @@ import React from "react"
 import { CircleHelp, SlidersHorizontal } from "lucide-react"
 
 import {
+  DropdownMenu,
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
@@ -37,6 +37,7 @@ import { Slider } from "@/components/ui/slider"
 import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
@@ -241,7 +242,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>{labelText}</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -253,7 +254,13 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
+        {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
+            every key typed inside it: keep keys in the fields (Escape still closes). */}
+        <div
+          onKeyDown={event => {
+            if (event.key !== "Escape") event.stopPropagation()
+          }}
+        >
           <div className="px-2 py-2">
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2">
@@ -349,7 +356,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
               </Button>
             </div>
           </div>
-        </DropdownMenuPanel>
+        </div>
       </DropdownMenuGroup>
     </>
   )
@@ -384,7 +391,11 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
   className?: string
 }) {
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header the content would
+      // take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           <Button
@@ -401,13 +412,20 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
         <SlidersHorizontal className="size-3.5" />
         <span className="sr-only">Filter by range</span>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-52 p-0">
-        <TableColumnSliderFilterOptions
-          column={column}
-          title={title}
-          withSeparator={false}
-          {...props}
-        />
+      <PopoverContent
+        align="end"
+        className="w-52 p-0 data-closed:fill-mode-forwards"
+      >
+        {/* A closed menu root, so the options' group, label and separator
+            find their menu: UI SDK's menu parts throw outside one. */}
+        <DropdownMenu>
+          <TableColumnSliderFilterOptions
+            column={column}
+            title={title}
+            withSeparator={false}
+            {...props}
+          />
+        </DropdownMenu>
       </PopoverContent>
     </Popover>
   )

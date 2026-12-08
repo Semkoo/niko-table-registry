@@ -23,13 +23,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
 /**
@@ -63,7 +64,7 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>Column Pin</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -154,7 +155,7 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
             <span>Column Pin</span>
-            <Tooltip>
+            <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
               <TooltipTrigger
                 render={
                   <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />

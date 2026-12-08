@@ -6,7 +6,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuTrigger,
-} from "@/components/niko-table/adapters/context-menu"
+} from "@/components/ui/context-menu"
 
 import { DataTableRowMenuScope } from "./data-table-row-menu"
 
@@ -75,7 +75,12 @@ export function DataTableRowContextMenu({
   return (
     <ContextMenu onOpenChange={setOpen}>
       <ContextMenuTrigger render={anchoredTrigger} />
-      <ContextMenuContent className={className}>
+      <ContextMenuContent
+        className={className}
+        // A row's menu would sit inside <tbody> (invalid HTML): render it into
+        // the body. Submenus follow.
+        container={typeof document === "undefined" ? null : document.body}
+      >
         <DataTableRowMenuScope row={row} surface="context">
           {children}
         </DataTableRowMenuScope>

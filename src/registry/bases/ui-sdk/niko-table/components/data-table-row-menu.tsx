@@ -10,7 +10,7 @@ import {
   ContextMenuSub,
   ContextMenuSubContent,
   ContextMenuSubTrigger,
-} from "@/components/niko-table/adapters/context-menu"
+} from "@/components/ui/context-menu"
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -19,7 +19,7 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 /**
  * Composable row menu for niko-table — the shadcn-style, write-once way to give
@@ -104,12 +104,17 @@ function useRowMenuSurface(): RowMenuSurface {
 // Polymorphic pieces — render the dropdown or context primitive by surface.
 // ---------------------------------------------------------------------------
 
-export function RowMenuItem(
-  props: React.ComponentProps<typeof DropdownMenuItem>,
-) {
+export function RowMenuItem({
+  onClick,
+  ...props
+}: Omit<React.ComponentProps<typeof DropdownMenuItem>, "onClick"> & {
+  onClick?: () => void
+}) {
   const Item =
     useRowMenuSurface() === "context" ? ContextMenuItem : DropdownMenuItem
-  return <Item {...props} />
+  // UI SDK runs an item's `onSelect` on a click AND on Enter; `onClick` alone
+  // would miss the keyboard.
+  return <Item {...props} onSelect={onClick ?? props.onSelect} />
 }
 
 export function RowMenuSeparator(

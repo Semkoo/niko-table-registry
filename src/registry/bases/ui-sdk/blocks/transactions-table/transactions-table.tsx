@@ -41,7 +41,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { Landmark, MoreHorizontal, SearchX } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {

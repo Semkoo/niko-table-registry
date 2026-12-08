@@ -24,9 +24,10 @@ import {
   X,
 } from "lucide-react"
 import * as React from "react"
+import { dateParts, toISODate } from "@ui-sdk/react/date"
 
 import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+import { Calendar } from "@/components/ui/calendar"
 import {
   Command,
   CommandEmpty,
@@ -34,21 +35,20 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandPanel,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   createFilterId,
   getDefaultFilterOperator,
@@ -77,6 +77,12 @@ import type {
   Option,
 } from "../types"
 import { TableRangeFilter } from "./table-range-filter"
+
+/** A `yyyy-MM-dd` string as local midnight (`new Date(iso)` would be UTC). */
+function fromISODate(iso: string): Date | undefined {
+  const parts = dateParts(iso)
+  return parts ? new Date(parts.year, parts.month - 1, parts.day) : undefined
+}
 
 export interface TableInlineProps<
   TData extends RowData,
@@ -346,7 +352,13 @@ export function TableInline<TData extends RowData>({
             <X />
           </Button>
         )}
-        <Popover open={open} onOpenChange={onOpenChange}>
+        <Popover
+          open={open}
+          onOpenChange={onOpenChange}
+          // UI SDK renders popups in place: in a table header or cell the
+          // content would take the cell's styles, so it goes to the body.
+          container={typeof document === "undefined" ? null : document.body}
+        >
           <PopoverTrigger
             render={
               <Button
@@ -364,9 +376,16 @@ export function TableInline<TData extends RowData>({
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+            className="w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
           >
-            <Command loop>
+            <Command
+              // A fresh command per step: UI SDK keeps the value list
+              // filtered by the field search typed before it.
+              key={selectedColumn?.id ?? ""}
+              loop
+              query={inputValue}
+              onQueryChange={setInputValue}
+            >
               <CommandInput
                 aria-label={
                   selectedColumn
@@ -381,8 +400,6 @@ export function TableInline<TData extends RowData>({
                       selectedColumn.id)
                     : "Search fields..."
                 }
-                value={inputValue}
-                onValueChange={setInputValue}
                 onKeyDown={onInputKeyDown}
               />
               <CommandList>
@@ -405,6 +422,8 @@ export function TableInline<TData extends RowData>({
                         <CommandItem
                           key={column.id}
                           value={column.id}
+                          // cmdk matched on the value too.
+                          keywords={[column.id]}
                           onSelect={() => {
                             setSelectedColumn(column)
                             setInputValue("")
@@ -507,7 +526,13 @@ function TableInlineFilterItem<TData extends RowData>({
       className="flex h-8 items-center rounded-md bg-background"
       onKeyDown={onItemKeyDown}
     >
-      <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
+      <Popover
+        open={showFieldSelector}
+        onOpenChange={setShowFieldSelector}
+        // UI SDK renders popups in place: in a table header or cell the
+        // content would take the cell's styles, so it goes to the body.
+        container={typeof document === "undefined" ? null : document.body}
+      >
         <PopoverTrigger
           render={
             <Button
@@ -525,7 +550,7 @@ function TableInlineFilterItem<TData extends RowData>({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+          className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
         >
           <Command loop>
             <CommandInput
@@ -539,6 +564,8 @@ function TableInlineFilterItem<TData extends RowData>({
                   <CommandItem
                     key={column.id}
                     value={column.id}
+                    // cmdk matched on the value too.
+                    keywords={[column.id]}
                     onSelect={() => {
                       onFilterUpdate(filter.filterId, {
                         id: column.id as Extract<keyof TData, string>,
@@ -579,9 +606,8 @@ function TableInlineFilterItem<TData extends RowData>({
         open={showOperatorSelector}
         onOpenChange={setShowOperatorSelector}
         value={filter.operator}
-        // Spread so it type-checks against Radix too: Base UI reads the closed
-        // trigger's label only from `items`, Radix ignores the prop.
-        {...{ items: filterOperators }}
+        // The closed trigger reads its label from `items`.
+        items={filterOperators}
         onValueChange={(value: string | null) => {
           // The value type allows null (Base UI); skip null and empty
           if (!value) return
@@ -659,11 +685,19 @@ function FilterValueSelector<TData extends RowData>({
     case FILTER_VARIANTS.BOOLEAN:
       return (
         <CommandGroup>
-          <CommandItem value="true" onSelect={() => onSelect("true")}>
+          <CommandItem
+            value="true"
+            keywords={["true"]}
+            onSelect={() => onSelect("true")}
+          >
             True
             <span data-slot="command-shortcut" hidden />
           </CommandItem>
-          <CommandItem value="false" onSelect={() => onSelect("false")}>
+          <CommandItem
+            value="false"
+            keywords={["false"]}
+            onSelect={() => onSelect("false")}
+          >
             False
             <span data-slot="command-shortcut" hidden />
           </CommandItem>
@@ -684,6 +718,7 @@ function FilterValueSelector<TData extends RowData>({
               <CommandItem
                 key={option.value}
                 value={option.value}
+                keywords={[option.value]}
                 onSelect={() => onSelect(option.value)}
               >
                 {option.icon && <option.icon />}
@@ -702,14 +737,17 @@ function FilterValueSelector<TData extends RowData>({
     case FILTER_VARIANTS.DATE:
     case FILTER_VARIANTS.DATE_RANGE:
       return (
-        <CommandPanel>
-          <Calendar
-            mode="single"
-            captionLayout="dropdown"
-            selected={value ? new Date(value) : undefined}
-            onSelect={date => onSelect(date?.getTime().toString() ?? "")}
-          />
-        </CommandPanel>
+        <Calendar
+          mode="single"
+          captionLayout="dropdown"
+          deselectable
+          value={value ? (toISODate(new Date(value)) ?? null) : null}
+          onValueChange={value => {
+            const date =
+              typeof value === "string" ? fromISODate(value) : undefined
+            onSelect(date?.getTime().toString() ?? "")
+          }}
+        />
       )
 
     default: {
@@ -719,6 +757,7 @@ function FilterValueSelector<TData extends RowData>({
         <CommandGroup>
           <CommandItem
             value={value}
+            keywords={[value]}
             onSelect={() => onSelect(value)}
             disabled={isEmpty}
           >
@@ -828,9 +867,9 @@ function onFilterInputRender<TData extends RowData>({
             // The value type allows null (Base UI); skip null and empty
             value && onFilterUpdate(filter.filterId, { value })
           }
-          // Spread so it type-checks against Radix too: Base UI reads the
-          // closed trigger's label only from `items`, Radix ignores the prop.
-          {...{ items: dataTableConfig.booleanValues }}
+          // The closed trigger reads its label from `items`; UI SDK's is a
+          // mutable list, so copy the readonly config.
+          items={[...dataTableConfig.booleanValues]}
         >
           <SelectTrigger
             id={inputId}
@@ -864,7 +903,13 @@ function onFilterInputRender<TData extends RowData>({
       )
 
       return (
-        <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
+        <Popover
+          open={showValueSelector}
+          onOpenChange={setShowValueSelector}
+          // UI SDK renders popups in place: in a table header or cell the
+          // content would take the cell's styles, so it goes to the body.
+          container={typeof document === "undefined" ? null : document.body}
+        >
           <PopoverTrigger
             render={
               <Button
@@ -907,7 +952,7 @@ function onFilterInputRender<TData extends RowData>({
           <PopoverContent
             id={inputListboxId}
             align="start"
-            className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+            className="w-48 origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
           >
             <Command>
               <CommandInput
@@ -921,6 +966,8 @@ function onFilterInputRender<TData extends RowData>({
                     <CommandItem
                       key={option.value}
                       value={option.value}
+                      // cmdk matched on the value too.
+                      keywords={[option.value]}
                       onSelect={() => {
                         const value =
                           filter.variant === FILTER_VARIANTS.MULTI_SELECT
@@ -972,7 +1019,13 @@ function onFilterInputRender<TData extends RowData>({
             : "Pick date..."
 
       return (
-        <Popover open={showValueSelector} onOpenChange={setShowValueSelector}>
+        <Popover
+          open={showValueSelector}
+          onOpenChange={setShowValueSelector}
+          // UI SDK renders popups in place: in a table header or cell the
+          // content would take the cell's styles, so it goes to the body.
+          container={typeof document === "undefined" ? null : document.body}
+        >
           <PopoverTrigger
             render={
               <Button
@@ -993,31 +1046,30 @@ function onFilterInputRender<TData extends RowData>({
           <PopoverContent
             id={inputListboxId}
             align="start"
-            className="w-auto origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+            className="w-auto origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
           >
             {filter.operator === FILTER_OPERATORS.BETWEEN ? (
               <Calendar
                 mode={FILTER_VARIANTS.RANGE}
                 captionLayout="dropdown"
-                selected={
+                value={
                   dateValue.length === 2
-                    ? {
-                        from: new Date(Number(dateValue[0])),
-                        to: new Date(Number(dateValue[1])),
-                      }
-                    : {
-                        from: new Date(),
-                        to: new Date(),
-                      }
+                    ? [
+                        toISODate(new Date(Number(dateValue[0]))) ?? "",
+                        toISODate(new Date(Number(dateValue[1]))) ?? "",
+                      ]
+                    : [toISODate(new Date()) ?? "", toISODate(new Date()) ?? ""]
                 }
-                onSelect={date => {
+                // UI SDK reports a range only once both ends are picked.
+                onValueChange={value => {
+                  const [from, to] = Array.isArray(value)
+                    ? value.map(fromISODate)
+                    : []
                   onFilterUpdate(filter.filterId, {
-                    value: date
-                      ? [
-                          (date.from?.getTime() ?? "").toString(),
-                          (date.to?.getTime() ?? "").toString(),
-                        ]
-                      : [],
+                    value:
+                      from && to
+                        ? [from.getTime().toString(), to.getTime().toString()]
+                        : [],
                   })
                 }}
               />
@@ -1025,10 +1077,15 @@ function onFilterInputRender<TData extends RowData>({
               <Calendar
                 mode="single"
                 captionLayout="dropdown"
-                selected={
-                  dateValue[0] ? new Date(Number(dateValue[0])) : undefined
+                deselectable
+                value={
+                  dateValue[0]
+                    ? (toISODate(new Date(Number(dateValue[0]))) ?? null)
+                    : null
                 }
-                onSelect={date => {
+                onValueChange={value => {
+                  const date =
+                    typeof value === "string" ? fromISODate(value) : undefined
                   onFilterUpdate(filter.filterId, {
                     value: (date?.getTime() ?? "").toString(),
                   })

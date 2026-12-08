@@ -82,7 +82,7 @@ import type {
 } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import { SearchX, UserSearch } from "lucide-react"
 import {
   Card,
@@ -106,7 +106,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 
 type Product = {
   id: string
@@ -754,10 +754,11 @@ export default function AllFeaturesTableExample() {
         size: 40, // Compact width for checkbox column
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={
+            checked={
               table.getIsSomePageRowsSelected() &&
               !table.getIsAllPageRowsSelected()
+                ? "indeterminate"
+                : table.getIsAllPageRowsSelected()
             }
             onCheckedChange={value => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"

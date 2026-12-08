@@ -16,7 +16,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 
 import { cn } from "@/lib/utils"
 import type { CellStatus } from "../types/grid-cell"

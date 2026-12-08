@@ -27,7 +27,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
@@ -140,6 +140,9 @@ function SwatchEditor({
         // Click-away / Escape closes the popover → leave edit mode.
         if (!open) onEditingChange(false)
       }}
+      // UI SDK renders popups in place: in a grid cell the palette would take
+      // the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
     >
       <PopoverTrigger
         render={
@@ -179,7 +182,7 @@ function SwatchEditor({
       <PopoverContent
         data-grid-cell-editor=""
         align="start"
-        className="w-auto p-2"
+        className="w-auto p-2 data-closed:fill-mode-forwards"
       >
         <div className="grid grid-cols-5 gap-1">
           {PALETTE.map(c => {

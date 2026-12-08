@@ -20,7 +20,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import { UserPlus } from "lucide-react"
 import { assignableRoles, type Member, type MemberRole } from "./team-data"
 
@@ -88,7 +88,7 @@ export function InviteMemberDialog({
               <FieldLabel htmlFor="invite-role">Role</FieldLabel>
               <Select
                 value={role}
-                {...{ items: assignableRoles }}
+                items={assignableRoles}
                 onValueChange={(value: string | null) =>
                   value && setRole(value as MemberRole)
                 }

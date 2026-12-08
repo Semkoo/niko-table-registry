@@ -14,7 +14,6 @@
 import React from "react"
 
 import { cn } from "@/lib/utils"
-import { DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"
 
 /**
  * Wrapper for groups of column filters.
@@ -28,10 +27,17 @@ export function DataTableColumnFilter({
 }) {
   if (children) {
     // Plain content, not an item: it sits in DataTableColumnActions' menu.
+    // UI SDK's menu runs typeahead and Space on every key typed inside it:
+    // keep keys in the fields (Escape still closes).
     return (
-      <DropdownMenuPanel>
-        <div className={cn("flex items-center", className)}>{children}</div>
-      </DropdownMenuPanel>
+      <div
+        onKeyDown={event => {
+          if (event.key !== "Escape") event.stopPropagation()
+        }}
+        className={cn("flex items-center", className)}
+      >
+        {children}
+      </div>
     )
   }
   return null

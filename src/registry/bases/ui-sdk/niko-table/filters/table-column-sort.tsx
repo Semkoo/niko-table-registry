@@ -24,18 +24,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { useDataTable } from "../core/data-table-context"
 
 import { SORT_ICONS, SORT_LABELS } from "../config/data-table"
 import type { SortIconVariant } from "../config/data-table"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { FILTER_VARIANTS, TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 import type { FilterVariant } from "../lib/constants"
 
 import type { DataTableColumn, DataTableInstance } from "../types"
@@ -132,7 +132,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
           <div className="flex items-center gap-2">
             <span>Column Sort</span>
             {showSortBadge && (
-              <Tooltip>
+              <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
                 <TooltipTrigger
                   render={
                     // Out of the tab order: a menu's only stops are its items.
@@ -150,7 +150,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
               </Tooltip>
             )}
           </div>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />

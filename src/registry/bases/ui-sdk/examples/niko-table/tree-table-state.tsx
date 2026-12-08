@@ -48,7 +48,7 @@ import {
   SearchX,
   UserSearch,
 } from "lucide-react"
-import { Checkbox } from "@/components/niko-table/adapters/checkbox"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Card,
   CardAction,
@@ -516,8 +516,11 @@ export default function TreeTableStateExample() {
         header: () => (
           <div className="flex items-center gap-2">
             <Checkbox
-              checked={areAllTopLevelSelected}
-              indeterminate={areSomeTopLevelSelected && !areAllTopLevelSelected}
+              checked={
+                areSomeTopLevelSelected && !areAllTopLevelSelected
+                  ? "indeterminate"
+                  : areAllTopLevelSelected
+              }
               onCheckedChange={value => {
                 const newSelection: RowSelectionState = {}
 
@@ -609,8 +612,7 @@ export default function TreeTableStateExample() {
 
               {/* Checkbox */}
               <Checkbox
-                checked={getCheckboxState(project) === true}
-                indeterminate={getCheckboxState(project) === "indeterminate"}
+                checked={getCheckboxState(project)}
                 onCheckedChange={value =>
                   handleCheckboxChange(project, !!value)
                 }

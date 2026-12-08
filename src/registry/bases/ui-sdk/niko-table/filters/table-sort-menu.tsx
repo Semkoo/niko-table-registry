@@ -29,24 +29,24 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/niko-table/adapters/command"
+} from "@/components/ui/command"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
+} from "@/components/ui/popover"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/niko-table/adapters/select"
+} from "@/components/ui/select"
 import {
   Sortable,
   SortableContent,
@@ -60,7 +60,7 @@ import { ChevronsUpDown, Grip } from "lucide-react"
 
 // Import sort labels from TableColumnHeader for consistency
 import { SORT_LABELS } from "../config/data-table"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { FILTER_VARIANTS, TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableInstance } from "../types"
 interface TableSortItemProps {
@@ -132,7 +132,13 @@ function TableSortItem({
       className="flex items-center gap-2"
       onKeyDown={onItemKeyDown}
     >
-      <Popover open={showFieldSelector} onOpenChange={setShowFieldSelector}>
+      <Popover
+        open={showFieldSelector}
+        onOpenChange={setShowFieldSelector}
+        // UI SDK renders popups in place: in a table header or cell the content
+        // would take the cell's styles, so it goes to the body.
+        container={typeof document === "undefined" ? null : document.body}
+      >
         <PopoverTrigger
           render={
             <Button
@@ -148,7 +154,8 @@ function TableSortItem({
         </PopoverTrigger>
         <PopoverContent
           id={fieldListboxId}
-          className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0"
+          // fill-mode-forwards: hold the closed style until unmount, no flash.
+          className="w-[var(--radix-popover-trigger-width,var(--anchor-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] p-0 data-closed:fill-mode-forwards"
         >
           <Command>
             <CommandInput
@@ -162,7 +169,10 @@ function TableSortItem({
                   <CommandItem
                     key={column.id}
                     value={column.id}
-                    onSelect={value => {
+                    // cmdk matched on the value too.
+                    keywords={[column.id]}
+                    onSelect={() => {
+                      const value = column.id
                       onSortUpdate(sort.id, { id: value })
                       // The row is keyed by field, so it re-mounts: move
                       // focus to the new row's trigger, not the body.
@@ -188,9 +198,11 @@ function TableSortItem({
         open={showDirectionSelector}
         onOpenChange={setShowDirectionSelector}
         value={sort.desc ? "desc" : "asc"}
-        // Spread so it type-checks against Radix too: Base UI reads the
-        // closed trigger's label only from `items`, Radix ignores the prop.
-        {...{ items: labels }}
+        // The closed trigger reads its label from `items`.
+        items={[
+          { value: "asc", label: labels.asc },
+          { value: "desc", label: labels.desc },
+        ]}
         onValueChange={(value: string | null) =>
           // The value type allows null (Base UI); skip null and empty
           value && onSortUpdate(sort.id, { desc: value === "desc" })
@@ -397,7 +409,13 @@ export function TableSortMenu<TData extends RowData>({
       onValueChange={onSortingChange}
       getItemValue={item => item.id}
     >
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+        // UI SDK renders popups in place: in a table header or cell the content
+        // would take the cell's styles, so it goes to the body.
+        container={typeof document === "undefined" ? null : document.body}
+      >
         <PopoverTrigger
           render={
             <Button
@@ -422,7 +440,7 @@ export function TableSortMenu<TData extends RowData>({
         <PopoverContent
           aria-labelledby={labelId}
           aria-describedby={descriptionId}
-          className="flex w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] flex-col gap-3.5 p-4 sm:min-w-[380px]"
+          className="flex w-fit max-w-[var(--radix-popover-content-available-width,var(--available-width))] origin-[var(--radix-popover-content-transform-origin,var(--transform-origin))] flex-col gap-3.5 p-4 sm:min-w-[380px] data-closed:fill-mode-forwards"
           {...props}
         >
           <div className="flex flex-col gap-1">
@@ -431,7 +449,7 @@ export function TableSortMenu<TData extends RowData>({
                 {sorting.length > 0 ? "Sort by" : "No sorting applied"}
               </h4>
               {sorting.length > 1 && (
-                <Tooltip>
+                <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
                   <TooltipTrigger
                     render={
                       <CircleHelp

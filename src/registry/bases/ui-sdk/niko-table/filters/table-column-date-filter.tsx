@@ -12,35 +12,44 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import React from "react"
-import type { DateRange } from "react-day-picker"
+import { dateParts, toISODate } from "@ui-sdk/react/date"
 import { CircleHelp, CalendarIcon, CalendarX2 } from "lucide-react"
 
 import {
+  DropdownMenu,
   DropdownMenuSeparator,
   DropdownMenuGroup,
   DropdownMenuLabel,
-  DropdownMenuPanel,
-} from "@/components/niko-table/adapters/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@/components/niko-table/adapters/tooltip"
+} from "@/components/ui/tooltip"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/niko-table/adapters/popover"
-import { Calendar } from "@/components/niko-table/adapters/calendar"
+} from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"
+import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import { rangeFilterValue } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
+/** Same shape as react-day-picker's `DateRange`, which UI SDK does not use. */
+type DateRange = { from: Date | undefined; to?: Date | undefined }
 type DateSelection = Date[] | DateRange
+
+/** A `yyyy-MM-dd` string as local midnight (`new Date(iso)` would be UTC). */
+function fromISODate(iso: string): Date | undefined {
+  const parts = dateParts(iso)
+  return parts ? new Date(parts.year, parts.month - 1, parts.day) : undefined
+}
 
 function parseAsDate(timestamp: number | string | undefined): Date | undefined {
   if (!timestamp) return undefined
@@ -166,13 +175,16 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
     column.setFilterValue(undefined)
   }, [column])
 
+  const rangeStart = toISODate((selectedDates as DateRange).from)
+  const rangeEnd = toISODate((selectedDates as DateRange).to)
+
   return (
     <>
       {withSeparator && <DropdownMenuSeparator />}
       <DropdownMenuGroup>
         <DropdownMenuLabel className="flex items-center justify-between text-xs font-normal text-muted-foreground">
           <span>{labelText}</span>
-          <Tooltip>
+          <Tooltip delay={TABLE_TOOLTIP_DELAY_MS}>
             <TooltipTrigger
               render={
                 <CircleHelp tabIndex={-1} className="size-3.5 cursor-help" />
@@ -184,11 +196,20 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
             </TooltipContent>
           </Tooltip>
         </DropdownMenuLabel>
-        <DropdownMenuPanel>
+        {/* Plain content, not an item. UI SDK's menu runs typeahead and Space on
+            every key typed inside it: keep keys in the fields (Escape still closes). */}
+        <div
+          onKeyDown={event => {
+            if (event.key !== "Escape") event.stopPropagation()
+          }}
+        >
           <div className="px-2 py-2">
             <Popover
               open={showValueSelector}
               onOpenChange={setShowValueSelector}
+              // UI SDK renders popups in place: in a table header or cell the
+              // content would take the cell's styles, so it goes to the body.
+              container={typeof document === "undefined" ? null : document.body}
             >
               <PopoverTrigger
                 render={
@@ -205,20 +226,41 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
                 <CalendarIcon />
                 <span className="truncate">{displayValue}</span>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-auto p-0">
+              <PopoverContent
+                align="start"
+                className="w-auto p-0 data-closed:fill-mode-forwards"
+              >
                 {multiple ? (
                   <Calendar
                     mode="range"
                     captionLayout="dropdown"
-                    selected={selectedDates as DateRange}
-                    onSelect={onSelect as (date: DateRange | undefined) => void}
+                    value={
+                      rangeStart && rangeEnd ? [rangeStart, rangeEnd] : null
+                    }
+                    onValueChange={value =>
+                      onSelect(
+                        Array.isArray(value) && value.length === 2
+                          ? {
+                              from: fromISODate(value[0]),
+                              to: fromISODate(value[1]),
+                            }
+                          : undefined,
+                      )
+                    }
                   />
                 ) : (
                   <Calendar
                     mode="single"
                     captionLayout="dropdown"
-                    selected={(selectedDates as Date[])[0]}
-                    onSelect={onSelect as (date: Date | undefined) => void}
+                    deselectable
+                    value={toISODate((selectedDates as Date[])[0]) ?? null}
+                    onValueChange={value =>
+                      onSelect(
+                        typeof value === "string"
+                          ? fromISODate(value)
+                          : undefined,
+                      )
+                    }
                   />
                 )}
               </PopoverContent>
@@ -232,7 +274,7 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
               Clear
             </Button>
           </div>
-        </DropdownMenuPanel>
+        </div>
       </DropdownMenuGroup>
     </>
   )
@@ -266,7 +308,11 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
   className?: string
 }) {
   return (
-    <Popover>
+    <Popover
+      // UI SDK renders popups in place: in a table header the content would
+      // take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <PopoverTrigger
         render={
           <Button
@@ -287,13 +333,20 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
         )}
         <span className="sr-only">Filter by date</span>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-auto p-0">
-        <TableColumnDateFilterOptions
-          column={column}
-          title={title}
-          withSeparator={false}
-          {...props}
-        />
+      <PopoverContent
+        align="end"
+        className="w-auto p-0 data-closed:fill-mode-forwards"
+      >
+        {/* A closed menu root, so the options' group, label and separator
+            find their menu: UI SDK's menu parts throw outside one. */}
+        <DropdownMenu>
+          <TableColumnDateFilterOptions
+            column={column}
+            title={title}
+            withSeparator={false}
+            {...props}
+          />
+        </DropdownMenu>
       </PopoverContent>
     </Popover>
   )
