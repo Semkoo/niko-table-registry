@@ -1030,7 +1030,13 @@ export default function AllFeaturesTableExample() {
           const product = row.original
           return (
             <div className="flex justify-end">
-              <DropdownMenu>
+              <DropdownMenu
+                // UI SDK renders popups in place: in a table header or cell the
+                // content would take the cell's styles, so it goes to the body.
+                container={
+                  typeof document === "undefined" ? null : document.body
+                }
+              >
                 <DropdownMenuTrigger
                   render={<Button variant="ghost" className="h-8 w-8 p-0" />}
                 >

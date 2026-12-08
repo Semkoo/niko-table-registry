@@ -258,7 +258,11 @@ function useInventoryColumns(rowMenu: React.ReactNode) {
         enableHiding: false,
         cell: ({ row }) => (
           <div className="flex justify-center">
-            <DropdownMenu>
+            <DropdownMenu
+              // UI SDK renders popups in place: in a table header or cell the
+              // content would take the cell's styles, so it goes to the body.
+              container={typeof document === "undefined" ? null : document.body}
+            >
               <DropdownMenuTrigger
                 render={
                   <Button

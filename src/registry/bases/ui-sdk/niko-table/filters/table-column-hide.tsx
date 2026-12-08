@@ -105,7 +105,11 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
   if (!canHide) return null
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      // UI SDK renders popups in place: in a table header or cell the
+      // content would take the cell's styles, so it goes to the body.
+      container={typeof document === "undefined" ? null : document.body}
+    >
       <DropdownMenuTrigger
         render={
           <Button
