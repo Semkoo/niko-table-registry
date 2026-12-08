@@ -505,12 +505,13 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
 #### Props
 
-| Name              | Type                                               | Description                         |
-| ----------------- | -------------------------------------------------- | ----------------------------------- |
-| `table`           | `DataTableInstance<TData>`                         | TanStack Table instance (required). |
-| `filters`         | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.           |
-| `onFiltersChange` | `(filters: ExtendedColumnFilter<TData>[]) => void` | Callback when filters change.       |
-| `className`       | `string`                                           | Additional CSS classes.             |
+| Name                 | Type                                               | Description                         |
+| -------------------- | -------------------------------------------------- | ----------------------------------- | -------------------------------- |
+| `table`              | `DataTableInstance<TData>`                         | TanStack Table instance (required). |
+| `filters`            | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.           |
+| `onFiltersChange`    | `(filters: ExtendedColumnFilter<TData>[]) => void` | Callback when filters change.       |
+| `precomputedOptions` | `Record<string, Option[]>`                         | -                                   | Generated options per column id. |
+| `className`          | `string`                                           | Additional CSS classes.             |
 
 ### TableClearFilter
 

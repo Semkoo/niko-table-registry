@@ -82,16 +82,33 @@ export function DataTableFilterMenu<TData extends RowData>({
   mergeStrategy = "preserve",
   ...props
 }: DataTableFilterMenuProps<TData>) {
-  const { table } = useDataTable<TData>()
-  const generatedOptionsMap = useGeneratedOptions(table, {
-    showCounts,
-    dynamicCounts,
-    limitToFilteredRows,
-    includeColumns,
-    excludeColumns,
-    limitPerColumn,
-    mergeStrategy,
-  })
+  const { table, generatedOptionsMap: providerGeneratedOptionsMap } =
+    useDataTable<TData>()
+  const needsLocalGeneration =
+    showCounts !== true ||
+    dynamicCounts !== true ||
+    limitToFilteredRows !== true ||
+    includeColumns !== undefined ||
+    excludeColumns !== undefined ||
+    limitPerColumn !== undefined ||
+    mergeStrategy !== "preserve"
+  const localGeneratedOptionsMap = useGeneratedOptions(
+    table,
+    needsLocalGeneration
+      ? {
+          showCounts,
+          dynamicCounts,
+          limitToFilteredRows,
+          includeColumns,
+          excludeColumns,
+          limitPerColumn,
+          mergeStrategy,
+        }
+      : { includeColumns: [] },
+  )
+  const generatedOptionsMap = needsLocalGeneration
+    ? localGeneratedOptionsMap
+    : providerGeneratedOptionsMap
 
   // Keep a separate render-only list so generated data never enters columnDef.
   const generatedOptions = React.useMemo(() => {

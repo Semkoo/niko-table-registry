@@ -1089,8 +1089,8 @@ function FilterFacetedSelect<TData extends RowData>({
       ? filter.value
       : undefined
 
-  // Resolve options: prefer static meta.options, then precomputed batch,
-  // and only then fall back to per-column generation.
+  // Resolve options: prefer the fresh precomputed batch, then static
+  // meta.options, and only then fall back to per-column generation.
   const precomputedOptions = React.useContext(PrecomputedOptionsContext)
   const needsPerColumnGeneration =
     !precomputedOptions?.[column.id] && !columnMeta?.options?.length
@@ -1099,8 +1099,11 @@ function FilterFacetedSelect<TData extends RowData>({
     needsPerColumnGeneration ? column.id : "__noop__",
   )
   const generatedOptions = precomputedOptions?.[column.id] ?? perColumnGenerated
-  const options =
-    precomputedOptions?.[column.id] ?? columnMeta?.options ?? generatedOptions
+  const options = precomputedOptions?.[column.id]?.length
+    ? precomputedOptions[column.id]
+    : columnMeta?.options?.length
+      ? columnMeta.options
+      : generatedOptions
 
   return (
     <Faceted

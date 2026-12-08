@@ -55,17 +55,33 @@ export function DataTableInlineFilter<TData extends RowData>({
   mergeStrategy = "preserve",
   ...props
 }: DataTableInlineFilterProps<TData>) {
-  const { table } = useDataTable<TData>()
-
-  const generatedOptions = useGeneratedOptions(table, {
-    showCounts,
-    dynamicCounts,
-    limitToFilteredRows,
-    includeColumns,
-    excludeColumns,
-    limitPerColumn,
-    mergeStrategy,
-  })
+  const { table, generatedOptionsMap: providerGeneratedOptionsMap } =
+    useDataTable<TData>()
+  const needsLocalGeneration =
+    showCounts !== true ||
+    dynamicCounts !== true ||
+    limitToFilteredRows !== true ||
+    includeColumns !== undefined ||
+    excludeColumns !== undefined ||
+    limitPerColumn !== undefined ||
+    mergeStrategy !== "preserve"
+  const localGeneratedOptions = useGeneratedOptions(
+    table,
+    needsLocalGeneration
+      ? {
+          showCounts,
+          dynamicCounts,
+          limitToFilteredRows,
+          includeColumns,
+          excludeColumns,
+          limitPerColumn,
+          mergeStrategy,
+        }
+      : { includeColumns: [] },
+  )
+  const generatedOptions = needsLocalGeneration
+    ? localGeneratedOptions
+    : providerGeneratedOptionsMap
 
   return (
     <TableInline
