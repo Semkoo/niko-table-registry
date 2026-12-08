@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/registry/bases/radix"],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@/components/ui/*": [
+        "./src/previews/radix/ui/*",
+        "./src/components/ui/*"
+      ],
+      "@/components/niko-table/*": ["./src/registry/bases/radix/niko-table/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}
