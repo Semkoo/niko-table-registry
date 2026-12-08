@@ -154,8 +154,18 @@ function collapseSameColumnEqualityFilters<TData>(
       firstIndex !== undefined &&
       lastIndex !== undefined &&
       lastIndex - firstIndex + 1 === indices.length
+    const hasOrNeighbourBefore =
+      firstIndex === undefined ||
+      firstIndex === 0 ||
+      filters[firstIndex].joinOperator === JOIN_OPERATORS.OR
+    const hasOrNeighbourAfter =
+      lastIndex === undefined ||
+      lastIndex === filters.length - 1 ||
+      filters[lastIndex + 1]?.joinOperator === JOIN_OPERATORS.OR
+    const neighboursJoinWithOr = hasOrNeighbourBefore && hasOrNeighbourAfter
     const collapsible =
       contiguous &&
+      neighboursJoinWithOr &&
       mergeable.length > 1 &&
       group.every(member => EQUALITY_OPERATORS.has(member.operator))
 

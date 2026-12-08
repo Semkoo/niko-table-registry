@@ -126,7 +126,7 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
     )
   })
 
-  it("collapses a contiguous same-column run even with another column after it", () => {
+  it("does NOT collapse a contiguous same-column run with an AND neighbour after it", () => {
     const filters = [
       eq("brand", "apple", JOIN_OPERATORS.AND),
       eq("brand", "samsung", JOIN_OPERATORS.OR),
@@ -135,12 +135,45 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
 
     const result = processFiltersForLogic(filters)
 
-    const brand = result.processedFilters.find(f => f.id === "brand")
-    expect(brand?.operator).toBe(FILTER_OPERATORS.IN)
-    expect(brand?.value).toEqual(["apple", "samsung"])
-    expect(result.processedFilters.find(f => f.id === "category")?.value).toBe(
-      "clothing",
-    )
+    expect(result.processedFilters).toHaveLength(3)
+    expect(
+      result.processedFilters
+        .filter(f => f.id === "brand")
+        .every(f => f.operator === FILTER_OPERATORS.EQ),
+    ).toBe(true)
+  })
+
+  it("does NOT collapse a contiguous same-column run with an AND neighbour before it", () => {
+    const filters = [
+      eq("category", "clothing", JOIN_OPERATORS.AND),
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.processedFilters).toHaveLength(3)
+    expect(
+      result.processedFilters
+        .filter(f => f.id === "brand")
+        .every(f => f.operator === FILTER_OPERATORS.EQ),
+    ).toBe(true)
+  })
+
+  it("collapses a contiguous run when every neighbour joins with OR", () => {
+    const filters = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+      eq("category", "clothing", JOIN_OPERATORS.OR),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters.find(f => f.id === "brand")).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
   })
 
   it("round-trips to a faceted dropdown showing both values selected", () => {
