@@ -30,6 +30,11 @@ The repo is laid out like this:
     - examples/
     - contributing/
   - registry/new-york
+    - blocks/
+    - examples/
+  - registry/bases/radix
+    - niko-table/
+    - blocks/
     - examples/
   - components/niko-table/
 
@@ -41,8 +46,17 @@ The repo is laid out like this:
 - `src/content/docs/niko-table` and `data-grid`: Overview and API, by layer.
 - `src/content/docs/examples`: Table and grid example pages you can run.
 - `src/content/docs/contributing`: How to help (code, requests, **docs**).
-- `src/registry/new-york/examples`: Demo components that `CodePreview` shows.
+- `src/registry/new-york/examples` and `blocks`: Demo components that `CodePreview` and the block pages show.
 - `src/components/niko-table`: Component sources people install. The root `registry.json` packages them.
+- `src/registry/bases/radix`: The Radix copy of `components/niko-table`, the blocks and the examples. Same files, written for Radix.
+
+### One source tree per base
+
+Like shadcn, each base has its own copy of the source. The Base UI copy is `src/components/niko-table` plus `src/registry/new-york`. The Radix copy is `src/registry/bases/radix`.
+
+- **Apply every change to every tree.** Change only what must differ for that base, such as `asChild` on Radix triggers instead of `render`.
+- **Add or remove a file in every tree.** A test checks that the file lists match.
+- React Aria and UI SDK do not have their own tree yet. Their builds are made from the Base UI source.
 
 For how to shape docs and example pages, see [Documentation Guidelines](/contributing/documentation-guidelines).
 
