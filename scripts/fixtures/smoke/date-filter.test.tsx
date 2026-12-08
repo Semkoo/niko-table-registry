@@ -33,9 +33,11 @@ describe("date filter", () => {
     render(<TableDateFilter column={column as never} title="Placed" />)
     expect(document.querySelector("button button")).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: /^Placed/ }))
-    const day = screen
-      .getAllByRole("gridcell")
-      .find(cell => cell.textContent === "20")
+    // UI SDK's popup is a `popover` element, and jsdom never shows one, so
+    // Testing Library sees it as hidden.
+    const day = (await screen.findAllByRole("gridcell", { hidden: true })).find(
+      cell => cell.textContent === "20",
+    )
     expect(day).toBeTruthy()
     await userEvent.click(day!.firstElementChild ?? day!)
     expect(setFilterValue).toHaveBeenLastCalledWith(

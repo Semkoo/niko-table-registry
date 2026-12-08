@@ -12,8 +12,8 @@
  * site's package.json carries the packages.
  *
  * Names: every `@/components/ui/<name>` that the examples, the blocks, Niko
- * Table's own files, that base's own tree and its adapters (UI SDK) import, minus the files Niko Table or another registry ships the same on
- * every base (SHARED_UI).
+ * Table's own files and that base's own tree import, minus the files Niko
+ * Table or another registry ships the same on every base (SHARED_UI).
  *
  * Usage:
  *   node scripts/sync-preview-ui.mjs           write src/previews/<base>/ui
@@ -82,7 +82,7 @@ export function previewUiNames(base) {
   const variant = VARIANTS.find(v => v.base === base)
   if (!variant) throw new Error(`Unknown base "${base}"`)
   const names = new Set()
-  const dirs = [...SCANNED, ...[variant.tree, variant.adapters].filter(Boolean)]
+  const dirs = [...SCANNED, ...[variant.tree].filter(Boolean)]
   for (const dir of dirs)
     for (const file of sourceFiles(join(repo, dir)))
       for (const name of uiImports(readFileSync(file, "utf8")))
