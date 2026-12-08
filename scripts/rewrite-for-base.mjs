@@ -5,7 +5,9 @@
  * - Base UI: the source as written.
  * - Radix: Base UI shapes rewritten to Radix ones at the call sites
  *   (`render` -> `asChild`, `indeterminate` folded into `checked`,
- *   `collisionPadding={5}` on popover and dropdown content).
+ *   `collisionPadding={5}` on popover and dropdown content). Only for docs
+ *   code snippets: Radix files come from their own tree
+ *   (src/registry/bases/radix).
  * - React Aria, UI SDK: each `@/components/ui/<name>` import that base has an
  *   adapter for (`adapters`) points at `@/components/niko-table/adapters/<name>`
  *   instead, and the free-form content in menus (PANELS) is wrapped in that

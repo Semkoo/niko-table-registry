@@ -2,7 +2,7 @@
  * Triggers take a `render` element (the Base UI spelling) in every base: the
  * element becomes the trigger instead of being nested inside a second button.
  * Runs against the source's Base UI components and, in the `radix` Vitest
- * project (vitest.config.ts), rewritten as the Radix build does
+ * project (vitest.config.ts), rewritten as docs snippets are for Radix
  * (scripts/rewrite-for-base.mjs, `render` -> `asChild`) on stock shadcn Radix
  * components.
  */

@@ -5,6 +5,9 @@
  *
  * - `@/components/ui/<name>` resolves to src/previews/<base>/ui/<name>.tsx
  *   (scripts/sync-preview-ui.mjs) when it exists;
+ * - on a base with its own tree (Radix), `@/components/niko-table/<path>`
+ *   resolves to that tree (`tree` in VARIANTS), and the preview loader
+ *   imports the tree's examples and blocks;
  * - `@/components/niko-table/adapters/<name>` resolves to that base's adapter
  *   (VARIANTS in scripts/build-registry-variants.mjs, the files the registry
  *   ships); `rewriteForBasePlugin` first rewrites each file as the registry
@@ -43,6 +46,11 @@ export function swapFor(repo, base, source, exists = existsSync) {
   )
   if (adapter && variant.adapters)
     file = join(repo, variant.adapters, `${adapter[1]}.tsx`)
+  const own = /^@\/components\/niko-table\/(.+)$/.exec(source)
+  if (own && variant.tree) {
+    const stem = join(repo, variant.tree, "niko-table", own[1])
+    return [".tsx", ".ts"].map(ext => stem + ext).find(path => exists(path))
+  }
   return file && exists(file) ? file : undefined
 }
 

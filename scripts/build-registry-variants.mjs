@@ -3,16 +3,20 @@
  * Builds each base's version of every registry item, after `shadcn build`.
  *
  * Reads public/r/<name>.json (shadcn's output from the source: plain Base UI
- * code importing `@/components/ui/<name>`) and runs every file through
- * scripts/rewrite-for-base.mjs, then Prettier (repo config), for:
+ * code importing `@/components/ui/<name>`) and writes, for:
  *
  * - Base UI: public/r, the source as written;
- * - every entry in VARIANTS: public/<out>/<name>.json, with niko-table
- *   registryDependencies pointed at https://niko-table.com/<out>/. A base
- *   with `adapters` also ships the adapter of each shadcn component its files
- *   import (components/niko-table/adapters/<name>.tsx, never rewritten), the
- *   shadcn components and npm packages those adapters import, and drops a
- *   swapped component no file imports.
+ * - a base with its own `tree` (Radix): each file's copy in that tree
+ *   (`treePath`), hand-kept source;
+ * - the others: every file run through scripts/rewrite-for-base.mjs, then
+ *   Prettier (repo config).
+ *
+ * Every entry in VARIANTS goes to public/<out>/<name>.json, with niko-table
+ * registryDependencies pointed at https://niko-table.com/<out>/. A base with
+ * `adapters` also ships the adapter of each shadcn component its files import
+ * (components/niko-table/adapters/<name>.tsx, never rewritten), the shadcn
+ * components and npm packages those adapters import, and drops a swapped
+ * component no file imports.
  *
  * public/_redirects serves each at /r/<base>-<style>/<name>.json, so a
  * registry URL of https://niko-table.com/r/{style}/{name}.json picks the right
@@ -34,7 +38,7 @@ import { rewriteForBase } from "./rewrite-for-base.mjs"
 
 /** One build per base other than the default (Base UI). */
 export const VARIANTS = [
-  { base: "radix", out: "r-radix" },
+  { base: "radix", out: "r-radix", tree: "src/registry/bases/radix" },
   {
     base: "aria",
     out: "r-aria",
@@ -106,6 +110,22 @@ const uiImports = source =>
     [...source.matchAll(/from "@\/components\/ui\/([a-z-]+)"/g)].map(m => m[1]),
   )
 
+/**
+ * Where a Base UI source file (path from the repo root) sits in `base`'s own
+ * tree, or undefined when that base has no tree or the file is not mirrored
+ * (shadcn's own components).
+ */
+export function treePath(base, path) {
+  const tree = VARIANTS.find(variant => variant.base === base)?.tree
+  if (!tree) return undefined
+  for (const [from, to] of [
+    ["src/components/niko-table/", "niko-table/"],
+    ["src/registry/new-york/", ""],
+  ])
+    if (path.startsWith(from)) return `${tree}/${to}${path.slice(from.length)}`
+  return undefined
+}
+
 const packageName = dep => dep.replace(/(?!^)@.*$/, "")
 
 /** niko-table registryDependencies pointed at the variant's build. */
@@ -120,6 +140,9 @@ const pointAt = (deps, variant) =>
 async function rewriteFiles(item, base, adapters) {
   return Promise.all(
     item.files.map(async file => {
+      const own = treePath(base, file.path)
+      if (own)
+        return { ...file, content: readFileSync(join(repo, own), "utf8") }
       const content = rewriteForBase(file.content, base, file.path, adapters)
       if (content === file.content) return file
       const filepath = join(repo, file.path)

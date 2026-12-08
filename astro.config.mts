@@ -201,10 +201,10 @@ export default defineConfig({
   ],
   vite: {
     // Live previews on every base: `example.tsx?base=radix` (scripts/vite-base-variants.mjs).
-    // Each base's previews rewrite the source as its registry build does.
+    // Radix runs its own tree; React Aria and UI SDK rewrite the source as their registry builds do.
     plugins: [
       baseVariants({ repo: import.meta.dirname }),
-      ...["radix", "aria", "ui-sdk"].map(base =>
+      ...["aria", "ui-sdk"].map(base =>
         rewriteForBasePlugin(base, { repo: import.meta.dirname }),
       ),
       tailwindcss(),
