@@ -31,7 +31,7 @@ type DataTableSortMenuProps<TData extends RowData> = Omit<
  * <DataTableSortMenu />
  *
  * @example - Custom alignment and positioning
- * <DataTableSortMenu align="end" side="bottom" />
+ * <DataTableSortMenu placement="bottom end" />
  *
  * @example - With debounce for performance
  * <DataTableSortMenu debounceMs={300} />

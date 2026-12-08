@@ -66,7 +66,7 @@ type DataTableFilterMenuProps<TData extends RowData> =
  * <DataTableFilterMenu />
  *
  * @example - Custom alignment and positioning
- * <DataTableFilterMenu align="end" side="bottom" />
+ * <DataTableFilterMenu placement="bottom end" />
  *
  * @example - Custom styling
  * <DataTableFilterMenu className="w-[400px]" />

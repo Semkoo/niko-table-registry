@@ -22,7 +22,7 @@ import { DataTableSearchFilter } from "@/components/niko-table/components/data-t
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumnDef } from "@/components/niko-table/types"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Pencil, Check, X, PackageSearch, AlertCircle } from "lucide-react"
@@ -328,43 +328,38 @@ export default function InlineEditTable() {
           if (isEditing) {
             return (
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  className={cn(
-                    buttonVariants({ size: "icon", variant: "ghost" }),
-                    "h-7 w-7",
-                  )}
-                  onClick={save}
-                  title="Save"
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onPress={save}
+                  // React Aria's Button drops `title`; put it on the <button>.
+                  render={domProps => <button {...domProps} title="Save" />}
                 >
                   <Check className="h-3.5 w-3.5 text-green-600" />
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    buttonVariants({ size: "icon", variant: "ghost" }),
-                    "h-7 w-7",
-                  )}
-                  onClick={cancel}
-                  title="Cancel"
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7"
+                  onPress={cancel}
+                  render={domProps => <button {...domProps} title="Cancel" />}
                 >
                   <X className="h-3.5 w-3.5 text-red-600" />
-                </button>
+                </Button>
               </div>
             )
           }
           return (
-            <button
-              type="button"
-              className={cn(
-                buttonVariants({ size: "icon", variant: "ghost" }),
-                "h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100",
-              )}
-              onClick={() => startEditing(row.original)}
-              title="Edit"
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100"
+              onPress={() => startEditing(row.original)}
+              render={domProps => <button {...domProps} title="Edit" />}
             >
               <Pencil className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           )
         },
       },

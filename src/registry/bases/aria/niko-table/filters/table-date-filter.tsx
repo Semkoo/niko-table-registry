@@ -39,8 +39,10 @@ import type { RowData } from "@tanstack/react-table"
 type DateRange = { from: Date | undefined; to?: Date | undefined }
 type DateSelection = Date[] | DateRange
 
-const toCalendarValue = (date: Date | undefined) =>
-  date ? toCalendarDate(fromDate(date, getLocalTimeZone())) : null
+/** A JS `Date` as React Aria's calendar value, in the user's time zone. */
+function toCalendarValue(date: Date | undefined) {
+  return date ? toCalendarDate(fromDate(date, getLocalTimeZone())) : null
+}
 
 function getIsDateRange(value: DateSelection): value is DateRange {
   return value && typeof value === "object" && !Array.isArray(value)

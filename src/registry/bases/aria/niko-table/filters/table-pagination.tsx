@@ -270,6 +270,10 @@ export function TablePagination<TData extends RowData>({
             onPress={handlePreviousPage}
             isDisabled={!canGoPrevious}
             aria-label={`Go to previous page, page ${pageIndex}`}
+            // React Aria's Button drops `title`; put it on the <button>.
+            render={domProps => (
+              <button {...domProps} title="Go to previous page" />
+            )}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </Button>
@@ -280,6 +284,9 @@ export function TablePagination<TData extends RowData>({
             onPress={handleNextPage}
             isDisabled={!canGoNext}
             aria-label={`Go to next page, page ${pageIndex + 2}`}
+            render={domProps => (
+              <button {...domProps} title="Go to next page" />
+            )}
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>

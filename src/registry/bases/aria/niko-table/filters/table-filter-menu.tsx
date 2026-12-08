@@ -113,7 +113,7 @@ function getFilterKey<TData extends RowData>(
   return `${filter.id}-${filter.operator}-${filter.variant}-${valueStr}`
 }
 
-/** A JS `Date` as the calendar's date, in the user's time zone. */
+/** A JS `Date` as React Aria's calendar value, in the user's time zone. */
 function toCalendarValue(date: Date) {
   return toCalendarDate(fromDate(date, getLocalTimeZone()))
 }

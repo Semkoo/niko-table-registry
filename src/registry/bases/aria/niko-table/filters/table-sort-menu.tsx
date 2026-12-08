@@ -137,7 +137,7 @@ function TableSortItem({
           <span className="truncate">{columnLabels.get(sort.id)}</span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
-        <Popover className="w-[var(--trigger-width)] p-0">
+        <Popover className="w-(--trigger-width) p-0">
           <div id={fieldListboxId} className="contents">
             <Command>
               <CommandInput
@@ -192,7 +192,7 @@ function TableSortItem({
         <SelectTrigger className="h-8 w-24 rounded data-size:h-8">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="min-w-[var(--trigger-width)]">
+        <SelectContent className="min-w-(--trigger-width)">
           <SelectItem id="asc">{labels.asc}</SelectItem>
           <SelectItem id="desc">{labels.desc}</SelectItem>
         </SelectContent>
