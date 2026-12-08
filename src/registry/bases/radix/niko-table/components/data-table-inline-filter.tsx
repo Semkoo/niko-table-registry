@@ -87,6 +87,7 @@ export function DataTableInlineFilter<TData extends RowData>({
     <TableInline
       table={table}
       precomputedOptions={autoOptions ? generatedOptions : undefined}
+      mergeStrategy={mergeStrategy}
       {...props}
     />
   )

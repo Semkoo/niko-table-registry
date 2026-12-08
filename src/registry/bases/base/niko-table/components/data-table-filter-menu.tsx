@@ -145,6 +145,7 @@ export function DataTableFilterMenu<TData extends RowData>({
     <TableFilterMenu<TData>
       table={table}
       precomputedOptions={autoOptions ? generatedOptions : undefined}
+      mergeStrategy={mergeStrategy}
       {...props}
     />
   )

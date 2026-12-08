@@ -91,9 +91,13 @@ import type {
 } from "../types"
 
 /* ---------- Precomputed options context (avoids per-column row walks) ---------- */
-const PrecomputedOptionsContext = React.createContext<
-  Record<string, Option[]> | undefined
->(undefined)
+interface PrecomputedOptionsContextValue {
+  options?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
+}
+
+const PrecomputedOptionsContext =
+  React.createContext<PrecomputedOptionsContextValue | null>(null)
 
 /* --------------------------------- Utilities -------------------------------- */
 
@@ -521,6 +525,7 @@ interface TableFilterMenuProps<
    * faceted selects skip per-column row scans.
    */
   precomputedOptions?: Record<string, Option[]>
+  mergeStrategy?: "preserve" | "augment" | "replace"
 }
 
 export function TableFilterMenu<TData extends RowData>({
@@ -528,6 +533,7 @@ export function TableFilterMenu<TData extends RowData>({
   filters: controlledFilters,
   onFiltersChange: controlledOnFiltersChange,
   precomputedOptions,
+  mergeStrategy,
   // Legacy properties ignored: joinOperator, onJoinOperatorChange - now uses individual joinOperators
   ...props
 }: Omit<
@@ -681,7 +687,9 @@ export function TableFilterMenu<TData extends RowData>({
   )
 
   return (
-    <PrecomputedOptionsContext.Provider value={precomputedOptions}>
+    <PrecomputedOptionsContext.Provider
+      value={{ options: precomputedOptions, mergeStrategy }}
+    >
       <Sortable
         value={filters}
         onValueChange={handleFiltersReorder}
@@ -1091,19 +1099,26 @@ function FilterFacetedSelect<TData extends RowData>({
 
   // Resolve options: prefer the fresh precomputed batch, then static
   // meta.options, and only then fall back to per-column generation.
-  const precomputedOptions = React.useContext(PrecomputedOptionsContext)
+  const precomputed = React.useContext(PrecomputedOptionsContext)
+  const precomputedOptions = precomputed?.options
+  const mergeStrategy =
+    columnMeta?.mergeStrategy ?? precomputed?.mergeStrategy ?? "preserve"
+  const staticOptions = columnMeta?.options?.length
+    ? columnMeta.options
+    : undefined
   const needsPerColumnGeneration =
-    !precomputedOptions?.[column.id] && !columnMeta?.options?.length
+    !precomputedOptions?.[column.id]?.length && !staticOptions
   const perColumnGenerated = useGeneratedOptionsForColumn(
     table,
     needsPerColumnGeneration ? column.id : "__noop__",
   )
   const generatedOptions = precomputedOptions?.[column.id] ?? perColumnGenerated
-  const options = precomputedOptions?.[column.id]?.length
-    ? precomputedOptions[column.id]
-    : columnMeta?.options?.length
-      ? columnMeta.options
-      : generatedOptions
+  const options =
+    mergeStrategy === "preserve" && staticOptions
+      ? staticOptions
+      : precomputedOptions?.[column.id]?.length
+        ? precomputedOptions[column.id]
+        : staticOptions ?? generatedOptions
 
   return (
     <Faceted
