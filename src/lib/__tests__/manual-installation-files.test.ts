@@ -41,12 +41,15 @@ it("lists component files for users to copy, never our tests", () => {
   }
 })
 
-it.each(["base", "radix"] as const)("%s has no adapter folder", base => {
-  expect(adapterIds(base)).toEqual([])
-  expect(
-    files[base].filter(f => f.content.includes("niko-table/adapters")),
-  ).toEqual([])
-})
+it.each(["base", "radix", "aria"] as const)(
+  "%s has no adapter folder",
+  base => {
+    expect(adapterIds(base)).toEqual([])
+    expect(
+      files[base].filter(f => f.content.includes("niko-table/adapters")),
+    ).toEqual([])
+  },
+)
 
 it("never lists or imports a panels file", () => {
   for (const { value } of BASES) {
@@ -59,7 +62,7 @@ it("never lists or imports a panels file", () => {
 
 // Their own folder: all of it (blocks import some the components do not), no
 // pass-through, and nothing a file imports left out.
-it.each(["aria", "ui-sdk"] as const)("%s lists its adapters", base => {
+it.each(["ui-sdk"] as const)("%s lists its adapters", base => {
   expect(adapterIds(base).sort()).toEqual(
     readdirSync(`registry-${base}/niko-table/adapters`)
       .map(file => `adapters/${file}`)
@@ -72,9 +75,9 @@ it.each(["aria", "ui-sdk"] as const)("%s lists its adapters", base => {
 })
 
 it("serves each base's own adapter code", () => {
-  const popover = files.aria.find(f => f.id === "adapters/popover.tsx")
+  const popover = files["ui-sdk"].find(f => f.id === "adapters/popover.tsx")
   expect(popover?.content).toBe(
-    readFileSync("registry-aria/niko-table/adapters/popover.tsx", "utf8"),
+    readFileSync("registry-ui-sdk/niko-table/adapters/popover.tsx", "utf8"),
   )
 })
 

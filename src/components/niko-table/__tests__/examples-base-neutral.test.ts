@@ -7,15 +7,15 @@
  * files and the tsx/jsx code blocks in the docs pages.
  *
  * - shadcn components come from `@/components/ui/<name>`, never an adapters
- *   folder: every base has its own version of them (the Radix tree, the
- *   React Aria and UI SDK builds), so `render` and `indeterminate` work
+ *   folder: every base has its own version of them (the Radix and React Aria
+ *   trees, the UI SDK build), so `render` and `indeterminate` work
  *   everywhere.
  * - `indeterminate` only on shadcn's checkbox: the other bases spell it
  *   their own way.
  * - shadcn `tabs` is not used: React Aria's Tabs take different props.
  * - Open state is styled with `aria-expanded`, which every base sets;
  *   `data-panel-open` (Base UI) and `data-[state=open]` (Radix) are not.
- * - On React Aria and UI SDK, every adapter a source's imports point at is
+ * - On UI SDK, every adapter a source's imports point at is
  *   shipped by `data-table-core` or by an item its docs page tells readers to
  *   install.
  */
@@ -150,23 +150,23 @@ describe("examples are base-neutral", () => {
     ).toEqual([])
   })
 
-  it.each([
-    ["aria", "r-aria"],
-    ["ui-sdk", "r-ui-sdk"],
-  ])("on %s, only import adapters that an install step ships", (base, dir) => {
-    const adapters = adapterNames(base)
-    const missing = SOURCES.flatMap(({ name, text, items }) => {
-      const shipped = new Set(
-        ["data-table-core", ...items].flatMap(item => [
-          ...shippedBy(dir, item),
-        ]),
-      )
-      const imported = text.matchAll(/from "@\/components\/ui\/([a-z-]+)"/g)
-      return [...imported]
-        .map(m => m[1]!)
-        .filter(p => adapters.has(p) && !shipped.has(p))
-        .map(p => `${name}: ${p}`)
-    })
-    expect([...new Set(missing)]).toEqual([])
-  })
+  it.each([["ui-sdk", "r-ui-sdk"]])(
+    "on %s, only import adapters that an install step ships",
+    (base, dir) => {
+      const adapters = adapterNames(base)
+      const missing = SOURCES.flatMap(({ name, text, items }) => {
+        const shipped = new Set(
+          ["data-table-core", ...items].flatMap(item => [
+            ...shippedBy(dir, item),
+          ]),
+        )
+        const imported = text.matchAll(/from "@\/components\/ui\/([a-z-]+)"/g)
+        return [...imported]
+          .map(m => m[1]!)
+          .filter(p => adapters.has(p) && !shipped.has(p))
+          .map(p => `${name}: ${p}`)
+      })
+      expect([...new Set(missing)]).toEqual([])
+    },
+  )
 })

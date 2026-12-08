@@ -44,12 +44,13 @@ describe("base variant resolver", () => {
 
   it("swaps an adapter for the registry's per-base file", () => {
     expect(
-      swapFor(REPO, "aria", "@/components/niko-table/adapters/button"),
-    ).toBe(at("registry-aria/niko-table/adapters/button.tsx"))
-    // The Radix build has no adapter folder.
-    expect(
-      swapFor(REPO, "radix", "@/components/niko-table/adapters/popover"),
-    ).toBeUndefined()
+      swapFor(REPO, "ui-sdk", "@/components/niko-table/adapters/command"),
+    ).toBe(at("registry-ui-sdk/niko-table/adapters/command.tsx"))
+    // The Radix and React Aria builds have no adapter folder.
+    for (const base of ["radix", "aria"])
+      expect(
+        swapFor(REPO, base, "@/components/niko-table/adapters/popover"),
+      ).toBeUndefined()
   })
 
   it("rewrites every project source file, never a tagged one", () => {
@@ -62,14 +63,14 @@ describe("base variant resolver", () => {
   })
 
   it("points a file at the base's adapters, never an adapter itself", () => {
-    const plugin = rewriteForBasePlugin("aria", { repo: REPO })
-    const code = `import { Button } from "@/components/ui/button"\n`
+    const plugin = rewriteForBasePlugin("ui-sdk", { repo: REPO })
+    const code = `import { Popover } from "@/components/ui/popover"\n`
     expect(plugin.transform(code, at("src/a.tsx"))?.code).toContain(
-      `from "@/components/niko-table/adapters/button"`,
+      `from "@/components/niko-table/adapters/popover"`,
     )
     for (const own of [
-      "registry-aria/niko-table/adapters/button.tsx",
-      "src/previews/aria/ui/calendar.tsx",
+      "registry-ui-sdk/niko-table/adapters/popover.tsx",
+      "src/previews/ui-sdk/ui/calendar.tsx",
       "src/components/ui/calendar.tsx",
     ])
       expect(plugin.transform(code, at(own))).toBeNull()

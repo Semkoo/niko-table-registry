@@ -5,7 +5,6 @@
   "description": "Column header date filter with calendar picker in a dropdown.",
   "dependencies": [
     "lucide-react",
-    "react-day-picker",
     "@internationalized/date",
     "react-aria-components"
   ],

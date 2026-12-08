@@ -12,8 +12,7 @@
  * site's package.json carries the packages.
  *
  * Names: every `@/components/ui/<name>` that the examples, the blocks, Niko
- * Table's own files and that base's adapters (registry-<base>/, if any)
- * import, minus the files Niko Table or another registry ships the same on
+ * Table's own files, that base's own tree and its adapters (UI SDK) import, minus the files Niko Table or another registry ships the same on
  * every base (SHARED_UI).
  *
  * Usage:
@@ -83,7 +82,7 @@ export function previewUiNames(base) {
   const variant = VARIANTS.find(v => v.base === base)
   if (!variant) throw new Error(`Unknown base "${base}"`)
   const names = new Set()
-  const dirs = [...SCANNED, ...(variant.adapters ? [variant.adapters] : [])]
+  const dirs = [...SCANNED, ...[variant.tree, variant.adapters].filter(Boolean)]
   for (const dir of dirs)
     for (const file of sourceFiles(join(repo, dir)))
       for (const name of uiImports(readFileSync(file, "utf8")))

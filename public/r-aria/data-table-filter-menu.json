@@ -16,8 +16,7 @@
     "popover",
     "command",
     "select",
-    "calendar",
-    "separator"
+    "calendar"
   ],
   "files": [
     {

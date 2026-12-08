@@ -61,12 +61,12 @@ const syntaxErrors = (code: string, fileName: string) =>
   )
 
 const radix = (code: string) => rewriteForBase(code, "radix", "x.tsx")
-const aria = (code: string) =>
+const uiSdk = (code: string) =>
   rewriteForBase(
     code,
-    "aria",
+    "ui-sdk",
     "x.tsx",
-    new Set(["button", "command", "dropdown-menu"]),
+    new Set(["popover", "command", "dropdown-menu"]),
   )
 const squash = (s: string) => s.replace(/\s+/g, " ")
 
@@ -104,17 +104,22 @@ describe("rewriteForBase", () => {
     expect(rewriteForBase(plain, "base", "x.tsx")).toBe(plain)
   })
   it("points imports a base has an adapter for at it, others not", () => {
-    const out = aria(src(`<Button /><Checkbox />`))
+    const out = uiSdk(src(`<PopoverContent /><Checkbox />`))
     expect(out).toContain(
-      `import { Button } from "@/components/niko-table/adapters/button"`,
+      `import { PopoverContent } from "@/components/niko-table/adapters/popover"`,
     )
     expect(out).toContain(`import { Checkbox } from "@/components/ui/checkbox"`)
+  })
+  it("has no React Aria rewrite: that code is written by hand", () => {
+    expect(() => rewriteForBase(src(`<Button />`), "aria", "x.tsx")).toThrow(
+      /x\.tsx:1: React Aria code is hand-written/,
+    )
   })
   const SLIDER = "filters/table-column-slider-filter.tsx"
   const menus = new Set(["dropdown-menu", "command"])
   it("wraps a listed element in its adapter's panel", () => {
     const body = `<DropdownMenuContent><div className="px-2 py-2"><a /></div></DropdownMenuContent>`
-    const out = rewriteForBase(src(body), "aria", SLIDER, menus)
+    const out = rewriteForBase(src(body), "ui-sdk", SLIDER, menus)
     expect(out).toContain(
       `import { DropdownMenuContent, DropdownMenuPanel } from "@/components/niko-table/adapters/dropdown-menu"`,
     )
@@ -122,7 +127,7 @@ describe("rewriteForBase", () => {
       `<DropdownMenuPanel><div className="px-2 py-2"><a /></div></DropdownMenuPanel>`,
     )
     // The same code in a file that is not listed is left alone.
-    expect(rewriteForBase(src(body), "aria", "x.tsx", menus)).not.toContain(
+    expect(rewriteForBase(src(body), "ui-sdk", "x.tsx", menus)).not.toContain(
       "Panel",
     )
   })
@@ -147,7 +152,7 @@ describe("rewriteForBase", () => {
       `const x = <><div className="px-2 py-2"></div><div className="px-2 py-2"></div></>`,
     ],
   ])("refuses a listed file with %s to wrap", (_, body) => {
-    expect(() => rewriteForBase(src(body), "aria", SLIDER, menus)).toThrow(
+    expect(() => rewriteForBase(src(body), "ui-sdk", SLIDER, menus)).toThrow(
       /want 1 to wrap in DropdownMenuPanel/,
     )
   })

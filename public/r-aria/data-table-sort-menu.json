@@ -5,10 +5,7 @@
   "description": "Sort management menu with multi-column sorting and drag-and-drop reordering.",
   "dependencies": [
     "lucide-react",
-    "@dnd-kit/core",
-    "@dnd-kit/modifiers",
-    "@dnd-kit/sortable",
-    "@dnd-kit/utilities"
+    "react-aria-components"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-aria/data-table-core.json",

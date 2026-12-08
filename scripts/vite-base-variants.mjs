@@ -7,7 +7,7 @@
  *   (scripts/sync-preview-ui.mjs) when it exists;
  * - `@/components/niko-table/adapters/<name>` resolves to that base's adapter
  *   (`adapters` in VARIANTS, scripts/build-registry-variants.mjs: the files
- *   the registry ships);
+ *   the registry ships; UI SDK only);
  * - any other `@/components/niko-table/<path>` resolves to the base's own
  *   tree (`tree` in VARIANTS), and the preview loader imports the tree's
  *   examples and blocks;

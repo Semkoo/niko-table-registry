@@ -1,0 +1,119 @@
+/**
+ * Install smoke test, shadcn component shapes. scripts/test-install-local.mjs
+ * copies this file next to smoke.test.tsx and rewrites it for the base as the
+ * registry build does (scripts/rewrite-for-base.mjs): Radix-shaped triggers on
+ * Radix, the adapters' imports on UI SDK. Skipped on React Aria, whose code is
+ * hand-written and has no Base UI-shaped components.
+ */
+import { cleanup, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { Button } from "@/components/ui/button"
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+// jsdom has no layout or observers; table code measures elements.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub as never
+window.matchMedia ??= (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList
+Element.prototype.scrollIntoView ??= () => {}
+Element.prototype.hasPointerCapture ??= () => false
+Element.prototype.setPointerCapture ??= () => {}
+Element.prototype.releasePointerCapture ??= () => {}
+// UI SDK waits on Web Animations before it shows or hides a popup.
+Element.prototype.getAnimations ??= () => []
+
+afterEach(cleanup)
+
+describe("Calendar", () => {
+  it("selects the clicked day in local time", async () => {
+    const onSelect = vi.fn()
+    render(
+      <Calendar
+        mode="single"
+        selected={new Date(2026, 9, 16)}
+        defaultMonth={new Date(2026, 9, 16)}
+        onSelect={onSelect}
+      />,
+    )
+    // react-day-picker days are buttons; React Aria and UI SDK days are cells.
+    const day = [
+      ...screen.queryAllByRole("button"),
+      ...screen.queryAllByRole("gridcell"),
+    ].find(element => element.textContent === "20")
+    expect(day).toBeTruthy()
+    await userEvent.click(day!)
+    const date: Date = onSelect.mock.calls[0][0]
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      2026, 9, 20,
+    ])
+  })
+})
+
+describe("triggers take render", () => {
+  it("renders the given element as the trigger", async () => {
+    render(
+      <Popover>
+        <PopoverTrigger render={<Button />}>Open</PopoverTrigger>
+        <PopoverContent>Body</PopoverContent>
+      </Popover>,
+    )
+    expect(document.querySelector("button button")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Open" }))
+    expect(screen.getByText("Body")).toBeTruthy()
+  })
+
+  it("keeps the label of an element that brings its own", () => {
+    render(
+      <Popover>
+        <PopoverTrigger render={<Button>Columns</Button>} />
+        <PopoverContent>Body</PopoverContent>
+      </Popover>,
+    )
+    expect(document.querySelector("button button")).toBeNull()
+    expect(screen.getByRole("button", { name: "Columns" })).toBeTruthy()
+  })
+
+  it("opens a popover whose trigger also has a tooltip", async () => {
+    render(
+      <TooltipProvider>
+        <Popover>
+          <Tooltip>
+            <TooltipTrigger render={<PopoverTrigger render={<Button />} />}>
+              Open
+            </TooltipTrigger>
+            <TooltipContent>Hint</TooltipContent>
+          </Tooltip>
+          <PopoverContent>Body</PopoverContent>
+        </Popover>
+      </TooltipProvider>,
+    )
+    expect(document.querySelector("button button")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Open" }))
+    expect(screen.getByText("Body")).toBeTruthy()
+  })
+})

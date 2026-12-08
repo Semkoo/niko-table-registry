@@ -8,10 +8,12 @@
  *   `collisionPadding={5}` on popover and dropdown content). Only for docs
  *   code snippets: Radix files come from their own tree
  *   (src/registry/bases/radix).
- * - React Aria, UI SDK: each `@/components/ui/<name>` import that base has an
- *   adapter for (`adapters`) points at `@/components/niko-table/adapters/<name>`
- *   instead, and the free-form content in menus (PANELS) is wrapped in that
- *   adapter's panel.
+ * - UI SDK: each `@/components/ui/<name>` import that base has an adapter for
+ *   (`adapters`) points at `@/components/niko-table/adapters/<name>` instead,
+ *   and the free-form content in menus (PANELS) is wrapped in that adapter's
+ *   panel.
+ * - React Aria: none. Its code is written by hand (src/registry/bases/aria);
+ *   asking for it throws, so no React Aria code is ever made up.
  *
  * Splices text at AST positions, never reprints. A shape it cannot rewrite
  * safely throws `<fileName>:<line>: <why>` instead of writing wrong code.
@@ -20,16 +22,15 @@ import ts from "typescript"
 
 const UI = "@/components/ui/"
 const ADAPTERS = "@/components/niko-table/adapters/"
-/** The adapter each panel comes from on React Aria and UI SDK. */
+/** The adapter each panel comes from on UI SDK. */
 const PANEL_HOME = {
   DropdownMenuPanel: "dropdown-menu",
   CommandPanel: "command",
 }
 /**
  * Free-form content (a calendar, a slider, a drag-and-drop list) that sits in
- * a menu or a command list. Base UI and Radix render it as written. React
- * Aria's collection-based menus drop anything that is not a menu node, so the
- * React Aria and UI SDK builds wrap it in the adapter's panel. Each entry:
+ * a menu or a command list. Base UI and Radix render it as written; the UI
+ * SDK build wraps it in the adapter's panel (a passthrough today). Each entry:
  * file (under niko-table/), panel, and the start of the element to wrap
  * (whitespace collapsed), which must match exactly one element in that file.
  */
@@ -78,13 +79,16 @@ const RADIX = new Set([...TRIGGERS, ...CONTENTS, "Checkbox"])
  * @param {string} source
  * @param {"base" | "radix" | "aria" | "ui-sdk"} base
  * @param {string} fileName
- * @param {Set<string>} [adapters] React Aria, UI SDK: the names that base has an adapter for
+ * @param {Set<string>} [adapters] UI SDK: the names that base has an adapter for
  * @returns {string}
  */
 export function rewriteForBase(source, base, fileName, adapters = new Set()) {
-  if (base === "aria" || base === "ui-sdk")
-    return pointAtAdapters(source, adapters, fileName)
+  if (base === "ui-sdk") return pointAtAdapters(source, adapters, fileName)
   if (base === "base") return source
+  if (base === "aria")
+    throw new Error(
+      `${fileName}:1: React Aria code is hand-written (src/registry/bases/aria), not rewritten`,
+    )
   if (base !== "radix") throw new Error(`${fileName}:1: unknown base "${base}"`)
   const paths = [UI]
   if (!source.includes(UI)) return source
@@ -138,7 +142,7 @@ export const hasPanels = fileName =>
   PANELS.some(([file]) => isFile(fileName, file))
 
 /**
- * React Aria, UI SDK: `@/components/ui/<name>` imports with an adapter point
+ * UI SDK: `@/components/ui/<name>` imports with an adapter point
  * at it, and each PANELS element of this file is wrapped in its panel, which
  * joins its adapter's import (or gets its own after the last import).
  */

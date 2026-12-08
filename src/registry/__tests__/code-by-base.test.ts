@@ -1,13 +1,17 @@
 /**
  * The docs show each base's real code (scripts/code-by-base.mjs): a base's
  * own copy of the file where it has one, else the source run through
- * scripts/rewrite-for-base.mjs.
+ * scripts/rewrite-for-base.mjs. React Aria has no rewrite: without its own
+ * copy, code that imports a shadcn component has no React Aria version.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { codeByBase } from "../../../scripts/code-by-base.mjs"
-import { remarkBaseCode } from "../../../scripts/remark-base-code.mjs"
+import {
+  NO_ARIA_SNIPPET,
+  remarkBaseCode,
+} from "../../../scripts/remark-base-code.mjs"
 
 const REPO = join(__dirname, "../../..")
 
@@ -33,7 +37,6 @@ describe("codeByBase", () => {
     const groups: Group[] = await codeByBase(SOURCE, "demo.tsx", REPO)
 
     expect(groups.flatMap(group => group.bases).sort()).toEqual([
-      "aria",
       "base",
       "radix",
       "ui-sdk",
@@ -50,19 +53,28 @@ describe("codeByBase", () => {
     expect(radix).toContain("asChild")
     expect(radix).not.toContain("niko-table/adapters")
 
-    expect(groupOf(groups, "aria").code).toContain(
+    expect(groupOf(groups, "ui-sdk").code).toContain(
       "niko-table/adapters/popover",
     )
   })
 
+  it("gives React Aria only its own copy", async () => {
+    const own = `const aria = 1\n`
+    const groups: Group[] = await codeByBase(SOURCE, "demo.tsx", REPO, {
+      aria: own,
+    })
+    expect(groupOf(groups, "aria")).toEqual({ bases: ["aria"], code: own })
+  })
+
   it("keeps code every base installs alike in one group", async () => {
-    for (const code of [
-      `import { Badge } from "@/components/ui/badge"\n`,
-      `const x = 1\n`,
+    const badge = `import { Badge } from "@/components/ui/badge"\n`
+    expect(await codeByBase(badge, "demo.tsx", REPO)).toEqual([
+      { bases: ["base", "radix", "ui-sdk"], code: badge },
     ])
-      expect(await codeByBase(code, "demo.tsx", REPO)).toEqual([
-        { bases: ["base", "radix", "aria", "ui-sdk"], code },
-      ])
+    const plain = `const x = 1\n`
+    expect(await codeByBase(plain, "demo.tsx", REPO)).toEqual([
+      { bases: ["base", "radix", "aria", "ui-sdk"], code: plain },
+    ])
   })
 
   it("shows a base's own copy where it has one", async () => {
@@ -76,10 +88,10 @@ describe("codeByBase", () => {
   })
 
   it("points a single-quoted import at the base's adapter", async () => {
-    const code = `import { Button } from '@/components/ui/button'\n\nexport const b = <Button />\n`
+    const code = `import { Popover } from '@/components/ui/popover'\nimport { Button } from '@/components/ui/button'\n\nexport const b = <Popover><Button /></Popover>\n`
     const groups: Group[] = await codeByBase(code, "demo.tsx", REPO)
-    expect(groupOf(groups, "aria").code).toContain(
-      '"@/components/niko-table/adapters/button"',
+    expect(groupOf(groups, "ui-sdk").code).toContain(
+      '"@/components/niko-table/adapters/popover"',
     )
     // UI SDK has no button adapter.
     expect(groupOf(groups, "ui-sdk").code).toContain('"@/components/ui/button"')
@@ -110,15 +122,26 @@ describe("remarkBaseCode", () => {
     const [wrappers, bash] = [tree.children.slice(0, -1), tree.children.at(-1)]
     expect(bash).toMatchObject({ type: "code", lang: "bash" })
     const groups = await codeByBase(SOURCE, "snippet.tsx", REPO)
-    expect(wrappers).toEqual(
-      groups.map(({ bases, code }) => ({
+    expect(wrappers).toEqual([
+      ...groups.map(({ bases, code }) => ({
         type: "baseCode",
         data: { hName: "div", hProperties: { dataBases: bases.join(" ") } },
         children: [
           { type: "code", lang: "tsx", meta: "showLineNumbers", value: code },
         ],
       })),
-    )
+      // React Aria readers get a note instead of made-up code.
+      {
+        type: "baseCode",
+        data: { hName: "div", hProperties: { dataBases: "aria" } },
+        children: [
+          {
+            type: "paragraph",
+            children: [{ type: "text", value: NO_ARIA_SNIPPET }],
+          },
+        ],
+      },
+    ])
   })
 })
 

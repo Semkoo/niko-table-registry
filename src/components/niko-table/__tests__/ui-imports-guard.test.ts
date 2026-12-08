@@ -2,11 +2,11 @@
  * Guards the rule that Niko Table's source is plain Base UI shadcn code:
  *
  * - shadcn components come from `@/components/ui/<name>`, never from an
- *   adapters folder (only the React Aria and UI SDK builds point some
- *   imports at their own adapters, scripts/rewrite-for-base.mjs);
+ *   adapters folder (only the UI SDK build points some imports at its own
+ *   adapters, scripts/rewrite-for-base.mjs);
  * - each base's own tree (src/registry/bases/<base>) mirrors that source file
- *   for file and imports only shadcn ui, `@/lib/utils` and itself (React Aria
- *   and UI SDK also their own adapters, for now); Radix triggers take
+ *   for file and imports only shadcn ui, `@/lib/utils` and itself (UI SDK
+ *   also its own adapters, for now; React Aria none); Radix triggers take
  *   `asChild`;
  * - what the old adapters added is written at the call site: every
  *   `CommandInput` has an `aria-label` (cmdk's input has no name of its own)
@@ -184,8 +184,8 @@ describe("base trees", () => {
     ).toEqual(MIRRORED)
   })
 
-  // React Aria and UI SDK files may still import their base's adapters,
-  // until each is written for its base by hand.
+  // UI SDK files may still import its adapters, until each is written for
+  // UI SDK by hand. Radix and React Aria files are, and import none.
   it.each(BASES)(
     "%s imports only shadcn ui, @/lib/utils, its own tree and its adapters",
     base => {
@@ -202,7 +202,7 @@ describe("base trees", () => {
               const name = adapter.exec(spec)?.[1]
               return !(
                 name &&
-                base !== "radix" &&
+                base === "ui-sdk" &&
                 existsSync(join(adapters, `${name}.tsx`))
               )
             })

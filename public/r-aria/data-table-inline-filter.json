@@ -5,7 +5,6 @@
   "description": "Inline filter toolbar that displays active filters as editable chips.",
   "dependencies": [
     "lucide-react",
-    "react-day-picker",
     "@internationalized/date",
     "react-aria-components"
   ],
