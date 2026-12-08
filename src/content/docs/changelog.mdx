@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Filter values clear when operators stop matching.** Switching from a range to a single-value operator now clears the old range instead of keeping an inactive value that can hide every row. The fix applies to the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.
 - **Infinite scroll keeps loading while you stay near the end.** In [virtualized tables](/examples/virtualization-table), `onNearEnd` now runs again after each loaded chunk if you are still inside the prefetch range.
 - **No undo step when Delete or Cut changes nothing in the grid.** Clearing an already-empty selection, including never-filled cells, no longer creates a fake undo step or copies every selected row.
