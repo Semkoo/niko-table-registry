@@ -13,7 +13,7 @@ These filters take a `table` prop directly. The components in `components/` use 
 The core search input.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-search-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-search-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -38,7 +38,7 @@ import { TableSearchFilter } from "@/components/niko-table/filters/table-search-
 The core pagination controls.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-pagination.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-pagination.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -70,7 +70,7 @@ Same as `DataTablePagination`, plus a required `table` prop. See the DataTablePa
 The core filter menu, styled like a command palette.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-filter-menu.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -121,7 +121,7 @@ const restored = normalizeFiltersFromUrl(urlFilters)
 The core faceted filter.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -162,7 +162,7 @@ import { TableFacetedFilter } from "@/components/niko-table/filters/table-facete
 The core slider filter for numeric ranges.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-slider-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-slider-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -211,7 +211,7 @@ import { TableSliderFilter } from "@/components/niko-table/filters/table-slider-
 The core date filter.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-date-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-date-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -244,7 +244,7 @@ import { TableDateFilter } from "@/components/niko-table/filters/table-date-filt
 The core sort menu.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-sort-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-sort-menu.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -284,7 +284,7 @@ import { TableSortMenu } from "@/components/niko-table/filters/table-sort-menu"
 The core menu for column visibility. For drag-to-reorder, use [`TableViewDndMenu`](#tableviewdndmenu). It lives in a separate file, so you only pay the `@dnd-kit/*` bundle cost if you use it.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-view-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-view-menu.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -332,7 +332,7 @@ A drag-to-reorder version of `TableViewMenu`.
 - **Works with header drag:** pair it with [`TableColumnDndProvider`](#tablecolumndndprovider). Two ways to reorder, one state.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-view-dnd-menu.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-view-dnd-menu.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -370,7 +370,7 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 The core inline filter, with advanced operators.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-inline-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-inline-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -402,7 +402,7 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 The core button that clears filters.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-clear-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-clear-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -449,7 +449,7 @@ import { TableClearFilter } from "@/components/niko-table/filters/table-clear-fi
 The core CSV export button. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions. `exportTableToCSV` below does the same.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-export-button.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-export-button.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -536,7 +536,7 @@ exportTableToCSV(table, {
 The core range filter for numeric inputs.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-range-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-range-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -583,7 +583,7 @@ The `DataTableColumnHeader` sub-components use these inside. They take `column` 
 The core column title. Click it to toggle sorting.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-title.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-title.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -605,7 +605,7 @@ import { TableColumnTitle } from "@/components/niko-table/filters/table-column-t
 The core container for column actions. It renders a dropdown trigger with an active indicator.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-actions.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-actions.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -632,7 +632,7 @@ Core sorting pieces.
 - **`TableColumnSortMenu`:** a standalone sort button.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-sort.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-sort.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -664,7 +664,7 @@ Core hide-column pieces.
 - **`TableColumnHideMenu`:** a standalone button.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-hide.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-hide.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -695,7 +695,7 @@ Core column pinning pieces.
 - **`TableColumnPinMenu`:** a standalone button.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-pin.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-pin.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -726,7 +726,7 @@ Core faceted filters for column headers.
 - **`TableColumnFacetedFilterMenu`:** a standalone popover.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -780,7 +780,7 @@ All other props are passed through to the underlying `Button` component.
 The core slider filter for column headers. It shows a range slider in a dropdown menu.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-slider-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-slider-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -804,7 +804,7 @@ import { TableColumnSliderFilterOptions } from "@/components/niko-table/filters/
 The core date filter for column headers. It shows a date picker in a dropdown menu.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-date-filter.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-date-filter.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -830,7 +830,7 @@ import { TableColumnDateFilterOptions } from "@/components/niko-table/filters/ta
 Wraps the table with row DnD context and sensors. It runs `arrayMove` for you and calls `onReorder` with the new data array.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-row-dnd.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-row-dnd.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -878,7 +878,7 @@ A grip-icon cell that starts a row drag.
 Wraps the table with horizontal column DnD context. It runs `arrayMove` on the column order.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/filters/table-column-dnd.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-column-dnd.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers

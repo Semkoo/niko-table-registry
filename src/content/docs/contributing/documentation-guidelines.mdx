@@ -5,7 +5,7 @@ description: "How to write docs, examples and sidebar entries for Niko Table and
 
 import { Steps, Aside } from "@astrojs/starlight/components"
 
-Use this page when you add or move docs. The site is Astro Starlight. Demos come from example files under `src/registry/new-york/examples/`.
+Use this page when you add or move docs. The site is Astro Starlight. Demos come from example files under `src/registry/bases/base/examples/`.
 
 ## Information architecture
 
@@ -34,7 +34,7 @@ src/content/docs/
   examples/
     simple-table.mdx            # table example
     basic-grid.mdx              # grid example (*-grid.mdx)
-src/registry/new-york/examples/niko-table/
+src/registry/bases/base/examples/niko-table/
   simple.tsx                    # demo wired by CodePreview
   grid-basic.tsx
   grid-basic-state.tsx          # optional collapsible “state” pane
@@ -48,7 +48,7 @@ src/registry/new-york/examples/niko-table/
 
 <Steps>
 
-1. **Registry demo**: add a self-contained example under `src/registry/new-york/examples/niko-table/` (e.g. `grid-foo.tsx`).
+1. **Registry demo**: add a self-contained example under `src/registry/bases/base/examples/niko-table/` (e.g. `grid-foo.tsx`).
 
    - Import only from `@/components/niko-table/...` direct paths and `@/components/ui`.
    - Use fixed mock data (no `Math.random()` or `Date.now()`).

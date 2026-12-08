@@ -85,7 +85,7 @@ See [Installation](https://niko-table.com/getting-started/installation) and [Com
 
 ### Manual installation
 
-Copy files from `src/components/niko-table/` into your app. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation).
+Copy files from `src/registry/bases/<base>/niko-table/` (`base` for Base UI, or `radix`, `aria`, `ui-sdk`) into your app's `components/niko-table/`. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation).
 
 ### Dependencies
 
@@ -264,7 +264,7 @@ npx shadcn@latest add http://localhost:4321/r/data-table.json
 
 ## Contributing
 
-The source has one tree per base, like shadcn: Base UI in `src/components/niko-table` and `src/registry/new-york`, Radix, React Aria and UI SDK in `src/registry/bases/<base>`. Apply a change to every tree, adjusting only what must differ for that base.
+The source has one tree per base, like shadcn: `src/registry/bases/<base>`, with `base` (Base UI, the default), `radix`, `aria` and `ui-sdk`. Apply a change to every tree, adjusting only what must differ for that base.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and:
 

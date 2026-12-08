@@ -9,7 +9,7 @@ import DocsLink from "@/components/markdown/docs-link.astro"
 Niko Grid has no `grid/lib/` folder. Its shared helpers live next to the cells and clipboard code. This page lists them, like the Niko Table [Library](/niko-table/overview/lib) page.
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid/cells`} external>Cells ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/bases/base/niko-table/grid/cells`} external>Cells ↗</DocsLink>
   <DocsLink href="/data-grid/overview/components">Components ↗</DocsLink>
 </div>
 
@@ -18,7 +18,7 @@ Niko Grid has no `grid/lib/` folder. Its shared helpers live next to the cells a
 The shared props contract for every typed cell.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/cells/cell-props.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/cells/cell-props.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 - `CellEditorProps` is what `DataGridCell` passes to its render prop: focus and edit flags, commit helpers, and the current `CellState`.
@@ -27,7 +27,7 @@ The shared props contract for every typed cell.
 ## Cell styles
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/cells/cell-styles.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/cells/cell-styles.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 | Export             | Role                                               |
@@ -47,7 +47,7 @@ Exported from the clipboard hook. `DataGridClipboard` uses them:
 | `serializeSelection` | Selection → TSV for copy              |
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-grid-clipboard.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/hooks/use-grid-clipboard.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ## Feature constants

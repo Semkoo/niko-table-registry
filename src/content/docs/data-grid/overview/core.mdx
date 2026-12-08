@@ -9,7 +9,7 @@ import DocsLink from "@/components/markdown/docs-link.astro"
 The core pieces live in `grid/core/`. Put `<DataGrid>` inside `DataTableRoot`, wrapping `DataTable`.
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid/core`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/bases/base/niko-table/grid/core`} external>Source Code ↗</DocsLink>
   <DocsLink href="/data-grid/overview/hooks">Hooks ↗</DocsLink>
 </div>
 
@@ -18,7 +18,7 @@ The core pieces live in `grid/core/`. Put `<DataGrid>` inside `DataTableRoot`, w
 Handles keyboard nav, the selection rectangle, drag-select, and scroll-into-view. Pass `onRequestShortcuts` to open the `?` dialog.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/core/data-grid.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/core/data-grid.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -48,7 +48,7 @@ Whole-row select, whole-column select, and `fillSelectionWith` live on the **con
 Wrap each column `cell`. It finds the display index from the row id, after sort and filter. Do **not** pass TanStack `row.index`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/core/data-grid-context.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/core/data-grid-context.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -68,7 +68,7 @@ cell: (ctx) => (
 ### useDataGridContext
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/core/data-grid-context.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/core/data-grid-context.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 Gives you the grid context. It throws outside `<DataGrid>`. Helpers include `selectRow`, `selectColumn`, `fillSelectionWith`, `displayIndexOf`, and the active selection bounds.
@@ -84,7 +84,7 @@ const { selectRow, fillSelectionWith } = useDataGridContext()
 Opt-in children (clipboard, fill, move, reorder) register through `useRegisterGridFeature`. You rarely call this yourself. The feature components do.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/core/data-grid-features.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/core/data-grid-features.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ### DataGridColumns
@@ -92,7 +92,7 @@ Opt-in children (clipboard, fill, move, reorder) register through `useRegisterGr
 Provides runtime column specs from `useGridColumns`. You need it for [Dynamic Columns](/examples/dynamic-columns-grid).
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/core/data-grid-columns-context.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/core/data-grid-columns-context.tsx`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers

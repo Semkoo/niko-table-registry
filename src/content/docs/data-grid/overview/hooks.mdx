@@ -9,7 +9,7 @@ import DocsLink from "@/components/markdown/docs-link.astro"
 Use `useDataGrid` for the grid engine. Use `useGridChanges` to track edits for saving. It is a separate install. All hooks live in `grid/hooks/`.
 
 <div className="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/components/niko-table/grid/hooks`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/bases/base/niko-table/grid/hooks`} external>Source Code ↗</DocsLink>
   <DocsLink href="/data-grid/overview/core">Core ↗</DocsLink>
 </div>
 
@@ -18,7 +18,7 @@ Use `useDataGrid` for the grid engine. Use `useGridChanges` to track edits for s
 The headless engine. It holds rows, focus, selection, editing, and undo/redo. It has no domain logic.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-data-grid.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/hooks/use-data-grid.ts`} external>Source Code ↗</DocsLink>
   <DocsLink href="/data-grid/api">API Reference ↗</DocsLink>
 </div>
 
@@ -69,7 +69,7 @@ const grid = useDataGrid<TRow extends GridRow>({
 Manages column specs at runtime for [Dynamic Columns](/examples/dynamic-columns-grid).
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-grid-columns.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/hooks/use-grid-columns.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```tsx showLineNumbers
@@ -83,7 +83,7 @@ const cols = useGridColumns({ initialColumns })
 Separate install: `@niko-table/data-table-grid-changes`. It reads `grid.lastCommit`.
 
 <div className="not-content mb-4 flex items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/components/niko-table/grid/hooks/use-grid-changes.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/grid/hooks/use-grid-changes.ts`} external>Source Code ↗</DocsLink>
   <DocsLink href="/examples/persistence-grid">Persistence ↗</DocsLink>
 </div>
 

@@ -41,7 +41,7 @@ Niko Table's own code does the same: it is plain Base UI shadcn code that import
 - `/hooks` - Shared React hooks (`use-mobile.ts`, `useLocalStorage.ts`)
 - `/types` - Shared TypeScript types
 
-### 2️⃣ Niko Table Layer (`/components/niko-table`)
+### 2️⃣ Niko Table Layer (`/registry/bases/<base>/niko-table`)
 
 **Purpose**: Core table component library - the main product being documented
 
@@ -50,10 +50,12 @@ Niko Table's own code does the same: it is plain Base UI shadcn code that import
 - ❌ **Cannot import from**: Documentation or Registry layers
 - ❌ **Cannot import from**: Other feature components
 
+One tree per base, shadcn's layout: `base` (Base UI, the default), `radix`, `aria`, `ui-sdk`. Code imports it as `@/components/niko-table/*`, the path a user's project has; `tsconfig.json` maps that to `src/registry/bases/base/niko-table/*`, and each base's own config to its tree.
+
 **Structure within Niko Table**:
 
 ```
-/components/niko-table/
+/registry/bases/<base>/niko-table/
   /core/          # Core table components (DataTableRoot, DataTable, context)
   /components/    # All user-facing components:
                   #   - Context-aware components (DataTableSearchFilter, DataTablePagination, etc.)
@@ -114,7 +116,7 @@ DnD components follow a three-layer pattern built on `@dnd-kit`:
 - `/content/docs/` - MDX documentation pages
 - `/components/markdown/` - Astro components for documentation (code preview, installation tabs, etc.)
 
-### 4️⃣ Registry Layer (`/registry/new-york/examples`)
+### 4️⃣ Registry Layer (`/registry/bases/<base>/examples`, `/registry/bases/<base>/blocks`)
 
 **Purpose**: Example implementations and demos shown in documentation
 
@@ -125,7 +127,8 @@ DnD components follow a three-layer pattern built on `@dnd-kit`:
 
 **Structure**:
 
-- `/registry/new-york/examples/data-table/` - Example table implementations
+- `/registry/bases/<base>/examples/niko-table/` - Example table implementations
+- `/registry/bases/<base>/blocks/` - Full-page blocks
 - Each example demonstrates specific Niko Table features
 
 ## 🔄 Data Flow Rules
@@ -197,7 +200,7 @@ import { InstallationTabsInternal } from "./_installation-tabs-internal"
 
 ### Registry Examples
 
-**Example Files** (`/registry/new-york/examples/data-table/`):
+**Example Files** (`/registry/bases/<base>/examples/niko-table/`):
 
 - Self-contained example implementations
 - Import from `@/components/niko-table`
