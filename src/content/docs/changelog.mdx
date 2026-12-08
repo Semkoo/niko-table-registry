@@ -88,6 +88,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **No undo step when Delete or Cut changes nothing in the grid.** Clearing an already-empty selection, including never-filled cells, no longer creates a fake undo step or copies every selected row.
 - **Grid copy keeps trailing empty cells.** Copy and paste now keeps a last empty cell in a copied column, and a copied single empty cell clears one cell on paste, matching spreadsheet behavior.
 - **Grid status totals keep plain decimal cells.** [Niko Grid](/data-grid/introduction) Sum, Avg, Min and Max now include values like `.5`, `5.` and `-.5`, while hex and exponent text stays excluded.
 - **Row context menus now follow live permissions.** A `DataTableRowContextMenuSlot enabledFor` predicate updates as soon as outside state changes, instead of leaving previously locked or unlocked rows stale. See the [row context menu example](/examples/row-context-menu-table).
