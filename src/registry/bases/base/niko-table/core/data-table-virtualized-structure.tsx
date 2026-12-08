@@ -1053,9 +1053,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={
-              getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-            }
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             renderRowContextMenu={resolvedRenderRowContextMenu}
