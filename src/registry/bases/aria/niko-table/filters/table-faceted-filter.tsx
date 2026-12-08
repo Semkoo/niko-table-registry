@@ -70,6 +70,9 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
 
   // Handle both ExtendedColumnFilter format (new) and legacy array format
   const selectedValues = React.useMemo(() => {
+    const normalizeValues = (value: string | string[]) =>
+      (Array.isArray(value) ? value : [value]).filter(item => item !== "")
+
     // Handle ExtendedColumnFilter format (from filter menu or new faceted filter)
     if (
       columnFilterValue &&
@@ -77,14 +80,24 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
       !Array.isArray(columnFilterValue) &&
       "value" in columnFilterValue
     ) {
-      const filterValue = (columnFilterValue as ExtendedColumnFilter<TData>)
-        .value
-      return new Set(
-        Array.isArray(filterValue) ? filterValue : [String(filterValue)],
-      )
+      const { operator, value } =
+        columnFilterValue as ExtendedColumnFilter<TData>
+      if (
+        operator !== FILTER_OPERATORS.EQ &&
+        operator !== FILTER_OPERATORS.IN
+      ) {
+        return new Set<string>()
+      }
+
+      return new Set(normalizeValues(value))
     }
+
     // Handle legacy array format (backward compatibility)
-    return new Set(Array.isArray(columnFilterValue) ? columnFilterValue : [])
+    return new Set(
+      Array.isArray(columnFilterValue)
+        ? columnFilterValue.filter(item => item !== "")
+        : [],
+    )
   }, [columnFilterValue])
 
   const onItemSelect = React.useCallback(
