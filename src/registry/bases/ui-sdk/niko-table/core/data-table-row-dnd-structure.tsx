@@ -346,9 +346,7 @@ export function DataTableDndBody<TData extends RowData>({
               isSelected={row.getIsSelected()}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
-              rowMemoKey={
-                getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-              }
+              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
               renderRowContextMenu={
                 resolvedRenderRowContextMenu as
                   ((row: unknown) => React.ReactNode) | undefined
