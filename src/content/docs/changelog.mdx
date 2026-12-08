@@ -149,6 +149,8 @@ The short version of each release. For every technical detail, see the [full cha
 - **Row menus stay up to date.** A [row right-click menu](/examples/row-context-menu-table) shows its current items, not the ones from an earlier render.
 - **Row drag on very long lists.** Virtualized drag tables reach their last rows on lists of a million rows, and scrolling to a row finds it in the right table.
 - **Grid undo after loading more rows.** In the [server-side grid](/examples/server-side-grid), undo no longer drops rows that loaded after your edit. Undo and redo keep working.
+- **Grid undo after a column type change.** In the [validation grid](/examples/validation-grid), undo no longer makes an old value look valid again after you change that column's type.
+  - Retyping still does not add its own undo step.
 - **Grid saves an edit made while saving.** Pass the change set you saved to `reconcile` as `sent`, and an edit made while the save runs stays marked unsaved. See [Persistence](/examples/persistence-grid).
 - **Grid paste with stray quotes.** Pasting text with a quote mark inside a cell keeps the text as is.
 - **Grid range kept while editing.** Starting to edit the focused cell keeps your selected range.
