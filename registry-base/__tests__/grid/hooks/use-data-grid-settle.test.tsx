@@ -87,6 +87,42 @@ test("settle that changes a row bumps lastCommit once", () => {
   expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("1")
 })
 
+test("non-history reset keeps meaningful undo steps", () => {
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: [{ id: "r1", a: cell("1") }],
+      initialRowCount: 0,
+    }),
+  )
+
+  act(() => {
+    result.current.setCell("r1", "a", cell("edited-1"))
+  })
+  act(() => {
+    result.current.setCell("r1", "a", cell("edited-2"))
+  })
+  act(() => {
+    result.current.updateRows(() => [{ id: "r1", a: cell("1") }], {
+      history: false,
+    })
+  })
+
+  expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("1")
+  expect(result.current.canUndo).toBe(true)
+
+  act(() => {
+    result.current.undo()
+  })
+  expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("edited-1")
+
+  act(() => {
+    result.current.undo()
+  })
+  expect((result.current.rows[0]!.a as CellState<string>).raw).toBe("1")
+})
+
 test("rows loaded after an edit survive undo, and undo/redo still work", () => {
   const { result } = renderHook(() =>
     useDataGrid<GridRow>({

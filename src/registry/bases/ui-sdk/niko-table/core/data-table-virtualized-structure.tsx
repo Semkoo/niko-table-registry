@@ -917,13 +917,17 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd])
 
   // One stable handler vs N inline closures — at 20 rows × 60fps that's
   // hundreds of allocations/sec saved during scroll.
@@ -1050,9 +1054,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={
-              getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-            }
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             renderRowContextMenu={resolvedRenderRowContextMenu}
