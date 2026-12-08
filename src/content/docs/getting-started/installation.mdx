@@ -72,8 +72,7 @@ The same line works for all four. The CLI reads `style` in your `components.json
 - **UI SDK** (`ui-sdk-*`): new and experimental. UI SDK itself is in beta, so its API can still change.
   - Known gaps:
     - A date range only reports once both dates are picked.
-    - When a calendar opens, focus starts on the popover, not on a day. Tab or click to reach the days.
-    - Search inside filter lists matches loosely: letters can be apart, and it matches each option's label as well as its value. Results can differ from the other builds.
+    - When a calendar opens, focus does not start on a day. Tab or click to reach the days.
     - Tests that run in jsdom must stub `Element.prototype.getAnimations`. jsdom has no Web Animations, and UI SDK popups wait for them before they open.
 - **No `registries` line?** The CLI uses the shadcn directory entry for `@niko-table`. It also picks the version that matches your style.
 - **Already using `https://niko-table.com/r/{name}.json`?** It now installs the Base UI version. On Radix, React Aria or UI SDK, switch to the line above before your next install or update. Tables already in your project keep working.
