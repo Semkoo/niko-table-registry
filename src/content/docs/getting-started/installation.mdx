@@ -28,6 +28,8 @@ You need:
 
 - **Base UI style:** `"base-nova"` works. It is the current `shadcn init` default.
 - **Radix style:** `"new-york"` and `radix-*` work.
+- **Old `"default"` style:** not supported. shadcn retired it, and its button, select and dropdown menu lack sizes and variants the table uses.
+  - Fix: set `"style": "new-york"` in `components.json`, then run `npx shadcn@latest add button select dropdown-menu --overwrite`.
 - **Type errors after install?**
   - Update to a recent `shadcn` CLI.
   - Re-add the block with `--overwrite`.
