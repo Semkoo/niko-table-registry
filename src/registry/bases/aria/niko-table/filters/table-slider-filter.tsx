@@ -176,11 +176,12 @@ export function TableSliderFilter<TData extends RowData>({
   if (minChanged || maxChanged) {
     // A bound that changed (typed value, slider, URL) shows its new value.
     // The other field keeps what is being typed in it.
+    // With no filter left (cleared by another control) both show the range.
     setInputs({
       range,
       text: [
-        minChanged ? String(range[0]) : inputs.text[0],
-        maxChanged ? String(range[1]) : inputs.text[1],
+        minChanged || !columnFilterValue ? String(range[0]) : inputs.text[0],
+        maxChanged || !columnFilterValue ? String(range[1]) : inputs.text[1],
       ],
     })
   }

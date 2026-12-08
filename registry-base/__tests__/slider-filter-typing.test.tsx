@@ -155,6 +155,20 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(max().value).toBe("100")
   })
 
+  it("a filter cleared from outside drops text that never became a value", async () => {
+    const { user, setFromOutside, min, max } = await renderFilter(variant)
+    await setFromOutside([{ id: "price", value: [0, 80] }])
+    await user.tripleClick(min())
+    await user.paste("150")
+    expect(min().value).toBe("150")
+
+    // Another control (DataTableClearFilter) removes the filter: only Max
+    // changes, and Min must not keep "150" with no filter active.
+    await setFromOutside([])
+    expect(min().value).toBe("0")
+    expect(max().value).toBe("100")
+  })
+
   it("renders a filter value that is not a number", async () => {
     // NaN never equals itself, so comparing the bounds with !== set state on
     // every render and React stopped with "Too many re-renders".
