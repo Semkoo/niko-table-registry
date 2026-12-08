@@ -76,6 +76,30 @@ function ControlledLoadingPaginationTable() {
   )
 }
 
+function ControlledLateDataPaginationTable({ data }: { data: Row[] }) {
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 4,
+    pageSize: 10,
+  })
+
+  const handlePaginationChange = (updater: Updater<PaginationState>) => {
+    setPagination(previous => functionalUpdate(updater, previous))
+  }
+
+  return (
+    <DataTableRoot
+      data={data}
+      columns={columns}
+      state={{ pagination }}
+      onPaginationChange={handlePaginationChange}
+      config={{ enablePagination: true }}
+    >
+      <DataTablePagination />
+      <PageIndexProbe />
+    </DataTableRoot>
+  )
+}
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("CSV export", () => {
@@ -151,6 +175,24 @@ describe("pagination page clamping", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("page-index").textContent).toBe("2")
+    })
+  })
+
+  it("keeps a controlled URL page while data arrives late without loading", async () => {
+    const lateRows = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    const { rerender } = render(<ControlledLateDataPaginationTable data={[]} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("4")
+    })
+
+    rerender(<ControlledLateDataPaginationTable data={lateRows} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("4")
     })
   })
 })
