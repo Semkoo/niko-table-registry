@@ -27,7 +27,10 @@ import React from "react"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
+import {
+  useResolvedRowContextMenuEnabled,
+  useResolvedRowContextMenuRenderer,
+} from "../components/data-table-row-context-menu-slot"
 import { resolveGroupedRowsSlot } from "../components/data-table-grouped-rows"
 import { GroupedBodyRow } from "./data-table-grouped-row"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
@@ -968,6 +971,10 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
+  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
+    renderRowContextMenu,
+    children,
+  )
 
   // Composable path: same marker as the standard body. A band is taller than a
   // leaf row, so it relies on the virtualizer's dynamic measurement — which is
@@ -1050,9 +1057,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={
-              getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-            }
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             renderRowContextMenu={resolvedRenderRowContextMenu}
