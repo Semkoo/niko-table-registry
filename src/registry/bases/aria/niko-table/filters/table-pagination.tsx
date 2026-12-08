@@ -217,7 +217,7 @@ export function TablePagination<TData extends RowData>({
           </SelectTrigger>
           <SelectContent>
             {pageSizeOptions?.map(size => (
-              <SelectItem key={size} id={`${size}`}>
+              <SelectItem key={size} id={`${size}`} textValue={`${size}`}>
                 {size}
               </SelectItem>
             ))}

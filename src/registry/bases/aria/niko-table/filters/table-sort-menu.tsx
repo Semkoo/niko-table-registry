@@ -181,6 +181,8 @@ function TableSortItem({
         </Popover>
       </PopoverTrigger>
       <Select
+        // React Aria wants a name for the select itself.
+        aria-label="Sort direction"
         isOpen={showDirectionSelector}
         onOpenChange={setShowDirectionSelector}
         value={sort.desc ? "desc" : "asc"}

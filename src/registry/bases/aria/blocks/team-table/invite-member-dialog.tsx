@@ -86,6 +86,8 @@ export function InviteMemberDialog({
             <Field>
               <FieldLabel htmlFor="invite-role">Role</FieldLabel>
               <Select
+                // React Aria wants a name for the select itself.
+                aria-label="Role"
                 className="w-full"
                 value={role}
                 onChange={key => {

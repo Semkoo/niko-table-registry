@@ -80,12 +80,17 @@ export function GridCheckboxCell({
         "justify-center",
       )}
     >
-      <Checkbox
-        excludeFromTabOrder
-        isSelected={checked}
-        onChange={() => toggleRef.current()}
-        aria-label={ariaLabel ?? (checked ? "Checked" : "Unchecked")}
-      />
+      {/* React Aria's Checkbox stops every left mousedown, and the grid selects
+          cells on mousedown: the span takes the click instead. */}
+      <span onClick={() => toggleRef.current()}>
+        <Checkbox
+          excludeFromTabOrder
+          className="pointer-events-none"
+          isSelected={checked}
+          onChange={() => toggleRef.current()}
+          aria-label={ariaLabel ?? (checked ? "Checked" : "Unchecked")}
+        />
+      </span>
     </div>
   )
 }

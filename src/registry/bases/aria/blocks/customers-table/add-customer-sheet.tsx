@@ -110,6 +110,8 @@ export function AddCustomerSheet({
             <Field>
               <FieldLabel htmlFor="customer-plan">Plan</FieldLabel>
               <Select
+                // React Aria wants a name for the select itself.
+                aria-label="Plan"
                 className="w-full"
                 value={plan}
                 onChange={key => {
@@ -143,6 +145,8 @@ export function AddCustomerSheet({
           <Field>
             <FieldLabel htmlFor="customer-region">Region</FieldLabel>
             <Select
+              // React Aria wants a name for the select itself.
+              aria-label="Region"
               className="w-full"
               value={region}
               onChange={key => {
