@@ -577,9 +577,7 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
             measureRef={stableMeasureElement}
             columnSizingEnabled={resizing}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={
-              getRowMemoKey ? getRowMemoKey(row.original as TData) : ""
-            }
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             renderRowContextMenu={resolvedRenderRowContextMenu}
           />
         )
