@@ -95,6 +95,7 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Virtualized tables show the loading skeleton.** While a table reloads, the old rows now hide and the skeleton shows at the top, as in a normal table. See [virtualization](/examples/virtualization-table).
+  - The table goes back to the top while it reloads. To keep the scroll position when loading the next page, use `isFetching` with `DataTableVirtualizedLoadingMore`.
 - **The tree table counts each budget once.** Selecting a project and its tasks no longer adds the same money twice. See the [tree table](/examples/tree-table).
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
