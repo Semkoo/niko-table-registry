@@ -593,7 +593,7 @@ function DataTableRootInternal<TData extends RowData>({
       col: DataTableColumnDef<TData>,
     ): DataTableColumnDef<TData> => {
       // A column group: apply to the columns inside it (#394).
-      if ("columns" in col && col.columns) {
+      if ("columns" in col && col.columns?.length) {
         return { ...col, columns: col.columns.map(withAutoFilterFn) }
       }
       // If filterFn is already defined, use it (manual override)

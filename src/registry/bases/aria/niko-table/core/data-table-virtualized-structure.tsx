@@ -130,7 +130,7 @@ export const DataTableVirtualizedHeader = React.memo(
                 return (
                   <TableHead
                     key={header.id}
-                    colSpan={header.colSpan}
+                    colSpan={header.colSpan > 1 ? header.colSpan : undefined}
                     data-active-column={isActiveColumn ? "true" : undefined}
                     data-col-id={header.column.id}
                     // Pinned header cells stick with the body (same
@@ -159,7 +159,10 @@ export const DataTableVirtualizedHeader = React.memo(
                             columnSizing,
                             headerMinWidths,
                           }),
-                      ...getCommonPinningStyles(header.column, true),
+                      // A group header spans pinned and unpinned leaves: it never sticks.
+                      ...(header.subHeaders.length && !header.isPlaceholder
+                        ? {}
+                        : getCommonPinningStyles(header.column, true)),
                     }}
                   >
                     {header.isPlaceholder ? null : (
@@ -177,13 +180,15 @@ export const DataTableVirtualizedHeader = React.memo(
                         )}
                       </DataTableColumnHeaderRoot>
                     )}
-                    {resizing && header.column.getCanResize() && (
-                      <DataTableColumnResizeHandle
-                        header={header}
-                        isFlex={isFlex}
-                        setResizePreview={setColumnResizePreview}
-                      />
-                    )}
+                    {resizing &&
+                      !header.isPlaceholder &&
+                      header.column.getCanResize() && (
+                        <DataTableColumnResizeHandle
+                          header={header}
+                          isFlex={isFlex}
+                          setResizePreview={setColumnResizePreview}
+                        />
+                      )}
                   </TableHead>
                 )
               })}
@@ -272,7 +277,7 @@ export const DataTableVirtualizedFlexHeader = React.memo(
               return (
                 <TableHead
                   key={header.id}
-                  colSpan={header.colSpan}
+                  colSpan={header.colSpan > 1 ? header.colSpan : undefined}
                   data-col-id={header.column.id}
                   className={cn(
                     fixedWidth != null ? "shrink-0" : "min-w-0 flex-1",
@@ -284,7 +289,10 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                   style={{
                     width: fixedWidth,
                     flex: groupFlex,
-                    ...getCommonPinningStyles(header.column, true),
+                    // A group header spans pinned and unpinned leaves: it never sticks.
+                    ...(header.subHeaders.length && !header.isPlaceholder
+                      ? {}
+                      : getCommonPinningStyles(header.column, true)),
                   }}
                 >
                   {header.isPlaceholder ? null : (
@@ -302,9 +310,11 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                       )}
                     </DataTableColumnHeaderRoot>
                   )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle header={header} />
-                  )}
+                  {resizing &&
+                    !header.isPlaceholder &&
+                    header.column.getCanResize() && (
+                      <DataTableColumnResizeHandle header={header} />
+                    )}
                 </TableHead>
               )
             })}

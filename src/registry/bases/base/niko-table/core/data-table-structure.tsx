@@ -123,13 +123,16 @@ export const DataTableHeader = React.memo(function DataTableHeader({
                       columnSizing,
                       headerMinWidths,
                     }),
-                ...getCommonPinningStyles(header.column, true),
+                // A group header spans pinned and unpinned leaves: it never sticks.
+                ...(header.subHeaders.length && !header.isPlaceholder
+                  ? {}
+                  : getCommonPinningStyles(header.column, true)),
               }
 
               return (
                 <TableHead
                   key={header.id}
-                  colSpan={header.colSpan}
+                  colSpan={header.colSpan > 1 ? header.colSpan : undefined}
                   data-col-id={header.column.id}
                   style={headerStyle}
                   className={cn(
@@ -153,13 +156,15 @@ export const DataTableHeader = React.memo(function DataTableHeader({
                       )}
                     </DataTableColumnHeaderRoot>
                   )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle
-                      header={header}
-                      isFlex={isFlex}
-                      setResizePreview={setColumnResizePreview}
-                    />
-                  )}
+                  {resizing &&
+                    !header.isPlaceholder &&
+                    header.column.getCanResize() && (
+                      <DataTableColumnResizeHandle
+                        header={header}
+                        isFlex={isFlex}
+                        setResizePreview={setColumnResizePreview}
+                      />
+                    )}
                 </TableHead>
               )
             })}

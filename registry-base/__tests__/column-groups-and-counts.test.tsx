@@ -251,6 +251,131 @@ describe("sized column groups (#394)", () => {
     expect(filterFns).toEqual(["dateRange", "numberRange"])
     expect(matched).toBe(1)
   })
+
+  it("a column with an empty `columns` list is a leaf for auto filter functions", async () => {
+    let filterFn: unknown
+    function Probe() {
+      const { table } = useDataTable<{ price: number }>()
+      filterFn = table.getColumn("price")?.columnDef.filterFn
+      return null
+    }
+    await act(async () => {
+      render(
+        <DataTableRoot
+          data={[{ price: 1 }]}
+          columns={[
+            { accessorKey: "price", columns: [], meta: { variant: "range" } },
+          ]}
+        >
+          <Probe />
+        </DataTableRoot>,
+      )
+    })
+    expect(filterFn).toBe("numberRange")
+  })
+})
+
+describe("group headers over pinned and placeholder cells (#394)", () => {
+  type Row = {
+    id: string
+    first: string
+    last: string
+    amount: number
+    notes: string
+  }
+  const rows: Row[] = [
+    { id: "1", first: "Ada", last: "Lovelace", amount: 1, notes: "n" },
+  ]
+  const pinnedColumns: DataTableColumnDef<Row>[] = [
+    { accessorKey: "id", header: "Id" },
+    {
+      id: "name",
+      header: "Name",
+      columns: [
+        { accessorKey: "first", header: "First", size: 120 },
+        { accessorKey: "last", header: "Last", size: 120 },
+      ],
+    },
+    {
+      id: "money",
+      header: "Money",
+      columns: [
+        { accessorKey: "amount", header: "Amount", size: 100 },
+        { accessorKey: "notes", header: "Notes" },
+      ],
+    },
+  ]
+
+  it.each([
+    ["DataTableHeader", DataTableHeader],
+    ["DataTableVirtualizedHeader", DataTableVirtualizedHeader],
+    ["DataTableVirtualizedFlexHeader", DataTableVirtualizedFlexHeader],
+  ])(
+    "%s does not stick a group header for its pinned leaf",
+    async (_, Header) => {
+      await act(async () => {
+        render(
+          <DataTableRoot
+            data={rows}
+            columns={pinnedColumns}
+            initialState={{
+              columnPinning: { start: ["first"], end: ["amount"] },
+            }}
+          >
+            <DataTable>
+              <Header />
+            </DataTable>
+          </DataTableRoot>,
+        )
+      })
+      for (const label of ["Name", "Money"]) {
+        for (const el of screen.getAllByText(label)) {
+          expect(el.closest("th")?.style.position).toBe("")
+        }
+      }
+      // The leaves themselves still stick.
+      expect(screen.getByText("First").closest("th")?.style.position).toBe(
+        "sticky",
+      )
+    },
+  )
+
+  it.each([
+    ["DataTableHeader", DataTableHeader],
+    ["DataTableVirtualizedHeader", DataTableVirtualizedHeader],
+    ["DataTableVirtualizedFlexHeader", DataTableVirtualizedFlexHeader],
+  ])("%s puts no resize handle on placeholder cells", async (_, Header) => {
+    await act(async () => {
+      render(
+        <DataTableRoot data={rows} columns={pinnedColumns}>
+          <DataTableColumnResize />
+          <DataTable>
+            <Header />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+    const placeholders = Array.from(
+      document.querySelectorAll("thead tr:first-child th"),
+    ).filter(th => !th.textContent?.trim())
+    expect(placeholders.length).toBeGreaterThan(0)
+    for (const th of placeholders) {
+      expect(th.querySelector('[role="separator"]')).toBeNull()
+    }
+  })
+
+  it("an ungrouped header has no colSpan attribute", async () => {
+    await act(async () => {
+      render(
+        <DataTableRoot data={people} columns={[{ accessorKey: "age" }]}>
+          <DataTable>
+            <DataTableHeader />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+    expect(document.querySelector("th")?.hasAttribute("colspan")).toBe(false)
+  })
 })
 
 describe("column groups in menus and detection (#395)", () => {
