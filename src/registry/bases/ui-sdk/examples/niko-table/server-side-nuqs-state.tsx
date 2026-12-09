@@ -604,9 +604,15 @@ function filterProductsByQuery(
     }
     // AND binds tighter than OR, as in SQL: split the rules into
     // OR-separated groups of ANDed rules. Rules with no value are ignored.
+    // A top-level "or" payload ORs every rule.
+    const allOr = filterObj.joinOperator === JOIN_OPERATORS.OR
     const groups: ExtendedColumnFilter<Product>[][] = []
     for (const filter of getValidFilters(filterObj.filters ?? [])) {
-      if (groups.length === 0 || filter.joinOperator === JOIN_OPERATORS.OR) {
+      if (
+        groups.length === 0 ||
+        allOr ||
+        filter.joinOperator === JOIN_OPERATORS.OR
+      ) {
         groups.push([])
       }
       // A column's facet counts ignore that column's own rules.

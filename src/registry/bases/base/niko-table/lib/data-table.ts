@@ -117,19 +117,31 @@ const EQUALITY_OPERATORS = new Set<FilterOperator>([
 ])
 
 /**
- * True when `filters[index]` is an AND group on its own: it starts a group
- * (first row, or joined by OR) and the next row joins by OR (or there is
- * none). Such a row is only ORed with its neighbours.
+ * Variants whose "is" rows become a multi-select `IN`. Dates compare whole
+ * days, and an `IN` on a date column would lose that.
  */
-function isOwnAndGroup<TData>(
+const MERGEABLE_VARIANTS = new Set<FilterVariant>([
+  FILTER_VARIANTS.SELECT,
+  FILTER_VARIANTS.MULTI_SELECT,
+])
+
+/**
+ * True when `filter` is an AND group on its own, and stays one whichever of
+ * the rules without a value get one: it starts a group (first row, or joined
+ * by OR) and every row after it, up to and including the next row with a
+ * value, joins by OR.
+ */
+function isAlone<TData>(
   filters: ExtendedColumnFilter<TData>[],
-  index: number,
+  filter: ExtendedColumnFilter<TData>,
 ): boolean {
-  const next = filters[index + 1]
-  return (
-    (index === 0 || filters[index]?.joinOperator === JOIN_OPERATORS.OR) &&
-    (next === undefined || next.joinOperator === JOIN_OPERATORS.OR)
-  )
+  const index = filters.indexOf(filter)
+  if (index > 0 && filter.joinOperator !== JOIN_OPERATORS.OR) return false
+  for (const next of filters.slice(index + 1)) {
+    if (next.joinOperator !== JOIN_OPERATORS.OR) return false
+    if (isValidFilter(next)) return true
+  }
+  return true
 }
 
 /**
@@ -140,8 +152,9 @@ function isOwnAndGroup<TData>(
  * same-column equality rows merges only when each row is its own AND group
  * (ORed on both sides), so "brand is A OR brand is B" becomes one `IN`: the
  * single `columnFilters` entry the faceted dropdown reads. Never across an
- * AND: "A OR B AND category is C" means "A OR (B AND C)". Rows with no value
- * are skipped when finding neighbours and kept in place.
+ * AND: "A OR B AND category is C" means "A OR (B AND C)", and never when a
+ * rule with no value yet is ANDed to one of them. Only select columns merge
+ * (see `MERGEABLE_VARIANTS`). Rows with no value are kept in place.
  */
 function mergeOrJoinedEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
@@ -150,7 +163,8 @@ function mergeOrJoinedEqualityFilters<TData>(
   const active = getValidFilters(filters)
   const mergeable = (index: number) =>
     EQUALITY_OPERATORS.has(active[index]!.operator) &&
-    isOwnAndGroup(active, index)
+    MERGEABLE_VARIANTS.has(active[index]!.variant) &&
+    isAlone(filters, active[index]!)
 
   // Later members of a run point at its first member, which collects values.
   const headOf = new Map<Filter, Filter>()
@@ -188,28 +202,25 @@ function mergeOrJoinedEqualityFilters<TData>(
 /**
  * For menu display: show a multi-value `IN` row as one "is" row per value,
  * ORed, where that reads the same. Only an `IN` that is its own AND group
- * (ORed on both sides, with or without the rows still waiting for a value)
- * is split;
- * next to an AND it stays one "is any of" row, since "A OR B AND C" means
- * "A OR (B AND C)". Row `filterId`s derive from column + value
+ * (`isAlone`) is split; next to an AND it stays one "is any of" row, since
+ * "A OR B AND C" means "A OR (B AND C)". Row `filterId`s derive from column + value
  * (`brand-in-samsung`), so rows don't remount across edits. Returns the
  * input array unchanged (same reference) when nothing is split.
  */
 export function expandMergedEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
-  const active = getValidFilters(filters)
-  const isExpandable = (filter: ExtendedColumnFilter<TData>, index: number) =>
+  const isExpandable = (filter: ExtendedColumnFilter<TData>) =>
     filter.operator === FILTER_OPERATORS.IN &&
+    Array.isArray(filter.value) &&
     isValidFilter(filter) &&
-    isOwnAndGroup(filters, index) &&
-    isOwnAndGroup(active, active.indexOf(filter))
+    isAlone(filters, filter)
 
   if (!filters.some(isExpandable)) return filters
 
-  return filters.flatMap((filter, index) => {
-    if (!isExpandable(filter, index)) return [filter]
-    return (filter.value as string[]).map((value, valueIndex) => ({
+  return filters.flatMap(filter => {
+    if (!isExpandable(filter) || !Array.isArray(filter.value)) return [filter]
+    return filter.value.map((value, valueIndex) => ({
       ...filter,
       value,
       variant: FILTER_VARIANTS.SELECT,

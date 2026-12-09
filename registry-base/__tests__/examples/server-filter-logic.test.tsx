@@ -36,9 +36,37 @@ afterEach(() => window.history.replaceState(null, "", "/"))
 describe.each([
   // Products in the mock: 2,000 and 500. The mixed rules match 1,318 and 299;
   // ORing all three rules, as before, matched 1,642 and 367.
-  ["server-side-nuqs-state", ServerSideNuqsTableExample, 1318],
-  ["drizzle-nuqs-state", DrizzleNuqsTableExample, 299],
-])("%s mock backend", (_, Example, mixed) => {
+  // apple OR sports: 535 and 135; every product: 2,000 and 500.
+  ["server-side-nuqs-state", ServerSideNuqsTableExample, 1318, 535, 2000],
+  ["drizzle-nuqs-state", DrizzleNuqsTableExample, 299, 135, 500],
+])("%s mock backend", (_, Example, mixed, appleOrSports, all) => {
+  it("keeps a top-level OR payload whose rules carry no join", async () => {
+    const { joinOperator: _a, ...apple } = rule("brand", "eq", "apple", "or")
+    const { joinOperator: _b, ...sports } = rule(
+      "category",
+      "eq",
+      "sports",
+      "or",
+    )
+    await renderAt(Example, {
+      global: { joinOperator: "or", filters: [apple, sports] },
+    })
+    expect(await findTotal(appleOrSports)).toBeTruthy()
+  }, 10_000)
+
+  it("answers a date 'is not empty' rule saved with an empty list", async () => {
+    await renderAt(Example, {
+      global: {
+        joinOperator: "mixed",
+        filters: [
+          rule("releaseDate", "not.empty", [], "and", "date"),
+          rule("brand", "eq", "nike", "or"),
+        ],
+      },
+    })
+    expect(await findTotal(all)).toBeTruthy()
+  }, 10_000)
+
   it("reads electronics AND price > 1000 OR nike as (A AND B) OR C", async () => {
     await renderAt(Example, {
       global: {

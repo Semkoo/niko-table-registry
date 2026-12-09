@@ -175,6 +175,13 @@ function hasValue(filter: MenuFilter): boolean {
   return values.length > 0 && values.every(v => v !== "" && v != null)
 }
 
+/** The next calendar midnight (a day is 23 or 25 hours when the clocks change). */
+function nextDay(day: Date): Date {
+  const next = new Date(day)
+  next.setDate(next.getDate() + 1)
+  return next
+}
+
 /**
  * A menu rule on a timestamp column. The menu sends millisecond timestamps
  * as strings and, like the client, compares whole calendar days.
@@ -183,10 +190,13 @@ function menuDateFilterToSql(
   column: AnyPgColumn,
   filter: MenuFilter,
 ): SQL | undefined {
+  // These need no date: a saved rule may carry an empty list.
+  if (filter.operator === "empty") return isNull(column)
+  if (filter.operator === "not.empty") return not(isNull(column))
+
   const days = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(value => new Date(Number(value)))
   const first = days[0]!
   const last = days[days.length - 1]!
-  const nextDay = (day: Date) => new Date(day.getTime() + 24 * 60 * 60 * 1000)
   const onDay = and(gte(column, first), lt(column, nextDay(first)))!
 
   switch (filter.operator) {
@@ -204,10 +214,6 @@ function menuDateFilterToSql(
       return lt(column, nextDay(first))
     case "between":
       return and(gte(column, first), lt(column, nextDay(last)))
-    case "empty":
-      return isNull(column)
-    case "not.empty":
-      return not(isNull(column))
     default:
       return undefined
   }
@@ -272,8 +278,7 @@ function columnFilterToSql(id: string, value: unknown): SQL | undefined {
   // single date filter: bare ms timestamp → match the calendar day
   if (typeof value === "number" && id === "releaseDate") {
     const day = new Date(value)
-    const next = new Date(day.getTime() + 24 * 60 * 60 * 1000)
-    return and(gte(column, day), lt(column, next))
+    return and(gte(column, day), lt(column, nextDay(day)))
   }
 
   // [min, max] tuple from slider / date-range filters (null = open-ended)
@@ -328,8 +333,11 @@ export function buildWhere(
   // Skip rules with no value, split the rest at each OR, AND each group.
   if (typeof query.search === "object" && "filters" in query.search) {
     const groups: MenuFilter[][] = []
+    const allOr = query.search.joinOperator === "or" // ORs every rule
     for (const filter of query.search.filters.filter(hasValue)) {
-      if (groups.length === 0 || filter.joinOperator === "or") groups.push([])
+      if (groups.length === 0 || allOr || filter.joinOperator === "or") {
+        groups.push([])
+      }
       // a column's facet ignores that column's own rules
       if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
     }

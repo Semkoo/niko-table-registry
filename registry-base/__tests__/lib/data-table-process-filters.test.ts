@@ -11,8 +11,10 @@ import {
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  dateRangeFilter,
   extendedFilter,
   globalFilter,
+  numberRangeFilter,
 } from "@/components/niko-table/lib/filter-functions"
 import type { ExtendedColumnFilter } from "@/components/niko-table/types"
 
@@ -277,7 +279,34 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
     expect(result.processedFilters).toBe(filters)
   })
 
-  it("ignores rows with no value when checking neighbours", () => {
+  it("merges past a rule with no value joined by OR, and keeps it in place", () => {
+    const filters: ExtendedColumnFilter<Row>[] = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      {
+        id: "category",
+        value: "",
+        variant: FILTER_VARIANTS.TEXT,
+        operator: FILTER_OPERATORS.ILIKE,
+        filterId: "category-empty",
+        joinOperator: JOIN_OPERATORS.OR,
+      },
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+    ]
+
+    const result = processFiltersForLogic(filters)
+
+    expect(result.shouldUseGlobalFilter).toBe(false)
+    expect(result.processedFilters).toHaveLength(2)
+    expect(result.processedFilters[0]).toMatchObject({
+      operator: FILTER_OPERATORS.IN,
+      value: ["apple", "samsung"],
+    })
+    expect(result.processedFilters[1]?.filterId).toBe("category-empty")
+  })
+
+  it("does not merge when a rule with no value is ANDed after the run", () => {
+    // apple OR (samsung AND category ~ <blank>): filling the blank must not
+    // make it apply to apple too.
     const filters: ExtendedColumnFilter<Row>[] = [
       eq("brand", "apple", JOIN_OPERATORS.AND),
       eq("brand", "samsung", JOIN_OPERATORS.OR),
@@ -291,15 +320,7 @@ describe("processFiltersForLogic — same-column equality collapse", () => {
       },
     ]
 
-    const result = processFiltersForLogic(filters)
-
-    expect(result.shouldUseGlobalFilter).toBe(false)
-    expect(result.processedFilters).toHaveLength(2)
-    expect(result.processedFilters[0]).toMatchObject({
-      operator: FILTER_OPERATORS.IN,
-      value: ["apple", "samsung"],
-    })
-    expect(result.processedFilters[1]?.filterId).toBe("category-empty")
+    expect(processFiltersForLogic(filters).processedFilters).toBe(filters)
   })
 
   it("an empty row joined by OR does not match every row", () => {
@@ -506,6 +527,103 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
       ["brand", "samsung", JOIN_OPERATORS.OR],
       ["brand", "adidas", JOIN_OPERATORS.OR],
     ])
+  })
+})
+
+describe("PR #431 review", () => {
+  type Fn = (
+    row: never,
+    id: string,
+    value: unknown,
+    meta: () => void,
+  ) => boolean
+  const cell = (fn: unknown, value: unknown, filterValue: unknown) =>
+    (fn as Fn)({ getValue: () => value } as never, "c", filterValue, () => {})
+
+  it("keeps date 'is' rows out of the IN merge (they compare whole days)", () => {
+    const day = (d: number) => String(new Date(2026, 6, d).getTime())
+    const date = (value: string, joinOperator: "and" | "or") =>
+      ({
+        id: "brand",
+        value,
+        variant: FILTER_VARIANTS.DATE,
+        operator: FILTER_OPERATORS.EQ,
+        filterId: `d-${value}`,
+        joinOperator,
+      }) as ExtendedColumnFilter<Row>
+    const filters = [date(day(10), "and"), date(day(11), "or")]
+
+    expect(processFiltersForLogic(filters).processedFilters).toBe(filters)
+  })
+
+  it("does not merge while a rule with no value is ANDed to the run", () => {
+    // (apple AND category ~ <blank>) OR samsung: once the blank gets a value
+    // it must still apply to apple only.
+    const filters: ExtendedColumnFilter<Row>[] = [
+      eq("brand", "apple", JOIN_OPERATORS.AND),
+      {
+        id: "category",
+        value: "",
+        variant: FILTER_VARIANTS.TEXT,
+        operator: FILTER_OPERATORS.ILIKE,
+        filterId: "category-blank",
+        joinOperator: JOIN_OPERATORS.AND,
+      },
+      eq("brand", "samsung", JOIN_OPERATORS.OR),
+    ]
+
+    expect(processFiltersForLogic(filters).processedFilters).toBe(filters)
+  })
+
+  it("keeps an 'is any of' row whole when a later blank rule is ANDed past another blank", () => {
+    // apple|samsung OR <blank> AND <blank>: filling only the last blank
+    // ANDs it to the "is any of" row, so splitting it would change that.
+    const blank = (filterId: string, joinOperator: "and" | "or") =>
+      ({
+        id: "brand",
+        value: "",
+        variant: FILTER_VARIANTS.SELECT,
+        operator: FILTER_OPERATORS.EQ,
+        filterId,
+        joinOperator,
+      }) as ExtendedColumnFilter<Row>
+    const filters = [
+      inFilter("brand", ["apple", "samsung"], JOIN_OPERATORS.AND),
+      blank("b1", JOIN_OPERATORS.OR),
+      blank("b2", JOIN_OPERATORS.AND),
+    ]
+
+    expect(expandMergedEqualityFilters(filters)).toBe(filters)
+  })
+
+  it("a cleared single-select rule filters nothing", () => {
+    const cleared = {
+      id: "c",
+      operator: "eq",
+      variant: "select",
+      value: undefined,
+    }
+    expect(cell(extendedFilter, "apple", cleared)).toBe(true)
+  })
+
+  it("range filters ignore a rule with no value", () => {
+    const draft = {
+      id: "c",
+      operator: "between",
+      variant: "number",
+      value: ["10", ""],
+    }
+    expect(cell(numberRangeFilter, 50, draft)).toBe(true)
+    const day = { id: "c", operator: "eq", variant: "date", value: "" }
+    expect(cell(dateRangeFilter, new Date(2026, 6, 10), day)).toBe(true)
+  })
+
+  it("leaves an 'is any of' row whose value is not a list alone", () => {
+    const filters = [
+      { ...inFilter("brand", [], JOIN_OPERATORS.AND), value: "apple" },
+    ] as ExtendedColumnFilter<Row>[]
+
+    expect(expandMergedEqualityFilters(filters)).toBe(filters)
   })
 })
 

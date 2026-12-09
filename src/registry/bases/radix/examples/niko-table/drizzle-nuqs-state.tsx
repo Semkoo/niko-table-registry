@@ -333,6 +333,13 @@ function isComparableScalar(value: unknown): boolean {
   )
 }
 
+/** The next calendar midnight (a day is 23 or 25 hours when the clocks change). */
+function nextDay(day: Date): Date {
+  const next = new Date(day)
+  next.setDate(next.getDate() + 1)
+  return next
+}
+
 /**
  * A menu rule on the timestamp column. The menu sends millisecond timestamps
  * as strings and, like the client, compares whole calendar days.
@@ -341,12 +348,15 @@ function menuDateFilterToSql(
   column: Col,
   filter: MenuFilter,
 ): Cond | undefined {
+  // These need no date: a saved rule may carry an empty list.
+  if (filter.operator === FILTER_OPERATORS.EMPTY) return isNull(column)
+  if (filter.operator === FILTER_OPERATORS.NOT_EMPTY) return not(isNull(column))
+
   const days = (
     Array.isArray(filter.value) ? filter.value : [filter.value]
   ).map(value => new Date(Number(value)))
   const first = days[0]!
   const last = days[days.length - 1]!
-  const nextDay = (day: Date) => new Date(day.getTime() + 24 * 60 * 60 * 1000)
   const onDay = and(gte(column, first), lt(column, nextDay(first)))!
 
   switch (filter.operator) {
@@ -364,10 +374,6 @@ function menuDateFilterToSql(
       return lt(column, nextDay(first))
     case FILTER_OPERATORS.BETWEEN:
       return and(gte(column, first), lt(column, nextDay(last)))
-    case FILTER_OPERATORS.EMPTY:
-      return isNull(column)
-    case FILTER_OPERATORS.NOT_EMPTY:
-      return not(isNull(column))
     default:
       return undefined
   }
@@ -436,8 +442,7 @@ function columnFilterToSql(id: string, value: unknown): Cond | undefined {
   // single date filter: bare ms timestamp → match the calendar day
   if (typeof value === "number" && id === "releaseDate") {
     const day = new Date(value)
-    const next = new Date(day.getTime() + 24 * 60 * 60 * 1000)
-    return and(gte(column, day), lt(column, next))
+    return and(gte(column, day), lt(column, nextDay(day)))
   }
 
   // [min, max] tuple from slider / date-range filters (null = open-ended)
@@ -495,10 +500,19 @@ function buildWhere(
     // AND binds tighter than OR, as in SQL: "A AND B OR C" is
     // "(A AND B) OR C". Split the rules at each OR, then AND each group.
     // Rules with no value are ignored.
-    const filterObj = query.search as { filters: MenuFilter[] }
+    // A top-level "or" payload ORs every rule.
+    const filterObj = query.search as {
+      filters: MenuFilter[]
+      joinOperator?: string
+    }
+    const allOr = filterObj.joinOperator === JOIN_OPERATORS.OR
     const groups: MenuFilter[][] = []
     for (const filter of getValidFilters(filterObj.filters ?? [])) {
-      if (groups.length === 0 || filter.joinOperator === JOIN_OPERATORS.OR) {
+      if (
+        groups.length === 0 ||
+        allOr ||
+        filter.joinOperator === JOIN_OPERATORS.OR
+      ) {
         groups.push([])
       }
       // a column's facet ignores that column's own rules

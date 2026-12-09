@@ -72,6 +72,35 @@ function getOrCreateRegex(pattern: string, flags: string): RegExp {
   }
 }
 
+/** True for a filter rule object (`{ operator, value, ... }`), with or without a value. */
+function isFilterRule(value: unknown): value is ExtendedColumnFilter<RowData> {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Boolean((value as { operator?: unknown }).operator)
+  )
+}
+
+/**
+ * The rules of a `globalFilter` object that have a value, worked out once per
+ * rule list rather than once per row.
+ */
+const validRulesCache = new WeakMap<
+  ExtendedColumnFilter<RowData>[],
+  ExtendedColumnFilter<RowData>[]
+>()
+function validRules(
+  rules: ExtendedColumnFilter<RowData>[],
+): ExtendedColumnFilter<RowData>[] {
+  let valid = validRulesCache.get(rules)
+  if (!valid) {
+    valid = getValidFilters(rules)
+    validRulesCache.set(rules, valid)
+  }
+  return valid
+}
+
 /**
  * Custom filter function that handles our extended filter operators
  */
@@ -85,13 +114,9 @@ export const extendedFilter: AnyFilterFn = (
   if (!filterValue) return true
 
   // Handle our extended filter format
-  if (
-    typeof filterValue === "object" &&
-    filterValue.operator &&
-    filterValue.value !== undefined
-  ) {
+  // A rule is told by its operator; one without a value filters nothing.
+  if (isFilterRule(filterValue)) {
     const filter = filterValue as ExtendedColumnFilter<RowData>
-    // A row with no value yet filters nothing.
     if (!isValidFilter(filter)) return true
     return applyFilter(filter, row.getValue(columnId))
   }
@@ -217,7 +242,7 @@ const matchesGlobalFilter: AnyFilterFn = (
     Array.isArray(filterValue.filters)
   ) {
     // Rows with no value yet are ignored, as if they weren't there.
-    const filters = getValidFilters(
+    const filters = validRules(
       filterValue.filters as ExtendedColumnFilter<RowData>[],
     )
     if (filters.length === 0) return true
@@ -649,12 +674,10 @@ export const numberRangeFilter: AnyFilterFn = (
   if (!filterValue) return true
 
   // Handle ExtendedColumnFilter format
-  if (
-    typeof filterValue === "object" &&
-    filterValue.operator &&
-    filterValue.value !== undefined
-  ) {
+  // A rule is told by its operator; one without a value filters nothing.
+  if (isFilterRule(filterValue)) {
     const filter = filterValue as ExtendedColumnFilter<RowData>
+    if (!isValidFilter(filter)) return true
     return applyFilterOperator(
       row.getValue(columnId),
       filter.operator,
@@ -692,13 +715,11 @@ export const dateRangeFilter: AnyFilterFn = (
   if (!filterValue) return true
 
   // Handle ExtendedColumnFilter format
-  if (
-    typeof filterValue === "object" &&
-    filterValue.operator &&
-    filterValue.value !== undefined
-  ) {
+  // A rule is told by its operator; one without a value filters nothing.
+  if (isFilterRule(filterValue)) {
     // A date column: compare whole days whatever the filter's variant says.
     const filter = filterValue as ExtendedColumnFilter<RowData>
+    if (!isValidFilter(filter)) return true
     return applyFilter(filter, row.getValue(columnId), true)
   }
 

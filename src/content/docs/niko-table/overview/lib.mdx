@@ -476,7 +476,7 @@ Decides where an array of `ExtendedColumnFilter` objects goes:
 
 Rules read like SQL. AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. The first rule's join is ignored, and rules with no value are skipped. Joins are never rewritten: `brand is Nike AND brand is Adidas` matches nothing. Your server should read the rules the same way: split them at each OR and AND each group.
 
-`brand is A OR brand is B` becomes one `brand is any of A, B` rule, so the faceted filter shows both picks. This only happens when it cannot change the result, never across an AND.
+`brand is A OR brand is B` becomes one `brand is any of A, B` rule, so the faceted filter shows both picks. This only happens on select columns and when it cannot change the result: never across an AND, and never next to an AND rule that has no value yet.
 
 ```tsx showLineNumbers
 import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
