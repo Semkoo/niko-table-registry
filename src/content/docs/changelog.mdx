@@ -96,6 +96,14 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Live demos no longer flash a spinner on reload.** The demos on these docs, like the Grid on the [home page](/), now keep their rows on screen while the page loads.
   - Opening the home page on the Grid tab no longer shows the Table tab first.
+- **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
+- **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
+  - Server-side pagination is unchanged.
+- **Select filter options stay current.** The [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) now refresh generated options and counts when the data or other filters change.
+- **Faceted filters no longer misread "is not" rules.** A [faceted filter](/examples/faceted-filter-table) checks options only for "is" and "is any of" rules.
+  - With "Brand is not Apple", Apple is no longer shown as checked, and picking Samsung no longer adds Apple back.
+  - Picking an option under any other rule starts a fresh "is" selection.
+  - The clear button shows whenever the column has a filter.
 - **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
   - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
 - **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.
