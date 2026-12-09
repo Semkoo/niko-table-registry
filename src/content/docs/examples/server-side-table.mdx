@@ -119,6 +119,7 @@ EQ / NEQ            → WHERE brand = $1 / <> $1
 GT / GTE / LT / LTE → WHERE price > $1 ...
 IN / NOT_IN         → WHERE category = ANY($1)
 EMPTY / NOT_EMPTY   → WHERE col IS NULL OR col = ''
+BETWEEN             → WHERE price BETWEEN $1 AND $2
 [min, max] tuple    → WHERE price BETWEEN $1 AND $2
 search (string)     → ILIKE across columns, or full-text search
 ```
@@ -126,6 +127,8 @@ search (string)     → ILIKE across columns, or full-text search
 ### OR / MIXED logic rides in `search`
 
 TanStack combines `columnFilters` with AND only. When the advanced filter menu uses OR (or mixed) join logic, Niko Table sends those rules through the `globalFilter` slot instead. So `query.search` is either a plain search string or `{ filters: ExtendedColumnFilter[], joinOperator: "or" | "mixed" }`. The example's mock server shows the exact handling.
+
+Read the rules like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`, and `A OR B AND C` means `A OR (B AND C)`. Skip rules with no value, and ignore the first rule's join. See [the advanced filter menu section](#the-advanced-filter-menu-controlled) for code that evaluates them.
 
 ## Manual modes
 
