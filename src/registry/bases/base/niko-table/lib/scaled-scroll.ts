@@ -15,6 +15,15 @@ export const SCALED_SCROLL_EDGE = 100_000
 const JUMP_VIEWPORTS = 2
 /** Floor for the jump threshold, so a small viewport still scrolls 1:1 under a fast wheel. */
 const MIN_JUMP_PX = 2000
+/**
+ * A wheel or touch input (or a fling's last scroll event) this recent makes a
+ * large step part of the fling, not a jump: on a busy page the browser keeps
+ * scrolling and sends one scroll event for many frames of a fling (seen:
+ * 3,000-7,000px), and re-anchoring that as a jump moved the list thousands
+ * of rows. A touch fling keeps going long after the finger lifts, so each of
+ * its scroll events extends the window.
+ */
+const FLING_INPUT_MS = 1000
 
 export interface ScaledScrollMetrics {
   /** How much taller the list is than the rendered content (list height - MAX_SCROLL_HEIGHT). */
@@ -71,6 +80,8 @@ interface ScaledVirtualizer {
   getTotalSize: () => number
   measurementsCache: ReadonlyArray<{ start: number; end: number; size: number }>
   scrollToIndex: (index: number, options: { align: Align }) => void
+  /** The scroll position the virtualizer last read from a scroll event. */
+  scrollOffset: number | null
 }
 
 /**
@@ -113,9 +124,22 @@ export function useScaledScroll(
   const anchorAt = React.useCallback(
     (offset: number, metrics: ScaledScrollMetrics, sync: boolean) => {
       if (!scrollElement) return
-      scrollElement.scrollTop = getScrollTopForOffset(offset, metrics)
+      const before = scrollElement.scrollTop
+      // Keep the sub-pixel part (a trackpad scrolls in fractions of a CSS
+      // pixel on a HiDPI screen): rounding it moved the text by a device
+      // pixel when the shift re-synced.
+      scrollElement.scrollTop =
+        getScrollTopForOffset(offset, metrics) + (offset - Math.floor(offset))
       const top = scrollElement.scrollTop // the browser may round it
       prevTopRef.current = top
+      // The virtualizer reads scrollTop only from the scroll event, which
+      // comes a frame later. Rendered now with the new shift and the old
+      // scrollTop, the rows are placed for one and picked for the other:
+      // after a long wheel the gap passed the overscan and the body painted
+      // blank for a frame. Move its offset with ours.
+      const virtualizer = virtualizerRef.current
+      if (virtualizer?.scrollOffset != null)
+        virtualizer.scrollOffset += top - before
       const next = Math.round(offset - top)
       if (next === shiftRef.current) return false
       shiftRef.current = next
@@ -165,13 +189,33 @@ export function useScaledScroll(
       anchorAt(offset, metrics, true)
     }
 
+    // Last wheel / touch input, and whether a pointer is down (a scrollbar
+    // drag): a large step right after wheel or touch input is a fling.
+    let lastInputAt = -Infinity // last wheel / touch, or scroll in a fling
+    let pointerDown = false
+    const onInput = () => {
+      lastInputAt = performance.now()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") pointerDown = true
+    }
+    const onPointerUp = () => {
+      pointerDown = false
+    }
+
     const onScroll = () => {
       const top = scrollElement.scrollTop
       const delta = top - prevTopRef.current
       prevTopRef.current = top
       const metrics = getMetrics()
       if (!metrics) return
-      if (Math.abs(delta) > getJumpThreshold(scrollElement.clientHeight)) {
+      const fling =
+        !pointerDown && performance.now() - lastInputAt < FLING_INPUT_MS
+      if (fling) onInput()
+      if (
+        !fling &&
+        Math.abs(delta) > getJumpThreshold(scrollElement.clientHeight)
+      ) {
         const next = getScrollShift(top, metrics)
         if (next !== shiftRef.current) {
           shiftRef.current = next
@@ -222,13 +266,29 @@ export function useScaledScroll(
     scrollElement.addEventListener("scroll", onScrollWithIdle, {
       passive: true,
     })
-    scrollElement.addEventListener("wheel", armIdle, { passive: true })
+    const onWheel = () => {
+      onInput()
+      armIdle()
+    }
+    scrollElement.addEventListener("wheel", onWheel, { passive: true })
+    scrollElement.addEventListener("touchstart", onInput, { passive: true })
+    scrollElement.addEventListener("touchmove", onInput, { passive: true })
+    scrollElement.addEventListener("touchend", onInput, { passive: true })
+    scrollElement.addEventListener("pointerdown", onPointerDown)
+    window.addEventListener("pointerup", onPointerUp)
+    window.addEventListener("pointercancel", onPointerUp)
     return () => {
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
       cancelAnimationFrame(idleFrame)
       scrollElement.removeEventListener("scroll", onScrollWithIdle)
-      scrollElement.removeEventListener("wheel", armIdle)
+      scrollElement.removeEventListener("wheel", onWheel)
+      scrollElement.removeEventListener("touchstart", onInput)
+      scrollElement.removeEventListener("touchmove", onInput)
+      scrollElement.removeEventListener("touchend", onInput)
+      scrollElement.removeEventListener("pointerdown", onPointerDown)
+      window.removeEventListener("pointerup", onPointerUp)
+      window.removeEventListener("pointercancel", onPointerUp)
     }
   }, [enabled, scrollElement, getMetrics, anchorAt])
 

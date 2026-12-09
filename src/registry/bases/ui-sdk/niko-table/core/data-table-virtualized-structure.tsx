@@ -24,6 +24,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Loader2 } from "lucide-react"
 import React from "react"
+import { flushSync } from "react-dom"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
@@ -334,6 +335,14 @@ interface VirtualizedBodyRowProps<TData extends RowData> {
    * `React.memo` keeps holding. Return `null` to opt a specific row out.
    */
   renderRowContextMenu?: (row: TData) => React.ReactNode
+  /**
+   * Render a cheap stand-in (row borders and one grey bar, no cell
+   * components) at this height: the body does it for rows that scroll in
+   * faster than real rows can render. `undefined` renders the real row.
+   */
+  placeholderHeight: number | undefined
+  /** Visible column count, for the stand-in's one cell. */
+  columnCount: number
 }
 
 /** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
@@ -359,14 +368,9 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
   isRowFlashing,
   flashingCellKeys,
   renderRowContextMenu,
+  placeholderHeight,
+  columnCount,
 }: VirtualizedBodyRowProps<TData>) {
-  const expandCell =
-    isExpanded && expandColumnId
-      ? row.getAllCells().find(c => c.column.id === expandColumnId)
-      : undefined
-
-  const visibleCells = row.getVisibleCells()
-
   // Cache the base-row DOM node so we can re-trigger measureRef when column
   // layout changes while the row is expanded (no remount = no automatic re-measure).
   const elementRef = React.useRef<HTMLTableRowElement | null>(null)
@@ -405,7 +409,32 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
       setMenuKey(key => key + 1)
   }, [row.id])
 
-  const rowElement = (
+  const isPlaceholder = placeholderHeight !== undefined
+  const expandCell =
+    isExpanded && expandColumnId && !isPlaceholder
+      ? row.getAllCells().find(c => c.column.id === expandColumnId)
+      : undefined
+
+  // Same <tr>, inside the same wrappers, as the real row (the slot keeps it),
+  // so turning real later only swaps its cells. Hidden from screen readers:
+  // it holds no data.
+  const visibleCells = isPlaceholder ? [] : row.getVisibleCells()
+  const rowElement = isPlaceholder ? (
+    <TableRow
+      ref={setRef}
+      aria-hidden
+      data-index={virtualIndex}
+      data-placeholder=""
+      data-state={isSelected ? "selected" : undefined}
+      style={{ height: placeholderHeight }}
+    >
+      {/* One cell, not one per column: each new element costs style work,
+          and the stand-in exists to be cheap. */}
+      <TableCell colSpan={columnCount}>
+        <Skeleton className="h-3 w-1/2 max-w-md animate-none" />
+      </TableCell>
+    </TableRow>
+  ) : (
     <TableRow
       ref={setRef}
       data-index={virtualIndex}
@@ -486,6 +515,13 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
 const VirtualizedBodyRow = React.memo(
   VirtualizedBodyRowInner,
 ) as typeof VirtualizedBodyRowInner
+
+/** Stand-in rows turned real per frame once scrolling slows, nearest the viewport first. */
+const PLACEHOLDER_UPGRADES_PER_FRAME = 8
+/** How long a fast scroll must pause before stand-in rows start turning real. */
+const PLACEHOLDER_SETTLE_MS = 80
+/** After a row scroll (`scrollRowIntoView`), how long its renders show only real rows. */
+const ROW_SCROLL_REAL_MS = 500
 
 /**
  * Runs `effect` as a layout effect in its place among its siblings: React
@@ -576,6 +612,14 @@ export interface DataTableVirtualizedBodyProps<TData extends RowData> {
    * `useCallback` so memoized rows don't re-render.
    */
   renderRowContextMenu?: (row: TData) => React.ReactNode
+  /**
+   * While a fling or a scrollbar drag brings in rows faster than they can
+   * render, show them as stand-ins (row borders and one grey bar, hidden
+   * from screen readers) so the body never paints empty, then turn them
+   * real a few per frame once scrolling slows. Default `true`; `false`
+   * always renders real rows.
+   */
+  placeholderRows?: boolean
 }
 
 export function DataTableVirtualizedBody<TData extends RowData>({
@@ -595,6 +639,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   getRowClassName,
   getCellClassName,
   getRowMemoKey,
+  placeholderRows = true,
 }: DataTableVirtualizedBodyProps<TData>) {
   const {
     table,
@@ -892,10 +937,14 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // (e.g. an editable grid's keyboard engine) can scroll a row into view via the
   // stable `scrollRowIntoView` handle without touching the virtualizer directly.
   const scaledScrollToIndex = scaledScroll.scrollToIndex
+  // When a row scroll lands (keyboard moves, Ctrl+End): rows shown then are
+  // real, so the row about to take focus or an edit is never a stand-in.
+  const rowScrollAtRef = React.useRef(-Infinity)
   React.useEffect(() => {
-    registerRowScroller((index, opts) =>
-      scaledScrollToIndex(index, opts?.align ?? "auto"),
-    )
+    registerRowScroller((index, opts) => {
+      rowScrollAtRef.current = performance.now()
+      scaledScrollToIndex(index, opts?.align ?? "auto")
+    })
     return () => registerRowScroller(null)
   }, [registerRowScroller, scaledScrollToIndex])
 
@@ -980,6 +1029,88 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     if (index < windowEnd) windowRows.push({ index, slot })
   }
 
+  // A fling or a scrollbar drag can bring in more rows a frame than real rows
+  // render in one (cell components, then style and layout for each): the
+  // browser scrolls on past the rendered rows and paints the body empty. A
+  // render that moves the window more than half the overscan is such a
+  // scroll: the rows it brings in show as stand-ins, which cost little.
+  // Rows already real stay real. Once the window moves slowly again or the
+  // scroll pauses, stand-ins turn real a few per frame, nearest the viewport
+  // first. The active row, and the rows a row scroll (keyboard moves,
+  // Ctrl+End) lands on, are always real.
+  const committedRef = React.useRef<{
+    windowStart: number
+    real: ReadonlySet<number>
+    placeholders: ReadonlySet<number>
+  } | null>(null)
+  const [, bumpPlaceholders] = React.useReducer((n: number) => n + 1, 0)
+  const committed = committedRef.current
+  const fastScroll =
+    committed !== null &&
+    Math.abs(windowStart - committed.windowStart) >
+      Math.max(4, Math.floor(overscan / 2))
+  const realRows = new Set<number>()
+  const placeholderIndexes = new Set<number>()
+  if (
+    placeholderRows &&
+    committed !== null &&
+    performance.now() - rowScrollAtRef.current > ROW_SCROLL_REAL_MS
+  ) {
+    // Waiting: rows a fast render brings in, and stand-ins not yet real.
+    const waiting: number[] = []
+    for (const { index } of windowRows) {
+      const row = rows[index]
+      const mustBeReal =
+        committed.real.has(index) ||
+        !row ||
+        row.getIsExpanded() ||
+        row.getIsGrouped() ||
+        (activeRowRange !== null &&
+          index >= activeRowRange.min &&
+          index <= activeRowRange.max)
+      if (mustBeReal) realRows.add(index)
+      else if (fastScroll || committed.placeholders.has(index))
+        waiting.push(index)
+      else realRows.add(index)
+    }
+    if (!fastScroll) {
+      const first = range?.startIndex ?? windowStart
+      const last = range?.endIndex ?? windowEnd - 1
+      const distance = (index: number) =>
+        index < first ? first - index : index > last ? index - last : 0
+      waiting.sort((a, b) => distance(a) - distance(b))
+      for (const index of waiting.splice(0, PLACEHOLDER_UPGRADES_PER_FRAME))
+        realRows.add(index)
+    }
+    for (const index of waiting) placeholderIndexes.add(index)
+  } else {
+    for (const { index } of windowRows) realRows.add(index)
+  }
+  const hasPlaceholders = placeholderIndexes.size > 0
+  React.useLayoutEffect(() => {
+    committedRef.current = {
+      windowStart,
+      real: realRows,
+      placeholders: placeholderIndexes,
+    }
+  })
+  // Turn the next stand-ins real: on the next frame after a slow render, a
+  // little later after a fast one (a fling still going renders again first).
+  React.useEffect(() => {
+    if (!hasPlaceholders) return
+    let frame = 0
+    const timer = setTimeout(
+      () => {
+        frame = requestAnimationFrame(bumpPlaceholders)
+      },
+      fastScroll ? PLACEHOLDER_SETTLE_MS : 0,
+    )
+    return () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+    }
+  })
+
   const rotationRef = React.useRef(rotation)
   React.useLayoutEffect(() => {
     rotationRef.current = rotation
@@ -995,7 +1126,11 @@ export function DataTableVirtualizedBody<TData extends RowData>({
       }, 150)
     }
     const onWheel = () => {
-      setFrozenFirstSlot(slot => slot ?? rotationRef.current)
+      // Freeze before this gesture's first scroll renders: that render runs
+      // synchronously (the virtualizer flushes it), and in index order it
+      // would move <tr>s, the 30ms restyle the slots exist to avoid.
+      if (timer === undefined)
+        flushSync(() => setFrozenFirstSlot(slot => slot ?? rotationRef.current))
       settle()
     }
     // A smooth wheel step keeps scrolling after its last wheel event.
@@ -1232,7 +1367,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             columnWidths={columnWidths}
             isClickable={isClickable}
             measureRef={
-              fixedRowHeight
+              fixedRowHeight || placeholderIndexes.has(index)
                 ? undefined
                 : columnsLocked
                   ? stableMeasureElement
@@ -1246,6 +1381,12 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             renderRowContextMenu={resolvedRenderRowContextMenu}
+            placeholderHeight={
+              placeholderIndexes.has(index)
+                ? measurements[index]!.size
+                : undefined
+            }
+            columnCount={visibleColumnCount}
           />
         )
       })}

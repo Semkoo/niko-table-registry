@@ -57,12 +57,16 @@ beforeAll(() => {
 })
 afterAll(() => restore.forEach(fn => fn()))
 
-function renderTable() {
+function renderTable(placeholderRows = true) {
   const view = render(
     <DataTableRoot data={rows} columns={columns}>
       <DataTable height={400}>
         <DataTableVirtualizedHeader />
-        <DataTableVirtualizedBody estimateSize={ROW} fixedRowHeight />
+        <DataTableVirtualizedBody
+          estimateSize={ROW}
+          fixedRowHeight
+          placeholderRows={placeholderRows}
+        />
       </DataTable>
     </DataTableRoot>,
   )
@@ -83,6 +87,12 @@ function scrollTo(scroller: HTMLElement, top: number, wheel: boolean) {
   })
 }
 
+/** A long step brings rows in as stand-ins: let them all turn real. */
+async function settlePlaceholders() {
+  for (let i = 0; i < 20; i++)
+    await act(() => new Promise(resolve => setTimeout(resolve, 20)))
+}
+
 const topSpacer = (scroller: HTMLElement) =>
   parseFloat(
     scroller.querySelector<HTMLElement>("tbody > tr:first-child td")!.style
@@ -92,11 +102,12 @@ const offsetOf = (tr: HTMLElement) =>
   Number(tr.style.transform.match(/-?[\d.]+/)?.[0] ?? 0)
 
 describe("DataTableVirtualizedBody row slots", () => {
-  it("hands a row's <tr> to the next row instead of replacing it", () => {
+  it("hands a row's <tr> to the next row instead of replacing it", async () => {
     const { scroller, bodyRows } = renderTable()
     const first = bodyRows().find(tr => tr.dataset.index === "0")!
 
     scrollTo(scroller, 60 * ROW, true)
+    await settlePlaceholders()
 
     expect(first.isConnected).toBe(true)
     expect(first.dataset.index).not.toBe("0")
@@ -142,5 +153,41 @@ describe("DataTableVirtualizedBody row slots", () => {
 
     const indexes = bodyRows().map(tr => Number(tr.dataset.index))
     expect(indexes).toEqual([...indexes].sort((a, b) => a - b))
+  })
+
+  describe("stand-in rows on a fast scroll", () => {
+    const standIns = (trs: HTMLElement[]) =>
+      trs.filter(tr => tr.hasAttribute("data-placeholder"))
+
+    it("a long step shows stand-ins, hidden from screen readers, then real rows", async () => {
+      const { scroller, bodyRows } = renderTable()
+      scrollTo(scroller, 60 * ROW, true)
+
+      const waiting = standIns(bodyRows())
+      expect(waiting.length).toBeGreaterThan(0)
+      for (const tr of waiting) {
+        expect(tr.getAttribute("aria-hidden")).toBe("true")
+        expect(tr.dataset.rowId).toBeUndefined()
+        expect(tr.textContent).toBe("")
+      }
+      // Same <tr> keeps its slot: turning real changes cells, not rows.
+      const kept = waiting[0]!
+      await settlePlaceholders()
+      expect(standIns(bodyRows())).toHaveLength(0)
+      expect(kept.isConnected).toBe(true)
+      expect(kept.textContent).toBe(`Row ${kept.dataset.index}`)
+    })
+
+    it("a short step renders real rows straight away", () => {
+      const { scroller, bodyRows } = renderTable()
+      scrollTo(scroller, 3 * ROW, true)
+      expect(standIns(bodyRows())).toHaveLength(0)
+    })
+
+    it("placeholderRows={false} never renders stand-ins", () => {
+      const { scroller, bodyRows } = renderTable(false)
+      scrollTo(scroller, 60 * ROW, true)
+      expect(standIns(bodyRows())).toHaveLength(0)
+    })
   })
 })

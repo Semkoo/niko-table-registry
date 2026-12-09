@@ -116,6 +116,7 @@ describe("useScaledScroll", () => {
       getTotalSize: () => total,
       measurementsCache: [],
       scrollToIndex: () => {},
+      scrollOffset: null as number | null,
     }
     top = metrics.maxScroll // at the bottom
     const { result, rerender } = renderHook(() => {
@@ -156,14 +157,16 @@ describe("useScaledScroll", () => {
         getTotalSize: () => listHeight,
         measurementsCache: [],
         scrollToIndex: () => {},
+        scrollOffset: top as number | null,
       }
-      renderHook(() => {
+      const hook = renderHook(() => {
         const scaled = useScaledScroll(el, true, 1_000_000)
         scaled.virtualizerRef.current = virtualizer
         return scaled
       })
       const scrollBy = (px: number) => {
         top += px
+        virtualizer.scrollOffset = top // as the virtualizer's own listener does
         el.dispatchEvent(new Event("scroll"))
       }
       scrollBy(120) // a wheel step: 1:1, so the thumb is now off its mapping
@@ -171,13 +174,44 @@ describe("useScaledScroll", () => {
       const moveSilently = (px: number) => {
         top += px
       }
-      return { el, writes, moveSilently }
+      return { el, writes, moveSilently, virtualizer, hook, scrollBy }
     }
 
     it("lines the thumb up once nothing moves", () => {
       const { writes } = setup()
       act(() => vi.advanceTimersByTime(150 + 50))
       expect(writes).toHaveLength(1)
+    })
+
+    it("renders the new shift with the scrollTop it wrote, in one go", () => {
+      const { writes, virtualizer, hook } = setup()
+      const offsetBefore = hook.result.current.shift + virtualizer.scrollOffset!
+      act(() => vi.advanceTimersByTime(150 + 50))
+      expect(writes).toHaveLength(1)
+      // The virtualizer already reads the written scrollTop (no scroll event
+      // yet), so shift + its offset still point at the same list offset.
+      expect(virtualizer.scrollOffset).toBe(writes[0])
+      expect(
+        Math.abs(
+          hook.result.current.shift + virtualizer.scrollOffset! - offsetBefore,
+        ),
+      ).toBeLessThanOrEqual(1)
+    })
+
+    it("a large step during a wheel fling scrolls 1:1, it is not a jump", () => {
+      const { el, hook, scrollBy } = setup()
+      const shift = hook.result.current.shift
+      el.dispatchEvent(new Event("wheel"))
+      act(() => scrollBy(6000)) // one scroll event for many fling frames
+      expect(hook.result.current.shift).toBe(shift)
+    })
+
+    it("a large step with no wheel or touch input is a jump (scrollbar drag)", () => {
+      const { hook, scrollBy } = setup()
+      act(() => vi.advanceTimersByTime(1500)) // the wheel step is long over
+      const shift = hook.result.current.shift
+      act(() => scrollBy(6000))
+      expect(hook.result.current.shift).not.toBe(shift)
     })
 
     it("a late scrollend during the next wheel step does not write", () => {
