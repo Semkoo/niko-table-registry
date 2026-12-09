@@ -94,6 +94,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Faceted filters no longer misread "is not" rules.** A [faceted filter](/examples/faceted-filter-table) checks options only for "is" and "is any of" rules.
+  - With "Brand is not Apple", Apple is no longer shown as checked, and picking Samsung no longer adds Apple back.
+  - Picking an option under any other rule starts a fresh "is" selection.
+  - The clear button shows whenever the column has a filter.
 - **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
   - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
 - **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.

@@ -70,6 +70,9 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
 
   // Handle both ExtendedColumnFilter format (new) and legacy array format
   const selectedValues = React.useMemo(() => {
+    const normalizeValues = (value: string | string[]) =>
+      (Array.isArray(value) ? value : [value]).filter(item => item !== "")
+
     // Handle ExtendedColumnFilter format (from filter menu or new faceted filter)
     if (
       columnFilterValue &&
@@ -77,14 +80,24 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
       !Array.isArray(columnFilterValue) &&
       "value" in columnFilterValue
     ) {
-      const filterValue = (columnFilterValue as ExtendedColumnFilter<TData>)
-        .value
-      return new Set(
-        Array.isArray(filterValue) ? filterValue : [String(filterValue)],
-      )
+      const { operator, value } =
+        columnFilterValue as ExtendedColumnFilter<TData>
+      if (
+        operator !== FILTER_OPERATORS.EQ &&
+        operator !== FILTER_OPERATORS.IN
+      ) {
+        return new Set<string>()
+      }
+
+      return new Set(normalizeValues(value))
     }
+
     // Handle legacy array format (backward compatibility)
-    return new Set(Array.isArray(columnFilterValue) ? columnFilterValue : [])
+    return new Set(
+      Array.isArray(columnFilterValue)
+        ? columnFilterValue.filter(item => item !== "")
+        : [],
+    )
   }, [columnFilterValue])
 
   const onItemSelect = React.useCallback(
@@ -141,6 +154,8 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
     [column, multiple, selectedValues, onValueChange],
   )
 
+  const hasFilter = columnFilterValue != null
+
   const onReset = React.useCallback(
     (event?: React.MouseEvent) => {
       event?.stopPropagation()
@@ -152,6 +167,7 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
 
   return {
     selectedValues,
+    hasFilter,
     onItemSelect,
     onReset,
   }
@@ -167,11 +183,12 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
 }: TableFacetedFilterProps<TData, TValue>) {
   const [open, setOpen] = React.useState(false)
 
-  const { selectedValues, onItemSelect, onReset } = useTableFacetedFilter({
-    column,
-    onValueChange,
-    multiple,
-  })
+  const { selectedValues, hasFilter, onItemSelect, onReset } =
+    useTableFacetedFilter({
+      column,
+      onValueChange,
+      multiple,
+    })
 
   // Wrap onItemSelect to close multiple=false popover
   const handleItemSelect = React.useCallback(
@@ -190,7 +207,7 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
         trigger
       ) : (
         <Button variant="outline" size="sm" className="h-8 border-dashed">
-          {selectedValues?.size > 0 ? (
+          {hasFilter ? (
             <div
               role="button"
               aria-label={`Clear ${title} filter`}
@@ -250,6 +267,7 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
           title={title}
           options={options}
           selectedValues={selectedValues}
+          hasFilter={hasFilter}
           onItemSelect={handleItemSelect}
           onReset={onReset}
           multiple={multiple}
@@ -266,10 +284,12 @@ export function TableFacetedFilterContent({
   onItemSelect,
   onReset,
   multiple,
+  hasFilter = false,
 }: {
   title?: string
   options: Option[]
   selectedValues: Set<string>
+  hasFilter?: boolean
   onItemSelect: (option: Option, isSelected: boolean) => void
   onReset: (event?: React.MouseEvent) => void
   /** Multi-select: shows a short "Select one or more" hint under the list. */
@@ -320,7 +340,7 @@ export function TableFacetedFilterContent({
               )
             })}
           </CommandGroup>
-          {selectedValues.size > 0 && (
+          {hasFilter && (
             <>
               <CommandSeparator />
               <CommandGroup>

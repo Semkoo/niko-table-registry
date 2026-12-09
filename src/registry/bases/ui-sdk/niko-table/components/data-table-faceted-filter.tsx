@@ -339,11 +339,12 @@ export function DataTableFacetedFilterContent<
   )
 
   // Use the shared hook for filter logic
-  const { selectedValues, onItemSelect, onReset } = useTableFacetedFilter({
-    column,
-    onValueChange,
-    multiple,
-  })
+  const { selectedValues, hasFilter, onItemSelect, onReset } =
+    useTableFacetedFilter({
+      column,
+      onValueChange,
+      multiple,
+    })
 
   if (!column) return null
 
@@ -352,6 +353,7 @@ export function DataTableFacetedFilterContent<
       title={derivedTitle}
       options={dynamicOptions}
       selectedValues={selectedValues}
+      hasFilter={hasFilter}
       onItemSelect={onItemSelect}
       onReset={onReset}
       multiple={multiple}
