@@ -446,8 +446,8 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
       joinOperator: JOIN_OPERATORS.OR,
     })
     // Stable identities across derive cycles (no remount churn)
-    expect(rows[0].filterId).toBe("brand-samsung~in~samsung")
-    expect(rows[1].filterId).toBe("brand-samsung~in~adidas")
+    expect(rows[0].filterId).toBe("brand-samsung~in~brand~samsung")
+    expect(rows[1].filterId).toBe("brand-samsung~in~brand~adidas")
   })
 
   it("gives the same value in two split 'is any of' rows different ids", () => {
@@ -464,6 +464,26 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
 
     expect(ids).toHaveLength(5)
     expect(new Set(ids).size).toBe(5)
+  })
+
+  it("gives rows on different columns with the same parent and value different ids", () => {
+    // The apple row's column was changed to category (it keeps its id), then
+    // samsung was picked: both rows now split from the same parent id.
+    const filters: ExtendedColumnFilter<Row>[] = [
+      {
+        ...inFilter("brand", ["samsung"], JOIN_OPERATORS.AND),
+        filterId: "brand-in~in~brand~apple",
+      },
+      {
+        ...inFilter("category", ["samsung"], JOIN_OPERATORS.OR),
+        filterId: "brand-in~in~brand~apple",
+      },
+    ]
+
+    const ids = expandMergedEqualityFilters(filters).map(f => f.filterId)
+
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
   })
 
   it("keeps split row ids across expand → collapse → expand", () => {

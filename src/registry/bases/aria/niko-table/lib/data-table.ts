@@ -211,9 +211,9 @@ function mergeOrJoinedEqualityFilters<TData>(
  * ORed, where that reads the same. Only an `IN` that is its own AND group
  * (`isAlone`) is split; next to an AND it stays one "is any of" row, since
  * "A OR B AND C" means "A OR (B AND C)". Row `filterId`s derive from the
- * parent row's id + value (`<parent>~in~samsung`), so rows don't remount
- * across edits. Returns the input array unchanged (same reference) when
- * nothing is split.
+ * parent row's id, column and value (`<parent>~in~brand~samsung`), so rows
+ * don't remount across edits. Returns the input array unchanged (same
+ * reference) when nothing is split.
  */
 const EXPANDED_FILTER_ID_SEPARATOR = "~in~"
 
@@ -230,8 +230,9 @@ export function expandMergedEqualityFilters<TData>(
 
   return filters.flatMap(filter => {
     if (!isExpandable(filter) || !Array.isArray(filter.value)) return [filter]
-    // Keyed by the parent row, so two "is any of" rows that share a value get
-    // different ids. A parent that was itself expanded and merged back keeps
+    // Keyed by the parent row and the column, so two "is any of" rows that
+    // share a value get different ids, even when one row's column was changed
+    // and it kept its parent's id. A parent that was itself expanded and merged back keeps
     // its base id, so the rows stay the same across edits.
     const parentId = filter.filterId.split(EXPANDED_FILTER_ID_SEPARATOR)[0]
     return filter.value.map((value, valueIndex) => ({
@@ -239,7 +240,7 @@ export function expandMergedEqualityFilters<TData>(
       value,
       variant: FILTER_VARIANTS.SELECT,
       operator: FILTER_OPERATORS.EQ,
-      filterId: `${parentId}${EXPANDED_FILTER_ID_SEPARATOR}${value}`,
+      filterId: `${parentId}${EXPANDED_FILTER_ID_SEPARATOR}${filter.id}~${value}`,
       joinOperator:
         valueIndex === 0
           ? (filter.joinOperator ?? JOIN_OPERATORS.AND)
