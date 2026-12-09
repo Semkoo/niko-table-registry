@@ -233,6 +233,26 @@ describe("CSV export", () => {
     )
   })
 
+  it('leaves out a grouped column the user hid, even with "remove"', async () => {
+    render(
+      <DataTableRoot
+        data={staff}
+        columns={staffColumns}
+        getRowId={r => r.id}
+        config={{ groupedColumnMode: "remove" }}
+        initialState={{ grouping: ["dept"], columnVisibility: { dept: false } }}
+      >
+        <DataTable>
+          <DataTableBody>
+            <DataTableGroupedRows />
+          </DataTableBody>
+        </DataTable>
+        <ExportProbe />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe("name,secret\nC,x\nB,z\nA,y")
+  })
+
   it("exports the children of collapsed tree rows", async () => {
     render(
       <DataTableRoot

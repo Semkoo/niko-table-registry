@@ -166,14 +166,17 @@ export function exportTableToCSV<TData extends RowData>(
   ]
   // `groupedColumnMode: "remove"` hides the grouped columns and shows their
   // value only on the group rows, which are not exported: put them back in
-  // front, or the group value would be nowhere in the file.
+  // front, or the group value would be nowhere in the file. A grouped column
+  // the user hid stays out.
   const removedGroupColumns =
     table.options.groupedColumnMode === "remove"
       ? (table.state.grouping ?? [])
           .map(id => table.getColumn(id))
           .filter(
             (column): column is NonNullable<typeof column> =>
-              column !== undefined && !visibleColumns.includes(column),
+              column !== undefined &&
+              !visibleColumns.includes(column) &&
+              table.state.columnVisibility?.[column.id] !== false,
           )
       : []
   const columns = [...removedGroupColumns, ...visibleColumns]
