@@ -285,7 +285,9 @@ const columns: DataTableColumnDef<Product>[] = [
     meta: { label: "Release Date", variant: FILTER_VARIANTS.DATE },
     cell: ({ row }) => (
       <span>
-        {(row.getValue("releaseDate") as Date).toLocaleDateString("en-US")}
+        {(row.getValue("releaseDate") as Date).toLocaleDateString("en-US", {
+          timeZone: "UTC",
+        })}
       </span>
     ),
     enableColumnFilter: true,
