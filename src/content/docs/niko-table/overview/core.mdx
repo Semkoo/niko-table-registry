@@ -427,6 +427,8 @@ import {
 
 Body for virtualized tables. Handles thousands of rows, up to a million and more: past 15 million pixels of rows (`MAX_SCROLL_HEIGHT` in `lib/scaled-scroll.ts`) it scrolls scaled, so browser height caps never hide the last rows.
 
+While `isLoading` is `true` (on `DataTableRoot`), the body hides its rows and shows `DataTableVirtualizedSkeleton`, so the table goes back to the top while it reloads. To keep the scroll position when loading the next page, use `isFetching` with `DataTableVirtualizedLoadingMore`.
+
 #### Props
 
 | Name                   | Type                                                    | Default | Description                                                                                                                                                                  |
