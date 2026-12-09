@@ -6,6 +6,7 @@ import {
   EXAMPLE_MODULES,
   exampleFile,
 } from "@/components/markdown/live-preview/preview-modules"
+import { captureEvent } from "@/lib/analytics"
 
 export type Demo =
   | "niko-table/simple"
@@ -93,7 +94,10 @@ export function CodePreviewTabBar() {
     <div ref={rootRef}>
       <Tabs
         value={tab}
-        onValueChange={value => setTab(value as Tab)}
+        onValueChange={value => {
+          setTab(value as Tab)
+          captureEvent("code_preview_tab_selected", { tab: value })
+        }}
         className="gap-0"
       >
         <TabsList className="nt-switch">
