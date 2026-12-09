@@ -1,0 +1,85 @@
+---
+// Cookie banner (vanilla-cookieconsent). One category, analytics: it turns
+// PostHog (components/posthog.astro, opted out by default) on or off.
+// Mounted in the docs footer; the footer's "Cookie preferences" button reopens it.
+import "vanilla-cookieconsent/dist/cookieconsent.css"
+---
+
+<script>
+  import { run, acceptedCategory } from "vanilla-cookieconsent"
+
+  type PostHogClient = {
+    opt_in_capturing: () => void
+    opt_out_capturing: () => void
+  }
+  const sync = () => {
+    const ph = (window as unknown as { posthog?: PostHogClient }).posthog
+    if (acceptedCategory("analytics")) ph?.opt_in_capturing()
+    else ph?.opt_out_capturing()
+  }
+
+  // Starlight marks dark with data-theme; the banner reads .cc--darkmode.
+  const root = document.documentElement
+  const syncTheme = () =>
+    root.classList.toggle("cc--darkmode", root.dataset.theme === "dark")
+  new MutationObserver(syncTheme).observe(root, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  })
+  syncTheme()
+
+  void run({
+    revision: 1,
+    guiOptions: {
+      consentModal: {
+        layout: "box",
+        position: "bottom left",
+        equalWeightButtons: true,
+      },
+      preferencesModal: { layout: "box", equalWeightButtons: true },
+    },
+    categories: {
+      necessary: { enabled: true, readOnly: true },
+      analytics: {},
+    },
+    onConsent: sync,
+    onChange: sync,
+    language: {
+      default: "en",
+      translations: {
+        en: {
+          consentModal: {
+            title: "We use cookies",
+            description:
+              "Niko Table uses PostHog analytics cookies to see which docs pages and install commands people use. They stay off until you accept.",
+            acceptAllBtn: "Accept",
+            acceptNecessaryBtn: "Reject",
+            showPreferencesBtn: "Manage preferences",
+            footer: '<a href="/privacy-policy">Privacy Policy</a>',
+          },
+          preferencesModal: {
+            title: "Cookie preferences",
+            acceptAllBtn: "Accept all",
+            acceptNecessaryBtn: "Reject all",
+            savePreferencesBtn: "Save preferences",
+            closeIconLabel: "Close",
+            sections: [
+              {
+                title: "Strictly necessary",
+                description:
+                  "Remember your choice here, your theme and your picked component base. They cannot be turned off.",
+                linkedCategory: "necessary",
+              },
+              {
+                title: "Analytics",
+                description:
+                  'PostHog counts page views, copied install commands and errors. No account or personal data is collected. See the <a href="/privacy-policy">privacy policy</a>.',
+                linkedCategory: "analytics",
+              },
+            ],
+          },
+        },
+      },
+    },
+  })
+</script>
