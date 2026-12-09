@@ -48,7 +48,9 @@ describe("TableDraggableHeader", () => {
         <thead>
           <tr>
             <TableDraggableHeader
-              header={{ column: { id: "name" }, colSpan: 1 } as never}
+              header={
+                { column: { id: "name", columns: [] }, colSpan: 1 } as never
+              }
             >
               <button type="button">Sort name</button>
             </TableDraggableHeader>
@@ -79,7 +81,9 @@ describe("TableDraggableHeader", () => {
         <thead>
           <tr>
             <TableDraggableHeader
-              header={{ column: { id: "name" }, colSpan: 1 } as never}
+              header={
+                { column: { id: "name", columns: [] }, colSpan: 1 } as never
+              }
             >
               <button type="button">Sort name</button>
             </TableDraggableHeader>
