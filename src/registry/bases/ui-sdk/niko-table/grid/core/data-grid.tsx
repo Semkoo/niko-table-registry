@@ -160,10 +160,15 @@ export function DataGrid<TRow extends GridRow>({
   // the target row is already rendered (within overscan) but below the visible
   // fold, so single-step arrow nav wouldn't scroll. Direct measurement fixes it,
   // and it mirrors exactly how the horizontal axis already worked.
+  // Keyed on the focused row's INDEX, not `displayIndexOf`: an edit committed
+  // while the row is scrolled away changes the rows but must not scroll back.
+  const focusedIndex = focusedCell
+    ? displayIndexOf(focusedCell.rowId)
+    : undefined
   React.useLayoutEffect(() => {
     if (!focusedCell) return
-    const idx = displayIndexOf(focusedCell.rowId)
-    if (idx !== undefined) scrollRowIntoView(idx, { align: "auto" })
+    if (focusedIndex !== undefined)
+      scrollRowIntoView(focusedIndex, { align: "auto" })
 
     // rAF so the row is mounted (after a virtualized vertical scroll) before we
     // measure its cell for the fine-grained adjustment.
@@ -216,7 +221,7 @@ export function DataGrid<TRow extends GridRow>({
       }
     })
     return () => cancelAnimationFrame(raf)
-  }, [focusedCell, displayIndexOf, scrollRowIntoView])
+  }, [focusedCell, focusedIndex, scrollRowIntoView])
 
   // --- navigation (display order) ----------------------------------------
   const nav = useGridNavigation({

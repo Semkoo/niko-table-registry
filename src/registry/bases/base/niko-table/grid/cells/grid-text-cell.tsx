@@ -112,10 +112,15 @@ function GridTextEditor({
   // so this component unmounts while the input still holds the draft and its
   // `onBlur` never dispatches. We mirror the draft into a ref and commit it on
   // unmount (also covers the row being virtualized away mid-edit). Escape
-  // clears the draft first, so cancel still discards.
+  // clears the draft first, so cancel still discards. The unmount commit also
+  // closes the editor, like a blur: a row scrolled back into view would
+  // otherwise reopen it seeded with only the first typed key.
   const draftRef = React.useRef<string | null>(null)
   const commitRef = React.useRef(commit)
-  commitRef.current = commit
+  commitRef.current = value => {
+    commit(value)
+    onEditingChange(false)
+  }
 
   const commitDraft = (value: string) => {
     draftRef.current = null
