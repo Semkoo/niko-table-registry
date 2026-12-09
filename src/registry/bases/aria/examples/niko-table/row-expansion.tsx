@@ -344,7 +344,9 @@ export default function RowExpansionSimpleExample() {
         ),
         cell: ({ row }) => (
           <div className="text-sm">
-            {new Date(row.getValue("date")).toLocaleDateString("en-US")}
+            {new Date(row.getValue("date")).toLocaleDateString("en-US", {
+              timeZone: "UTC",
+            })}
           </div>
         ),
       },
