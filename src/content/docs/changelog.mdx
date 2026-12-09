@@ -145,9 +145,12 @@ The short version of each release. For every technical detail, see the [full cha
 - **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.
   - Before, they joined every rule with OR.
   - They now also handle "is between", and date rules match whole days.
-- **Date filters match the user's day on a server in another time zone.** The [Drizzle](/examples/drizzle-orm) guide now sends the browser's time zone with each request.
+- **Date filters match the user's day on a server in another time zone.** The [Drizzle](/examples/drizzle-orm) guide now sends the browser's time zone with each request. This is a breaking change if you copied the guide's server code.
+  - Add a `timeZone` field to your request (`Intl.DateTimeFormat().resolvedOptions().timeZone`) and to your `ProductQuery` type.
+  - Copy the new `startOfDay` and `zoneOffset` helpers. They replace `nextDay`.
   - A picked day covers that whole day where the user is, also on the days the clocks change.
   - A date saved in the URL with a time of day now matches its whole day again.
+  - A date range now keeps the whole of its last day.
 - **"Is any of" compares like "is".** On a number column, "code is any of 01, 2" now keeps a row with code 1, as "code is 01" does. See the [filter menu example](/examples/advanced-table).
 - **Clearing a filter shows every row again.** Picking the selected option again in a single-select filter used to hide every row. See the [filter menu example](/examples/advanced-table).
 - **Number range bounds stay valid.** An explicit `0` is now treated as a real bound, and an empty or non-numeric opposite bound falls back to the column range instead of blocking input. See the [advanced example](/examples/advanced-table).

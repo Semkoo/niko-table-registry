@@ -478,7 +478,17 @@ function columnFilterToSql(
     )
   }
 
-  // [min, max] tuple from slider / date-range filters (null = open-ended)
+  // [from, to] from the date-range picker: whole days, both ends kept
+  // (null = open-ended)
+  if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
+    const [from, to] = value.map(v => (v == null || v === "" ? NaN : Number(v)))
+    return and(
+      isNaN(from!) ? undefined : gte(column, startOfDay(from!, timeZone)),
+      isNaN(to!) ? undefined : lt(column, startOfDay(to!, timeZone, 1)),
+    )
+  }
+
+  // [min, max] tuple from slider filters (null = open-ended)
   if (
     Array.isArray(value) &&
     value.length === 2 &&

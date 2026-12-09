@@ -149,4 +149,14 @@ describe("drizzle-nuqs-state date filters", () => {
     expect(await findIphone()).toBeTruthy()
     expect(screen.queryByText("iPhone 15 Pro (2)")).toBeNull()
   }, 10_000)
+
+  it("keeps the whole last day of a date range", async () => {
+    // Jul 9 to Jul 10 in Tokyo, as the range picker sends: two midnights.
+    const value = [Date.UTC(2026, 6, 8, 15), Date.UTC(2026, 6, 9, 15)]
+    await renderAt(DrizzleNuqsTableExample, {
+      filters: [{ id: "releaseDate", value }],
+    })
+    expect(await findIphone()).toBeTruthy()
+    expect(screen.getByText("iPhone 15 Pro (2)")).toBeTruthy()
+  }, 10_000)
 })
