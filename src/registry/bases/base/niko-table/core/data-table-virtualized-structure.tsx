@@ -1050,11 +1050,13 @@ export function DataTableVirtualizedBody<TData extends RowData>({
       lastFiredCountRef.current = null
       return
     }
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
     if (rows.length !== lastFiredCountRef.current) {
       lastFiredCountRef.current = rows.length
       onNearEnd()
     }
-  }, [isNearEnd, rows.length, onNearEnd])
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   // One stable handler vs N inline closures — at 20 rows × 60fps that's
   // hundreds of allocations/sec saved during scroll.

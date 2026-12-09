@@ -557,11 +557,13 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
       lastFiredCountRef.current = null
       return
     }
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
     if (rows.length !== lastFiredCountRef.current) {
       lastFiredCountRef.current = rows.length
       onNearEnd()
     }
-  }, [isNearEnd, rows.length, onNearEnd])
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   const isClickable = !!onRowClick
 
