@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   expandMergedEqualityFilters,
@@ -624,6 +624,63 @@ describe("PR #431 review", () => {
     ] as ExtendedColumnFilter<Row>[]
 
     expect(expandMergedEqualityFilters(filters)).toBe(filters)
+  })
+
+  it("'is any of' compares values like 'is' (a number cell matches '01')", () => {
+    const rule = (operator: string, value: string | string[]) => ({
+      id: "c",
+      operator,
+      variant: "select",
+      value,
+    })
+    expect(cell(extendedFilter, 1, rule("eq", "01"))).toBe(true)
+    expect(cell(extendedFilter, 1, rule("in", ["01", "2"]))).toBe(true)
+    expect(cell(extendedFilter, 1, rule("not.in", ["01", "2"]))).toBe(false)
+    // Strings still compare case-insensitively.
+    expect(cell(extendedFilter, "Apple", rule("in", ["apple"]))).toBe(true)
+
+    // code is not "01" OR code is "01" OR code is "2": the last two merge
+    // into one IN, which must still keep code = 1.
+    const code = (operator: string, value: string, joinOperator: string) =>
+      ({
+        id: "brand",
+        operator,
+        value,
+        variant: FILTER_VARIANTS.SELECT,
+        filterId: `${operator}-${value}`,
+        joinOperator,
+      }) as ExtendedColumnFilter<Row>
+    const result = processFiltersForLogic([
+      code("neq", "01", "and"),
+      code("eq", "01", "or"),
+      code("eq", "2", "or"),
+    ])
+    expect(result.processedFilters).toHaveLength(2)
+    const value = {
+      filters: result.processedFilters,
+      joinOperator: result.joinOperator,
+    }
+    expect(cell(globalFilter, 1, value)).toBe(true)
+  })
+
+  it("checks a global filter's rules once per filter value, not once per row", () => {
+    const value = {
+      joinOperator: JOIN_OPERATORS.MIXED,
+      filters: [
+        eq("brand", "apple", JOIN_OPERATORS.AND),
+        eq("category", "", JOIN_OPERATORS.AND),
+        eq("brand", "samsung", JOIN_OPERATORS.OR),
+      ],
+    }
+    const filterCalls = vi.spyOn(Array.prototype, "filter")
+    for (let i = 0; i < 1000; i++) {
+      // A new row object each time, as TanStack passes.
+      const row = { getValue: () => (i % 2 ? "apple" : "lg") } as never
+      ;(globalFilter as Fn)(row, "brand", value, () => {})
+    }
+    const calls = filterCalls.mock.calls.length
+    filterCalls.mockRestore()
+    expect(calls).toBeLessThan(5)
   })
 })
 

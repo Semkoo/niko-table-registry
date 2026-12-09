@@ -4,7 +4,7 @@
  * filter menu sends is handled. The filters arrive through the URL (nuqs).
  */
 import { act, render, screen } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import DrizzleNuqsTableExample from "@/registry/bases/base/examples/niko-table/drizzle-nuqs-state"
 import ServerSideNuqsTableExample from "@/registry/bases/base/examples/niko-table/server-side-nuqs-state"
@@ -108,5 +108,45 @@ describe.each([
       ],
     })
     expect(await findTotal(14)).toBeTruthy()
+  }, 10_000)
+})
+
+describe("drizzle-nuqs-state date filters", () => {
+  // The browser sends its time zone; the server finds the user's calendar
+  // days in it, whatever zone the server itself runs in. Tokyo has no DST
+  // and is unlikely to be the test machine's zone.
+  const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions
+  beforeEach(() => {
+    vi.spyOn(
+      Intl.DateTimeFormat.prototype,
+      "resolvedOptions",
+    ).mockImplementation(function (this: Intl.DateTimeFormat) {
+      return { ...resolvedOptions.call(this), timeZone: "Asia/Tokyo" }
+    })
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  // "iPhone 15 Pro" was released 2026-07-10 12:00Z (21:00 in Tokyo);
+  // "iPhone 15 Pro (2)" one day earlier.
+  const findIphone = () =>
+    screen.findByText("iPhone 15 Pro", {}, { timeout: 4000 })
+
+  it("matches a bare timestamp's whole calendar day, from midnight", async () => {
+    // 2026-07-10 22:00 in Tokyo.
+    const value = Date.UTC(2026, 6, 10, 13)
+    await renderAt(DrizzleNuqsTableExample, {
+      filters: [{ id: "releaseDate", value }],
+    })
+    expect(await findIphone()).toBeTruthy()
+  }, 10_000)
+
+  it("reads a picked day in the browser's time zone", async () => {
+    // 2026-07-10 00:30 in Tokyo, still 2026-07-09 in UTC and New York.
+    const value = Date.UTC(2026, 6, 9, 15, 30)
+    await renderAt(DrizzleNuqsTableExample, {
+      filters: [{ id: "releaseDate", value }],
+    })
+    expect(await findIphone()).toBeTruthy()
+    expect(screen.queryByText("iPhone 15 Pro (2)")).toBeNull()
   }, 10_000)
 })
