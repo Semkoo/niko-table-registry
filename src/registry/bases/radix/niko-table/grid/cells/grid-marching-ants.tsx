@@ -11,12 +11,29 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
+import * as React from "react"
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia(REDUCED_MOTION)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
 /**
  * The "marching ants" copy outline for the copied cell — a self-contained,
  * animated SVG overlay (no global CSS / keyframes). Pinned to a `relative`
  * parent and non-interactive so it never blocks clicks on the cell beneath.
+ * Under `prefers-reduced-motion` the outline stays still: CSS (and Tailwind's
+ * `motion-reduce:`) cannot stop an SVG `<animate>`, so it is left out.
  */
 export function GridMarchingAnts() {
+  const reduceMotion = React.useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => true,
+  )
   return (
     <svg
       aria-hidden
@@ -32,13 +49,15 @@ export function GridMarchingAnts() {
         strokeWidth="1.5"
         strokeDasharray="4 4"
       >
-        <animate
-          attributeName="stroke-dashoffset"
-          from="0"
-          to="-8"
-          dur="0.5s"
-          repeatCount="indefinite"
-        />
+        {reduceMotion ? null : (
+          <animate
+            attributeName="stroke-dashoffset"
+            from="0"
+            to="-8"
+            dur="0.5s"
+            repeatCount="indefinite"
+          />
+        )}
       </rect>
     </svg>
   )

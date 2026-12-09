@@ -186,11 +186,12 @@ export function useGridKeyboard<TRow extends GridRow>({
       return
     }
 
+    // A printable key starts an edit. Ctrl alone is a shortcut, but Ctrl+Alt
+    // is AltGr on Windows and Alt is Option on Mac: both type characters.
     if (
       focusedCell &&
       !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
+      !(event.ctrlKey && !event.altKey) &&
       event.key.length === 1
     ) {
       event.preventDefault()
