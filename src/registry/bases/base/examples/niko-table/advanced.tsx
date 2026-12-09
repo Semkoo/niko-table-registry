@@ -219,9 +219,7 @@ const columns: DataTableColumnDef<Product>[] = [
     },
     cell: ({ row }) => {
       const date = row.getValue("releaseDate") as Date
-      return (
-        <span>{date.toLocaleDateString("en-US", { timeZone: "UTC" })}</span>
-      )
+      return <span>{date.toLocaleDateString("en-US")}</span>
     },
     enableColumnFilter: true,
   },

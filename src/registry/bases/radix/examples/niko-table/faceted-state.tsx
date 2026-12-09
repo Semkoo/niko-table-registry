@@ -268,14 +268,13 @@ const columns: DataTableColumnDef<Product>[] = [
     },
     cell: ({ row }) => {
       const date = row.getValue("releaseDate") as Date
-      return (
-        <span>{date.toLocaleDateString("en-US", { timeZone: "UTC" })}</span>
-      )
+      return <span>{date.toLocaleDateString("en-US")}</span>
     },
     enableColumnFilter: true,
     filterFn: (row, id, filterValue: number | [number, number]) => {
       if (!filterValue) return true
-      const rowValue = (row.getValue(id) as Date).getTime()
+      // Whole days: the picker gives local midnight, the row a time of day.
+      const rowValue = new Date(row.getValue(id) as Date).setHours(0, 0, 0, 0)
 
       if (Array.isArray(filterValue)) {
         const [from, to] = filterValue

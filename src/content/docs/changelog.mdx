@@ -97,6 +97,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Date filters keep the day a row shows.** Pick a date range in the [filter menu](/examples/advanced-table), [faceted filter](/examples/faceted-filter-table), [server-side](/examples/server-side-table) or [Drizzle](/examples/drizzle-orm) example and every row shown on those days stays in, in any time zone.
+  - Release dates in the examples show in your own time zone again, still with no hydration error in New Zealand.
+  - The server-side and faceted filter examples now keep the whole last day of a range.
+  - The [orders](/blocks/orders-table) and [invoices](/blocks/invoices-table) blocks filter by the day they show.
 - **Grid columns no longer jump right after the page loads.** With [column resizing](/examples/basic-grid) on, the columns paint at their final widths straight away.
   - This covers the [Niko Grid](/data-grid/introduction) and any table with resizing on.
 - **The View button shows on phones and tablets.** It was hidden below 1024px wide, so you could not hide or show columns on a small screen.
