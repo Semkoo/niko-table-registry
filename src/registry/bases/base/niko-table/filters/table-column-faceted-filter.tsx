@@ -102,11 +102,12 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
   /** Whether to render a separator before the options. Defaults to true. */
   withSeparator?: boolean
 }) {
-  const { selectedValues, onItemSelect, onReset } = useTableFacetedFilter({
-    column: column as DataTableColumn<TData, unknown>,
-    onValueChange,
-    multiple,
-  })
+  const { selectedValues, hasFilter, onItemSelect, onReset } =
+    useTableFacetedFilter({
+      column: column as DataTableColumn<TData, unknown>,
+      onValueChange,
+      multiple,
+    })
 
   const derivedTitle = useDerivedColumnTitle(column, column.id, title)
   const labelText = multiple ? "Column Multi Select" : "Column Select"
@@ -136,6 +137,7 @@ export function TableColumnFacetedFilterOptions<TData extends RowData, TValue>({
           title={derivedTitle}
           options={options}
           selectedValues={selectedValues}
+          hasFilter={hasFilter}
           onItemSelect={onItemSelect}
           onReset={onReset}
           multiple={multiple}

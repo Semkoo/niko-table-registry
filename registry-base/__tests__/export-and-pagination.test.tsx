@@ -4,7 +4,13 @@
  * - The pager keeps a page size the table started with (e.g. from the URL)
  *   unless `defaultPageSize` is passed.
  */
-import { act, render, screen } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
+import {
+  functionalUpdate,
+  type PaginationState,
+  type Updater,
+} from "@tanstack/react-table"
+import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
@@ -31,6 +37,67 @@ function ExportProbe() {
 function PageSizeProbe() {
   const { table } = useDataTable<Row>()
   return <output data-testid="size">{table.state.pagination.pageSize}</output>
+}
+
+function PageIndexProbe() {
+  const { table } = useDataTable<Row>()
+  return (
+    <>
+      <button onClick={() => table.setPageIndex(2)}>go to page 3</button>
+      <output data-testid="page-index">
+        {table.state.pagination.pageIndex}
+      </output>
+    </>
+  )
+}
+
+function ControlledLoadingPaginationTable() {
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 2,
+    pageSize: 10,
+  })
+
+  const handlePaginationChange = (updater: Updater<PaginationState>) => {
+    setPagination(previous => functionalUpdate(updater, previous))
+  }
+
+  return (
+    <DataTableRoot
+      data={[]}
+      columns={columns}
+      state={{ pagination }}
+      onPaginationChange={handlePaginationChange}
+      isLoading
+      config={{ enablePagination: true }}
+    >
+      <DataTablePagination />
+      <PageIndexProbe />
+    </DataTableRoot>
+  )
+}
+
+function ControlledLateDataPaginationTable({ data }: { data: Row[] }) {
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 4,
+    pageSize: 10,
+  })
+
+  const handlePaginationChange = (updater: Updater<PaginationState>) => {
+    setPagination(previous => functionalUpdate(updater, previous))
+  }
+
+  return (
+    <DataTableRoot
+      data={data}
+      columns={columns}
+      state={{ pagination }}
+      onPaginationChange={handlePaginationChange}
+      config={{ enablePagination: true }}
+    >
+      <DataTablePagination />
+      <PageIndexProbe />
+    </DataTableRoot>
+  )
 }
 
 afterEach(() => vi.restoreAllMocks())
@@ -61,6 +128,114 @@ describe("CSV export", () => {
 
   it("quotes a lone carriage return", () => {
     expect(escapeCsvValue("a\rb")).toBe('"a\rb"')
+  })
+})
+
+describe("pagination page clamping", () => {
+  it("moves back to the last page when the row count shrinks", async () => {
+    const manyRows = Array.from({ length: 25 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    const { rerender } = render(
+      <DataTableRoot
+        data={manyRows}
+        columns={columns}
+        getRowId={row => row.id}
+        config={{ initialPageSize: 10 }}
+      >
+        <DataTablePagination />
+        <PageIndexProbe />
+      </DataTableRoot>,
+    )
+
+    await act(async () => screen.getByText("go to page 3").click())
+    expect(screen.getByTestId("page-index").textContent).toBe("2")
+
+    rerender(
+      <DataTableRoot
+        data={manyRows.slice(0, 6)}
+        columns={columns}
+        getRowId={row => row.id}
+        config={{ initialPageSize: 10 }}
+      >
+        <DataTablePagination />
+        <PageIndexProbe />
+      </DataTableRoot>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("0")
+      expect(screen.getByText("1-6 of 6 items")).toBeTruthy()
+    })
+  })
+
+  it("keeps a controlled URL page while loading empty data", async () => {
+    render(<ControlledLoadingPaginationTable />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("2")
+    })
+  })
+
+  it("keeps a controlled URL page while data arrives late without loading", async () => {
+    const lateRows = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    const { rerender } = render(<ControlledLateDataPaginationTable data={[]} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("4")
+    })
+
+    rerender(<ControlledLateDataPaginationTable data={lateRows} />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("4")
+    })
+  })
+
+  it("moves back when a larger page size comes from outside (e.g. the URL)", async () => {
+    const manyRows = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    function ExternalPageSizeTable() {
+      const [pagination, setPagination] = React.useState<PaginationState>({
+        pageIndex: 4,
+        pageSize: 10,
+      })
+      return (
+        <DataTableRoot
+          data={manyRows}
+          columns={columns}
+          state={{ pagination }}
+          onPaginationChange={updater =>
+            setPagination(previous => functionalUpdate(updater, previous))
+          }
+          config={{ enablePagination: true }}
+        >
+          <button
+            onClick={() =>
+              setPagination(previous => ({ ...previous, pageSize: 50 }))
+            }
+          >
+            size 50
+          </button>
+          <DataTablePagination />
+          <PageIndexProbe />
+        </DataTableRoot>
+      )
+    }
+    render(<ExternalPageSizeTable />)
+    expect(screen.getByTestId("page-index").textContent).toBe("4")
+
+    await act(async () => screen.getByText("size 50").click())
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("1")
+    })
   })
 })
 

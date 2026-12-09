@@ -31,4 +31,20 @@ describe("faceted filter multi-select hint", () => {
     renderContent(false)
     expect(screen.queryByText("Select one or more.")).toBeNull()
   })
+
+  it("shows Clear filters whenever the column has a filter", () => {
+    render(
+      <TableFacetedFilterContent
+        title="Category"
+        options={options}
+        selectedValues={new Set()}
+        hasFilter
+        onItemSelect={() => {}}
+        onReset={() => {}}
+        multiple
+      />,
+    )
+
+    expect(screen.getByText("Clear filters")).toBeTruthy()
+  })
 })
