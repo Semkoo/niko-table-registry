@@ -94,6 +94,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes blank for a moment after you scroll a bit and stop, up or down.
+- **Fast scrolls stay where you scrolled.** A fast fling through a huge table no longer jumps thousands of rows ahead when the page is busy.
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
   - Server-side pagination is unchanged.
@@ -221,10 +223,14 @@ The short version of each release. For every technical detail, see the [full cha
   - Filter counts update just after the table instead of holding it up.
   - Select all is a little faster.
 - **Search uses half the memory.** One search over 500,000 rows used to keep about 860MB; now it keeps about 430MB.
-- **No more blank rows while you scroll.** Fast mouse-wheel or trackpad scrolling in a [virtualized table](/examples/virtualization-table) or the [Niko Grid](/data-grid/introduction) no longer flashes an empty body.
-  - In our tests a fast scroll through the grid showed 6 to 10 blank frames before, and about 1 now.
+- **Fewer blank rows while you scroll.** Fast mouse-wheel or trackpad scrolling in a [virtualized table](/examples/virtualization-table) or the [Niko Grid](/data-grid/introduction) flashes an empty body far less often.
   - Rows now stay in the page as you scroll, so the browser redraws less.
   - When you stop scrolling, rows are back in order for the keyboard and screen readers.
+- **Grey stand-in rows during a fast fling.** When rows fly by faster than they can be drawn, they show as grey bars and fill in as soon as scrolling slows.
+  - In our tests a long fast scroll through 1 million rows went from about 1 blank frame in 15 to about 1 in 70.
+  - A phone-sized screen with a slowed-down CPU went from about half its frames blank to about a quarter.
+  - Screen readers skip the stand-ins. The row you are on, or editing, is always real.
+  - Set `placeholderRows={false}` on `DataTableVirtualizedBody` to turn them off.
 
 ## November 2026
 
