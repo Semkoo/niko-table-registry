@@ -159,11 +159,24 @@ export function exportTableToCSV<TData extends RowData>(
   // end), so a hidden column never lands in the file. Data columns only:
   // display columns (select, actions) have no value and would export as
   // empty columns. Then drop the excluded ones.
-  const columns = [
+  const visibleColumns = [
     ...table.getStartVisibleLeafColumns(),
     ...table.getCenterVisibleLeafColumns(),
     ...table.getEndVisibleLeafColumns(),
   ]
+  // `groupedColumnMode: "remove"` hides the grouped columns and shows their
+  // value only on the group rows, which are not exported: put them back in
+  // front, or the group value would be nowhere in the file.
+  const removedGroupColumns =
+    table.options.groupedColumnMode === "remove"
+      ? (table.state.grouping ?? [])
+          .map(id => table.getColumn(id))
+          .filter(
+            (column): column is NonNullable<typeof column> =>
+              column !== undefined && !visibleColumns.includes(column),
+          )
+      : []
+  const columns = [...removedGroupColumns, ...visibleColumns]
     .filter(column => column.accessorFn !== undefined)
     .filter(column => !excludeColumns.includes(column.id as keyof TData))
 

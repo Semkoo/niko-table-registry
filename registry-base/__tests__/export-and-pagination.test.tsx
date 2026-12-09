@@ -211,6 +211,28 @@ describe("CSV export", () => {
     )
   })
 
+  it('keeps the group column that groupedColumnMode "remove" hides', async () => {
+    render(
+      <DataTableRoot
+        data={staff}
+        columns={staffColumns}
+        getRowId={r => r.id}
+        config={{ groupedColumnMode: "remove" }}
+        initialState={{ grouping: ["dept"] }}
+      >
+        <DataTable>
+          <DataTableBody>
+            <DataTableGroupedRows />
+          </DataTableBody>
+        </DataTable>
+        <ExportProbe />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe(
+      "dept,name,secret\nEng,C,x\nEng,B,z\nOps,A,y",
+    )
+  })
+
   it("exports the children of collapsed tree rows", async () => {
     render(
       <DataTableRoot
