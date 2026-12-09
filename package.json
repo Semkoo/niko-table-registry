@@ -28,7 +28,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "check:sidebar": "node scripts/check-sidebar-slugs.mjs",
-    "build": "node scripts/check-sidebar-slugs.mjs && astro check && tsc -p tsconfig.radix.json && tsc -p tsconfig.aria.json && tsc -p tsconfig.ui-sdk.json && pnpm run registry:build && astro build",
+    "build": "node scripts/check-sidebar-slugs.mjs && astro check && tsc -p tsconfig.radix.json && tsc -p tsconfig.aria.json && tsc -p tsconfig.ui-sdk.json && pnpm run registry:build && NODE_ENV=production astro build",
     "preview": "astro preview",
     "astro": "astro",
     "registry:build": "shadcn build && node scripts/build-registry-variants.mjs",
