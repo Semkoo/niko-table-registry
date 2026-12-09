@@ -90,9 +90,17 @@ export function TableColumnDndProvider<TData extends RowData>({
   // out (TanStack's own rule). `columnOrder` alone would miss those columns.
   // Read each render: `table` is stable while its columns change.
   const leafIds = table.getAllLeafColumns().map(column => column.id)
-  const fullOrder = [
+  const order = [
     ...columnOrder.filter(id => leafIds.includes(id)),
     ...leafIds.filter(id => !columnOrder.includes(id)),
+  ]
+  // As drawn: pinned-start, the rest, pinned-end. Sorting in `order` would
+  // slide a pinned column out of its sticky spot while another one is dragged.
+  const { start = [], end = [] } = table.state.columnPinning ?? {}
+  const fullOrder = [
+    ...start.filter(id => order.includes(id)),
+    ...order.filter(id => !start.includes(id) && !end.includes(id)),
+    ...end.filter(id => order.includes(id)),
   ]
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -144,6 +152,7 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
   className,
   style: externalStyle,
 }: TableDraggableHeaderProps<TData, TValue>) {
+  const isGroup = header.column.columns.length > 0
   const {
     attributes,
     isDragging,
@@ -153,6 +162,9 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
     transform,
   } = useSortable({
     id: header.column.id,
+    // A group column is not in the sortable order (leaves only), so it cannot
+    // move. Placeholder cells carry their leaf column and stay draggable.
+    disabled: isGroup,
   })
 
   const style: CSSProperties = {
@@ -162,7 +174,7 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
     transition: "width transform 0.2s ease-in-out",
     whiteSpace: "nowrap",
     zIndex: isDragging ? 1 : 0,
-    cursor: "grab",
+    cursor: isGroup ? undefined : "grab",
     ...externalStyle,
   }
 
@@ -175,7 +187,8 @@ export function TableDraggableHeader<TData extends RowData, TValue>({
       }}
       style={style}
       className={cn(isDragging && "bg-muted/50", className)}
-      {...attributes}
+      // Disabled sortables still hand out `role="button"` and `tabIndex={0}`.
+      {...(isGroup ? {} : attributes)}
       {...listeners}
       onKeyDown={event => {
         if (event.target === event.currentTarget) {

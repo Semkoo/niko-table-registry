@@ -2,7 +2,9 @@
  * Column drag-and-drop must move the dragged column even when `columnOrder`
  * lists only some columns (or none: TanStack's default is `[]`). The table
  * shows the unlisted columns after the listed ones, so the drop works on that
- * full order (#379).
+ * full order (#379). A pinned column is drawn at its edge, so the sortable
+ * list follows that on-screen order too; otherwise a drag of another column
+ * shifts the pinned one out of place.
  */
 import { render } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
@@ -25,6 +27,16 @@ vi.mock("@dnd-kit/core", async importOriginal => ({
   },
 }))
 
+// Capture the order the sortable list is given.
+let sortableItems: string[] = []
+vi.mock("@dnd-kit/sortable", async importOriginal => ({
+  ...(await importOriginal<typeof import("@dnd-kit/sortable")>()),
+  SortableContext: (props: { items: string[]; children: React.ReactNode }) => {
+    sortableItems = props.items
+    return props.children
+  },
+}))
+
 type Row = { a: string; b: string; c: string; d: string }
 
 const columns: DataTableColumnDef<Row>[] = ["a", "b", "c", "d"].map(id => ({
@@ -39,10 +51,17 @@ const drag = (activeId: string, overId: string) =>
     over: { id: overId },
   } as unknown as DragEndEvent)
 
-function renderWithOrder(columnOrder: string[]) {
+function renderWithOrder(
+  columnOrder: string[],
+  columnPinning = { start: [] as string[], end: [] as string[] },
+) {
   const onColumnOrderChange = vi.fn()
   render(
-    <DataTableRoot data={[]} columns={columns} state={{ columnOrder }}>
+    <DataTableRoot
+      data={[]}
+      columns={columns}
+      state={{ columnOrder, columnPinning }}
+    >
       <DataTableColumnDndProvider
         columnOrder={columnOrder}
         onColumnOrderChange={onColumnOrderChange}
@@ -71,5 +90,16 @@ describe("column DnD order", () => {
     const onChange = renderWithOrder(["a", "b", "c", "d"])
     drag("a", "not-a-column")
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("lists pinned columns at their edges, as drawn", () => {
+    const onChange = renderWithOrder(["a", "b", "c", "d"], {
+      start: ["c"],
+      end: ["a"],
+    })
+    expect(sortableItems).toEqual(["c", "b", "d", "a"])
+    // The drop works on that on-screen order: D onto B.
+    drag("d", "b")
+    expect(onChange).toHaveBeenCalledWith(["c", "d", "b", "a"])
   })
 })
