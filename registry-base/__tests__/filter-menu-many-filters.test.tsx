@@ -5,7 +5,14 @@
  * hang on Radix and Base UI, "Maximum update depth exceeded" on React Aria.
  * Before the fix these tests never finish.
  */
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -159,6 +166,34 @@ it("shows a filter added inline after switching to the menu", async () => {
       document.querySelectorAll('[data-slot="sortable-item"]'),
     ).toHaveLength(1),
   )
+})
+
+// The inline filter clears its picked field 100ms after adding; unmounting
+// sooner must cancel that, or it sets state after the page is gone.
+it("leaves no timer behind when unmounted right after adding a filter", async () => {
+  const user = userEvent.setup()
+  const view = render(
+    <DataTableRoot
+      data={rows}
+      columns={[{ accessorKey: "name", meta: { label: "Name" } }]}
+    >
+      <DataTableInlineFilter />
+    </DataTableRoot>,
+  )
+  await user.click(screen.getByRole("button", { name: /filter command/i }))
+  await user.click(screen.getByRole("option", { name: "Name" }))
+  const input = document.querySelector("[cmdk-input]") as HTMLElement
+  await user.type(input, "ali")
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+  try {
+    act(() => void fireEvent.keyDown(input, { key: "Enter" }))
+    // The reset timer is pending: the filter was added.
+    expect(vi.getTimerCount()).toBeGreaterThan(0)
+    view.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 // The documented way to keep a server-filtered column that has no data.
