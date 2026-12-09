@@ -71,6 +71,8 @@ interface ScaledVirtualizer {
   getTotalSize: () => number
   measurementsCache: ReadonlyArray<{ start: number; end: number; size: number }>
   scrollToIndex: (index: number, options: { align: Align }) => void
+  /** The scroll position the virtualizer last read from a scroll event. */
+  scrollOffset: number | null
 }
 
 /**
@@ -116,6 +118,12 @@ export function useScaledScroll(
       scrollElement.scrollTop = getScrollTopForOffset(offset, metrics)
       const top = scrollElement.scrollTop // the browser may round it
       prevTopRef.current = top
+      // The virtualizer reads scrollTop only from the scroll event, a frame
+      // later. Rendering the new shift with its old offset placed the rows
+      // for one and picked them for the other: after a long scroll the body
+      // painted blank for a frame. Give it the position the browser took.
+      const virtualizer = virtualizerRef.current
+      if (virtualizer) virtualizer.scrollOffset = top
       const next = Math.round(offset - top)
       if (next === shiftRef.current) return false
       shiftRef.current = next

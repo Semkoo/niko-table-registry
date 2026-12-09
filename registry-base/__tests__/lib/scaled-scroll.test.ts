@@ -116,6 +116,7 @@ describe("useScaledScroll", () => {
       getTotalSize: () => total,
       measurementsCache: [],
       scrollToIndex: () => {},
+      scrollOffset: null as number | null,
     }
     top = metrics.maxScroll // at the bottom
     const { result, rerender } = renderHook(() => {
@@ -154,16 +155,22 @@ describe("useScaledScroll", () => {
       })
       const virtualizer = {
         getTotalSize: () => listHeight,
-        measurementsCache: [],
+        measurementsCache: [] as ReadonlyArray<{
+          start: number
+          end: number
+          size: number
+        }>,
         scrollToIndex: () => {},
+        scrollOffset: top as number | null,
       }
-      renderHook(() => {
+      const hook = renderHook(() => {
         const scaled = useScaledScroll(el, true, 1_000_000)
         scaled.virtualizerRef.current = virtualizer
         return scaled
       })
       const scrollBy = (px: number) => {
         top += px
+        virtualizer.scrollOffset = top // as the virtualizer's own listener does
         el.dispatchEvent(new Event("scroll"))
       }
       scrollBy(120) // a wheel step: 1:1, so the thumb is now off its mapping
@@ -171,7 +178,7 @@ describe("useScaledScroll", () => {
       const moveSilently = (px: number) => {
         top += px
       }
-      return { el, writes, moveSilently }
+      return { el, writes, moveSilently, virtualizer, hook, scrollBy }
     }
 
     it("lines the thumb up once nothing moves", () => {
@@ -179,6 +186,65 @@ describe("useScaledScroll", () => {
       act(() => vi.advanceTimersByTime(150 + 50))
       expect(writes).toHaveLength(1)
     })
+
+    it("renders the new shift with the scrollTop it wrote, in one go", () => {
+      const { writes, virtualizer, hook } = setup()
+      const offsetBefore = hook.result.current.shift + virtualizer.scrollOffset!
+      act(() => vi.advanceTimersByTime(150 + 50))
+      expect(writes).toHaveLength(1)
+      // The virtualizer already reads the written scrollTop (no scroll event
+      // yet), so shift + its offset still point at the same list offset.
+      expect(virtualizer.scrollOffset).toBe(writes[0])
+      expect(
+        Math.abs(
+          hook.result.current.shift + virtualizer.scrollOffset! - offsetBefore,
+        ),
+      ).toBeLessThanOrEqual(1)
+    })
+
+    it("the re-sync after a long wheel fling keeps the rows in the overscan", () => {
+      // niko-table.com, 500K rows: thousands of rows wheeled, then a stop.
+      // The re-sync moves scrollTop by ~19% of the drift (here ~18,000px);
+      // with the old offset the rows were drawn that far off: a blank body.
+      const { el, virtualizer, hook, scrollBy } = setup()
+      for (let i = 0; i < 120; i++) {
+        el.dispatchEvent(new Event("wheel"))
+        act(() => scrollBy(800))
+      }
+      const offsetBefore = hook.result.current.shift + virtualizer.scrollOffset!
+      act(() => vi.advanceTimersByTime(150 + 50))
+      const drawnAt = hook.result.current.shift + virtualizer.scrollOffset!
+      expect(Math.abs(drawnAt - offsetBefore)).toBeLessThan(20 * ROW) // overscan
+    })
+
+    it("an app's scrollTop write then a far row scroll: the offset is where the browser is", () => {
+      const { el, virtualizer, hook } = setup()
+      const cache: { start: number; end: number; size: number }[] = []
+      const index = 900_000
+      const start = index * ROW - hook.result.current.shift
+      cache[index] = { start, end: start + ROW, size: ROW }
+      virtualizer.measurementsCache = cache
+      act(() => {
+        // One synchronous update, no scroll event in between.
+        el.scrollTop = Math.round(metrics.maxScroll * 0.6)
+        hook.result.current.scrollToIndex(index, "start")
+      })
+      expect(virtualizer.scrollOffset).toBe(el.scrollTop)
+    })
+
+    it.each([
+      ["right after wheel input", true],
+      ["with no recent input", false],
+    ])(
+      "an interior scrollTop write %s is a jump to that thumb position",
+      (_, wheel) => {
+        const { el, hook, scrollBy } = setup()
+        if (wheel) el.dispatchEvent(new Event("wheel"))
+        const to = Math.round(metrics.maxScroll * 0.6)
+        act(() => scrollBy(to - el.scrollTop))
+        expect(hook.result.current.shift).toBe(getScrollShift(to, metrics))
+      },
+    )
 
     it("a late scrollend during the next wheel step does not write", () => {
       // Browsers with `scrollend`: the one for the list's own write can
