@@ -1,14 +1,12 @@
 import {
   Component,
   lazy,
-  Suspense,
   useEffect,
   useReducer,
   useRef,
   type ComponentType,
   type ReactNode,
 } from "react"
-import { Loader2Icon } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   BASES,
@@ -149,18 +147,13 @@ export function BasePreview({
         : `Couldn't load the ${label(picked)} preview. Showing Base UI.`}
     </p>
   )
-  const baseUi = (
-    <Suspense
-      fallback={
-        <div className="flex min-h-96 items-center justify-center">
-          <Loader2Icon className="size-10 animate-spin text-muted-foreground" />
-        </div>
-      }
-    >
-      {/* eslint-disable-next-line react-hooks/static-components -- one lazy per file, cached in baseComponent */}
-      <BaseUi />
-    </Suspense>
-  )
+  // No Suspense here: the server then waits for the file and sends the
+  // preview inline, and hydration keeps that HTML on screen while the file
+  // downloads. A boundary would make React stream a large preview after a
+  // spinner and swap it in up to 300ms later. A client-only caller wraps
+  // this in its own Suspense (BlockView).
+  // eslint-disable-next-line react-hooks/static-components -- one lazy per file, cached in baseComponent
+  const baseUi = <BaseUi />
 
   let content: ReactNode = null
   if (loading)

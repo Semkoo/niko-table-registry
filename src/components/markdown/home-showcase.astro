@@ -45,6 +45,24 @@ const views = [
         </button>
       ))}
     </div>
+    {/*
+      Pick the ?demo= tab while the page is still parsing: the module script
+      below runs only after the page has painted, so the first tab would
+      paint first. Each panel hides or shows itself as it is parsed.
+    */}
+    <script is:inline>
+      ;(() => {
+        const root = document.currentScript.closest(".home-showcase")
+        const view = new URLSearchParams(location.search).get("demo")
+        const tabs = [...root.querySelectorAll("[role=tab]")]
+        if (!tabs.some(t => t.dataset.view === view)) return
+        root.dataset.demo = view
+        for (const t of tabs) {
+          t.setAttribute("aria-selected", String(t.dataset.view === view))
+          t.tabIndex = t.dataset.view === view ? 0 : -1
+        }
+      })()
+    </script>
     <BaseSwitch client:load />
   </div>
 
@@ -57,6 +75,13 @@ const views = [
       aria-labelledby={`showcase-tab-${view.id}`}
       hidden={i !== 0}
     >
+      <script is:inline>
+        ;(() => {
+          const panel = document.currentScript.parentElement
+          const view = panel.parentElement.dataset.demo
+          if (view) panel.hidden = panel.id !== `showcase-panel-${view}`
+        })()
+      </script>
       <InstallBar
         command={`npx shadcn@latest add @niko-table/${view.item}`}
         label={view.label}
