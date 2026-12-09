@@ -150,8 +150,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { AlertTriangle, Info, UserSearch, SearchX } from "lucide-react"
+import {
+  AlertTriangle,
+  Info,
+  UserSearch,
+  SearchX,
+  ChevronRight,
+} from "lucide-react"
 
 type Product = {
   id: string
@@ -804,12 +815,14 @@ function AdvancedNuqsTableContent() {
       void setUrlParams({
         filterMode: "standard",
         inlineFilters: [],
+        globalFilter: null,
       })
     } else {
       // Switching to inline: clear standard filters
       void setUrlParams({
         filterMode: "inline",
         filters: [],
+        globalFilter: null,
       })
     }
   }
@@ -1200,6 +1213,7 @@ function AdvancedNuqsTableContent() {
       columnVisibility: {},
       inlineFilters: [],
       filterMode: "standard",
+      pin: null,
     })
   }, [setUrlParams])
 
@@ -1706,86 +1720,89 @@ function AdvancedNuqsTableContent() {
           </div>
 
           {/* Detailed state */}
-          <details className="border-t pt-4">
-            <summary className="cursor-pointer text-xs font-medium hover:text-foreground">
+          <Collapsible className="border-t pt-4">
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
+              <ChevronRight className="size-3.5 transition-transform" />
               View Full State Object
-            </summary>
-            <div className="mt-4 space-y-3 text-xs">
-              <div>
-                <strong>Enhanced Filters:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {(() => {
-                    // Show filters from globalFilter if it's an object (OR logic)
-                    if (
-                      typeof globalFilter === "object" &&
-                      globalFilter &&
-                      "filters" in globalFilter
-                    ) {
-                      const filterObj = globalFilter as { filters: unknown[] }
-                      return JSON.stringify(filterObj.filters, null, 2)
-                    }
-                    // Otherwise show from columnFilters (AND logic)
-                    const activeFilters =
-                      filterMode === "inline"
-                        ? urlParams.inlineFilters
-                        : urlParams.filters
-                    return activeFilters.length > 0
-                      ? JSON.stringify(activeFilters, null, 2)
-                      : "No enhanced filters"
-                  })()}
-                </pre>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-4 space-y-3 text-xs">
+                <div>
+                  <strong>Enhanced Filters:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {(() => {
+                      // Show filters from globalFilter if it's an object (OR logic)
+                      if (
+                        typeof globalFilter === "object" &&
+                        globalFilter &&
+                        "filters" in globalFilter
+                      ) {
+                        const filterObj = globalFilter as { filters: unknown[] }
+                        return JSON.stringify(filterObj.filters, null, 2)
+                      }
+                      // Otherwise show from columnFilters (AND logic)
+                      const activeFilters =
+                        filterMode === "inline"
+                          ? urlParams.inlineFilters
+                          : urlParams.filters
+                      return activeFilters.length > 0
+                        ? JSON.stringify(activeFilters, null, 2)
+                        : "No enhanced filters"
+                    })()}
+                  </pre>
+                </div>
+                <div>
+                  <strong>URL Filters (AND logic):</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(urlParams.filters, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Inline Filters:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(urlParams.inlineFilters, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Global Filter (OR logic / Search):</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(globalFilter, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Filter Stats:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(filterStats, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>URL Pagination:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(
+                      {
+                        pageIndex: urlParams.pageIndex,
+                        pageSize: urlParams.pageSize,
+                      },
+                      null,
+                      2,
+                    )}
+                  </pre>
+                </div>
+                <div>
+                  <strong>URL Sorting:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(urlParams.sort, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Search Query:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(urlParams.search, null, 2)}
+                  </pre>
+                </div>
               </div>
-              <div>
-                <strong>URL Filters (AND logic):</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(urlParams.filters, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Inline Filters:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(urlParams.inlineFilters, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Global Filter (OR logic / Search):</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(globalFilter, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Filter Stats:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(filterStats, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>URL Pagination:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(
-                    {
-                      pageIndex: urlParams.pageIndex,
-                      pageSize: urlParams.pageSize,
-                    },
-                    null,
-                    2,
-                  )}
-                </pre>
-              </div>
-              <div>
-                <strong>URL Sorting:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(urlParams.sort, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Search Query:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(urlParams.search, null, 2)}
-                </pre>
-              </div>
-            </div>
-          </details>
+            </CollapsibleContent>
+          </Collapsible>
 
           <div className="rounded-md border border-info/30 bg-info/10 p-3">
             <p className="text-xs text-foreground">
