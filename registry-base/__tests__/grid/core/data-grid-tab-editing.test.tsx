@@ -27,7 +27,7 @@ const initialRows: GridRow[] = [
   },
 ]
 
-test("Tab while editing uses grid tab navigation", () => {
+test("Tab and Shift+Tab while editing use grid tab navigation", () => {
   let focusedCell: { rowId: string; columnId: string } | null = null
 
   function Grid() {
@@ -98,4 +98,19 @@ test("Tab while editing uses grid tab navigation", () => {
   })
 
   expect(focusedCell).toEqual({ rowId: "r1", columnId: "a" })
+
+  // Shift+Tab from the editor on the first row's first cell stays there.
+  act(() => {
+    fireEvent.mouseDown(cell("r0:a"), { button: 0 })
+    fireEvent.mouseUp(window)
+  })
+  act(() => {
+    fireEvent.doubleClick(cell("r0:a"))
+  })
+  const first = cell("r0:a").querySelector("input") as HTMLInputElement
+  expect(first).not.toBeNull()
+  act(() => {
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true })
+  })
+  expect(focusedCell).toEqual({ rowId: "r0", columnId: "a" })
 })

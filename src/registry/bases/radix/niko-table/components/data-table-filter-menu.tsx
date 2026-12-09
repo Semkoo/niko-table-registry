@@ -84,14 +84,16 @@ export function DataTableFilterMenu<TData extends RowData>({
 }: DataTableFilterMenuProps<TData>) {
   const { table, generatedOptionsMap: providerGeneratedOptionsMap } =
     useDataTable<TData>()
+  // With `autoOptions` off the options are never shown, so skip the row scan.
   const needsLocalGeneration =
-    showCounts !== true ||
-    dynamicCounts !== true ||
-    limitToFilteredRows !== true ||
-    includeColumns !== undefined ||
-    excludeColumns !== undefined ||
-    limitPerColumn !== undefined ||
-    mergeStrategy !== "preserve"
+    autoOptions &&
+    (showCounts !== true ||
+      dynamicCounts !== true ||
+      limitToFilteredRows !== true ||
+      includeColumns !== undefined ||
+      excludeColumns !== undefined ||
+      limitPerColumn !== undefined ||
+      mergeStrategy !== "preserve")
   const localGeneratedOptionsMap = useGeneratedOptions(
     table,
     needsLocalGeneration

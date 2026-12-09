@@ -102,4 +102,17 @@ describe("column DnD order", () => {
     drag("d", "b")
     expect(onChange).toHaveBeenCalledWith(["c", "d", "b", "a"])
   })
+
+  it("keeps a pinned column inside its pin segment", () => {
+    const onChange = renderWithOrder(["a", "b", "c", "d"], {
+      start: ["a"],
+      end: ["d"],
+    })
+    drag("a", "c")
+    drag("d", "b")
+    drag("b", "a")
+    expect(onChange).not.toHaveBeenCalled()
+    drag("c", "b")
+    expect(onChange).toHaveBeenCalledWith(["a", "c", "b", "d"])
+  })
 })

@@ -102,6 +102,8 @@ export function TableColumnDndProvider<TData extends RowData>({
     ...order.filter(id => !start.includes(id) && !end.includes(id)),
     ...end.filter(id => order.includes(id)),
   ]
+  const segmentOf = (id: string) =>
+    start.includes(id) ? "start" : end.includes(id) ? "end" : "center"
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -109,6 +111,9 @@ export function TableColumnDndProvider<TData extends RowData>({
       const oldIndex = fullOrder.indexOf(String(active.id))
       const newIndex = fullOrder.indexOf(String(over.id))
       if (oldIndex === -1 || newIndex === -1) return
+      // A column moves only within its pin segment, so a pinned id never lands
+      // among unpinned ones (and back mid-list once it is unpinned).
+      if (segmentOf(String(active.id)) !== segmentOf(String(over.id))) return
       onColumnOrderChange(arrayMove(fullOrder, oldIndex, newIndex))
     }
   }
