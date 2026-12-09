@@ -9,6 +9,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
 
+import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableGroupedRows } from "@/components/niko-table/components/data-table-grouped-rows"
@@ -22,6 +23,7 @@ import {
   DataTableHeader,
 } from "@/components/niko-table/core/data-table-structure"
 import {
+  DataTableVirtualizedBody,
   DataTableVirtualizedFlexHeader,
   DataTableVirtualizedHeader,
 } from "@/components/niko-table/core/data-table-virtualized-structure"
@@ -89,6 +91,165 @@ describe("column group headers (#394)", () => {
     })
     const groupCell = screen.getByText("Name").closest("th")
     expect(groupCell?.style.flexGrow).toBe("2")
+    expect(groupCell?.style.flexBasis).toBe("0px")
+  })
+})
+
+describe("sized column groups (#394)", () => {
+  type Row = {
+    id: string
+    first: string
+    last: string
+    age: number
+    city: string
+  }
+  const rows: Row[] = [
+    { id: "1", first: "Ada", last: "Lovelace", age: 36, city: "London" },
+  ]
+  const sized: DataTableColumnDef<Row>[] = [
+    {
+      id: "name",
+      header: "Name",
+      columns: [
+        { accessorKey: "first", header: "First", size: 300 },
+        { accessorKey: "last", header: "Last", size: 100 },
+      ],
+    },
+    { accessorKey: "age", header: "Age", size: 80 },
+    {
+      id: "where",
+      header: "Where",
+      columns: [{ accessorKey: "city", header: "City", size: 120 }],
+    },
+  ]
+  const colWidths = () =>
+    Array.from(document.querySelectorAll("colgroup > col")).map(
+      col => (col as HTMLElement).style.width,
+    )
+
+  it.each([
+    ["DataTableHeader", DataTableHeader],
+    ["DataTableVirtualizedHeader", DataTableVirtualizedHeader],
+  ])(
+    "%s sizes columns from the leaf row, not the group row",
+    async (_, Header) => {
+      await act(async () => {
+        render(
+          <DataTableRoot
+            data={rows}
+            columns={sized}
+            state={{ columnSizing: { last: 400 } }}
+          >
+            <DataTableColumnResize />
+            <DataTable>
+              <Header />
+            </DataTable>
+          </DataTableRoot>,
+        )
+      })
+      // First is the flex-fill column: no width, it takes the leftover.
+      expect(colWidths()).toEqual(["", "400px", "80px", "120px"])
+      expect(screen.getByText("Name").closest("th")?.style.width).toBe("")
+    },
+  )
+
+  it("an ungrouped table renders no colgroup", async () => {
+    await act(async () => {
+      render(
+        <DataTableRoot data={people} columns={[{ accessorKey: "age" }]}>
+          <DataTable>
+            <DataTableHeader />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+    expect(document.querySelector("colgroup")).toBeNull()
+  })
+
+  it("the virtualized width lock writes leaf widths to the columns", async () => {
+    await act(async () => {
+      render(
+        <DataTableRoot data={rows} columns={sized}>
+          <DataTable height={400}>
+            <DataTableVirtualizedHeader />
+            <DataTableVirtualizedBody estimateSize={40} />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+    // jsdom measures 0px, so each column locks at its `size`.
+    expect(colWidths()).toEqual(["300px", "100px", "80px", "120px"])
+  })
+
+  it("the flex header sizes a group from its sized leaves", async () => {
+    await act(async () => {
+      render(
+        <DataTableRoot data={rows} columns={sized}>
+          <DataTable>
+            <DataTableVirtualizedFlexHeader />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+    const name = screen.getByText("Name").closest("th")
+    expect([name?.style.flexGrow, name?.style.flexBasis]).toEqual([
+      "0",
+      "400px",
+    ])
+    const where = screen.getByText("Where").closest("th")
+    expect(where?.style.flexBasis).toBe("120px")
+  })
+
+  it("grouped columns get the auto filter function for their variant", async () => {
+    type Event = { id: string; title: string; date: Date; price: number }
+    const events: Event[] = [
+      { id: "1", title: "A", date: new Date(2026, 0, 15), price: 10 },
+      { id: "2", title: "B", date: new Date(2026, 2, 15), price: 50 },
+    ]
+    let filterFns: unknown[] = []
+    let matched = -1
+    function Probe() {
+      const { table } = useDataTable<Event>()
+      filterFns = ["date", "price"].map(
+        id => table.getColumn(id)?.columnDef.filterFn,
+      )
+      matched = table.getFilteredRowModel().rows.length
+      return null
+    }
+    await act(async () => {
+      render(
+        <DataTableRoot
+          data={events}
+          columns={[
+            { accessorKey: "title" },
+            {
+              id: "details",
+              header: "Details",
+              columns: [
+                { accessorKey: "date", meta: { variant: "dateRange" } },
+                { accessorKey: "price", meta: { variant: "range" } },
+              ],
+            },
+          ]}
+          config={{ enableFilters: true }}
+          state={{
+            columnFilters: [
+              {
+                id: "date",
+                value: [
+                  new Date(2026, 0, 1).getTime(),
+                  new Date(2026, 0, 31).getTime(),
+                ],
+              },
+            ],
+          }}
+        >
+          <Probe />
+        </DataTableRoot>,
+      )
+    })
+    expect(filterFns).toEqual(["dateRange", "numberRange"])
+    expect(matched).toBe(1)
   })
 })
 

@@ -74,73 +74,99 @@ export const DataTableHeader = React.memo(function DataTableHeader({
   // width (explicit `meta.flex`, else the first non-pinned data column).
   const flexColumnIds = resolveFlexColumnIds(table)
   const columnSizing = table.state.columnSizing
+  // More than one header row: `table-layout: fixed` takes widths from the
+  // first row, a group row, so size the columns from the leaf row (#394).
+  const leafHeaders =
+    headerGroups.length > 1 ? (headerGroups.at(-1)?.headers ?? []) : []
 
   return (
-    <TableHeader
-      className={cn(
-        sticky && "sticky top-0 z-30 bg-background",
-        // Ensure border is visible when sticky using pseudo-element
-        sticky &&
-          "after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-border",
-        className,
+    <>
+      {leafHeaders.length > 0 && (
+        <colgroup>
+          {leafHeaders.map(header => (
+            <col
+              key={header.id}
+              style={{
+                width: resolveColumnWidth(header.column, {
+                  resizing,
+                  isFlex: flexColumnIds.has(header.column.id),
+                  columnSizing,
+                  headerMinWidths,
+                }),
+              }}
+            />
+          ))}
+        </colgroup>
       )}
-    >
-      {headerGroups.map(headerGroup => (
-        <TableRow key={headerGroup.id}>
-          {headerGroup.headers.map(header => {
-            // A flex column has no explicit width — under `table-layout: fixed`
-            // it soaks up the leftover row width. Not drag-resizable.
-            const isFlex = flexColumnIds.has(header.column.id)
-            const headerStyle = {
-              width: resolveColumnWidth(header.column, {
-                resizing,
-                isFlex,
-                columnSizing,
-                headerMinWidths,
-              }),
-              ...getCommonPinningStyles(header.column, true),
-            }
+      <TableHeader
+        className={cn(
+          sticky && "sticky top-0 z-30 bg-background",
+          // Ensure border is visible when sticky using pseudo-element
+          sticky &&
+            "after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-border",
+          className,
+        )}
+      >
+        {headerGroups.map(headerGroup => (
+          <TableRow key={headerGroup.id}>
+            {headerGroup.headers.map(header => {
+              // A flex column has no explicit width — under `table-layout: fixed`
+              // it soaks up the leftover row width. Not drag-resizable.
+              const isFlex = flexColumnIds.has(header.column.id)
+              const headerStyle = {
+                // Group headers take their width from the <col>s they span.
+                width: header.subHeaders.length
+                  ? undefined
+                  : resolveColumnWidth(header.column, {
+                      resizing,
+                      isFlex,
+                      columnSizing,
+                      headerMinWidths,
+                    }),
+                ...getCommonPinningStyles(header.column, true),
+              }
 
-            return (
-              <TableHead
-                key={header.id}
-                colSpan={header.colSpan}
-                data-col-id={header.column.id}
-                style={headerStyle}
-                className={cn(
-                  header.column.getIsPinned() && "bg-background",
-                  // Anchor the absolute resize handle to the cell's right edge.
-                  resizing && "relative overflow-hidden",
-                )}
-              >
-                {header.isPlaceholder ? null : (
-                  <DataTableColumnHeaderRoot column={header.column}>
-                    {resizing &&
-                    typeof header.column.columnDef.header === "string" ? (
-                      <span className="inline-block max-w-full truncate">
-                        {header.column.columnDef.header}
-                      </span>
-                    ) : (
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )
-                    )}
-                  </DataTableColumnHeaderRoot>
-                )}
-                {resizing && header.column.getCanResize() && (
-                  <DataTableColumnResizeHandle
-                    header={header}
-                    isFlex={isFlex}
-                    setResizePreview={setColumnResizePreview}
-                  />
-                )}
-              </TableHead>
-            )
-          })}
-        </TableRow>
-      ))}
-    </TableHeader>
+              return (
+                <TableHead
+                  key={header.id}
+                  colSpan={header.colSpan}
+                  data-col-id={header.column.id}
+                  style={headerStyle}
+                  className={cn(
+                    header.column.getIsPinned() && "bg-background",
+                    // Anchor the absolute resize handle to the cell's right edge.
+                    resizing && "relative overflow-hidden",
+                  )}
+                >
+                  {header.isPlaceholder ? null : (
+                    <DataTableColumnHeaderRoot column={header.column}>
+                      {resizing &&
+                      typeof header.column.columnDef.header === "string" ? (
+                        <span className="inline-block max-w-full truncate">
+                          {header.column.columnDef.header}
+                        </span>
+                      ) : (
+                        flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )
+                      )}
+                    </DataTableColumnHeaderRoot>
+                  )}
+                  {resizing && header.column.getCanResize() && (
+                    <DataTableColumnResizeHandle
+                      header={header}
+                      isFlex={isFlex}
+                      setResizePreview={setColumnResizePreview}
+                    />
+                  )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+    </>
   )
 })
 

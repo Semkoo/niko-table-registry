@@ -95,8 +95,11 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
+  - Grouped columns keep their own widths, and dragging a column wider works with groups.
+  - Date and number columns inside a group now filter the right way.
 - **Grouped columns show up in the menus.** The [View menu](/examples/advanced-table), the Sort menu and the filter menus now list the columns inside a column group.
   - A sortable header inside a group now turns sorting on, as it does for a top-level column.
+  - These menus now list columns in the order the table shows them, so a reordered column moves in the menus too.
 - **Group rows count their rows.** With nested [grouping](/examples/grouping-table), a group row now shows how many rows it holds, not how many sub-groups.
   - Example: Eng with 5 people in 2 teams now reads "5 rows", not "2 rows".
 - **Faceted counts count each row once.** A row whose list repeats a value now adds 1 to that option's count, not 2. See [faceted filters](/examples/faceted-filter-table).
