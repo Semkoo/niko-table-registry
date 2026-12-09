@@ -327,7 +327,7 @@ export function TableViewDndMenu<TData extends RowData>({
             role="combobox"
             variant="outline"
             size="sm"
-            className="ml-auto hidden h-8 lg:flex"
+            className="ml-auto h-8"
           >
             <Settings2 />
             View
