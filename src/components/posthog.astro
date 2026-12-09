@@ -7,7 +7,7 @@ const apiHost = import.meta.env.PUBLIC_POSTHOG_HOST
 const isDev = import.meta.env.DEV
 ---
 
-<script is:inline define:vars={{ apiKey, apiHost, isDev }}>
+<script async is:inline define:vars={{ apiKey, apiHost, isDev }}>
   // POSTHOG_BROWSER_SNIPPET_START
   !(function (t, e) {
     var o, n, p, r
