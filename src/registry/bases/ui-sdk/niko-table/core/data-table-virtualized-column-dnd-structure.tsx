@@ -445,7 +445,10 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
-    enabled: !!scrollElement,
+    // Before the scroll box is known (server render, first client render),
+    // lay out the first rows anyway, so the table doesn't paint empty and
+    // then jump taller when the rows arrive.
+    initialRect: { width: 0, height: estimateSize },
     measureElement: measureRowWithExpansion,
     ...(scaled && { scrollMargin: -scaledScroll.shift }),
   })
@@ -523,11 +526,13 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
       lastFiredCountRef.current = null
       return
     }
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
     if (rows.length !== lastFiredCountRef.current) {
       lastFiredCountRef.current = rows.length
       onNearEnd()
     }
-  }, [isNearEnd, rows.length, onNearEnd])
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   const isClickable = !!onRowClick
 
