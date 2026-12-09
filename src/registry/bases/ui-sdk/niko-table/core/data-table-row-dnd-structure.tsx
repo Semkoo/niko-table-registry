@@ -233,7 +233,7 @@ export function DataTableDndBody<TData extends RowData>({
   // Hoisted: per-row find was O(rows × cols) per render despite stable column set.
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // `columns` keeps the memo in sync when consumers swap column sets —
     // `table` alone is too stable (TanStack reuses the same instance).

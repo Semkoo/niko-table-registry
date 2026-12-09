@@ -316,7 +316,7 @@ export function DataTableDndColumnBody<TData extends RowData>({
   // on the equivalent memo in `DataTableDndBody` above).
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // `columns` keeps the memo in sync when consumers swap column sets —
     // `table` alone is too stable (TanStack reuses the same instance).

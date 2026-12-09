@@ -108,6 +108,7 @@ export const DataTableVirtualizedHeader = React.memo(
               return (
                 <TableHead
                   key={header.id}
+                  colSpan={header.colSpan}
                   data-active-column={isActiveColumn ? "true" : undefined}
                   data-col-id={header.column.id}
                   // Pinned header cells stick with the body (same
@@ -236,6 +237,7 @@ export const DataTableVirtualizedFlexHeader = React.memo(
               return (
                 <TableHead
                   key={header.id}
+                  colSpan={header.colSpan}
                   data-col-id={header.column.id}
                   className={cn(
                     fixedWidth != null ? "shrink-0" : "min-w-0 flex-1",
@@ -246,6 +248,10 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                   )}
                   style={{
                     width: fixedWidth,
+                    // A group header grows as wide as the columns it spans (#394).
+                    // shortcut: exact only when those columns are flex too; sized
+                    // children need a summed width, add it when a flex table uses them.
+                    flexGrow: fixedWidth == null ? header.colSpan : undefined,
                     ...getCommonPinningStyles(header.column, true),
                   }}
                 >
@@ -584,7 +590,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // Hoist expand-column lookup above the virtualizer loop (was O(virtual_rows × cols) per frame).
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],

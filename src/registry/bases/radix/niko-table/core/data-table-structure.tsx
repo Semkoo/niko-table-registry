@@ -104,6 +104,7 @@ export const DataTableHeader = React.memo(function DataTableHeader({
             return (
               <TableHead
                 key={header.id}
+                colSpan={header.colSpan}
                 data-col-id={header.column.id}
                 style={headerStyle}
                 className={cn(
@@ -408,7 +409,7 @@ export function DataTableBody<TData extends RowData>({
   // `columns` is in deps because the table reference is too stable on its own.
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],

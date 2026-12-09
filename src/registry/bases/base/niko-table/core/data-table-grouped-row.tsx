@@ -125,6 +125,16 @@ DataTableGroupedRowCells.displayName = "DataTableGroupedRowCells"
  * produces a group. Internal — reached by composing `<DataTableGroupedRows>`
  * into a body, never imported directly by callers.
  */
+/** The rows a group holds: its leaf rows, not its sub-groups (#408). */
+function countGroupRows<TData extends RowData>(
+  row: DataTableRow<TData>,
+): number {
+  return row.subRows.reduce(
+    (count, sub) => count + (sub.getIsGrouped() ? countGroupRows(sub) : 1),
+    0,
+  )
+}
+
 export interface GroupedBodyRowProps<TData extends RowData = RowData> {
   row: DataTableRow<TData>
   displayIndex: number
@@ -192,7 +202,7 @@ export const GroupedBodyRow = React.memo(function GroupedBodyRow<
       row,
       groupValue,
       groupLabel,
-      count: row.subRows.length,
+      count: countGroupRows(row),
       isExpanded,
       toggle,
       displayIndex,
