@@ -94,6 +94,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **CSV export matches the columns you see.** Hidden columns are left out, and columns come out in the order on screen, pinned ones included. See [row selection](/examples/row-selection-table).
+- **CSV export writes every row.** Rows in collapsed groups and closed tree rows are exported, in the table's sort order.
+  - "Export selected" follows the sort too, and includes a selected child row whose parent is not selected.
+- **One bad date no longer stops a CSV export.** An invalid date is written as an empty cell.
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
   - Server-side pagination is unchanged.

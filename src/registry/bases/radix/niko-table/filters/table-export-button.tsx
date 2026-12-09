@@ -16,7 +16,7 @@ import type { RowData } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
 
-import type { DataTableInstance } from "../types"
+import type { DataTableInstance, DataTableRow } from "../types"
 /**
  * Escape a cell value for CSV output.
  * Handles strings, numbers, booleans, dates, arrays, null, and undefined.
@@ -73,7 +73,8 @@ export function escapeCsvValue(value: unknown): string {
   if (value === null || value === undefined) return ""
 
   if (value instanceof Date) {
-    return `"${value.toISOString()}"`
+    // `toISOString` throws on an invalid date, which would stop the export.
+    return Number.isNaN(value.getTime()) ? "" : `"${value.toISOString()}"`
   }
 
   if (Array.isArray(value)) {
@@ -154,10 +155,15 @@ export function exportTableToCSV<TData extends RowData>(
     useHeaderLabels = false,
   } = opts
 
-  // Data columns only: display columns (select, actions) have no value and
-  // would export as empty columns. Then drop the excluded ones.
-  const columns = table
-    .getAllLeafColumns()
+  // The visible columns in the order on screen (pinned start, middle, pinned
+  // end), so a hidden column never lands in the file. Data columns only:
+  // display columns (select, actions) have no value and would export as
+  // empty columns. Then drop the excluded ones.
+  const columns = [
+    ...table.getStartVisibleLeafColumns(),
+    ...table.getCenterVisibleLeafColumns(),
+    ...table.getEndVisibleLeafColumns(),
+  ]
     .filter(column => column.accessorFn !== undefined)
     .filter(column => !excludeColumns.includes(column.id as keyof TData))
 
@@ -177,11 +183,20 @@ export function exportTableToCSV<TData extends RowData>(
   // Column IDs for value lookup
   const columnIds = columns.map(column => column.id)
 
-  // Build data rows: every filtered, sorted row on every page, not just the
-  // current page (`getRowModel` is paginated)
-  const rows = onlySelected
-    ? table.getFilteredSelectedRowModel().rows
-    : table.getPrePaginatedRowModel().rows
+  // Build data rows: every filtered row on every page, in sort order, whatever
+  // is expanded. Walk the sorted model's tree (the expanded and paginated
+  // models leave out closed rows and other pages), keep each data row before
+  // its children, and skip group rows, which are not records.
+  const rows: DataTableRow<TData>[] = []
+  const collect = (level: DataTableRow<TData>[]) => {
+    for (const row of level) {
+      if (!row.getIsGrouped() && (!onlySelected || row.getIsSelected())) {
+        rows.push(row)
+      }
+      collect(row.subRows)
+    }
+  }
+  collect(table.getSortedRowModel().rows)
 
   const dataRows = rows.map(row =>
     columnIds.map(id => escapeCsvValue(row.getValue(id))).join(","),

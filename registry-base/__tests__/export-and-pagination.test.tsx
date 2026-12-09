@@ -1,6 +1,9 @@
 /**
  * - CSV export writes every filtered row (not the current page) and skips
  *   display columns that have no value.
+ * - It writes the visible columns in the order on screen (#390), every leaf
+ *   row whatever is expanded, in sort order, selected or not (#391), and an
+ *   invalid date as an empty cell (#392).
  * - The pager keeps a page size the table started with (e.g. from the URL)
  *   unless `defaultPageSize` is passed.
  */
@@ -14,8 +17,11 @@ import * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
+import { DataTableGroupedRows } from "@/components/niko-table/components/data-table-grouped-rows"
+import { DataTable } from "@/components/niko-table/core/data-table"
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import { DataTableBody } from "@/components/niko-table/core/data-table-structure"
 import {
   escapeCsvValue,
   exportTableToCSV,
@@ -29,10 +35,46 @@ const columns: DataTableColumnDef<Row>[] = [
   { accessorKey: "name", header: "Name" },
 ]
 
-function ExportProbe() {
+function ExportProbe({ onlySelected = false }: { onlySelected?: boolean }) {
   const { table } = useDataTable<Row>()
-  return <button onClick={() => exportTableToCSV(table)}>export</button>
+  return (
+    <button onClick={() => exportTableToCSV(table, { onlySelected })}>
+      export
+    </button>
+  )
 }
+
+/** Click the probe's button and return the CSV it would download. */
+async function exportedCsv() {
+  let blob: Blob | undefined
+  vi.spyOn(URL, "createObjectURL").mockImplementation(b => {
+    blob = b as Blob
+    return "blob:test"
+  })
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
+  await act(async () => screen.getByText("export").click())
+  return blob!.text()
+}
+
+type Staff = { id: string; dept: string; name: string; secret: string }
+const staff: Staff[] = [
+  { id: "1", dept: "Eng", name: "C", secret: "x" },
+  { id: "2", dept: "Ops", name: "A", secret: "y" },
+  { id: "3", dept: "Eng", name: "B", secret: "z" },
+]
+const staffColumns: DataTableColumnDef<Staff>[] = [
+  { accessorKey: "dept", header: "Dept" },
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "secret", header: "Secret" },
+]
+
+type TreeNode = { id: string; name: string; children?: TreeNode[] }
+const tree: TreeNode[] = [
+  { id: "p", name: "Parent", children: [{ id: "c", name: "Child" }] },
+]
+const treeColumns: DataTableColumnDef<TreeNode>[] = [
+  { accessorKey: "name", header: "Name" },
+]
 
 function PageSizeProbe() {
   const { table } = useDataTable<Row>()
@@ -124,6 +166,102 @@ describe("CSV export", () => {
     await act(async () => screen.getByText("export").click())
 
     expect(await blob!.text()).toBe("name\nA\nB\nC\nD\nE")
+  })
+
+  it("exports the visible columns in the order on screen", async () => {
+    render(
+      <DataTableRoot
+        data={staff}
+        columns={staffColumns}
+        getRowId={r => r.id}
+        initialState={{
+          columnVisibility: { secret: false },
+          columnOrder: ["name", "dept", "secret"],
+          columnPinning: { start: [], end: ["name"] },
+        }}
+      >
+        <ExportProbe />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe("dept,name\nEng,C\nOps,A\nEng,B")
+  })
+
+  it("exports the rows of collapsed groups, not the group rows", async () => {
+    render(
+      <DataTableRoot
+        data={staff}
+        columns={staffColumns}
+        getRowId={r => r.id}
+        initialState={{
+          grouping: ["dept"],
+          sorting: [{ id: "name", desc: false }],
+        }}
+        config={{ enableSorting: true }}
+      >
+        <DataTable>
+          <DataTableBody>
+            <DataTableGroupedRows />
+          </DataTableBody>
+        </DataTable>
+        <ExportProbe />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe(
+      "dept,name,secret\nEng,B,z\nEng,C,x\nOps,A,y",
+    )
+  })
+
+  it("exports the children of collapsed tree rows", async () => {
+    render(
+      <DataTableRoot
+        data={tree}
+        columns={treeColumns}
+        getRowId={r => r.id}
+        getSubRows={r => r.children}
+      >
+        <ExportProbe />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe("name\nParent\nChild")
+  })
+
+  it("exports the selected rows in sort order", async () => {
+    render(
+      <DataTableRoot
+        data={staff}
+        columns={staffColumns}
+        getRowId={r => r.id}
+        initialState={{
+          sorting: [{ id: "name", desc: false }],
+          rowSelection: { "1": true, "2": true, "3": true },
+        }}
+        config={{ enableSorting: true }}
+      >
+        <ExportProbe onlySelected />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe(
+      "dept,name,secret\nOps,A,y\nEng,B,z\nEng,C,x",
+    )
+  })
+
+  it("exports a selected child whose parent is not selected", async () => {
+    render(
+      <DataTableRoot
+        data={tree}
+        columns={treeColumns}
+        getRowId={r => r.id}
+        getSubRows={r => r.children}
+        initialState={{ rowSelection: { c: true } }}
+      >
+        <ExportProbe onlySelected />
+      </DataTableRoot>,
+    )
+    expect(await exportedCsv()).toBe("name\nChild")
+  })
+
+  it("writes an invalid date as an empty cell", () => {
+    expect(escapeCsvValue(new Date("nope"))).toBe("")
   })
 
   it("quotes a lone carriage return", () => {
