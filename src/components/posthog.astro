@@ -2,16 +2,12 @@
 // PostHog analytics snippet.
 // Uses is:inline so Astro leaves the script untouched; call sites reach the
 // client through `window.posthog`.
+const apiKey = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN
+const apiHost = import.meta.env.PUBLIC_POSTHOG_HOST
+const isDev = import.meta.env.DEV
 ---
 
-<script
-  is:inline
-  define:vars={{
-    apiKey: import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN,
-    apiHost: import.meta.env.PUBLIC_POSTHOG_HOST,
-    isDev: import.meta.env.DEV,
-  }}
->
+<script is:inline define:vars={{ apiKey, apiHost, isDev }}>
   // POSTHOG_BROWSER_SNIPPET_START
   !(function (t, e) {
     var o, n, p, r
