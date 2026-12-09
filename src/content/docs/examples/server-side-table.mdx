@@ -224,12 +224,15 @@ const menuFilters = useMemo(() => {
 
 See `handleMenuFiltersChange` in the example for the ~30-line router built on `processFiltersForLogic`.
 
-On the server, read the rules in `globalFilter` like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. Skip rules with no value, split the rest at each OR, and keep a row when every rule in one group matches:
+On the server, read the rules in `globalFilter` like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. Skip rules with no value, split the rest at each OR, and keep a row when every rule in one group matches. A payload whose top-level `joinOperator` is `"or"` ORs every rule:
 
 ```ts showLineNumbers
+const allOr = globalFilter.joinOperator === "or"
 const groups: ExtendedColumnFilter<Product>[][] = []
 for (const filter of getValidFilters(globalFilter.filters)) {
-  if (groups.length === 0 || filter.joinOperator === "or") groups.push([])
+  if (groups.length === 0 || allOr || filter.joinOperator === "or") {
+    groups.push([])
+  }
   groups[groups.length - 1]!.push(filter)
 }
 const rows = products.filter(

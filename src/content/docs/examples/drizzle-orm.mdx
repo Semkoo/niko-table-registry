@@ -111,6 +111,8 @@ export type ProductQuery = {
   sorting: SortingState
   search: string | { filters: MenuFilter[]; joinOperator: "or" | "mixed" }
   columnFilters: ColumnFiltersState
+  /** The browser's IANA time zone: date filters match its calendar days. */
+  timeZone: string
 }
 
 /** ExtendedColumnFilter as it arrives over the wire (filterId optional). */
@@ -175,29 +177,68 @@ function hasValue(filter: MenuFilter): boolean {
   return values.length > 0 && values.every(v => v !== "" && v != null)
 }
 
-/** The next calendar midnight (a day is 23 or 25 hours when the clocks change). */
-function nextDay(day: Date): Date {
-  const next = new Date(day)
-  next.setDate(next.getDate() + 1)
-  return next
+/** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
+function zoneOffset(time: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(time)
+  const part = (type: string) =>
+    Number(parts.find(p => p.type === type)?.value)
+  const clock = Date.UTC(
+    part("year"),
+    part("month") - 1,
+    part("day"),
+    part("hour"),
+    part("minute"),
+    part("second"),
+  )
+  return clock - Math.floor(time / 1000) * 1000
+}
+
+/**
+ * Midnight that starts the calendar day `time` falls on in the user's
+ * `timeZone`, `days` days later. Calendar days, not 24 hours: a day is 23 or
+ * 25 hours when the clocks change.
+ */
+function startOfDay(time: number, timeZone: string, days = 0): Date {
+  const clock = new Date(time + zoneOffset(time, timeZone))
+  const midnight = Date.UTC(
+    clock.getUTCFullYear(),
+    clock.getUTCMonth(),
+    clock.getUTCDate() + days,
+  )
+  // The offset at that midnight: guess with the offset at UTC midnight, then check.
+  const guess = midnight - zoneOffset(midnight, timeZone)
+  return new Date(midnight - zoneOffset(guess, timeZone))
 }
 
 /**
  * A menu rule on a timestamp column. The menu sends millisecond timestamps
- * as strings and, like the client, compares whole calendar days.
+ * as strings and, like the client, compares whole calendar days in the
+ * user's time zone.
  */
 function menuDateFilterToSql(
   column: AnyPgColumn,
   filter: MenuFilter,
+  timeZone: string,
 ): SQL | undefined {
   // These need no date: a saved rule may carry an empty list.
   if (filter.operator === "empty") return isNull(column)
   if (filter.operator === "not.empty") return not(isNull(column))
 
-  const days = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(value => new Date(Number(value)))
-  const first = days[0]!
-  const last = days[days.length - 1]!
-  const onDay = and(gte(column, first), lt(column, nextDay(first)))!
+  const times = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(Number)
+  if (times.some(isNaN)) return undefined
+  const first = startOfDay(times[0]!, timeZone)
+  const afterFirst = startOfDay(times[0]!, timeZone, 1)
+  const afterLast = startOfDay(times[times.length - 1]!, timeZone, 1)
+  const onDay = and(gte(column, first), lt(column, afterFirst))!
 
   switch (filter.operator) {
     case "eq":
@@ -205,25 +246,26 @@ function menuDateFilterToSql(
     case "neq":
       return not(onDay)
     case "gt":
-      return gte(column, nextDay(first))
+      return gte(column, afterFirst)
     case "gte":
       return gte(column, first)
     case "lt":
       return lt(column, first)
     case "lte":
-      return lt(column, nextDay(first))
+      return lt(column, afterFirst)
     case "between":
-      return and(gte(column, first), lt(column, nextDay(last)))
+      return and(gte(column, first), lt(column, afterLast))
     default:
       return undefined
   }
 }
 
 /** One advanced-filter-menu rule → SQL condition. */
-function menuFilterToSql(filter: MenuFilter): SQL | undefined {
+function menuFilterToSql(filter: MenuFilter, timeZone: string): SQL | undefined {
   const column = columnMap[filter.id]
   if (!column || !hasValue(filter)) return undefined
-  if (filter.id === "releaseDate") return menuDateFilterToSql(column, filter)
+  if (filter.id === "releaseDate")
+    return menuDateFilterToSql(column, filter, timeZone)
   const value = filter.value
 
   switch (filter.operator) {
@@ -261,7 +303,11 @@ function menuFilterToSql(filter: MenuFilter): SQL | undefined {
 }
 
 /** One columnFilters entry (widget value OR menu filter) → SQL condition. */
-function columnFilterToSql(id: string, value: unknown): SQL | undefined {
+function columnFilterToSql(
+  id: string,
+  value: unknown,
+  timeZone: string,
+): SQL | undefined {
   // advanced filter menu entries carry an `operator`
   if (
     value &&
@@ -269,19 +315,31 @@ function columnFilterToSql(id: string, value: unknown): SQL | undefined {
     !Array.isArray(value) &&
     "operator" in value
   ) {
-    return menuFilterToSql(value as MenuFilter)
+    return menuFilterToSql(value as MenuFilter, timeZone)
   }
 
   const column = columnMap[id]
   if (!column || value == null || value === "") return undefined
 
-  // single date filter: bare ms timestamp → match the calendar day
+  // single date filter: bare ms timestamp → match its whole calendar day
   if (typeof value === "number" && id === "releaseDate") {
-    const day = new Date(value)
-    return and(gte(column, day), lt(column, nextDay(day)))
+    return and(
+      gte(column, startOfDay(value, timeZone)),
+      lt(column, startOfDay(value, timeZone, 1)),
+    )
   }
 
-  // [min, max] tuple from slider / date-range filters (null = open-ended)
+  // [from, to] from the date-range picker: whole days, both ends kept
+  // (null = open-ended)
+  if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
+    const [from, to] = value.map(v => (v == null || v === "" ? NaN : Number(v)))
+    return and(
+      isNaN(from!) ? undefined : gte(column, startOfDay(from!, timeZone)),
+      isNaN(to!) ? undefined : lt(column, startOfDay(to!, timeZone, 1)),
+    )
+  }
+
+  // [min, max] tuple from slider filters (null = open-ended)
   if (
     Array.isArray(value) &&
     value.length === 2 &&
@@ -342,14 +400,18 @@ export function buildWhere(
       if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
     }
     conditions.push(
-      or(...groups.map(group => and(...group.map(menuFilterToSql)))),
+      or(
+        ...groups.map(group =>
+          and(...group.map(rule => menuFilterToSql(rule, query.timeZone))),
+        ),
+      ),
     )
   }
 
   // AND logic: every columnFilters entry must match
   for (const filter of query.columnFilters) {
     if (filter.id === excludeColumnId) continue
-    conditions.push(columnFilterToSql(filter.id, filter.value))
+    conditions.push(columnFilterToSql(filter.id, filter.value, query.timeZone))
   }
 
   const defined = conditions.filter(Boolean) as SQL[]
@@ -365,6 +427,8 @@ export function buildOrderBy(query: ProductQuery): SQL[] {
 ```
 
 > **Serialization note:** date filters send **millisecond timestamps** (numbers), which survive JSON. For `timestamp` columns, convert them to `Date` at the boundary (`toColumnValue`).
+
+> **Time zones:** a picked day is a calendar day where the user is, and the server may run in another zone. The request carries the browser's zone (`timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone`), and `startOfDay` finds that zone's midnights, so "is Mar 8" covers the whole of Mar 8 even on a 23-hour or 25-hour day.
 
 ## 5. Facets: grouped counts with the column's own filter excluded
 
@@ -445,6 +509,7 @@ In production, validate `query` before you trust it (zod works well):
 
 - Cap `pageSize`.
 - Allowlist the sortable and filterable column ids. The `columnMap` lookup already drops unknown ids.
+- Check `timeZone` is a real zone (`Intl.supportedValuesOf("timeZone")`); an unknown one makes `Intl.DateTimeFormat` throw.
 
 ## 7. Point the example at it
 
@@ -454,7 +519,11 @@ In the [Server-Side Table](/examples/server-side-table) example, delete the `MOC
 async function fetchProducts(query: ProductQuery): Promise<ProductQueryResult> {
   const res = await fetch("/api/products", {
     method: "POST",
-    body: JSON.stringify(query),
+    // date filters match calendar days in the user's time zone
+    body: JSON.stringify({
+      ...query,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
   })
   if (!res.ok) throw new Error("Failed to fetch products")
   const result = await res.json()
