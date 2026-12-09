@@ -63,14 +63,14 @@ describe("generated filter options", () => {
       const view = render(table(firstRow))
       await openStatusOptions(kind, user)
       expect(
-        await screen.findByRole("option", { name: /active/i }),
+        await screen.findByRole("option", { name: /^active/i }),
       ).toBeTruthy()
       expect(meta.options).toBeUndefined()
 
       await act(async () => view.rerender(table(bothRows)))
 
       await waitFor(() =>
-        expect(screen.getByRole("option", { name: /inactive/i })).toBeTruthy(),
+        expect(screen.getByRole("option", { name: /^inactive/i })).toBeTruthy(),
       )
       expect(meta.options).toBeUndefined()
     },
@@ -138,10 +138,10 @@ describe("generated filter options", () => {
 
       await openStatusOptions(kind, user)
       expect(
-        (await screen.findAllByRole("option", { name: /active/i })).length,
+        (await screen.findAllByRole("option", { name: /^active/i })).length,
       ).toBeGreaterThan(0)
       expect(
-        (await screen.findAllByRole("option", { name: /inactive/i })).length,
+        (await screen.findAllByRole("option", { name: /^inactive/i })).length,
       ).toBeGreaterThan(0)
     },
   )
@@ -167,10 +167,10 @@ describe("generated filter options", () => {
 
       await openStatusOptions(kind, user)
       expect(
-        (await screen.findAllByRole("option", { name: /active/i })).length,
+        (await screen.findAllByRole("option", { name: /^active/i })).length,
       ).toBeGreaterThan(0)
       expect(
-        (await screen.findAllByRole("option", { name: /inactive/i })).length,
+        (await screen.findAllByRole("option", { name: /^inactive/i })).length,
       ).toBeGreaterThan(0)
     },
   )

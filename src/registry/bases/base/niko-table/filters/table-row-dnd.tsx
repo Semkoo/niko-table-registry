@@ -138,6 +138,40 @@ export interface TableDraggableRowProps<TData extends RowData> extends Omit<
   ref?: React.Ref<HTMLTableRowElement>
 }
 
+type TableRowDragHandleContextValue = Pick<
+  ReturnType<typeof useSortable>,
+  "attributes" | "listeners" | "setActivatorNodeRef"
+> & {
+  rowId: string
+}
+
+const missingTableRowDragHandleContext = Symbol(
+  "missingTableRowDragHandleContext",
+)
+const TableRowDragHandleContext = React.createContext<
+  TableRowDragHandleContextValue | typeof missingTableRowDragHandleContext
+>(missingTableRowDragHandleContext)
+
+export interface TableRowDragHandleContextProviderProps extends TableRowDragHandleContextValue {
+  children: React.ReactNode
+}
+
+export function TableRowDragHandleContextProvider({
+  rowId,
+  attributes,
+  listeners,
+  setActivatorNodeRef,
+  children,
+}: TableRowDragHandleContextProviderProps) {
+  return (
+    <TableRowDragHandleContext.Provider
+      value={{ rowId, attributes, listeners, setActivatorNodeRef }}
+    >
+      {children}
+    </TableRowDragHandleContext.Provider>
+  )
+}
+
 export function TableDraggableRow<TData extends RowData>({
   row,
   displayIndex = row.index,
@@ -148,7 +182,15 @@ export function TableDraggableRow<TData extends RowData>({
   style: styleProp,
   ...rest
 }: TableDraggableRowProps<TData>) {
-  const { transform, transition, setNodeRef, isDragging } = useSortable({
+  const {
+    transform,
+    transition,
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    isDragging,
+  } = useSortable({
     id: row.id,
   })
 
@@ -170,17 +212,21 @@ export function TableDraggableRow<TData extends RowData>({
   }
 
   return (
-    <TableRow
-      {...rest}
-      ref={setRefs}
-      style={{ ...styleProp, ...style }}
-      data-row-index={displayIndex}
-      data-row-id={row.id}
-      data-state={row.getIsSelected() && "selected"}
-      className={cn(isDragging && "bg-muted/50", className)}
+    <TableRowDragHandleContext.Provider
+      value={{ rowId: row.id, attributes, listeners, setActivatorNodeRef }}
     >
-      {children}
-    </TableRow>
+      <TableRow
+        {...rest}
+        ref={setRefs}
+        style={{ ...styleProp, ...style }}
+        data-row-index={displayIndex}
+        data-row-id={row.id}
+        data-state={row.getIsSelected() && "selected"}
+        className={cn(isDragging && "bg-muted/50", className)}
+      >
+        {children}
+      </TableRow>
+    </TableRowDragHandleContext.Provider>
   )
 }
 
@@ -200,17 +246,26 @@ export function TableRowDragHandle({
   rowId,
   className,
 }: TableRowDragHandleProps) {
-  const { attributes, listeners } = useSortable({
-    id: rowId,
-  })
+  const dragContext = React.useContext(TableRowDragHandleContext)
+  if (dragContext === missingTableRowDragHandleContext) {
+    throw new Error(
+      "TableRowDragHandle must be rendered inside TableDraggableRow or a virtualized draggable row.",
+    )
+  }
+  if (dragContext.rowId !== rowId) {
+    throw new Error(
+      `TableRowDragHandle rowId "${rowId}" does not match the draggable row "${dragContext.rowId}".`,
+    )
+  }
 
   return (
     <Button
       variant="ghost"
       size="icon"
       className={cn("size-8 cursor-grab active:cursor-grabbing", className)}
-      {...attributes}
-      {...listeners}
+      ref={dragContext.setActivatorNodeRef}
+      {...dragContext.attributes}
+      {...dragContext.listeners}
     >
       <GripVertical className="size-4 text-muted-foreground" />
       <span className="sr-only">Drag to reorder</span>

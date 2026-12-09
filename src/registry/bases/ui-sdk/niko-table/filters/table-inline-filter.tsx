@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/select"
 import {
   createFilterId,
+  getCompatibleFilterValueForOperator,
   getDefaultFilterOperator,
   getFilterOperators,
 } from "../lib/data-table"
@@ -644,11 +645,7 @@ function TableInlineFilterItem<TData extends RowData>({
           const operator = value as FilterOperator
           onFilterUpdate(filter.filterId, {
             operator,
-            value:
-              operator === FILTER_OPERATORS.EMPTY ||
-              operator === FILTER_OPERATORS.NOT_EMPTY
-                ? ""
-                : filter.value,
+            value: getCompatibleFilterValueForOperator(operator, filter.value),
           })
         }}
       >
@@ -1097,7 +1094,7 @@ function onFilterInputRender<TData extends RowData>({
                         toISODate(new Date(Number(dateValue[0]))) ?? "",
                         toISODate(new Date(Number(dateValue[1]))) ?? "",
                       ]
-                    : [toISODate(new Date()) ?? "", toISODate(new Date()) ?? ""]
+                    : null
                 }
                 // UI SDK reports a range only once both ends are picked.
                 onValueChange={value => {

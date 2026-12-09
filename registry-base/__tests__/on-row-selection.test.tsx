@@ -16,7 +16,16 @@ const data: Row[] = [
   { id: "a", name: "A", children: [{ id: "a1", name: "A1" }] },
   { id: "b", name: "B" },
 ]
+type TreeRow = { name: string; children?: TreeRow[] }
+const treeData: TreeRow[] = [
+  { name: "A", children: [{ name: "A1" }] },
+  { name: "B", children: [{ name: "B1" }] },
+  { name: "C" },
+]
 const columns: DataTableColumnDef<Row>[] = [
+  { accessorKey: "name", header: "Name" },
+]
+const treeColumns: DataTableColumnDef<TreeRow>[] = [
   { accessorKey: "name", header: "Name" },
 ]
 
@@ -161,4 +170,66 @@ test("getRowId added after mount, with new data in the same render", () => {
   const { rerender } = render(<Parent byName={false} />)
   rerender(<Parent byName />)
   expect(screen.getByText("C")).toBeTruthy()
+})
+
+test("tree rows without id get parent-scoped fallback row ids", () => {
+  function RowIds() {
+    const { table } = useDataTable<TreeRow>()
+    return (
+      <p>
+        {table
+          .getCoreRowModel()
+          .flatRows.map(r => r.id)
+          .join(",")}
+      </p>
+    )
+  }
+
+  render(
+    <DataTableRoot
+      data={treeData}
+      columns={treeColumns}
+      getSubRows={r => r.children}
+    >
+      <RowIds />
+    </DataTableRoot>,
+  )
+
+  expect(screen.getByText("0,0.0,1,1.0,2")).toBeTruthy()
+})
+
+test("selecting a tree sub-row without id only selects that row", () => {
+  const onRowSelection = vi.fn()
+
+  function SelectTreeRow({ id }: { id: string }) {
+    const { table } = useDataTable<TreeRow>()
+    return (
+      <button onClick={() => table.getRow(id, true).toggleSelected(true)}>
+        select {id}
+      </button>
+    )
+  }
+
+  function Parent() {
+    const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
+      {},
+    )
+    return (
+      <DataTableRoot
+        data={treeData}
+        columns={treeColumns}
+        getSubRows={r => r.children}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection }}
+        onRowSelectionChange={setRowSelection}
+        onRowSelection={onRowSelection}
+      >
+        <SelectTreeRow id="1.0" />
+      </DataTableRoot>
+    )
+  }
+
+  render(<Parent />)
+  act(() => screen.getByText("select 1.0").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ name: "B1" }])
 })

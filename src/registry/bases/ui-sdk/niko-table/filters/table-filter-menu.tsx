@@ -63,6 +63,7 @@ import { dataTableConfig } from "../config/data-table"
 import {
   createFilterId,
   expandMergedEqualityFilters,
+  getCompatibleFilterValueForOperator,
   getDefaultFilterOperator,
   getFilterOperators,
 } from "../lib/data-table"
@@ -1097,8 +1098,10 @@ function FilterFacetedSelect<TData extends RowData>({
       ? filter.value
       : undefined
 
-  // Resolve options: prefer the fresh precomputed batch, then static
-  // meta.options, and only then fall back to per-column generation.
+  // Resolve options: "preserve" (the default) keeps non-empty meta.options;
+  // otherwise the fresh precomputed batch wins, then meta.options, then
+  // per-column generation. meta.options: [] counts as no options. Generated
+  // options are never written back into columnDef.
   const precomputed = React.useContext(PrecomputedOptionsContext)
   const precomputedOptions = precomputed?.options
   const mergeStrategy =
@@ -1112,13 +1115,15 @@ function FilterFacetedSelect<TData extends RowData>({
     table,
     needsPerColumnGeneration ? column.id : "__noop__",
   )
-  const generatedOptions = precomputedOptions?.[column.id] ?? perColumnGenerated
+  const generatedOptions = precomputedOptions?.[column.id]?.length
+    ? precomputedOptions[column.id]!
+    : perColumnGenerated
   const options =
     mergeStrategy === "preserve" && staticOptions
       ? staticOptions
-      : precomputedOptions?.[column.id]?.length
-        ? precomputedOptions[column.id]
-        : staticOptions ?? generatedOptions
+      : generatedOptions.length || !staticOptions
+        ? generatedOptions
+        : staticOptions
 
   return (
     <Faceted
@@ -1262,7 +1267,7 @@ function FilterDatePicker<TData extends RowData>({
                     toISODate(new Date(Number(dateValue[0]))) ?? "",
                     toISODate(new Date(Number(dateValue[1]))) ?? "",
                   ]
-                : [toISODate(new Date()) ?? "", toISODate(new Date()) ?? ""]
+                : null
             }
             // UI SDK reports a range only once both ends are picked.
             onValueChange={value => {
@@ -1562,11 +1567,7 @@ function FilterOperatorSelector<TData extends RowData>({
         const operator = value as FilterOperator
         onFilterUpdate(filter.filterId, {
           operator,
-          value:
-            operator === FILTER_OPERATORS.EMPTY ||
-            operator === FILTER_OPERATORS.NOT_EMPTY
-              ? ""
-              : filter.value,
+          value: getCompatibleFilterValueForOperator(operator, filter.value),
         })
       }}
     >
