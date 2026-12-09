@@ -1,5 +1,9 @@
 {
   "name": "niko-table-registry",
   "compatibility_date": "2026-02-06",
-  "pages_build_output_dir": "./dist"
+  "pages_build_output_dir": "./dist",
+  "vars": {
+    "PUBLIC_POSTHOG_PROJECT_TOKEN": "phc_n6otWpVKULbGeBgn3vTZ3CLLBxMDcqw2hW4UKUMERNa3",
+    "PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"
+  }
 }
