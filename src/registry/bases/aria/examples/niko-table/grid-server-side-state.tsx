@@ -311,9 +311,15 @@ export default function GridServerSideExample() {
   const hasMore = loaded.length < total
 
   // Next chunk — wired to the virtualized body's onNearEnd below, so rows
-  // stream in before the user reaches the bottom
+  // stream in before the user reaches the bottom.
+  // A chunk and a Save never overlap: a delete committing mid-request shifts
+  // the server's rows under the offset and the page skips one. A chunk asked
+  // for during a Save waits for it (below); Save is disabled while fetching.
+  const isSaving = save.phase === "saving"
+  const loadAfterSave = React.useRef(false)
   const loadMore = React.useCallback(async () => {
-    if (isFetching || isLoading || !hasMore) return
+    if (isSaving) loadAfterSave.current = true
+    if (isFetching || isLoading || isSaving || !hasMore) return
     setIsFetching(true)
     try {
       const result = await fetchEmployees({
@@ -329,7 +335,14 @@ export default function GridServerSideExample() {
     } finally {
       setIsFetching(false)
     }
-  }, [isFetching, isLoading, hasMore, loaded])
+  }, [isFetching, isLoading, isSaving, hasMore, loaded])
+
+  // Run the chunk held back by a Save, against the saved rows.
+  React.useEffect(() => {
+    if (isSaving || !loadAfterSave.current) return
+    loadAfterSave.current = false
+    void loadMore()
+  }, [isSaving, loadMore])
 
   /**
    * Sync server rows into the grid WITHOUT losing unsaved edits:
@@ -467,12 +480,10 @@ export default function GridServerSideExample() {
                 size="sm"
                 onPress={onSave}
                 isDisabled={
-                  !changes.isDirty ||
-                  invalidCount > 0 ||
-                  save.phase === "saving"
+                  !changes.isDirty || invalidCount > 0 || isSaving || isFetching
                 }
               >
-                {save.phase === "saving" ? (
+                {isSaving ? (
                   <Loader2
                     className="mr-1 size-3.5 animate-spin"
                     aria-hidden="true"

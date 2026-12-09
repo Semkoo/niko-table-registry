@@ -1,14 +1,16 @@
 /**
- * #413: the next chunk's offset counted locally added rows, so after adding
- * and saving a row the grid skipped a server row and later showed the new
- * row twice. Every server row must load exactly once.
+ * The server grid example must load every server row exactly once.
+ * #413: the next chunk's offset counted locally added rows.
+ * #444: a chunk requested while a Save deleted a row skipped a server row.
+ * Each test imports a fresh module, so its mock database starts at 400 rows.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
 
-import GridServerSideExample from "@/registry/bases/base/examples/niko-table/grid-server-side-state"
-
-beforeEach(() => vi.useFakeTimers())
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.resetModules()
+})
 afterEach(() => vi.useRealTimers())
 
 const ROW = 37
@@ -17,7 +19,9 @@ const tick = (ms: number) =>
     await vi.advanceTimersByTimeAsync(ms)
   })
 
-test("add a row, save, then scroll: no skipped and no duplicate rows", async () => {
+async function setup() {
+  const { default: GridServerSideExample } =
+    await import("@/registry/bases/base/examples/niko-table/grid-server-side-state")
   const { container } = render(<GridServerSideExample />)
   await tick(500)
 
@@ -46,11 +50,13 @@ test("add a row, save, then scroll: no skipped and no duplicate rows", async () 
       .map(c => c.slice(0, c.lastIndexOf(":")))
   const cell = (id: string) =>
     container.querySelector(`[data-cell="${id}"]`) as HTMLElement
-  const typeInto = async (id: string, text: string) => {
+  const selectCell = (id: string) =>
     act(() => {
       fireEvent.mouseDown(cell(id), { button: 0 })
       fireEvent.mouseUp(window)
     })
+  const typeInto = async (id: string, text: string) => {
+    selectCell(id)
     act(() => {
       fireEvent.keyDown(cell(id), { key: text[0] })
     })
@@ -63,36 +69,96 @@ test("add a row, save, then scroll: no skipped and no duplicate rows", async () 
     })
     await tick(0)
   }
+  const save = () =>
+    act(async () => screen.getByRole("button", { name: /Save/ }).click())
+
+  const loadAll = async () => {
+    for (let i = 0; i < 20; i++) {
+      await scrollTo(1_000_000)
+      await tick(500)
+    }
+  }
+  /** Walks the list top to bottom; fails on a duplicate id in one view. */
+  const allIds = async (rows: number) => {
+    const seen = new Set<string>()
+    for (let y = 0; y <= (rows + 1) * ROW; y += 5 * ROW) {
+      await scrollTo(y)
+      const ids = renderedIds()
+      expect(new Set(ids).size).toBe(ids.length)
+      ids.forEach(id => seen.add(id))
+    }
+    return seen
+  }
+  return {
+    container,
+    scrollTo,
+    renderedIds,
+    cell,
+    selectCell,
+    typeInto,
+    save,
+    loadAll,
+    allIds,
+  }
+}
+
+const serverIds = (except: string[] = []) =>
+  Array.from({ length: 400 }, (_, i) => `emp-${i + 1}`).filter(
+    id => !except.includes(id),
+  )
+
+test("add a row, save, then scroll: no skipped and no duplicate rows", async () => {
+  const g = await setup()
 
   // Add one row; it lands after the 50 loaded rows.
   await act(async () => screen.getAllByText("Add row")[0]!.click())
-  await scrollTo(51 * ROW)
-  const newRow = renderedIds().find(id => !id.startsWith("emp-"))
+  await g.scrollTo(51 * ROW)
+  const newRow = g.renderedIds().find(id => !id.startsWith("emp-"))
   expect(newRow).toBeDefined()
-  await typeInto(`${newRow}:name`, "New Person")
-  await typeInto(`${newRow}:email`, "new@acme.io")
-  await act(async () => screen.getByRole("button", { name: /Save/ }).click())
+  await g.typeInto(`${newRow}:name`, "New Person")
+  await g.typeInto(`${newRow}:email`, "new@acme.io")
+  // #444: Save waits while a chunk loads (scrolling there requested one).
+  expect(document.body.textContent).toMatch(/Loading more rows/)
+  const saveButton = screen.getByRole("button", { name: /Save/ })
+  expect((saveButton as HTMLButtonElement).disabled).toBe(true)
+  await tick(500)
+  expect((saveButton as HTMLButtonElement).disabled).toBe(false)
+  await g.save()
   await tick(700)
   expect(screen.getByText(/Saved 1 change/)).toBeTruthy()
 
-  // Scroll to the end until every chunk has loaded.
-  for (let i = 0; i < 20; i++) {
-    await scrollTo(1_000_000)
-    await tick(500)
-  }
+  await g.loadAll()
   expect(screen.getByText(/401 of 401 rows loaded/)).toBeTruthy()
-
-  // Walk the list top to bottom: every server row once, no duplicates.
-  const seen = new Set<string>()
-  for (let y = 0; y <= 402 * ROW; y += 5 * ROW) {
-    await scrollTo(y)
-    const ids = renderedIds()
-    expect(new Set(ids).size).toBe(ids.length)
-    ids.forEach(id => seen.add(id))
-  }
-  const missing = Array.from({ length: 400 }, (_, i) => `emp-${i + 1}`).filter(
-    id => !seen.has(id),
-  )
-  expect(missing).toEqual([])
+  const seen = await g.allIds(401)
+  expect(serverIds().filter(id => !seen.has(id))).toEqual([])
   expect(seen.size).toBe(401)
+}, 30_000)
+
+test("a chunk requested while a delete is saving still loads every row once", async () => {
+  const g = await setup()
+
+  // Delete emp-1 through the row menu, then save (the server commits at 600ms).
+  g.selectCell("emp-1:name")
+  act(() => {
+    fireEvent.contextMenu(g.cell("emp-1:name"))
+  })
+  await tick(0)
+  await act(async () =>
+    screen.getByRole("menuitem", { name: /Delete/ }).click(),
+  )
+  await g.save()
+
+  // Ask for the next chunk mid-save: on main its offset (50) was taken before
+  // the delete committed, so the page skipped emp-51.
+  await tick(300)
+  await g.scrollTo(1_000_000)
+  await tick(800)
+  expect(screen.getByText(/Saved 1 change/)).toBeTruthy()
+
+  await g.loadAll()
+  expect(document.body.textContent).toMatch(/399 of 399 rows loaded/)
+  const seen = await g.allIds(399)
+  expect(serverIds(["emp-1"]).filter(id => !seen.has(id))).toEqual([])
+  expect(seen.has("emp-1")).toBe(false)
+  expect(seen.size).toBe(399)
 }, 30_000)

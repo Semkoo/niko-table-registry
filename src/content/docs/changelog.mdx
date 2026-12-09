@@ -115,6 +115,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **No freeze after a big paste or fill.** Pasting or filling tens of thousands of cells in the [Niko Grid](/data-grid/introduction) no longer locks the tab about 1.4 seconds later, when the highlight fades.
 - **AltGr and Option characters start an edit.** Typing "@", "€", "ł" or "ø" on a selected grid cell now opens the editor with that character. See the [basic grid](/examples/basic-grid).
 - **Server grid loads every row once.** In the [server-side grid](/examples/server-side-grid), adding and saving a row no longer skips the next server row or shows the new row twice.
+  - Deleting a row while more rows load no longer stops the grid one row short. Save now waits while a chunk loads.
 - **`GridMarchingAnts` respects reduced motion.** If you use this standalone component, its dashed outline now stays still when your system asks for less motion.
   - The grid's built-in copy outline was already still.
 - **Virtualized tables show the loading skeleton.** While a table reloads, the old rows now hide and the skeleton shows at the top, as in a normal table. See [virtualization](/examples/virtualization-table).
