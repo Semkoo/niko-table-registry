@@ -94,6 +94,11 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **CSV export matches the columns you see.** Hidden columns are left out, and columns come out in the order on screen, pinned ones included. See [row selection](/examples/row-selection-table).
+- **CSV export writes every row.** Rows in collapsed groups and closed tree rows are exported, in the table's sort order.
+  - "Export selected" follows the sort too, and includes a selected child row whose parent is not selected.
+  - Each row keeps its group value when grouping takes that column out of the table, unless you hid the column yourself.
+- **One bad date no longer stops a CSV export.** An invalid date is written as an empty cell.
 - **Header buttons show when you tab to them.** The Pin, Hide and column actions buttons in a header now appear on keyboard focus, not only on hover. See [column pinning](/examples/column-pinning-table).
 - **Example dates show the right day in every time zone.** The [column pinning](/examples/column-pinning-table), [column resize](/examples/column-resize-table) and [row expansion](/examples/row-expansion-table) examples no longer show the day before west of UTC.
   - The pages no longer log a hydration error there.
