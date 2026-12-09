@@ -94,6 +94,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Live demos no longer flash a spinner on reload.** The demos on these docs, like the Grid on the [home page](/), now keep their rows on screen while the page loads.
+  - Opening the home page on the Grid tab no longer shows the Table tab first.
 - **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
   - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
 - **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.
