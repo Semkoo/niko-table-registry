@@ -288,11 +288,17 @@ export default function GridServerSideExample() {
   })
   const changes = useGridChanges(grid, { isEqual: rowsEqual })
 
+  // Ids the server has sent through fetchEmployees. Rows created here are
+  // saved at the END of the server's list, so they must not count toward the
+  // next chunk's offset (that skipped a row, then loaded the new row twice).
+  const fetchedIds = React.useRef(new Set<string>())
+
   // Initial chunk
   React.useEffect(() => {
     let cancelled = false
     void fetchEmployees({ offset: 0, limit: CHUNK_SIZE }).then(result => {
       if (cancelled) return
+      for (const e of result.data) fetchedIds.current.add(e.id)
       setLoaded(result.data)
       setTotal(result.total)
       setIsLoading(false)
@@ -311,15 +317,19 @@ export default function GridServerSideExample() {
     setIsFetching(true)
     try {
       const result = await fetchEmployees({
-        offset: loaded.length,
+        offset: loaded.filter(e => fetchedIds.current.has(e.id)).length,
         limit: CHUNK_SIZE,
       })
-      setLoaded(prev => [...prev, ...result.data])
+      for (const e of result.data) fetchedIds.current.add(e.id)
+      setLoaded(prev => {
+        const have = new Set(prev.map(e => e.id))
+        return [...prev, ...result.data.filter(e => !have.has(e.id))]
+      })
       setTotal(result.total)
     } finally {
       setIsFetching(false)
     }
-  }, [isFetching, isLoading, hasMore, loaded.length])
+  }, [isFetching, isLoading, hasMore, loaded])
 
   /**
    * Sync server rows into the grid WITHOUT losing unsaved edits:

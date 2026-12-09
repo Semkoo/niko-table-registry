@@ -45,6 +45,11 @@ import {
   CardAction,
   CardDescription,
 } from "@/components/ui/card"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
 import { Separator } from "@/components/ui/separator"
 import { ChevronRight, ChevronDown, UserSearch, SearchX } from "lucide-react"
 
@@ -371,7 +376,9 @@ export default function RowExpansionStateExample() {
         ),
         cell: ({ row }) => (
           <div className="text-sm">
-            {new Date(row.getValue("date")).toLocaleDateString("en-US")}
+            {new Date(row.getValue("date")).toLocaleDateString("en-US", {
+              timeZone: "UTC",
+            })}
           </div>
         ),
       },
@@ -580,53 +587,56 @@ export default function RowExpansionStateExample() {
           </div>
 
           {/* Detailed state (collapsible) */}
-          <details className="border-t pt-4">
-            <summary className="cursor-pointer text-xs font-medium hover:text-foreground">
+          <Collapsible className="border-t pt-4">
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
+              <ChevronRight className="size-3.5 transition-transform" />
               View Full State Object
-            </summary>
-            <div className="mt-4 space-y-3 text-xs">
-              <div>
-                <strong>Expanded State:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(expanded, null, 2)}
-                </pre>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-4 space-y-3 text-xs">
+                <div>
+                  <strong>Expanded State:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(expanded, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Expanded Orders Details:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(
+                      expandedOrders.map(order => ({
+                        id: order.id,
+                        orderNumber: order.orderNumber,
+                        customer: order.customer,
+                        itemCount: order.items.length,
+                        total: order.total,
+                      })),
+                      null,
+                      2,
+                    )}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Sorting:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(sorting, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Pagination:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(pagination, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Column Visibility:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(columnVisibility, null, 2)}
+                  </pre>
+                </div>
               </div>
-              <div>
-                <strong>Expanded Orders Details:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(
-                    expandedOrders.map(order => ({
-                      id: order.id,
-                      orderNumber: order.orderNumber,
-                      customer: order.customer,
-                      itemCount: order.items.length,
-                      total: order.total,
-                    })),
-                    null,
-                    2,
-                  )}
-                </pre>
-              </div>
-              <div>
-                <strong>Sorting:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(sorting, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Pagination:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(pagination, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Column Visibility:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(columnVisibility, null, 2)}
-                </pre>
-              </div>
-            </div>
-          </details>
+            </CollapsibleContent>
+          </Collapsible>
         </CardContent>
       </Card>
     </div>

@@ -543,7 +543,7 @@ import { DataTableClearFilter } from "@/components/niko-table/components/data-ta
 
 ### DataTableExportButton
 
-A button that exports table data to CSV. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions.
+A button that exports table data to CSV. It writes every filtered row on every page, not only the page on screen, in the table's sort order. Rows inside collapsed groups and tree rows are included; group rows themselves are not. It writes the visible columns in the order on screen and leaves out hidden columns and columns with no value, such as select and actions. A grouped column that `groupedColumnMode: "remove"` takes out of the table is still written, first, unless you hid it. An invalid date becomes an empty cell.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-export-button.tsx`} external>Source Code ↗</DocsLink>

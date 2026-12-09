@@ -399,6 +399,7 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     table,
     columns,
     registerRowScroller,
+    isLoading,
     flashingRowIds,
     flashingCellKeys,
   } = useDataTable()
@@ -517,11 +518,13 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     [onRowClick, table],
   )
 
-  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  // Loading: no rows or spacers, so the skeleton shows in view (as DataTableBody)
+  const allVirtualItems = isLoading ? [] : rowVirtualizer.getVirtualItems()
   const totalSize = rowVirtualizer.getTotalSize()
   // Scaled: the content is capped, and overscan rows shifted past either end
   // of it are off screen anyway.
-  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const renderedHeight =
+    scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
         item => item.start >= 0 && item.end <= renderedHeight,
