@@ -89,7 +89,7 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
-  - The server-rendered page already holds the first rows, on the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
+  - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
 - **Number range bounds stay valid.** An explicit `0` is now treated as a real bound, and an empty or non-numeric opposite bound falls back to the column range instead of blocking input. See the [advanced example](/examples/advanced-table).
 - **Date "is between" now starts on your first click.** Date range pickers no longer preselect today, so your first date click starts the range in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **View menu drag-and-drop.** Dropping a column with Enter now only reorders it, never also hides or shows it. Closing and reopening the menu clears drag state.
