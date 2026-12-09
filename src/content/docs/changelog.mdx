@@ -94,6 +94,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes empty for a moment after a long scroll.
+  - It also applies to [virtualized tables](/examples/virtualization-table) that big.
 - **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
   - Grouped columns keep their own widths, and dragging a column wider works with groups.
   - Date and number columns inside a group now filter the right way.
