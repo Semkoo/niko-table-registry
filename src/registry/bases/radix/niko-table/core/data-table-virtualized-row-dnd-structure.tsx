@@ -20,9 +20,13 @@
  */
 
 import React from "react"
-import { useVirtualizer } from "@tanstack/react-virtual"
+import {
+  defaultRangeExtractor,
+  useVirtualizer,
+  type Range,
+} from "@tanstack/react-virtual"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "./data-table-context"
+import { flashCellKey, useDataTable } from "./data-table-context"
 import { TableRow, TableBody, TableCell } from "@/components/ui/table"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
 import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
@@ -36,6 +40,7 @@ import {
   verticalListSortingStrategy,
   type UniqueIdentifier,
 } from "../filters/table-row-dnd"
+import { useDndMonitor } from "@dnd-kit/core"
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { measureRowWithExpansion } from "../lib/measure-row-with-expansion"
@@ -211,12 +216,19 @@ interface VirtualizedDndBodyRowProps<TData extends RowData> {
    * tracked props (e.g. inline edit mode, optimistic state).
    */
   rowMemoKey: string
+  /** Whole row is flashing (highlight-what-changed). */
+  isRowFlashing: boolean
+  /** Keys of individual flashing cells (`flashCellKey`). */
+  flashingCellKeys: ReadonlySet<string>
   /**
    * Right-click menu items for this row. Must be a stable callback so
    * `React.memo` keeps holding. Return `null` to opt a specific row out.
    */
   renderRowContextMenu?: (row: TData) => React.ReactNode
 }
+
+/** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
+const FLASH_ANIMATION = "niko-row-flash 1.2s ease-out"
 
 const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
   TData extends RowData,
@@ -232,6 +244,8 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
   columnSizingEnabled,
   columnLayoutSignature,
   rowMemoKey,
+  isRowFlashing,
+  flashingCellKeys,
   renderRowContextMenu,
 }: VirtualizedDndBodyRowProps<TData>) {
   const expandCell =
@@ -259,15 +273,20 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
           : size
             ? `${size}px`
             : undefined
+        const flashing =
+          isRowFlashing ||
+          flashingCellKeys.has(flashCellKey(row.id, cell.column.id))
         const cellStyle = {
           width: fixedWidth,
           minHeight: `${estimateSize}px`,
           ...getCommonPinningStyles(cell.column, false),
+          ...(flashing ? { animation: FLASH_ANIMATION } : {}),
         }
 
         return (
           <TableCell
             key={cell.id}
+            data-flash={flashing ? "true" : undefined}
             data-col-id={cell.column.id}
             className={cn(
               fixedWidth != null ? "shrink-0" : "min-w-0 flex-1",
@@ -406,8 +425,38 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   getRowMemoKey,
   renderRowContextMenu,
 }: DataTableVirtualizedDndBodyProps<TData>) {
-  const { table, columns, registerRowScroller } = useDataTable()
+  const {
+    table,
+    columns,
+    registerRowScroller,
+    isLoading,
+    flashingRowIds,
+    flashingCellKeys,
+  } = useDataTable()
   const { rows } = table.getRowModel()
+
+  // The row being dragged stays mounted (see `rangeExtractor`): once
+  // auto-scroll carries it out of the window it would unmount, and nothing
+  // would be drawn under the pointer.
+  const [activeId, setActiveId] = React.useState<UniqueIdentifier | null>(null)
+  useDndMonitor({
+    onDragStart: ({ active }) => setActiveId(active.id),
+    onDragEnd: () => setActiveId(null),
+    onDragCancel: () => setActiveId(null),
+  })
+  const activeIndex = React.useMemo(
+    () => (activeId == null ? -1 : rows.findIndex(r => r.id === activeId)),
+    [activeId, rows],
+  )
+  const rangeExtractor = React.useCallback(
+    (range: Range) => {
+      const indexes = defaultRangeExtractor(range)
+      return activeIndex === -1 || indexes.includes(activeIndex)
+        ? indexes
+        : [...indexes, activeIndex].sort((a, b) => a - b)
+    },
+    [activeIndex],
+  )
 
   // Hoist expand-column lookup above the virtualizer loop. See `DataTableVirtualizedBody`.
   const expandColumnId = React.useMemo(
@@ -473,6 +522,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
+    rangeExtractor,
     // Before the scroll box is known (server render, first client render),
     // lay out the first rows anyway, so the table doesn't paint empty and
     // then jump taller when the rows arrive.
@@ -527,11 +577,13 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     [rows],
   )
 
-  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  // Loading: no rows or spacers, so the skeleton shows in view (as DataTableBody)
+  const allVirtualItems = isLoading ? [] : rowVirtualizer.getVirtualItems()
   const totalSize = rowVirtualizer.getTotalSize()
   // Scaled: the content is capped, and overscan rows shifted past either end
   // of it are off screen anyway.
-  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const renderedHeight =
+    scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
         item => item.start >= 0 && item.end <= renderedHeight,
@@ -604,27 +656,36 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
         )}
 
         {/* Render visible rows as draggable */}
-        {virtualItems.map(virtualRow => {
+        {virtualItems.map((virtualRow, i) => {
           const row = rows[virtualRow.index]
           if (!row) return null
+          // Only the kept dragged row leaves a gap: fill it so every row keeps
+          // its true offset.
+          const gap = i > 0 ? virtualRow.start - virtualItems[i - 1]!.end : 0
 
           return (
-            <VirtualizedDndBodyRow
-              key={row.id}
-              row={row as DataTableRow<TData>}
-              virtualIndex={virtualRow.index}
-              expandColumnId={expandColumnId}
-              isExpanded={row.getIsExpanded()}
-              isSelected={row.getIsSelected()}
-              isClickable={isClickable}
-              estimateSize={estimateSize}
-              measureRef={stableMeasureElement}
-              columnSizingEnabled={resizing}
-              columnLayoutSignature={columnLayoutSignature}
-              columns={columns}
-              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
-              renderRowContextMenu={resolvedRenderRowContextMenu}
-            />
+            <React.Fragment key={row.id}>
+              {gap > 0 && (
+                <TableRow style={{ height: `${gap}px`, display: "block" }} />
+              )}
+              <VirtualizedDndBodyRow
+                row={row as DataTableRow<TData>}
+                virtualIndex={virtualRow.index}
+                isRowFlashing={flashingRowIds.has(row.id)}
+                flashingCellKeys={flashingCellKeys}
+                expandColumnId={expandColumnId}
+                isExpanded={row.getIsExpanded()}
+                isSelected={row.getIsSelected()}
+                isClickable={isClickable}
+                estimateSize={estimateSize}
+                measureRef={stableMeasureElement}
+                columnSizingEnabled={resizing}
+                columnLayoutSignature={columnLayoutSignature}
+                columns={columns}
+                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
+                renderRowContextMenu={resolvedRenderRowContextMenu}
+              />
+            </React.Fragment>
           )
         })}
 

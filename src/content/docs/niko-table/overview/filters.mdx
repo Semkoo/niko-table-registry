@@ -565,7 +565,7 @@ import { TableClearFilter } from "@/components/niko-table/filters/table-clear-fi
 
 ### TableExportButton
 
-The core CSV export button. It writes every filtered row on every page, not only the page on screen, and leaves out columns with no value, such as select and actions. `exportTableToCSV` below does the same.
+The core CSV export button. It writes every filtered row on every page, not only the page on screen, in the table's sort order. Rows inside collapsed groups and tree rows are included; group rows themselves are not. It writes the visible columns in the order on screen and leaves out hidden columns and columns with no value, such as select and actions. A grouped column that `groupedColumnMode: "remove"` takes out of the table is still written, first, unless you hid it. An invalid date becomes an empty cell. `exportTableToCSV` below does the same.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-export-button.tsx`} external>Source Code ↗</DocsLink>
@@ -1075,7 +1075,7 @@ Wraps the table with horizontal column DnD context. It runs `arrayMove` on the c
 ```tsx showLineNumbers
 import { TableColumnDndProvider, TableDraggableHeader, TableDragAlongCell } from "@/components/niko-table/filters/table-column-dnd"
 
-<TableColumnDndProvider columnOrder={columnOrder} onColumnOrderChange={setColumnOrder}>
+<TableColumnDndProvider table={table} columnOrder={columnOrder} onColumnOrderChange={setColumnOrder}>
   {/* table content */}
 </TableColumnDndProvider>
 ```
@@ -1084,7 +1084,8 @@ import { TableColumnDndProvider, TableDraggableHeader, TableDragAlongCell } from
 
 | Name                  | Type                              | Description                                             |
 | --------------------- | --------------------------------- | ------------------------------------------------------- |
-| `columnOrder`         | `string[]`                        | Current column order array (required).                  |
+| `table`               | `DataTableInstance<TData>`        | The table instance (required).                          |
+| `columnOrder`         | `string[]`                        | Current column order. May list only some columns.       |
 | `onColumnOrderChange` | `(columnOrder: string[]) => void` | Callback with the new column order (required).          |
 | `children`            | `React.ReactNode`                 | Table components to wrap.                               |
 | `modifiers`           | `Modifier[]`                      | DnD modifiers (defaults to `restrictToHorizontalAxis`). |
