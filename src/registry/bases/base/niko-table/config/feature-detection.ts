@@ -136,13 +136,26 @@ function componentDisplayName(type: unknown): string | undefined {
   )
 }
 
+/** A column def as detection reads it; a group holds its children in `columns`. */
+type DetectableColumn = {
+  header?: unknown
+  enableColumnFilter?: boolean
+  columns?: ReadonlyArray<DetectableColumn>
+}
+
+/** Every column def, groups' children included (#395). */
+const flattenColumns = (
+  columns: ReadonlyArray<DetectableColumn>,
+): DetectableColumn[] =>
+  columns.flatMap(column => [column, ...flattenColumns(column.columns ?? [])])
+
 /**
  * Walks the React tree to aggregate feature requirements declared by child
  * components (via displayName) and column header functions.
  */
 export function detectFeaturesFromChildren(
   children: ReactNode,
-  columns?: Array<{ header?: unknown; enableColumnFilter?: boolean }>,
+  columns?: ReadonlyArray<DetectableColumn>,
 ): FeatureRequirements {
   // Skip cache when `columns` provided — column content drives detection and
   // changes frequently, would return stale results.
@@ -192,7 +205,7 @@ export function detectFeaturesFromChildren(
 
   // Check columns for header components (like TableColumnHeader, TableColumnSortMenu)
   if (columns && Array.isArray(columns)) {
-    for (const column of columns) {
+    for (const column of flattenColumns(columns)) {
       // Check if column has enableColumnFilter set
       if (column.enableColumnFilter) {
         requirements.enableFilters = true

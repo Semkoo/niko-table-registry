@@ -146,7 +146,7 @@ export function TableInline<TData extends RowData>({
   )
 
   const columns = React.useMemo(
-    () => table.getAllColumns().filter(column => column.getCanFilter()),
+    () => table.getAllLeafColumns().filter(column => column.getCanFilter()),
     // Depend on the column set, not just the (stable) table ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, table.options.columns],

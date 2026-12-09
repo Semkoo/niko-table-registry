@@ -461,7 +461,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   // Hoist expand-column lookup above the virtualizer loop. See `DataTableVirtualizedBody`.
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],

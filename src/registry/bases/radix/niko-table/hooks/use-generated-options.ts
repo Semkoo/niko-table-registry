@@ -101,7 +101,7 @@ export function useGeneratedOptions<TData extends RowData>(
   const columnDefs = table.options.columns
   const globalFilterFn = table.options.globalFilterFn
   // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-  const columns = React.useMemo(() => table.getAllColumns(), [columnDefs])
+  const columns = React.useMemo(() => table.getAllLeafColumns(), [columnDefs])
 
   // Extract `coreRows` so async-data row-array identity changes drive recompute;
   // the `table` ref is stable and would otherwise hold stale (empty) results.
@@ -172,7 +172,10 @@ export function useGeneratedOptions<TData extends RowData>(
         const countMap = new Map<string, number>()
         for (const row of countSourceRows) {
           const raw = row.getValue(colId as string) as unknown
-          const values: unknown[] = Array.isArray(raw) ? raw : [raw]
+          // A Set: a row whose array repeats a value counts once for it (#409).
+          const values: Iterable<unknown> = Array.isArray(raw)
+            ? new Set(raw)
+            : [raw]
           for (const v of values) {
             if (v === null || v === undefined) continue
             const str = String(v)
@@ -236,7 +239,10 @@ export function useGeneratedOptions<TData extends RowData>(
       const counts = new Map<string, number>()
       for (const row of countSourceRows) {
         const raw = row.getValue(colId as string) as unknown
-        const values: unknown[] = Array.isArray(raw) ? raw : [raw]
+        // A Set: a row whose array repeats a value counts once for it (#409).
+        const values: Iterable<unknown> = Array.isArray(raw)
+          ? new Set(raw)
+          : [raw]
         for (const v of values) {
           if (v === null || v === undefined) continue
           const str = String(v)
