@@ -330,46 +330,6 @@ describe("filters set elsewhere show up live", () => {
     expect(visible()).toBe("Alice,Bob,Cara,Eve")
   })
 
-  it("a faceted pick next to OR rules applies to every OR group", async () => {
-    const rule = (id: "name" | "age", operator: string, value: string) => ({
-      id,
-      operator,
-      value,
-      variant: id === "age" ? "number" : "text",
-      filterId: `${id}-${value}`,
-    })
-    await act(async () => {
-      render(
-        <DataTableRoot
-          data={rows}
-          columns={[name, age, city]}
-          getRowId={r => r.id}
-          initialState={{
-            globalFilter: {
-              joinOperator: "mixed",
-              filters: [
-                { ...rule("name", "ilike", "bob"), joinOperator: "and" },
-                { ...rule("age", "eq", "0"), joinOperator: "or" },
-              ],
-            },
-          }}
-        >
-          <HeaderLikeFilter />
-          <DataTableFilterMenu />
-          <Probe />
-        </DataTableRoot>,
-      )
-    })
-    await waitFor(() => expect(visible()).toBe("Bob,Cara"))
-
-    // (bob OR age 0) AND Rome: the menu shows it as bob AND Rome OR age 0
-    // AND Rome, and the pick is not dropped when the menu writes it back.
-    await userEvent.click(screen.getByText("header-rome"))
-    await userEvent.click(screen.getByRole("button", { name: /filter/i }))
-    await waitFor(() => expect(menuRows()).toHaveLength(4))
-    expect(visible()).toBe("Bob")
-  })
-
   it("the inline filter follows a header filter and its clear", async () => {
     await renderTable(
       [name, age, city],

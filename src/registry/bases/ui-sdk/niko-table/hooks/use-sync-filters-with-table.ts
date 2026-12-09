@@ -23,11 +23,7 @@ import {
   normalizeFiltersFromUrl,
   processFiltersForLogic,
 } from "../lib/data-table"
-import {
-  FILTER_OPERATORS,
-  FILTER_VARIANTS,
-  JOIN_OPERATORS,
-} from "../lib/constants"
+import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
@@ -85,39 +81,20 @@ function columnFilterToRow<TData extends RowData>(
 }
 
 /**
- * The filter rows the table holds now: its `columnFilters` (AND logic), and
- * its `globalFilter` object (OR logic) if it has one. A column filter set
- * next to that object (a faceted pick) applies to every OR group, so it is
- * ANDed into each: "(A OR B) AND C" reads "A AND C OR B AND C".
+ * The filter rows the table holds now: its `globalFilter` object (OR logic),
+ * else its `columnFilters` (AND logic).
  */
 function filtersFromTable<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): ExtendedColumnFilter<TData>[] {
-  const fromColumns = normalizeFiltersFromUrl<TData>(
-    (table.state.columnFilters ?? []).map(cf => columnFilterToRow(table, cf)),
-  )
   const globalFilter: unknown = table.state.globalFilter
-  if (!isFilterRowsGlobalFilter(globalFilter)) return fromColumns
-  const rows = normalizeFiltersFromUrl<TData>(globalFilter.filters)
-  if (fromColumns.length === 0) return rows
-
-  const result: ExtendedColumnFilter<TData>[] = []
-  const andColumns = (group: number) =>
-    result.push(
-      ...fromColumns.map(filter => ({
-        ...filter,
-        joinOperator: JOIN_OPERATORS.AND,
-        // One row per group, each with its own id.
-        filterId: group === 0 ? filter.filterId : `${filter.filterId}-${group}`,
-      })),
-    )
-  let group = 0
-  getValidFilters(rows).forEach((row, index) => {
-    if (index > 0 && row.joinOperator === JOIN_OPERATORS.OR) andColumns(group++)
-    result.push(row)
-  })
-  andColumns(group)
-  return result
+  if (isFilterRowsGlobalFilter(globalFilter)) {
+    return normalizeFiltersFromUrl<TData>(globalFilter.filters)
+  }
+  const fromColumns = (table.state.columnFilters ?? []).map(cf =>
+    columnFilterToRow(table, cf),
+  )
+  return normalizeFiltersFromUrl<TData>(fromColumns)
 }
 
 /**

@@ -343,11 +343,7 @@ function menuDateFilterToSql(
 ): Cond | undefined {
   const days = (
     Array.isArray(filter.value) ? filter.value : [filter.value]
-  ).map(value => {
-    const day = new Date(Number(value))
-    day.setHours(0, 0, 0, 0)
-    return day
-  })
+  ).map(value => new Date(Number(value)))
   const first = days[0]!
   const last = days[days.length - 1]!
   const nextDay = (day: Date) => new Date(day.getTime() + 24 * 60 * 60 * 1000)
@@ -440,7 +436,6 @@ function columnFilterToSql(id: string, value: unknown): Cond | undefined {
   // single date filter: bare ms timestamp → match the calendar day
   if (typeof value === "number" && id === "releaseDate") {
     const day = new Date(value)
-    day.setHours(0, 0, 0, 0)
     const next = new Date(day.getTime() + 24 * 60 * 60 * 1000)
     return and(gte(column, day), lt(column, next))
   }
