@@ -63,6 +63,7 @@ import { dataTableConfig } from "../config/data-table"
 import {
   createFilterId,
   expandMergedEqualityFilters,
+  getCompatibleFilterValueForOperator,
   getDefaultFilterOperator,
   getFilterOperators,
 } from "../lib/data-table"
@@ -1245,10 +1246,7 @@ function FilterDatePicker<TData extends RowData>({
                       start: toCalendarValue(new Date(Number(dateValue[0]))),
                       end: toCalendarValue(new Date(Number(dateValue[1]))),
                     }
-                  : {
-                      start: toCalendarValue(new Date()),
-                      end: toCalendarValue(new Date()),
-                    }
+                  : null
               }
               onChange={range => {
                 onFilterUpdate(filter.filterId, {
@@ -1533,11 +1531,7 @@ function FilterOperatorSelector<TData extends RowData>({
         const operator = String(key) as FilterOperator
         onFilterUpdate(filter.filterId, {
           operator,
-          value:
-            operator === FILTER_OPERATORS.EMPTY ||
-            operator === FILTER_OPERATORS.NOT_EMPTY
-              ? ""
-              : filter.value,
+          value: getCompatibleFilterValueForOperator(operator, filter.value),
         })
       }}
     >

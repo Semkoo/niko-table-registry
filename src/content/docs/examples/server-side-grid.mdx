@@ -47,7 +47,7 @@ declare function saveEmployees(c: EmployeeChangeSet): Promise<EmployeeSaveResult
 
 ## Streaming rows on scroll
 
-`DataTableVirtualizedBody` has `onNearEnd`. It fires once when the user renders into the last `prefetchThreshold` rows, so the next chunk loads _before_ they hit the bottom. Unlike a raw scroll listener, it also catches scrollbar jumps and first renders that are too short:
+`DataTableVirtualizedBody` has `onNearEnd`. It fires when the user renders into the last `prefetchThreshold` rows, then fires again after new rows are appended if the viewport is still near the end. That keeps loading moving until there is no more data. Unlike a raw scroll listener, it also catches scrollbar jumps and first renders that are too short:
 
 ```tsx showLineNumbers
 const loadMore = async () => {
@@ -125,7 +125,7 @@ const onSave = async () => {
 
 ## Key points
 
-- **Prefer `onNearEnd` over `onScrolledBottom`** for virtualized infinite scroll. It is driven by the virtualizer's row index, fires once per approach, and handles fast scrollbar drags.
+- **Prefer `onNearEnd` over `onScrolledBottom`** for virtualized infinite scroll. It is driven by the virtualizer's row index, handles fast scrollbar drags, and retries after each appended chunk while still near the end.
 - **Convert at the boundary.** API rows are plain JSON. Grid rows hold a `CellState` per column. Keep two small mappers (`toGridRow` / `toEmployee`) so the rest of the file never mixes the shapes.
 - **The server owns validation.** The demo rejects rows without a name or a valid email. `reconcile` keeps them dirty, and `failedRowIds` drives the row highlight.
 - **Raise `maxRows`.** `useDataGrid` caps rows at 200 by default. Set it above the number of rows you expect to load.

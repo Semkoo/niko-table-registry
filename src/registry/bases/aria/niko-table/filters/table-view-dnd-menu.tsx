@@ -31,6 +31,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core"
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
@@ -211,6 +212,7 @@ export function TableViewDndMenu<TData extends RowData>({
   // as an orphan. Filtering at this layer means non-matching rows don't
   // render at all, wrapper and all.
   const [search, setSearch] = React.useState("")
+  const [isDragging, setIsDragging] = React.useState(false)
 
   // O(1) lookups instead of O(m) `.includes()` per row — matters at 200+ columns.
   const lockedSet = React.useMemo(
@@ -284,8 +286,13 @@ export function TableViewDndMenu<TData extends RowData>({
     }),
   )
 
+  const handleDragStart = React.useCallback((_event: DragStartEvent) => {
+    setIsDragging(true)
+  }, [])
+
   const handleDragEnd = React.useCallback(
     (event: DragEndEvent) => {
+      setIsDragging(false)
       const { active, over } = event
       if (!over || active.id === over.id) return
       const oldIndex = columnOrder.indexOf(String(active.id))
@@ -295,6 +302,10 @@ export function TableViewDndMenu<TData extends RowData>({
     },
     [columnOrder, onColumnOrderChange],
   )
+
+  const handleDragCancel = React.useCallback(() => {
+    setIsDragging(false)
+  }, [])
 
   // Stable callback so memoized rows skip re-render on keystrokes.
   const onToggle = React.useCallback(
@@ -309,7 +320,11 @@ export function TableViewDndMenu<TData extends RowData>({
   )
 
   return (
-    <PopoverTrigger>
+    <PopoverTrigger
+      onOpenChange={open => {
+        if (!open) setIsDragging(false)
+      }}
+    >
       {React.isValidElement(trigger) ? (
         trigger
       ) : (
@@ -356,6 +371,7 @@ export function TableViewDndMenu<TData extends RowData>({
                 // leaving the list.
                 onKeyDown={event => {
                   if (event.key === "Tab") event.stopPropagation()
+                  if (isDragging) event.preventDefault()
                 }}
                 // The list moves focus to its first item when focus enters it.
                 onFocus={event => event.stopPropagation()}
@@ -365,7 +381,9 @@ export function TableViewDndMenu<TData extends RowData>({
                   collisionDetection={closestCenter}
                   modifiers={[restrictToVerticalAxis]}
                   sensors={sensors}
+                  onDragStart={handleDragStart}
                   onDragEnd={handleDragEnd}
+                  onDragCancel={handleDragCancel}
                 >
                   <SortableContext
                     items={draggableIds}

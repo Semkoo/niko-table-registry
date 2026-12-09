@@ -224,6 +224,21 @@ const menuFilters = useMemo(() => {
 
 See `handleMenuFiltersChange` in the example for the ~30-line router built on `processFiltersForLogic`.
 
+On the server, read the rules in `globalFilter` like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. Skip rules with no value, split the rest at each OR, and keep a row when every rule in one group matches:
+
+```ts showLineNumbers
+const groups: ExtendedColumnFilter<Product>[][] = []
+for (const filter of getValidFilters(globalFilter.filters)) {
+  if (groups.length === 0 || filter.joinOperator === "or") groups.push([])
+  groups[groups.length - 1]!.push(filter)
+}
+const rows = products.filter(
+  product =>
+    groups.length === 0 ||
+    groups.some(group => group.every(filter => matchesFilter(product, filter))),
+)
+```
+
 ## Error handling
 
 TanStack Query reports errors and retries. Show an error card with a manual `refetch()` button. The mock server fails every 20th page so you can see it in the demo.
