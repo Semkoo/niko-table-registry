@@ -271,18 +271,23 @@ interface DataTableProviderProps<TData extends RowData> {
 }
 
 /**
- * A set of currently-"flashing" string keys with per-key auto-expiry timers.
- * `flash(keys, durationMs)` adds them and removes each after its duration.
+ * A set of currently-"flashing" string keys that expire after a duration.
+ * `flash(keys, durationMs)` adds them and removes them after the duration.
  * Shared by row flash (keys = row ids) and cell flash (keys = `flashCellKey`).
+ *
+ * One timer per `flash()` call, removing its keys in one update: a timer per
+ * key copied the whole set on each expiry, which froze the tab after a big
+ * paste or fill. Each key remembers its latest batch, so a newer flash of the
+ * same key keeps its full duration.
  */
 function useFlashSet(): [
   ReadonlySet<string>,
   (keys: string[], durationMs: number) => void,
 ] {
   const [set, setSet] = React.useState<Set<string>>(() => new Set())
-  const timers = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(
-    new Map(),
-  )
+  const latestBatch = React.useRef(new Map<string, number>())
+  const batchCount = React.useRef(0)
+  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
   React.useEffect(() => {
     const t = timers.current
     return () => {
@@ -290,29 +295,29 @@ function useFlashSet(): [
       t.clear()
     }
   }, [])
-  const flash = useCallback((keys: string[], durationMs: number) => {
-    if (keys.length === 0) return
+  const flash = useCallback((callerKeys: string[], durationMs: number) => {
+    if (callerKeys.length === 0) return
+    // Own copy: the expiry reads it later, and the caller may reuse its array.
+    const keys = [...callerKeys]
+    const batch = ++batchCount.current
+    for (const k of keys) latestBatch.current.set(k, batch)
     setSet(prev => {
       const next = new Set(prev)
       for (const k of keys) next.add(k)
       return next
     })
-    for (const k of keys) {
-      const existing = timers.current.get(k)
-      if (existing) clearTimeout(existing)
-      timers.current.set(
-        k,
-        setTimeout(() => {
-          setSet(prev => {
-            if (!prev.has(k)) return prev
-            const next = new Set(prev)
-            next.delete(k)
-            return next
-          })
-          timers.current.delete(k)
-        }, durationMs),
-      )
-    }
+    const timer = setTimeout(() => {
+      timers.current.delete(timer)
+      const expired = keys.filter(k => latestBatch.current.get(k) === batch)
+      if (expired.length === 0) return
+      for (const k of expired) latestBatch.current.delete(k)
+      setSet(prev => {
+        const next = new Set(prev)
+        for (const k of expired) next.delete(k)
+        return next
+      })
+    }, durationMs)
+    timers.current.add(timer)
   }, [])
   return [set, flash]
 }
@@ -378,8 +383,8 @@ export function DataTableProvider<TData extends RowData>({
   }, [])
 
   // Row / cell flash — highlight-what-changed. Two identity sets (rows by id,
-  // cells by `flashCellKey`) with per-key timers so overlapping flashes each get
-  // their full duration; the body plays a fade pulse on matching cells.
+  // cells by `flashCellKey`), one timer per flash call; overlapping flashes each
+  // get their full duration. The body plays a fade pulse on matching cells.
   const [flashingRowIds, flashRowKeys] = useFlashSet()
   const [flashingCellKeys, flashCellKeys] = useFlashSet()
 
