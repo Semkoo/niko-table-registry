@@ -42,9 +42,7 @@ const columns: DataTableColumnDef<Row>[] = [
   },
 ]
 
-afterEach(async () => {
-  // The inline filter resets 100ms after a pick: let it run before jsdom goes.
-  await new Promise(resolve => setTimeout(resolve, 150))
+afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
