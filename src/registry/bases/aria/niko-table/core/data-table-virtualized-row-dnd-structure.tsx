@@ -599,11 +599,25 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     ? (scaled ? renderedHeight : totalSize) - lastItem.end
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
+  // The dragged row kept mounted outside the window (see `rangeExtractor`) is
+  // only drawn; near-end reads the window itself, so a dragged last row does
+  // not make the top of the list look like its end.
+  const range = rowVirtualizer.range
+  const activeIsExtra =
+    activeIndex !== -1 &&
+    (range === null ||
+      activeIndex < range.startIndex - overscan ||
+      activeIndex > range.endIndex + overscan)
+  const windowItems = activeIsExtra
+    ? virtualItems.filter(item => item.index !== activeIndex)
+    : virtualItems
+  const lastWindowItem = windowItems[windowItems.length - 1] ?? null
+
   const isNearEnd =
     onNearEnd !== undefined &&
     rows.length > 0 &&
-    lastItem !== null &&
-    lastItem.index >= rows.length - 1 - prefetchThreshold
+    lastWindowItem !== null &&
+    lastWindowItem.index >= rows.length - 1 - prefetchThreshold
 
   const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {

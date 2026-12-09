@@ -30,6 +30,8 @@ interface UseGridNavigationOptions<TRow extends GridRow> {
   columnIds: readonly string[]
   displayIndexOf: (id: string) => number | undefined
   focusedCell: CellPosition | null
+  /** A column or global filter is active (a new blank row may not match it). */
+  isFiltered: boolean
   wrapperRef: React.RefObject<HTMLDivElement | null>
 }
 
@@ -58,6 +60,7 @@ export function useGridNavigation<TRow extends GridRow>({
   columnIds,
   displayIndexOf,
   focusedCell,
+  isFiltered,
   wrapperRef,
 }: UseGridNavigationOptions<TRow>): GridNavigation {
   const moveFocus = React.useCallback(
@@ -96,9 +99,12 @@ export function useGridNavigation<TRow extends GridRow>({
       let nextCol: number
       if (reverse) {
         if (colIdx > 0) nextCol = colIdx - 1
-        else {
+        else if (rowDisp === 0) {
+          // Shift+Tab on the first cell stays there: no row above to wrap to.
+          nextCol = 0
+        } else {
           nextCol = lastCol
-          nextRowDisp = Math.max(0, rowDisp - 1)
+          nextRowDisp = rowDisp - 1
         }
       } else if (colIdx < lastCol) {
         nextCol = colIdx + 1
@@ -106,8 +112,10 @@ export function useGridNavigation<TRow extends GridRow>({
         nextCol = 0
         if (rowDisp + 1 >= orderedRows.length) {
           // Under a filter a new blank row would be filtered out, so it
-          // would vanish and take the focus with it: stay put instead.
-          if (orderedRows.length !== grid.rows.length) return
+          // would vanish and take the focus with it: stay put instead. That
+          // holds even when every row matches the filter. Rows hidden another
+          // way (a page, a collapsed group) would hide the new row too.
+          if (isFiltered || orderedRows.length !== grid.rows.length) return
           // Tab off the last cell → append a row and land on it.
           const created = grid.addRows(1)
           if (created.length > 0) {
@@ -125,7 +133,7 @@ export function useGridNavigation<TRow extends GridRow>({
         columnId: columnIds[nextCol]!,
       })
     },
-    [orderedRows, displayIndexOf, focusedCell, columnIds, grid],
+    [orderedRows, displayIndexOf, focusedCell, columnIds, grid, isFiltered],
   )
 
   const moveTo = React.useCallback(

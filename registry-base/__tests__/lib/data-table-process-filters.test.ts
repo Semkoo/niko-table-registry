@@ -446,8 +446,55 @@ describe("expandMergedEqualityFilters — menu display rows", () => {
       joinOperator: JOIN_OPERATORS.OR,
     })
     // Stable identities across derive cycles (no remount churn)
-    expect(rows[0].filterId).toBe("brand-in-samsung")
-    expect(rows[1].filterId).toBe("brand-in-adidas")
+    expect(rows[0].filterId).toBe("brand-samsung~in~brand~samsung")
+    expect(rows[1].filterId).toBe("brand-samsung~in~brand~adidas")
+  })
+
+  it("gives the same value in two split 'is any of' rows different ids", () => {
+    const filters: ExtendedColumnFilter<Row>[] = [
+      { ...inFilter("brand", ["apple", "samsung"], JOIN_OPERATORS.AND) },
+      eq("category", "phones", JOIN_OPERATORS.OR),
+      {
+        ...inFilter("brand", ["apple", "sony"], JOIN_OPERATORS.OR),
+        filterId: "brand-in-2",
+      },
+    ]
+
+    const ids = expandMergedEqualityFilters(filters).map(f => f.filterId)
+
+    expect(ids).toHaveLength(5)
+    expect(new Set(ids).size).toBe(5)
+  })
+
+  it("gives rows on different columns with the same parent and value different ids", () => {
+    // The apple row's column was changed to category (it keeps its id), then
+    // samsung was picked: both rows now split from the same parent id.
+    const filters: ExtendedColumnFilter<Row>[] = [
+      {
+        ...inFilter("brand", ["samsung"], JOIN_OPERATORS.AND),
+        filterId: "brand-in~in~brand~apple",
+      },
+      {
+        ...inFilter("category", ["samsung"], JOIN_OPERATORS.OR),
+        filterId: "brand-in~in~brand~apple",
+      },
+    ]
+
+    const ids = expandMergedEqualityFilters(filters).map(f => f.filterId)
+
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
+  })
+
+  it("keeps split row ids across expand → collapse → expand", () => {
+    const first = expandMergedEqualityFilters([
+      inFilter("brand", ["samsung", "adidas"], JOIN_OPERATORS.AND),
+    ])
+    const again = expandMergedEqualityFilters(
+      processFiltersForLogic(first).processedFilters,
+    )
+
+    expect(again.map(f => f.filterId)).toEqual(first.map(f => f.filterId))
   })
 
   it("round-trips: expand → collapse reproduces the same IN entry", () => {
@@ -689,6 +736,27 @@ describe("getCompatibleFilterValueForOperator", () => {
     expect(
       getCompatibleFilterValueForOperator(FILTER_OPERATORS.EQ, ["10", "50"]),
     ).toBe("")
+  })
+
+  it("keeps a typed value when switching 'is' to 'is any of'", () => {
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.IN, "Alice"),
+    ).toEqual(["Alice"])
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.NOT_IN, "Alice"),
+    ).toEqual(["Alice"])
+    expect(getCompatibleFilterValueForOperator(FILTER_OPERATORS.IN, "")).toBe(
+      "",
+    )
+  })
+
+  it("keeps a single picked value when switching 'is any of' to 'is'", () => {
+    expect(
+      getCompatibleFilterValueForOperator(FILTER_OPERATORS.EQ, ["Alice"]),
+    ).toBe("Alice")
+    expect(getCompatibleFilterValueForOperator(FILTER_OPERATORS.EQ, [])).toBe(
+      "",
+    )
   })
 
   it("clears scalar values when switching to array operators", () => {

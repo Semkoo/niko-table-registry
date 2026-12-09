@@ -97,6 +97,14 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Pinned columns stay pinned when you drag them.** In [column drag and drop](/examples/column-dnd-table), a pinned column now moves only among the other pinned columns on its side.
+  - Before, it could land among unpinned columns and show up mid-list once unpinned.
+- **Filters keep your value when you change the operator.** Switching "is" to "is any of", or back with one value picked, keeps what you typed or picked in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
+- **Removing one filter row removes only that row.** Two "is any of" rows that share a value no longer remove or edit each other in the [filter menu](/examples/advanced-table).
+- **Turning off auto options skips the work.** With `autoOptions={false}`, the filter menu and inline filter no longer scan every row for options they never show.
+- **Dragging the last row no longer loads more.** In a [virtualized row drag and drop](/examples/row-dnd-table) table, scrolling back up while you drag the last row no longer counts as reaching the end.
+- **Tab in the grid stays where it should.** In the [Niko Grid](/examples/basic-grid), Tab off the last cell no longer adds a hidden row while a filter is on, and Shift+Tab on the first cell stays there.
+- **Clearing a cell clears it fully.** Delete and fill in the [Niko Grid](/examples/basic-grid) no longer skip a cell that looks empty but still holds an old value or error.
 - **Date filters keep the day a row shows.** Pick a date range in the [filter menu](/examples/advanced-table), [faceted filter](/examples/faceted-filter-table), [server-side](/examples/server-side-table) or [Drizzle](/examples/drizzle-orm) example and every row shown on those days stays in, in any time zone.
   - Release dates in the examples show in your own time zone again, still with no hydration error in New Zealand.
   - The server-side and faceted filter examples now keep the whole last day of a range.

@@ -224,12 +224,19 @@ export function DataGrid<TRow extends GridRow>({
   }, [focusedCell, focusedIndex, scrollRowIntoView])
 
   // --- navigation (display order) ----------------------------------------
+  const { columnFilters, globalFilter } = table.state
+  const isFiltered =
+    (columnFilters?.length ?? 0) > 0 ||
+    (typeof globalFilter === "string"
+      ? globalFilter.trim() !== ""
+      : globalFilter != null)
   const nav = useGridNavigation({
     grid,
     orderedRows,
     columnIds,
     displayIndexOf,
     focusedCell,
+    isFiltered,
     wrapperRef,
   })
   const { moveFocus, tabNext } = nav
@@ -339,9 +346,13 @@ export function DataGrid<TRow extends GridRow>({
             if (!col) continue
             const current = (row as GridRow)[col] as
               CellState<string> | undefined
+            // Same raw text can still carry a stale value or error: compare
+            // the whole cell, so fill and clear never skip one.
             if (
               (current?.raw ?? "") === cell.raw &&
-              (current?.status ?? "empty") === cell.status
+              (current?.status ?? "empty") === cell.status &&
+              Object.is(current?.value ?? null, cell.value ?? null) &&
+              current?.error === cell.error
             ) {
               continue
             }
