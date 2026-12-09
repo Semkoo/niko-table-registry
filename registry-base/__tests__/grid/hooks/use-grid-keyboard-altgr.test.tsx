@@ -45,10 +45,12 @@ function setup() {
 
 // #407: AltGr arrives as Ctrl+Alt (Windows), Option as Alt (Mac).
 test.each([
-  ["AltGr @", { key: "@", ctrlKey: true, altKey: true }],
-  ["AltGr €", { key: "€", ctrlKey: true, altKey: true }],
-  ["AltGr ł", { key: "ł", ctrlKey: true, altKey: true }],
-  ["Option ø", { key: "ø", altKey: true }],
+  ["AltGr @", { key: "@", code: "KeyQ", ctrlKey: true, altKey: true }],
+  ["AltGr €", { key: "€", code: "KeyE", ctrlKey: true, altKey: true }],
+  ["AltGr ł", { key: "ł", code: "KeyL", ctrlKey: true, altKey: true }],
+  ["Option ø", { key: "ø", code: "KeyO", altKey: true }],
+  ["plain a", { key: "a", code: "KeyA" }],
+  ["Shift+A", { key: "A", code: "KeyA", shiftKey: true }],
 ])("%s starts editing with that character", (_, init) => {
   const { startEditing, press } = setup()
   press(init)
@@ -59,8 +61,15 @@ test.each([
 })
 
 test.each([
-  ["Ctrl+b", { key: "b", ctrlKey: true }],
-  ["Cmd+b", { key: "b", metaKey: true }],
+  ["Ctrl+b", { key: "b", code: "KeyB", ctrlKey: true }],
+  ["Cmd+b", { key: "b", code: "KeyB", metaKey: true }],
+  // Alt / Ctrl+Alt with a plain letter or digit is a browser or menu shortcut.
+  ["Alt+f", { key: "f", code: "KeyF", altKey: true }],
+  ["Ctrl+Alt+t", { key: "t", code: "KeyT", ctrlKey: true, altKey: true }],
+  // AZERTY: key "a" sits on code KeyQ; still a shortcut, whatever the layout.
+  ["AZERTY Alt+a", { key: "a", code: "KeyQ", altKey: true }],
+  ["Alt+numpad 1", { key: "1", code: "Numpad1", altKey: true }],
+  ["Alt+2", { key: "2", code: "Digit2", altKey: true }],
 ])("%s does not start editing", (_, init) => {
   const { startEditing, press } = setup()
   press(init)

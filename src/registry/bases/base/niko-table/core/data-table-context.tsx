@@ -295,8 +295,10 @@ function useFlashSet(): [
       t.clear()
     }
   }, [])
-  const flash = useCallback((keys: string[], durationMs: number) => {
-    if (keys.length === 0) return
+  const flash = useCallback((callerKeys: string[], durationMs: number) => {
+    if (callerKeys.length === 0) return
+    // Own copy: the expiry reads it later, and the caller may reuse its array.
+    const keys = [...callerKeys]
     const batch = ++batchCount.current
     for (const k of keys) latestBatch.current.set(k, batch)
     setSet(prev => {

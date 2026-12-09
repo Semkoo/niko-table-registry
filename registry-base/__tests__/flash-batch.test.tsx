@@ -55,6 +55,15 @@ test("a big flash expires in one batch, not one timer per cell", () => {
   expect(ctx().flashingCellKeys.size).toBe(0)
 })
 
+test("a caller emptying its array after flashing does not leave keys stuck", () => {
+  const ctx = setup()
+  const ids = ["a", "b"]
+  act(() => ctx().flashRows(ids, { scrollIntoView: false }))
+  ids.length = 0
+  act(() => vi.advanceTimersByTime(2000))
+  expect(ctx().flashingRowIds.size).toBe(0)
+})
+
 test("a newer flash on the same key is not cleared by the older batch", () => {
   const ctx = setup()
   act(() => ctx().flashRows(["a", "b"], { durationMs: 1000 }))
