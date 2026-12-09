@@ -94,6 +94,12 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Column drag moves the column you drag.** It works when `columnOrder` lists only some columns, or none. See [Column DnD](/examples/column-dnd-table).
+  - With the keyboard, each arrow key now moves the column one place.
+  - `TableColumnDndProvider` now needs `table={table}`. This is a breaking change if you use it directly. `DataTableColumnDndProvider` passes it for you.
+- **Pinned columns stick in drag-and-drop tables.** A pinned column now stays put in the header and the body together. See [Column DnD](/examples/column-dnd-table).
+- **Flash and scroll-to-row work on drag-and-drop tables.** `flashRows`, `flashCells` and `scrollRowIntoView` now work on every drag-and-drop body, as on a plain table. See [useDataTable](/niko-table/overview/hooks#usedatatable).
+- **A dragged row stays visible in a virtualized table.** The row no longer disappears when the table scrolls it far off screen during a drag. See [Row DnD](/examples/row-dnd-table).
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
   - Server-side pagination is unchanged.

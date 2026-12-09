@@ -13,7 +13,7 @@
  */
 import React from "react"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "./data-table-context"
+import { flashCellKey, useDataTable } from "./data-table-context"
 import { TableRow, TableBody, TableCell } from "@/components/ui/table"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
 import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
@@ -63,6 +63,10 @@ interface DndBodyRowProps {
    * tracked props (e.g. inline edit mode, optimistic state).
    */
   rowMemoKey: string
+  /** Whole row is flashing (highlight-what-changed). */
+  isRowFlashing: boolean
+  /** Keys of individual flashing cells (`flashCellKey`). */
+  flashingCellKeys: ReadonlySet<string>
   /**
    * Right-click menu items for this row. Must be a stable callback (wrap in
    * `useCallback`) so `React.memo` keeps holding. Return `null` to opt a
@@ -71,6 +75,9 @@ interface DndBodyRowProps {
   renderRowContextMenu?: (row: unknown) => React.ReactNode
 }
 
+/** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
+const FLASH_ANIMATION = "niko-row-flash 1.2s ease-out"
+
 const DndBodyRow = React.memo(function DndBodyRow({
   row,
   displayIndex,
@@ -78,6 +85,8 @@ const DndBodyRow = React.memo(function DndBodyRow({
   isClickable,
   isExpanded,
   columnSizingEnabled,
+  isRowFlashing,
+  flashingCellKeys,
   renderRowContextMenu,
 }: DndBodyRowProps) {
   const expandCell =
@@ -95,6 +104,9 @@ const DndBodyRow = React.memo(function DndBodyRow({
     >
       {visibleCells.map(cell => {
         const size = cell.column.columnDef.size
+        const flashing =
+          isRowFlashing ||
+          flashingCellKeys.has(flashCellKey(row.id, cell.column.id))
         const cellStyle = {
           // Resizing: width tracks `getSize()`; off: unchanged.
           width: columnSizingEnabled
@@ -103,11 +115,13 @@ const DndBodyRow = React.memo(function DndBodyRow({
               ? `${size}px`
               : undefined,
           ...getCommonPinningStyles(cell.column, false),
+          ...(flashing ? { animation: FLASH_ANIMATION } : {}),
         }
 
         return (
           <TableCell
             key={cell.id}
+            data-flash={flashing ? "true" : undefined}
             data-col-id={cell.column.id}
             style={cellStyle}
             className={cn(
@@ -210,7 +224,8 @@ export function DataTableDndBody<TData extends RowData>({
   getRowMemoKey,
   renderRowContextMenu,
 }: DataTableDndBodyProps<TData>) {
-  const { table, columns, isLoading } = useDataTable<TData>()
+  const { table, columns, isLoading, flashingRowIds, flashingCellKeys } =
+    useDataTable<TData>()
   const { rows } = table.getRowModel()
   const containerRef = React.useRef<HTMLTableSectionElement>(null)
 
@@ -342,6 +357,8 @@ export function DataTableDndBody<TData extends RowData>({
               key={row.id}
               row={row as DataTableRow<RowData>}
               displayIndex={displayIndex}
+              isRowFlashing={flashingRowIds.has(row.id)}
+              flashingCellKeys={flashingCellKeys}
               expandColumnId={expandColumnId}
               isClickable={isClickable}
               isExpanded={row.getIsExpanded()}

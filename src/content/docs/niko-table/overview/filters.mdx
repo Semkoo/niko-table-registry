@@ -1075,7 +1075,7 @@ Wraps the table with horizontal column DnD context. It runs `arrayMove` on the c
 ```tsx showLineNumbers
 import { TableColumnDndProvider, TableDraggableHeader, TableDragAlongCell } from "@/components/niko-table/filters/table-column-dnd"
 
-<TableColumnDndProvider columnOrder={columnOrder} onColumnOrderChange={setColumnOrder}>
+<TableColumnDndProvider table={table} columnOrder={columnOrder} onColumnOrderChange={setColumnOrder}>
   {/* table content */}
 </TableColumnDndProvider>
 ```
@@ -1084,7 +1084,8 @@ import { TableColumnDndProvider, TableDraggableHeader, TableDragAlongCell } from
 
 | Name                  | Type                              | Description                                             |
 | --------------------- | --------------------------------- | ------------------------------------------------------- |
-| `columnOrder`         | `string[]`                        | Current column order array (required).                  |
+| `table`               | `DataTableInstance<TData>`        | The table instance (required).                          |
+| `columnOrder`         | `string[]`                        | Current column order. May list only some columns.       |
 | `onColumnOrderChange` | `(columnOrder: string[]) => void` | Callback with the new column order (required).          |
 | `children`            | `React.ReactNode`                 | Table components to wrap.                               |
 | `modifiers`           | `Modifier[]`                      | DnD modifiers (defaults to `restrictToHorizontalAxis`). |

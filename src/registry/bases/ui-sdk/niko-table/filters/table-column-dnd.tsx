@@ -29,21 +29,32 @@ import {
   SortableContext,
   useSortable,
   horizontalListSortingStrategy,
+  sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 
 import { TableHead, TableCell as TableCellUI } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-import type { DataTableCell, DataTableHeader } from "../types"
+import type {
+  DataTableCell,
+  DataTableHeader,
+  DataTableInstance,
+} from "../types"
 import type { RowData } from "@tanstack/react-table"
 // ============================================================================
 // TableColumnDndProvider
 // ============================================================================
 
-export interface TableColumnDndProviderProps {
+export interface TableColumnDndProviderProps<TData extends RowData = RowData> {
   children: React.ReactNode
-  /** The current column order (array of column IDs) */
+  /** The table instance. Its leaf columns give the full on-screen order. */
+  table: DataTableInstance<TData>
+  /**
+   * The current column order (array of column IDs). It may list only some
+   * columns, or none: the table shows the rest after it, and a drag works on
+   * that full order.
+   */
   columnOrder: string[]
   /** Callback when columns are reordered. Receives the new column order. */
   onColumnOrderChange: (columnOrder: string[]) => void
@@ -51,12 +62,13 @@ export interface TableColumnDndProviderProps {
   modifiers?: Modifier[]
 }
 
-export function TableColumnDndProvider({
+export function TableColumnDndProvider<TData extends RowData>({
   children,
+  table,
   columnOrder,
   onColumnOrderChange,
   modifiers = [restrictToHorizontalAxis],
-}: TableColumnDndProviderProps) {
+}: TableColumnDndProviderProps<TData>) {
   // Stable across SSR + hydration. Without this, @dnd-kit's module-level
   // `DndDescribedBy-N` counter can diverge (server N=73, client N=1) and
   // React warns on `aria-describedby` mismatches.
@@ -68,20 +80,30 @@ export function TableColumnDndProvider({
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, {}),
+    // Arrow keys step one column, not a fixed 25px (less than a column).
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   )
 
-  const handleDragEnd = React.useCallback(
-    (event: DragEndEvent) => {
-      const { active, over } = event
-      if (active && over && active.id !== over.id) {
-        const oldIndex = columnOrder.indexOf(active.id as string)
-        const newIndex = columnOrder.indexOf(over.id as string)
-        onColumnOrderChange(arrayMove(columnOrder, oldIndex, newIndex))
-      }
-    },
-    [columnOrder, onColumnOrderChange],
-  )
+  // The full on-screen order: `columnOrder` first, then every column it leaves
+  // out (TanStack's own rule). `columnOrder` alone would miss those columns.
+  // Read each render: `table` is stable while its columns change.
+  const leafIds = table.getAllLeafColumns().map(column => column.id)
+  const fullOrder = [
+    ...columnOrder.filter(id => leafIds.includes(id)),
+    ...leafIds.filter(id => !columnOrder.includes(id)),
+  ]
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+    if (active && over && active.id !== over.id) {
+      const oldIndex = fullOrder.indexOf(String(active.id))
+      const newIndex = fullOrder.indexOf(String(over.id))
+      if (oldIndex === -1 || newIndex === -1) return
+      onColumnOrderChange(arrayMove(fullOrder, oldIndex, newIndex))
+    }
+  }
 
   return (
     <DndContext
@@ -92,7 +114,7 @@ export function TableColumnDndProvider({
       sensors={sensors}
     >
       <SortableContext
-        items={columnOrder}
+        items={fullOrder}
         strategy={horizontalListSortingStrategy}
       >
         {children}
@@ -172,7 +194,10 @@ TableDraggableHeader.displayName = "TableDraggableHeader"
 // TableDragAlongCell
 // ============================================================================
 
-export interface TableDragAlongCellProps<TData extends RowData, TValue> {
+export interface TableDragAlongCellProps<
+  TData extends RowData,
+  TValue,
+> extends Omit<React.ComponentProps<typeof TableCellUI>, "children" | "ref"> {
   /** The cell instance from TanStack Table */
   cell: DataTableCell<TData, TValue>
   children: React.ReactNode
@@ -186,6 +211,7 @@ export function TableDragAlongCell<TData extends RowData, TValue>({
   children,
   className,
   style: externalStyle,
+  ...rest
 }: TableDragAlongCellProps<TData, TValue>) {
   const { isDragging, setNodeRef, transform } = useSortable({
     id: cell.column.id,
@@ -201,7 +227,7 @@ export function TableDragAlongCell<TData extends RowData, TValue>({
   }
 
   return (
-    <TableCellUI style={style} ref={setNodeRef} className={className}>
+    <TableCellUI {...rest} style={style} ref={setNodeRef} className={className}>
       {children}
     </TableCellUI>
   )
