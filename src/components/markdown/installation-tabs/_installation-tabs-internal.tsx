@@ -3,6 +3,7 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { Tabs, TabsList } from "@/components/ui/tabs"
 import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
+import { captureEvent } from "@/lib/analytics"
 
 /**
  * Tab chrome only: CLI | Manual and the base switch. The CLI steps and the
@@ -30,7 +31,10 @@ export function InstallationTabBar() {
     >
       <Tabs
         value={selectedTab}
-        onValueChange={setSelectedTab}
+        onValueChange={value => {
+          setSelectedTab(value)
+          captureEvent("installation_method_selected", { method: value })
+        }}
         className="gap-0"
       >
         <TabsList className="nt-switch">

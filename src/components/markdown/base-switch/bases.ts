@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { captureEvent } from "@/lib/analytics"
 
 /**
  * The base a reader picked in the docs (Base UI, Radix UI, React Aria, UI SDK).
@@ -65,6 +66,7 @@ export function setBase(base: Base) {
   }
   document.documentElement.dataset.base = base
   window.dispatchEvent(new Event(CHANGE_EVENT))
+  captureEvent("component_base_selected", { base })
 }
 
 function subscribe(onChange: () => void) {

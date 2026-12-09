@@ -1,0 +1,169 @@
+---
+// Cookie banner (vanilla-cookieconsent). One category, analytics: it turns
+// PostHog (components/posthog.astro, opted out by default) on or off.
+// Mounted in the docs footer; the footer's "Cookie preferences" button reopens it.
+import "vanilla-cookieconsent/dist/cookieconsent.css"
+---
+
+<script>
+  import { run, acceptedCategory } from "vanilla-cookieconsent"
+
+  type PostHogClient = {
+    opt_in_capturing: () => void
+    opt_out_capturing: () => void
+  }
+  const sync = () => {
+    const ph = (window as unknown as { posthog?: PostHogClient }).posthog
+    if (acceptedCategory("analytics")) ph?.opt_in_capturing()
+    else ph?.opt_out_capturing()
+  }
+
+  // Starlight marks dark with data-theme; the banner reads .cc--darkmode.
+  const root = document.documentElement
+  const syncTheme = () =>
+    root.classList.toggle("cc--darkmode", root.dataset.theme === "dark")
+  new MutationObserver(syncTheme).observe(root, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  })
+  syncTheme()
+
+  void run({
+    revision: 1,
+    guiOptions: {
+      consentModal: {
+        layout: "box",
+        position: "bottom left",
+        equalWeightButtons: true,
+      },
+      preferencesModal: { layout: "box", equalWeightButtons: true },
+    },
+    categories: {
+      necessary: { enabled: true, readOnly: true },
+      analytics: {},
+    },
+    onConsent: sync,
+    onChange: sync,
+    language: {
+      default: "en",
+      translations: {
+        en: {
+          consentModal: {
+            title: "Cookies",
+            description:
+              "We use analytics cookies to see which docs pages are read. Nothing is tracked until you accept.",
+            acceptAllBtn: "Accept",
+            acceptNecessaryBtn: "Reject",
+            showPreferencesBtn: "Manage preferences",
+            footer: '<a href="/privacy-policy">Privacy Policy</a>',
+          },
+          preferencesModal: {
+            title: "Cookie preferences",
+            acceptAllBtn: "Accept all",
+            acceptNecessaryBtn: "Reject all",
+            savePreferencesBtn: "Save preferences",
+            closeIconLabel: "Close",
+            sections: [
+              {
+                title: "Strictly necessary",
+                description:
+                  "Remember your choice here, your theme and your picked component base. They cannot be turned off.",
+                linkedCategory: "necessary",
+              },
+              {
+                title: "Analytics",
+                description:
+                  'PostHog counts page views, copied install commands and errors. No account or personal data is collected. See the <a href="/privacy-policy">privacy policy</a>.',
+                linkedCategory: "analytics",
+              },
+            ],
+          },
+        },
+      },
+    },
+  })
+</script>
+
+<style is:global>
+  /* Match the site theme (tokens in styles/global.css); both selectors so
+     the library's own dark palette (.cc--darkmode) never wins. */
+  #cc-main,
+  .cc--darkmode #cc-main {
+    --cc-font-family: inherit;
+    --cc-bg: var(--card);
+    --cc-primary-color: var(--foreground);
+    --cc-secondary-color: var(--muted-foreground);
+    --cc-separator-border-color: var(--border);
+    --cc-link-color: var(--foreground);
+    --cc-modal-border-radius: var(--radius);
+    --cc-btn-border-radius: calc(var(--radius) - 2px);
+    --cc-btn-primary-bg: var(--primary);
+    --cc-btn-primary-color: var(--primary-foreground);
+    --cc-btn-primary-border-color: var(--primary);
+    --cc-btn-primary-hover-bg: var(--primary);
+    --cc-btn-primary-hover-color: var(--primary-foreground);
+    --cc-btn-primary-hover-border-color: var(--primary);
+    --cc-btn-secondary-bg: var(--muted);
+    --cc-btn-secondary-color: var(--foreground);
+    --cc-btn-secondary-border-color: var(--border);
+    --cc-btn-secondary-hover-bg: var(--accent);
+    --cc-btn-secondary-hover-color: var(--foreground);
+    --cc-btn-secondary-hover-border-color: var(--border);
+    --cc-toggle-on-bg: var(--primary);
+    --cc-toggle-on-knob-bg: var(--primary-foreground);
+    --cc-footer-bg: transparent;
+    --cc-footer-color: var(--muted-foreground);
+    --cc-footer-border-color: var(--border);
+    --cc-cookie-category-block-bg: var(--muted);
+    --cc-cookie-category-block-border: var(--border);
+    --cc-cookie-category-block-hover-bg: var(--accent);
+    --cc-cookie-category-block-hover-border: var(--border);
+    --cc-cookie-category-expanded-block-bg: var(--muted);
+    --cc-cookie-category-expanded-block-hover-bg: var(--accent);
+  }
+  #cc-main .cm {
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 30px oklch(0 0 0 / 0.15);
+  }
+  #cc-main .cm__title {
+    font-size: 0.95rem;
+  }
+  #cc-main .cm__desc {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  /* Accept and Reject side by side, equal weight; Manage is a text link. */
+  #cc-main .cm__btns {
+    padding-top: 0.75rem;
+  }
+  #cc-main .cm__btn + .cm__btn {
+    margin-top: 0;
+  }
+  #cc-main .cm__btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  #cc-main .cm__btn {
+    min-height: 2.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  #cc-main .cm__btn--secondary {
+    grid-column: 1 / -1;
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    min-height: 2rem;
+  }
+  #cc-main .cm__btn--secondary:hover {
+    background: transparent;
+    color: var(--foreground);
+  }
+  #cc-main .cm__footer {
+    padding-block: 0.5rem;
+  }
+</style>

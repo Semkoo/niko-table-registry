@@ -1,5 +1,6 @@
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { captureEvent } from "@/lib/analytics"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -102,6 +103,15 @@ export function CopyPageButtonInternal({
   pageUrl: string
 }) {
   const { isCopied, copyToClipboard } = useCopyToClipboard()
+  const copyMarkdown = (control: "button" | "menu") => {
+    copyToClipboard(rawMarkdown)
+    captureEvent("docs_page_markdown_copied", {
+      control,
+      page_url: pageUrl,
+    })
+  }
+  const trackAiOpen = (tool: string) =>
+    captureEvent("docs_page_opened_in_ai_tool", { tool, page_url: pageUrl })
 
   return (
     <div className="flex shrink-0 items-center">
@@ -109,7 +119,7 @@ export function CopyPageButtonInternal({
         variant="outline"
         size="sm"
         className="gap-1.5 rounded-r-none shadow-none"
-        onClick={() => copyToClipboard(rawMarkdown)}
+        onClick={() => copyMarkdown("button")}
       >
         {isCopied ? (
           <CheckIcon className="size-3.5" />
@@ -131,11 +141,12 @@ export function CopyPageButtonInternal({
           <ChevronDownIcon className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => copyToClipboard(rawMarkdown)}>
+          <DropdownMenuItem onClick={() => copyMarkdown("menu")}>
             <MarkdownIcon className="size-4" />
             View as Markdown
           </DropdownMenuItem>
           <DropdownMenuItem
+            onClick={() => trackAiOpen("v0")}
             render={
               <a
                 href={getPromptUrl("https://v0.dev/chat", pageUrl)}
@@ -148,6 +159,7 @@ export function CopyPageButtonInternal({
             Open in v0
           </DropdownMenuItem>
           <DropdownMenuItem
+            onClick={() => trackAiOpen("chatgpt")}
             render={
               <a
                 href={getPromptUrl("https://chatgpt.com", pageUrl)}
@@ -160,6 +172,7 @@ export function CopyPageButtonInternal({
             Open in ChatGPT
           </DropdownMenuItem>
           <DropdownMenuItem
+            onClick={() => trackAiOpen("claude")}
             render={
               <a
                 href={getPromptUrl("https://claude.ai/new", pageUrl)}
@@ -172,6 +185,7 @@ export function CopyPageButtonInternal({
             Open in Claude
           </DropdownMenuItem>
           <DropdownMenuItem
+            onClick={() => trackAiOpen("scira")}
             render={
               <a
                 href={getPromptUrl("https://scira.ai", pageUrl)}

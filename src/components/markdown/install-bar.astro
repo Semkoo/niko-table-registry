@@ -57,6 +57,8 @@ const variants =
 </div>
 
 <script>
+  import { captureEvent } from "@/lib/analytics"
+
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-copy-command]",
   )) {
@@ -64,6 +66,11 @@ const variants =
       try {
         await navigator.clipboard.writeText(button.dataset.copyCommand ?? "")
         button.textContent = "Copied"
+        captureEvent("install_command_copied", {
+          source: "install_bar",
+          command: button.dataset.copyCommand,
+          base: document.documentElement.dataset.base,
+        })
       } catch {
         button.textContent = "Press Ctrl+C"
       }
