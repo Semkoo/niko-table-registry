@@ -211,7 +211,7 @@ function useOrderColumns(rowMenu: React.ReactNode) {
             at.getUTCMonth(),
             at.getUTCDate(),
           ).getTime()
-          return (!from || day >= from) && (!to || day <= to)
+          return (from == null || day >= from) && (to == null || day <= to)
         },
         header: sortableHeader,
         enableColumnFilter: true,

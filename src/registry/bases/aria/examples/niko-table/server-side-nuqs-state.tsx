@@ -522,8 +522,12 @@ function matchesColumnFilter(
       productValue instanceof Date
         ? new Date(productValue).setHours(0, 0, 0, 0) // whole days: bounds are local midnights
         : Number(productValue)
-    const lo = a == null ? -Infinity : toNumber(a)
-    const hi = b == null ? Infinity : toNumber(b)
+    const bound = (n: unknown) =>
+      productValue instanceof Date
+        ? new Date(toNumber(n)).setHours(0, 0, 0, 0) // saved in another zone: compare whole local days
+        : toNumber(n)
+    const lo = a == null ? -Infinity : bound(a)
+    const hi = b == null ? Infinity : bound(b)
     return productNum >= lo && productNum <= hi
   }
 
