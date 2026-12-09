@@ -199,10 +199,7 @@ export function useGeneratedOptions<TData extends RowData>(
           )
         }
 
-        // Fresh `countMap` always wins. The wrapper component mutates
-        // `meta.options` to inject counts, so on subsequent renders
-        // `opt.count` here is whatever was pinned last render — using it
-        // would freeze counts at their first-render value.
+        // Fresh `countMap` always wins over caller-supplied counts.
         // Server-side tables that need true dataset-wide counts should pass
         // them through the faceted column-header `options` prop instead,
         // where caller-supplied counts are honored without mutation.

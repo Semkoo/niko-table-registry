@@ -98,6 +98,28 @@ export function TablePagination<TData extends RowData>({
   const [pageInput, setPageInput] = React.useState<string | null>(null)
   const displayValue = pageInput ?? currentPage.toString()
 
+  React.useEffect(() => {
+    if (
+      table.options.manualPagination ||
+      isLoading ||
+      isFetching ||
+      totalRows === 0
+    )
+      return
+    const pageCount = table.getPageCount()
+    if (pageIndex > 0 && pageIndex >= pageCount) {
+      table.setPageIndex(Math.max(0, pageCount - 1))
+    }
+  }, [
+    table,
+    pageIndex,
+    pageSize,
+    table.options.manualPagination,
+    isLoading,
+    isFetching,
+    totalRows,
+  ])
+
   // Disable nav during any in-flight load (initial OR background fetch) so
   // users can't advance the cursor while the next page is still resolving.
   const canNextPage = table.getCanNextPage()

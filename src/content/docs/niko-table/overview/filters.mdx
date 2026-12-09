@@ -96,14 +96,15 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
 #### Props
 
-| Name                   | Type                                                       | Default | Description                                                                 |
-| ---------------------- | ---------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| `table`                | `DataTableInstance<TData>`                                 | -       | TanStack Table instance (required).                                         |
-| `filters`              | `ExtendedColumnFilter<TData>[]`                            | -       | Controlled filters array.                                                   |
-| `onFiltersChange`      | `(filters: ExtendedColumnFilter<TData>[] \| null) => void` | -       | Callback when filters change (`null` when cleared).                         |
-| `precomputedOptions`   | `Record<string, Option[]>`                                 | -       | Options per column id, built once elsewhere. Skips the per-column row scan. |
-| `joinOperator`         | `JoinOperator`                                             | -       | Ignored. Each rule carries its own join operator.                           |
-| `onJoinOperatorChange` | `(operator: JoinOperator) => void`                         | -       | Ignored. Kept so older code still compiles.                                 |
+| Name                   | Type                                                       | Default      | Description                                                                                        |
+| ---------------------- | ---------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------- |
+| `table`                | `DataTableInstance<TData>`                                 | -            | TanStack Table instance (required).                                                                |
+| `filters`              | `ExtendedColumnFilter<TData>[]`                            | -            | Controlled filters array.                                                                          |
+| `onFiltersChange`      | `(filters: ExtendedColumnFilter<TData>[] \| null) => void` | -            | Callback when filters change (`null` when cleared).                                                |
+| `precomputedOptions`   | `Record<string, Option[]>`                                 | -            | Options per column id, built once elsewhere. Skips the per-column row scan.                        |
+| `mergeStrategy`        | `"preserve" \| "augment" \| "replace"`                     | `"preserve"` | How `precomputedOptions` combine with `meta.options`. `"preserve"` keeps non-empty `meta.options`. |
+| `joinOperator`         | `JoinOperator`                                             | -            | Ignored. Each rule carries its own join operator.                                                  |
+| `onJoinOperatorChange` | `(operator: JoinOperator) => void`                         | -            | Ignored. Kept so older code still compiles.                                                        |
 
 Other props go to the popover content.
 
@@ -505,12 +506,14 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 
 #### Props
 
-| Name              | Type                                               | Description                         |
-| ----------------- | -------------------------------------------------- | ----------------------------------- |
-| `table`           | `DataTableInstance<TData>`                         | TanStack Table instance (required). |
-| `filters`         | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.           |
-| `onFiltersChange` | `(filters: ExtendedColumnFilter<TData>[]) => void` | Callback when filters change.       |
-| `className`       | `string`                                           | Additional CSS classes.             |
+| Name                 | Type                                               | Description                         |
+| -------------------- | -------------------------------------------------- | ----------------------------------- |
+| `table`              | `DataTableInstance<TData>`                         | TanStack Table instance (required). |
+| `filters`            | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.           |
+| `onFiltersChange`    | `(filters: ExtendedColumnFilter<TData>[]) => void` | Callback when filters change.       |
+| `precomputedOptions` | `Record<string, Option[]>`                         | Generated options per column id.    |
+| `mergeStrategy`      | `"preserve" \| "augment" \| "replace"`             | Option merge behavior per column.   |
+| `className`          | `string`                                           | Additional CSS classes.             |
 
 ### TableClearFilter
 
