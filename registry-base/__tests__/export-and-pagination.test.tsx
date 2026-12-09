@@ -195,6 +195,48 @@ describe("pagination page clamping", () => {
       expect(screen.getByTestId("page-index").textContent).toBe("4")
     })
   })
+
+  it("moves back when a larger page size comes from outside (e.g. the URL)", async () => {
+    const manyRows = Array.from({ length: 100 }, (_, index) => ({
+      id: String(index),
+      name: `Row ${index + 1}`,
+    }))
+    function ExternalPageSizeTable() {
+      const [pagination, setPagination] = React.useState<PaginationState>({
+        pageIndex: 4,
+        pageSize: 10,
+      })
+      return (
+        <DataTableRoot
+          data={manyRows}
+          columns={columns}
+          state={{ pagination }}
+          onPaginationChange={updater =>
+            setPagination(previous => functionalUpdate(updater, previous))
+          }
+          config={{ enablePagination: true }}
+        >
+          <button
+            onClick={() =>
+              setPagination(previous => ({ ...previous, pageSize: 50 }))
+            }
+          >
+            size 50
+          </button>
+          <DataTablePagination />
+          <PageIndexProbe />
+        </DataTableRoot>
+      )
+    }
+    render(<ExternalPageSizeTable />)
+    expect(screen.getByTestId("page-index").textContent).toBe("4")
+
+    await act(async () => screen.getByText("size 50").click())
+
+    await waitFor(() => {
+      expect(screen.getByTestId("page-index").textContent).toBe("1")
+    })
+  })
 })
 
 describe("pagination page size", () => {

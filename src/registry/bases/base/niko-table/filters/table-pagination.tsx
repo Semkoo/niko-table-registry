@@ -113,6 +113,7 @@ export function TablePagination<TData extends RowData>({
   }, [
     table,
     pageIndex,
+    pageSize,
     table.options.manualPagination,
     isLoading,
     isFetching,
