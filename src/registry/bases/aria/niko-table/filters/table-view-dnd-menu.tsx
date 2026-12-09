@@ -332,7 +332,7 @@ export function TableViewDndMenu<TData extends RowData>({
           aria-label="Toggle columns"
           variant="outline"
           size="sm"
-          className="ml-auto hidden h-8 lg:flex"
+          className="ml-auto h-8"
         >
           <Settings2 />
           View
