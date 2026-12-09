@@ -12,6 +12,9 @@ import type { DataTableColumnDef } from "@/components/niko-table/types"
 type Row = { id: string; label: string }
 
 const ROW = 40
+// Rendered row height: fractional, as in Firefox and Safari; the
+// virtualizer's measurements stay whole pixels.
+const RENDERED = 40.4
 const columns: DataTableColumnDef<Row>[] = [
   { accessorKey: "label", header: "Label" },
 ]
@@ -39,6 +42,18 @@ beforeAll(() => {
       if (original) Object.defineProperty(HTMLElement.prototype, prop, original)
     })
   }
+})
+beforeAll(() => {
+  const original = HTMLTableRowElement.prototype.getBoundingClientRect
+  HTMLTableRowElement.prototype.getBoundingClientRect = function (
+    this: HTMLTableRowElement,
+  ) {
+    if (this.dataset.index === undefined) return original.call(this)
+    return new DOMRect(0, 0, 0, RENDERED)
+  }
+  restore.push(() => {
+    HTMLTableRowElement.prototype.getBoundingClientRect = original
+  })
 })
 afterAll(() => restore.forEach(fn => fn()))
 
@@ -97,11 +112,13 @@ describe("DataTableVirtualizedBody row slots", () => {
     const trs = bodyRows()
     const indexes = trs.map(tr => Number(tr.dataset.index))
     expect(indexes).not.toEqual([...indexes].sort((a, b) => a - b))
-    // Each row's layout slot plus its offset lands on its own index.
-    const top = topSpacer(scroller)
+    // Each row's layout slot (the rendered rows above it in the DOM) plus
+    // its offset is where it would sit in index order.
+    const first = Math.min(...indexes)
+    expect(topSpacer(scroller)).toBe(first * ROW)
     trs.forEach((tr, position) => {
-      expect(top + position * ROW + offsetOf(tr)).toBe(
-        Number(tr.dataset.index) * ROW,
+      expect(position * RENDERED + offsetOf(tr)).toBeCloseTo(
+        (Number(tr.dataset.index) - first) * RENDERED,
       )
     })
     expect(new Set(indexes).size).toBe(indexes.length)

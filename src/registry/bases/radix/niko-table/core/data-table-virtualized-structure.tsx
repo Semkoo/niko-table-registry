@@ -393,6 +393,18 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
     if (measureRef && elementRef.current) measureRef(elementRef.current)
   }, [virtualIndex, measureRef])
 
+  // A right-click menu open on the row that had this <tr> must not stay open
+  // for the next row (its items would act on that row): remount the menu,
+  // closed, before the browser paints.
+  const [menuKey, setMenuKey] = React.useState(0)
+  const menuRowIdRef = React.useRef(row.id)
+  React.useLayoutEffect(() => {
+    if (menuRowIdRef.current === row.id) return
+    menuRowIdRef.current = row.id
+    if (elementRef.current?.hasAttribute("data-context-menu-open"))
+      setMenuKey(key => key + 1)
+  }, [row.id])
+
   const rowElement = (
     <TableRow
       ref={setRef}
@@ -449,6 +461,7 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
     <>
       {menuItems ? (
         <DataTableRowContextMenu
+          key={menuKey}
           row={row.original as TData}
           trigger={rowElement}
         >
@@ -1000,28 +1013,54 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     }
   }, [scrollElement])
 
-  // Move each row from where it falls in the DOM to where its index goes.
-  // In row order every offset is 0, so this only clears old transforms.
-  // Runs from `RowLayoutEffect` ahead of the rows, before anything in a row
-  // focuses itself (an open cell editor) and scrolls to it.
+  // While the wheel scrolls, move each row from where it falls in the DOM to
+  // where it would sit in index order; otherwise the rows are in index order
+  // and this only clears old transforms. Runs from `RowLayoutEffect` ahead of
+  // the rows, before anything in a row focuses itself (an open cell editor)
+  // and scrolls to it.
   const windowTop =
     windowEnd > windowStart ? measurements[windowStart]!.start : 0
+  const isFrozen = frozenFirstSlot !== null
   const placeRows = () => {
     const tbody = tbodyRef.current
     if (!tbody) return
-    let flow = windowTop
-    let transform = ""
+    // Each row, its expanded pane if open, and the index they show.
+    const els: { el: HTMLElement; index: number }[] = []
     for (const el of tbody.children as HTMLCollectionOf<HTMLElement>) {
-      const index = el.dataset.index
-      if (index !== undefined) {
-        const item = measurements[Number(index)]
-        if (!item) continue
-        const offset = item.start - flow
-        flow += item.size
-        transform = offset ? `translateY(${offset}px)` : ""
-      } else if (el.dataset.slot !== "datatable-expanded-row") continue
-      if (el.style.transform !== transform) el.style.transform = transform
+      if (el.dataset.index !== undefined)
+        els.push({ el, index: Number(el.dataset.index) })
+      else if (el.dataset.slot === "datatable-expanded-row" && els.length > 0)
+        els.push({ el, index: els[els.length - 1]!.index })
     }
+    // Rendered heights, not the measurements: those are rounded, and in
+    // Firefox and Safari (fractional row heights) the rounding adds up to a
+    // gap where the slots wrap and a jump when index order comes back.
+    const heights = isFrozen
+      ? els.map(({ el }) => el.getBoundingClientRect().height)
+      : []
+    const tops = new Map<number, number>()
+    if (isFrozen) {
+      const byIndex = new Map<number, number>()
+      els.forEach(({ index }, k) =>
+        byIndex.set(index, (byIndex.get(index) ?? 0) + heights[k]!),
+      )
+      let top = 0
+      for (const [index, height] of [...byIndex].sort(([a], [b]) => a - b)) {
+        tops.set(index, top)
+        top += height
+      }
+    }
+    let flow = 0
+    let transform = ""
+    els.forEach(({ el, index }, k) => {
+      // An expanded pane keeps its row's transform.
+      if (el.dataset.index !== undefined) {
+        const offset = isFrozen ? tops.get(index)! - flow : 0
+        transform = offset ? `translateY(${offset}px)` : ""
+      }
+      if (isFrozen) flow += heights[k]!
+      if (el.style.transform !== transform) el.style.transform = transform
+    })
   }
 
   // Calculate spacer heights for virtual scrolling
