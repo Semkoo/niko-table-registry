@@ -397,7 +397,7 @@ The cache holds at most 100 entries and evicts the oldest (LRU-like) to prevent 
 
 ### extendedFilter
 
-A filter function that supports every operator (ilike, eq, neq, in, not_in, between, lt, gt, lte, gte, empty, not_empty). It is the default `filterFn` for columns with advanced filtering.
+A filter function that supports every operator (ilike, eq, neq, in, not_in, between, lt, gt, lte, gte, empty, not_empty). It is the default `filterFn` for columns with advanced filtering. A rule with no value yet (an empty text box, no date) matches every row. "Is empty" and "is not empty" need no value and always apply. Date rules compare whole days, and "is between" includes the last day.
 
 ```tsx showLineNumbers
 import { extendedFilter } from "@/components/niko-table/lib/filter-functions"
@@ -413,6 +413,8 @@ const columns = [
 ### globalFilter
 
 A global filter that searches all visible columns. Works with debounced search input.
+
+It also reads the `{ filters, joinOperator }` object that [`processFiltersForLogic`](#processfiltersforlogic) produces, with the same SQL rules: AND binds tighter than OR, and rules with no value are skipped.
 
 ```tsx showLineNumbers
 import { useTable } from "@tanstack/react-table"
