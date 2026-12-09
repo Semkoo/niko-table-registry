@@ -31,7 +31,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Inbox } from "lucide-react"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { Inbox, ChevronRight } from "lucide-react"
 
 // Types
 type Employee = {
@@ -279,18 +284,21 @@ export default function ColumnDndStateExample() {
             </div>
           </div>
 
-          <details className="mt-4 border-t pt-4">
-            <summary className="cursor-pointer text-xs font-medium hover:text-foreground">
+          <Collapsible className="mt-4 border-t pt-4">
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
+              <ChevronRight className="size-3.5 transition-transform" />
               View Full State
-            </summary>
-            <pre className="mt-2 overflow-auto rounded bg-muted p-2 text-xs">
-              {JSON.stringify(
-                { columnOrder, columnVisibility, globalFilter },
-                null,
-                2,
-              )}
-            </pre>
-          </details>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <pre className="mt-2 overflow-auto rounded bg-muted p-2 text-xs">
+                {JSON.stringify(
+                  { columnOrder, columnVisibility, globalFilter },
+                  null,
+                  2,
+                )}
+              </pre>
+            </CollapsibleContent>
+          </Collapsible>
         </CardContent>
       </Card>
     </div>

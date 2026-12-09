@@ -94,6 +94,12 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Header buttons show when you tab to them.** The Pin, Hide and column actions buttons in a header now appear on keyboard focus, not only on hover. See [column pinning](/examples/column-pinning-table).
+- **Example dates show the right day in every time zone.** The [column pinning](/examples/column-pinning-table), [column resize](/examples/column-resize-table) and [row expansion](/examples/row-expansion-table) examples no longer show the day before west of UTC.
+  - The pages no longer log a hydration error there.
+- **The URL-state example starts clean.** In the [URL state example](/examples/advanced-nuqs-table), switching filter mode clears the OR rules too, and Reset All State also unpins columns.
+- **State panels use the shadcn Collapsible.** "View Full State Object" in the state examples is now a themed, keyboard-friendly Collapsible instead of a browser-native disclosure.
+- **The all-features row menu button has a name.** Screen readers now read "Open actions for" and the product name. See the [introduction](/niko-table/introduction).
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
   - Server-side pagination is unchanged.
