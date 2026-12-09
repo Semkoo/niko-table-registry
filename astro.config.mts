@@ -36,7 +36,7 @@ export default defineConfig({
   // The `/page/` and `/page.html` -> `/page` 301s are generated at build
   // (scripts/clean-urls.mjs).
   trailingSlash: "never",
-  build: { format: "preserve" },
+  build: { format: "preserve", concurrency: 4 },
   redirects: {
     "/examples/all-features-grid": "/examples/composed-grid",
   },
