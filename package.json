@@ -97,6 +97,7 @@
     "starlight-theme-black": "0.7.2",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
+    "vanilla-cookieconsent": "^3.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

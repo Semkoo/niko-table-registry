@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Cookie consent and privacy policy for the docs site** — `src/components/cookie-consent.astro` (`vanilla-cookieconsent`, one `analytics` category) is mounted in `overrides/footer.astro`, with a "Privacy Policy" link and a "Cookie preferences" button (`data-cc="show-preferencesModal"`). `components/posthog.astro` now inits with `opt_out_capturing_by_default: true`; the banner calls `opt_in_capturing()` / `opt_out_capturing()` on consent and change. No cookies and no events before consent. New page `src/content/docs/privacy-policy.mdx`. `/view/*` block previews stay opted out (no banner there). `PUBLIC_POSTHOG_HOST` defaults to `https://us.i.posthog.com`; only `PUBLIC_POSTHOG_PROJECT_TOKEN` is required in Cloudflare Pages.
+
 ### Fixed
 
 - **DnD bodies refresh row cells and menus after same-id column definitions are rebuilt** — `DataTableDndBody`, `DataTableDndColumnBody`, `DataTableVirtualizedDndBody` and `DataTableVirtualizedDndColumnBody` now pass the `columns` reference to their memoized rows (`columns: unknown[]` row prop), so rebuilt column definitions with the same ids (for example a kebab menu composed by permission) no longer leave stale dropdown actions while right-click menus show current items. A memoized `columns` array keeps rows memoized on unrelated updates; columns built inline re-render every row on each parent render, as `DataTableBody` already does. All four base trees. Test: `registry-base/__tests__/dnd-body-columns-rerender.test.tsx`. Closes [#381](https://github.com/Semkoo/niko-table-registry/issues/381).
