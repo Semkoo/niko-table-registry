@@ -178,10 +178,16 @@ describe("DataTableVirtualizedBody row slots", () => {
       expect(kept.textContent).toBe(`Row ${kept.dataset.index}`)
     })
 
-    it("a short step renders real rows straight away", () => {
+    it("a short step renders real rows straight away", async () => {
       const { scroller, bodyRows } = renderTable()
-      scrollTo(scroller, 3 * ROW, true)
-      expect(standIns(bodyRows())).toHaveLength(0)
+      // Past the top overscan, so a step brings in rows the window lacked.
+      scrollTo(scroller, 60 * ROW, true)
+      await settlePlaceholders()
+      const before = new Set(bodyRows().map(tr => tr.dataset.index))
+      scrollTo(scroller, 63 * ROW, true)
+      const trs = bodyRows()
+      expect(trs.some(tr => !before.has(tr.dataset.index))).toBe(true)
+      expect(standIns(trs)).toHaveLength(0)
     })
 
     it("placeholderRows={false} never renders stand-ins", () => {

@@ -478,7 +478,9 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
     >
       {/* One cell, not one per column: each new element costs style work,
           and the stand-in exists to be cheap. */}
-      <TableCell colSpan={columnCount}>
+      {/* No padding: the row's own height is the measured one, even for
+          compact rows. */}
+      <TableCell colSpan={columnCount} className="py-0">
         <Skeleton className="h-3 w-1/2 max-w-md animate-none" />
       </TableCell>
     </TableRow>
@@ -541,6 +543,7 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
           key={menuKey}
           row={row.original as TData}
           trigger={rowElement}
+          disabled={isPlaceholder}
         >
           {menuItems}
         </DataTableRowContextMenu>
@@ -1071,7 +1074,41 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     else if (measurements[windowEnd - 1]!.end > renderedHeight) windowEnd--
     else break
   }
-  const rotation = pool > 0 ? windowStart % pool : 0
+  // Row index i sits in slot (i + slotOffset) % pool. When live data moves
+  // rows (one removed above), the offset moves with them, so the focused row
+  // (or else the first row still on the page) keeps its <tr>, and a focused
+  // input and its draft with it. Rows that leave the window are recycled.
+  const slotsRef = React.useRef<{
+    rows: unknown
+    offset: number
+    pool: number
+    windowStart: number
+    ids: string[]
+  } | null>(null)
+  const lastSlots = slotsRef.current
+  let slotOffset = lastSlots?.offset ?? 0
+  if (lastSlots && lastSlots.rows !== rows && pool > 0 && lastSlots.pool > 0) {
+    const focusedId = (
+      document.activeElement?.closest<HTMLElement>("tr[data-row-id]") ?? null
+    )?.dataset.rowId
+    const anchors =
+      focusedId !== undefined && lastSlots.ids.includes(focusedId)
+        ? [focusedId]
+        : lastSlots.ids
+    for (const id of anchors) {
+      const oldIndex = lastSlots.windowStart + lastSlots.ids.indexOf(id)
+      let newIndex = -1
+      for (let d = 0; d <= pool && newIndex < 0; d++) {
+        if (rows[oldIndex - d]?.id === id) newIndex = oldIndex - d
+        else if (rows[oldIndex + d]?.id === id) newIndex = oldIndex + d
+      }
+      if (newIndex < 0) continue
+      const oldSlot = (oldIndex + lastSlots.offset) % lastSlots.pool
+      slotOffset = (((oldSlot - newIndex) % pool) + pool) % pool
+      break
+    }
+  }
+  const rotation = pool > 0 ? (windowStart + slotOffset) % pool : 0
   // The slot first in the DOM, held while the wheel scrolls.
   const [frozenFirstSlot, setFrozenFirstSlot] = React.useState<number | null>(
     null,
@@ -1083,6 +1120,12 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     const index = windowStart + ((slot - rotation + pool) % pool)
     if (index < windowEnd) windowRows.push({ index, slot })
   }
+  React.useLayoutEffect(() => {
+    const ids: string[] = []
+    for (let index = windowStart; index < windowEnd; index++)
+      ids.push(rows[index]!.id)
+    slotsRef.current = { rows, offset: slotOffset, pool, windowStart, ids }
+  })
 
   // A fling or a scrollbar drag can bring in more rows a frame than real rows
   // render in one (cell components, then style and layout for each): the
@@ -1315,8 +1358,26 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // while still calling through to the current measurer.
   const measureElementRef = React.useRef(rowVirtualizer.measureElement)
   measureElementRef.current = rowVirtualizer.measureElement
+  // The index each reused <tr> was last measured under.
+  const measuredKeysRef = React.useRef(new WeakMap<Element, React.Key>())
   const stableMeasureElement = React.useCallback(
     (node: HTMLTableRowElement | null) => {
+      if (node) {
+        // The virtualizer drops a cache entry only once its node leaves the
+        // page, which a reused <tr> never does: drop its old index's entry,
+        // or the cache grows with every row scrolled past.
+        const key = rowVirtualizer.options.getItemKey(
+          Number(node.dataset.index),
+        )
+        const previous = measuredKeysRef.current.get(node)
+        if (
+          previous !== undefined &&
+          previous !== key &&
+          rowVirtualizer.elementsCache.get(previous) === node
+        )
+          rowVirtualizer.elementsCache.delete(previous)
+        measuredKeysRef.current.set(node, key)
+      }
       measureElementRef.current(node)
       // A reused <tr> often keeps its height, so its ResizeObserver stays
       // quiet, and the virtualizer skips direct measures while scrolling:

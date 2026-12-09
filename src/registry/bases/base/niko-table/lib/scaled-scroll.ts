@@ -212,8 +212,11 @@ export function useScaledScroll(
       const fling =
         !pointerDown && performance.now() - lastInputAt < FLING_INPUT_MS
       if (fling) onInput()
+      // A large step that lands on either end is a jump even mid-fling: an
+      // app writing the top or bottom wants the first or last row.
+      const atEnd = top <= 0 || top >= metrics.maxScroll - 1
       if (
-        !fling &&
+        (!fling || atEnd) &&
         Math.abs(delta) > getJumpThreshold(scrollElement.clientHeight)
       ) {
         const next = getScrollShift(top, metrics)

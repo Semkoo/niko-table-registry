@@ -32,6 +32,8 @@ export interface DataTableRowContextMenuProps {
   children: React.ReactNode
   /** Extra className for the popup surface. */
   className?: string
+  /** Opens no menu, as for a stand-in row that holds no data yet. */
+  disabled?: boolean
 }
 
 /**
@@ -57,6 +59,7 @@ export function DataTableRowContextMenu({
   trigger,
   children,
   className,
+  disabled = false,
 }: DataTableRowContextMenuProps) {
   // The point the user right-clicked; the menu is open while it is set.
   const [point, setPoint] = React.useState<{ x: number; y: number } | null>(
@@ -66,7 +69,9 @@ export function DataTableRowContextMenu({
   // fires no `contextmenu`.
   const longPress = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const cancelLongPress = () => clearTimeout(longPress.current)
-  React.useEffect(() => cancelLongPress, [])
+  // A long press started on one row must not open the menu for the next
+  // row the body puts in this <tr>, or for a stand-in.
+  React.useEffect(() => cancelLongPress, [row, disabled])
   const rowElement = trigger as React.ReactElement<
     React.HTMLAttributes<HTMLElement> & { "data-context-menu-open"?: string }
   >
@@ -79,7 +84,7 @@ export function DataTableRowContextMenu({
     onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
       // The row's own handler runs first and may preventDefault to opt out.
       rowElement.props.onContextMenu?.(event)
-      if (event.defaultPrevented) return
+      if (event.defaultPrevented || disabled) return
       event.preventDefault()
       setPoint({ x: event.clientX, y: event.clientY })
     },
@@ -87,7 +92,7 @@ export function DataTableRowContextMenu({
       rowElement.props.onTouchStart?.(event)
       const touch = event.touches[0]
       cancelLongPress()
-      if (!touch || event.touches.length > 1) return
+      if (!touch || event.touches.length > 1 || disabled) return
       longPress.current = setTimeout(
         () => setPoint({ x: touch.clientX, y: touch.clientY }),
         500,

@@ -95,7 +95,7 @@ The short version of each release. For every technical detail, see the [full cha
 ### Fixed
 
 - **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes blank for a moment after you scroll a bit and stop, up or down.
-- **Fast scrolls stay where you scrolled.** A fast fling through a huge table no longer jumps thousands of rows ahead when the page is busy.
+- **Fast scrolls stay where you scrolled.** A fast fling through a huge table in the [Niko Grid](/data-grid/introduction) no longer jumps thousands of rows ahead when the page is busy.
 - **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
   - Grouped columns keep their own widths, and dragging a column wider works with groups.
   - Date and number columns inside a group now filter the right way.
@@ -263,7 +263,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Fewer blank rows while you scroll.** Fast mouse-wheel or trackpad scrolling in a [virtualized table](/examples/virtualization-table) or the [Niko Grid](/data-grid/introduction) flashes an empty body far less often.
   - Rows now stay in the page as you scroll, so the browser redraws less.
   - When you stop scrolling, rows are back in order for the keyboard and screen readers.
-- **Grey stand-in rows during a fast fling.** When rows fly by faster than they can be drawn, they show as grey bars and fill in as soon as scrolling slows.
+- **Grey stand-in rows during a fast fling.** When rows fly by faster than they can be drawn, they show as grey bars and fill in as soon as scrolling slows. See [the virtualized body](/niko-table/overview/core#datatablevirtualizedbody).
   - In our tests a long fast scroll through 1 million rows went from about 1 blank frame in 15 to about 1 in 70.
   - A phone-sized screen with a slowed-down CPU went from about half its frames blank to about a quarter.
   - Screen readers skip the stand-ins. The row you are on, or editing, is always real.

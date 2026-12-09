@@ -206,6 +206,14 @@ describe("useScaledScroll", () => {
       expect(hook.result.current.shift).toBe(shift)
     })
 
+    it("a write to the bottom right after wheel input lands at the end", () => {
+      const { el, hook, scrollBy } = setup()
+      el.dispatchEvent(new Event("wheel"))
+      // The app scrolls to the bottom (a "go to end" button) mid-gesture.
+      act(() => scrollBy(metrics.maxScroll - el.scrollTop))
+      expect(el.scrollTop + hook.result.current.shift).toBe(maxOffset)
+    })
+
     it("a large step with no wheel or touch input is a jump (scrollbar drag)", () => {
       const { hook, scrollBy } = setup()
       act(() => vi.advanceTimersByTime(1500)) // the wheel step is long over

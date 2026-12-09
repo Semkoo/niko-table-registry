@@ -76,4 +76,63 @@ describe("DataTableVirtualizedBody row slots and the row context menu", () => {
     // The menu may close, but it must never act on another row.
     expect(screen.queryByText("Act on Row 4")).toBeNull()
   })
+
+  it("keeps focus and a draft in a row that live data moves", () => {
+    const withInput: DataTableColumnDef<Row>[] = [
+      { accessorKey: "label", header: "Label" },
+      {
+        id: "note",
+        header: "Note",
+        cell: ({ row }) => <input aria-label={`Note ${row.original.label}`} />,
+      },
+    ]
+    const Editable = ({ data }: { data: Row[] }) => (
+      <DataTableRoot data={data} columns={withInput} getRowId={r => r.id}>
+        <DataTable height={400}>
+          <DataTableVirtualizedHeader />
+          <DataTableVirtualizedBody estimateSize={40} fixedRowHeight />
+        </DataTable>
+      </DataTableRoot>
+    )
+    const many = Array.from({ length: 500 }, (_, i) => ({
+      id: `row-${i}`,
+      label: `Row ${i}`,
+    }))
+    const view = render(<Editable data={many} />)
+    const input = screen.getByLabelText<HTMLInputElement>("Note Row 3")
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: "draft" } })
+
+    // Live data drops a row above: row 3 moves to index 2.
+    act(() => view.rerender(<Editable data={many.slice(1)} />))
+
+    const after = screen.getByLabelText<HTMLInputElement>("Note Row 3")
+    expect(after).toBe(input)
+    expect(document.activeElement).toBe(input)
+    expect(after.value).toBe("draft")
+  })
+
+  it("opens no menu on a stand-in row", async () => {
+    const many = Array.from({ length: 500 }, (_, i) => ({
+      id: `row-${i}`,
+      label: `Row ${i}`,
+    }))
+    const view = render(<Table data={many} />)
+    const scroller = view.container.querySelector<HTMLElement>(
+      '[data-slot="table-container"]',
+    )!
+    // A long wheel step brings rows in as stand-ins.
+    act(() => {
+      fireEvent.wheel(scroller, { deltaY: 8000 })
+      scroller.scrollTop = 8000
+      fireEvent.scroll(scroller)
+    })
+    const standIn = view.container.querySelector<HTMLElement>(
+      "tbody tr[data-placeholder]",
+    )!
+    expect(standIn).not.toBeNull()
+    fireEvent.contextMenu(standIn)
+    await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+    expect(screen.queryByText(/^Act on/)).toBeNull()
+  })
 })

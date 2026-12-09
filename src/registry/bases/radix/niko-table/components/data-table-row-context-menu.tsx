@@ -34,6 +34,8 @@ export interface DataTableRowContextMenuProps {
   children: React.ReactNode
   /** Extra className for the popup surface. */
   className?: string
+  /** Opens no menu, as for a stand-in row that holds no data yet. */
+  disabled?: boolean
 }
 
 /**
@@ -59,6 +61,7 @@ export function DataTableRowContextMenu({
   trigger,
   children,
   className,
+  disabled = false,
 }: DataTableRowContextMenuProps) {
   // Keep the anchored row visually highlighted while its menu is open, so the
   // user can see which row they're acting on. We stamp `data-context-menu-open`
@@ -74,7 +77,9 @@ export function DataTableRowContextMenu({
 
   return (
     <ContextMenu onOpenChange={setOpen}>
-      <ContextMenuTrigger asChild>{anchoredTrigger}</ContextMenuTrigger>
+      <ContextMenuTrigger asChild disabled={disabled}>
+        {anchoredTrigger}
+      </ContextMenuTrigger>
       <ContextMenuContent className={className}>
         <DataTableRowMenuScope row={row} surface="context">
           {children}
