@@ -47,40 +47,69 @@ export function getDefaultFilterOperator(filterVariant: FilterVariant) {
   )
 }
 
+export function getCompatibleFilterValueForOperator(
+  operator: FilterOperator,
+  value: string | string[],
+): string | string[] {
+  if (
+    operator === FILTER_OPERATORS.EMPTY ||
+    operator === FILTER_OPERATORS.NOT_EMPTY
+  ) {
+    return ""
+  }
+
+  const expectsArray =
+    operator === FILTER_OPERATORS.BETWEEN ||
+    operator === FILTER_OPERATORS.IN ||
+    operator === FILTER_OPERATORS.NOT_IN
+
+  if (expectsArray) {
+    return Array.isArray(value) ? value : ""
+  }
+
+  return Array.isArray(value) ? "" : value
+}
+
+/**
+ * True when a filter row has something to match: `empty` / `not empty`, or a
+ * value (a list needs every entry). Rows without one are ignored everywhere:
+ * routing, merging and the filter functions.
+ */
+export function isValidFilter<TData>(
+  filter: ExtendedColumnFilter<TData>,
+): boolean {
+  // isEmpty and isNotEmpty don't need values
+  if (
+    filter.operator === FILTER_OPERATORS.EMPTY ||
+    filter.operator === FILTER_OPERATORS.NOT_EMPTY
+  ) {
+    return true
+  }
+
+  // For array values (like isBetween with range [min, max])
+  if (Array.isArray(filter.value)) {
+    // All array elements must be non-empty
+    return (
+      filter.value.length > 0 &&
+      filter.value.every(val => val !== "" && val !== null && val !== undefined)
+    )
+  }
+
+  // For non-array values
+  return (
+    filter.value !== "" && filter.value !== null && filter.value !== undefined
+  )
+}
+
 export function getValidFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
-  return filters.filter(filter => {
-    // isEmpty and isNotEmpty don't need values
-    if (
-      filter.operator === FILTER_OPERATORS.EMPTY ||
-      filter.operator === FILTER_OPERATORS.NOT_EMPTY
-    ) {
-      return true
-    }
-
-    // For array values (like isBetween with range [min, max])
-    if (Array.isArray(filter.value)) {
-      // All array elements must be non-empty
-      return (
-        filter.value.length > 0 &&
-        filter.value.every(
-          val => val !== "" && val !== null && val !== undefined,
-        )
-      )
-    }
-
-    // For non-array values
-    return (
-      filter.value !== "" && filter.value !== null && filter.value !== undefined
-    )
-  })
+  return filters.filter(isValidFilter)
 }
 
 /**
  * Operators whose same-column repetitions are equivalent to a single `IN`
  * (e.g. "brand is apple OR brand is samsung" ≡ "brand IN (apple, samsung)").
- * Only these are collapsed into a faceted multi-select entry.
  */
 const EQUALITY_OPERATORS = new Set<FilterOperator>([
   FILTER_OPERATORS.EQ,
@@ -88,122 +117,95 @@ const EQUALITY_OPERATORS = new Set<FilterOperator>([
 ])
 
 /**
- * A pending menu row: an equality filter whose value hasn't been chosen yet.
- * These are inert (no query effect) and must neither pollute a merged `IN`
- * nor trigger OR routing while the user is still picking a value.
+ * Variants whose "is" rows become a multi-select `IN`. Dates compare whole
+ * days, and an `IN` on a date column would lose that.
  */
-function isPendingEqualityFilter<TData>(
+const MERGEABLE_VARIANTS = new Set<FilterVariant>([
+  FILTER_VARIANTS.SELECT,
+  FILTER_VARIANTS.MULTI_SELECT,
+])
+
+/**
+ * True when `filter` is an AND group on its own, and stays one whichever of
+ * the rules without a value get one: it starts a group (first row, or joined
+ * by OR) and every row after it, up to and including the next row with a
+ * value, joins by OR.
+ */
+function isAlone<TData>(
+  filters: ExtendedColumnFilter<TData>[],
   filter: ExtendedColumnFilter<TData>,
 ): boolean {
-  return (
-    EQUALITY_OPERATORS.has(filter.operator) &&
-    (filter.value === "" ||
-      filter.value == null ||
-      (Array.isArray(filter.value) && filter.value.length === 0))
-  )
+  const index = filters.indexOf(filter)
+  if (index > 0 && filter.joinOperator !== JOIN_OPERATORS.OR) return false
+  for (const next of filters.slice(index + 1)) {
+    if (next.joinOperator !== JOIN_OPERATORS.OR) return false
+    if (isValidFilter(next)) return true
+  }
+  return true
 }
 
 /**
- * Collapse repeated equality filters on the same column into one `IN`
- * multi-select filter, kept in first-occurrence position.
+ * Merge "is" / "is any of" rows on one column into a single `IN` entry, only
+ * where that cannot change which rows match.
  *
- * @description The advanced filter menu and the faceted-filter dropdown must
- * stay in sync, but they read different state channels — the dropdown reads a
- * column's value from `columnFilters`, while OR logic is routed to
- * `globalFilter`. Two "brand is X" menu rows are semantically the faceted
- * multi-select's own `{ operator: "in", value: [...] }` shape, so collapsing
- * them yields a single `columnFilters` entry both surfaces read and write.
- *
- * A column is only collapsed when EVERY filter on it is an equality operator;
- * "brand is X OR brand contains Y" can't be a multi-select, so it is left
- * untouched (and continues to route through `globalFilter`).
+ * @description Rows read like SQL: AND binds tighter than OR. A run of
+ * same-column equality rows merges only when each row is its own AND group
+ * (ORed on both sides), so "brand is A OR brand is B" becomes one `IN`: the
+ * single `columnFilters` entry the faceted dropdown reads. Never across an
+ * AND: "A OR B AND category is C" means "A OR (B AND C)", and never when a
+ * rule with no value yet is ANDed to one of them. Only select columns merge
+ * (see `MERGEABLE_VARIANTS`). Rows with no value are kept in place.
  */
-function collapseSameColumnEqualityFilters<TData>(
+function mergeOrJoinedEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
 ): ExtendedColumnFilter<TData>[] {
-  const groups = new Map<string, ExtendedColumnFilter<TData>[]>()
-  const indicesById = new Map<string, number[]>()
-  filters.forEach((filter, index) => {
-    const group = groups.get(filter.id) ?? []
-    group.push(filter)
-    groups.set(filter.id, group)
-    const indices = indicesById.get(filter.id) ?? []
-    indices.push(index)
-    indicesById.set(filter.id, indices)
+  type Filter = ExtendedColumnFilter<TData>
+  const active = getValidFilters(filters)
+  const mergeable = (index: number) =>
+    EQUALITY_OPERATORS.has(active[index]!.operator) &&
+    MERGEABLE_VARIANTS.has(active[index]!.variant) &&
+    isAlone(filters, active[index]!)
+
+  // Later members of a run point at its first member, which collects values.
+  const headOf = new Map<Filter, Filter>()
+  const valuesOf = new Map<Filter, string[]>()
+  active.forEach((filter, index) => {
+    if (!mergeable(index)) return
+    const previous = active[index - 1]
+    const head =
+      previous && previous.id === filter.id && mergeable(index - 1)
+        ? (headOf.get(previous) ?? previous)
+        : filter
+    if (head !== filter) headOf.set(filter, head)
+    const values = valuesOf.get(head) ?? []
+    const own = Array.isArray(filter.value) ? filter.value : [filter.value]
+    for (const value of own) if (!values.includes(value)) values.push(value)
+    valuesOf.set(head, values)
   })
+  if (headOf.size === 0) return filters
 
-  const emitted = new Set<string>()
-  const result: ExtendedColumnFilter<TData>[] = []
-
-  for (const filter of filters) {
-    const group = groups.get(filter.id) ?? []
-    // Pending rows (no value yet) pass through untouched — merging them would
-    // leak "" into the IN values or make the row vanish from the menu.
-    const mergeable = group.filter(member => !isPendingEqualityFilter(member))
-    // Only collapse a contiguous run of the column's filters — nothing from
-    // another column interleaved. Merging across an interleaved filter would
-    // cross an AND/OR clause boundary and change the boolean grouping the
-    // mixed-filter evaluator relies on: e.g. "brand=A AND category=C OR
-    // brand=B" ((A ∧ C) ∨ B) must not become "brand IN (A,B) AND category=C"
-    // ((A ∨ B) ∧ C).
-    const indices = indicesById.get(filter.id) ?? []
-    const firstIndex = indices[0]
-    const lastIndex = indices[indices.length - 1]
-    const contiguous =
-      indices.length > 0 &&
-      firstIndex !== undefined &&
-      lastIndex !== undefined &&
-      lastIndex - firstIndex + 1 === indices.length
-    const collapsible =
-      contiguous &&
-      mergeable.length > 1 &&
-      group.every(member => EQUALITY_OPERATORS.has(member.operator))
-
-    if (!collapsible || isPendingEqualityFilter(filter)) {
-      result.push(filter)
-      continue
-    }
-
-    // Emit the merged filter once, at the first occurrence of the column.
-    if (emitted.has(filter.id)) continue
-    emitted.add(filter.id)
-
-    const values: string[] = []
-    for (const member of mergeable) {
-      const memberValues = Array.isArray(member.value)
-        ? member.value
-        : [member.value]
-      for (const value of memberValues) {
-        if (!values.includes(value)) values.push(value)
-      }
-    }
-
-    result.push({
-      // collapsible guarantees mergeable.length > 1, so mergeable[0] exists.
-      ...mergeable[0]!, // preserve id, filterId and the group's leading joinOperator
-      value: values,
-      variant: FILTER_VARIANTS.MULTI_SELECT,
-      operator: FILTER_OPERATORS.IN,
-    })
-  }
-
-  return result
+  const heads = new Set(headOf.values())
+  return filters.flatMap((filter): Filter[] => {
+    if (headOf.has(filter)) return []
+    if (!heads.has(filter)) return [filter]
+    return [
+      {
+        ...filter,
+        value: valuesOf.get(filter)!,
+        variant: FILTER_VARIANTS.MULTI_SELECT,
+        operator: FILTER_OPERATORS.IN,
+      },
+    ]
+  })
 }
 
 /**
- * Inverse of {@link collapseSameColumnEqualityFilters}, for menu display:
- * expand a multi-value `IN` filter into one simple "is" row per value,
- * OR-joined after the first row.
- *
- * @description The canonical stored state keeps multi-value equality as a
- * single `IN` entry in `columnFilters` (that's what the faceted dropdown
- * reads), but the filter menu should present it as plain per-value rows —
- * "Brand is Samsung / or Brand is Adidas" — not a "has any of" multi-select
- * row. Row `filterId`s derive from column + value (`brand-in-samsung`) so
- * identities stay stable across edit → collapse → expand cycles and rows
- * don't remount. `NOT_IN` ("has none of") has no per-row equivalent and is
- * left untouched. Returns the input array unchanged (same reference) when
- * nothing is expandable.
+ * For menu display: show a multi-value `IN` row as one "is" row per value,
+ * ORed, where that reads the same. Only an `IN` that is its own AND group
+ * (`isAlone`) is split; next to an AND it stays one "is any of" row, since
+ * "A OR B AND C" means "A OR (B AND C)". Row `filterId`s derive from column + value
+ * (`brand-in-samsung`), so rows don't remount across edits. Returns the
+ * input array unchanged (same reference) when nothing is split.
  */
 export function expandMergedEqualityFilters<TData>(
   filters: ExtendedColumnFilter<TData>[],
@@ -211,40 +213,38 @@ export function expandMergedEqualityFilters<TData>(
   const isExpandable = (filter: ExtendedColumnFilter<TData>) =>
     filter.operator === FILTER_OPERATORS.IN &&
     Array.isArray(filter.value) &&
-    filter.value.length > 0
+    isValidFilter(filter) &&
+    isAlone(filters, filter)
 
   if (!filters.some(isExpandable)) return filters
 
-  const result: ExtendedColumnFilter<TData>[] = []
-  for (const filter of filters) {
-    if (!isExpandable(filter)) {
-      result.push(filter)
-      continue
-    }
-    const values = filter.value as string[]
-    values.forEach((value, index) => {
-      result.push({
-        ...filter,
-        value,
-        variant: FILTER_VARIANTS.SELECT,
-        operator: FILTER_OPERATORS.EQ,
-        filterId: `${filter.id}-in-${value}`,
-        joinOperator:
-          index === 0
-            ? (filter.joinOperator ?? JOIN_OPERATORS.AND)
-            : JOIN_OPERATORS.OR,
-      })
-    })
-  }
-  return result
+  return filters.flatMap(filter => {
+    if (!isExpandable(filter) || !Array.isArray(filter.value)) return [filter]
+    return filter.value.map((value, valueIndex) => ({
+      ...filter,
+      value,
+      variant: FILTER_VARIANTS.SELECT,
+      operator: FILTER_OPERATORS.EQ,
+      filterId: `${filter.id}-in-${value}`,
+      joinOperator:
+        valueIndex === 0
+          ? (filter.joinOperator ?? JOIN_OPERATORS.AND)
+          : JOIN_OPERATORS.OR,
+    }))
+  })
 }
 
 /**
- * Process filters to detect OR logic and same-column filters. Auto-converts
- * same-column AND to OR for UX (e.g. "brand=apple AND brand=samsung" is
- * impossible), and collapses repeated same-column equality filters into a
- * single `IN` multi-select entry so the faceted dropdown and the advanced
- * filter menu stay in sync (see {@link collapseSameColumnEqualityFilters}).
+ * Decide where filter rows go. Rows read like SQL: AND binds tighter than
+ * OR, the first row's join is ignored, and rows with no value are ignored.
+ * Join operators are never rewritten, so "brand is Nike AND brand is Adidas"
+ * matches nothing.
+ *
+ * Same-column "is" rows merge into one `IN` where that cannot change the
+ * result (see {@link mergeOrJoinedEqualityFilters}). The rows then go to
+ * `globalFilter` (mixed, AND before OR) when they have an OR or still have
+ * two rows on one column (`columnFilters` holds one value per column), else
+ * to `columnFilters` (AND).
  *
  * @param filters - Array of filters to process
  * @returns Object with `processedFilters`, `hasOrFilters`,
@@ -269,41 +269,14 @@ export function processFiltersForLogic<TData>(
   shouldUseGlobalFilter: boolean
   joinOperator: typeof JOIN_OPERATORS.MIXED | typeof JOIN_OPERATORS.AND
 } {
-  // Merge repeated same-column equality filters first, so a "brand is X /
-  // or brand is Y" menu pair becomes one faceted-readable IN entry rather than
-  // two rows routed to globalFilter (where the dropdown can't see them).
-  const filters = collapseSameColumnEqualityFilters(inputFilters)
+  const processedFilters = mergeOrJoinedEqualityFilters(inputFilters)
+  const activeFilters = getValidFilters(processedFilters)
 
-  // Pending equality rows (no value yet) are inert and excluded from routing
-  // decisions — a merged IN entry plus a just-added empty row must not
-  // re-route the set to globalFilter (which would blank the faceted dropdown
-  // mid-edit).
-  const activeFilters = filters.filter(f => !isPendingEqualityFilter(f))
-
-  // Check for explicit OR operators
   const hasOrFilters = activeFilters.some(
     (filter, index) => index > 0 && filter.joinOperator === JOIN_OPERATORS.OR,
   )
-
-  // Check for multiple filters on the same column (UX: should use OR logic)
   const columnIds = activeFilters.map(f => f.id)
   const hasSameColumnFilters = columnIds.length !== new Set(columnIds).size
-
-  // Process filters: convert same-column AND to OR for better UX
-  const processedFilters = hasSameColumnFilters
-    ? filters.map((filter, index) => {
-        // If this is not the first filter and it's on the same column as a previous filter,
-        // convert AND to OR for better UX (same column filters should use OR logic)
-        const previousFilters = filters.slice(0, index)
-        const hasSameColumnBefore = previousFilters.some(
-          f => f.id === filter.id,
-        )
-        if (hasSameColumnBefore && filter.joinOperator === JOIN_OPERATORS.AND) {
-          return { ...filter, joinOperator: JOIN_OPERATORS.OR }
-        }
-        return filter
-      })
-    : filters
 
   const shouldUseGlobalFilter = hasOrFilters || hasSameColumnFilters
   const joinOperator = shouldUseGlobalFilter

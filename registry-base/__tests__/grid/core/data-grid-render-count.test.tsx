@@ -162,3 +162,62 @@ test("moving the selection commits once with clipboard, fill and move mounted", 
   })
   expect(commits).toBe(1)
 })
+
+test("Delete on a never-filled selection does not create an undo step", () => {
+  let latestGrid: ReturnType<typeof useDataGrid<GridRow>> | null = null
+
+  function Grid() {
+    const grid = useDataGrid<GridRow>({
+      columnIds: ["name"],
+      createEmptyRow: id => ({ id }),
+      initialRows: [{ id: "r1" }],
+    })
+    latestGrid = grid
+    const columns = React.useMemo<DataTableColumnDef<GridRow>[]>(
+      () => [
+        {
+          id: "name",
+          accessorFn: (row: GridRow) => {
+            const v = row.name
+            return typeof v === "object" && v != null ? v.raw : ""
+          },
+          header: "name",
+          cell: ctx => (
+            <DataGridCell row={ctx.row.original} columnId="name">
+              {(p: CellEditorProps) => <div tabIndex={p.isFocused ? 0 : -1} />}
+            </DataGridCell>
+          ),
+        },
+      ],
+      [],
+    )
+    return (
+      <DataTableRoot data={grid.rows} columns={columns} getRowId={r => r.id}>
+        <DataGrid grid={grid}>
+          <DataTable>
+            <DataTableBody />
+          </DataTable>
+        </DataGrid>
+      </DataTableRoot>
+    )
+  }
+
+  const { container } = render(<Grid />)
+  const cell = container.querySelector('[data-cell="r1:name"]') as HTMLElement
+
+  act(() => {
+    fireEvent.mouseDown(cell, { button: 0 })
+    fireEvent.mouseUp(window)
+  })
+
+  expect(latestGrid).not.toBeNull()
+  expect(latestGrid!.canUndo).toBe(false)
+  const before = latestGrid!.rows[0]
+
+  act(() => {
+    fireEvent.keyDown(cell, { key: "Delete" })
+  })
+
+  expect(latestGrid!.canUndo).toBe(false)
+  expect(latestGrid!.rows[0]).toBe(before)
+})

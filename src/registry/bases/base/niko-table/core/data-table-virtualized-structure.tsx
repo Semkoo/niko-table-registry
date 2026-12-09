@@ -847,7 +847,10 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
-    enabled: !!scrollElement,
+    // Before the scroll box is known (server render, first client render),
+    // lay out the first rows anyway, so the table doesn't paint empty and
+    // then jump taller when the rows arrive.
+    initialRect: { width: 0, height: estimateSize },
     // Fixed-height mode: no measurement — every row is exactly `estimateSize`,
     // so the virtualizer never measures/corrects and scroll stays jitter-free.
     measureElement: fixedRowHeight ? undefined : measureRowWithExpansion,
@@ -908,22 +911,27 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     ? (scaled ? renderedHeight : totalSize) - lastItem.end
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
-  // Virtualizer-index-driven prefetch: fires once on false→true transition,
-  // catching fast scrolls, scrollbar drags, and short initial pages that
-  // scroll-event-based triggers miss.
+  // Virtualizer-index-driven prefetch: catches fast scrolls, scrollbar drags,
+  // and short initial pages that scroll-event-based triggers miss.
   const isNearEnd =
     onNearEnd !== undefined &&
     rows.length > 0 &&
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   // One stable handler vs N inline closures — at 20 rows × 60fps that's
   // hundreds of allocations/sec saved during scroll.

@@ -14,7 +14,11 @@ import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { TableSliderFilter } from "@/components/niko-table/filters/table-slider-filter"
 import { TableColumnSliderFilterMenu } from "@/components/niko-table/filters/table-column-slider-filter"
-import type { DataTableColumnDef } from "@/components/niko-table/types"
+import { TableRangeFilter } from "@/components/niko-table/filters/table-range-filter"
+import type {
+  DataTableColumnDef,
+  ExtendedColumnFilter,
+} from "@/components/niko-table/types"
 
 type Row = { id: string; price: number }
 
@@ -91,7 +95,82 @@ async function renderFilter(variant: Variant) {
   }
 }
 
+function DirectRangeFilter({
+  initialValue,
+  seen,
+}: {
+  initialValue: string[]
+  seen: { value: string[] }
+}) {
+  const { table } = useDataTable<Row>()
+  const column = table.getColumn("price")!
+  const [value, setValue] = React.useState(initialValue)
+  seen.value = value
+
+  const filter: ExtendedColumnFilter<Row> = {
+    filterId: "price-range",
+    id: "price",
+    variant: "range",
+    operator: "between",
+    value,
+  }
+
+  return (
+    <TableRangeFilter
+      filter={filter}
+      column={column}
+      inputId="price-range"
+      onFilterUpdate={(_filterId, updates) => {
+        if (Array.isArray(updates.value)) {
+          seen.value = updates.value as string[]
+          setValue(updates.value as string[])
+        }
+      }}
+    />
+  )
+}
+
+async function renderDirectRange(initialValue: string[]) {
+  const user = userEvent.setup()
+  const seen = { value: initialValue }
+
+  await act(async () => {
+    render(
+      <DataTableRoot data={rows} columns={columns} getRowId={row => row.id}>
+        <DirectRangeFilter initialValue={initialValue} seen={seen} />
+      </DataTableRoot>,
+    )
+  })
+
+  return {
+    user,
+    seen,
+    min: () => screen.getByLabelText("Price minimum value") as HTMLInputElement,
+    max: () => screen.getByLabelText("Price maximum value") as HTMLInputElement,
+  }
+}
+
 afterEach(cleanup)
+
+describe("TableRangeFilter", () => {
+  it("rejects Min values above an explicit Max of 0", async () => {
+    const { user, seen, min } = await renderDirectRange(["0", "0"])
+
+    await user.tripleClick(min())
+    await user.keyboard("50")
+
+    expect(seen.value).toEqual(["0", "0"])
+  })
+
+  it("allows Max when the opposite URL bound is non-numeric", async () => {
+    const { user, seen, max } = await renderDirectRange(["abc", ""])
+
+    await user.tripleClick(max())
+    await user.keyboard("50")
+
+    expect(seen.value).toEqual(["abc", "50"])
+  })
+})
 
 describe.each(variants)("%s range filter fields", variant => {
   it("keeps focus and every digit while typing in Min", async () => {
