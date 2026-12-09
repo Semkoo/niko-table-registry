@@ -81,6 +81,12 @@ The short version of each release. For every technical detail, see the [full cha
 - **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl` and `serializeFiltersForUrl` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
   - Updating the filter menu or inline filter? Update `data-table` in the same command, or the build fails: `npx shadcn add @niko-table/data-table @niko-table/data-table-filter-menu --overwrite`.
 - **Deleting the last grid row.** In the [Niko Grid](/data-grid/introduction), deleting the last row now leaves one blank row, whether you delete one row or many.
+- **AND and OR filters work like SQL.** This is a breaking change. AND is read before OR, so "A AND B OR C" means "(A AND B) OR C". See the [filter menu example](/examples/advanced-table).
+  - Two rules on one column joined by AND are no longer turned into OR. "Brand is Nike AND brand is Adidas" now shows no rows. Use OR to see both brands.
+  - "Brand is Apple OR brand is Samsung AND category is clothing" now keeps Apple shoes, as SQL would.
+  - An "is any of" rule next to an AND stays one rule in the menu, so its meaning never changes.
+  - A rule with no value yet never filters, even when it is joined by OR. Giving it a value later applies it only to the rules it was joined to.
+  - If your server reads the filter menu's rules, read them the same way. The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) guides show how.
 
 ### Removed
 
@@ -90,6 +96,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
   - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
+- **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.
+  - Before, they joined every rule with OR.
+  - They now also handle "is between", and date rules match whole days.
+- **Clearing a filter shows every row again.** Picking the selected option again in a single-select filter used to hide every row. See the [filter menu example](/examples/advanced-table).
 - **Number range bounds stay valid.** An explicit `0` is now treated as a real bound, and an empty or non-numeric opposite bound falls back to the column range instead of blocking input. See the [advanced example](/examples/advanced-table).
 - **Date "is between" now starts on your first click.** Date range pickers no longer preselect today, so your first date click starts the range in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
 - **View menu drag-and-drop.** Dropping a column with Enter now only reorders it, never also hides or shows it. Closing and reopening the menu clears drag state.
