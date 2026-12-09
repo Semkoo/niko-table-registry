@@ -56,7 +56,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { UserSearch, SearchX } from "lucide-react"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+import { UserSearch, SearchX, ChevronRight } from "lucide-react"
 
 type Product = {
   id: string
@@ -839,67 +844,70 @@ export default function AdvancedStateTableExample() {
           </div>
 
           {/* Detailed state (collapsible) */}
-          <details className="border-t pt-4">
-            <summary className="cursor-pointer text-xs font-medium hover:text-foreground">
+          <Collapsible className="border-t pt-4">
+            <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90">
+              <ChevronRight className="size-3.5 transition-transform" />
               View Full State Object
-            </summary>
-            <div className="mt-4 space-y-3 text-xs">
-              <div>
-                <strong>Enhanced Filters:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {displayFilters.length > 0
-                    ? JSON.stringify(displayFilters, null, 2)
-                    : "No enhanced filters"}
-                </pre>
-              </div>
-              <div>
-                <strong>Column Pinning:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(columnPinning, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Filter Stats:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(filterStats, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Filter Mode:</strong> {getFilterMode()}
-                <div className="mt-1 text-muted-foreground">
-                  {getFilterMode() === "AND"
-                    ? "All conditions must match (stored in columnFilters)"
-                    : getFilterMode() === "OR"
-                      ? "Any condition can match (stored in globalFilter)"
-                      : "Mixed logic - individual AND/OR operators per filter"}
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="mt-4 space-y-3 text-xs">
+                <div>
+                  <strong>Enhanced Filters:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {displayFilters.length > 0
+                      ? JSON.stringify(displayFilters, null, 2)
+                      : "No enhanced filters"}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Column Pinning:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(columnPinning, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Filter Stats:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(filterStats, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Filter Mode:</strong> {getFilterMode()}
+                  <div className="mt-1 text-muted-foreground">
+                    {getFilterMode() === "AND"
+                      ? "All conditions must match (stored in columnFilters)"
+                      : getFilterMode() === "OR"
+                        ? "Any condition can match (stored in globalFilter)"
+                        : "Mixed logic - individual AND/OR operators per filter"}
+                  </div>
+                </div>
+                <div>
+                  <strong>Sorting:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(sorting, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Column Filters State (AND logic):</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(columnFilters, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Global Filter State (OR logic):</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(globalFilter, null, 2)}
+                  </pre>
+                </div>
+                <div>
+                  <strong>Column Visibility:</strong>
+                  <pre className="mt-1 overflow-auto rounded bg-muted p-2">
+                    {JSON.stringify(columnVisibility, null, 2)}
+                  </pre>
                 </div>
               </div>
-              <div>
-                <strong>Sorting:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(sorting, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Column Filters State (AND logic):</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(columnFilters, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Global Filter State (OR logic):</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(globalFilter, null, 2)}
-                </pre>
-              </div>
-              <div>
-                <strong>Column Visibility:</strong>
-                <pre className="mt-1 overflow-auto rounded bg-muted p-2">
-                  {JSON.stringify(columnVisibility, null, 2)}
-                </pre>
-              </div>
-            </div>
-          </details>
+            </CollapsibleContent>
+          </Collapsible>
         </CardContent>
       </Card>
     </div>

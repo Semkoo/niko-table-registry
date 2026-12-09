@@ -158,7 +158,8 @@ export function buildFacetedOptions<TData extends RowData>(
   const valueCounts = new Map<string, number>()
   for (const row of countRows) {
     const raw = row.getValue(accessorKey) as unknown
-    const values: unknown[] = Array.isArray(raw) ? raw : [raw]
+    // A Set: a row whose array repeats a value counts once for it (#409).
+    const values: Iterable<unknown> = Array.isArray(raw) ? new Set(raw) : [raw]
     for (const v of values) {
       if (v == null) continue
       const str = String(v)

@@ -572,7 +572,7 @@ export function TableFilterMenu<TData extends RowData>({
   }, [])
 
   const columns = React.useMemo(() => {
-    return table.getAllColumns().filter(column => column.getCanFilter())
+    return table.getAllLeafColumns().filter(column => column.getCanFilter())
     // Depend on the column set, not just the (stable) table ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table, table.options.columns])

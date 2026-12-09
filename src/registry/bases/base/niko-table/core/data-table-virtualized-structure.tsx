@@ -86,85 +86,117 @@ export const DataTableVirtualizedHeader = React.memo(
     // Flex fill is on by default: which column soaks up the leftover width.
     const flexColumnIds = resolveFlexColumnIds(table)
     const columnSizing = table.state.columnSizing
+    // More than one header row: `table-layout: fixed` takes widths from the
+    // first row, a group row, so size the columns from the leaf row (#394).
+    const leafHeaders =
+      headerGroups.length > 1 ? (headerGroups.at(-1)?.headers ?? []) : []
 
     return (
-      <TableHeader
-        className={cn(
-          sticky && "sticky top-0 z-30 bg-background",
-          // Sticky elements don't paint the row's own border-b reliably — draw
-          // the bottom rule as a pseudo-element so it stays crisp while scrolling.
-          sticky &&
-            "after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-border",
-          className,
+      <>
+        {leafHeaders.length > 0 && (
+          <colgroup>
+            {leafHeaders.map(header => (
+              <col
+                key={header.id}
+                style={{
+                  width: resolveColumnWidth(header.column, {
+                    resizing,
+                    isFlex: flexColumnIds.has(header.column.id),
+                    columnSizing,
+                    headerMinWidths,
+                  }),
+                }}
+              />
+            ))}
+          </colgroup>
         )}
-      >
-        {headerGroups.map(headerGroup => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map(header => {
-              // A flex column has no explicit width — under `table-layout: fixed`
-              // it soaks up the leftover row width. Not drag-resizable.
-              const isFlex = flexColumnIds.has(header.column.id)
-              const isActiveColumn =
-                activeCell?.columnIds.has(header.column.id) ?? false
-              return (
-                <TableHead
-                  key={header.id}
-                  data-active-column={isActiveColumn ? "true" : undefined}
-                  data-col-id={header.column.id}
-                  // Pinned header cells stick with the body (same
-                  // `getCommonPinningStyles`) and paint an opaque bg + right rule
-                  // so scrolled columns pass cleanly underneath. Set an explicit
-                  // width (mirroring the non-virtualized header) so the sticky
-                  // offset math lines up with the body's pinned columns. The
-                  // active column (focused cell) lights up grid-style.
-                  className={cn(
-                    header.column.getIsPinned() && "bg-background",
-                    // Trailing `!` so the active tint wins over the base
-                    // `bg-accent/30` / `text-accent-foreground` (equal-specificity
-                    // utilities are otherwise source-order dependent in Tailwind).
-                    isActiveColumn &&
-                      "bg-primary/15! font-semibold! text-foreground!",
-                    // Anchor the absolute resize handle to the cell's right edge.
-                    resizing && "relative overflow-hidden",
-                  )}
-                  style={{
-                    width: resolveColumnWidth(header.column, {
-                      resizing,
-                      isFlex,
-                      columnSizing,
-                      headerMinWidths,
-                    }),
-                    ...getCommonPinningStyles(header.column, true),
-                  }}
-                >
-                  {header.isPlaceholder ? null : (
-                    <DataTableColumnHeaderRoot column={header.column}>
-                      {resizing &&
-                      typeof header.column.columnDef.header === "string" ? (
-                        <span className="inline-block max-w-full truncate">
-                          {header.column.columnDef.header}
-                        </span>
-                      ) : (
-                        flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )
+        <TableHeader
+          className={cn(
+            sticky && "sticky top-0 z-30 bg-background",
+            // Sticky elements don't paint the row's own border-b reliably — draw
+            // the bottom rule as a pseudo-element so it stays crisp while scrolling.
+            sticky &&
+              "after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-border",
+            className,
+          )}
+        >
+          {headerGroups.map(headerGroup => (
+            <TableRow key={headerGroup.id}>
+              {headerGroup.headers.map(header => {
+                // A flex column has no explicit width — under `table-layout: fixed`
+                // it soaks up the leftover row width. Not drag-resizable.
+                const isFlex = flexColumnIds.has(header.column.id)
+                const isActiveColumn =
+                  activeCell?.columnIds.has(header.column.id) ?? false
+                return (
+                  <TableHead
+                    key={header.id}
+                    colSpan={header.colSpan > 1 ? header.colSpan : undefined}
+                    data-active-column={isActiveColumn ? "true" : undefined}
+                    data-col-id={header.column.id}
+                    // Pinned header cells stick with the body (same
+                    // `getCommonPinningStyles`) and paint an opaque bg + right rule
+                    // so scrolled columns pass cleanly underneath. Set an explicit
+                    // width (mirroring the non-virtualized header) so the sticky
+                    // offset math lines up with the body's pinned columns. The
+                    // active column (focused cell) lights up grid-style.
+                    className={cn(
+                      header.column.getIsPinned() && "bg-background",
+                      // Trailing `!` so the active tint wins over the base
+                      // `bg-accent/30` / `text-accent-foreground` (equal-specificity
+                      // utilities are otherwise source-order dependent in Tailwind).
+                      isActiveColumn &&
+                        "bg-primary/15! font-semibold! text-foreground!",
+                      // Anchor the absolute resize handle to the cell's right edge.
+                      resizing && "relative overflow-hidden",
+                    )}
+                    style={{
+                      // Group headers take their width from the <col>s they span.
+                      width: header.subHeaders.length
+                        ? undefined
+                        : resolveColumnWidth(header.column, {
+                            resizing,
+                            isFlex,
+                            columnSizing,
+                            headerMinWidths,
+                          }),
+                      // A group header spans pinned and unpinned leaves: it never sticks.
+                      ...(header.subHeaders.length && !header.isPlaceholder
+                        ? {}
+                        : getCommonPinningStyles(header.column, true)),
+                    }}
+                  >
+                    {header.isPlaceholder ? null : (
+                      <DataTableColumnHeaderRoot column={header.column}>
+                        {resizing &&
+                        typeof header.column.columnDef.header === "string" ? (
+                          <span className="inline-block max-w-full truncate">
+                            {header.column.columnDef.header}
+                          </span>
+                        ) : (
+                          flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )
+                        )}
+                      </DataTableColumnHeaderRoot>
+                    )}
+                    {resizing &&
+                      !header.isPlaceholder &&
+                      header.column.getCanResize() && (
+                        <DataTableColumnResizeHandle
+                          header={header}
+                          isFlex={isFlex}
+                          setResizePreview={setColumnResizePreview}
+                        />
                       )}
-                    </DataTableColumnHeaderRoot>
-                  )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle
-                      header={header}
-                      isFlex={isFlex}
-                      setResizePreview={setColumnResizePreview}
-                    />
-                  )}
-                </TableHead>
-              )
-            })}
-          </TableRow>
-        ))}
-      </TableHeader>
+                  </TableHead>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+      </>
     )
   },
 )
@@ -234,9 +266,19 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                 : size
                   ? `${size}px`
                   : undefined
+              // A group header (no resizing) is as wide as its leaves: their
+              // sizes, plus one share of the leftover per unsized leaf (#394).
+              const leaves = header.subHeaders.length
+                ? header.getLeafHeaders().filter(h => !h.subHeaders.length)
+                : []
+              const groupFlex =
+                !resizing && leaves.length > 0
+                  ? `${leaves.filter(h => !h.column.columnDef.size).length} 0 ${leaves.reduce((sum, h) => sum + (h.column.columnDef.size ?? 0), 0)}px`
+                  : undefined
               return (
                 <TableHead
                   key={header.id}
+                  colSpan={header.colSpan > 1 ? header.colSpan : undefined}
                   data-col-id={header.column.id}
                   className={cn(
                     fixedWidth != null ? "shrink-0" : "min-w-0 flex-1",
@@ -247,7 +289,11 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                   )}
                   style={{
                     width: fixedWidth,
-                    ...getCommonPinningStyles(header.column, true),
+                    flex: groupFlex,
+                    // A group header spans pinned and unpinned leaves: it never sticks.
+                    ...(header.subHeaders.length && !header.isPlaceholder
+                      ? {}
+                      : getCommonPinningStyles(header.column, true)),
                   }}
                 >
                   {header.isPlaceholder ? null : (
@@ -265,9 +311,11 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                       )}
                     </DataTableColumnHeaderRoot>
                   )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle header={header} />
-                  )}
+                  {resizing &&
+                    !header.isPlaceholder &&
+                    header.column.getCanResize() && (
+                      <DataTableColumnResizeHandle header={header} />
+                    )}
                 </TableHead>
               )
             })}
@@ -645,6 +693,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     table,
     columns,
     registerRowScroller,
+    isLoading,
     flashingRowIds,
     flashingCellKeys,
     headerMinWidths,
@@ -659,7 +708,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // Hoist expand-column lookup above the virtualizer loop (was O(virtual_rows × cols) per frame).
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],
@@ -837,11 +886,11 @@ export function DataTableVirtualizedBody<TData extends RowData>({
         tableEl.style.width = ""
         tableEl.style.minWidth = ""
         tableEl
-          .querySelectorAll<HTMLTableCellElement>(
-            "thead [data-slot='table-head']",
+          .querySelectorAll<HTMLElement>(
+            "thead [data-slot='table-head'], colgroup > col",
           )
-          .forEach(th => {
-            th.style.width = ""
+          .forEach(cell => {
+            cell.style.width = ""
           })
       }
       // Bail so React commits the unlocked render before re-locking —
@@ -865,10 +914,12 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     const tableEl = tbody.closest<HTMLTableElement>('[data-slot="table"]')
     if (!tableEl) return
 
+    // Leaf row only: with column groups the rows above span several columns (#394).
     const ths = tableEl.querySelectorAll<HTMLTableCellElement>(
-      "thead [data-slot='table-head']",
+      "thead tr:last-child [data-slot='table-head']",
     )
     if (ths.length === 0) return
+    const cols = tableEl.querySelectorAll<HTMLElement>("colgroup > col")
 
     // Force the table to be at least as wide as the sum of all column
     // sizes before measuring. Without this, `w-full` on <TableComponent>
@@ -904,6 +955,8 @@ export function DataTableVirtualizedBody<TData extends RowData>({
 
     ths.forEach((th, i) => {
       th.style.width = `${(effectiveWidths[i] ?? 0) * scale}px`
+      // A grouped header sizes columns through its <col>s.
+      if (cols[i]) cols[i].style.width = th.style.width
     })
     tableEl.style.tableLayout = "fixed"
 
@@ -969,11 +1022,13 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     scrollThreshold,
   ])
 
-  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  // Loading: no rows or spacers, so the skeleton shows in view (as DataTableBody)
+  const allVirtualItems = isLoading ? [] : rowVirtualizer.getVirtualItems()
   const totalSize = rowVirtualizer.getTotalSize()
   // Scaled: the content is capped, and overscan rows shifted past either end
   // of it are off screen anyway.
-  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const renderedHeight =
+    scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
         item => item.start >= 0 && item.end <= renderedHeight,

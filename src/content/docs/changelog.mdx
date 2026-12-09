@@ -96,6 +96,43 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes blank for a moment after you scroll a bit and stop, up or down.
 - **Fast scrolls stay where you scrolled.** A fast fling through a huge table no longer jumps thousands of rows ahead when the page is busy.
+- **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
+  - Grouped columns keep their own widths, and dragging a column wider works with groups.
+  - Date and number columns inside a group now filter the right way.
+  - A group header over a pinned column now stays in place instead of covering another header.
+- **Grouped columns show up in the menus.** The [View menu](/examples/advanced-table), the Sort menu and the filter menus now list the columns inside a column group.
+  - A sortable header inside a group now turns sorting on, as it does for a top-level column.
+  - These menus now list columns in the order the table shows them, so a reordered column moves in the menus too.
+- **Group rows count their rows.** With nested [grouping](/examples/grouping-table), a group row now shows how many rows it holds, not how many sub-groups.
+  - Example: Eng with 5 people in 2 teams now reads "5 rows", not "2 rows".
+- **Faceted counts count each row once.** A row whose list repeats a value now adds 1 to that option's count, not 2. See [faceted filters](/examples/faceted-filter-table).
+- **Column drag moves the column you drag.** It works when `columnOrder` lists only some columns, or none. See [Column DnD](/examples/column-dnd-table).
+  - With the keyboard, each arrow key now moves the column one place.
+  - A pinned column stays in place while you drag another column.
+  - Group headers no longer look draggable. Drag the columns inside a group instead.
+  - `TableColumnDndProvider` now needs `table={table}`. This is a breaking change if you use it directly. `DataTableColumnDndProvider` passes it for you.
+- **Pinned columns stick in drag-and-drop tables.** A pinned column now stays put in the header and the body together. See [Column DnD](/examples/column-dnd-table).
+- **Flash and scroll-to-row work on drag-and-drop tables.** `flashRows`, `flashCells` and `scrollRowIntoView` now work on every drag-and-drop body, as on a plain table. See [useDataTable](/niko-table/overview/hooks#usedatatable).
+- **A dragged row stays visible in a virtualized table.** The row no longer disappears when the table scrolls it far off screen during a drag. See [Row DnD](/examples/row-dnd-table).
+- **No freeze after a big paste or fill.** Pasting or filling tens of thousands of cells in the [Niko Grid](/data-grid/introduction) no longer locks the tab about 1.4 seconds later, when the highlight fades.
+- **AltGr and Option characters start an edit.** Typing "@", "€", "ł" or "ø" on a selected grid cell now opens the editor with that character. See the [basic grid](/examples/basic-grid).
+- **Server grid loads every row once.** In the [server-side grid](/examples/server-side-grid), adding and saving a row no longer skips the next server row or shows the new row twice.
+- **`GridMarchingAnts` respects reduced motion.** If you use this standalone component, its dashed outline now stays still when your system asks for less motion.
+  - The grid's built-in copy outline was already still.
+- **Virtualized tables show the loading skeleton.** While a table reloads, the old rows now hide and the skeleton shows at the top, as in a normal table. See [virtualization](/examples/virtualization-table).
+  - The table goes back to the top while it reloads. To keep the scroll position when loading the next page, use `isFetching` with `DataTableVirtualizedLoadingMore`.
+- **The tree table counts each budget once.** Selecting a project and its tasks no longer adds the same money twice. See the [tree table](/examples/tree-table).
+- **CSV export matches the columns you see.** Hidden columns are left out, and columns come out in the order on screen, pinned ones included. See [row selection](/examples/row-selection-table).
+- **CSV export writes every row.** Rows in collapsed groups and closed tree rows are exported, in the table's sort order.
+  - "Export selected" follows the sort too, and includes a selected child row whose parent is not selected.
+  - Each row keeps its group value when grouping takes that column out of the table, unless you hid the column yourself.
+- **One bad date no longer stops a CSV export.** An invalid date is written as an empty cell.
+- **Header buttons show when you tab to them.** The Pin, Hide and column actions buttons in a header now appear on keyboard focus, not only on hover. See [column pinning](/examples/column-pinning-table).
+- **Example dates show the right day in every time zone.** The [column pinning](/examples/column-pinning-table), [column resize](/examples/column-resize-table) and [row expansion](/examples/row-expansion-table) examples no longer show the day before west of UTC.
+  - The pages no longer log a hydration error there.
+- **The URL-state example starts clean.** In the [URL state example](/examples/advanced-nuqs-table), switching filter mode clears the OR rules too, and Reset All State also unpins columns.
+- **State panels use the shadcn Collapsible.** "View Full State Object" in the state examples is now a themed, keyboard-friendly Collapsible instead of a browser-native disclosure.
+- **The all-features row menu button has a name.** Screen readers now read "Open actions for" and the product name. See the [introduction](/niko-table/introduction).
 - **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
 - **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
   - Server-side pagination is unchanged.

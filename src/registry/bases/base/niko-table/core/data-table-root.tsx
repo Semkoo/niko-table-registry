@@ -589,7 +589,13 @@ function DataTableRootInternal<TData extends RowData>({
    * This allows developers to set variant in meta and get the right filterFn automatically
    */
   const processedColumns = React.useMemo(() => {
-    return columns.map(col => {
+    const withAutoFilterFn = (
+      col: DataTableColumnDef<TData>,
+    ): DataTableColumnDef<TData> => {
+      // A column group: apply to the columns inside it (#394).
+      if ("columns" in col && col.columns?.length) {
+        return { ...col, columns: col.columns.map(withAutoFilterFn) }
+      }
       // If filterFn is already defined, use it (manual override)
       if (col.filterFn) return col
 
@@ -621,7 +627,8 @@ function DataTableRootInternal<TData extends RowData>({
       }
 
       return col
-    })
+    }
+    return columns.map(withAutoFilterFn)
   }, [columns])
 
   // TanStack's `defaultColumn` is per-render-cheaper than mapping columns ourselves.

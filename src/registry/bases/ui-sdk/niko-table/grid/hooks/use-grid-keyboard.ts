@@ -186,11 +186,18 @@ export function useGridKeyboard<TRow extends GridRow>({
       return
     }
 
+    // A printable key starts an edit. Ctrl alone is a shortcut, but Ctrl+Alt
+    // is AltGr on Windows and Alt is Option on Mac: both type characters. With
+    // Ctrl or Alt held, a plain ASCII letter or digit is a shortcut (Alt+F,
+    // Ctrl+Alt+T, Alt+numpad codes) on any layout.
+    // shortcut: an AltGr/Option combo that types a plain ASCII letter or digit
+    // does not start an edit; rare, upgrade if a layout needs one.
+    const modified = event.ctrlKey || event.altKey
     if (
       focusedCell &&
       !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
+      !(event.ctrlKey && !event.altKey) &&
+      !(modified && /^[a-z0-9]$/i.test(event.key)) &&
       event.key.length === 1
     ) {
       event.preventDefault()

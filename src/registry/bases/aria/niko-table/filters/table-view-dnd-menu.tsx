@@ -223,7 +223,7 @@ export function TableViewDndMenu<TData extends RowData>({
   const columns = React.useMemo(
     () =>
       table
-        .getAllColumns()
+        .getAllLeafColumns()
         .filter(
           column =>
             typeof column.accessorFn !== "undefined" &&

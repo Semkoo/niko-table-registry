@@ -13,7 +13,7 @@
  */
 import React from "react"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "./data-table-context"
+import { flashCellKey, useDataTable } from "./data-table-context"
 import {
   TableHeader,
   TableRow,
@@ -27,6 +27,7 @@ import { DataTableRowContextMenu } from "../components/data-table-row-context-me
 import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
+import { getCommonPinningStyles } from "../lib/styles"
 import {
   TableDraggableHeader,
   TableDragAlongCell,
@@ -46,6 +47,8 @@ import type { RowData } from "@tanstack/react-table"
  */
 interface DndColumnBodyRowProps {
   row: DataTableRow<RowData>
+  /** Position in the current display model (post sort/filter) — for scroll/flash. */
+  displayIndex: number
   expandColumnId: string | undefined
   isClickable: boolean
   isExpanded: boolean
@@ -62,6 +65,10 @@ interface DndColumnBodyRowProps {
    * tracked props (e.g. inline edit mode, optimistic state).
    */
   rowMemoKey: string
+  /** Whole row is flashing (highlight-what-changed). */
+  isRowFlashing: boolean
+  /** Keys of individual flashing cells (`flashCellKey`). */
+  flashingCellKeys: ReadonlySet<string>
   /**
    * Right-click menu items for this row. Must be a stable callback (wrap in
    * `useCallback`) so `React.memo` keeps holding. Return `null` to opt a
@@ -70,13 +77,19 @@ interface DndColumnBodyRowProps {
   renderRowContextMenu?: (row: unknown) => React.ReactNode
 }
 
+/** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
+const FLASH_ANIMATION = "niko-row-flash 1.2s ease-out"
+
 const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
   row,
+  displayIndex,
   expandColumnId,
   isClickable,
   isExpanded,
   isSelected,
   columnSizingEnabled,
+  isRowFlashing,
+  flashingCellKeys,
   renderRowContextMenu,
 }: DndColumnBodyRowProps) {
   const expandCell =
@@ -88,6 +101,7 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
 
   const rowElement = (
     <TableRow
+      data-row-index={displayIndex}
       data-row-id={row.id}
       data-state={isSelected ? "selected" : undefined}
       className={cn(
@@ -97,6 +111,9 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
     >
       {visibleCells.map(cell => {
         const size = cell.column.columnDef.size
+        const flashing =
+          isRowFlashing ||
+          flashingCellKeys.has(flashCellKey(row.id, cell.column.id))
         const cellStyle = {
           // Resizing: width tracks `getSize()`; off: unchanged.
           width: columnSizingEnabled
@@ -104,12 +121,15 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
             : size
               ? `${size}px`
               : undefined,
+          ...getCommonPinningStyles(cell.column, false),
+          ...(flashing ? { animation: FLASH_ANIMATION } : {}),
         }
 
         return (
           <TableDragAlongCell
             key={cell.id}
             cell={cell}
+            data-flash={flashing ? "true" : undefined}
             style={cellStyle}
             className={cn(
               !cell.getIsGrouped() && "truncate",
@@ -208,12 +228,17 @@ export const DataTableDndHeader = React.memo(function DataTableDndHeader({
               <TableDraggableHeader
                 key={header.id}
                 header={header}
+                className={cn(header.column.getIsPinned() && "bg-background")}
                 style={{
                   width: resizing
                     ? header.getSize()
                     : size
                       ? `${size}px`
                       : undefined,
+                  // A group header spans pinned and unpinned leaves: it never sticks.
+                  ...(header.subHeaders.length && !header.isPlaceholder
+                    ? {}
+                    : getCommonPinningStyles(header.column, true)),
                 }}
               >
                 {header.isPlaceholder ? null : (
@@ -224,9 +249,11 @@ export const DataTableDndHeader = React.memo(function DataTableDndHeader({
                     )}
                   </DataTableColumnHeaderRoot>
                 )}
-                {resizing && header.column.getCanResize() && (
-                  <DataTableColumnResizeHandle header={header} />
-                )}
+                {resizing &&
+                  !header.isPlaceholder &&
+                  header.column.getCanResize() && (
+                    <DataTableColumnResizeHandle header={header} />
+                  )}
               </TableDraggableHeader>
             )
           })}
@@ -297,7 +324,8 @@ export function DataTableDndColumnBody<TData extends RowData>({
   getRowMemoKey,
   renderRowContextMenu,
 }: DataTableDndColumnBodyProps<TData>) {
-  const { table, columns, isLoading } = useDataTable<TData>()
+  const { table, columns, isLoading, flashingRowIds, flashingCellKeys } =
+    useDataTable<TData>()
   const { rows } = table.getRowModel()
   const containerRef = React.useRef<HTMLTableSectionElement>(null)
 
@@ -316,7 +344,7 @@ export function DataTableDndColumnBody<TData extends RowData>({
   // on the equivalent memo in `DataTableDndBody` above).
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // `columns` keeps the memo in sync when consumers swap column sets —
     // `table` alone is too stable (TanStack reuses the same instance).
@@ -419,10 +447,13 @@ export function DataTableDndColumnBody<TData extends RowData>({
       onClick={onRowClick ? handleRowClick : undefined}
     >
       {!isLoading && rows?.length
-        ? rows.map(row => (
+        ? rows.map((row, displayIndex) => (
             <DndColumnBodyRow
               key={row.id}
               row={row as DataTableRow<RowData>}
+              displayIndex={displayIndex}
+              isRowFlashing={flashingRowIds.has(row.id)}
+              flashingCellKeys={flashingCellKeys}
               expandColumnId={expandColumnId}
               isClickable={isClickable}
               isExpanded={row.getIsExpanded()}

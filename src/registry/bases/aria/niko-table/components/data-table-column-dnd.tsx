@@ -12,6 +12,7 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 import type { RowData } from "@tanstack/react-table"
+import { useDataTable } from "../core/data-table-context"
 import {
   TableColumnDndProvider,
   type TableColumnDndProviderProps,
@@ -27,7 +28,7 @@ import {
 
 export type DataTableColumnDndProviderProps = Omit<
   TableColumnDndProviderProps,
-  never
+  "table"
 >
 
 /**
@@ -55,7 +56,8 @@ export type DataTableColumnDndProviderProps = Omit<
 export function DataTableColumnDndProvider(
   props: DataTableColumnDndProviderProps,
 ) {
-  return <TableColumnDndProvider {...props} />
+  const { table } = useDataTable()
+  return <TableColumnDndProvider table={table} {...props} />
 }
 
 DataTableColumnDndProvider.displayName = "DataTableColumnDndProvider"

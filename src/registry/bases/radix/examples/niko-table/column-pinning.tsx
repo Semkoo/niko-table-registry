@@ -254,7 +254,9 @@ const columns: DataTableColumnDef<Order>[] = [
       </DataTableColumnHeader>
     ),
     cell: ({ row }) => {
-      return new Date(row.getValue("date")).toLocaleDateString("en-US")
+      return new Date(row.getValue("date")).toLocaleDateString("en-US", {
+        timeZone: "UTC",
+      })
     },
   },
   {

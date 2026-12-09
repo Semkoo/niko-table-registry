@@ -23,7 +23,7 @@ import React from "react"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { flexRender } from "@tanstack/react-table"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "./data-table-context"
+import { flashCellKey, useDataTable } from "./data-table-context"
 import {
   TableHeader,
   TableRow,
@@ -79,12 +79,19 @@ interface VirtualizedDndColumnBodyRowProps<TData extends RowData> {
    * tracked props (e.g. inline edit mode, optimistic state).
    */
   rowMemoKey: string
+  /** Whole row is flashing (highlight-what-changed). */
+  isRowFlashing: boolean
+  /** Keys of individual flashing cells (`flashCellKey`). */
+  flashingCellKeys: ReadonlySet<string>
   /**
    * Right-click menu items for this row. Must be a stable callback so
    * `React.memo` keeps holding. Return `null` to opt a specific row out.
    */
   renderRowContextMenu?: (row: TData) => React.ReactNode
 }
+
+/** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
+const FLASH_ANIMATION = "niko-row-flash 1.2s ease-out"
 
 const VirtualizedDndColumnBodyRowInner = function VirtualizedDndColumnBodyRow<
   TData extends RowData,
@@ -100,6 +107,8 @@ const VirtualizedDndColumnBodyRowInner = function VirtualizedDndColumnBodyRow<
   columnSizingEnabled,
   columnLayoutSignature,
   rowMemoKey,
+  isRowFlashing,
+  flashingCellKeys,
   renderRowContextMenu,
 }: VirtualizedDndColumnBodyRowProps<TData>) {
   const expandCell =
@@ -146,10 +155,14 @@ const VirtualizedDndColumnBodyRowInner = function VirtualizedDndColumnBodyRow<
           : size
             ? `${size}px`
             : undefined
+        const flashing =
+          isRowFlashing ||
+          flashingCellKeys.has(flashCellKey(row.id, cell.column.id))
         return (
           <TableDragAlongCell
             key={cell.id}
             cell={cell}
+            data-flash={flashing ? "true" : undefined}
             className={cn(
               fixedWidth != null ? "shrink-0" : "min-w-0 flex-1",
               "flex items-center truncate",
@@ -159,6 +172,8 @@ const VirtualizedDndColumnBodyRowInner = function VirtualizedDndColumnBodyRow<
             style={{
               width: fixedWidth,
               minHeight: `${estimateSize}px`,
+              ...getCommonPinningStyles(cell.column, false),
+              ...(flashing ? { animation: FLASH_ANIMATION } : {}),
             }}
           >
             {renderCellContent(cell)}
@@ -270,7 +285,10 @@ export const DataTableVirtualizedDndHeader = React.memo(
                   )}
                   style={{
                     width: fixedWidth,
-                    ...getCommonPinningStyles(header.column, true),
+                    // A group header spans pinned and unpinned leaves: it never sticks.
+                    ...(header.subHeaders.length && !header.isPlaceholder
+                      ? {}
+                      : getCommonPinningStyles(header.column, true)),
                   }}
                 >
                   {header.isPlaceholder ? null : (
@@ -281,9 +299,11 @@ export const DataTableVirtualizedDndHeader = React.memo(
                       )}
                     </DataTableColumnHeaderRoot>
                   )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle header={header} />
-                  )}
+                  {resizing &&
+                    !header.isPlaceholder &&
+                    header.column.getCanResize() && (
+                      <DataTableColumnResizeHandle header={header} />
+                    )}
                 </TableDraggableHeader>
               )
             })}
@@ -380,13 +400,20 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
   getRowMemoKey,
   renderRowContextMenu,
 }: DataTableVirtualizedDndColumnBodyProps<TData>) {
-  const { table, columns, registerRowScroller } = useDataTable()
+  const {
+    table,
+    columns,
+    registerRowScroller,
+    isLoading,
+    flashingRowIds,
+    flashingCellKeys,
+  } = useDataTable()
   const { rows } = table.getRowModel()
 
   // Hoist expand-column lookup above the virtualizer loop. See `DataTableVirtualizedBody`.
   const expandColumnId = React.useMemo(
     () =>
-      table.getAllColumns().find(col => col.columnDef.meta?.expandedContent)
+      table.getAllLeafColumns().find(col => col.columnDef.meta?.expandedContent)
         ?.id,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `columns` is an intentional invalidation key; the TanStack table instance is stable across column swaps
     [table, columns],
@@ -496,11 +523,13 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     [onRowClick, table],
   )
 
-  const allVirtualItems = rowVirtualizer.getVirtualItems()
+  // Loading: no rows or spacers, so the skeleton shows in view (as DataTableBody)
+  const allVirtualItems = isLoading ? [] : rowVirtualizer.getVirtualItems()
   const totalSize = rowVirtualizer.getTotalSize()
   // Scaled: the content is capped, and overscan rows shifted past either end
   // of it are off screen anyway.
-  const renderedHeight = scaled ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
+  const renderedHeight =
+    scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
         item => item.start >= 0 && item.end <= renderedHeight,
@@ -580,6 +609,8 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
             key={row.id}
             row={row as DataTableRow<TData>}
             virtualIndex={virtualRow.index}
+            isRowFlashing={flashingRowIds.has(row.id)}
+            flashingCellKeys={flashingCellKeys}
             expandColumnId={expandColumnId}
             isExpanded={row.getIsExpanded()}
             isSelected={row.getIsSelected()}

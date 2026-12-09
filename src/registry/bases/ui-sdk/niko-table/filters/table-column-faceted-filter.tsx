@@ -300,7 +300,8 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     // Calculate counts for available options
     countRows.forEach(row => {
       const raw = row.getValue(column.id) as unknown
-      const values: unknown[] = Array.isArray(raw) ? raw : [raw]
+      // A Set: a row whose array repeats a value counts once for it (#409).
+      const values: unknown[] = Array.isArray(raw) ? [...new Set(raw)] : [raw]
       values.forEach(v => {
         if (v != null) {
           const s = String(v)
@@ -392,7 +393,8 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     if (countRows) {
       countRows.forEach(row => {
         const raw = row.getValue(column.id) as unknown
-        const values: unknown[] = Array.isArray(raw) ? raw : [raw]
+        // A Set: a row whose array repeats a value counts once for it (#409).
+        const values: unknown[] = Array.isArray(raw) ? [...new Set(raw)] : [raw]
         values.forEach(v => {
           if (v != null) {
             const s = String(v)
