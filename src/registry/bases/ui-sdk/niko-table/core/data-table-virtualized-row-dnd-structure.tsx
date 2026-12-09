@@ -471,7 +471,10 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
-    enabled: !!scrollElement,
+    // Before the scroll box is known (server render, first client render),
+    // lay out the first rows anyway, so the table doesn't paint empty and
+    // then jump taller when the rows arrive.
+    initialRect: { width: 0, height: estimateSize },
     measureElement: measureRowWithExpansion,
     ...(scaled && { scrollMargin: -scaledScroll.shift }),
   })
