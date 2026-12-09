@@ -9,13 +9,14 @@ import "vanilla-cookieconsent/dist/cookieconsent.css"
   import { run, acceptedCategory } from "vanilla-cookieconsent"
 
   type PostHogClient = {
-    opt_in_capturing: () => void
-    opt_out_capturing: () => void
+    opt_in_capturing?: () => void
+    opt_out_capturing?: () => void
   }
   const sync = () => {
     const ph = (window as unknown as { posthog?: PostHogClient }).posthog
-    if (acceptedCategory("analytics")) ph?.opt_in_capturing()
-    else ph?.opt_out_capturing()
+    // The client can be an empty stub array (script blocked, no token), so check the method.
+    if (acceptedCategory("analytics")) ph?.opt_in_capturing?.()
+    else ph?.opt_out_capturing?.()
   }
 
   // Starlight marks dark with data-theme; the banner reads .cc--darkmode.
