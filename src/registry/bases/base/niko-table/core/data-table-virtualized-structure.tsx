@@ -386,6 +386,13 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
     }
   }, [isExpanded, rowMemoKey, columnLayoutSignature, measureRef])
 
+  // The body reuses this row's <tr> for another row as it scrolls: measure
+  // it again for its new index (its size may not change, so the
+  // ResizeObserver would not fire).
+  React.useLayoutEffect(() => {
+    if (measureRef && elementRef.current) measureRef(elementRef.current)
+  }, [virtualIndex, measureRef])
+
   const rowElement = (
     <TableRow
       ref={setRef}
@@ -466,6 +473,16 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
 const VirtualizedBodyRow = React.memo(
   VirtualizedBodyRowInner,
 ) as typeof VirtualizedBodyRowInner
+
+/**
+ * Runs `effect` as a layout effect in its place among its siblings: React
+ * runs layout effects in tree order, so placed before the rows it runs
+ * before theirs.
+ */
+function RowLayoutEffect({ effect }: { effect: () => void }) {
+  React.useLayoutEffect(effect)
+  return null
+}
 
 // ============================================================================
 // DataTableVirtualizedBody
@@ -902,14 +919,122 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
+  // Rows keep their <tr> while the wheel scrolls. Inserting or removing a
+  // row restyles every row in the <tbody> when the page has a `~` or `+`
+  // selector (shadcn's button group, `space-y-*`, prose styles): 15-25ms a
+  // scroll step, long enough for the browser to scroll past the rendered
+  // rows and paint them blank. So rows sit in a fixed set of slots
+  // (index % pool): a row leaving one end hands its <tr> to the row entering
+  // the other, and only its cells change. During a wheel or touch scroll the
+  // slots keep their DOM order and a transform moves each row into place;
+  // when it stops they go back in row order, for Tab and screen readers.
+  const range = rowVirtualizer.range
+  const poolRef = React.useRef(0)
+  const pool = Math.min(
+    rows.length,
+    Math.max(
+      poolRef.current,
+      virtualItems.length,
+      // Room for overscan on both sides from the start, so the slots are not
+      // reshuffled on the first scroll away from the top.
+      scrollElement && range
+        ? range.endIndex - range.startIndex + 1 + 2 * overscan
+        : 0,
+    ),
+  )
+  poolRef.current = pool
+  const measurements = rowVirtualizer.measurementsCache
+  let windowStart = hasVirtualItems
+    ? Math.max(0, Math.min(virtualItems[0]!.index, rows.length - pool))
+    : 0
+  let windowEnd = hasVirtualItems ? windowStart + pool : 0
+  // Scaled: keep the window inside the capped content, as `virtualItems` is.
+  while (scaled && windowStart < windowEnd) {
+    if (measurements[windowStart]!.start < 0) windowStart++
+    else if (measurements[windowEnd - 1]!.end > renderedHeight) windowEnd--
+    else break
+  }
+  const rotation = pool > 0 ? windowStart % pool : 0
+  // The slot first in the DOM, held while the wheel scrolls.
+  const [frozenFirstSlot, setFrozenFirstSlot] = React.useState<number | null>(
+    null,
+  )
+  const firstSlot = (frozenFirstSlot ?? rotation) % (pool || 1)
+  const windowRows: { index: number; slot: number }[] = []
+  for (let position = 0; position < pool; position++) {
+    const slot = (firstSlot + position) % pool
+    const index = windowStart + ((slot - rotation + pool) % pool)
+    if (index < windowEnd) windowRows.push({ index, slot })
+  }
+
+  const rotationRef = React.useRef(rotation)
+  React.useLayoutEffect(() => {
+    rotationRef.current = rotation
+  })
+  React.useEffect(() => {
+    if (!scrollElement) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const settle = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = undefined
+        setFrozenFirstSlot(null)
+      }, 150)
+    }
+    const onWheel = () => {
+      setFrozenFirstSlot(slot => slot ?? rotationRef.current)
+      settle()
+    }
+    // A smooth wheel step keeps scrolling after its last wheel event.
+    const onScroll = () => {
+      if (timer !== undefined) settle()
+    }
+    scrollElement.addEventListener("wheel", onWheel, { passive: true })
+    scrollElement.addEventListener("touchmove", onWheel, { passive: true })
+    scrollElement.addEventListener("scroll", onScroll, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      scrollElement.removeEventListener("wheel", onWheel)
+      scrollElement.removeEventListener("touchmove", onWheel)
+      scrollElement.removeEventListener("scroll", onScroll)
+    }
+  }, [scrollElement])
+
+  // Move each row from where it falls in the DOM to where its index goes.
+  // In row order every offset is 0, so this only clears old transforms.
+  // Runs from `RowLayoutEffect` ahead of the rows, before anything in a row
+  // focuses itself (an open cell editor) and scrolls to it.
+  const windowTop =
+    windowEnd > windowStart ? measurements[windowStart]!.start : 0
+  const placeRows = () => {
+    const tbody = tbodyRef.current
+    if (!tbody) return
+    let flow = windowTop
+    let transform = ""
+    for (const el of tbody.children as HTMLCollectionOf<HTMLElement>) {
+      const index = el.dataset.index
+      if (index !== undefined) {
+        const item = measurements[Number(index)]
+        if (!item) continue
+        const offset = item.start - flow
+        flow += item.size
+        transform = offset ? `translateY(${offset}px)` : ""
+      } else if (el.dataset.slot !== "datatable-expanded-row") continue
+      if (el.style.transform !== transform) el.style.transform = transform
+    }
+  }
+
   // Calculate spacer heights for virtual scrolling
-  const topSpacerHeight = hasVirtualItems ? virtualItems[0]!.start : 0
+  const topSpacerHeight = windowTop
   const lastItem = hasVirtualItems
     ? virtualItems[virtualItems.length - 1]!
     : null
-  const bottomSpacerHeight = lastItem
-    ? (scaled ? renderedHeight : totalSize) - lastItem.end
-    : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
+  const windowBottom =
+    windowEnd > windowStart ? measurements[windowEnd - 1]!.end : null
+  const bottomSpacerHeight =
+    windowBottom !== null
+      ? (scaled ? renderedHeight : totalSize) - windowBottom
+      : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   // Virtualizer-index-driven prefetch: catches fast scrolls, scrollbar drags,
   // and short initial pages that scroll-event-based triggers miss.
@@ -961,8 +1086,16 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   const stableMeasureElement = React.useCallback(
     (node: HTMLTableRowElement | null) => {
       measureElementRef.current(node)
+      // A reused <tr> often keeps its height, so its ResizeObserver stays
+      // quiet, and the virtualizer skips direct measures while scrolling:
+      // its new index would keep the estimate. Record the height directly.
+      if (node)
+        rowVirtualizer.resizeItem(
+          Number(node.dataset.index),
+          measureRowWithExpansion(node),
+        )
     },
-    [],
+    [rowVirtualizer],
   )
 
   const isClickable = !!onRowClick
@@ -983,7 +1116,14 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     [children],
   )
   return (
-    <TableBody ref={parentRef} className={cn(className)}>
+    <TableBody
+      ref={parentRef}
+      className={cn(className)}
+      // Out of row order, a row's layout position is not where it shows:
+      // browser scroll anchoring would follow it and undo wheel steps.
+      style={frozenFirstSlot !== null ? { overflowAnchor: "none" } : undefined}
+    >
+      <RowLayoutEffect effect={placeRows} />
       {/* Top spacer — colSpan keeps it within native table layout */}
       {topSpacerHeight > 0 && (
         <tr aria-hidden>
@@ -999,15 +1139,19 @@ export function DataTableVirtualizedBody<TData extends RowData>({
       )}
 
       {/* Render visible rows */}
-      {virtualItems.map(virtualRow => {
-        const row = rows[virtualRow.index]
+      {windowRows.map(({ index, slot }) => {
+        const row = rows[index]
         if (!row) return null
         const isExpanded = row.getIsExpanded()
 
-        // Composite key forces a remount on expansion toggle so
+        // A collapsed leaf row takes its slot's key, so its <tr> is reused
+        // (see the slot note above). Group bands and open rows keep their
+        // own key, so nothing in them is handed to another row; the
+        // expansion in the key remounts the row on toggle so
         // `ResizeObserver` re-attaches and re-reads the combined height.
         // DnD bodies use a stable key (preserving `useSortable`) and
         // re-measure imperatively instead.
+        const key = isExpanded ? `${row.id}-expanded` : `slot-${slot}`
         const measure = fixedRowHeight
           ? undefined
           : columnsLocked
@@ -1019,29 +1163,29 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             <GroupedBodyRow
               key={`${row.id}-${isExpanded}`}
               row={row as unknown as DataTableRow<RowData>}
-              displayIndex={virtualRow.index}
+              displayIndex={index}
               isExpanded={isExpanded}
               columnWidths={columnWidths}
               columnLayoutSignature={columnLayoutSignature}
               slot={groupedRowsSlot}
               measureRef={measure}
-              virtualIndex={virtualRow.index}
+              virtualIndex={index}
             />
           )
         }
 
         return (
           <VirtualizedBodyRow
-            key={`${row.id}-${isExpanded}`}
+            key={key}
             row={row as DataTableRow<TData>}
-            virtualIndex={virtualRow.index}
+            virtualIndex={index}
             expandColumnId={expandColumnId}
             isExpanded={isExpanded}
             isSelected={row.getIsSelected()}
             isActiveRow={
               activeRowRange !== null &&
-              virtualRow.index >= activeRowRange.min &&
-              virtualRow.index <= activeRowRange.max
+              index >= activeRowRange.min &&
+              index <= activeRowRange.max
             }
             columnWidths={columnWidths}
             isClickable={isClickable}

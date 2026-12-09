@@ -203,6 +203,10 @@ The short version of each release. For every technical detail, see the [full cha
   - Filter counts update just after the table instead of holding it up.
   - Select all is a little faster.
 - **Search uses half the memory.** One search over 500,000 rows used to keep about 860MB; now it keeps about 430MB.
+- **No more blank rows while you scroll.** Fast mouse-wheel or trackpad scrolling in a [virtualized table](/examples/virtualization-table) or the [Niko Grid](/data-grid/introduction) no longer flashes an empty body.
+  - In our tests a fast scroll through the grid showed 6 to 10 blank frames before, and about 1 now.
+  - Rows now stay in the page as you scroll, so the browser redraws less.
+  - When you stop scrolling, rows are back in order for the keyboard and screen readers.
 
 ## November 2026
 
