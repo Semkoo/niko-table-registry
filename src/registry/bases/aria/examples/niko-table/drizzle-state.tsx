@@ -68,8 +68,11 @@ import { daysAgo } from "@/components/niko-table/lib/format"
 import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
+  JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getValidFilters,
+  isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
 } from "@/components/niko-table/lib/data-table"
@@ -314,17 +317,60 @@ function isComparableScalar(value: unknown): boolean {
   )
 }
 
+/**
+ * A menu rule on the timestamp column. The menu sends millisecond timestamps
+ * as strings and, like the client, compares whole calendar days.
+ */
+function menuDateFilterToSql(
+  column: Col,
+  filter: MenuFilter,
+): Cond | undefined {
+  const days = (
+    Array.isArray(filter.value) ? filter.value : [filter.value]
+  ).map(value => {
+    const day = new Date(Number(value))
+    day.setHours(0, 0, 0, 0)
+    return day
+  })
+  const first = days[0]!
+  const last = days[days.length - 1]!
+  const nextDay = (day: Date) => new Date(day.getTime() + 24 * 60 * 60 * 1000)
+  const onDay = and(gte(column, first), lt(column, nextDay(first)))!
+
+  switch (filter.operator) {
+    case FILTER_OPERATORS.EQ:
+      return onDay
+    case FILTER_OPERATORS.NEQ:
+      return not(onDay)
+    case FILTER_OPERATORS.GT:
+      return gte(column, nextDay(first))
+    case FILTER_OPERATORS.GTE:
+      return gte(column, first)
+    case FILTER_OPERATORS.LT:
+      return lt(column, first)
+    case FILTER_OPERATORS.LTE:
+      return lt(column, nextDay(first))
+    case FILTER_OPERATORS.BETWEEN:
+      return and(gte(column, first), lt(column, nextDay(last)))
+    case FILTER_OPERATORS.EMPTY:
+      return isNull(column)
+    case FILTER_OPERATORS.NOT_EMPTY:
+      return not(isNull(column))
+    default:
+      return undefined
+  }
+}
+
 /** One advanced-filter-menu rule → SQL condition. */
 function menuFilterToSql(filter: MenuFilter): Cond | undefined {
   const column = columnMap[filter.id]
   if (!column) return undefined
   const value = filter.value
 
-  const needsValue =
-    filter.operator !== FILTER_OPERATORS.EMPTY &&
-    filter.operator !== FILTER_OPERATORS.NOT_EMPTY
-  if (needsValue && (value === undefined || value === null || value === ""))
-    return undefined
+  // A rule with no value yet is ignored.
+  if (!isValidFilter(filter)) return undefined
+  if (column === products.releaseDate)
+    return menuDateFilterToSql(column, filter)
 
   switch (filter.operator) {
     case FILTER_OPERATORS.ILIKE:
@@ -343,6 +389,10 @@ function menuFilterToSql(filter: MenuFilter): Cond | undefined {
       return isComparableScalar(value) ? lt(column, value) : undefined
     case FILTER_OPERATORS.LTE:
       return isComparableScalar(value) ? lte(column, value) : undefined
+    case FILTER_OPERATORS.BETWEEN:
+      return Array.isArray(value) && value.length === 2
+        ? between(column, value[0], value[1])
+        : undefined
     case FILTER_OPERATORS.IN:
       return Array.isArray(value) ? inArray(column, value) : undefined
     case FILTER_OPERATORS.NOT_IN:
@@ -431,11 +481,21 @@ function buildWhere(
     query.search &&
     "filters" in query.search
   ) {
+    // AND binds tighter than OR, as in SQL: "A AND B OR C" is
+    // "(A AND B) OR C". Split the rules at each OR, then AND each group.
+    // Rules with no value are ignored.
     const filterObj = query.search as { filters: MenuFilter[] }
-    const orConditions = (filterObj.filters ?? [])
-      .filter(f => f.id !== excludeColumnId)
-      .map(menuFilterToSql)
-    conditions.push(or(...orConditions))
+    const groups: MenuFilter[][] = []
+    for (const filter of getValidFilters(filterObj.filters ?? [])) {
+      if (groups.length === 0 || filter.joinOperator === JOIN_OPERATORS.OR) {
+        groups.push([])
+      }
+      // a column's facet ignores that column's own rules
+      if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
+    }
+    conditions.push(
+      or(...groups.map(group => and(...group.map(menuFilterToSql)))),
+    )
   }
 
   // AND logic: every columnFilters entry must match

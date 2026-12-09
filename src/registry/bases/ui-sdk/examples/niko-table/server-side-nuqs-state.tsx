@@ -89,8 +89,11 @@ import { daysAgo } from "@/components/niko-table/lib/format"
 import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
+  JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getValidFilters,
+  isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
   serializeFiltersForUrl,
@@ -141,6 +144,8 @@ type Product = {
  *                          uses OR/MIXED join logic it stores an object
  *                          `{ filters, joinOperator }` here instead of a
  *                          string (that is how Niko Table routes OR logic).
+ *                          Read the rules as SQL does: AND binds tighter
+ *                          than OR, so "A AND B OR C" is "(A AND B) OR C".
  * - `columnFilters`      → WHERE clauses. Each entry is `{ id, value }`;
  *                          `value` is either a plain value from a column
  *                          header widget (string, string[], boolean, or a
@@ -183,7 +188,9 @@ type ProductQueryResult = {
  *   FILTER_OPERATORS.GT/GTE/... → WHERE price > $1 / >= $1 ...
  *   FILTER_OPERATORS.IN         → WHERE category = ANY($1)
  *   FILTER_OPERATORS.EMPTY      → WHERE col IS NULL OR col = ''
+ *   FILTER_OPERATORS.BETWEEN    → WHERE price BETWEEN $1 AND $2
  *   [min, max] range tuples     → WHERE price BETWEEN $1 AND $2
+ *   query.search (menu rules)   → WHERE (a AND b) OR (c): AND before OR
  *   query.search (string)       → WHERE to_tsvector(...) @@ $1 (or ILIKE)
  *   query.sorting               → ORDER BY col1 ASC, col2 DESC
  *   query.page / pageSize       → LIMIT $2 OFFSET $1 * $2
@@ -397,21 +404,26 @@ function matchesFilter(
   const productValue = product[filter.id as keyof Product]
   const filterValue = filter.value
 
-  if (
-    filter.operator === FILTER_OPERATORS.EMPTY ||
-    filter.operator === FILTER_OPERATORS.NOT_EMPTY
-  ) {
-    // These operators don't need a value
-  } else if (!filterValue || filterValue === "") {
-    return true
-  }
+  // A rule with no value yet is ignored.
+  if (!isValidFilter(filter)) return true
+
+  // Dates compare by calendar day; the menu sends timestamps as strings.
+  const isDate = productValue instanceof Date
+  const cell =
+    productValue instanceof Date
+      ? new Date(productValue).setHours(0, 0, 0, 0)
+      : Number(productValue)
+  const toNumber = (value: unknown) =>
+    isDate ? new Date(Number(value)).setHours(0, 0, 0, 0) : Number(value)
 
   switch (filter.operator) {
     case FILTER_OPERATORS.EQ:
+      if (isDate) return cell === toNumber(filterValue)
       return (
         String(productValue).toLowerCase() === String(filterValue).toLowerCase()
       )
     case FILTER_OPERATORS.NEQ:
+      if (isDate) return cell !== toNumber(filterValue)
       return (
         String(productValue).toLowerCase() !== String(filterValue).toLowerCase()
       )
@@ -424,13 +436,17 @@ function matchesFilter(
         .toLowerCase()
         .includes(String(filterValue).toLowerCase())
     case FILTER_OPERATORS.GT:
-      return Number(productValue) > Number(filterValue)
+      return cell > toNumber(filterValue)
     case FILTER_OPERATORS.LT:
-      return Number(productValue) < Number(filterValue)
+      return cell < toNumber(filterValue)
     case FILTER_OPERATORS.GTE:
-      return Number(productValue) >= Number(filterValue)
+      return cell >= toNumber(filterValue)
     case FILTER_OPERATORS.LTE:
-      return Number(productValue) <= Number(filterValue)
+      return cell <= toNumber(filterValue)
+    case FILTER_OPERATORS.BETWEEN: {
+      const [from, to] = Array.isArray(filterValue) ? filterValue : []
+      return cell >= toNumber(from) && cell <= toNumber(to)
+    }
     case FILTER_OPERATORS.EMPTY:
       return (
         productValue === null ||
@@ -586,16 +602,23 @@ function filterProductsByQuery(
       filters: ExtendedColumnFilter<Product>[]
       joinOperator: string
     }
-    const orFilters = (filterObj.filters || []).filter(
-      f =>
-        f.value &&
-        f.value !== "" &&
-        (!excludeColumnId || f.id !== excludeColumnId),
-    )
+    // AND binds tighter than OR, as in SQL: split the rules into
+    // OR-separated groups of ANDed rules. Rules with no value are ignored.
+    const groups: ExtendedColumnFilter<Product>[][] = []
+    for (const filter of getValidFilters(filterObj.filters ?? [])) {
+      if (groups.length === 0 || filter.joinOperator === JOIN_OPERATORS.OR) {
+        groups.push([])
+      }
+      // A column's facet counts ignore that column's own rules.
+      if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
+    }
+    const orGroups = groups.filter(group => group.length > 0)
 
-    if (orFilters.length > 0) {
+    if (orGroups.length > 0) {
       filtered = filtered.filter(product =>
-        orFilters.some(filter => matchesFilter(product, filter)),
+        orGroups.some(group =>
+          group.every(filter => matchesFilter(product, filter)),
+        ),
       )
     }
   }

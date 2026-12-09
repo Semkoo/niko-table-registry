@@ -156,13 +156,17 @@ const defaultOp = getDefaultFilterOperator(FILTER_VARIANTS.TEXT)
 
 ### getValidFilters
 
-Removes invalid filters from an array.
+Removes rules that have no value yet from an array. `is empty` and `is not empty` need no value, so they stay. `isValidFilter(filter)` checks one rule. The filter functions ignore rules with no value the same way.
 
 ```tsx showLineNumbers
-import { getValidFilters } from "@/components/niko-table/lib/data-table"
+import {
+  getValidFilters,
+  isValidFilter,
+} from "@/components/niko-table/lib/data-table"
 
 const validFilters = getValidFilters(filters)
 // Returns: ExtendedColumnFilter<TData>[] with only valid filters
+isValidFilter(filters[0]) // false while the rule has no value
 ```
 
 #### Parameters
@@ -468,12 +472,17 @@ Decides where an array of `ExtendedColumnFilter` objects goes:
 
 - **Pure AND:** goes to TanStack's `columnFilters`.
 - **Any OR or mixed logic:** goes in `globalFilter`, because TanStack combines column filters with AND only.
+- **Two rules on one column:** also goes in `globalFilter`, because `columnFilters` holds one value per column.
+
+Rules read like SQL. AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. The first rule's join is ignored, and rules with no value are skipped. Joins are never rewritten: `brand is Nike AND brand is Adidas` matches nothing. Your server should read the rules the same way: split them at each OR and AND each group.
+
+`brand is A OR brand is B` becomes one `brand is any of A, B` rule, so the faceted filter shows both picks. This only happens when it cannot change the result, never across an AND.
 
 ```tsx showLineNumbers
 import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
 
 const {
-  processedFilters, // filters with normalized joinOperator values
+  processedFilters, // the rules, with OR-joined "is" rules on one column merged
   hasOrFilters, // any rule joined with OR
   hasSameColumnFilters, // multiple rules target one column
   shouldUseGlobalFilter, // true → route via globalFilter, not columnFilters

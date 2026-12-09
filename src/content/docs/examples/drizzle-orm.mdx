@@ -148,6 +148,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm"
+import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import { columnMap, searchableColumns } from "./column-map"
 import type { MenuFilter, ProductQuery } from "./types"
 
@@ -167,10 +168,62 @@ function isComparableScalar(value: unknown): boolean {
   )
 }
 
+/** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */
+function hasValue(filter: MenuFilter): boolean {
+  if (filter.operator === "empty" || filter.operator === "not.empty") return true
+  const values = Array.isArray(filter.value) ? filter.value : [filter.value]
+  return values.length > 0 && values.every(v => v !== "" && v != null)
+}
+
+/**
+ * A menu rule on a timestamp column. The menu sends millisecond timestamps
+ * as strings and, like the client, compares whole calendar days.
+ */
+function menuDateFilterToSql(
+  column: AnyPgColumn,
+  filter: MenuFilter,
+): SQL | undefined {
+  const days = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(
+    value => {
+      const day = new Date(Number(value))
+      day.setHours(0, 0, 0, 0)
+      return day
+    },
+  )
+  const first = days[0]!
+  const last = days[days.length - 1]!
+  const nextDay = (day: Date) => new Date(day.getTime() + 24 * 60 * 60 * 1000)
+  const onDay = and(gte(column, first), lt(column, nextDay(first)))!
+
+  switch (filter.operator) {
+    case "eq":
+      return onDay
+    case "neq":
+      return not(onDay)
+    case "gt":
+      return gte(column, nextDay(first))
+    case "gte":
+      return gte(column, first)
+    case "lt":
+      return lt(column, first)
+    case "lte":
+      return lt(column, nextDay(first))
+    case "between":
+      return and(gte(column, first), lt(column, nextDay(last)))
+    case "empty":
+      return isNull(column)
+    case "not.empty":
+      return not(isNull(column))
+    default:
+      return undefined
+  }
+}
+
 /** One advanced-filter-menu rule → SQL condition. */
 function menuFilterToSql(filter: MenuFilter): SQL | undefined {
   const column = columnMap[filter.id]
-  if (!column) return undefined
+  if (!column || !hasValue(filter)) return undefined
+  if (filter.id === "releaseDate") return menuDateFilterToSql(column, filter)
   const value = filter.value
 
   switch (filter.operator) {
@@ -190,6 +243,10 @@ function menuFilterToSql(filter: MenuFilter): SQL | undefined {
       return isComparableScalar(value) ? lt(column, value) : undefined
     case "lte":
       return isComparableScalar(value) ? lte(column, value) : undefined
+    case "between":
+      return Array.isArray(value) && value.length === 2
+        ? between(column, value[0], value[1])
+        : undefined
     case "in":
       return Array.isArray(value) ? inArray(column, value) : undefined
     case "not.in":
@@ -273,13 +330,19 @@ export function buildWhere(
     )
   }
 
-  // OR / MIXED logic from the advanced filter menu (rides in `search`)
+  // OR / MIXED logic from the advanced filter menu (rides in `search`).
+  // AND binds tighter than OR, as in SQL: "A AND B OR C" is "(A AND B) OR C".
+  // Skip rules with no value, split the rest at each OR, AND each group.
   if (typeof query.search === "object" && "filters" in query.search) {
-    const orConditions = query.search.filters
-      .filter(f => f.id !== excludeColumnId)
-      .map(menuFilterToSql)
-      .filter(Boolean) as SQL[]
-    if (orConditions.length > 0) conditions.push(or(...orConditions))
+    const groups: MenuFilter[][] = []
+    for (const filter of query.search.filters.filter(hasValue)) {
+      if (groups.length === 0 || filter.joinOperator === "or") groups.push([])
+      // a column's facet ignores that column's own rules
+      if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
+    }
+    conditions.push(
+      or(...groups.map(group => and(...group.map(menuFilterToSql)))),
+    )
   }
 
   // AND logic: every columnFilters entry must match

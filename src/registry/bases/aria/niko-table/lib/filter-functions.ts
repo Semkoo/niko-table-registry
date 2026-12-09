@@ -14,6 +14,7 @@ import type { FilterFn, RowData, TableFeatures } from "@tanstack/react-table"
 import type { ExtendedColumnFilter, FilterOperator } from "../types"
 import { JOIN_OPERATORS, FILTER_OPERATORS, FILTER_VARIANTS } from "./constants"
 import { cleanNumber } from "./slider-range"
+import { getValidFilters, isValidFilter } from "./data-table"
 
 // Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
 declare const process: { env: { NODE_ENV?: string } }
@@ -90,6 +91,8 @@ export const extendedFilter: AnyFilterFn = (
     filterValue.value !== undefined
   ) {
     const filter = filterValue as ExtendedColumnFilter<RowData>
+    // A row with no value yet filters nothing.
+    if (!isValidFilter(filter)) return true
     return applyFilter(filter, row.getValue(columnId))
   }
 
@@ -213,7 +216,11 @@ const matchesGlobalFilter: AnyFilterFn = (
     filterValue.filters &&
     Array.isArray(filterValue.filters)
   ) {
-    const filters = filterValue.filters
+    // Rows with no value yet are ignored, as if they weren't there.
+    const filters = getValidFilters(
+      filterValue.filters as ExtendedColumnFilter<RowData>[],
+    )
+    if (filters.length === 0) return true
 
     // Handle different join operator modes
     if (filterValue.joinOperator === "or") {
@@ -223,9 +230,8 @@ const matchesGlobalFilter: AnyFilterFn = (
       })
     } else if (filterValue.joinOperator === JOIN_OPERATORS.MIXED) {
       // Mixed logic: process with proper operator precedence (AND before OR)
-      if (filters.length === 0) return true
       if (filters.length === 1) {
-        const filter = filters[0]
+        const filter = filters[0]!
         return applyFilter(filter, row.getValue(filter.id))
       }
 
