@@ -94,7 +94,7 @@ import {
 import { AlertCircle, Database, Loader2, SearchX } from "lucide-react"
 
 /* -------------------------------------------------------------------------
- * 1. The wire contract — identical to the Server-Side Table example
+ * 1. The wire contract — the Server-Side Table example's, plus `timeZone`
  * ---------------------------------------------------------------------- */
 
 type Product = {
@@ -115,6 +115,8 @@ type ProductQuery = {
   sorting: SortingState
   search: string | object
   columnFilters: ColumnFiltersState
+  /** The browser's IANA time zone: date filters match its calendar days. */
+  timeZone: string
 }
 
 type ProductQueryResult = {
@@ -317,31 +319,69 @@ function isComparableScalar(value: unknown): boolean {
   )
 }
 
-/** The next calendar midnight (a day is 23 or 25 hours when the clocks change). */
-function nextDay(day: Date): Date {
-  const next = new Date(day)
-  next.setDate(next.getDate() + 1)
-  return next
+/** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
+function zoneOffset(time: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(time)
+  const part = (type: string) => Number(parts.find(p => p.type === type)?.value)
+  const clock = Date.UTC(
+    part("year"),
+    part("month") - 1,
+    part("day"),
+    part("hour"),
+    part("minute"),
+    part("second"),
+  )
+  return clock - Math.floor(time / 1000) * 1000
+}
+
+/**
+ * Midnight that starts the calendar day `time` falls on in the user's
+ * `timeZone`, `days` days later. Calendar days, not 24 hours: a day is 23 or
+ * 25 hours when the clocks change.
+ */
+function startOfDay(time: number, timeZone: string, days = 0): Date {
+  const clock = new Date(time + zoneOffset(time, timeZone))
+  const midnight = Date.UTC(
+    clock.getUTCFullYear(),
+    clock.getUTCMonth(),
+    clock.getUTCDate() + days,
+  )
+  // The offset at that midnight: guess with the offset at UTC midnight, then check.
+  const guess = midnight - zoneOffset(midnight, timeZone)
+  return new Date(midnight - zoneOffset(guess, timeZone))
 }
 
 /**
  * A menu rule on the timestamp column. The menu sends millisecond timestamps
- * as strings and, like the client, compares whole calendar days.
+ * as strings and, like the client, compares whole calendar days in the
+ * user's time zone.
  */
 function menuDateFilterToSql(
   column: Col,
   filter: MenuFilter,
+  timeZone: string,
 ): Cond | undefined {
   // These need no date: a saved rule may carry an empty list.
   if (filter.operator === FILTER_OPERATORS.EMPTY) return isNull(column)
   if (filter.operator === FILTER_OPERATORS.NOT_EMPTY) return not(isNull(column))
 
-  const days = (
+  const times = (
     Array.isArray(filter.value) ? filter.value : [filter.value]
-  ).map(value => new Date(Number(value)))
-  const first = days[0]!
-  const last = days[days.length - 1]!
-  const onDay = and(gte(column, first), lt(column, nextDay(first)))!
+  ).map(Number)
+  if (times.some(isNaN)) return undefined
+  const first = startOfDay(times[0]!, timeZone)
+  const afterFirst = startOfDay(times[0]!, timeZone, 1)
+  const afterLast = startOfDay(times[times.length - 1]!, timeZone, 1)
+  const onDay = and(gte(column, first), lt(column, afterFirst))!
 
   switch (filter.operator) {
     case FILTER_OPERATORS.EQ:
@@ -349,22 +389,25 @@ function menuDateFilterToSql(
     case FILTER_OPERATORS.NEQ:
       return not(onDay)
     case FILTER_OPERATORS.GT:
-      return gte(column, nextDay(first))
+      return gte(column, afterFirst)
     case FILTER_OPERATORS.GTE:
       return gte(column, first)
     case FILTER_OPERATORS.LT:
       return lt(column, first)
     case FILTER_OPERATORS.LTE:
-      return lt(column, nextDay(first))
+      return lt(column, afterFirst)
     case FILTER_OPERATORS.BETWEEN:
-      return and(gte(column, first), lt(column, nextDay(last)))
+      return and(gte(column, first), lt(column, afterLast))
     default:
       return undefined
   }
 }
 
 /** One advanced-filter-menu rule → SQL condition. */
-function menuFilterToSql(filter: MenuFilter): Cond | undefined {
+function menuFilterToSql(
+  filter: MenuFilter,
+  timeZone: string,
+): Cond | undefined {
   const column = columnMap[filter.id]
   if (!column) return undefined
   const value = filter.value
@@ -372,7 +415,7 @@ function menuFilterToSql(filter: MenuFilter): Cond | undefined {
   // A rule with no value yet is ignored.
   if (!isValidFilter(filter)) return undefined
   if (column === products.releaseDate)
-    return menuDateFilterToSql(column, filter)
+    return menuDateFilterToSql(column, filter, timeZone)
 
   switch (filter.operator) {
     case FILTER_OPERATORS.ILIKE:
@@ -409,7 +452,11 @@ function menuFilterToSql(filter: MenuFilter): Cond | undefined {
 }
 
 /** One columnFilters entry (widget value OR menu filter) → SQL condition. */
-function columnFilterToSql(id: string, value: unknown): Cond | undefined {
+function columnFilterToSql(
+  id: string,
+  value: unknown,
+  timeZone: string,
+): Cond | undefined {
   // advanced filter menu entries carry an `operator`
   if (
     value &&
@@ -417,19 +464,31 @@ function columnFilterToSql(id: string, value: unknown): Cond | undefined {
     !Array.isArray(value) &&
     "operator" in value
   ) {
-    return menuFilterToSql(value as MenuFilter)
+    return menuFilterToSql(value as MenuFilter, timeZone)
   }
 
   const column = columnMap[id]
   if (!column || value == null || value === "") return undefined
 
-  // single date filter: bare ms timestamp → match the calendar day
+  // single date filter: bare ms timestamp → match its whole calendar day
   if (typeof value === "number" && id === "releaseDate") {
-    const day = new Date(value)
-    return and(gte(column, day), lt(column, nextDay(day)))
+    return and(
+      gte(column, startOfDay(value, timeZone)),
+      lt(column, startOfDay(value, timeZone, 1)),
+    )
   }
 
-  // [min, max] tuple from slider / date-range filters (null = open-ended)
+  // [from, to] from the date-range picker: whole days, both ends kept
+  // (null = open-ended)
+  if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
+    const [from, to] = value.map(v => (v == null || v === "" ? NaN : Number(v)))
+    return and(
+      isNaN(from!) ? undefined : gte(column, startOfDay(from!, timeZone)),
+      isNaN(to!) ? undefined : lt(column, startOfDay(to!, timeZone, 1)),
+    )
+  }
+
+  // [min, max] tuple from slider filters (null = open-ended)
   if (
     Array.isArray(value) &&
     value.length === 2 &&
@@ -503,14 +562,18 @@ function buildWhere(
       if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
     }
     conditions.push(
-      or(...groups.map(group => and(...group.map(menuFilterToSql)))),
+      or(
+        ...groups.map(group =>
+          and(...group.map(rule => menuFilterToSql(rule, query.timeZone))),
+        ),
+      ),
     )
   }
 
   // AND logic: every columnFilters entry must match
   for (const filter of query.columnFilters) {
     if (filter.id === excludeColumnId) continue
-    conditions.push(columnFilterToSql(filter.id, filter.value))
+    conditions.push(columnFilterToSql(filter.id, filter.value, query.timeZone))
   }
 
   return and(...conditions)
@@ -1103,6 +1166,7 @@ function DrizzleTableContent() {
         sorting,
         search: debouncedInput.search,
         columnFilters: debouncedInput.columnFilters,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       }),
     placeholderData: keepPreviousData,
   })

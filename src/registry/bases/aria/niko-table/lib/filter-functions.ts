@@ -536,36 +536,21 @@ function applyFilterOperator(
       }
       return false
 
-    // Array operators
+    // Array operators: each value compares as "is" does, so merging "is"
+    // rows into one IN (lib/data-table.ts) keeps the same rows.
     case FILTER_OPERATORS.IN:
       if (Array.isArray(filterValue)) {
-        // Handle case-insensitive string comparison
-        if (typeof cellValue === "string") {
-          const cellLower = cellValue.toLowerCase()
-          return filterValue.some(val =>
-            typeof val === "string"
-              ? val.toLowerCase() === cellLower
-              : val === cellValue,
-          )
-        }
-        // For non-string types, convert to string for comparison
-        return filterValue.some(val => String(val) === String(cellValue))
+        return filterValue.some(val =>
+          applyFilterOperator(cellValue, FILTER_OPERATORS.EQ, val),
+        )
       }
       return false
 
     case FILTER_OPERATORS.NOT_IN:
       if (Array.isArray(filterValue)) {
-        // Handle case-insensitive string comparison
-        if (typeof cellValue === "string") {
-          const cellLower = cellValue.toLowerCase()
-          return !filterValue.some(val =>
-            typeof val === "string"
-              ? val.toLowerCase() === cellLower
-              : val === cellValue,
-          )
-        }
-        // For non-string types, convert to string for comparison
-        return !filterValue.some(val => String(val) === String(cellValue))
+        return !filterValue.some(val =>
+          applyFilterOperator(cellValue, FILTER_OPERATORS.EQ, val),
+        )
       }
       return true
 

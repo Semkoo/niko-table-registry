@@ -159,16 +159,24 @@ export function TableInline<TData extends RowData>({
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
 
-  const onOpenChange = React.useCallback((open: boolean) => {
-    setOpen(open)
-
-    if (!open) {
-      setTimeout(() => {
-        setSelectedColumn(null)
-        setInputValue("")
-      }, 100)
-    }
+  // Clears the picked field once the popover has closed; cancelled on unmount.
+  const resetTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  React.useEffect(() => () => clearTimeout(resetTimer.current), [])
+  const resetLater = React.useCallback(() => {
+    clearTimeout(resetTimer.current)
+    resetTimer.current = setTimeout(() => {
+      setSelectedColumn(null)
+      setInputValue("")
+    }, 100)
   }, [])
+
+  const onOpenChange = React.useCallback(
+    (open: boolean) => {
+      setOpen(open)
+      if (!open) resetLater()
+    },
+    [resetLater],
+  )
 
   const onFilterAdd = React.useCallback(
     (column: DataTableColumn<TData>, value: string) => {
@@ -204,13 +212,9 @@ export function TableInline<TData extends RowData>({
 
       onFiltersChange([...filters, newFilter])
       setOpen(false)
-
-      setTimeout(() => {
-        setSelectedColumn(null)
-        setInputValue("")
-      }, 100)
+      resetLater()
     },
-    [filters, onFiltersChange],
+    [filters, onFiltersChange, resetLater],
   )
 
   const onFilterRemove = React.useCallback(
