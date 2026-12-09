@@ -285,7 +285,10 @@ export const DataTableVirtualizedDndHeader = React.memo(
                   )}
                   style={{
                     width: fixedWidth,
-                    ...getCommonPinningStyles(header.column, true),
+                    // A group header spans pinned and unpinned leaves: it never sticks.
+                    ...(header.subHeaders.length && !header.isPlaceholder
+                      ? {}
+                      : getCommonPinningStyles(header.column, true)),
                   }}
                 >
                   {header.isPlaceholder ? null : (
@@ -296,9 +299,11 @@ export const DataTableVirtualizedDndHeader = React.memo(
                       )}
                     </DataTableColumnHeaderRoot>
                   )}
-                  {resizing && header.column.getCanResize() && (
-                    <DataTableColumnResizeHandle header={header} />
-                  )}
+                  {resizing &&
+                    !header.isPlaceholder &&
+                    header.column.getCanResize() && (
+                      <DataTableColumnResizeHandle header={header} />
+                    )}
                 </TableDraggableHeader>
               )
             })}

@@ -9,6 +9,9 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
 
+import { DataTableColumnDndProvider } from "@/components/niko-table/components/data-table-column-dnd"
+import { DataTableDndHeader } from "@/components/niko-table/core/data-table-column-dnd-structure"
+import { DataTableVirtualizedDndHeader } from "@/components/niko-table/core/data-table-virtualized-column-dnd-structure"
 import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
@@ -363,6 +366,53 @@ describe("group headers over pinned and placeholder cells (#394)", () => {
       expect(th.querySelector('[role="separator"]')).toBeNull()
     }
   })
+
+  it.each([
+    ["DataTableDndHeader", DataTableDndHeader],
+    ["DataTableVirtualizedDndHeader", DataTableVirtualizedDndHeader],
+  ])(
+    "%s does not stick a group header or put a handle on a placeholder",
+    async (_, Header) => {
+      const order = ["id", "first", "last", "amount", "notes"]
+      await act(async () => {
+        render(
+          <DataTableRoot
+            data={rows}
+            columns={pinnedColumns}
+            state={{ columnOrder: order }}
+            initialState={{
+              columnPinning: { start: ["first"], end: ["amount"] },
+            }}
+          >
+            <DataTableColumnResize />
+            <DataTableColumnDndProvider
+              columnOrder={order}
+              onColumnOrderChange={() => {}}
+            >
+              <DataTable>
+                <Header />
+              </DataTable>
+            </DataTableColumnDndProvider>
+          </DataTableRoot>,
+        )
+      })
+      for (const label of ["Name", "Money"]) {
+        for (const el of screen.getAllByText(label)) {
+          expect(el.closest("th")?.style.position).not.toBe("sticky")
+        }
+      }
+      expect(screen.getByText("First").closest("th")?.style.position).toBe(
+        "sticky",
+      )
+      const placeholders = Array.from(
+        document.querySelectorAll("thead tr:first-child th"),
+      ).filter(th => !th.textContent?.trim())
+      expect(placeholders.length).toBeGreaterThan(0)
+      for (const th of placeholders) {
+        expect(th.querySelector('[role="separator"]')).toBeNull()
+      }
+    },
+  )
 
   it("an ungrouped header has no colSpan attribute", async () => {
     await act(async () => {
