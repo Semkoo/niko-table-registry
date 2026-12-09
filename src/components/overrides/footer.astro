@@ -5,6 +5,7 @@
  */
 import DefaultFooter from "@astrojs/starlight/components/Footer.astro"
 import { Icon } from "@astrojs/starlight/components"
+import CookieConsent from "@/components/cookie-consent.astro"
 import LogoMark from "@/components/brand/logo-mark.astro"
 import { GITHUB_REPO_URL } from "@/data/env"
 import { formatStars, getGitHubStars } from "@/lib/github-stars"
@@ -82,11 +83,39 @@ const groups = [
       Free to use under the MIT License. Built by{" "}
       <a href="https://github.com/Semkoo">Semkoo</a>.
     </p>
-    <p>Not affiliated with shadcn/ui or TanStack.</p>
+    <p>
+      Not affiliated with <a href="https://ui.shadcn.com">shadcn/ui</a> or{" "}
+      <a href="https://tanstack.com/table">TanStack</a>.
+    </p>
+    <p>
+      <a href="/privacy-policy">Privacy Policy</a>
+      {" · "}
+      <button
+        type="button"
+        class="cookie-prefs"
+        data-cc="show-preferencesModal"
+      >
+        Cookie preferences
+      </button>
+    </p>
   </div>
 </footer>
 
+<CookieConsent />
+
 <style>
+  .cookie-prefs {
+    all: unset;
+    cursor: pointer;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cookie-prefs:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
   .site-footer .star-button {
     margin-top: 1rem;
     display: inline-flex;

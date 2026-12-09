@@ -9,6 +9,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
+- **Cookie choice and a privacy policy.** The site now asks before it counts visits, and nothing is tracked until you accept.
+  - Change your mind any time with Cookie preferences in the footer.
+  - Read what is collected in the [privacy policy](/privacy-policy).
 - **Server or client, three filter styles on the home page.** The Table tab now has a Data switch and a Filters switch, so you can try every combination before you install.
   - Server-side pages, sorts and filters on a mock server; Client-side does it all in the browser.
   - Faceted shows one [filter button per column](/examples/faceted-filter-table), Menu opens the [filter menu](/examples/advanced-table), and Inline shows each filter as a chip in the toolbar ([inline filter](/examples/advanced-inline-table)).
@@ -96,6 +99,8 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Grid columns no longer jump right after the page loads.** With [column resizing](/examples/basic-grid) on, the columns paint at their final widths straight away.
   - This covers the [Niko Grid](/data-grid/introduction) and any table with resizing on.
+- **Typed text survives scrolling away.** In the [Niko Grid](/examples/basic-grid), text you type into a cell and then scroll away from is now saved, as if you had clicked away.
+  - The grid no longer jumps back to that cell, and Escape still throws the text away.
 - **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes empty for a moment after a long scroll.
   - It also applies to [virtualized tables](/examples/virtualization-table) that big.
 - **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
@@ -133,6 +138,9 @@ The short version of each release. For every technical detail, see the [full cha
 - **Header buttons show when you tab to them.** The Pin, Hide and column actions buttons in a header now appear on keyboard focus, not only on hover. See [column pinning](/examples/column-pinning-table).
 - **Example dates show the right day in every time zone.** The [column pinning](/examples/column-pinning-table), [column resize](/examples/column-resize-table) and [row expansion](/examples/row-expansion-table) examples no longer show the day before west of UTC.
   - The pages no longer log a hydration error there.
+- **Release dates show the right day in New Zealand.** The [filter menu](/examples/advanced-table), [inline filter](/examples/advanced-inline-table), [URL state](/examples/advanced-nuqs-table), [faceted filter](/examples/faceted-filter-table) and [introduction](/niko-table/introduction) examples no longer show the next day at UTC+12 and later.
+  - The pages no longer log a hydration error there.
+  - The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples and the home page table get the same fix.
 - **The URL-state example starts clean.** In the [URL state example](/examples/advanced-nuqs-table), switching filter mode clears the OR rules too, and Reset All State also unpins columns.
 - **State panels use the shadcn Collapsible.** "View Full State Object" in the state examples is now a themed, keyboard-friendly Collapsible instead of a browser-native disclosure.
 - **The all-features row menu button has a name.** Screen readers now read "Open actions for" and the product name. See the [introduction](/niko-table/introduction).

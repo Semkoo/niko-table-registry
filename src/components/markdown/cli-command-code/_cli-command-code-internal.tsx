@@ -11,6 +11,7 @@ import { useLocalStorage } from "@/hooks/useLocalStorage"
 import { CheckIcon, ClipboardIcon, TerminalIcon, XIcon } from "lucide-react"
 import { useState } from "react"
 import { useBase, type Base } from "@/components/markdown/base-switch/bases"
+import { captureEvent, captureLog } from "@/lib/analytics"
 
 export type Action = "install" | "run"
 
@@ -57,8 +58,28 @@ export function CliCommandCodeInternal({
     if (command) {
       navigator.clipboard
         .writeText(command.code)
-        .then(() => setCopyState("copied"))
-        .catch(() => setCopyState("error"))
+        .then(() => {
+          setCopyState("copied")
+          captureEvent("install_command_copied", {
+            source: "cli_tabs",
+            action,
+            package_manager: command.label,
+            base,
+            command: command.code,
+          })
+          captureLog("info", "install command copied", {
+            source: "cli_tabs",
+            package_manager: command.label,
+            base,
+          })
+        })
+        .catch(() => {
+          setCopyState("error")
+          captureLog("warn", "install command clipboard write failed", {
+            source: "cli_tabs",
+            package_manager: command.label,
+          })
+        })
         .finally(() => setTimeout(() => setCopyState("idle"), 2000))
     }
   }
