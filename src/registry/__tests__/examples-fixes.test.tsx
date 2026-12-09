@@ -10,19 +10,28 @@ process.env.TZ = "America/Toronto"
 import * as React from "react"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import AdvancedNuqsStateExample from "../bases/base/examples/niko-table/advanced-nuqs-state"
 import AllFeaturesTableExample from "../bases/base/examples/niko-table/all-features-table"
 import BasicStateExample from "../bases/base/examples/niko-table/basic-state"
-import { daysAgo } from "../bases/base/niko-table/lib/format"
 
 type ExampleModule = { default: React.ComponentType }
 
 const examples = import.meta.glob<ExampleModule>(
   "../bases/base/examples/niko-table/*.tsx",
+)
+const blocks = import.meta.glob<ExampleModule>(
+  "../bases/base/blocks/*-table/*-table.tsx",
 )
 
 const BASES = ["base", "radix", "aria", "ui-sdk"]
@@ -68,9 +77,32 @@ describe("example dates (#415)", () => {
   })
 })
 
+const ZONES = [
+  "Pacific/Auckland",
+  "Pacific/Kiritimati",
+  "America/Los_Angeles",
+  "UTC",
+]
+
+/** Load an example as a browser does: its data built in the current zone. */
+async function loadExample(name: string) {
+  vi.resetModules()
+  const mod = await examples[`../bases/base/examples/niko-table/${name}.tsx`]!()
+  // table-showcase has only a named export.
+  return mod.default ?? Object.values(mod)[0]!
+}
+
+/** The open calendar's button for a M/D/YYYY day. */
+function dayButton(day: string) {
+  const [m, d, y] = day.split("/")
+  const iso = `${y}-${m!.padStart(2, "0")}-${d!.padStart(2, "0")}`
+  return document.querySelector<HTMLElement>(
+    `[data-day="${iso}"]:not([data-outside]) button`,
+  )!
+}
+
 describe("daysAgo dates in every zone (#438)", () => {
-  // Noon UTC is the next day in UTC+12 and later, so the static page
-  // (built in UTC) and the browser wrote different days.
+  // The static page is built in UTC; the browser must write the same days.
   afterEach(() => {
     process.env.TZ = "America/Toronto"
   })
@@ -85,16 +117,10 @@ describe("daysAgo dates in every zone (#438)", () => {
       "faceted",
       "faceted-state",
       "all-features-table",
-    ].flatMap(name =>
-      ["Pacific/Auckland", "Pacific/Kiritimati", "America/Los_Angeles"].map(
-        zone => [name, zone],
-      ),
-    ),
+    ].flatMap(name => ZONES.map(zone => [name, zone])),
   )("%s shows the day in its data in %s", async (name, zone) => {
     process.env.TZ = zone
-    const mod =
-      await examples[`../bases/base/examples/niko-table/${name}.tsx`]!()
-    const Example = mod.default
+    const Example = await loadExample(name)
     await act(async () => {
       render(<Example />)
     })
@@ -102,15 +128,133 @@ describe("daysAgo dates in every zone (#438)", () => {
       join(root, "base", "examples", "niko-table", `${name}.tsx`),
       "utf8",
     )
+    // daysAgo(n) is the calendar day n days before Jul 15, 2026, everywhere.
     const days = new Set(
       [...source.matchAll(/daysAgo\((\d+)\)/g)].map(([, n]) =>
-        daysAgo(Number(n)).toLocaleDateString("en-US", { timeZone: "UTC" }),
+        new Date(Date.UTC(2026, 6, 15 - Number(n))).toLocaleDateString(
+          "en-US",
+          { timeZone: "UTC" },
+        ),
       ),
     )
     const shown = document.body.textContent!.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)
     expect(shown).not.toBeNull()
     for (const day of shown!) expect(days).toContain(day)
   })
+})
+
+describe("date filters keep the day a row shows (#459)", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    process.env.TZ = "America/Toronto"
+  })
+
+  it.each(
+    [
+      "advanced",
+      "advanced-state",
+      "advanced-inline",
+      "advanced-inline-state",
+      "advanced-nuqs-state",
+      "faceted",
+      "faceted-state",
+      "all-features-table",
+      "table-showcase",
+      "server-side-state",
+      "server-side-nuqs-state",
+      "drizzle-state",
+      "drizzle-nuqs-state",
+    ].flatMap(name => ZONES.map(zone => [name, zone])),
+  )(
+    "%s: a range on a row's shown day keeps the row in %s",
+    async (name, zone) => {
+      process.env.TZ = zone
+      // The calendar opens on today's month: make that the data's month.
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date(2026, 6, 15, 12))
+      const Example = await loadExample(name)
+      const user = userEvent.setup()
+      await act(async () => {
+        render(<Example />)
+      })
+      const day = (await screen.findAllByText(/^7\/\d{1,2}\/2026$/))[0]!
+        .textContent!
+      const days = () =>
+        screen
+          .getAllByRole("row")
+          .map(row => row.textContent!.match(/\d{1,2}\/\d{1,2}\/\d{4}/)?.[0])
+          .filter(Boolean)
+      // Every row shown with that day must stay, not only some of them.
+      const count = days().filter(d => d === day).length
+      const header = screen.getByRole("columnheader", { name: /Release Date/ })
+      await user.click(
+        within(header).getByRole("button", {
+          name: /^(Filter by date|Column Actions)$/,
+        }),
+      )
+      await user.click(
+        await screen.findByRole("button", { name: "Pick a date" }),
+      )
+      // One click picks a range that starts and ends on that day.
+      await user.click(dayButton(day))
+      await waitFor(
+        () => {
+          const shown = days()
+          expect(shown.length).toBeGreaterThanOrEqual(Math.max(count, 1))
+          for (const other of shown) expect(other).toBe(day)
+        },
+        { timeout: 5000 },
+      )
+    },
+    15_000,
+  )
+
+  // These blocks show UTC days ("Nov 1"), so their filters compare UTC days.
+  it.each(
+    [
+      ["orders-table", "Placed"],
+      ["invoices-table", "Due"],
+    ].flatMap(([name, column]) => ZONES.map(zone => [name, column, zone])),
+  )(
+    "%s: a range on a row's shown %s day keeps the row in %s",
+    async (name, column, zone) => {
+      process.env.TZ = zone
+      vi.useFakeTimers({ toFake: ["Date"] })
+      vi.setSystemTime(new Date(2026, 10, 15, 12))
+      vi.resetModules()
+      const Block = (
+        await blocks[`../bases/base/blocks/${name}/${name}.tsx`]!()
+      ).default
+      const user = userEvent.setup()
+      await act(async () => {
+        render(<Block />)
+      })
+      const index = screen
+        .getAllByRole("columnheader")
+        .findIndex(header => header.textContent!.includes(column!))
+      const days = () =>
+        screen
+          .getAllByRole("row")
+          .map(
+            row =>
+              row.querySelectorAll("td")[index]?.querySelector("span")
+                ?.textContent ?? "",
+          )
+          .map(text => /^Nov (\d{1,2})\b/.exec(text)?.[1])
+          .filter(Boolean)
+      const day = days()[0]!
+      // Every row shown with that day must stay, not only some of them.
+      const count = days().filter(d => d === day).length
+      await user.click(screen.getByRole("button", { name: column }))
+      await user.click(dayButton(`11/${day}/2026`))
+      await waitFor(() => {
+        const shown = days()
+        expect(shown.length).toBeGreaterThanOrEqual(Math.max(count, 1))
+        for (const other of shown) expect(other).toBe(day)
+      })
+    },
+    15_000,
+  )
 })
 
 describe("URL-state example (#416)", () => {

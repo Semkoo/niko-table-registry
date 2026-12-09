@@ -421,11 +421,7 @@ function ProductDetails({ product }: { product: Product }) {
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Release Date:</span>
-                <span>
-                  {product.releaseDate.toLocaleDateString("en-US", {
-                    timeZone: "UTC",
-                  })}
-                </span>
+                <span>{product.releaseDate.toLocaleDateString("en-US")}</span>
               </div>
             </div>
           </div>
@@ -1028,9 +1024,7 @@ export default function AllFeaturesTableExample() {
         },
         cell: ({ row }) => {
           const date = row.getValue("releaseDate") as Date
-          return (
-            <span>{date.toLocaleDateString("en-US", { timeZone: "UTC" })}</span>
-          )
+          return <span>{date.toLocaleDateString("en-US")}</span>
         },
         enableColumnFilter: true,
       },

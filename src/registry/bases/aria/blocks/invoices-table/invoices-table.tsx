@@ -268,6 +268,16 @@ function useInvoiceColumns(rowMenu: React.ReactNode) {
       {
         accessorKey: "dueAt",
         meta: { label: "Due", variant: "dateRange" },
+        // The cell shows the UTC day; the picker gives local midnights.
+        filterFn: (row, id, [from, to]: [number?, number?]) => {
+          const at = row.getValue(id) as Date
+          const day = new Date(
+            at.getUTCFullYear(),
+            at.getUTCMonth(),
+            at.getUTCDate(),
+          ).getTime()
+          return (from == null || day >= from) && (to == null || day <= to)
+        },
         enableGrouping: false,
         enableColumnFilter: true,
         header: sortableHeader,

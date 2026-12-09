@@ -520,10 +520,14 @@ function matchesColumnFilter(
     if (a == null && b == null) return true
     const productNum =
       productValue instanceof Date
-        ? productValue.getTime()
+        ? new Date(productValue).setHours(0, 0, 0, 0) // whole days: bounds are local midnights
         : Number(productValue)
-    const lo = a == null ? -Infinity : toNumber(a)
-    const hi = b == null ? Infinity : toNumber(b)
+    const bound = (n: unknown) =>
+      productValue instanceof Date
+        ? new Date(toNumber(n)).setHours(0, 0, 0, 0) // saved in another zone: compare whole local days
+        : toNumber(n)
+    const lo = a == null ? -Infinity : bound(a)
+    const hi = b == null ? Infinity : bound(b)
     return productNum >= lo && productNum <= hi
   }
 
@@ -939,9 +943,7 @@ function buildColumns(facets?: ProductFacets): DataTableColumnDef<Product>[] {
       },
       cell: ({ row }) => {
         const date = row.getValue("releaseDate") as Date
-        return (
-          <span>{date.toLocaleDateString("en-US", { timeZone: "UTC" })}</span>
-        )
+        return <span>{date.toLocaleDateString("en-US")}</span>
       },
       enableColumnFilter: true,
     },

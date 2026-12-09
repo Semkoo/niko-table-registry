@@ -205,6 +205,16 @@ function useOrderColumns(rowMenu: React.ReactNode) {
       {
         accessorKey: "placedAt",
         meta: { label: "Placed", variant: "dateRange" },
+        // The cell shows the UTC day; the picker gives local midnights.
+        filterFn: (row, id, [from, to]: [number?, number?]) => {
+          const at = row.getValue(id) as Date
+          const day = new Date(
+            at.getUTCFullYear(),
+            at.getUTCMonth(),
+            at.getUTCDate(),
+          ).getTime()
+          return (from == null || day >= from) && (to == null || day <= to)
+        },
         header: sortableHeader,
         enableColumnFilter: true,
         cell: ({ row }) => {

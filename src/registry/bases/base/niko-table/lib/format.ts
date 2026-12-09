@@ -54,20 +54,18 @@ export function formatLabel(value: string): string {
 /**
  * Create a date relative to a fixed epoch by subtracting days.
  * Deterministic — safe for mock data / SSR hydration (no `Date.now()`).
+ * Local noon, so it is the same calendar day in every time zone: the server
+ * and the browser write the same day, and date filters (local days) match it.
  *
  * @param days - Number of days to subtract from the mock epoch
- * @returns Date object representing the date N days before the epoch
+ * @returns Date at local noon, N days before the epoch
  *
  * @example
  * daysAgo(7)   // 7 days before 2026-07-15
  * daysAgo(30)  // 30 days before 2026-07-15
  */
-const MOCK_EPOCH = new Date("2026-07-15T12:00:00.000Z")
-
 export function daysAgo(days: number): Date {
-  const date = new Date(MOCK_EPOCH)
-  date.setUTCDate(date.getUTCDate() - days)
-  return date
+  return new Date(2026, 6, 15 - days, 12)
 }
 
 /**

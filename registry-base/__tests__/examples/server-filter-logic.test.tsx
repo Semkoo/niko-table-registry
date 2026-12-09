@@ -113,20 +113,23 @@ describe.each([
 
 describe("drizzle-nuqs-state date filters", () => {
   // The browser sends its time zone; the server finds the user's calendar
-  // days in it, whatever zone the server itself runs in. Tokyo has no DST
-  // and is unlikely to be the test machine's zone.
-  const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions
-  beforeEach(() => {
-    vi.spyOn(
-      Intl.DateTimeFormat.prototype,
-      "resolvedOptions",
-    ).mockImplementation(function (this: Intl.DateTimeFormat) {
-      return { ...resolvedOptions.call(this), timeZone: "Asia/Tokyo" }
-    })
+  // days in it. Tokyo has no DST and is unlikely to be the test machine's
+  // zone. The mock data is built in the browser, so in Tokyo too.
+  const zone = process.env.TZ
+  let DrizzleNuqsTableExample: React.ComponentType
+  beforeEach(async () => {
+    process.env.TZ = "Asia/Tokyo"
+    vi.resetModules()
+    DrizzleNuqsTableExample = (
+      await import("@/registry/bases/base/examples/niko-table/drizzle-nuqs-state")
+    ).default
   })
-  afterEach(() => vi.restoreAllMocks())
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ
+    else process.env.TZ = zone
+  })
 
-  // "iPhone 15 Pro" was released 2026-07-10 12:00Z (21:00 in Tokyo);
+  // "iPhone 15 Pro" was released at noon on 2026-07-10 (03:00Z);
   // "iPhone 15 Pro (2)" one day earlier.
   const findIphone = () =>
     screen.findByText("iPhone 15 Pro", {}, { timeout: 4000 })
