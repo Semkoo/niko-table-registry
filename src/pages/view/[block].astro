@@ -8,6 +8,7 @@ import "@/styles/global.css"
 import { BlockView } from "@/components/blocks/block-view"
 import { blocks } from "@/data/blocks"
 import LogoMark from "@/components/brand/logo-mark.astro"
+import PostHog from "@/components/posthog.astro"
 
 export function getStaticPaths() {
   return blocks.map(block => ({ params: { block: block.name }, props: block }))
@@ -23,6 +24,7 @@ const { name, title } = Astro.props
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>{title} · Niko Table</title>
+    <PostHog />
     <script is:inline>
       // Match the docs theme (same key Starlight's ThemeProvider uses).
       const stored = localStorage.getItem("starlight-theme")

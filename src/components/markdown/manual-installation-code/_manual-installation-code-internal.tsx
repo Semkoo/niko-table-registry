@@ -7,6 +7,7 @@ import {
   type Base,
 } from "@/components/markdown/base-switch/bases"
 import { Button } from "@/components/ui/button"
+import { captureEvent, captureLog } from "@/lib/analytics"
 
 type FileEntry = { id: string; path: string }
 type FilesByDirectory = Record<string, FileEntry[]>
@@ -71,6 +72,10 @@ function FileBrowser({
         })
         return file
       } catch {
+        captureLog("error", "registry file failed to load", {
+          file_id: id,
+          base,
+        })
         setFailedFiles(prev => new Set(prev).add(id))
         return null
       } finally {
@@ -120,6 +125,7 @@ function FileBrowser({
     if (!file) return
 
     await navigator.clipboard.writeText(file.content)
+    captureEvent("manual_install_file_copied", { file_id: id, base })
     setCopiedFile(id)
     setTimeout(() => setCopiedFile(null), 2000)
   }
