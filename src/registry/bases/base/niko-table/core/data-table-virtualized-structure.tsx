@@ -27,10 +27,7 @@ import React from "react"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { resolveGroupedRowsSlot } from "../components/data-table-grouped-rows"
 import { GroupedBodyRow } from "./data-table-grouped-row"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
@@ -850,7 +847,10 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
-    enabled: !!scrollElement,
+    // Before the scroll box is known (server render, first client render),
+    // lay out the first rows anyway, so the table doesn't paint empty and
+    // then jump taller when the rows arrive.
+    initialRect: { width: 0, height: estimateSize },
     // Fixed-height mode: no measurement — every row is exactly `estimateSize`,
     // so the virtualizer never measures/corrects and scroll stays jitter-free.
     measureElement: fixedRowHeight ? undefined : measureRowWithExpansion,
@@ -911,22 +911,27 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     ? (scaled ? renderedHeight : totalSize) - lastItem.end
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
-  // Virtualizer-index-driven prefetch: fires once on false→true transition,
-  // catching fast scrolls, scrollbar drags, and short initial pages that
-  // scroll-event-based triggers miss.
+  // Virtualizer-index-driven prefetch: catches fast scrolls, scrollbar drags,
+  // and short initial pages that scroll-event-based triggers miss.
   const isNearEnd =
     onNearEnd !== undefined &&
     rows.length > 0 &&
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   // One stable handler vs N inline closures — at 20 rows × 60fps that's
   // hundreds of allocations/sec saved during scroll.
@@ -968,10 +973,6 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // Composable path: the per-row menu may come from the `renderRowContextMenu`
   // prop OR a nested `<DataTableRowContextMenuSlot>` child (prop wins).
   const resolvedRenderRowContextMenu = useResolvedRowContextMenuRenderer(
-    renderRowContextMenu,
-    children,
-  )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
     renderRowContextMenu,
     children,
   )
@@ -1057,7 +1058,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             renderRowContextMenu={resolvedRenderRowContextMenu}

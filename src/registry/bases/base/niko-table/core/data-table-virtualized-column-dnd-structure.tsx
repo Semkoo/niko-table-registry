@@ -33,10 +33,7 @@ import {
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { createScrollHandler } from "../lib/create-scroll-handler"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
@@ -450,7 +447,10 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
     overscan,
-    enabled: !!scrollElement,
+    // Before the scroll box is known (server render, first client render),
+    // lay out the first rows anyway, so the table doesn't paint empty and
+    // then jump taller when the rows arrive.
+    initialRect: { width: 0, height: estimateSize },
     measureElement: measureRowWithExpansion,
     ...(scaled && { scrollMargin: -scaledScroll.shift }),
   })
@@ -522,23 +522,25 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
     lastItem !== null &&
     lastItem.index >= rows.length - 1 - prefetchThreshold
 
-  const wasNearEndRef = React.useRef(false)
+  const lastFiredCountRef = React.useRef<number | null>(null)
   React.useEffect(() => {
-    if (isNearEnd && !wasNearEndRef.current) {
-      onNearEnd?.()
+    if (!isNearEnd) {
+      lastFiredCountRef.current = null
+      return
     }
-    wasNearEndRef.current = isNearEnd
-  }, [isNearEnd, onNearEnd])
+    // Rows laid out before the box is measured are a guess.
+    if (!scrollElement || rowVirtualizer.getVirtualItems().length === 0) return
+    if (rows.length !== lastFiredCountRef.current) {
+      lastFiredCountRef.current = rows.length
+      onNearEnd()
+    }
+  }, [isNearEnd, rows.length, onNearEnd, scrollElement, rowVirtualizer])
 
   const isClickable = !!onRowClick
 
   // Composable path: the per-row menu may come from the `renderRowContextMenu`
   // prop OR a nested `<DataTableRowContextMenuSlot>` child (prop wins).
   const resolvedRenderRowContextMenu = useResolvedRowContextMenuRenderer(
-    renderRowContextMenu,
-    children,
-  )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
     renderRowContextMenu,
     children,
   )
@@ -586,8 +588,8 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
             measureRef={stableMeasureElement}
             columnSizingEnabled={resizing}
             columnLayoutSignature={columnLayoutSignature}
-              columns={columns}
-              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+            columns={columns}
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
             renderRowContextMenu={resolvedRenderRowContextMenu}
           />
         )

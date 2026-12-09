@@ -356,29 +356,29 @@ See the [Components](/niko-table/overview/components) page for detailed document
 
 ### Props
 
-| Name                       | Type                                                | Description                                        |
-| -------------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| `children`                 | `React.ReactNode`                                   | Child components (required).                       |
-| `data`                     | `TData[]`                                           | The data array to display in the table.            |
-| `columns`                  | `DataTableColumns<TData>`                           | Column definitions array.                          |
-| `table`                    | `DataTableInstance<TData>`                          | Pre-configured TanStack Table instance (optional). |
-| `config`                   | `DataTableConfig`                                   | Configuration object for feature toggles.          |
-| `state`                    | `Partial<TableState>`                               | Controlled table state (pagination, sorting, etc). |
-| `isLoading`                | `boolean`                                           | Loading state for the table.                       |
-| `getRowId`                 | `(row: TData, index: number) => string`             | Custom function to get row IDs.                    |
-| `className`                | `string`                                            | Additional CSS classes.                            |
-| `onGlobalFilterChange`     | `(value: GlobalFilter) => void`                     | Callback when global filter changes.               |
-| `onPaginationChange`       | `(updater: Updater<PaginationState>) => void`       | Callback when pagination changes.                  |
-| `onSortingChange`          | `(updater: Updater<SortingState>) => void`          | Callback when sorting changes.                     |
-| `onColumnFiltersChange`    | `(updater: Updater<ColumnFiltersState>) => void`    | Callback when column filters change.               |
-| `onColumnVisibilityChange` | `(updater: Updater<ColumnVisibilityState>) => void` | Callback when column visibility changes.           |
-| `onRowSelectionChange`     | `(updater: Updater<RowSelectionState>) => void`     | Callback when row selection changes.               |
-| `onExpandedChange`         | `(updater: Updater<ExpandedState>) => void`         | Callback when expanded state changes.              |
-| `onGroupingChange`         | `(updater: Updater<GroupingState>) => void`         | Callback when grouping changes.                    |
-| `onColumnOrderChange`      | `(updater: Updater<ColumnOrderState>) => void`      | Callback when column order changes.                |
-| `onColumnPinningChange`    | `(updater: Updater<ColumnPinningState>) => void`    | Callback when column pinning changes.              |
-| `onColumnSizingChange`     | `(updater: Updater<ColumnSizingState>) => void`     | Callback when column widths change.                |
-| `onRowSelection`           | `(selectedRows: TData[]) => void`                   | Callback with selected row data.                   |
+| Name                       | Type                                                                  | Description                                        |
+| -------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| `children`                 | `React.ReactNode`                                                     | Child components (required).                       |
+| `data`                     | `TData[]`                                                             | The data array to display in the table.            |
+| `columns`                  | `DataTableColumns<TData>`                                             | Column definitions array.                          |
+| `table`                    | `DataTableInstance<TData>`                                            | Pre-configured TanStack Table instance (optional). |
+| `config`                   | `DataTableConfig`                                                     | Configuration object for feature toggles.          |
+| `state`                    | `Partial<TableState>`                                                 | Controlled table state (pagination, sorting, etc). |
+| `isLoading`                | `boolean`                                                             | Loading state for the table.                       |
+| `getRowId`                 | `(row: TData, index: number, parent?: DataTableRow<TData>) => string` | Custom function to get row IDs.                    |
+| `className`                | `string`                                                              | Additional CSS classes.                            |
+| `onGlobalFilterChange`     | `(value: GlobalFilter) => void`                                       | Callback when global filter changes.               |
+| `onPaginationChange`       | `(updater: Updater<PaginationState>) => void`                         | Callback when pagination changes.                  |
+| `onSortingChange`          | `(updater: Updater<SortingState>) => void`                            | Callback when sorting changes.                     |
+| `onColumnFiltersChange`    | `(updater: Updater<ColumnFiltersState>) => void`                      | Callback when column filters change.               |
+| `onColumnVisibilityChange` | `(updater: Updater<ColumnVisibilityState>) => void`                   | Callback when column visibility changes.           |
+| `onRowSelectionChange`     | `(updater: Updater<RowSelectionState>) => void`                       | Callback when row selection changes.               |
+| `onExpandedChange`         | `(updater: Updater<ExpandedState>) => void`                           | Callback when expanded state changes.              |
+| `onGroupingChange`         | `(updater: Updater<GroupingState>) => void`                           | Callback when grouping changes.                    |
+| `onColumnOrderChange`      | `(updater: Updater<ColumnOrderState>) => void`                        | Callback when column order changes.                |
+| `onColumnPinningChange`    | `(updater: Updater<ColumnPinningState>) => void`                      | Callback when column pinning changes.              |
+| `onColumnSizingChange`     | `(updater: Updater<ColumnSizingState>) => void`                       | Callback when column widths change.                |
+| `onRowSelection`           | `(selectedRows: TData[]) => void`                                     | Callback with selected row data.                   |
 
 It also accepts every other TanStack Table option (for example `meta` or `getSubRows`) and passes it to `useTable`.
 

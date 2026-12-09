@@ -24,10 +24,7 @@ import { flexRender } from "@tanstack/react-table"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
 import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import {
-  useResolvedRowContextMenuEnabled,
-  useResolvedRowContextMenuRenderer,
-} from "../components/data-table-row-context-menu-slot"
+import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
 import {
@@ -363,10 +360,6 @@ export function DataTableDndColumnBody<TData extends RowData>({
     renderRowContextMenu,
     children,
   )
-  const resolvedRowContextMenuEnabled = useResolvedRowContextMenuEnabled(
-    renderRowContextMenu,
-    children,
-  )
 
   // Capture / restore table inline sizing when resize turns on (same as
   // `DataTableDndBody`) so `w-full` cannot compress columns while dragging.
@@ -437,7 +430,7 @@ export function DataTableDndColumnBody<TData extends RowData>({
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
               columns={columns}
-              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|context-menu:${resolvedRowContextMenuEnabled?.(row.original as TData) ?? true}`}
+              rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
               renderRowContextMenu={
                 resolvedRenderRowContextMenu as
                   ((row: unknown) => React.ReactNode) | undefined
