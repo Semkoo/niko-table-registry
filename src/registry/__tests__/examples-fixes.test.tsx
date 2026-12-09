@@ -17,6 +17,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import AdvancedNuqsStateExample from "../bases/base/examples/niko-table/advanced-nuqs-state"
 import AllFeaturesTableExample from "../bases/base/examples/niko-table/all-features-table"
 import BasicStateExample from "../bases/base/examples/niko-table/basic-state"
+import { daysAgo } from "../bases/base/niko-table/lib/format"
 
 type ExampleModule = { default: React.ComponentType }
 
@@ -63,6 +64,51 @@ describe("example dates (#415)", () => {
     )
     const shown = document.body.textContent!.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)
     expect(shown).toContain("1/15/2024")
+    for (const day of shown!) expect(days).toContain(day)
+  })
+})
+
+describe("daysAgo dates in every zone (#438)", () => {
+  // Noon UTC is the next day in UTC+12 and later, so the static page
+  // (built in UTC) and the browser wrote different days.
+  afterEach(() => {
+    process.env.TZ = "America/Toronto"
+  })
+
+  it.each(
+    [
+      "advanced",
+      "advanced-state",
+      "advanced-inline",
+      "advanced-inline-state",
+      "advanced-nuqs-state",
+      "faceted",
+      "faceted-state",
+      "all-features-table",
+    ].flatMap(name =>
+      ["Pacific/Auckland", "Pacific/Kiritimati", "America/Los_Angeles"].map(
+        zone => [name, zone],
+      ),
+    ),
+  )("%s shows the day in its data in %s", async (name, zone) => {
+    process.env.TZ = zone
+    const mod =
+      await examples[`../bases/base/examples/niko-table/${name}.tsx`]!()
+    const Example = mod.default
+    await act(async () => {
+      render(<Example />)
+    })
+    const source = readFileSync(
+      join(root, "base", "examples", "niko-table", `${name}.tsx`),
+      "utf8",
+    )
+    const days = new Set(
+      [...source.matchAll(/daysAgo\((\d+)\)/g)].map(([, n]) =>
+        daysAgo(Number(n)).toLocaleDateString("en-US", { timeZone: "UTC" }),
+      ),
+    )
+    const shown = document.body.textContent!.match(/\d{1,2}\/\d{1,2}\/\d{4}/g)
+    expect(shown).not.toBeNull()
     for (const day of shown!) expect(days).toContain(day)
   })
 })
