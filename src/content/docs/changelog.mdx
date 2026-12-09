@@ -94,6 +94,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Virtualized tables show the loading skeleton.** While a table reloads, the old rows now hide and the skeleton shows at the top, as in a normal table. See [virtualization](/examples/virtualization-table).
+  - The table goes back to the top while it reloads. To keep the scroll position when loading the next page, use `isFetching` with `DataTableVirtualizedLoadingMore`.
+- **The tree table counts each budget once.** Selecting a project and its tasks no longer adds the same money twice. See the [tree table](/examples/tree-table).
 - **CSV export matches the columns you see.** Hidden columns are left out, and columns come out in the order on screen, pinned ones included. See [row selection](/examples/row-selection-table).
 - **CSV export writes every row.** Rows in collapsed groups and closed tree rows are exported, in the table's sort order.
   - "Export selected" follows the sort too, and includes a selected child row whose parent is not selected.

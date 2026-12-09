@@ -703,9 +703,11 @@ export default function TreeTableStateExample() {
     setExpanded({})
   }
 
-  // Calculate total budget of selected projects
+  // Sum leaves only: a parent's budget already equals its children's sum
   const totalSelectedBudget = React.useMemo(() => {
-    return selectedRows.reduce((total, row) => total + row.budget, 0)
+    return selectedRows
+      .filter(row => !row.subRows?.length)
+      .reduce((total, row) => total + row.budget, 0)
   }, [selectedRows])
 
   // Calculate tree metrics
