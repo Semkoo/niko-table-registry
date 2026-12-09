@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { TableComponent } from "@/components/ui/table"
 
 import { useColumnResizeInfo, useDataTable } from "./data-table-context"
+import { resolveColumnWidth, resolveFlexColumnIds } from "../lib/flex-columns"
 
 /**
  * Extracts height from Tailwind arbitrary values (e.g., h-[600px], max-h-[400px]).
@@ -170,7 +171,31 @@ export function DataTable({
 
   // Register the scroll container so opt-in features (e.g.
   // `<DataTableColumnAutoFit />`) can measure/observe the viewport width.
-  const { registerScrollContainer } = useDataTable()
+  const { registerScrollContainer, table, headerMinWidths } = useDataTable()
+
+  // Column resizing lays the table out fixed: the sizes are a floor and a flex
+  // column fills the rest. Render it, so the server HTML paints the widths
+  // hydration settles on instead of `table-layout: auto` ones (the bodies'
+  // layout effects keep writing the same values after mount).
+  let tableStyle: React.CSSProperties | undefined
+  if (table.options.enableColumnResizing) {
+    const flexColumnIds = resolveFlexColumnIds(table)
+    const { columnSizing } = table.state
+    const totalWidth = table.getVisibleLeafColumns().reduce((sum, col) => {
+      const width = resolveColumnWidth(col, {
+        resizing: true,
+        isFlex: flexColumnIds.has(col.id),
+        columnSizing,
+        headerMinWidths,
+      })
+      return sum + (typeof width === "number" ? width : col.getSize())
+    }, 0)
+    tableStyle = {
+      tableLayout: "fixed",
+      width: flexColumnIds.size > 0 ? "100%" : totalWidth,
+      minWidth: totalWidth,
+    }
+  }
 
   return (
     <div
@@ -195,7 +220,7 @@ export function DataTable({
         maxHeight: finalMaxHeight,
       }}
     >
-      <TableComponent>{children}</TableComponent>
+      <TableComponent style={tableStyle}>{children}</TableComponent>
       <ColumnResizePreviewLine />
     </div>
   )

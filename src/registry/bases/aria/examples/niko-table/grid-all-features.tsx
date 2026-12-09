@@ -189,7 +189,7 @@ const COLUMNS: Column[] = [
   {
     id: "confirmed",
     header: "Confirmed",
-    width: 120,
+    width: 140,
     type: "checkbox",
     gen: i => (i % 3 === 0 ? "true" : "false"),
   },

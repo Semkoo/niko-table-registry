@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import { DataTableColumnResize } from "@/components/niko-table/components/data-table-column-resize"
 import {
   DataTableVirtualizedBody,
   DataTableVirtualizedFlexHeader,
@@ -95,5 +96,28 @@ describe("virtualized bodies on the server", () => {
     const html = renderToString(<Table />)
     expect(html).toContain("Row 0")
     expect(rowCount(html)).toBe(11)
+  })
+})
+
+describe("column resizing on the server", () => {
+  // The fixed layout used to be set in a layout effect, so the server HTML
+  // painted with `table-layout: auto` and the columns jumped once hydrated.
+  it("renders the settled table layout", () => {
+    const sized: DataTableColumnDef<Row>[] = [
+      { id: "a", accessorKey: "label", header: "A", size: 140 },
+      { id: "b", accessorKey: "label", header: "B", size: 200 },
+    ]
+    const html = renderToString(
+      <DataTableRoot data={rows} columns={sized}>
+        <DataTableColumnResize />
+        <DataTable height={400}>
+          <DataTableVirtualizedHeader />
+          <DataTableVirtualizedBody estimateSize={40} overscan={10} />
+        </DataTable>
+      </DataTableRoot>,
+    )
+    const table = html.match(/<table[^>]*>/)?.[0] ?? ""
+    // One column flexes to fill: full width, never narrower than the sizes.
+    expect(table).toContain("table-layout:fixed;width:100%;min-width:340px")
   })
 })
