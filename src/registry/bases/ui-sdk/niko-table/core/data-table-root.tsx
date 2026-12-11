@@ -133,14 +133,79 @@ interface TableRootProps<TData extends RowData> extends Omit<
   onRowSelection?: (selectedRows: TData[]) => void
 }
 
+/**
+ * Who owns a state slice's changes. The caller's `on…Change` drives it only
+ * when the caller also passes that slice in `state`. A handler without its
+ * slice only listens (see `useListener`), so the table's own setter keeps the
+ * feature moving instead of freezing it.
+ */
+function ownerOf<T>(slice: unknown, onChange: T | undefined, own: T): T {
+  return slice !== undefined && onChange ? onChange : own
+}
+
+/**
+ * Listen-only (an `on…Change` handler without its `state` slice): tell the
+ * caller each new value of the table's own state once it lands. A value, not
+ * TanStack's updater, since such a caller holds no state to apply it to; and
+ * after the render, so updates batched in one event reach it once, combined.
+ */
+function useListener<T>(
+  value: T,
+  listener: ((value: T) => void) | undefined,
+  // Off for the slices TanStack itself never compares (row selection, column
+  // sizing): they scale with rows or move per pointer event.
+  skipSameContent = true,
+) {
+  const lastRef = React.useRef(value)
+  React.useEffect(() => {
+    // Same object as last time (mount, or a Strict Mode re-run): no change.
+    if (lastRef.current === value) return
+    const previous = lastRef.current
+    lastRef.current = value
+    // A new object with the same content (TanStack resetting expanded rows to
+    // the `{}` they already were) is not a change: a listener that refetches
+    // on every call would otherwise loop. Compared only when someone listens.
+    if (!listener) return
+    if (skipSameContent && isSameState(previous, value)) return
+    listener(value)
+  }, [value, listener])
+}
+
+/** Same content: plain objects and arrays compared by value, dates by time. */
+function isSameState(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (a instanceof Date && b instanceof Date) {
+    return a.getTime() === b.getTime()
+  }
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const recordA = a as Record<string, unknown>
+  const recordB = b as Record<string, unknown>
+  const keys = Object.keys(recordA)
+  if (keys.length !== Object.keys(recordB).length) return false
+  return keys.every(
+    key =>
+      Object.prototype.hasOwnProperty.call(recordB, key) &&
+      isSameState(recordA[key], recordB[key]),
+  )
+}
+
 /** True when both selections hold the same selected row ids. */
 function hasSameSelectedIds(
   a: RowSelectionState,
   b: RowSelectionState,
 ): boolean {
-  const selectedA = Object.keys(a).filter(id => a[id])
-  const selectedB = Object.keys(b).filter(id => b[id])
-  return selectedA.length === selectedB.length && selectedA.every(id => b[id])
+  if (a === b) return true
+  // One pass each, no arrays: this runs on every selection change, and at 1M
+  // selected rows two `Object.keys().filter()` copies took ~75ms.
+  let count = 0
+  for (const id in a) {
+    if (!a[id]) continue
+    if (!b[id]) return false
+    count++
+  }
+  for (const id in b) if (b[id]) count--
+  return count === 0
 }
 
 /**
@@ -426,14 +491,15 @@ function DataTableRootInternal<TData extends RowData>({
     restState?.rowSelection ?? restInitialState?.rowSelection ?? {},
   )
   // Half-controlled (`state.rowSelection` without `onRowSelectionChange`): the
-  // table selects in its own copy, reset to the caller's value whenever that
-  // changes, so each click starts from what the caller passed and
-  // `onRowSelection` (which such a caller updates the prop from) fires.
-  // Synced in every mode, so dropping the handler later starts from the
-  // caller's value; a new object with the same ids (an inline `{}`) is not a
-  // reset, or it would undo the click it echoes.
-  // Dropping the handler also resets the copy, or the table would show a
-  // selection the caller replaced while it owned it.
+  // table selects in its own copy, reset to the caller's value when its
+  // selected ids change, so each click starts from what the caller passed and
+  // `onRowSelection` (which such a caller updates the prop from) fires. A new
+  // object with the same ids (an inline `{}`) is not a reset, or it would undo
+  // the click it echoes.
+  // Fully controlled, the table shows the prop, never this copy, so nothing is
+  // compared (an id compare walks every selected row: ~45ms at 1M); the latest
+  // prop is only remembered, by identity. Leaving fully controlled (dropping
+  // the handler, the slice or both) starts the copy from that latest value.
   const rowSelectionProp = restState?.rowSelection
   const hasRowSelectionHandler = onRowSelectionChange !== undefined
   const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
@@ -446,12 +512,18 @@ function DataTableRootInternal<TData extends RowData>({
   ) {
     setSyncedRowSelectionProp(rowSelectionProp)
     setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
-    const idsChanged =
-      !syncedRowSelectionProp ||
-      !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp ?? {})
-    const handlerDropped =
-      syncedHasRowSelectionHandler && !hasRowSelectionHandler
-    if (rowSelectionProp && (idsChanged || handlerDropped)) {
+    const wasCallerOwned =
+      syncedHasRowSelectionHandler && syncedRowSelectionProp !== undefined
+    const isCallerOwned =
+      hasRowSelectionHandler && rowSelectionProp !== undefined
+    if (wasCallerOwned && !isCallerOwned) {
+      setRowSelection(rowSelectionProp ?? syncedRowSelectionProp ?? {})
+    } else if (
+      !hasRowSelectionHandler &&
+      rowSelectionProp &&
+      (!syncedRowSelectionProp ||
+        !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp))
+    ) {
       setRowSelection(rowSelectionProp)
     }
   }
@@ -696,6 +768,43 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledGrouping = restState?.grouping ?? grouping
   const controlledPagination = restState?.pagination ?? pagination
 
+  // A handler without its `state` slice only listens: see `ownerOf`.
+  const listenerFor = <T,>(slice: unknown, onChange: T | undefined) =>
+    slice === undefined ? onChange : undefined
+  useListener(sorting, listenerFor(restState?.sorting, onSortingChange))
+  useListener(
+    columnVisibility,
+    listenerFor(restState?.columnVisibility, onColumnVisibilityChange),
+  )
+  useListener(
+    rowSelection,
+    listenerFor(restState?.rowSelection, onRowSelectionChange),
+    false,
+  )
+  useListener(
+    columnFilters,
+    listenerFor(restState?.columnFilters, onColumnFiltersChange),
+  )
+  useListener(
+    columnPinning,
+    listenerFor(restState?.columnPinning, onColumnPinningChange),
+  )
+  useListener(
+    columnOrder,
+    listenerFor(restState?.columnOrder, onColumnOrderChange),
+  )
+  useListener(
+    columnSizing,
+    listenerFor(restState?.columnSizing, onColumnSizingChange),
+    false,
+  )
+  useListener(expanded, listenerFor(restState?.expanded, onExpandedChange))
+  useListener(grouping, listenerFor(restState?.grouping, onGroupingChange))
+  useListener(
+    pagination,
+    listenerFor(restState?.pagination, onPaginationChange),
+  )
+
   // System columns (select, expand) follow the first data column's pinning so
   // they stay visually attached as the "row header".
   const finalColumnPinning = React.useMemo(() => {
@@ -804,7 +913,11 @@ function DataTableRootInternal<TData extends RowData>({
       // a second — the source of resize lag. `onEnd` keeps widths stable during
       // the drag; `<ColumnResizePreviewLine>` shows a live guide line instead.
       columnResizeMode: "onEnd",
-      onColumnSizingChange: onColumnSizingChange ?? handleColumnSizingChange,
+      onColumnSizingChange: ownerOf(
+        restState?.columnSizing,
+        onColumnSizingChange,
+        handleColumnSizingChange,
+      ),
       enableRowSelection: detectFeatures.enableRowSelection && rowSelectionRule,
       enableFilters: detectFeatures.enableFilters,
       enableSorting: detectFeatures.enableSorting,
@@ -830,19 +943,54 @@ function DataTableRootInternal<TData extends RowData>({
       autoResetPageIndex: finalConfig.autoResetPageIndex,
       autoResetExpanded: finalConfig.autoResetExpanded,
       onGlobalFilterChange: handleGlobalFilterChange,
-      onRowSelectionChange: onRowSelectionChange ?? handleRowSelectionChange,
+      onRowSelectionChange: ownerOf(
+        restState?.rowSelection,
+        onRowSelectionChange,
+        handleRowSelectionChange,
+      ),
       // Default state setters are mount-ref guarded so TanStack's async
       // auto-reset dispatches don't land on a StrictMode-unmounted fiber.
       // Consumer-supplied handlers are NOT guarded — caller's responsibility.
-      onSortingChange: onSortingChange ?? handleSortingChange,
-      onColumnFiltersChange: onColumnFiltersChange ?? handleColumnFiltersChange,
-      onColumnVisibilityChange:
-        onColumnVisibilityChange ?? handleColumnVisibilityChange,
-      onColumnPinningChange: onColumnPinningChange ?? handleColumnPinningChange,
-      onColumnOrderChange: onColumnOrderChange ?? handleColumnOrderChange,
-      onExpandedChange: onExpandedChange ?? handleExpandedChange,
-      onGroupingChange: onGroupingChange ?? handleGroupingChange,
-      onPaginationChange: onPaginationChange ?? handlePaginationChange,
+      onSortingChange: ownerOf(
+        restState?.sorting,
+        onSortingChange,
+        handleSortingChange,
+      ),
+      onColumnFiltersChange: ownerOf(
+        restState?.columnFilters,
+        onColumnFiltersChange,
+        handleColumnFiltersChange,
+      ),
+      onColumnVisibilityChange: ownerOf(
+        restState?.columnVisibility,
+        onColumnVisibilityChange,
+        handleColumnVisibilityChange,
+      ),
+      onColumnPinningChange: ownerOf(
+        restState?.columnPinning,
+        onColumnPinningChange,
+        handleColumnPinningChange,
+      ),
+      onColumnOrderChange: ownerOf(
+        restState?.columnOrder,
+        onColumnOrderChange,
+        handleColumnOrderChange,
+      ),
+      onExpandedChange: ownerOf(
+        restState?.expanded,
+        onExpandedChange,
+        handleExpandedChange,
+      ),
+      onGroupingChange: ownerOf(
+        restState?.grouping,
+        onGroupingChange,
+        handleGroupingChange,
+      ),
+      onPaginationChange: ownerOf(
+        restState?.pagination,
+        onPaginationChange,
+        handlePaginationChange,
+      ),
       // filterFns live on `features` (data-table-features.ts) — do not re-register here.
       // Allow globalFilterFn to be overridden via rest props, otherwise use default
       globalFilterFn:
@@ -936,10 +1084,11 @@ function DataTableRootInternal<TData extends RowData>({
     const previous = lastRowSelectionRef.current
     if (previous === controlledRowSelection) return
     lastRowSelectionRef.current = controlledRowSelection
+    // Nothing to notify: skip the id compare below (it walks every selected row).
+    if (!onRowSelection) return
     // A new object with the same selected ids is not a change: a caller that
     // rebuilds its selection object each render must not be notified in a loop.
     if (hasSameSelectedIds(previous, controlledRowSelection)) return
-    if (!onRowSelection) return
     // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
     // `data` (a server page that moved on), and a selection can keep such ids.
     const rowsById = table.getCoreRowModel().rowsById

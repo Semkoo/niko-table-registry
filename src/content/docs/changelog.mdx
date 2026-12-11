@@ -97,6 +97,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
+  - The table keeps its own state and calls your handler with each new value.
+  - Passing both the handler and its `state` works as before.
 - **Locked rows stay unselected.** Passing `enableRowSelection` a function now keeps those rows out of the selection ([row selection](/examples/row-selection-table#rows-that-cannot-be-selected)).
   - The function also turns selection on, so you no longer need `config.enableRowSelection` with it.
   - Before, turning selection on made every row selectable.
@@ -286,6 +289,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Faster
 
+- **Faster row selection on very large tables.** Changing the selection with a million rows selected does less work ([row selection](/examples/row-selection-table)).
+  - Passing both `state.rowSelection` and `onRowSelectionChange` skips one check of every selected row.
+  - Not passing `onRowSelection` skips the other one.
+  - Tables doing both skip both checks.
 - **Lighter Installation page.** The [Installation](/getting-started/installation) page is about a third smaller to download. Nothing on it looks different.
 - **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction) now shows the selection right away, instead of about half a second later.
   - Ticking a row checkbox, resizing a column and pinning a column are instant too.
