@@ -100,6 +100,8 @@ The short version of each release. For every technical detail, see the [full cha
 - **Locked rows stay unselected.** Passing `enableRowSelection` a function now keeps those rows out of the selection ([row selection](/examples/row-selection-table#rows-that-cannot-be-selected)).
   - The function also turns selection on, so you no longer need `config.enableRowSelection` with it.
   - Before, turning selection on made every row selectable.
+- **Row selection works when you pass the selection but not its change handler.** A table given `state.rowSelection` and `onRowSelection`, without `onRowSelectionChange`, can select rows again ([row selection](/examples/row-selection-table)).
+  - Before, clicks did nothing and `onRowSelection` never fired.
 - **Pinned columns stay pinned when you drag them.** In [column drag and drop](/examples/column-dnd-table), a pinned column now moves only among the other pinned columns on its side.
   - Before, it could land among unpinned columns and show up mid-list once unpinned.
 - **Filters keep your value when you change the operator.** Switching "is" to "is any of", or back with one value picked, keeps what you typed or picked in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
