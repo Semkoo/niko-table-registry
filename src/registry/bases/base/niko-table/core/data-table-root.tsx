@@ -170,14 +170,45 @@ function ownerOf<T>(slice: unknown, onChange: T | undefined, own: T): T {
  * TanStack's updater, since such a caller holds no state to apply it to; and
  * after the render, so updates batched in one event reach it once, combined.
  */
-function useListener<T>(value: T, listener: ((value: T) => void) | undefined) {
+function useListener<T>(
+  value: T,
+  listener: ((value: T) => void) | undefined,
+  // Off for the slices TanStack itself never compares (row selection, column
+  // sizing): they scale with rows or move per pointer event.
+  skipSameContent = true,
+) {
   const lastRef = React.useRef(value)
   React.useEffect(() => {
     // Same object as last time (mount, or a Strict Mode re-run): no change.
     if (lastRef.current === value) return
+    const previous = lastRef.current
     lastRef.current = value
-    listener?.(value)
+    // A new object with the same content (TanStack resetting expanded rows to
+    // the `{}` they already were) is not a change: a listener that refetches
+    // on every call would otherwise loop. Compared only when someone listens.
+    if (!listener) return
+    if (skipSameContent && isSameState(previous, value)) return
+    listener(value)
   }, [value, listener])
+}
+
+/** Same content: plain objects and arrays compared by value, dates by time. */
+function isSameState(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (a instanceof Date && b instanceof Date) {
+    return a.getTime() === b.getTime()
+  }
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const recordA = a as Record<string, unknown>
+  const recordB = b as Record<string, unknown>
+  const keys = Object.keys(recordA)
+  if (keys.length !== Object.keys(recordB).length) return false
+  return keys.every(
+    key =>
+      Object.prototype.hasOwnProperty.call(recordB, key) &&
+      isSameState(recordA[key], recordB[key]),
+  )
 }
 
 /** True when both selections hold the same selected row ids. */
@@ -487,26 +518,29 @@ function DataTableRootInternal<TData extends RowData>({
   // object with the same ids (an inline `{}`) is not a reset, or it would undo
   // the click it echoes.
   // Fully controlled, the table shows the prop, never this copy, so nothing is
-  // compared: an id compare walks every selected row (~45ms at 1M). Dropping
-  // the handler resets the copy to the prop instead.
+  // compared (an id compare walks every selected row: ~45ms at 1M); the latest
+  // prop is only remembered, by identity. Leaving fully controlled (dropping
+  // the handler, the slice or both) starts the copy from that latest value.
   const rowSelectionProp = restState?.rowSelection
   const hasRowSelectionHandler = onRowSelectionChange !== undefined
   const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
     React.useState(rowSelectionProp)
   const [syncedHasRowSelectionHandler, setSyncedHasRowSelectionHandler] =
     React.useState(hasRowSelectionHandler)
-  if (hasRowSelectionHandler !== syncedHasRowSelectionHandler) {
-    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
-    setSyncedRowSelectionProp(rowSelectionProp)
-    if (!hasRowSelectionHandler && rowSelectionProp) {
-      setRowSelection(rowSelectionProp)
-    }
-  } else if (
-    !hasRowSelectionHandler &&
-    rowSelectionProp !== syncedRowSelectionProp
+  if (
+    rowSelectionProp !== syncedRowSelectionProp ||
+    hasRowSelectionHandler !== syncedHasRowSelectionHandler
   ) {
     setSyncedRowSelectionProp(rowSelectionProp)
-    if (
+    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
+    const wasCallerOwned =
+      syncedHasRowSelectionHandler && syncedRowSelectionProp !== undefined
+    const isCallerOwned =
+      hasRowSelectionHandler && rowSelectionProp !== undefined
+    if (wasCallerOwned && !isCallerOwned) {
+      setRowSelection(rowSelectionProp ?? syncedRowSelectionProp ?? {})
+    } else if (
+      !hasRowSelectionHandler &&
       rowSelectionProp &&
       (!syncedRowSelectionProp ||
         !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp))
@@ -766,6 +800,7 @@ function DataTableRootInternal<TData extends RowData>({
   useListener(
     rowSelection,
     listenerFor(restState?.rowSelection, onRowSelectionChange),
+    false,
   )
   useListener(
     columnFilters,
@@ -782,6 +817,7 @@ function DataTableRootInternal<TData extends RowData>({
   useListener(
     columnSizing,
     listenerFor(restState?.columnSizing, onColumnSizingChange),
+    false,
   )
   useListener(expanded, listenerFor(restState?.expanded, onExpandedChange))
   useListener(grouping, listenerFor(restState?.grouping, onGroupingChange))

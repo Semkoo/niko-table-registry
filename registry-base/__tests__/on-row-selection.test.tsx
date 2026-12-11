@@ -446,3 +446,69 @@ test("half-controlled works with auto-config (a `select` column, no config)", ()
   act(() => screen.getByText("select b").click())
   expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
 })
+
+test("dropping state.rowSelection and its handler together keeps the latest value", () => {
+  const onRowSelection = vi.fn()
+  function Selected() {
+    const { table } = useDataTable<Row>()
+    return (
+      <p data-testid="selected">{JSON.stringify(table.state.rowSelection)}</p>
+    )
+  }
+  function Parent({
+    rowSelection,
+    controlled,
+  }: {
+    rowSelection?: RowSelectionState
+    controlled: boolean
+  }) {
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        state={controlled ? { rowSelection } : {}}
+        onRowSelectionChange={controlled ? () => {} : undefined}
+        onRowSelection={onRowSelection}
+      >
+        <Selected />
+      </DataTableRoot>
+    )
+  }
+  const picked: RowSelectionState = { b: true }
+  const { rerender } = render(<Parent rowSelection={{}} controlled />)
+  rerender(<Parent rowSelection={picked} controlled />)
+  onRowSelection.mockClear()
+  rerender(<Parent controlled={false} />)
+  expect(screen.getByTestId("selected").textContent).toBe('{"b":true}')
+  expect(onRowSelection).not.toHaveBeenCalled()
+})
+
+test("dropping only state.rowSelection keeps the latest value", () => {
+  function Selected() {
+    const { table } = useDataTable<Row>()
+    return (
+      <p data-testid="selected">{JSON.stringify(table.state.rowSelection)}</p>
+    )
+  }
+  const onChange = () => {}
+  function Parent({ rowSelection }: { rowSelection?: RowSelectionState }) {
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        state={rowSelection ? { rowSelection } : {}}
+        onRowSelectionChange={onChange}
+      >
+        <Selected />
+      </DataTableRoot>
+    )
+  }
+  const { rerender } = render(<Parent rowSelection={{}} />)
+  rerender(<Parent rowSelection={{ b: true }} />)
+  rerender(<Parent />)
+  expect(screen.getByTestId("selected").textContent).toBe('{"b":true}')
+})
