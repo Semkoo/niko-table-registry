@@ -148,3 +148,20 @@ test("state and handler together: the caller owns it, as before", () => {
   expect(text("sorting")).toBe("[]")
   expect(onSortingChange).toHaveBeenCalledTimes(1)
 })
+
+test("works with auto-config (a `select` column, no config)", () => {
+  const onRowSelectionChange = vi.fn()
+  render(
+    <DataTableRoot
+      data={data}
+      columns={[{ id: "select", header: "" }, ...columns]}
+      getRowId={r => r.id}
+      onRowSelectionChange={onRowSelectionChange}
+    >
+      <Controls />
+    </DataTableRoot>,
+  )
+  act(() => screen.getByText("select").click())
+  expect(text("selection")).toBe('{"b":true}')
+  expect(onRowSelectionChange).toHaveBeenLastCalledWith({ b: true })
+})
