@@ -154,7 +154,6 @@ interface TableRootProps<TData extends RowData> extends Omit<
   onRowSelection?: (selectedRows: TData[]) => void
 }
 
-/** True when both selections hold the same selected row ids. */
 /**
  * Who owns a state slice's changes. The caller's `on…Change` drives it only
  * when the caller also passes that slice in `state`. A handler without its
@@ -181,6 +180,7 @@ function useListener<T>(value: T, listener: ((value: T) => void) | undefined) {
   }, [value, listener])
 }
 
+/** True when both selections hold the same selected row ids. */
 function hasSameSelectedIds(
   a: RowSelectionState,
   b: RowSelectionState,
