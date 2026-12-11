@@ -416,15 +416,28 @@ function DataTableRootInternal<TData extends RowData>({
   // Synced in every mode, so dropping the handler later starts from the
   // caller's value; a new object with the same ids (an inline `{}`) is not a
   // reset, or it would undo the click it echoes.
+  // Dropping the handler also resets the copy, or the table would show a
+  // selection the caller replaced while it owned it.
   const rowSelectionProp = restState?.rowSelection
+  const hasRowSelectionHandler = onRowSelectionChange !== undefined
   const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
     React.useState(rowSelectionProp)
-  if (rowSelectionProp !== syncedRowSelectionProp) {
+  const [syncedHasRowSelectionHandler, setSyncedHasRowSelectionHandler] =
+    React.useState(hasRowSelectionHandler)
+  if (
+    rowSelectionProp !== syncedRowSelectionProp ||
+    hasRowSelectionHandler !== syncedHasRowSelectionHandler
+  ) {
     setSyncedRowSelectionProp(rowSelectionProp)
+    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
     const idsChanged =
       !syncedRowSelectionProp ||
       !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp ?? {})
-    if (rowSelectionProp && idsChanged) setRowSelection(rowSelectionProp)
+    const handlerDropped =
+      syncedHasRowSelectionHandler && !hasRowSelectionHandler
+    if (rowSelectionProp && (idsChanged || handlerDropped)) {
+      setRowSelection(rowSelectionProp)
+    }
   }
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>(

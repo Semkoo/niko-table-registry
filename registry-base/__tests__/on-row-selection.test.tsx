@@ -379,3 +379,70 @@ test("dropping onRowSelectionChange keeps the selection it was given", () => {
   rerender(<Parent rowSelection={picked} withHandler={false} />)
   expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
 })
+
+test("adding then removing onRowSelectionChange starts from the caller's value", () => {
+  const onRowSelection = vi.fn()
+  const empty: RowSelectionState = {}
+  function Parent({ withHandler }: { withHandler: boolean }) {
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection: empty }}
+        onRowSelectionChange={withHandler ? () => {} : undefined}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="a" />
+        <Selected />
+      </DataTableRoot>
+    )
+  }
+  function Selected() {
+    const { table } = useDataTable<Row>()
+    return (
+      <p data-testid="selected">{JSON.stringify(table.state.rowSelection)}</p>
+    )
+  }
+  const { rerender } = render(<Parent withHandler={false} />)
+  // Half-controlled: the click lands in the table's copy; the caller ignores it.
+  act(() => screen.getByText("select a").click())
+  rerender(<Parent withHandler />)
+  onRowSelection.mockClear()
+  rerender(<Parent withHandler={false} />)
+  expect(screen.getByTestId("selected").textContent).toBe("{}")
+  expect(onRowSelection).not.toHaveBeenCalled()
+})
+
+test("half-controlled works with auto-config (a `select` column, no config)", () => {
+  const onRowSelection = vi.fn()
+  const withSelect: DataTableColumnDef<Row>[] = [
+    { id: "select", header: "" },
+    ...columns,
+  ]
+  function Parent() {
+    const [selected, setSelected] = React.useState<Row[]>([])
+    const rowSelection = React.useMemo<RowSelectionState>(
+      () => Object.fromEntries(selected.map(r => [r.id, true] as const)),
+      [selected],
+    )
+    return (
+      <DataTableRoot
+        data={data}
+        columns={withSelect}
+        getRowId={r => r.id}
+        state={{ rowSelection }}
+        onRowSelection={rows => {
+          onRowSelection(rows)
+          setSelected(rows)
+        }}
+      >
+        <SelectButton id="b" />
+      </DataTableRoot>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
