@@ -70,6 +70,11 @@ export function MyTable({ data }: { data: User[] }) {
 | `onGroupingChange`         | `(updater: Updater<GroupingState>) => void`         | Called when grouping changes.          |
 | `onRowSelection`           | `(selectedRows: TData[]) => void`                   | Called with selected row data.         |
 
+Each `on…Change` handler works two ways:
+
+- **To own the state,** pass the handler and its slice in `state` (`state={{ sorting }}` with `onSortingChange={setSorting}`). The table shows only what you pass.
+- **To only listen,** pass the handler alone. The table keeps its own state and calls your handler with each new value.
+
 #### Config Object
 
 The `config` prop takes a `DataTableConfig` object:

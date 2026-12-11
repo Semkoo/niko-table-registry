@@ -134,6 +134,32 @@ interface TableRootProps<TData extends RowData> extends Omit<
 }
 
 /** True when both selections hold the same selected row ids. */
+/**
+ * Who owns a state slice's changes. The caller's `on…Change` drives it only
+ * when the caller also passes that slice in `state`. A handler without its
+ * slice only listens (see `useListener`), so the table's own setter keeps the
+ * feature moving instead of freezing it.
+ */
+function ownerOf<T>(slice: unknown, onChange: T | undefined, own: T): T {
+  return slice !== undefined && onChange ? onChange : own
+}
+
+/**
+ * Listen-only (an `on…Change` handler without its `state` slice): tell the
+ * caller each new value of the table's own state once it lands. A value, not
+ * TanStack's updater, since such a caller holds no state to apply it to; and
+ * after the render, so updates batched in one event reach it once, combined.
+ */
+function useListener<T>(value: T, listener: ((value: T) => void) | undefined) {
+  const lastRef = React.useRef(value)
+  React.useEffect(() => {
+    // Same object as last time (mount, or a Strict Mode re-run): no change.
+    if (lastRef.current === value) return
+    lastRef.current = value
+    listener?.(value)
+  }, [value, listener])
+}
+
 function hasSameSelectedIds(
   a: RowSelectionState,
   b: RowSelectionState,
@@ -648,6 +674,41 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledGrouping = restState?.grouping ?? grouping
   const controlledPagination = restState?.pagination ?? pagination
 
+  // A handler without its `state` slice only listens: see `ownerOf`.
+  const listenerFor = <T,>(slice: unknown, onChange: T | undefined) =>
+    slice === undefined ? onChange : undefined
+  useListener(sorting, listenerFor(restState?.sorting, onSortingChange))
+  useListener(
+    columnVisibility,
+    listenerFor(restState?.columnVisibility, onColumnVisibilityChange),
+  )
+  useListener(
+    rowSelection,
+    listenerFor(restState?.rowSelection, onRowSelectionChange),
+  )
+  useListener(
+    columnFilters,
+    listenerFor(restState?.columnFilters, onColumnFiltersChange),
+  )
+  useListener(
+    columnPinning,
+    listenerFor(restState?.columnPinning, onColumnPinningChange),
+  )
+  useListener(
+    columnOrder,
+    listenerFor(restState?.columnOrder, onColumnOrderChange),
+  )
+  useListener(
+    columnSizing,
+    listenerFor(restState?.columnSizing, onColumnSizingChange),
+  )
+  useListener(expanded, listenerFor(restState?.expanded, onExpandedChange))
+  useListener(grouping, listenerFor(restState?.grouping, onGroupingChange))
+  useListener(
+    pagination,
+    listenerFor(restState?.pagination, onPaginationChange),
+  )
+
   // System columns (select, expand) follow the first data column's pinning so
   // they stay visually attached as the "row header".
   const finalColumnPinning = React.useMemo(() => {
@@ -756,7 +817,11 @@ function DataTableRootInternal<TData extends RowData>({
       // a second — the source of resize lag. `onEnd` keeps widths stable during
       // the drag; `<ColumnResizePreviewLine>` shows a live guide line instead.
       columnResizeMode: "onEnd",
-      onColumnSizingChange: onColumnSizingChange ?? handleColumnSizingChange,
+      onColumnSizingChange: ownerOf(
+        restState?.columnSizing,
+        onColumnSizingChange,
+        handleColumnSizingChange,
+      ),
       enableRowSelection: detectFeatures.enableRowSelection,
       enableFilters: detectFeatures.enableFilters,
       enableSorting: detectFeatures.enableSorting,
@@ -782,19 +847,54 @@ function DataTableRootInternal<TData extends RowData>({
       autoResetPageIndex: finalConfig.autoResetPageIndex,
       autoResetExpanded: finalConfig.autoResetExpanded,
       onGlobalFilterChange: handleGlobalFilterChange,
-      onRowSelectionChange: onRowSelectionChange ?? handleRowSelectionChange,
+      onRowSelectionChange: ownerOf(
+        restState?.rowSelection,
+        onRowSelectionChange,
+        handleRowSelectionChange,
+      ),
       // Default state setters are mount-ref guarded so TanStack's async
       // auto-reset dispatches don't land on a StrictMode-unmounted fiber.
       // Consumer-supplied handlers are NOT guarded — caller's responsibility.
-      onSortingChange: onSortingChange ?? handleSortingChange,
-      onColumnFiltersChange: onColumnFiltersChange ?? handleColumnFiltersChange,
-      onColumnVisibilityChange:
-        onColumnVisibilityChange ?? handleColumnVisibilityChange,
-      onColumnPinningChange: onColumnPinningChange ?? handleColumnPinningChange,
-      onColumnOrderChange: onColumnOrderChange ?? handleColumnOrderChange,
-      onExpandedChange: onExpandedChange ?? handleExpandedChange,
-      onGroupingChange: onGroupingChange ?? handleGroupingChange,
-      onPaginationChange: onPaginationChange ?? handlePaginationChange,
+      onSortingChange: ownerOf(
+        restState?.sorting,
+        onSortingChange,
+        handleSortingChange,
+      ),
+      onColumnFiltersChange: ownerOf(
+        restState?.columnFilters,
+        onColumnFiltersChange,
+        handleColumnFiltersChange,
+      ),
+      onColumnVisibilityChange: ownerOf(
+        restState?.columnVisibility,
+        onColumnVisibilityChange,
+        handleColumnVisibilityChange,
+      ),
+      onColumnPinningChange: ownerOf(
+        restState?.columnPinning,
+        onColumnPinningChange,
+        handleColumnPinningChange,
+      ),
+      onColumnOrderChange: ownerOf(
+        restState?.columnOrder,
+        onColumnOrderChange,
+        handleColumnOrderChange,
+      ),
+      onExpandedChange: ownerOf(
+        restState?.expanded,
+        onExpandedChange,
+        handleExpandedChange,
+      ),
+      onGroupingChange: ownerOf(
+        restState?.grouping,
+        onGroupingChange,
+        handleGroupingChange,
+      ),
+      onPaginationChange: ownerOf(
+        restState?.pagination,
+        onPaginationChange,
+        handlePaginationChange,
+      ),
       // filterFns live on `features` (data-table-features.ts) — do not re-register here.
       // Allow globalFilterFn to be overridden via rest props, otherwise use default
       globalFilterFn:

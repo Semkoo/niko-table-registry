@@ -97,6 +97,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
+  - The table keeps its own state and calls your handler with each new value.
+  - Passing both the handler and its `state` works as before.
 - **Pinned columns stay pinned when you drag them.** In [column drag and drop](/examples/column-dnd-table), a pinned column now moves only among the other pinned columns on its side.
   - Before, it could land among unpinned columns and show up mid-list once unpinned.
 - **Filters keep your value when you change the operator.** Switching "is" to "is any of", or back with one value picked, keeps what you typed or picked in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
