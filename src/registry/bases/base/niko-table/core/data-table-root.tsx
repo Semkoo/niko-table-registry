@@ -54,6 +54,9 @@ import {
 } from "../types"
 import { DataTableProvider } from "./data-table-context"
 
+// Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
+declare const process: { env: { NODE_ENV?: string } }
+
 /**
  * Delay (ms) before a tooltip inside a data table opens. Deliberately long so
  * header help/sort tooltips don't pop while the assigner is scanning or
@@ -170,45 +173,14 @@ function ownerOf<T>(slice: unknown, onChange: T | undefined, own: T): T {
  * TanStack's updater, since such a caller holds no state to apply it to; and
  * after the render, so updates batched in one event reach it once, combined.
  */
-function useListener<T>(
-  value: T,
-  listener: ((value: T) => void) | undefined,
-  // Off for the slices TanStack itself never compares (row selection, column
-  // sizing): they scale with rows or move per pointer event.
-  skipSameContent = true,
-) {
+function useListener<T>(value: T, listener: ((value: T) => void) | undefined) {
   const lastRef = React.useRef(value)
   React.useEffect(() => {
     // Same object as last time (mount, or a Strict Mode re-run): no change.
     if (lastRef.current === value) return
-    const previous = lastRef.current
     lastRef.current = value
-    // A new object with the same content (TanStack resetting expanded rows to
-    // the `{}` they already were) is not a change: a listener that refetches
-    // on every call would otherwise loop. Compared only when someone listens.
-    if (!listener) return
-    if (skipSameContent && isSameState(previous, value)) return
-    listener(value)
+    listener?.(value)
   }, [value, listener])
-}
-
-/** Same content: plain objects and arrays compared by value, dates by time. */
-function isSameState(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (a instanceof Date && b instanceof Date) {
-    return a.getTime() === b.getTime()
-  }
-  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
-  const recordA = a as Record<string, unknown>
-  const recordB = b as Record<string, unknown>
-  const keys = Object.keys(recordA)
-  if (keys.length !== Object.keys(recordB).length) return false
-  return keys.every(
-    key =>
-      Object.prototype.hasOwnProperty.call(recordB, key) &&
-      isSameState(recordA[key], recordB[key]),
-  )
 }
 
 /** True when both selections hold the same selected row ids. */
@@ -509,45 +481,8 @@ function DataTableRootInternal<TData extends RowData>({
     restInitialState?.globalFilter ?? "",
   )
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
-    restState?.rowSelection ?? restInitialState?.rowSelection ?? {},
+    restInitialState?.rowSelection ?? {},
   )
-  // Half-controlled (`state.rowSelection` without `onRowSelectionChange`): the
-  // table selects in its own copy, reset to the caller's value when its
-  // selected ids change, so each click starts from what the caller passed and
-  // `onRowSelection` (which such a caller updates the prop from) fires. A new
-  // object with the same ids (an inline `{}`) is not a reset, or it would undo
-  // the click it echoes.
-  // Fully controlled, the table shows the prop, never this copy, so nothing is
-  // compared (an id compare walks every selected row: ~45ms at 1M); the latest
-  // prop is only remembered, by identity. Leaving fully controlled (dropping
-  // the handler, the slice or both) starts the copy from that latest value.
-  const rowSelectionProp = restState?.rowSelection
-  const hasRowSelectionHandler = onRowSelectionChange !== undefined
-  const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
-    React.useState(rowSelectionProp)
-  const [syncedHasRowSelectionHandler, setSyncedHasRowSelectionHandler] =
-    React.useState(hasRowSelectionHandler)
-  if (
-    rowSelectionProp !== syncedRowSelectionProp ||
-    hasRowSelectionHandler !== syncedHasRowSelectionHandler
-  ) {
-    setSyncedRowSelectionProp(rowSelectionProp)
-    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
-    const wasCallerOwned =
-      syncedHasRowSelectionHandler && syncedRowSelectionProp !== undefined
-    const isCallerOwned =
-      hasRowSelectionHandler && rowSelectionProp !== undefined
-    if (wasCallerOwned && !isCallerOwned) {
-      setRowSelection(rowSelectionProp ?? syncedRowSelectionProp ?? {})
-    } else if (
-      !hasRowSelectionHandler &&
-      rowSelectionProp &&
-      (!syncedRowSelectionProp ||
-        !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp))
-    ) {
-      setRowSelection(rowSelectionProp)
-    }
-  }
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>(
       restInitialState?.columnVisibility ?? {},
@@ -774,9 +709,7 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledSorting = restState?.sorting ?? sorting
   const controlledColumnVisibility =
     restState?.columnVisibility ?? columnVisibility
-  const controlledRowSelection = onRowSelectionChange
-    ? (restState?.rowSelection ?? rowSelection)
-    : rowSelection
+  const controlledRowSelection = restState?.rowSelection ?? rowSelection
   const controlledColumnFilters = restState?.columnFilters ?? columnFilters
   const controlledGlobalFilter =
     restState?.globalFilter !== undefined
@@ -789,6 +722,41 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledGrouping = restState?.grouping ?? grouping
   const controlledPagination = restState?.pagination ?? pagination
 
+  // `state.x` without `onXChange` can never change (React's rule for `value`
+  // without `onChange`): say so once per slice, in development only.
+  const warnedLockedRef = React.useRef(new Set<string>())
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !restState) return
+    const handlers: Record<string, unknown> = {
+      sorting: onSortingChange,
+      columnVisibility: onColumnVisibilityChange,
+      rowSelection: onRowSelectionChange,
+      columnFilters: onColumnFiltersChange,
+      globalFilter: onGlobalFilterChange,
+      columnPinning: onColumnPinningChange,
+      columnOrder: onColumnOrderChange,
+      columnSizing: onColumnSizingChange,
+      expanded: onExpandedChange,
+      grouping: onGroupingChange,
+      pagination: onPaginationChange,
+    }
+    for (const key of Object.keys(handlers)) {
+      const slice = restState[key as keyof typeof restState]
+      if (
+        slice === undefined ||
+        handlers[key] ||
+        warnedLockedRef.current.has(key)
+      ) {
+        continue
+      }
+      warnedLockedRef.current.add(key)
+      const handler = `on${key[0].toUpperCase()}${key.slice(1)}Change`
+      console.warn(
+        `DataTableRoot: state.${key} was passed without ${handler}, so it can never change. Pass ${handler} too, or use initialState.${key} to only set where it starts.`,
+      )
+    }
+  })
+
   // A handler without its `state` slice only listens: see `ownerOf`.
   const listenerFor = <T,>(slice: unknown, onChange: T | undefined) =>
     slice === undefined ? onChange : undefined
@@ -800,7 +768,6 @@ function DataTableRootInternal<TData extends RowData>({
   useListener(
     rowSelection,
     listenerFor(restState?.rowSelection, onRowSelectionChange),
-    false,
   )
   useListener(
     columnFilters,
@@ -817,7 +784,6 @@ function DataTableRootInternal<TData extends RowData>({
   useListener(
     columnSizing,
     listenerFor(restState?.columnSizing, onColumnSizingChange),
-    false,
   )
   useListener(expanded, listenerFor(restState?.expanded, onExpandedChange))
   useListener(grouping, listenerFor(restState?.grouping, onGroupingChange))
