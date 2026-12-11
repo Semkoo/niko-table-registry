@@ -276,3 +276,49 @@ test("half-controlled: state.rowSelection without onRowSelectionChange still sel
   act(() => screen.getByText("select b").click())
   expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
 })
+
+test("half-controlled: two selection calls in one event both apply (#469)", () => {
+  const onRowSelection = vi.fn()
+  function SelectBoth() {
+    const { table } = useDataTable<Row>()
+    return (
+      <button
+        onClick={() => {
+          table.getRow("a").toggleSelected(true)
+          table.getRow("b").toggleSelected(true)
+        }}
+      >
+        select both
+      </button>
+    )
+  }
+  function Parent() {
+    const [selected, setSelected] = React.useState<Row[]>([])
+    const rowSelection = React.useMemo<RowSelectionState>(
+      () => Object.fromEntries(selected.map(r => [r.id, true] as const)),
+      [selected],
+    )
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection }}
+        onRowSelection={rows => {
+          onRowSelection(rows)
+          setSelected(rows)
+        }}
+      >
+        <SelectBoth />
+      </DataTableRoot>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("select both").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+  expect(onRowSelection).toHaveBeenLastCalledWith([
+    expect.objectContaining({ id: "a" }),
+    { id: "b", name: "B" },
+  ])
+})

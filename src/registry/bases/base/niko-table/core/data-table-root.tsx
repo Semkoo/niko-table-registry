@@ -428,8 +428,21 @@ function DataTableRootInternal<TData extends RowData>({
     restInitialState?.globalFilter ?? "",
   )
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
-    restInitialState?.rowSelection ?? {},
+    restState?.rowSelection ?? restInitialState?.rowSelection ?? {},
   )
+  // Half-controlled (`state.rowSelection` without `onRowSelectionChange`): the
+  // table selects in its own copy, reset to the caller's value whenever that
+  // changes, so each click starts from what the caller passed and
+  // `onRowSelection` (which such a caller updates the prop from) fires.
+  const rowSelectionProp = restState?.rowSelection
+  const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
+    React.useState(rowSelectionProp)
+  if (rowSelectionProp !== syncedRowSelectionProp) {
+    setSyncedRowSelectionProp(rowSelectionProp)
+    if (rowSelectionProp && !onRowSelectionChange) {
+      setRowSelection(rowSelectionProp)
+    }
+  }
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>(
       restInitialState?.columnVisibility ?? {},
@@ -489,14 +502,6 @@ function DataTableRootInternal<TData extends RowData>({
     [onGlobalFilterChange],
   )
 
-  // Half-controlled (`state.rowSelection` without `onRowSelectionChange`):
-  // changes land in internal state, so start each one from the caller's value
-  // the table shows, not from a stale internal copy.
-  const rowSelectionPropRef = React.useRef(restState?.rowSelection)
-  React.useLayoutEffect(() => {
-    rowSelectionPropRef.current = restState?.rowSelection
-  })
-
   // Stable identity prevents table re-init. Pure setter — `onRowSelection`
   // fires from the effect below so concurrent-mode double-invokes don't double-fire.
   // Honors the full TanStack `Updater<T> = T | ((old: T) => T)` contract.
@@ -504,7 +509,7 @@ function DataTableRootInternal<TData extends RowData>({
     (valueFn: Updater<RowSelectionState>) => {
       if (!isMountedRef.current) return
       if (typeof valueFn === "function") {
-        setRowSelection(prev => valueFn(rowSelectionPropRef.current ?? prev))
+        setRowSelection(prev => valueFn(prev))
       } else {
         setRowSelection(valueFn)
       }
@@ -664,7 +669,9 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledSorting = restState?.sorting ?? sorting
   const controlledColumnVisibility =
     restState?.columnVisibility ?? columnVisibility
-  const controlledRowSelection = restState?.rowSelection ?? rowSelection
+  const controlledRowSelection = onRowSelectionChange
+    ? (restState?.rowSelection ?? rowSelection)
+    : rowSelection
   const controlledColumnFilters = restState?.columnFilters ?? columnFilters
   const controlledGlobalFilter =
     restState?.globalFilter !== undefined
@@ -910,34 +917,28 @@ function DataTableRootInternal<TData extends RowData>({
   // Fire `onRowSelection` when the selection changes (not on mount). Watch
   // the selection the table actually uses, so it fires in controlled mode
   // too, and resolve ids through the table so selected sub-rows are found.
-  // Half-controlled, a click changes only internal state: the caller updates
-  // its `state.rowSelection` from this callback, so watch that state too.
   const lastRowSelectionRef = React.useRef(controlledRowSelection)
-  const lastInternalRowSelectionRef = React.useRef(rowSelection)
   React.useEffect(() => {
-    const internalChanged = lastInternalRowSelectionRef.current !== rowSelection
-    lastInternalRowSelectionRef.current = rowSelection
-    const next = internalChanged ? rowSelection : controlledRowSelection
     // Same object as last time (mount, or a Strict Mode re-run): no change.
     const previous = lastRowSelectionRef.current
-    if (previous === next) return
-    lastRowSelectionRef.current = next
+    if (previous === controlledRowSelection) return
+    lastRowSelectionRef.current = controlledRowSelection
     // A new object with the same selected ids is not a change: a caller that
     // rebuilds its selection object each render must not be notified in a loop.
-    if (hasSameSelectedIds(previous, next)) return
+    if (hasSameSelectedIds(previous, controlledRowSelection)) return
     if (!onRowSelection) return
     // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
     // `data` (a server page that moved on), and a selection can keep such ids.
     const rowsById = table.getCoreRowModel().rowsById
-    const selectedRows = Object.keys(next)
-      .filter(id => next[id])
+    const selectedRows = Object.keys(controlledRowSelection)
+      .filter(id => controlledRowSelection[id])
       .map(id => rowsById[id]?.original)
       .filter((row): row is TData => row !== undefined)
     onRowSelection(selectedRows)
     // `table` changes identity on every state change; the selection is the
     // trigger, and this render's `table` already holds it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controlledRowSelection, rowSelection, onRowSelection])
+  }, [controlledRowSelection, onRowSelection])
 
   return (
     <DataTableProvider
