@@ -164,9 +164,17 @@ function hasSameSelectedIds(
   a: RowSelectionState,
   b: RowSelectionState,
 ): boolean {
-  const selectedA = Object.keys(a).filter(id => a[id])
-  const selectedB = Object.keys(b).filter(id => b[id])
-  return selectedA.length === selectedB.length && selectedA.every(id => b[id])
+  if (a === b) return true
+  // One pass each, no arrays: this runs on every selection change, and at 1M
+  // selected rows two `Object.keys().filter()` copies took ~75ms.
+  let count = 0
+  for (const id in a) {
+    if (!a[id]) continue
+    if (!b[id]) return false
+    count++
+  }
+  for (const id in b) if (b[id]) count--
+  return count === 0
 }
 
 /**
@@ -452,32 +460,36 @@ function DataTableRootInternal<TData extends RowData>({
     restState?.rowSelection ?? restInitialState?.rowSelection ?? {},
   )
   // Half-controlled (`state.rowSelection` without `onRowSelectionChange`): the
-  // table selects in its own copy, reset to the caller's value whenever that
-  // changes, so each click starts from what the caller passed and
-  // `onRowSelection` (which such a caller updates the prop from) fires.
-  // Synced in every mode, so dropping the handler later starts from the
-  // caller's value; a new object with the same ids (an inline `{}`) is not a
-  // reset, or it would undo the click it echoes.
-  // Dropping the handler also resets the copy, or the table would show a
-  // selection the caller replaced while it owned it.
+  // table selects in its own copy, reset to the caller's value when its
+  // selected ids change, so each click starts from what the caller passed and
+  // `onRowSelection` (which such a caller updates the prop from) fires. A new
+  // object with the same ids (an inline `{}`) is not a reset, or it would undo
+  // the click it echoes.
+  // Fully controlled, the table shows the prop, never this copy, so nothing is
+  // compared: an id compare walks every selected row (~45ms at 1M). Dropping
+  // the handler resets the copy to the prop instead.
   const rowSelectionProp = restState?.rowSelection
   const hasRowSelectionHandler = onRowSelectionChange !== undefined
   const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
     React.useState(rowSelectionProp)
   const [syncedHasRowSelectionHandler, setSyncedHasRowSelectionHandler] =
     React.useState(hasRowSelectionHandler)
-  if (
-    rowSelectionProp !== syncedRowSelectionProp ||
-    hasRowSelectionHandler !== syncedHasRowSelectionHandler
+  if (hasRowSelectionHandler !== syncedHasRowSelectionHandler) {
+    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
+    setSyncedRowSelectionProp(rowSelectionProp)
+    if (!hasRowSelectionHandler && rowSelectionProp) {
+      setRowSelection(rowSelectionProp)
+    }
+  } else if (
+    !hasRowSelectionHandler &&
+    rowSelectionProp !== syncedRowSelectionProp
   ) {
     setSyncedRowSelectionProp(rowSelectionProp)
-    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
-    const idsChanged =
-      !syncedRowSelectionProp ||
-      !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp ?? {})
-    const handlerDropped =
-      syncedHasRowSelectionHandler && !hasRowSelectionHandler
-    if (rowSelectionProp && (idsChanged || handlerDropped)) {
+    if (
+      rowSelectionProp &&
+      (!syncedRowSelectionProp ||
+        !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp))
+    ) {
       setRowSelection(rowSelectionProp)
     }
   }
@@ -1036,10 +1048,11 @@ function DataTableRootInternal<TData extends RowData>({
     const previous = lastRowSelectionRef.current
     if (previous === controlledRowSelection) return
     lastRowSelectionRef.current = controlledRowSelection
+    // Nothing to notify: skip the id compare below (it walks every selected row).
+    if (!onRowSelection) return
     // A new object with the same selected ids is not a change: a caller that
     // rebuilds its selection object each render must not be notified in a loop.
     if (hasSameSelectedIds(previous, controlledRowSelection)) return
-    if (!onRowSelection) return
     // `rowsById`, not `table.getRow`: getRow throws for an id no longer in
     // `data` (a server page that moved on), and a selection can keep such ids.
     const rowsById = table.getCoreRowModel().rowsById
