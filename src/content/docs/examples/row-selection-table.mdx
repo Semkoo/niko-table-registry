@@ -441,6 +441,22 @@ export function ControlledSelectionTable({ data }: { data: Customer[] }) {
 }
 ```
 
+## Rows That Cannot Be Selected
+
+Pass `enableRowSelection` a function to lock some rows. The function turns selection on by itself. A locked row is skipped by its own checkbox, by select all and by a Shift-click range.
+
+```tsx showLineNumbers
+<DataTableRoot
+  data={data}
+  columns={columns}
+  enableRowSelection={row => row.original.status !== "archived"}
+>
+  {/* ... */}
+</DataTableRoot>
+```
+
+Give the row's checkbox `disabled={!row.getCanSelect()}` too, so a locked row looks locked.
+
 ## When to Use
 
 **✅ Use Row Selection Table when:**

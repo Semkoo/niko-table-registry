@@ -263,6 +263,9 @@ function DataTableRootInternal<TData extends RowData>({
   // expansion) must win over the feature-derived default.
   manualGrouping: manualGroupingProp,
   manualExpanding: manualExpandingProp,
+  // Lifted for the same reason: the feature switch below must not replace a
+  // per-row rule (`row => boolean`) with `true`.
+  enableRowSelection: enableRowSelectionProp,
   // Spread into `tableOptions` but NOT in the memo deps. Lift any passthrough
   // option that needs to invalidate the memo into the destructure list above.
   ...passthroughTableOptions
@@ -276,6 +279,17 @@ function DataTableRootInternal<TData extends RowData>({
   // and every memo keyed on it re-ran (~400ms per grid click at 500k rows).
   const restState = useShallowStable(restStateProp)
   const getRowId = useLatestCallback(getRowIdProp)
+  // A per-row rule passed inline is a new function each render: read it
+  // through a stable wrapper. `false` turns selection off; `true` or none
+  // leaves it to the feature switch.
+  const canSelectRow = useLatestCallback(
+    typeof enableRowSelectionProp === "function"
+      ? enableRowSelectionProp
+      : undefined,
+  )
+  const rowSelectionRule = canSelectRow ?? enableRowSelectionProp !== false
+  // A per-row rule turns selection on by itself, as a `select` column does.
+  const hasRowSelectionRule = canSelectRow !== undefined
   const onGlobalFilterChange = useLatestCallback(onGlobalFilterChangeProp)
   const onPaginationChange = useLatestCallback(onPaginationChangeProp)
   const onSortingChange = useLatestCallback(onSortingChangeProp)
@@ -316,7 +330,8 @@ function DataTableRootInternal<TData extends RowData>({
       enablePagination: config?.enablePagination,
       enableFilters: config?.enableFilters,
       enableSorting: config?.enableSorting,
-      enableRowSelection: config?.enableRowSelection ?? hasSelectColumn,
+      enableRowSelection:
+        config?.enableRowSelection ?? (hasSelectColumn || hasRowSelectionRule),
       enableMultiSort: config?.enableMultiSort,
       enableGrouping: config?.enableGrouping,
       enableExpanding: config?.enableExpanding ?? hasExpandColumn,
@@ -341,6 +356,7 @@ function DataTableRootInternal<TData extends RowData>({
       config?.enableSorting,
       config?.enableRowSelection,
       hasSelectColumn,
+      hasRowSelectionRule,
       config?.enableMultiSort,
       config?.enableGrouping,
       config?.enableExpanding,
@@ -810,7 +826,7 @@ function DataTableRootInternal<TData extends RowData>({
       // the drag; `<ColumnResizePreviewLine>` shows a live guide line instead.
       columnResizeMode: "onEnd",
       onColumnSizingChange: onColumnSizingChange ?? handleColumnSizingChange,
-      enableRowSelection: detectFeatures.enableRowSelection,
+      enableRowSelection: detectFeatures.enableRowSelection && rowSelectionRule,
       enableFilters: detectFeatures.enableFilters,
       enableSorting: detectFeatures.enableSorting,
       enableMultiSort: detectFeatures.enableMultiSort,
@@ -910,6 +926,7 @@ function DataTableRootInternal<TData extends RowData>({
       getRowId,
       manualGroupingProp,
       manualExpandingProp,
+      rowSelectionRule,
       // Use controlled state values - these update when either external or local state changes
       controlledSorting,
       controlledColumnVisibility,
