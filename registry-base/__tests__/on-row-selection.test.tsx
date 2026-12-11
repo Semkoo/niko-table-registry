@@ -322,3 +322,60 @@ test("half-controlled: two selection calls in one event both apply (#469)", () =
     { id: "b", name: "B" },
   ])
 })
+
+test("half-controlled: an inline empty selection does not undo a click", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [, setCount] = React.useState(0)
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        // A new `{}` every render, as an inline literal is.
+        state={{ rowSelection: {} }}
+        onRowSelection={rows => {
+          onRowSelection(rows)
+          setCount(rows.length)
+        }}
+      >
+        <SelectButton id="b" />
+      </DataTableRoot>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenCalledTimes(1)
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
+
+test("dropping onRowSelectionChange keeps the selection it was given", () => {
+  const onRowSelection = vi.fn()
+  function Parent({
+    rowSelection,
+    withHandler,
+  }: {
+    rowSelection: RowSelectionState
+    withHandler: boolean
+  }) {
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowId={r => r.id}
+        config={{ enableRowSelection: true }}
+        state={{ rowSelection }}
+        onRowSelectionChange={withHandler ? () => {} : undefined}
+        onRowSelection={onRowSelection}
+      >
+        <SelectButton id="a" />
+      </DataTableRoot>
+    )
+  }
+  const picked: RowSelectionState = { b: true }
+  const { rerender } = render(<Parent rowSelection={{}} withHandler />)
+  rerender(<Parent rowSelection={picked} withHandler />)
+  rerender(<Parent rowSelection={picked} withHandler={false} />)
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})

@@ -413,14 +413,18 @@ function DataTableRootInternal<TData extends RowData>({
   // table selects in its own copy, reset to the caller's value whenever that
   // changes, so each click starts from what the caller passed and
   // `onRowSelection` (which such a caller updates the prop from) fires.
+  // Synced in every mode, so dropping the handler later starts from the
+  // caller's value; a new object with the same ids (an inline `{}`) is not a
+  // reset, or it would undo the click it echoes.
   const rowSelectionProp = restState?.rowSelection
   const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
     React.useState(rowSelectionProp)
   if (rowSelectionProp !== syncedRowSelectionProp) {
     setSyncedRowSelectionProp(rowSelectionProp)
-    if (rowSelectionProp && !onRowSelectionChange) {
-      setRowSelection(rowSelectionProp)
-    }
+    const idsChanged =
+      !syncedRowSelectionProp ||
+      !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp ?? {})
+    if (rowSelectionProp && idsChanged) setRowSelection(rowSelectionProp)
   }
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>(
