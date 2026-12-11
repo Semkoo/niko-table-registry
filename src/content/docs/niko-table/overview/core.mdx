@@ -79,25 +79,25 @@ Each `on…Change` handler works two ways:
 
 The `config` prop takes a `DataTableConfig` object:
 
-| Name                   | Type                             | Default     | Description                                                                                                     |
-| ---------------------- | -------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `enablePagination`     | `boolean`                        | `false`     | Turns on pagination. On automatically when `DataTablePagination` is used.                                       |
-| `enableFilters`        | `boolean`                        | `false`     | Turns on filtering. On automatically when filter components are used.                                           |
-| `enableSorting`        | `boolean`                        | `false`     | Turns on sorting. On automatically when sort components are used.                                               |
-| `enableRowSelection`   | `boolean`                        | -           | Enable row selection. Defaults to `true` when a column has the id `select`, else `false`.                       |
-| `enableMultiSort`      | `boolean`                        | `true`      | Enable multi-column sorting.                                                                                    |
-| `enableGrouping`       | `boolean`                        | `false`     | Turns on column grouping. On automatically when column group UI is used. Do not combine with tree `getSubRows`. |
-| `enableExpanding`      | `boolean`                        | -           | Enable row expansion. Defaults to `true` when a column has the id `expand`, else `false`.                       |
-| `manualSorting`        | `boolean`                        | `false`     | Enable server-side sorting.                                                                                     |
-| `manualPagination`     | `boolean`                        | `false`     | Enable server-side pagination.                                                                                  |
-| `manualFiltering`      | `boolean`                        | `false`     | Enable server-side filtering.                                                                                   |
-| `pageCount`            | `number`                         | -           | Total pages (required for server-side pagination).                                                              |
-| `initialPageSize`      | `number`                         | `10`        | Initial page size.                                                                                              |
-| `initialPageIndex`     | `number`                         | `0`         | Initial page index.                                                                                             |
-| `autoResetPageIndex`   | `boolean`                        | `false`     | Resets the page when filters or sorting change. Off by default (avoids flushSync warnings).                     |
-| `autoResetExpanded`    | `boolean`                        | `false`     | Auto-reset expanded rows on filter/sort change.                                                                 |
-| `enableColumnResizing` | `boolean`                        | `false`     | Turns on column resizing. On automatically when `DataTableColumnResize` is used.                                |
-| `groupedColumnMode`    | `false \| "reorder" \| "remove"` | `"reorder"` | Where grouped columns go: moved to the start, hidden, or left in place (`false`).                               |
+| Name                   | Type                             | Default     | Description                                                                                                                     |
+| ---------------------- | -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `enablePagination`     | `boolean`                        | `false`     | Turns on pagination. On automatically when `DataTablePagination` is used.                                                       |
+| `enableFilters`        | `boolean`                        | `false`     | Turns on filtering. On automatically when filter components are used.                                                           |
+| `enableSorting`        | `boolean`                        | `false`     | Turns on sorting. On automatically when sort components are used.                                                               |
+| `enableRowSelection`   | `boolean`                        | -           | Enable row selection. Defaults to `true` when a column has the id `select` or `enableRowSelection` is a function, else `false`. |
+| `enableMultiSort`      | `boolean`                        | `true`      | Enable multi-column sorting.                                                                                                    |
+| `enableGrouping`       | `boolean`                        | `false`     | Turns on column grouping. On automatically when column group UI is used. Do not combine with tree `getSubRows`.                 |
+| `enableExpanding`      | `boolean`                        | -           | Enable row expansion. Defaults to `true` when a column has the id `expand`, else `false`.                                       |
+| `manualSorting`        | `boolean`                        | `false`     | Enable server-side sorting.                                                                                                     |
+| `manualPagination`     | `boolean`                        | `false`     | Enable server-side pagination.                                                                                                  |
+| `manualFiltering`      | `boolean`                        | `false`     | Enable server-side filtering.                                                                                                   |
+| `pageCount`            | `number`                         | -           | Total pages (required for server-side pagination).                                                                              |
+| `initialPageSize`      | `number`                         | `10`        | Initial page size.                                                                                                              |
+| `initialPageIndex`     | `number`                         | `0`         | Initial page index.                                                                                                             |
+| `autoResetPageIndex`   | `boolean`                        | `false`     | Resets the page when filters or sorting change. Off by default (avoids flushSync warnings).                                     |
+| `autoResetExpanded`    | `boolean`                        | `false`     | Auto-reset expanded rows on filter/sort change.                                                                                 |
+| `enableColumnResizing` | `boolean`                        | `false`     | Turns on column resizing. On automatically when `DataTableColumnResize` is used.                                                |
+| `groupedColumnMode`    | `false \| "reorder" \| "remove"` | `"reorder"` | Where grouped columns go: moved to the start, hidden, or left in place (`false`).                                               |
 
 ### DataTableProvider
 
