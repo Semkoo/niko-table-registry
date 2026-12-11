@@ -233,3 +233,46 @@ test("selecting a tree sub-row without id only selects that row", () => {
   act(() => screen.getByText("select 1.0").click())
   expect(onRowSelection).toHaveBeenLastCalledWith([{ name: "B1" }])
 })
+
+test("half-controlled: state.rowSelection without onRowSelectionChange still selects (#469)", () => {
+  const onRowSelection = vi.fn()
+  function Parent() {
+    const [selected, setSelected] = React.useState<Row[]>([])
+    const rowSelection = React.useMemo<RowSelectionState>(
+      () => Object.fromEntries(selected.map(r => [r.id, true] as const)),
+      [selected],
+    )
+    return (
+      <>
+        <button onClick={() => setSelected([])}>clear</button>
+        <DataTableRoot
+          data={data}
+          columns={columns}
+          getRowId={r => r.id}
+          config={{ enableRowSelection: true }}
+          state={{ rowSelection }}
+          onRowSelection={rows => {
+            onRowSelection(rows)
+            setSelected(rows)
+          }}
+        >
+          <SelectButton id="a" />
+          <SelectButton id="b" />
+        </DataTableRoot>
+      </>
+    )
+  }
+  render(<Parent />)
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+  act(() => screen.getByText("select a").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([
+    { id: "b", name: "B" },
+    expect.objectContaining({ id: "a" }),
+  ])
+  // The caller clears its own state: the next click starts from that, not
+  // from a stale internal copy that still holds a and b.
+  act(() => screen.getByText("clear").click())
+  act(() => screen.getByText("select b").click())
+  expect(onRowSelection).toHaveBeenLastCalledWith([{ id: "b", name: "B" }])
+})
