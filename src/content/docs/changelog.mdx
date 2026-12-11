@@ -103,8 +103,10 @@ The short version of each release. For every technical detail, see the [full cha
 - **Locked rows stay unselected.** Passing `enableRowSelection` a function now keeps those rows out of the selection ([row selection](/examples/row-selection-table#rows-that-cannot-be-selected)).
   - The function also turns selection on, so you no longer need `config.enableRowSelection` with it.
   - Before, turning selection on made every row selectable.
-- **Row selection works when you pass the selection but not its change handler.** A table given `state.rowSelection` and `onRowSelection`, without `onRowSelectionChange`, can select rows again ([row selection](/examples/row-selection-table)).
-  - Before, clicks did nothing and `onRowSelection` never fired.
+- **A warning explains state that can't change.** Passing a value in `state`, like `state.rowSelection`, without its `on…Change` handler now logs a console warning in development ([event handlers](/niko-table/overview/core#event-handlers)).
+  - Such a value is read-only. Before, clicks did nothing and nothing said why.
+  - Use `initialState` to only set where it starts, or pass the handler too.
+  - An earlier fix this month let `state.rowSelection` change without its handler. That exception is gone, so every kind of state works the same way.
 - **Pinned columns stay pinned when you drag them.** In [column drag and drop](/examples/column-dnd-table), a pinned column now moves only among the other pinned columns on its side.
   - Before, it could land among unpinned columns and show up mid-list once unpinned.
 - **Filters keep your value when you change the operator.** Switching "is" to "is any of", or back with one value picked, keeps what you typed or picked in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
@@ -290,9 +292,8 @@ The short version of each release. For every technical detail, see the [full cha
 ### Faster
 
 - **Faster row selection on very large tables.** Changing the selection with a million rows selected does less work ([row selection](/examples/row-selection-table)).
-  - Passing both `state.rowSelection` and `onRowSelectionChange` skips one check of every selected row.
-  - Not passing `onRowSelection` skips the other one.
-  - Tables doing both skip both checks.
+  - Tables that don't use `onRowSelection` skip the check of every selected row.
+  - Tables that use it check about twice as fast.
 - **Lighter Installation page.** The [Installation](/getting-started/installation) page is about a third smaller to download. Nothing on it looks different.
 - **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction) now shows the selection right away, instead of about half a second later.
   - Ticking a row checkbox, resizing a column and pinning a column are instant too.

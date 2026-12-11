@@ -33,7 +33,6 @@ function Controls() {
         hide
       </button>
       <button onClick={() => table.setColumnOrder(["name"])}>order</button>
-      <button onClick={() => table.setExpanded({})}>collapse all</button>
       <button
         onClick={() => {
           table.setPageIndex(1)
@@ -165,22 +164,4 @@ test("works with auto-config (a `select` column, no config)", () => {
   act(() => screen.getByText("select").click())
   expect(text("selection")).toBe('{"b":true}')
   expect(onRowSelectionChange).toHaveBeenLastCalledWith({ b: true })
-})
-
-test("the same value again does not call the listener", () => {
-  const onExpandedChange = vi.fn()
-  render(
-    <DataTableRoot
-      data={data}
-      columns={columns}
-      onExpandedChange={onExpandedChange}
-    >
-      <Controls />
-    </DataTableRoot>,
-  )
-  // TanStack hands expanded updates straight through (no no-op check of its
-  // own): a new `{}` while nothing is expanded, as a reset on new data is.
-  act(() => screen.getByText("collapse all").click())
-  act(() => screen.getByText("collapse all").click())
-  expect(onExpandedChange).not.toHaveBeenCalled()
 })

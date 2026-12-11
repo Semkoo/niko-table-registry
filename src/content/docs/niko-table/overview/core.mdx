@@ -74,6 +74,7 @@ Each `on…Change` handler works two ways:
 
 - **To own the state,** pass the handler and its slice in `state` (`state={{ sorting }}` with `onSortingChange={setSorting}`). The table shows only what you pass.
 - **To only listen,** pass the handler alone. The table keeps its own state and calls your handler with each new value.
+- **To only set where it starts,** use `initialState` (`initialState={{ sorting: [...] }}`). A slice in `state` without its handler is read-only: it can never change, and in development the console says so.
 
 #### Config Object
 
