@@ -428,8 +428,38 @@ function DataTableRootInternal<TData extends RowData>({
     restInitialState?.globalFilter ?? "",
   )
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>(
-    restInitialState?.rowSelection ?? {},
+    restState?.rowSelection ?? restInitialState?.rowSelection ?? {},
   )
+  // Half-controlled (`state.rowSelection` without `onRowSelectionChange`): the
+  // table selects in its own copy, reset to the caller's value whenever that
+  // changes, so each click starts from what the caller passed and
+  // `onRowSelection` (which such a caller updates the prop from) fires.
+  // Synced in every mode, so dropping the handler later starts from the
+  // caller's value; a new object with the same ids (an inline `{}`) is not a
+  // reset, or it would undo the click it echoes.
+  // Dropping the handler also resets the copy, or the table would show a
+  // selection the caller replaced while it owned it.
+  const rowSelectionProp = restState?.rowSelection
+  const hasRowSelectionHandler = onRowSelectionChange !== undefined
+  const [syncedRowSelectionProp, setSyncedRowSelectionProp] =
+    React.useState(rowSelectionProp)
+  const [syncedHasRowSelectionHandler, setSyncedHasRowSelectionHandler] =
+    React.useState(hasRowSelectionHandler)
+  if (
+    rowSelectionProp !== syncedRowSelectionProp ||
+    hasRowSelectionHandler !== syncedHasRowSelectionHandler
+  ) {
+    setSyncedRowSelectionProp(rowSelectionProp)
+    setSyncedHasRowSelectionHandler(hasRowSelectionHandler)
+    const idsChanged =
+      !syncedRowSelectionProp ||
+      !hasSameSelectedIds(syncedRowSelectionProp, rowSelectionProp ?? {})
+    const handlerDropped =
+      syncedHasRowSelectionHandler && !hasRowSelectionHandler
+    if (rowSelectionProp && (idsChanged || handlerDropped)) {
+      setRowSelection(rowSelectionProp)
+    }
+  }
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>(
       restInitialState?.columnVisibility ?? {},
@@ -656,7 +686,9 @@ function DataTableRootInternal<TData extends RowData>({
   const controlledSorting = restState?.sorting ?? sorting
   const controlledColumnVisibility =
     restState?.columnVisibility ?? columnVisibility
-  const controlledRowSelection = restState?.rowSelection ?? rowSelection
+  const controlledRowSelection = onRowSelectionChange
+    ? (restState?.rowSelection ?? rowSelection)
+    : rowSelection
   const controlledColumnFilters = restState?.columnFilters ?? columnFilters
   const controlledGlobalFilter =
     restState?.globalFilter !== undefined
