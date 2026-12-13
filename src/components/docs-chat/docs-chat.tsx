@@ -272,7 +272,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
           history: example && query === q ? [] : recent,
         })) {
           text += chunk
-          if (example && text.includes("```") && proseOnly(text)) {
+          if (example && /(?<!\S)```[^`\n]*\n/.test(text) && proseOnly(text)) {
             // The example has the real code: stop before the model writes its own.
             void e.mlc.interruptGenerate()
             text = proseOnly(text)

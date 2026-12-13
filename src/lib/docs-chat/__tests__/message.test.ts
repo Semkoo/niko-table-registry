@@ -145,3 +145,12 @@ it("flags an install name that is not in the registry", () => {
     ),
   ).toEqual(["@niko-table/server-nuqs"])
 })
+
+it("keeps a sentence with inline triple backticks: that is not a code block", () => {
+  const text = "Use ```DataTableMagicHeight``` for height.\nThen scroll."
+  expect(splitMessage(text)).toEqual([{ type: "text", text }])
+  expect(proseOnly(text)).toBe(text)
+  expect(inventedNames(proseOnly(text), new Set())).toEqual([
+    "DataTableMagicHeight",
+  ])
+})
