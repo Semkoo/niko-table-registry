@@ -1,11 +1,12 @@
 import { memo, useEffect, useState } from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, Loader2Icon } from "lucide-react"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
 import {
   EXAMPLE_MODULES,
   exampleFile,
 } from "@/components/markdown/live-preview/preview-modules"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import {
@@ -179,6 +180,73 @@ function Sources({
   )
 }
 
+/**
+ * What the assistant already did, shown while the model writes. The first two
+ * steps are real and finished before the first word, so they tick at once and
+ * only fade in one after another.
+ */
+function WorkSteps({
+  message,
+  writing,
+}: {
+  message: ChatMessage
+  writing: boolean
+}) {
+  const rows = [
+    message.sources?.length
+      ? `Searched the docs: ${message.sources.length} pages`
+      : null,
+    message.example
+      ? `Matched a working example: ${message.example.title}`
+      : "No ready-made example for this question",
+  ].filter((t): t is string => t !== null)
+  return (
+    <ol
+      className="flex flex-col gap-1 text-xs text-muted-foreground"
+      aria-hidden
+    >
+      {rows.map((text, i) => (
+        <Step key={text} index={i}>
+          <CheckIcon className="size-3.5 text-success" />
+          {text}
+        </Step>
+      ))}
+      <Step index={rows.length}>
+        <Loader2Icon className="size-3.5 motion-safe:animate-spin" />
+        {writing ? "Writing the explanation…" : "Reading the pages…"}
+      </Step>
+    </ol>
+  )
+}
+
+function Step({
+  index,
+  children,
+}: {
+  index: number
+  children: React.ReactNode
+}) {
+  return (
+    <li
+      className="flex items-center gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1"
+      style={{ animationDelay: `${index * 120}ms`, animationFillMode: "both" }}
+    >
+      {children}
+    </li>
+  )
+}
+
+/** Stands in for the explanation until the first word arrives. */
+function AnswerSkeleton() {
+  return (
+    <div className="flex flex-col gap-2" aria-hidden>
+      <Skeleton className="h-3.5 w-11/12" />
+      <Skeleton className="h-3.5 w-9/12" />
+      <Skeleton className="h-3.5 w-6/12" />
+    </div>
+  )
+}
+
 /** Copies the full prompt (rules, docs, question) so it can go to any other AI. */
 export function CopyPromptButton({
   prompt,
@@ -223,13 +291,10 @@ export const MessageItem = memo(function MessageItem({
   return (
     <li className="flex min-w-0 flex-col gap-2 text-sm">
       {message.sources?.length ? <Sources sources={message.sources} /> : null}
-      {waiting && (
-        <p className="text-muted-foreground motion-safe:animate-pulse">
-          {message.sources?.length
-            ? `Reading ${message.sources.length} pages…`
-            : "Thinking…"}
-        </p>
-      )}
+      {streaming && <WorkSteps message={message} writing={!waiting} />}
+      {/* The example is known before the first word, so it is usable while the model writes. */}
+      {message.example && <ExampleCard example={message.example} />}
+      {waiting && <AnswerSkeleton />}
       {splitMessage(message.content).map((part, i) =>
         part.type === "code" ? (
           // With a verified example below, the model's own snippet only adds a second, less reliable version.
@@ -245,9 +310,6 @@ export const MessageItem = memo(function MessageItem({
           aria-hidden
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
         />
-      )}
-      {!streaming && message.content && message.example && (
-        <ExampleCard example={message.example} />
       )}
       {!streaming && message.content && (
         <div className="flex gap-1">
