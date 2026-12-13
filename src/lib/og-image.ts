@@ -10,6 +10,7 @@ const sections: Record<string, string> = {
   blocks: "Blocks",
   "getting-started": "Getting Started",
   contributing: "Contributing",
+  ask: "Ask AI",
 }
 
 /** "/examples/basic-table" -> "examples/basic-table" */

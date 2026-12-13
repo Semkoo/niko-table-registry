@@ -47,6 +47,7 @@ export const BUDGET = {
   exampleChars: 1200,
 } as const
 
+const MIN_EXAMPLE_SCORE = 15
 const DEFAULT_SKILL = "niko-table-setup"
 const ROUTER_SKILL = "niko-table-best-practices" // only points to the others
 
@@ -160,9 +161,12 @@ export function createRouter(bundle: AiBundle) {
       .slice(0, BUDGET.docChunks)
       .map(r => docById.get(String(r.id)))
       .filter((d): d is BundleDoc => !!d)
-    const example = exampleById.get(
-      String(exampleIndex.search(question)[0]?.id),
-    )
+    // A weak match would show an unrelated example ("install with radix" scored 3.6), so it needs a real score.
+    const hit = exampleIndex.search(question)[0]
+    const example =
+      hit && hit.score >= MIN_EXAMPLE_SCORE
+        ? exampleById.get(String(hit.id))
+        : undefined
 
     const rules = skill ? skillRules(skill, question) : ""
     const docText = docs

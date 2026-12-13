@@ -27,7 +27,15 @@ export const GET: APIRoute = async ({ site }) => {
       description,
     })),
   ]
-  const more = [...pages.values()].filter(page => !listed.has(page.path))
+  const more = [
+    ...[...pages.values()].filter(page => !listed.has(page.path)),
+    {
+      path: "/ask",
+      title: "Ask the docs",
+      description:
+        "An AI assistant that runs in your browser and answers from these docs.",
+    },
+  ]
 
   const text = `# Niko Table
 

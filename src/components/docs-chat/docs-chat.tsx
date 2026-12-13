@@ -422,7 +422,13 @@ export function ChatMessages() {
 
 export function ChatForm() {
   const { ask, stop, busy } = useChat()
-  const [input, setInput] = useState("")
+  // /ask?q=... fills the box (a shared link or a browser search shortcut); the reader still presses Ask.
+  const [input, setInput] = useState(() =>
+    (new URLSearchParams(window.location.search).get("q") ?? "").slice(
+      0,
+      MAX_QUESTION_CHARS,
+    ),
+  )
   return (
     <form
       className="sticky bottom-0 z-10 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"

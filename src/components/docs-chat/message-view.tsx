@@ -232,7 +232,10 @@ export const MessageItem = memo(function MessageItem({
       )}
       {splitMessage(message.content).map((part, i) =>
         part.type === "code" ? (
-          <CodeBlock key={i} lang={part.lang} code={part.code} />
+          // With a verified example below, the model's own snippet only adds a second, less reliable version.
+          message.example ? null : (
+            <CodeBlock key={i} lang={part.lang} code={part.code} />
+          )
         ) : (
           <Prose key={i} text={part.text} />
         ),

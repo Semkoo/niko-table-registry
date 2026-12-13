@@ -12,6 +12,12 @@ import {
   pageForFile,
 } from "../../../scripts/sitemap-lastmod.mjs"
 
+it("maps the /ask page and its sources to /ask for lastmod", () => {
+  expect(pageForFile("src/pages/ask.astro")).toBe("/ask")
+  expect(pageForFile("src/lib/docs-chat/router.ts")).toBe("/ask")
+  expect(pageForFile("src/components/docs-chat/docs-chat.tsx")).toBe("/ask")
+})
+
 describe("mdxToMarkdown", () => {
   it("drops imports, exports and tags but keeps their text", () => {
     const body = [
