@@ -1,19 +1,34 @@
 import { memo, useEffect, useState } from "react"
-import { CheckIcon, CopyIcon, LinkIcon, Loader2Icon } from "lucide-react"
+import {
+  BugIcon,
+  CheckIcon,
+  CopyIcon,
+  FlagIcon,
+  LightbulbIcon,
+  LinkIcon,
+  Loader2Icon,
+  RotateCwIcon,
+  TriangleAlertIcon,
+} from "lucide-react"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
 import {
   EXAMPLE_MODULES,
   exampleFile,
 } from "@/components/markdown/live-preview/preview-modules"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { GITHUB_REPO_URL } from "@/data/env"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { cn } from "@/lib/utils"
+import { issueUrl, type IssueKind } from "@/lib/docs-chat/feedback"
 import {
   copyTarget,
   parseBlocks,
   parseInline,
+  proseOnly,
+  EXAMPLE_INTRO,
   splitMessage,
   type ChatMessage,
 } from "@/lib/docs-chat/message"
@@ -58,7 +73,7 @@ function Prose({ text }: { text: string }) {
         ))}
       </ul>
     ) : (
-      <ol key={i} className="list-decimal space-y-1 pl-5">
+      <ol key={i} start={b.start} className="list-decimal space-y-1 pl-5">
         {b.items.map((t, j) => (
           <li key={j} className="break-words">
             <Inline text={t} />
@@ -360,6 +375,107 @@ export function CopyPromptButton({
   )
 }
 
+/** Opens GitHub's issue form with the question filled in. `ph-no-capture` keeps the question out of analytics. */
+function IssueLink({
+  kind,
+  message,
+  details,
+  label,
+  className,
+  children,
+}: {
+  kind: IssueKind
+  message: ChatMessage
+  /** What the reader wrote in the feedback box. */
+  details?: string
+  /** Names the link when it shows only an icon. */
+  label?: string
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <a
+      href={issueUrl(GITHUB_REPO_URL, kind, {
+        question: message.question ?? "",
+        answer: message.feedback ? undefined : message.content,
+        details,
+      })}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      title={`${label ? `${label}. ` : ""}Opens GitHub in a new tab. Issues are public: check the text before you submit.`}
+      className={cn("ph-no-capture", className)}
+    >
+      {children}
+    </a>
+  )
+}
+
+/** The reader found a bug or has an idea: they write it here and it fills in the GitHub form. */
+function FeedbackForm({ message }: { message: ChatMessage }) {
+  const [details, setDetails] = useState("")
+  const className = buttonVariants({ variant: "outline", size: "sm" })
+  return (
+    <div className="flex flex-col gap-2">
+      <Textarea
+        value={details}
+        onChange={e => setDetails(e.target.value)}
+        maxLength={2000}
+        aria-label="Your bug or idea"
+        placeholder="What happened, or what would you like? For example: the date filter resets when I change page."
+        className="ph-no-capture min-h-24"
+      />
+      <div className="flex flex-wrap gap-2">
+        <IssueLink
+          kind="bug"
+          message={message}
+          details={details}
+          className={className}
+        >
+          <BugIcon />
+          Report a bug
+        </IssueLink>
+        <IssueLink
+          kind="feature"
+          message={message}
+          details={details}
+          className={className}
+        >
+          <LightbulbIcon />
+          Suggest a feature
+        </IssueLink>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Opens GitHub with your text filled in. You check it and submit it there,
+        and it is public.
+      </p>
+    </div>
+  )
+}
+
+/** A small model can make names up. These are checked against the docs and the source. */
+function InventedWarning({ names }: { names: string[] }) {
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-md border border-destructive/40 p-3 text-xs"
+    >
+      <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
+      <span className="min-w-0 break-words">
+        Do not copy this answer as is. The model made up{" "}
+        {names.map((n, i) => (
+          <span key={n}>
+            {i > 0 && ", "}
+            <code className="rounded bg-muted px-1 py-0.5 break-all">{n}</code>
+          </span>
+        ))}
+        . Niko Table has nothing with{" "}
+        {names.length === 1 ? "that name" : "those names"}.
+      </span>
+    </p>
+  )
+}
+
 /** One chat turn. Memoized: while an answer streams, only its own item re-renders. */
 export const MessageItem = memo(function MessageItem({
   message,
@@ -381,7 +497,12 @@ export const MessageItem = memo(function MessageItem({
       </li>
     )
   }
-  const waiting = streaming && !message.content
+  // A verified example below replaces the model's own, less reliable code.
+  const content =
+    message.example && message.content
+      ? proseOnly(message.content) || (streaming ? "" : EXAMPLE_INTRO)
+      : message.content
+  const waiting = streaming && !content
   return (
     <li className="flex min-w-0 flex-col gap-4 text-sm leading-relaxed">
       {message.sources?.length ? <Sources sources={message.sources} /> : null}
@@ -393,17 +514,15 @@ export const MessageItem = memo(function MessageItem({
         />
       )}
       {waiting && <AnswerSkeleton />}
-      {splitMessage(message.content).map((part, i) =>
+      {message.invented && <InventedWarning names={message.invented} />}
+      {splitMessage(content).map((part, i) =>
         part.type === "code" ? (
-          // With a verified example below, the model's own snippet only adds a second, less reliable version.
-          message.example ? null : (
-            <CodeBlock key={i} lang={part.lang} code={part.code} />
-          )
+          <CodeBlock key={i} lang={part.lang} code={part.code} />
         ) : (
           <Prose key={i} text={part.text} />
         ),
       )}
-      {streaming && message.content && (
+      {streaming && content && (
         <span
           aria-hidden
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
@@ -412,22 +531,38 @@ export const MessageItem = memo(function MessageItem({
       {message.example && (
         <ExampleCard example={message.example} ready={!streaming} />
       )}
-      {!streaming && message.content && (
-        <div className="flex gap-1">
+      {message.feedback && <FeedbackForm message={message} />}
+      {!streaming && message.content && !message.feedback && (
+        <div className="-ml-1.5 flex items-center gap-0.5 text-muted-foreground">
           <Button
-            size="xs"
+            size="icon-sm"
             variant="ghost"
-            onClick={() => copyToClipboard(message.content)}
+            onClick={() => copyToClipboard(content)}
+            aria-label={isCopied ? "Copied" : "Copy answer"}
+            title="Copy answer"
           >
             {isCopied ? <CheckIcon /> : <CopyIcon />}
-            {isCopied ? "Copied" : "Copy answer"}
           </Button>
-          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
           {onRegenerate && (
-            <Button size="xs" variant="ghost" onClick={onRegenerate}>
-              Regenerate
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={onRegenerate}
+              aria-label="Regenerate"
+              title="Regenerate"
+            >
+              <RotateCwIcon />
             </Button>
           )}
+          <IssueLink
+            kind="bug"
+            message={message}
+            label="Report a problem"
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+          >
+            <FlagIcon />
+          </IssueLink>
+          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
         </div>
       )}
     </li>
