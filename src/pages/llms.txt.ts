@@ -58,7 +58,7 @@ npx shadcn@latest add @niko-table/data-table-grid
 
 The CLI reads \`style\` in \`components.json\` and installs the matching build: Base UI (\`base-*\`, the default), Radix UI (\`new-york\`, \`radix-*\`), React Aria (\`aria-*\`) or UI SDK (\`ui-sdk-*\`, experimental). shadcn's old \`default\` style is not supported: set \`"style": "new-york"\` and re-add \`button\`, \`select\` and \`dropdown-menu\` with \`--overwrite\`.
 
-Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base. No install has an \`adapters/\` folder.
+Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base.
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 
