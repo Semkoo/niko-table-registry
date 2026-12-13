@@ -15,6 +15,33 @@ export const MODEL_SIZE = "~1.1 GB"
 export const supportsWebGPU = () =>
   typeof navigator !== "undefined" && "gpu" in navigator
 
+/**
+ * Can this device plausibly hold the model (~2.2 GB of GPU memory)? Asked before any
+ * download, so a weak phone gets the docs search instead of a 1 GB download that then dies.
+ * shortcut: the browser reports limits, not free memory, so some weak devices still pass
+ * (the answer's retry message covers them); tune the numbers when real devices report back.
+ */
+export async function canRunModel(): Promise<boolean> {
+  if (!supportsWebGPU()) return false
+  try {
+    const adapter = await navigator.gpu.requestAdapter({
+      powerPreference: "high-performance", // the adapter web-llm picks
+    })
+    if (!adapter) return false
+    const GIB = 1024 ** 3
+    const { maxBufferSize, maxStorageBufferBindingSize } = adapter.limits
+    // deviceMemory (Chrome only) is rounded GB of RAM; under 4 cannot spare 2 GB for the GPU.
+    const ram = (navigator as { deviceMemory?: number }).deviceMemory
+    return (
+      maxBufferSize >= GIB &&
+      maxStorageBufferBindingSize >= GIB &&
+      (ram ?? 8) >= 4
+    )
+  } catch {
+    return false
+  }
+}
+
 export const isModelCached = () => hasModelInCache(MODEL_ID).catch(() => false)
 
 export interface Engine {
