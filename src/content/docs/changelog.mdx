@@ -117,6 +117,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Weak phones get the docs search, not a download that fails.** Ask AI checks the device first ([Ask AI](/ask)).
 - **The Ask AI chat recovers when a phone drops the model.** It now says so and the retry button starts the model again ([Ask AI](/ask)).
 - **All four agent skills install again.** `npx skills add` was skipping `niko-table-best-practices` ([skills](/getting-started/skills)).
 - **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
