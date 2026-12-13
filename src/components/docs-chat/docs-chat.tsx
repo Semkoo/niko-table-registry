@@ -107,6 +107,8 @@ export function DocsChat({ children }: { children: ReactNode }) {
   const starting = useRef<Promise<Engine | null> | null>(null)
   const startAbort = useRef<AbortController | null>(null)
   const stopped = useRef(false)
+  // Once the model has run it is cached, so a retry after a GPU loss downloads nothing.
+  const wasReady = useRef(false)
 
   const startModel = useCallback(() => {
     if (engine.current) return Promise.resolve(engine.current)
@@ -120,6 +122,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
     }, ctl.signal)
       .then(e => {
         engine.current = e
+        wasReady.current = true
         setStatus("ready")
         return e
       })
@@ -206,7 +209,10 @@ export function DocsChat({ children }: { children: ReactNode }) {
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
-      if (feedback || !router.isOnTopic(q, !!engine.current)) {
+      if (
+        feedback ||
+        !router.isOnTopic(q, !!engine.current || wasReady.current)
+      ) {
         setMessages([
           ...history,
           {
@@ -340,8 +346,20 @@ export function DocsChat({ children }: { children: ReactNode }) {
           example: routed?.example,
           sources: routed?.docs,
         })
+        const reason = String((err as Error)?.message ?? err)
+        // The GPU was lost (phones do this when memory runs low or the tab sleeps):
+        // drop the dead model so the retry button starts a fresh one.
+        const gpuLost = /disposed|device.*lost/i.test(reason)
+        if (gpuLost) {
+          engine.current?.dispose()
+          engine.current = null
+          starting.current = null
+          setStatus("idle")
+        }
         patch(
-          `${text}\n\nSomething went wrong: ${String((err as Error)?.message ?? err)}`.trim(),
+          gpuLost
+            ? `${text}\n\nThe model stopped, usually because the phone ran low on graphics memory or the tab went to sleep. Tap the retry button to start it again.`.trim()
+            : `${text}\n\nSomething went wrong: ${reason}`.trim(),
         )
       } finally {
         setBusy(false)
