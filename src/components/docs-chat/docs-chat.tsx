@@ -32,11 +32,14 @@ import {
   type Engine,
 } from "@/lib/docs-chat/engine"
 import { GITHUB_REPO_URL } from "@/data/env"
+import { captureEvent } from "@/lib/analytics"
+import { answerEvent, type Outcome } from "@/lib/docs-chat/answer-event"
 import { feedbackReply } from "@/lib/docs-chat/feedback"
 import {
   inventedNames,
   isLooping,
   proseOnly,
+  startsCode,
   EXAMPLE_INTRO,
   trimLoop,
   type ChatMessage,
@@ -47,7 +50,7 @@ import {
   STARTERS,
   clip,
   createRouter,
-  forShownExample,
+  forOurModel,
   loadBundle,
 } from "@/lib/docs-chat/router"
 
@@ -186,17 +189,24 @@ export function DocsChat({ children }: { children: ReactNode }) {
       const prior = base.filter(m => m.content)
       const history = [...prior, { role: "user" as const, content: q }]
       setMessages([...history, { role: "assistant", content: "" }])
+      const track = (
+        outcome: Outcome,
+        answer: Parameters<typeof answerEvent>[1] = {},
+        invented: string[] = [],
+      ) =>
+        captureEvent(
+          "ask_ai_answered",
+          answerEvent(
+            outcome,
+            answer,
+            invented,
+            history.filter(m => m.role === "user").map(m => m.content),
+          ),
+        )
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
-      if (
-        feedback ||
-        !router.isOnTopic(
-          q,
-          // A refused question is not a conversation to follow up on.
-          prior.some(m => m.sources),
-        )
-      ) {
+      if (feedback || !router.isOnTopic(q, !!engine.current)) {
         setMessages([
           ...history,
           {
@@ -206,6 +216,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
             feedback,
           },
         ])
+        track(feedback ? "feedback" : "refused")
         setBusy(false)
         return
       }
@@ -214,6 +225,8 @@ export function DocsChat({ children }: { children: ReactNode }) {
         setMessages(m => [...m.slice(0, -1), { ...m[m.length - 1], content }])
       let frame = 0
       let text = ""
+      let looped = false
+      let routed: ReturnType<typeof router.route> | undefined
       try {
         // A short follow-up ("and with sorting?") has no topic: search with the question before it.
         const lastQuestion = [...prior]
@@ -224,14 +237,18 @@ export function DocsChat({ children }: { children: ReactNode }) {
           lastQuestion && q.split(/\s+/).length < 6 && !router.route(q).example
             ? `${lastQuestion} ${q}`
             : q
-        const {
-          system,
-          user: routed,
-          docs,
-          example,
-          skill,
-        } = router.route(query)
-        const user = routed.replace(/QUESTION: .*$/s, () => `QUESTION: ${q}`)
+        routed = router.route(query)
+        const { system, docs, skill } = routed
+        // "thanks!" after an example finds that example again: once is enough.
+        const example =
+          query !== q &&
+          prior.some(m => m.example?.demo === routed?.example?.demo)
+            ? undefined
+            : routed.example
+        const user = routed.user.replace(
+          /QUESTION: .*$/s,
+          () => `QUESTION: ${q}`,
+        )
         // Sources show at once, before the model has said a word.
         setMessages([
           ...history,
@@ -251,6 +268,9 @@ export function DocsChat({ children }: { children: ReactNode }) {
               title: example.title,
               url: example.url,
               install: example.install,
+              key: example.part
+                ? { heading: example.part, code: example.code }
+                : undefined,
             },
           },
         ])
@@ -259,6 +279,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
         if (stopped.current) {
           // Stop was pressed while the model was starting.
           patch("(stopped)")
+          track("stopped", { skill, example, sources: docs })
           return
         }
         const recent = prior.slice(-2).map(m => ({
@@ -267,12 +288,15 @@ export function DocsChat({ children }: { children: ReactNode }) {
           content: clip(proseOnly(m.content), 400).replace(/\n\.\.\.$/, ""),
         }))
         for await (const chunk of streamAnswer(e, {
-          ...(example ? forShownExample({ system, user }) : { system, user }),
+          ...forOurModel(
+            { system, user },
+            { example: !!example, onTopic: router.isOnTopic(q) },
+          ),
           // A question that stands alone does better without the last answer to copy from.
           history: example && query === q ? [] : recent,
         })) {
           text += chunk
-          if (example && /(?<!\S)```[^`\n]*\n/.test(text) && proseOnly(text)) {
+          if (example && startsCode(text) && proseOnly(text)) {
             // The example has the real code: stop before the model writes its own.
             void e.mlc.interruptGenerate()
             text = proseOnly(text)
@@ -282,6 +306,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
             // Stuck repeating itself: stop the model and keep the good part.
             void e.mlc.interruptGenerate()
             text = `${trimLoop(text)}\n\n…`
+            looped = true
             break
           }
           // One React update per frame, not per token.
@@ -303,8 +328,18 @@ export function DocsChat({ children }: { children: ReactNode }) {
             ...m.slice(0, -1),
             { ...m[m.length - 1], invented },
           ])
+        track(
+          looped ? "looped" : stopped.current ? "stopped" : "answered",
+          { skill, example, sources: docs },
+          invented,
+        )
       } catch (err) {
         cancelAnimationFrame(frame)
+        track(engine.current ? "failed" : "no_model", {
+          skill: routed?.skill,
+          example: routed?.example,
+          sources: routed?.docs,
+        })
         patch(
           `${text}\n\nSomething went wrong: ${String((err as Error)?.message ?? err)}`.trim(),
         )
@@ -459,9 +494,6 @@ export function ChatFollowUps() {
     return null
   return (
     <div className="flex flex-col gap-1 text-sm motion-safe:animate-in motion-safe:fade-in-0">
-      <p className="leading-relaxed">
-        {last.skill ? "What do you want to add next?" : "Try one of these:"}
-      </p>
       <ul aria-label="Follow-up questions" className="divide-y">
         {questions.map(q => (
           <li key={q}>

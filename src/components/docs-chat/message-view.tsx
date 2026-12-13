@@ -528,6 +528,15 @@ export const MessageItem = memo(function MessageItem({
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
         />
       )}
+      {message.example?.key && (
+        <section
+          aria-label={message.example.key.heading}
+          className="flex min-w-0 flex-col gap-2"
+        >
+          <p className="text-xs font-medium">{message.example.key.heading}</p>
+          <CodeBlock lang="tsx" code={message.example.key.code} />
+        </section>
+      )}
       {message.example && (
         <ExampleCard example={message.example} ready={!streaming} />
       )}
