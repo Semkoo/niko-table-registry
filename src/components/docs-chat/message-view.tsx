@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from "react"
-import { CheckIcon, CopyIcon, Loader2Icon } from "lucide-react"
+import { CheckIcon, CopyIcon, LinkIcon, Loader2Icon } from "lucide-react"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
 import {
   EXAMPLE_MODULES,
@@ -214,10 +214,13 @@ function Sources({
         <li key={s.url + s.heading} className="min-w-0">
           <a
             href={s.url}
-            className="block max-w-full truncate rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {s.title}
-            {s.heading ? `: ${s.heading}` : ""}
+            <LinkIcon className="size-3 shrink-0" aria-hidden />
+            <span className="truncate">
+              {s.title}
+              {s.heading ? `: ${s.heading}` : ""}
+            </span>
           </a>
         </li>
       ))}
