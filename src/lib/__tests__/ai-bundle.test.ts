@@ -86,6 +86,12 @@ describe("ai-bundle", () => {
     )
     expect(bundle.docs.length).toBeGreaterThan(100)
     expect(bundle.examples.length).toBeGreaterThan(20)
+    const faceted = bundle.examples.find(
+      (e: { id: string }) => e.id === "niko-table/faceted",
+    )
+    expect(faceted?.install).toMatch(
+      /^npx shadcn@latest add @niko-table\/data-table /,
+    )
     expect(JSON.stringify(bundle).length).toBeLessThan(MAX_BYTES)
     // No MDX import lines or component tags leak into the text.
     for (const d of bundle.docs as { text: string }[]) {

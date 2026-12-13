@@ -227,7 +227,7 @@ export function buildBundle() {
     })
 
   const docs = []
-  const demoPages = new Map() // demo id -> { title, url }
+  const demoPages = new Map() // demo id -> { title, url, install }
   for (const file of walk(DOCS_DIR).filter(f => /\.mdx?$/.test(f))) {
     const slug = relative(DOCS_DIR, file)
       .replace(/\.mdx?$/, "")
@@ -236,7 +236,12 @@ export function buildBundle() {
     const { data, body } = parseFrontmatter(readFileSync(file, "utf8"))
     const url = `/${slug}`
     for (const m of body.matchAll(/demo="([^"]+)"/g)) {
-      if (!demoPages.has(m[1])) demoPages.set(m[1], { title: data.title, url })
+      // The page's own `shadcn add @niko-table/...` line: exact, so the model never has to write one.
+      const install = body.match(
+        /command="(shadcn@latest add @niko-table[^"]*)"/,
+      )?.[1]
+      if (!demoPages.has(m[1]))
+        demoPages.set(m[1], { title: data.title, url, install })
     }
     const chunks = chunkDoc(cleanMdx(body))
     chunks
@@ -269,6 +274,7 @@ export function buildBundle() {
       demo: `niko-table/${basename(file, ".tsx")}`, // the file that exists (`-state` or not): what a live preview renders
       title: page.title,
       url: page.url,
+      install: page.install ? `npx ${page.install}` : "",
       code,
     })
   }

@@ -9,6 +9,11 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
+- **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer from the Niko Table docs. It runs 100% in your browser, with no server and no account.
+  - Every answer shows the docs it used, a live example with its code, and the exact install command.
+  - Copy the prompt to use the same context in ChatGPT, Claude or any other AI.
+  - It only answers questions about Niko Table and Niko Grid.
+  - The first visit downloads a model of about 1.1 GB, which your browser keeps. Browsers without WebGPU get docs search instead.
 - **Agent skill split into three.** The [skill](/getting-started/skills) now has focused parts for setup, server-side data with nuqs, and the editable grid.
   - Your agent loads only what the task needs.
   - `niko-table-best-practices` stays as the entry point, so existing installs keep working.

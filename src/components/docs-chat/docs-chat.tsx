@@ -12,7 +12,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { MessageItem } from "@/components/docs-chat/message-view"
+import {
+  CopyPromptButton,
+  MessageItem,
+} from "@/components/docs-chat/message-view"
 import {
   MODEL_SIZE,
   isModelCached,
@@ -179,13 +182,15 @@ export function DocsChat({ children }: { children: ReactNode }) {
           .find(m => m.role === "user")?.content
         const query =
           q.split(/\s+/).length < 6 && lastQuestion ? `${lastQuestion} ${q}` : q
-        const { system, user, docs, example } = router.route(query)
+        const { system, user: routed, docs, example } = router.route(query)
+        const user = routed.replace(/QUESTION: .*$/s, `QUESTION: ${q}`)
         // Sources show at once, before the model has said a word.
         setMessages([
           ...history,
           {
             role: "assistant",
             content: "",
+            prompt: `${system}\n\n${user}`,
             sources: docs.map(d => ({
               title: d.title,
               heading: d.heading,
@@ -195,6 +200,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
               demo: example.demo,
               title: example.title,
               url: example.url,
+              install: example.install,
             },
           },
         ])
@@ -205,7 +211,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
           .map(m => ({ role: m.role, content: clip(m.content, 400) }))
         for await (const chunk of streamAnswer(e, {
           system,
-          user: user.replace(/QUESTION: .*$/s, `QUESTION: ${q}`),
+          user,
           history: recent,
         })) {
           text += chunk
@@ -468,6 +474,14 @@ export function ChatDocsSearch() {
         placeholder="Search the docs"
         aria-label="Search the docs"
       />
+      {results.length > 0 && router && (
+        <CopyPromptButton
+          prompt={() => {
+            const r = router.route(query)
+            return `${r.system}\n\n${r.user}`
+          }}
+        />
+      )}
       <ul className="flex flex-col gap-2">
         {results.map(d => (
           <li key={d.id} className="min-w-0 rounded-md border p-3">

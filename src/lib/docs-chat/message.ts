@@ -45,10 +45,12 @@ export interface Source {
 export interface ChatMessage {
   role: "user" | "assistant"
   content: string
+  /** The full prompt the model got (rules + docs + question): paste it into any other AI. */
+  prompt?: string
   /** The doc pages the answer was built from; known before the first token. */
   sources?: Source[]
   /** The docs example that best fits the question: shown as a live preview plus its code. */
-  example?: { demo: string; title: string; url: string }
+  example?: { demo: string; title: string; url: string; install: string }
 }
 
 export type Block =

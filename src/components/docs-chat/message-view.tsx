@@ -131,6 +131,7 @@ function ExampleCard({
           Open in docs
         </a>
       </div>
+      {example.install && <CodeBlock lang="bash" code={example.install} />}
       <Tabs defaultValue="preview">
         <TabsList>
           <TabsTrigger value="preview">Preview</TabsTrigger>
@@ -175,6 +176,28 @@ function Sources({
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Copies the full prompt (rules, docs, question) so it can go to any other AI. */
+export function CopyPromptButton({
+  prompt,
+}: {
+  prompt: string | (() => string)
+}) {
+  const { isCopied, copyToClipboard } = useCopyToClipboard()
+  return (
+    <Button
+      size="xs"
+      variant="ghost"
+      onClick={() =>
+        copyToClipboard(typeof prompt === "function" ? prompt() : prompt)
+      }
+      title="Copy the question with the matching docs, to paste into ChatGPT, Claude or any AI"
+    >
+      {isCopied ? <CheckIcon /> : <CopyIcon />}
+      {isCopied ? "Copied" : "Copy prompt"}
+    </Button>
   )
 }
 
@@ -233,6 +256,7 @@ export const MessageItem = memo(function MessageItem({
             {isCopied ? <CheckIcon /> : <CopyIcon />}
             {isCopied ? "Copied" : "Copy answer"}
           </Button>
+          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
           {onRegenerate && (
             <Button size="xs" variant="ghost" onClick={onRegenerate}>
               Regenerate

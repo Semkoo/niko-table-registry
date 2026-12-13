@@ -27,6 +27,8 @@ export interface BundleDoc {
 export interface BundleExample {
   id: string
   demo: string
+  /** `npx shadcn@latest add @niko-table/...` for this example's page, or "". */
+  install: string
   title: string
   url: string
   code: string
