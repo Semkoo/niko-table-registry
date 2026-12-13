@@ -3,9 +3,11 @@ import {
   BugIcon,
   CheckIcon,
   CopyIcon,
+  FlagIcon,
   LightbulbIcon,
   LinkIcon,
   Loader2Icon,
+  RotateCwIcon,
   TriangleAlertIcon,
 } from "lucide-react"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
@@ -25,6 +27,8 @@ import {
   copyTarget,
   parseBlocks,
   parseInline,
+  proseOnly,
+  EXAMPLE_INTRO,
   splitMessage,
   type ChatMessage,
 } from "@/lib/docs-chat/message"
@@ -69,7 +73,7 @@ function Prose({ text }: { text: string }) {
         ))}
       </ul>
     ) : (
-      <ol key={i} className="list-decimal space-y-1 pl-5">
+      <ol key={i} start={b.start} className="list-decimal space-y-1 pl-5">
         {b.items.map((t, j) => (
           <li key={j} className="break-words">
             <Inline text={t} />
@@ -376,6 +380,7 @@ function IssueLink({
   kind,
   message,
   details,
+  label,
   className,
   children,
 }: {
@@ -383,6 +388,8 @@ function IssueLink({
   message: ChatMessage
   /** What the reader wrote in the feedback box. */
   details?: string
+  /** Names the link when it shows only an icon. */
+  label?: string
   className?: string
   children: React.ReactNode
 }) {
@@ -395,7 +402,8 @@ function IssueLink({
       })}
       target="_blank"
       rel="noreferrer"
-      title="Opens GitHub in a new tab. Issues are public: check the text before you submit."
+      aria-label={label}
+      title={`${label ? `${label}. ` : ""}Opens GitHub in a new tab. Issues are public: check the text before you submit.`}
       className={cn("ph-no-capture", className)}
     >
       {children}
@@ -489,7 +497,12 @@ export const MessageItem = memo(function MessageItem({
       </li>
     )
   }
-  const waiting = streaming && !message.content
+  // A verified example below replaces the model's own, less reliable code.
+  const content =
+    message.example && message.content
+      ? proseOnly(message.content) || (streaming ? "" : EXAMPLE_INTRO)
+      : message.content
+  const waiting = streaming && !content
   return (
     <li className="flex min-w-0 flex-col gap-4 text-sm leading-relaxed">
       {message.sources?.length ? <Sources sources={message.sources} /> : null}
@@ -502,17 +515,14 @@ export const MessageItem = memo(function MessageItem({
       )}
       {waiting && <AnswerSkeleton />}
       {message.invented && <InventedWarning names={message.invented} />}
-      {splitMessage(message.content).map((part, i) =>
+      {splitMessage(content).map((part, i) =>
         part.type === "code" ? (
-          // With a verified example below, the model's own snippet only adds a second, less reliable version.
-          message.example ? null : (
-            <CodeBlock key={i} lang={part.lang} code={part.code} />
-          )
+          <CodeBlock key={i} lang={part.lang} code={part.code} />
         ) : (
           <Prose key={i} text={part.text} />
         ),
       )}
-      {streaming && message.content && (
+      {streaming && content && (
         <span
           aria-hidden
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
@@ -523,29 +533,36 @@ export const MessageItem = memo(function MessageItem({
       )}
       {message.feedback && <FeedbackForm message={message} />}
       {!streaming && message.content && !message.feedback && (
-        <div className="flex flex-wrap gap-1">
+        <div className="-ml-1.5 flex items-center gap-0.5 text-muted-foreground">
           <Button
-            size="xs"
+            size="icon-sm"
             variant="ghost"
-            onClick={() => copyToClipboard(message.content)}
+            onClick={() => copyToClipboard(content)}
+            aria-label={isCopied ? "Copied" : "Copy answer"}
+            title="Copy answer"
           >
             {isCopied ? <CheckIcon /> : <CopyIcon />}
-            {isCopied ? "Copied" : "Copy answer"}
           </Button>
-          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
           {onRegenerate && (
-            <Button size="xs" variant="ghost" onClick={onRegenerate}>
-              Regenerate
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={onRegenerate}
+              aria-label="Regenerate"
+              title="Regenerate"
+            >
+              <RotateCwIcon />
             </Button>
           )}
           <IssueLink
             kind="bug"
             message={message}
-            className={buttonVariants({ variant: "ghost", size: "xs" })}
+            label="Report a problem"
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
           >
-            <BugIcon />
-            Report a problem
+            <FlagIcon />
           </IssueLink>
+          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
         </div>
       )}
     </li>

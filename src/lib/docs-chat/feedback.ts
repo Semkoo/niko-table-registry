@@ -41,8 +41,10 @@ export function issueUrl(
 }
 
 export const feedbackReply = (repo: string) =>
-  `Found a problem, or have an idea? Please tell us, it makes Niko Table better.
+  `Tell us about it. Your report makes Niko Table better.
 
-I only read the docs, so I cannot check the code or list bugs myself. Write it below and I will fill in a GitHub issue for you, or look at the [open issues](${repo}/issues) first.
+1. Look at the [open issues](${repo}/issues) to see if it is already there.
+2. Write what happened, or your idea, in the box below.
+3. Press a button. GitHub opens with your text filled in, and you submit it there.
 
-Is something in your own table not working? Describe it here (for example "my filters reset when I change page") and I will look in the docs.`
+I only read the docs, so I cannot list bugs myself. If your own table is not working, tell me what it does (for example "my filters reset when I change page") and I will look in the docs.`

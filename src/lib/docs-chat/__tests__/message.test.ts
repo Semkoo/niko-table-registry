@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 import {
+  inventedNames,
   isLooping,
   trimLoop,
   copyTarget,
   parseBlocks,
   parseInline,
+  proseOnly,
   splitMessage,
 } from "../message"
 
@@ -109,4 +111,37 @@ describe("review fixes", () => {
     expect(out.startsWith(prefix)).toBe(true)
     expect(out.endsWith("A,\nB,")).toBe(true)
   })
+})
+
+describe("proseOnly", () => {
+  it("stops at the first code block and drops the line that led to it", () => {
+    expect(
+      proseOnly(
+        "Set `meta.label`. Do it like this:\n\n```tsx\n<A />\n```\nMore",
+      ),
+    ).toBe("Set `meta.label`.")
+    expect(proseOnly("You need to:\n- Add X\n\nFor instance:\n```tsx")).toBe(
+      "You need to:\n- Add X",
+    )
+    expect(proseOnly("1. Import it:\n   ```tsx\n   import x")).toBe("")
+    expect(proseOnly("You need to:\n\n1. Import it:\n```tsx")).toBe("")
+    expect(proseOnly("No code here:")).toBe("No code here:")
+  })
+  it("keeps counting steps after a code block", () => {
+    expect(parseBlocks("2. Render it")).toMatchObject([{ start: 2 }])
+  })
+})
+
+it("shows no raw backticks inside bold text", () => {
+  expect(parseInline("**Add `X`**")).toEqual([{ type: "bold", text: "Add X" }])
+})
+
+it("flags an install name that is not in the registry", () => {
+  const known = new Set(["@niko-table/data-table"])
+  expect(
+    inventedNames(
+      "Install @niko-table/data-table, then `@niko-table/server-nuqs`.",
+      known,
+    ),
+  ).toEqual(["@niko-table/server-nuqs"])
 })

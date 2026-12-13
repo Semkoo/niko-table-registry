@@ -217,7 +217,8 @@ export function chunkDoc(body, max = CHUNK_CHARS) {
 
 /** Every exported name and file path of Niko Table, so the assistant can spot one the model made up. */
 function sourceNames() {
-  const names = new Set()
+  const registry = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"))
+  const names = new Set(registry.items.map(i => `@niko-table/${i.name}`))
   for (const file of walk(SOURCE_DIR).filter(f => /\.tsx?$/.test(f))) {
     names.add(relative(SOURCE_DIR, file).replace(/\.tsx?$/, ""))
     const code = readFileSync(file, "utf8")

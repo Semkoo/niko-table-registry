@@ -1,5 +1,6 @@
 import {
   ChatDocsSearch,
+  ChatFollowUps,
   ChatForm,
   ChatLoading,
   ChatMessages,
@@ -18,8 +19,9 @@ export function AskPage() {
           <ChatLoading />
           <ChatStarters />
           <ChatMessages />
+          <ChatFollowUps />
           <ChatForm />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-center text-xs text-muted-foreground">
             An in-browser model can be wrong. Check the docs before you ship.
           </p>
         </ChatWhen>

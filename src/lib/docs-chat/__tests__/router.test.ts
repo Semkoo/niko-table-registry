@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest"
 import { buildBundle } from "../../../../scripts/build-ai-bundle.mjs"
 import {
   BUDGET,
+  NEXT_MOVES,
+  STARTERS,
   SYSTEM_RULES,
   clip,
   createRouter,
+  forShownExample,
   type AiBundle,
 } from "../router"
 import { inventedNames } from "../message"
@@ -164,6 +167,13 @@ describe("feedback: the reader wants to report, or asks what is broken", () => {
     expect(router.isOnTopic("any other options?", true)).toBe(true)
     expect(router.isOnTopic("show me another simpler example", true)).toBe(true)
     expect(router.isOnTopic("write a poem about cats", true)).toBe(false)
+    expect(router.isOnTopic("another poem", true)).toBe(false)
+  })
+
+  it("answers a request for a recommendation instead of opening an issue", () => {
+    expect(router.isFeedback("Suggest a component for filtering")).toBe(false)
+    expect(router.isFeedback("can I request a new component")).toBe(true)
+    expect(router.isFeedback("can I suggest a feature")).toBe(true)
   })
 })
 
@@ -199,4 +209,53 @@ describe("invented names", () => {
       "```tsx\nconst DataTableProducts = () => <DataTableProducts />\n```\nUse `DropdownMenuItem` and `MyTable`."
     expect(inventedNames(own, router.known)).toEqual([])
   })
+})
+
+describe("next moves: an answer never ends at a dead end", () => {
+  const turn = (question: string) => {
+    const { skill, example } = router.route(question)
+    return { question, skill, example }
+  }
+
+  it("offers only questions the assistant answers", () => {
+    for (const q of [...STARTERS, ...NEXT_MOVES.table, ...NEXT_MOVES.grid]) {
+      expect(router.isOnTopic(q), q).toBe(true)
+      expect(router.isFeedback(q), q).toBe(false)
+      expect(router.route(q).docs.length, q).toBeGreaterThan(0)
+    }
+  })
+
+  it("stays with the table or the grid, and skips what was shown", () => {
+    const table = router.nextMoves([turn("Build a faceted filter table")])
+    expect(table).toHaveLength(3)
+    expect(table).not.toContain("Add faceted filters to the table")
+    expect(NEXT_MOVES.table).toEqual(expect.arrayContaining(table))
+    const grid = router.nextMoves([turn("Create an editable Niko Grid")])
+    expect(NEXT_MOVES.grid).toEqual(expect.arrayContaining(grid))
+  })
+
+  it("moves forward: a picked step is not offered again", () => {
+    const [first] = router.nextMoves([turn("Build a faceted filter table")])
+    const after = router.nextMoves([
+      turn("Build a faceted filter table"),
+      turn(first),
+    ])
+    expect(after).not.toContain(first)
+  })
+
+  it("offers the starters after a refusal", () => {
+    expect(router.nextMoves([{ question: "tell me a joke" }])).toEqual(STARTERS)
+  })
+})
+
+it("asks for no code when an example is on screen, and keeps the rest", () => {
+  const shown = forShownExample({
+    system: SYSTEM_RULES,
+    user: "DOCS:\nUse it:\n```tsx\n<A />\n```\n\nQUESTION: search",
+  })
+  expect(shown.system).toContain("write NO code")
+  expect(shown.system).not.toContain("Give one TypeScript snippet")
+  expect(shown.system).toContain("ONLY discuss Niko Table")
+  expect(shown.user).toContain("QUESTION: search")
+  expect(shown.user).not.toContain("<A />")
 })

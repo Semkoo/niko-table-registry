@@ -8,9 +8,16 @@ import {
   useState,
   type ReactNode,
 } from "react"
+import { ArrowUpIcon, CornerDownRightIcon, SquareIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group"
 import { Progress } from "@/components/ui/progress"
 import {
   CopyPromptButton,
@@ -29,14 +36,18 @@ import { feedbackReply } from "@/lib/docs-chat/feedback"
 import {
   inventedNames,
   isLooping,
+  proseOnly,
+  EXAMPLE_INTRO,
   trimLoop,
   type ChatMessage,
 } from "@/lib/docs-chat/message"
 import {
   MAX_QUESTION_CHARS,
   REFUSAL,
+  STARTERS,
   clip,
   createRouter,
+  forShownExample,
   loadBundle,
 } from "@/lib/docs-chat/router"
 
@@ -45,7 +56,7 @@ import {
  *
  *   <DocsChat>
  *     <ChatModelNotice /> <ChatLoading /> <ChatStarters />
- *     <ChatMessages /> <ChatForm />
+ *     <ChatMessages /> <ChatFollowUps /> <ChatForm />
  *     <ChatDocsSearch />        (shown instead when WebGPU is missing)
  *   </DocsChat>
  *
@@ -178,7 +189,14 @@ export function DocsChat({ children }: { children: ReactNode }) {
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
-      if (feedback || !router.isOnTopic(q, prior.length > 0)) {
+      if (
+        feedback ||
+        !router.isOnTopic(
+          q,
+          // A refused question is not a conversation to follow up on.
+          prior.some(m => m.sources),
+        )
+      ) {
         setMessages([
           ...history,
           {
@@ -201,9 +219,18 @@ export function DocsChat({ children }: { children: ReactNode }) {
         const lastQuestion = [...prior]
           .reverse()
           .find(m => m.role === "user")?.content
+        // "Add search to the table" is short too, but it matches an example on its own.
         const query =
-          q.split(/\s+/).length < 6 && lastQuestion ? `${lastQuestion} ${q}` : q
-        const { system, user: routed, docs, example } = router.route(query)
+          lastQuestion && q.split(/\s+/).length < 6 && !router.route(q).example
+            ? `${lastQuestion} ${q}`
+            : q
+        const {
+          system,
+          user: routed,
+          docs,
+          example,
+          skill,
+        } = router.route(query)
         const user = routed.replace(/QUESTION: .*$/s, () => `QUESTION: ${q}`)
         // Sources show at once, before the model has said a word.
         setMessages([
@@ -212,6 +239,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
             role: "assistant",
             content: "",
             question: q,
+            skill,
             prompt: `${system}\n\n${user}`,
             sources: docs.map(d => ({
               title: d.title,
@@ -233,15 +261,23 @@ export function DocsChat({ children }: { children: ReactNode }) {
           patch("(stopped)")
           return
         }
-        const recent = prior
-          .slice(-2)
-          .map(m => ({ role: m.role, content: clip(m.content, 400) }))
+        const recent = prior.slice(-2).map(m => ({
+          role: m.role,
+          // The model copies what it sees: no code, and no "..." from a cut answer.
+          content: clip(proseOnly(m.content), 400).replace(/\n\.\.\.$/, ""),
+        }))
         for await (const chunk of streamAnswer(e, {
-          system,
-          user,
-          history: recent,
+          ...(example ? forShownExample({ system, user }) : { system, user }),
+          // A question that stands alone does better without the last answer to copy from.
+          history: example && query === q ? [] : recent,
         })) {
           text += chunk
+          if (example && text.includes("```") && proseOnly(text)) {
+            // The example has the real code: stop before the model writes its own.
+            void e.mlc.interruptGenerate()
+            text = proseOnly(text)
+            break
+          }
           if (isLooping(text)) {
             // Stuck repeating itself: stop the model and keep the good part.
             void e.mlc.interruptGenerate()
@@ -258,9 +294,11 @@ export function DocsChat({ children }: { children: ReactNode }) {
         cancelAnimationFrame(frame)
         patch(text || (stopped.current ? "(stopped)" : "(no answer)"))
         // With an example, the model's own code is hidden: check only what the reader sees.
-        const visible = example ? text.replace(/```[\s\S]*?(```|$)/g, "") : text
+        const visible = example ? proseOnly(text) : text
         const invented = inventedNames(visible, router.known)
-        if (invented.length)
+        // The example is correct and on screen, so a wrong explanation is worth less than none.
+        if (invented.length && example) patch(EXAMPLE_INTRO)
+        else if (invented.length)
           setMessages(m => [
             ...m.slice(0, -1),
             { ...m[m.length - 1], invented },
@@ -383,12 +421,6 @@ export function ChatLoading() {
   )
 }
 
-const STARTERS = [
-  "Build a faceted filter table",
-  "Set up server-side pagination with Nuqs",
-  "Create an editable Niko Grid",
-]
-
 export function ChatStarters() {
   const { ask, busy, messages } = useChat()
   if (messages.length) return null
@@ -401,13 +433,50 @@ export function ChatStarters() {
             size="sm"
             disabled={busy}
             onClick={() => ask(q)}
-            className="h-auto py-1.5 text-left whitespace-normal"
+            className="h-auto rounded-full px-3 py-1.5 text-left whitespace-normal"
           >
             {q}
           </Button>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** After an answer, like ChatGPT and Google AI Mode: a closing question and plain follow-up lines to tap. */
+export function ChatFollowUps() {
+  const { ask, messages, busy, router } = useChat()
+  const last = messages.at(-1)
+  const questions = useMemo(
+    () =>
+      busy || !router
+        ? []
+        : router.nextMoves(messages.filter(m => m.role === "assistant")),
+    [busy, messages, router],
+  )
+  // The feedback reply already asks the reader to write something.
+  if (last?.role !== "assistant" || last.feedback || !questions.length)
+    return null
+  return (
+    <div className="flex flex-col gap-1 text-sm motion-safe:animate-in motion-safe:fade-in-0">
+      <p className="leading-relaxed">
+        {last.skill ? "What do you want to add next?" : "Try one of these:"}
+      </p>
+      <ul aria-label="Follow-up questions" className="divide-y">
+        {questions.map(q => (
+          <li key={q}>
+            <Button
+              variant="ghost"
+              onClick={() => ask(q)}
+              className="h-auto w-full justify-start gap-2 rounded-none px-1 py-3 text-left font-normal whitespace-normal text-muted-foreground hover:text-foreground"
+            >
+              <CornerDownRightIcon />
+              {q}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -460,7 +529,7 @@ export function ChatMessages() {
 }
 
 export function ChatForm() {
-  const { ask, stop, busy } = useChat()
+  const { ask, stop, busy, messages } = useChat()
   // /ask?q=... fills the box (a shared link or a browser search shortcut); the reader still presses Ask.
   const [input, setInput] = useState(() =>
     (new URLSearchParams(window.location.search).get("q") ?? "").slice(
@@ -470,7 +539,7 @@ export function ChatForm() {
   )
   return (
     <form
-      className="sticky bottom-0 z-30 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"
+      className="sticky bottom-0 z-30 -mx-1 bg-background/95 px-1 py-3 backdrop-blur"
       onSubmit={e => {
         e.preventDefault()
         if (busy) return // keep the draft: it cannot be sent until the answer ends
@@ -478,23 +547,42 @@ export function ChatForm() {
         setInput("")
       }}
     >
-      <Input
-        value={input}
-        onChange={e => setInput(e.target.value)}
-        placeholder="How do I add server-side pagination?"
-        aria-label="Ask about Niko Table"
-        maxLength={MAX_QUESTION_CHARS}
-        className="min-w-0 flex-1"
-      />
-      {busy ? (
-        <Button type="button" variant="outline" onClick={stop}>
-          Stop
-        </Button>
-      ) : (
-        <Button type="submit" disabled={!input.trim()}>
-          Ask
-        </Button>
-      )}
+      <InputGroup className="h-12 rounded-full">
+        <InputGroupInput
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          placeholder={
+            messages.length ? "Ask a follow-up" : "Ask about Niko Table"
+          }
+          aria-label="Ask about Niko Table"
+          maxLength={MAX_QUESTION_CHARS}
+          className="min-w-0 pl-4"
+        />
+        <InputGroupAddon align="inline-end">
+          {busy ? (
+            <InputGroupButton
+              variant="default"
+              size="icon-sm"
+              className="rounded-full"
+              onClick={stop}
+              aria-label="Stop"
+            >
+              <SquareIcon className="size-3 fill-current" />
+            </InputGroupButton>
+          ) : (
+            <InputGroupButton
+              type="submit"
+              variant="default"
+              size="icon-sm"
+              className="rounded-full"
+              disabled={!input.trim()}
+              aria-label="Ask"
+            >
+              <ArrowUpIcon />
+            </InputGroupButton>
+          )}
+        </InputGroupAddon>
+      </InputGroup>
     </form>
   )
 }

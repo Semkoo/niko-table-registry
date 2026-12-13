@@ -21,6 +21,27 @@ export function splitMessage(content: string): Part[] {
   return parts.filter(p => (p.type === "text" ? p.text.trim() : p.code))
 }
 
+/** Stands in for the model's words when they are only code, or name something that does not exist. */
+export const EXAMPLE_INTRO =
+  "Here is a working example. Change its data and columns to match yours."
+
+/** The answer up to its first code block, for when a real example is shown instead. "Do it like this:" would point at nothing, so it goes too. */
+export function proseOnly(content: string): string {
+  const code = content.indexOf("```")
+  if (code < 0) return content
+  // Dropping "1. Import it:" can leave "You need to:" hanging in turn.
+  let text = content.slice(0, code).trim()
+  for (let prev = ""; prev !== text;) {
+    prev = text
+    text = text
+      .replace(/(^|[.!?]\s+|\n)(?:(?![.!?]\s)[^\n])*:$/, "$1")
+      .trim()
+      .replace(/(^|\n)\s*(\d+\.|[-*])$/, "")
+      .trim()
+  }
+  return text
+}
+
 const SHELL = new Set(["bash", "sh", "shell", "zsh", "console", "terminal"])
 
 /** What the Copy button on a code block copies and how it is labelled. */
@@ -54,6 +75,8 @@ export interface ChatMessage {
   sources?: Source[]
   /** The docs example that best fits the question: shown as a live preview plus its code. */
   example?: { demo: string; title: string; url: string; install: string }
+  /** The skill that answered: decides which next steps to offer. */
+  skill?: string
   /** The question this answers: goes into a prefilled GitHub issue. */
   question?: string
   /** A bug or idea question: shows the issue buttons. */
@@ -79,9 +102,14 @@ export function inventedNames(text: string, known: Set<string>): string[] {
       if (name && !known.has(name)) bad.add(name)
     }
     // `@niko-table/x` is an install name, never an import path.
-    if (!known.has(m[2].replace(/^@\/components\/niko-table\//, "")))
+    if (
+      m[2].startsWith("@niko-table/") ||
+      !known.has(m[2].replace(/^@\/components\/niko-table\//, ""))
+    )
       bad.add(m[2])
   }
+  for (const [item] of text.matchAll(/@niko-table\/[a-z0-9]+(?:-[a-z0-9]+)*/g))
+    if (!known.has(item)) bad.add(item)
   const declared = new Set(
     [...text.matchAll(/\b(?:const|function|type|interface)\s+(\w+)/g)].map(
       m => m[1],
@@ -98,7 +126,9 @@ export function inventedNames(text: string, known: Set<string>): string[] {
 export type Block =
   | { type: "p"; text: string }
   | { type: "h"; text: string }
-  | { type: "ul" | "ol"; items: string[] }
+  | { type: "ul"; items: string[] }
+  /** `start`: steps split by a code block keep counting. */
+  | { type: "ol"; items: string[]; start: number }
 
 /** Prose (no code fences) to blocks: headings, lists, paragraphs. Safe on half-written text. */
 export function parseBlocks(text: string): Block[] {
@@ -121,7 +151,8 @@ export function parseBlocks(text: string): Block[] {
         const type = li[1] ? "ul" : "ol"
         const last = blocks.at(-1)
         if (last && last.type === type) last.items.push(li[3])
-        else blocks.push({ type, items: [li[3]] })
+        else if (li[1]) blocks.push({ type: "ul", items: [li[3]] })
+        else blocks.push({ type: "ol", items: [li[3]], start: Number(li[2]) })
       } else if (
         /^\s{2,}\S/.test(line) &&
         blocks.at(-1)?.type !== "p" &&
@@ -159,7 +190,7 @@ export function parseInline(text: string): Inline[] {
   )) {
     if (m.index > last) add({ type: "text", text: text.slice(last, m.index) })
     if (m[1]) add({ type: "code", text: m[1] })
-    else if (m[2]) add({ type: "bold", text: m[2] })
+    else if (m[2]) add({ type: "bold", text: m[2].replaceAll("`", "") })
     else if (SAFE_HREF.test(m[4])) add({ type: "link", text: m[3], href: m[4] })
     else add({ type: "text", text: m[0] })
     last = m.index + m[0].length
