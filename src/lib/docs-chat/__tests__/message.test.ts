@@ -7,6 +7,8 @@ import {
   parseBlocks,
   parseInline,
   proseOnly,
+  startsCode,
+  withoutThinking,
   splitMessage,
 } from "../message"
 
@@ -153,4 +155,38 @@ it("keeps a sentence with inline triple backticks: that is not a code block", ()
   expect(inventedNames(proseOnly(text), new Set())).toEqual([
     "DataTableMagicHeight",
   ])
+  const spaced = "Use ``` DataTable ``` for height.\nThen scroll."
+  expect(splitMessage(spaced)).toEqual([{ type: "text", text: spaced }])
+  expect(startsCode(spaced)).toBe(false)
+})
+
+it("finds a fence with a longer run, and one that ends a line", () => {
+  for (const fence of [
+    "See:\n\n````tsx\n<A />\n````",
+    "See: ```tsx\n<A />\n```",
+  ]) {
+    expect(startsCode(fence)).toBe(true)
+    expect(splitMessage(fence)[1]).toEqual({
+      type: "code",
+      lang: "tsx",
+      code: "<A />",
+    })
+    expect(proseOnly(`Add it. ${fence}`)).toBe("Add it.")
+  }
+})
+
+it("drops the thinking block, however it is cut into chunks", async () => {
+  const run = async (chunks: string[]) => {
+    async function* source() {
+      yield* chunks
+    }
+    let out = ""
+    for await (const c of withoutThinking(source())) out += c
+    return out
+  }
+  expect(
+    await run(["<thi", "nk>\n", "\n</think>", "\n\n", "Hi ", "there"]),
+  ).toBe("Hi there")
+  expect(await run(["<b", "> is fine"])).toBe("<b> is fine")
+  expect(await run(["No ", "tags"])).toBe("No tags")
 })

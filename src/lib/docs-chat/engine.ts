@@ -1,10 +1,15 @@
 import {
   CreateWebWorkerMLCEngine,
+  deleteModelAllInfoInCache,
   hasModelInCache,
+  type ChatCompletionChunk,
   type MLCEngineInterface,
 } from "@mlc-ai/web-llm"
+import { withoutThinking } from "./message"
 
-export const MODEL_ID = "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC"
+export const MODEL_ID = "Qwen3.5-2B-q4f16_1-MLC"
+/** The model before this one: its 880 MB is of no use once the new one runs. */
+const OLD_MODEL_ID = "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC"
 export const MODEL_SIZE = "~1.1 GB"
 
 export const supportsWebGPU = () =>
@@ -46,6 +51,9 @@ export async function startEngine(
       }),
       cancelled,
     ])
+    void hasModelInCache(OLD_MODEL_ID)
+      .then(old => (old ? deleteModelAllInfoInCache(OLD_MODEL_ID) : undefined))
+      .catch(() => {})
     return { mlc, dispose: () => worker.terminate() }
   } catch (error) {
     worker.terminate()
@@ -58,6 +66,13 @@ export interface Turn {
   content: string
 }
 
+async function* deltas(stream: AsyncIterable<ChatCompletionChunk>) {
+  for await (const chunk of stream) {
+    const delta = chunk.choices[0]?.delta?.content
+    if (delta) yield delta
+  }
+}
+
 /** Streams the answer. `system`/`user` come from the router; history holds earlier plain turns. */
 export async function* streamAnswer(
   engine: Engine,
@@ -67,6 +82,7 @@ export async function* streamAnswer(
     stream: true,
     temperature: 0.2,
     max_tokens: 700,
+    extra_body: { enable_thinking: false }, // thinking adds a long wait before the first word
     repetition_penalty: 1.15, // a 1.5B model otherwise loops on long import lists
     frequency_penalty: 0.3,
     messages: [
@@ -75,8 +91,5 @@ export async function* streamAnswer(
       { role: "user", content: user },
     ],
   })
-  for await (const chunk of stream) {
-    const delta = chunk.choices[0]?.delta?.content
-    if (delta) yield delta
-  }
+  yield* withoutThinking(deltas(stream))
 }

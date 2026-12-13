@@ -1,18 +1,53 @@
 export type Part =
   { type: "text"; text: string } | { type: "code"; lang: string; code: string }
 
+/**
+ * An opening code fence (group 1: its backticks, group 2: its language). It starts
+ * a line, or ends one with a language ("like this: ```tsx"); anything else is inline code.
+ */
+const FENCE =
+  "(?:(?<![^\\n])[ \\t]*|(?<=\\s)(?=`{3,}[\\w-]+[ \\t]*\\n))(`{3,})([\\w-]*)[^`\\n]*"
+const CODE = new RegExp(`${FENCE}\\n([\\s\\S]*?)(?:\\1|$)`, "g")
+// `$`: a fence still being typed.
+const CODE_START = new RegExp(`${FENCE}(?:\\n|$)`)
+
+/** Has the model started a code block? */
+export const startsCode = (text: string) => new RegExp(`${FENCE}\\n`).test(text)
+
+/** Drop the `<think>…</think>` block Qwen opens every answer with, even when thinking is off. */
+export async function* withoutThinking(
+  chunks: AsyncIterable<string>,
+): AsyncGenerator<string> {
+  let head: string | null = ""
+  for await (const chunk of chunks) {
+    if (head === null) {
+      yield chunk
+      continue
+    }
+    head = (head + chunk).trimStart()
+    if (
+      "<think>".startsWith(head) ||
+      (head.startsWith("<think>") && !head.includes("</think>"))
+    )
+      continue
+    const text: string = head.replace(/^<think>[\s\S]*?<\/think>\s*/, "")
+    // Still empty: the blank line after the block is on its way.
+    head = text ? null : ""
+    if (text) yield text
+  }
+}
+
 /** Split a model answer into prose and fenced code. An unclosed fence (still streaming) counts as code. */
 export function splitMessage(content: string): Part[] {
   const parts: Part[] = []
-  const re = /(?<!\S)```([\w-]*)[^`\n]*\n([\s\S]*?)(?:```|$)/g
   let last = 0
-  for (const m of content.matchAll(re)) {
+  for (const m of content.matchAll(CODE)) {
     if (m.index > last)
       parts.push({ type: "text", text: content.slice(last, m.index) })
     parts.push({
       type: "code",
-      lang: m[1].toLowerCase(),
-      code: m[2].replace(/\n$/, ""),
+      lang: m[2].toLowerCase(),
+      code: m[3].replace(/\n$/, ""),
     })
     last = m.index + m[0].length
   }
@@ -27,8 +62,7 @@ export const EXAMPLE_INTRO =
 
 /** The answer up to its first code block, for when a real example is shown instead. "Do it like this:" would point at nothing, so it goes too. */
 export function proseOnly(content: string): string {
-  // `$`: an opening fence still being typed. Same fence as splitMessage, so "Use ```X``` here" stays prose.
-  const code = content.search(/(?<!\S)```[^`\n]*(?:\n|$)/)
+  const code = content.search(CODE_START)
   if (code < 0) return content
   // Dropping "1. Import it:" can leave "You need to:" hanging in turn.
   let text = content.slice(0, code).trim()
@@ -75,7 +109,14 @@ export interface ChatMessage {
   /** The doc pages the answer was built from; known before the first token. */
   sources?: Source[]
   /** The docs example that best fits the question: shown as a live preview plus its code. */
-  example?: { demo: string; title: string; url: string; install: string }
+  example?: {
+    demo: string
+    title: string
+    url: string
+    install: string
+    /** The docs' own short snippet for it, shown above the live demo. */
+    key?: { heading: string; code: string }
+  }
   /** The skill that answered: decides which next steps to offer. */
   skill?: string
   /** The question this answers: goes into a prefilled GitHub issue. */

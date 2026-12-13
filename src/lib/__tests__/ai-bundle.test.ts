@@ -92,6 +92,16 @@ describe("ai-bundle", () => {
     expect(faceted?.install).toMatch(
       /^npx shadcn@latest add @niko-table\/data-table /,
     )
+    const pinning = bundle.examples.find(
+      (e: { id: string }) => e.id === "niko-table/column-pinning",
+    )
+    expect(pinning?.part).toBe("Basic Column Pinning")
+    expect(pinning?.code).toContain("columnPinning: {")
+    // Only the imports it uses, so it works when pasted.
+    expect(pinning?.code).toContain(
+      'import { DataTableRoot } from "@/components/niko-table/core/data-table-root"',
+    )
+    expect(pinning?.code).not.toContain("DataTablePagination")
     expect(Buffer.byteLength(JSON.stringify(bundle), "utf8")).toBeLessThan(
       MAX_BYTES,
     )

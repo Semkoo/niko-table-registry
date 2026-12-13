@@ -20,6 +20,7 @@ import {
 } from "node:fs"
 import { basename, dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
+import { usesAriaShapedUi } from "./code-by-base.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const SKILLS_DIR = join(root, ".agents", "skills")
@@ -197,7 +198,11 @@ export function chunkDoc(body, max = CHUNK_CHARS) {
     const h = !fenced && line.match(/^#{2,3}\s+(.*)$/)
     if (h) {
       flush()
-      heading = h[1].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim() // a linked heading keeps its text only
+      // Shown as plain text: a link keeps its label, code loses its backticks.
+      heading = h[1]
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replaceAll("`", "")
+        .trim()
     } else buf.push(line)
   }
   flush()
@@ -235,6 +240,49 @@ function sourceNames() {
   return [...names].sort()
 }
 
+/**
+ * The short snippet an example page teaches with ("Basic Column Pinning"): its
+ * first one after the setup that uses Niko Table and reads the same on every base.
+ */
+export function keyPart(body) {
+  for (const section of body.split(/^(?=## )/m).slice(1)) {
+    const heading = section
+      .match(/^## (.*)/)[1]
+      .replaceAll("`", "")
+      .trim()
+    if (/^(Introduction|Installation|Prerequisites)/.test(heading)) continue
+    for (const [, code] of section.matchAll(/^```tsx?[^\n]*\n([\s\S]*?)^```/gm))
+      if (
+        code.length >= 100 &&
+        code.length <= 1000 &&
+        /<Data(Table|Grid)|useDataGrid|useGridColumns/.test(code) &&
+        !usesAriaShapedUi(code, root)
+      )
+        return { part: heading, code: code.trimEnd() }
+  }
+}
+
+/** The snippet with the imports it uses, taken from the full example, so it works when pasted. */
+export function withImports(snippet, full) {
+  const used = name =>
+    new RegExp(`\\b${name}\\b`).test(snippet) &&
+    !new RegExp(`import[^"]*\\b${name}\\b`).test(snippet)
+  const imports = [
+    ...full.matchAll(
+      /^import (type )?\{([^}]*)\} from ("@\/components\/niko-table\/[^"]+")/gm,
+    ),
+  ].flatMap(([, type = "", names, path]) => {
+    const keep = names
+      .split(",")
+      .map(n => n.trim())
+      .filter(n => n && used(n.replace(/^type /, "")))
+    return keep.length
+      ? [formatImport(`import ${type}{ ${keep.join(", ")} } from ${path}`)]
+      : []
+  })
+  return imports.length ? `${imports.join("\n")}\n\n${snippet}` : snippet
+}
+
 export function buildBundle() {
   const skills = readdirSync(SKILLS_DIR)
     .map(name => join(SKILLS_DIR, name, "SKILL.md"))
@@ -262,6 +310,8 @@ export function buildBundle() {
       [...text.matchAll(CMD)].flatMap(c => c[1].split(/\s+/))
     const first = body.match(CMD)?.[0] ?? ""
     const sections = body.split(/^(?=#{2,3} )/m)
+    // Only the page's first demo: a later one ("virtualized") is not what the snippet shows.
+    let key = keyPart(body)
     for (const m of body.matchAll(/demo="([^"]+)"/g)) {
       // The page's own install line plus any installed in the demo's own section (a page can add items later), so the command always covers the demo's imports.
       const own = sections.find(sec => sec.includes(m[0])) ?? ""
@@ -275,7 +325,8 @@ export function buildBundle() {
         ? `shadcn@latest add ${all.join(" ")}`
         : undefined
       if (!demoPages.has(m[1]))
-        demoPages.set(m[1], { title: data.title, url, install })
+        demoPages.set(m[1], { title: data.title, url, install, key })
+      key = undefined
     }
     const chunks = chunkDoc(cleanMdx(body))
     chunks
@@ -300,7 +351,8 @@ export function buildBundle() {
       .map(n => join(EXAMPLES_DIR, `${n}.tsx`))
       .find(existsSync)
     if (!file) continue
-    const code = exampleSnippet(readFileSync(file, "utf8"))
+    const full = readFileSync(file, "utf8")
+    const code = exampleSnippet(full)
     if (!code) continue
     seen.add(base)
     examples.push({
@@ -309,7 +361,8 @@ export function buildBundle() {
       title: page.title,
       url: page.url,
       install: page.install ? `npx ${page.install}` : "",
-      code,
+      part: page.key?.part,
+      code: page.key ? withImports(page.key.code, full) : code,
     })
   }
 
