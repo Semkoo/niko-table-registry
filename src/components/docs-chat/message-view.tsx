@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { cn } from "@/lib/utils"
 import {
   copyTarget,
   parseBlocks,
@@ -121,10 +122,44 @@ function ExampleCode({ demo }: { demo: string }) {
       </Button>
     </div>
   ) : code === null ? (
-    <p className="p-3 text-sm text-muted-foreground">Loading code…</p>
+    <CodeSkeleton />
   ) : (
-    <div className="max-h-[32rem] overflow-auto">
+    <div className="max-h-[32rem] overflow-auto motion-safe:animate-in motion-safe:fade-in-0">
       <CodeBlock lang="tsx" code={code} />
+    </div>
+  )
+}
+
+// Indent and width of each placeholder line, so it reads as a component being written.
+const CODE_LINES = [
+  "w-40",
+  "w-64",
+  "w-56",
+  "w-48",
+  "ml-4 w-52",
+  "ml-4 w-72 max-w-[70%]",
+  "ml-8 w-60 max-w-[60%]",
+  "ml-8 w-44",
+  "ml-12 w-56 max-w-[50%]",
+  "ml-8 w-24",
+  "ml-4 w-20",
+  "w-6",
+]
+
+/** A code-shaped placeholder, the Code tab's twin of TableSkeleton. Lines light up one after another. */
+function CodeSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-3 rounded-md border bg-muted/40 p-3"
+      aria-hidden
+    >
+      {CODE_LINES.map((line, i) => (
+        <Skeleton
+          key={i}
+          className={cn("h-3 motion-reduce:animate-none", line)}
+          style={{ animationDelay: `${i * 120}ms` }}
+        />
+      ))}
     </div>
   )
 }
@@ -155,7 +190,7 @@ function ExampleCard({
   ready,
 }: {
   example: NonNullable<ChatMessage["example"]>
-  /** False while the answer is still being written: the preview waits behind a skeleton. */
+  /** False while the answer is still being written: the preview and the code wait behind a skeleton. */
   ready: boolean
 }) {
   return (
@@ -167,7 +202,7 @@ function ExampleCard({
         <p className="text-xs font-medium">Working example: {example.title}</p>
         <a
           href={example.url}
-          className="text-xs text-muted-foreground underline underline-offset-2"
+          className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
         >
           Open in docs
         </a>
@@ -193,7 +228,7 @@ function ExampleCard({
           )}
         </TabsContent>
         <TabsContent value="code" className="min-w-0">
-          <ExampleCode demo={example.demo} />
+          {ready ? <ExampleCode demo={example.demo} /> : <CodeSkeleton />}
         </TabsContent>
       </Tabs>
     </section>
@@ -214,7 +249,7 @@ function Sources({
         <li key={s.url + s.heading} className="min-w-0">
           <a
             href={s.url}
-            className="flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LinkIcon className="size-3 shrink-0" aria-hidden />
             <span className="truncate">
@@ -236,13 +271,17 @@ function Sources({
 function WorkSteps({
   message,
   writing,
+  modelPercent,
 }: {
   message: ChatMessage
   writing: boolean
+  modelPercent?: number
 }) {
+  // Two sources can be sections of the same page.
+  const pages = new Set(message.sources?.map(s => s.url)).size
   const rows = [
-    message.sources?.length
-      ? `Searched the docs: ${message.sources.length} pages`
+    pages
+      ? `Searched the docs: ${pages} ${pages === 1 ? "page" : "pages"}`
       : null,
     message.example
       ? `Matched a working example: ${message.example.title}`
@@ -261,7 +300,11 @@ function WorkSteps({
       ))}
       <Step index={rows.length}>
         <Loader2Icon className="size-3.5 motion-safe:animate-spin" />
-        {writing ? "Writing the explanation…" : "Reading the pages…"}
+        {modelPercent !== undefined
+          ? `Getting the model ready: ${modelPercent}%`
+          : writing
+            ? "Writing the explanation…"
+            : "Reading the pages…"}
       </Step>
     </ol>
   )
@@ -321,10 +364,13 @@ export function CopyPromptButton({
 export const MessageItem = memo(function MessageItem({
   message,
   streaming,
+  modelPercent,
   onRegenerate,
 }: {
   message: ChatMessage
   streaming: boolean
+  /** Set only while this answer waits for the model to download or load. */
+  modelPercent?: number
   onRegenerate?: () => void
 }) {
   const { isCopied, copyToClipboard } = useCopyToClipboard()
@@ -339,7 +385,13 @@ export const MessageItem = memo(function MessageItem({
   return (
     <li className="flex min-w-0 flex-col gap-4 text-sm leading-relaxed">
       {message.sources?.length ? <Sources sources={message.sources} /> : null}
-      {streaming && <WorkSteps message={message} writing={!waiting} />}
+      {streaming && (
+        <WorkSteps
+          message={message}
+          writing={!waiting}
+          modelPercent={modelPercent}
+        />
+      )}
       {waiting && <AnswerSkeleton />}
       {splitMessage(message.content).map((part, i) =>
         part.type === "code" ? (
