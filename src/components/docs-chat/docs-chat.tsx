@@ -107,6 +107,8 @@ export function DocsChat({ children }: { children: ReactNode }) {
   const starting = useRef<Promise<Engine | null> | null>(null)
   const startAbort = useRef<AbortController | null>(null)
   const stopped = useRef(false)
+  // Once the model has run it is cached, so a retry after a GPU loss downloads nothing.
+  const wasReady = useRef(false)
 
   const startModel = useCallback(() => {
     if (engine.current) return Promise.resolve(engine.current)
@@ -120,6 +122,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
     }, ctl.signal)
       .then(e => {
         engine.current = e
+        wasReady.current = true
         setStatus("ready")
         return e
       })
@@ -206,7 +209,10 @@ export function DocsChat({ children }: { children: ReactNode }) {
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
-      if (feedback || !router.isOnTopic(q, !!engine.current)) {
+      if (
+        feedback ||
+        !router.isOnTopic(q, !!engine.current || wasReady.current)
+      ) {
         setMessages([
           ...history,
           {
