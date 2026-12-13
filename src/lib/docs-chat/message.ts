@@ -54,6 +54,45 @@ export interface ChatMessage {
   sources?: Source[]
   /** The docs example that best fits the question: shown as a live preview plus its code. */
   example?: { demo: string; title: string; url: string; install: string }
+  /** The question this answers: goes into a prefilled GitHub issue. */
+  question?: string
+  /** A bug or idea question: shows the issue buttons. */
+  feedback?: boolean
+  /** Names in the answer that are not in the docs or the source: the model made them up. */
+  invented?: string[]
+}
+
+const OURS =
+  /^(DataTable|DataGrid|Grid|Niko|useDataTable|useDataGrid|useGrid)\w+$/
+
+/** Niko Table names and import paths in an answer that do not exist. */
+export function inventedNames(text: string, known: Set<string>): string[] {
+  const bad = new Set<string>()
+  for (const m of text.matchAll(
+    /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']([^"']*niko-table[^"']*)["']/g,
+  )) {
+    for (const part of m[1].split(",")) {
+      const name = part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+/)[0]
+      if (name && !known.has(name)) bad.add(name)
+    }
+    // `@niko-table/x` is an install name, never an import path.
+    if (!known.has(m[2].replace(/^@\/components\/niko-table\//, "")))
+      bad.add(m[2])
+  }
+  const declared = new Set(
+    [...text.matchAll(/\b(?:const|function|type|interface)\s+(\w+)/g)].map(
+      m => m[1],
+    ),
+  )
+  for (const m of text.matchAll(/`<?\/?(\w+)[^`\n]*`|<([A-Z]\w+)/g)) {
+    const name = m[1] ?? m[2]
+    if (OURS.test(name) && !known.has(name) && !declared.has(name))
+      bad.add(name)
+  }
+  return [...bad]
 }
 
 export type Block =

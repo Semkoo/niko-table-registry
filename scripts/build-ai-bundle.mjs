@@ -34,6 +34,8 @@ const EXAMPLES_DIR = join(
   "niko-table",
 )
 
+const SOURCE_DIR = join(root, "src", "registry", "bases", "base", "niko-table")
+
 // ~75 KB gzipped. The API reference tables alone are ~120 KB; the file loads
 // only when the assistant opens, beside a ~1 GB model.
 export const MAX_BYTES = 400_000
@@ -195,7 +197,7 @@ export function chunkDoc(body, max = CHUNK_CHARS) {
     const h = !fenced && line.match(/^#{2,3}\s+(.*)$/)
     if (h) {
       flush()
-      heading = h[1].trim()
+      heading = h[1].replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim() // a linked heading keeps its text only
     } else buf.push(line)
   }
   flush()
@@ -211,6 +213,25 @@ export function chunkDoc(body, max = CHUNK_CHARS) {
     if (cur) chunks.push({ heading: s.heading, text: cur })
   }
   return chunks
+}
+
+/** Every exported name and file path of Niko Table, so the assistant can spot one the model made up. */
+function sourceNames() {
+  const names = new Set()
+  for (const file of walk(SOURCE_DIR).filter(f => /\.tsx?$/.test(f))) {
+    names.add(relative(SOURCE_DIR, file).replace(/\.tsx?$/, ""))
+    const code = readFileSync(file, "utf8")
+    for (const m of code.matchAll(
+      /^export (?:default )?(?:async )?(?:function|const|class|type|interface) (\w+)/gm,
+    ))
+      names.add(m[1])
+    for (const m of code.matchAll(/^export (?:type )?\{([^}]*)\}/gm))
+      for (const n of m[1].split(",")) {
+        const name = n.trim().split(/\s+/).at(-1)
+        if (name) names.add(name)
+      }
+  }
+  return [...names].sort()
 }
 
 export function buildBundle() {
@@ -291,7 +312,7 @@ export function buildBundle() {
     })
   }
 
-  return { version: 1, skills, docs, examples }
+  return { version: 1, skills, docs, examples, names: sourceNames() }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

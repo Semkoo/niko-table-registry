@@ -24,7 +24,14 @@ import {
   supportsWebGPU,
   type Engine,
 } from "@/lib/docs-chat/engine"
-import { isLooping, trimLoop, type ChatMessage } from "@/lib/docs-chat/message"
+import { GITHUB_REPO_URL } from "@/data/env"
+import { feedbackReply } from "@/lib/docs-chat/feedback"
+import {
+  inventedNames,
+  isLooping,
+  trimLoop,
+  type ChatMessage,
+} from "@/lib/docs-chat/message"
 import {
   MAX_QUESTION_CHARS,
   REFUSAL,
@@ -170,8 +177,17 @@ export function DocsChat({ children }: { children: ReactNode }) {
       setMessages([...history, { role: "assistant", content: "" }])
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
-      if (!router.isOnTopic(q, prior.length > 0)) {
-        setMessages([...history, { role: "assistant", content: REFUSAL }])
+      const feedback = router.isFeedback(q)
+      if (feedback || !router.isOnTopic(q, prior.length > 0)) {
+        setMessages([
+          ...history,
+          {
+            role: "assistant",
+            content: feedback ? feedbackReply(GITHUB_REPO_URL) : REFUSAL,
+            question: q,
+            feedback,
+          },
+        ])
         setBusy(false)
         return
       }
@@ -195,6 +211,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
           {
             role: "assistant",
             content: "",
+            question: q,
             prompt: `${system}\n\n${user}`,
             sources: docs.map(d => ({
               title: d.title,
@@ -240,6 +257,14 @@ export function DocsChat({ children }: { children: ReactNode }) {
         }
         cancelAnimationFrame(frame)
         patch(text || (stopped.current ? "(stopped)" : "(no answer)"))
+        // With an example, the model's own code is hidden: check only what the reader sees.
+        const visible = example ? text.replace(/```[\s\S]*?(```|$)/g, "") : text
+        const invented = inventedNames(visible, router.known)
+        if (invented.length)
+          setMessages(m => [
+            ...m.slice(0, -1),
+            { ...m[m.length - 1], invented },
+          ])
       } catch (err) {
         cancelAnimationFrame(frame)
         patch(
