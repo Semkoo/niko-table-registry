@@ -277,9 +277,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
               title: example.title,
               url: example.url,
               install: example.install,
-              key: example.part
-                ? { heading: example.part, code: example.code }
-                : undefined,
             },
           },
         ])

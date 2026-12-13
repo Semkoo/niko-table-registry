@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`/ask` no longer shows the docs page's first snippet above the live example** — it was often an advanced one ("Manual modes", "Controlled Search State") that did not answer the question, and the example's Code tab has the full code. `message-view.tsx` drops the `example.key` section; the model still reads the snippet through `route()`.
 - **`/ask` checks the device before it offers the download** — `canRunModel` (`engine.ts`) reads the adapter limits (`maxBufferSize` and `maxStorageBufferBindingSize` of at least 1 GiB) and `navigator.deviceMemory` (at least 4 where reported); a device below that gets the docs search with no download. The limits are a guess, not free memory, so the retry message from the lost-GPU fix still covers the rest.
 - **`/ask` recovers from a lost GPU** — on phones the WebGPU device can be lost after "Ready" (low memory, sleeping tab), and the next message failed with "Object has already been disposed". `docs-chat.tsx` now matches that error, disposes the dead engine and shows a retry hint; retry starts a fresh model.
 - **`npx skills add Semkoo/niko-table-registry` found 3 of the 4 skills** — the skills CLI (seen on 1.10.1) skips every skill listed in the source repo's own `skills-lock.json`, and ours listed `niko-table-best-practices`. Removed the file: this repo is the source of these skills, not a consumer. Refreshing it instead would have listed all four and hidden them all. Guarded by `src/lib/__tests__/skills-lock.test.ts`.
