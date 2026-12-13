@@ -4,7 +4,7 @@ export type Part =
 /** Split a model answer into prose and fenced code. An unclosed fence (still streaming) counts as code. */
 export function splitMessage(content: string): Part[] {
   const parts: Part[] = []
-  const re = /```([\w-]*)[^\n]*\n([\s\S]*?)(?:```|$)/g
+  const re = /(?<!\S)```([\w-]*)[^`\n]*\n([\s\S]*?)(?:```|$)/g
   let last = 0
   for (const m of content.matchAll(re)) {
     if (m.index > last)
@@ -27,7 +27,8 @@ export const EXAMPLE_INTRO =
 
 /** The answer up to its first code block, for when a real example is shown instead. "Do it like this:" would point at nothing, so it goes too. */
 export function proseOnly(content: string): string {
-  const code = content.indexOf("```")
+  // `$`: an opening fence still being typed. Same fence as splitMessage, so "Use ```X``` here" stays prose.
+  const code = content.search(/(?<!\S)```[^`\n]*(?:\n|$)/)
   if (code < 0) return content
   // Dropping "1. Import it:" can leave "You need to:" hanging in turn.
   let text = content.slice(0, code).trim()
