@@ -18,7 +18,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { basename, dirname, join, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -132,9 +132,20 @@ export function cleanMdx(body) {
  * The part of an example a model needs: its imports (the real file paths) and
  * the JSX the component returns. Mock data and column code stay out.
  */
+/** One line if it fits in 80 columns, else one name per line, so answers do not show a 300-character import. */
+export function formatImport(line) {
+  const m = line.match(/^(import (?:type )?)\{ (.*) \} (from ".*")$/)
+  if (!m || line.length <= 80) return line
+  const names = m[2]
+    .split(",")
+    .map(n => n.trim())
+    .filter(Boolean)
+  return `${m[1]}{\n${names.map(n => `  ${n},`).join("\n")}\n} ${m[3]}`
+}
+
 export function exampleSnippet(code) {
   const imports = [...code.matchAll(/^import\s[\s\S]*?\sfrom\s"[^"]+"/gm)]
-    .map(m => m[0].replace(/\s+/g, " ").replace(/, }/, " }"))
+    .map(m => formatImport(m[0].replace(/\s+/g, " ").replace(/, }/, " }")))
     .filter(l => l.includes("@/components/niko-table/") || l.includes("nuqs"))
   // The component's own JSX is the longest `return (` block; wrappers are short.
   const lines = code.split("\n")
@@ -255,6 +266,7 @@ export function buildBundle() {
     seen.add(base)
     examples.push({
       id: `niko-table/${base}`,
+      demo: `niko-table/${basename(file, ".tsx")}`, // the file that exists (`-state` or not): what a live preview renders
       title: page.title,
       url: page.url,
       code,

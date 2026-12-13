@@ -8,12 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { MessageItem } from "@/components/docs-chat/message-view"
 import {
   MODEL_SIZE,
   isModelCached,
@@ -22,7 +21,7 @@ import {
   supportsWebGPU,
   type Engine,
 } from "@/lib/docs-chat/engine"
-import { copyTarget, splitMessage } from "@/lib/docs-chat/message"
+import { isLooping, trimLoop, type ChatMessage } from "@/lib/docs-chat/message"
 import { clip, createRouter, loadBundle } from "@/lib/docs-chat/router"
 
 /**
@@ -37,10 +36,6 @@ import { clip, createRouter, loadBundle } from "@/lib/docs-chat/router"
  * Each piece reads the shared state from context.
  */
 
-interface Message {
-  role: "user" | "assistant"
-  content: string
-}
 type Mode = "checking" | "model" | "search" | "failed"
 type Status = "idle" | "loading" | "ready" | "error"
 type Router = ReturnType<typeof createRouter>
@@ -52,10 +47,11 @@ interface ChatState {
   progress: number
   progressText: string
   error: string
-  messages: Message[]
+  messages: ChatMessage[]
   busy: boolean
   router: Router | null
-  ask: (question: string) => void
+  ask: (question: string, base?: ChatMessage[]) => void
+  regenerate: () => void
   stop: () => void
   cancelLoad: () => void
   startModel: () => void
@@ -77,7 +73,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState(0)
   const [progressText, setProgressText] = useState("")
   const [error, setError] = useState("")
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<ChatMessage[]>([])
   const [busy, setBusy] = useState(false)
   const engine = useRef<Engine | null>(null)
   const starting = useRef<Promise<Engine | null> | null>(null)
@@ -150,58 +146,87 @@ export function DocsChat({ children }: { children: ReactNode }) {
   }, [])
 
   const ask = useCallback(
-    async (question: string) => {
+    async (question: string, base: ChatMessage[] = messages) => {
       const q = question.trim()
       if (!q || busy || !router) return
       setBusy(true)
       stopped.current = false
-      const prior = messages.filter(m => m.content)
+      const prior = base.filter(m => m.content)
       const history = [...prior, { role: "user" as const, content: q }]
       setMessages([...history, { role: "assistant", content: "" }])
+      // Update the streaming answer in place; sources stay.
+      const patch = (content: string) =>
+        setMessages(m => [...m.slice(0, -1), { ...m[m.length - 1], content }])
+      let frame = 0
+      let text = ""
       try {
-        const e = await startModel()
-        if (!e) throw new Error("The model did not start.")
         // A short follow-up ("and with sorting?") has no topic: search with the question before it.
         const lastQuestion = [...prior]
           .reverse()
           .find(m => m.role === "user")?.content
         const query =
           q.split(/\s+/).length < 6 && lastQuestion ? `${lastQuestion} ${q}` : q
-        const { system, user } = router.route(query)
+        const { system, user, docs, example } = router.route(query)
+        // Sources show at once, before the model has said a word.
+        setMessages([
+          ...history,
+          {
+            role: "assistant",
+            content: "",
+            sources: docs.map(d => ({
+              title: d.title,
+              heading: d.heading,
+              url: d.url,
+            })),
+            example: example && {
+              demo: example.demo,
+              title: example.title,
+              url: example.url,
+            },
+          },
+        ])
+        const e = await startModel()
+        if (!e) throw new Error("The model did not start.")
         const recent = prior
           .slice(-2)
-          .map(m => ({ ...m, content: clip(m.content, 400) }))
-        let text = ""
+          .map(m => ({ role: m.role, content: clip(m.content, 400) }))
         for await (const chunk of streamAnswer(e, {
           system,
           user: user.replace(/QUESTION: .*$/s, `QUESTION: ${q}`),
           history: recent,
         })) {
           text += chunk
-          setMessages([...history, { role: "assistant", content: text }])
+          if (isLooping(text)) {
+            // Stuck repeating itself: stop the model and keep the good part.
+            void e.mlc.interruptGenerate()
+            text = `${trimLoop(text)}\n\n…`
+            break
+          }
+          // One React update per frame, not per token.
+          if (!frame)
+            frame = requestAnimationFrame(() => {
+              frame = 0
+              patch(text)
+            })
         }
-        if (!text)
-          setMessages([
-            ...history,
-            {
-              role: "assistant",
-              content: stopped.current ? "(stopped)" : "(no answer)",
-            },
-          ])
+        cancelAnimationFrame(frame)
+        patch(text || (stopped.current ? "(stopped)" : "(no answer)"))
       } catch (err) {
-        setMessages([
-          ...history,
-          {
-            role: "assistant",
-            content: `Something went wrong: ${String((err as Error)?.message ?? err)}`,
-          },
-        ])
+        cancelAnimationFrame(frame)
+        patch(
+          `${text}\n\nSomething went wrong: ${String((err as Error)?.message ?? err)}`.trim(),
+        )
       } finally {
         setBusy(false)
       }
     },
     [busy, messages, router, startModel],
   )
+
+  const regenerate = useCallback(() => {
+    const i = messages.findLastIndex(m => m.role === "user")
+    if (i >= 0) void ask(messages[i].content, messages.slice(0, i))
+  }, [ask, messages])
 
   const value = useMemo<ChatState>(
     () => ({
@@ -215,6 +240,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
       busy,
       router,
       ask,
+      regenerate,
       stop,
       cancelLoad,
       startModel: () => void startModel(),
@@ -230,6 +256,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
       busy,
       router,
       ask,
+      regenerate,
       stop,
       cancelLoad,
       startModel,
@@ -332,60 +359,45 @@ export function ChatStarters() {
   )
 }
 
-function CodeBlock({ lang, code }: { lang: string; code: string }) {
-  const { isCopied, copyToClipboard } = useCopyToClipboard()
-  const target = copyTarget({ lang, code })
-  return (
-    <div className="overflow-hidden rounded-md border bg-muted/40">
-      <div className="flex items-center justify-between gap-2 border-b px-2 py-1">
-        <span className="text-xs text-muted-foreground">{lang || "code"}</span>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => copyToClipboard(target.text)}
-        >
-          {isCopied ? <CheckIcon /> : <CopyIcon />}
-          {isCopied ? "Copied" : target.label}
-        </Button>
-      </div>
-      <pre className="overflow-x-auto p-3 text-xs">
-        <code>{code}</code>
-      </pre>
-    </div>
-  )
-}
-
 export function ChatMessages() {
-  const { messages, busy } = useChat()
+  const { messages, busy, regenerate } = useChat()
+  const end = useRef<HTMLDivElement>(null)
+  const follow = useRef(true)
+
+  // Follow the answer as it grows, unless the reader scrolled up to read.
+  useEffect(() => {
+    const onScroll = () => {
+      // The page has a footer under the chat, so measure to the end of the chat itself.
+      const bottom = end.current?.getBoundingClientRect().bottom ?? 0
+      follow.current = bottom - window.innerHeight < 160
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+  useEffect(() => {
+    if (busy && messages.at(-1)?.content === "") follow.current = true // a new question
+    if (follow.current) end.current?.scrollIntoView({ block: "end" })
+  }, [messages, busy])
+
   if (!messages.length) return null
+  const last = messages.length - 1
   return (
-    <ul className="flex flex-col gap-4" aria-live="polite" aria-busy={busy}>
-      {messages.map((m, i) => (
-        <li
-          key={i}
-          className={
-            m.role === "user"
-              ? "font-medium"
-              : "flex min-w-0 flex-col gap-2 text-sm"
-          }
-        >
-          {m.role === "user"
-            ? m.content
-            : splitMessage(m.content).map((part, j) =>
-                part.type === "code" ? (
-                  <CodeBlock key={j} lang={part.lang} code={part.code} />
-                ) : (
-                  <p key={j} className="break-words whitespace-pre-wrap">
-                    {part.text.trim()}
-                  </p>
-                ),
-              )}
-          {m.role === "assistant" && !m.content && (
-            <span className="text-muted-foreground">Thinking…</span>
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      <p role="status" className="sr-only">
+        {busy ? "Answering…" : "Answer ready"}
+      </p>
+      <ul className="flex flex-col gap-5" aria-busy={busy}>
+        {messages.map((m, i) => (
+          <MessageItem
+            key={i}
+            message={m}
+            streaming={busy && i === last}
+            onRegenerate={!busy && i === last ? regenerate : undefined}
+          />
+        ))}
+      </ul>
+      <div ref={end} className="scroll-mb-24" />
+    </>
   )
 }
 
@@ -394,7 +406,7 @@ export function ChatForm() {
   const [input, setInput] = useState("")
   return (
     <form
-      className="flex gap-2"
+      className="sticky bottom-0 z-10 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"
       onSubmit={e => {
         e.preventDefault()
         ask(input)

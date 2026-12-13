@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { copyTarget, splitMessage } from "../message"
+import {
+  isLooping,
+  trimLoop,
+  copyTarget,
+  parseBlocks,
+  parseInline,
+  splitMessage,
+} from "../message"
 
 describe("splitMessage", () => {
   it("splits prose and fenced code", () => {
@@ -33,5 +40,53 @@ describe("copyTarget", () => {
       label: "Copy TSX",
       text: "<A />",
     })
+  })
+})
+
+describe("parseBlocks", () => {
+  it("reads headings, lists and paragraphs", () => {
+    const b = parseBlocks(
+      "## Steps\n\n1. **Install** it\n2. Wire it\n   up now\n\n- a\n- b\n\nDone.",
+    )
+    expect(b.map(x => x.type)).toEqual(["h", "ol", "ul", "p"])
+    expect(b[1]).toMatchObject({ items: ["**Install** it", "Wire it up now"] })
+  })
+  it("survives half-written text", () => {
+    expect(() => parseBlocks("1.")).not.toThrow()
+    expect(parseBlocks("- ")[0].type).toBe("p")
+  })
+})
+
+describe("parseInline", () => {
+  it("finds code, bold and safe links; leaves unclosed markers alone", () => {
+    const n = parseInline(
+      "Use `nuqs` and **URL** [docs](/examples) [x](javascript:alert(1)) **half",
+    )
+    expect(n.map(x => x.type)).toEqual([
+      "text",
+      "code",
+      "text",
+      "bold",
+      "text",
+      "link",
+      "text",
+    ])
+    expect(n.at(-1)).toMatchObject({ type: "text" })
+    expect(
+      n.some(x => x.type === "link" && x.href.startsWith("javascript")),
+    ).toBe(false)
+  })
+})
+
+describe("loop guard", () => {
+  const loop = "import {\n" + "  A,\n  B,\n".repeat(10)
+  it("spots a repeating tail and trims it", () => {
+    expect(isLooping(loop)).toBe(true)
+    expect(isLooping("a\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl")).toBe(false)
+    expect(
+      trimLoop(
+        `${"x1\nx2\nx3\nx4\nx5\nx6\nx7\nx8\nx9\nx10\nx11\nx12\nx13\n"}${loop}`,
+      ).split("\n").length,
+    ).toBeLessThan(30)
   })
 })

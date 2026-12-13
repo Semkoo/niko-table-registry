@@ -5,7 +5,20 @@ import {
   chunkDoc,
   cleanMdx,
   exampleSnippet,
+  formatImport,
 } from "../../../scripts/build-ai-bundle.mjs"
+
+describe("formatImport", () => {
+  it("keeps short imports on one line and breaks long ones", () => {
+    expect(formatImport('import { A } from "@/a"')).toBe(
+      'import { A } from "@/a"',
+    )
+    const long = `import { ${"Name, ".repeat(20)}Last } from "@/components/niko-table/x"`
+    const out = formatImport(long)
+    expect(out.split("\n").every((l: string) => l.length <= 80)).toBe(true)
+    expect(out.startsWith("import {\n  Name,")).toBe(true)
+  })
+})
 
 describe("ai-bundle", () => {
   it("cleanMdx drops imports and components, keeps install commands and code", () => {

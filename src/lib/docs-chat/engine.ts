@@ -51,6 +51,8 @@ export async function* streamAnswer(
     stream: true,
     temperature: 0.2,
     max_tokens: 700,
+    repetition_penalty: 1.15, // a 1.5B model otherwise loops on long import lists
+    frequency_penalty: 0.3,
     messages: [
       { role: "system", content: system },
       ...history,

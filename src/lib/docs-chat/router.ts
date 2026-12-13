@@ -26,6 +26,7 @@ export interface BundleDoc {
 }
 export interface BundleExample {
   id: string
+  demo: string
   title: string
   url: string
   code: string
