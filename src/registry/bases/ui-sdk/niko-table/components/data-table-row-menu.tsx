@@ -117,9 +117,9 @@ export function RowMenuItem({
   return (
     <Item
       {...props}
-      onSelect={event => {
+      onSelect={(event, details) => {
         onClick?.()
-        return props.onSelect?.(event)
+        return props.onSelect?.(event, details)
       }}
     />
   )
