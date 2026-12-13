@@ -103,7 +103,7 @@ Built on `@dnd-kit`. Three tiers of components:
 - **Virtualized tables need a height**: the `<DataTable>` around `DataTableVirtualizedBody` must have a fixed height (`height={600}` or `className="max-h-[600px]"`).
 - **Infinite scroll**: on virtualized tables use `onNearEnd` (index-driven), not `onScrolledBottom`, and guard loaders with an `isFetching` state against double fetches.
 - **Commits**: never add an AI co-author trailer (`Co-authored-by: Cursor`, `Co-Authored-By: Claude`) or a "Generated with" line. Strip one a tool added before pushing.
-- **Skills**: the `niko-table-best-practices` skill lives once, in `.agents/skills/`; `.claude/skills/` links to it. Edit only that copy.
+- **Skills**: the `niko-table-best-practices` skill lives once, in `.agents/skills/`; `.claude/skills/` links to it. Edit only that copy. Never run `npx skills add` for this repo's own skills here: it replaces the links with copies and writes a `skills-lock.json`, which hides the listed skills from users.
 
 ## Changelog Rules
 

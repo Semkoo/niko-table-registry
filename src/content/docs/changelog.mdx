@@ -111,6 +111,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **All four agent skills install again.** `npx skills add` was skipping `niko-table-best-practices` ([skills](/getting-started/skills)).
 - **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
   - The table keeps its own state and calls your handler with each new value.
   - Passing both the handler and its `state` works as before.
