@@ -90,3 +90,23 @@ describe("loop guard", () => {
     ).toBeLessThan(30)
   })
 })
+
+describe("review fixes", () => {
+  it("keeps shell variables when copying a command", () => {
+    expect(
+      copyTarget({ lang: "bash", code: "$HOME/bin/tool\n$ npx shadcn add x" })
+        .text,
+    ).toBe("$HOME/bin/tool\nnpx shadcn add x")
+  })
+  it("keeps a valid prefix that repeats structural lines before the loop", () => {
+    const prefix = Array.from({ length: 14 }, (_, i) =>
+      i % 2 ? "}" : `import a${i} from "a"`,
+    ).join("\n")
+    const loop = Array.from({ length: 14 }, (_, i) =>
+      i % 2 ? "B," : "A,",
+    ).join("\n")
+    const out = trimLoop(`${prefix}\n${loop}`)
+    expect(out.startsWith(prefix)).toBe(true)
+    expect(out.endsWith("A,\nB,")).toBe(true)
+  })
+})

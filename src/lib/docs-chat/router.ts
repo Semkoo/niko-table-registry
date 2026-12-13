@@ -47,6 +47,7 @@ export const BUDGET = {
   exampleChars: 1200,
 } as const
 
+const SUMMARY_CHARS = 700
 const MIN_EXAMPLE_SCORE = 15
 const DEFAULT_SKILL = "niko-table-setup"
 const ROUTER_SKILL = "niko-table-best-practices" // only points to the others
@@ -148,7 +149,9 @@ export function createRouter(bundle: AiBundle) {
     for (const s of picked) {
       const room = BUDGET.skillChars - out.length
       if (room < 200) break
-      out += `${out ? "\n\n" : ""}${clip(s.text, room)}`
+      // The summary alone must not use the whole budget: leave room for the matching sections.
+      const cap = s === sections[0] ? Math.min(room, SUMMARY_CHARS) : room
+      out += `${out ? "\n\n" : ""}${clip(s.text, cap)}`
     }
     return out
   }

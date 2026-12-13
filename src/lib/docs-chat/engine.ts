@@ -21,15 +21,31 @@ export interface Engine {
 /** Downloads (first visit only; the browser caches it) and starts the model in a worker. */
 export async function startEngine(
   onProgress: (fraction: number, text: string) => void,
+  signal?: AbortSignal,
 ): Promise<Engine> {
   const worker = new Worker(
     new URL("../../workers/llm.worker.ts", import.meta.url),
     { type: "module" },
   )
   try {
-    const mlc = await CreateWebWorkerMLCEngine(worker, MODEL_ID, {
-      initProgressCallback: r => onProgress(r.progress, r.text),
-    })
+    // Terminating the worker is the only way to stop a download, and it leaves the
+    // engine promise pending forever, so race it against the abort.
+    const cancelled = new Promise<never>((_, reject) =>
+      signal?.addEventListener(
+        "abort",
+        () => {
+          worker.terminate()
+          reject(new DOMException("Cancelled", "AbortError"))
+        },
+        { once: true },
+      ),
+    )
+    const mlc = await Promise.race([
+      CreateWebWorkerMLCEngine(worker, MODEL_ID, {
+        initProgressCallback: r => onProgress(r.progress, r.text),
+      }),
+      cancelled,
+    ])
     return { mlc, dispose: () => worker.terminate() }
   } catch (error) {
     worker.terminate()

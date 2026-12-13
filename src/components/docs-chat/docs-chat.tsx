@@ -86,6 +86,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false)
   const engine = useRef<Engine | null>(null)
   const starting = useRef<Promise<Engine | null> | null>(null)
+  const startAbort = useRef<AbortController | null>(null)
   const stopped = useRef(false)
 
   const startModel = useCallback(() => {
@@ -93,22 +94,29 @@ export function DocsChat({ children }: { children: ReactNode }) {
     if (starting.current) return starting.current
     setStatus("loading")
     setError("")
+    const ctl = new AbortController()
+    startAbort.current = ctl
     const p = startEngine((fraction, text) => {
+      if (ctl.signal.aborted) return
       setProgress(fraction)
       setProgressText(text)
-    })
+    }, ctl.signal)
       .then(e => {
         engine.current = e
         setStatus("ready")
         return e
       })
       .catch(err => {
+        if (ctl.signal.aborted) return null // the reader cancelled: cancelLoad already reset the state
         setStatus("error")
         setError(String(err?.message ?? err))
         return null
       })
       .finally(() => {
-        starting.current = null
+        if (startAbort.current === ctl) {
+          starting.current = null
+          startAbort.current = null
+        }
       })
     starting.current = p
     return p
@@ -141,7 +149,8 @@ export function DocsChat({ children }: { children: ReactNode }) {
   }, [startModel])
 
   const cancelLoad = useCallback(() => {
-    // Terminating the worker is the only way to stop a model download.
+    startAbort.current?.abort() // stops a download that has not finished
+    startAbort.current = null
     engine.current?.dispose()
     engine.current = null
     starting.current = null
@@ -183,7 +192,7 @@ export function DocsChat({ children }: { children: ReactNode }) {
         const query =
           q.split(/\s+/).length < 6 && lastQuestion ? `${lastQuestion} ${q}` : q
         const { system, user: routed, docs, example } = router.route(query)
-        const user = routed.replace(/QUESTION: .*$/s, `QUESTION: ${q}`)
+        const user = routed.replace(/QUESTION: .*$/s, () => `QUESTION: ${q}`)
         // Sources show at once, before the model has said a word.
         setMessages([
           ...history,
@@ -206,6 +215,11 @@ export function DocsChat({ children }: { children: ReactNode }) {
         ])
         const e = await startModel()
         if (!e) throw new Error("The model did not start.")
+        if (stopped.current) {
+          // Stop was pressed while the model was starting.
+          patch("(stopped)")
+          return
+        }
         const recent = prior
           .slice(-2)
           .map(m => ({ role: m.role, content: clip(m.content, 400) }))
@@ -435,6 +449,7 @@ export function ChatForm() {
       className="sticky bottom-0 z-30 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"
       onSubmit={e => {
         e.preventDefault()
+        if (busy) return // keep the draft: it cannot be sent until the answer ends
         ask(input)
         setInput("")
       }}

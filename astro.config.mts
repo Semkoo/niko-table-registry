@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
+import { buildBundle } from "./scripts/build-ai-bundle.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
 import { remarkBaseCode } from "./scripts/remark-base-code.mjs"
 import { readLastmod } from "./scripts/sitemap-lastmod.mjs"
@@ -203,7 +204,20 @@ export default defineConfig({
   vite: {
     // Live previews on every base: `example.tsx?base=radix` runs that base's
     // own tree (scripts/vite-base-variants.mjs).
-    plugins: [baseVariants({ repo: import.meta.dirname }), tailwindcss()],
+    plugins: [
+      baseVariants({ repo: import.meta.dirname }),
+      tailwindcss(),
+      {
+        // `pnpm dev` has no build step, so serve the docs index /ask needs from source.
+        name: "ai-bundle-dev",
+        configureServer(server) {
+          server.middlewares.use("/ai-bundle.json", (_req, res) => {
+            res.setHeader("content-type", "application/json")
+            res.end(JSON.stringify(buildBundle()))
+          })
+        },
+      },
+    ],
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,
     // which rejects some valid-in-browser selectors emitted by dependencies.
     // Keep esbuild (Astro 6 / Vite 7 behavior) to avoid breaking the build.

@@ -77,6 +77,22 @@ const isDev = import.meta.env.DEV
       // No cookies and no events until the visitor accepts analytics
       // (components/cookie-consent.astro calls opt_in_capturing()).
       opt_out_capturing_by_default: true,
+      // A prefilled /ask?q=... question stays on the device: drop `q` from every URL property.
+      before_send: event => {
+        for (const [key, value] of Object.entries(event?.properties ?? {})) {
+          if (typeof value !== "string" || !/^https?:\/\//.test(value)) continue
+          try {
+            const url = new URL(value)
+            if (url.pathname === "/ask" && url.searchParams.has("q")) {
+              url.searchParams.delete("q")
+              event.properties[key] = url.toString()
+            }
+          } catch {
+            // not a URL: leave it
+          }
+        }
+        return event
+      },
       // Global exception autocapture: uncaught errors and unhandled rejections.
       capture_exceptions: {
         capture_unhandled_errors: true,

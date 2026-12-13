@@ -235,11 +235,23 @@ export function buildBundle() {
     if (SKIP_DOCS.some(re => re.test(slug))) continue
     const { data, body } = parseFrontmatter(readFileSync(file, "utf8"))
     const url = `/${slug}`
+    const CMD = /command="shadcn@latest add (@niko-table[^"]*)"/g
+    const items = text =>
+      [...text.matchAll(CMD)].flatMap(c => c[1].split(/\s+/))
+    const first = body.match(CMD)?.[0] ?? ""
+    const sections = body.split(/^(?=#{2,3} )/m)
     for (const m of body.matchAll(/demo="([^"]+)"/g)) {
-      // The page's own `shadcn add @niko-table/...` line: exact, so the model never has to write one.
-      const install = body.match(
-        /command="(shadcn@latest add @niko-table[^"]*)"/,
-      )?.[1]
+      // The page's own install line plus any installed in the demo's own section (a page can add items later), so the command always covers the demo's imports.
+      const own = sections.find(sec => sec.includes(m[0])) ?? ""
+      const all = [
+        ...new Set([
+          ...items(body).slice(0, items(first).length),
+          ...items(own),
+        ]),
+      ]
+      const install = all.length
+        ? `shadcn@latest add ${all.join(" ")}`
+        : undefined
       if (!demoPages.has(m[1]))
         demoPages.set(m[1], { title: data.title, url, install })
     }

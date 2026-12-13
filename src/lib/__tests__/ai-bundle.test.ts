@@ -92,7 +92,9 @@ describe("ai-bundle", () => {
     expect(faceted?.install).toMatch(
       /^npx shadcn@latest add @niko-table\/data-table /,
     )
-    expect(JSON.stringify(bundle).length).toBeLessThan(MAX_BYTES)
+    expect(Buffer.byteLength(JSON.stringify(bundle), "utf8")).toBeLessThan(
+      MAX_BYTES,
+    )
     // No MDX import lines or component tags leak into the text.
     for (const d of bundle.docs as { text: string }[]) {
       expect(d.text).not.toMatch(/^import .* from "@\/components\/markdown/m)

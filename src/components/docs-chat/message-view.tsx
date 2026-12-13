@@ -99,11 +99,28 @@ const RAW = import.meta.glob<string>(
 
 function ExampleCode({ demo }: { demo: string }) {
   const [code, setCode] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     const load = RAW[`../../registry/bases/base/examples/${demo}.tsx`]
-    void (load ? load() : Promise.resolve("// Source not found")).then(setCode)
-  }, [demo])
-  return code === null ? (
+    setFailed(false)
+    void (load ? load() : Promise.resolve("// Source not found")).then(
+      setCode,
+      () => setFailed(true),
+    )
+  }, [demo, attempt])
+  return failed ? (
+    <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+      Could not load the code.
+      <Button
+        size="xs"
+        variant="outline"
+        onClick={() => setAttempt(n => n + 1)}
+      >
+        Try again
+      </Button>
+    </div>
+  ) : code === null ? (
     <p className="p-3 text-sm text-muted-foreground">Loading code…</p>
   ) : (
     <div className="max-h-[32rem] overflow-auto">
@@ -112,11 +129,34 @@ function ExampleCode({ demo }: { demo: string }) {
   )
 }
 
+/** A table-shaped placeholder shown until the answer is done and the real table mounts. */
+function TableSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-hidden>
+      <Skeleton className="h-9 w-full" />
+      <div className="flex gap-2">
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-8 w-24" />
+      </div>
+      <div className="flex flex-col gap-2 rounded-md border p-3">
+        <Skeleton className="h-5 w-full" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-5 w-full opacity-60" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** The docs example behind the answer: it runs, and its full code is one tab away. */
 function ExampleCard({
   example,
+  ready,
 }: {
   example: NonNullable<ChatMessage["example"]>
+  /** False while the answer is still being written: the preview waits behind a skeleton. */
+  ready: boolean
 }) {
   return (
     <section
@@ -140,12 +180,17 @@ function ExampleCard({
         </TabsList>
         <TabsContent
           value="preview"
-          className="max-h-[32rem] min-w-0 overflow-auto rounded-md border p-3"
+          // No vertical scroll box here: it would trap the mouse wheel and the page could not scroll past the card.
+          className="min-w-0 overflow-x-auto overflow-y-clip rounded-md border p-3"
         >
-          <BasePreview
-            modules={EXAMPLE_MODULES}
-            file={exampleFile(example.demo)}
-          />
+          {ready ? (
+            <BasePreview
+              modules={EXAMPLE_MODULES}
+              file={exampleFile(example.demo)}
+            />
+          ) : (
+            <TableSkeleton />
+          )}
         </TabsContent>
         <TabsContent value="code" className="min-w-0">
           <ExampleCode demo={example.demo} />
@@ -309,7 +354,9 @@ export const MessageItem = memo(function MessageItem({
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
         />
       )}
-      {message.example && <ExampleCard example={message.example} />}
+      {message.example && (
+        <ExampleCard example={message.example} ready={!streaming} />
+      )}
       {!streaming && message.content && (
         <div className="flex gap-1">
           <Button

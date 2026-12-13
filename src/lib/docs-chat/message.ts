@@ -29,7 +29,10 @@ export function copyTarget(part: { lang: string; code: string }) {
     SHELL.has(part.lang) ||
     /^\s*(npx|pnpm dlx|bunx|yarn dlx)\s+shadcn/.test(part.code)
   ) {
-    return { label: "Copy command", text: part.code.replace(/^\s*\$\s*/gm, "") }
+    return {
+      label: "Copy command",
+      text: part.code.replace(/^\s*\$[ \t]+/gm, ""),
+    }
   }
   return {
     label: /^(tsx?|typescript)$/.test(part.lang) ? "Copy TSX" : "Copy",
@@ -136,16 +139,28 @@ export function isLooping(text: string): boolean {
   return lines.length === 12 && new Set(lines).size <= 3
 }
 
-/** Drop the repeated tail, keeping each line once, so the answer ends cleanly. */
+/** Drop the repeated tail, keeping each looping line once and everything before the loop. */
 export function trimLoop(text: string): string {
   const lines = text.split("\n")
+  const loop = new Set(
+    lines
+      .map(l => l.trim())
+      .filter(Boolean)
+      .slice(-12),
+  )
+  // Walk back over the lines that only repeat the tail's few distinct lines.
+  let start = lines.length
+  while (
+    start > 0 &&
+    (!lines[start - 1].trim() || loop.has(lines[start - 1].trim()))
+  )
+    start--
   const seen = new Set<string>()
-  const kept: string[] = []
-  for (const l of lines) {
+  const once = lines.slice(start).filter(l => {
     const t = l.trim()
-    if (t && seen.has(t) && kept.length > 12) break
+    if (!t || seen.has(t)) return false
     seen.add(t)
-    kept.push(l)
-  }
-  return kept.join("\n").trimEnd()
+    return true
+  })
+  return [...lines.slice(0, start), ...once].join("\n").trimEnd()
 }
