@@ -340,8 +340,20 @@ export function DocsChat({ children }: { children: ReactNode }) {
           example: routed?.example,
           sources: routed?.docs,
         })
+        const reason = String((err as Error)?.message ?? err)
+        // The GPU was lost (phones do this when memory runs low or the tab sleeps):
+        // drop the dead model so the retry button starts a fresh one.
+        const gpuLost = /disposed|device.*lost/i.test(reason)
+        if (gpuLost) {
+          engine.current?.dispose()
+          engine.current = null
+          starting.current = null
+          setStatus("idle")
+        }
         patch(
-          `${text}\n\nSomething went wrong: ${String((err as Error)?.message ?? err)}`.trim(),
+          gpuLost
+            ? `${text}\n\nThe model stopped, usually because the phone ran low on graphics memory or the tab went to sleep. Tap the retry button to start it again.`.trim()
+            : `${text}\n\nSomething went wrong: ${reason}`.trim(),
         )
       } finally {
         setBusy(false)
