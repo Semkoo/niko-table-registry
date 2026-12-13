@@ -114,8 +114,6 @@ export interface ChatMessage {
     title: string
     url: string
     install: string
-    /** The docs' own short snippet for it, shown above the live demo. */
-    key?: { heading: string; code: string }
   }
   /** The skill that answered: decides which next steps to offer. */
   skill?: string
