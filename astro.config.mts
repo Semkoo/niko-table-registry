@@ -179,6 +179,10 @@ export default defineConfig({
               label: "Contributing",
               link: "/contributing",
             },
+            {
+              label: "Ask AI",
+              link: "/ask",
+            },
           ],
         }),
       ],

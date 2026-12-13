@@ -22,7 +22,13 @@ import {
   type Engine,
 } from "@/lib/docs-chat/engine"
 import { isLooping, trimLoop, type ChatMessage } from "@/lib/docs-chat/message"
-import { clip, createRouter, loadBundle } from "@/lib/docs-chat/router"
+import {
+  MAX_QUESTION_CHARS,
+  REFUSAL,
+  clip,
+  createRouter,
+  loadBundle,
+} from "@/lib/docs-chat/router"
 
 /**
  * The docs assistant, as pieces the page nests:
@@ -154,6 +160,13 @@ export function DocsChat({ children }: { children: ReactNode }) {
       const prior = base.filter(m => m.content)
       const history = [...prior, { role: "user" as const, content: q }]
       setMessages([...history, { role: "assistant", content: "" }])
+      // Guardrail: a question that is not about Niko Table never reaches the model
+      // (and never starts the download).
+      if (!router.isOnTopic(q, prior.length > 0)) {
+        setMessages([...history, { role: "assistant", content: REFUSAL }])
+        setBusy(false)
+        return
+      }
       // Update the streaming answer in place; sources stay.
       const patch = (content: string) =>
         setMessages(m => [...m.slice(0, -1), { ...m[m.length - 1], content }])
@@ -418,6 +431,7 @@ export function ChatForm() {
         onChange={e => setInput(e.target.value)}
         placeholder="How do I add server-side pagination?"
         aria-label="Ask about Niko Table"
+        maxLength={MAX_QUESTION_CHARS}
         className="min-w-0 flex-1"
       />
       {busy ? (
