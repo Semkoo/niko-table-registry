@@ -28,7 +28,7 @@ import {
   isModelCached,
   startEngine,
   streamAnswer,
-  supportsWebGPU,
+  canRunModel,
   type Engine,
 } from "@/lib/docs-chat/engine"
 import { GITHUB_REPO_URL } from "@/data/env"
@@ -144,12 +144,15 @@ export function DocsChat({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true
-    const gpu = supportsWebGPU()
     loadBundle().then(
       async bundle => {
         if (!alive) return
         setRouter(createRouter(bundle))
-        if (!gpu) return setMode("search")
+        if (!(await canRunModel())) {
+          if (alive) setMode("search")
+          return
+        }
+        if (!alive) return
         setMode("model")
         const hit = await isModelCached()
         if (!alive) return
@@ -649,7 +652,7 @@ export function ChatDocsSearch() {
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {mode === "search"
-          ? "This browser cannot run the AI assistant (it needs WebGPU), so here is the docs search instead."
+          ? "This device cannot run the AI assistant (it needs WebGPU and enough graphics memory), so here is the docs search instead."
           : "The AI assistant did not start on this device. Search the docs here, or ask a question to try again."}
       </p>
       <Input
