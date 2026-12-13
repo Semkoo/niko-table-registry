@@ -1,0 +1,8 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import { DocsChat } from "../components/docs-chat/docs-chat"
+---
+
+<StarlightPage frontmatter={{ title: "Ask Niko Table", description: "Local, in-browser assistant that guides you through building tables with Niko Table.", pagefind: false }}>
+  <DocsChat client:only="react" />
+</StarlightPage>
