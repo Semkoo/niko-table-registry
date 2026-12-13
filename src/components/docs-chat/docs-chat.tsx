@@ -432,7 +432,7 @@ export function ChatForm() {
   )
   return (
     <form
-      className="sticky bottom-0 z-10 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"
+      className="sticky bottom-0 z-30 -mx-1 flex gap-2 bg-background/95 px-1 py-3 backdrop-blur"
       onSubmit={e => {
         e.preventDefault()
         ask(input)

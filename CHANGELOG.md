@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`/ask` scrolls like ChatGPT** — `docs-chat.tsx`: a new question scrolls to the top of the view and the answer grows below it; the page no longer chases the stream. Answer text now comes before the example card, turns have more space (`gap-6`, `leading-relaxed`), and the composer sits above grid previews (`z-30`).
 - **`/ask` shows its work while the model writes** — `message-view.tsx`: `WorkSteps` ticks the real steps already done (docs searched, example matched), `AnswerSkeleton` holds the place of the text until the first word, and `ExampleCard` (install command, live preview) now shows at once instead of after the answer. Animations use `motion-safe:`.
 - **Privacy policy covers Ask AI** — `privacy-policy.mdx`: what you type stays on the device; the first use downloads the model from Hugging Face and its runtime from GitHub (those hosts see the IP); the model is cached in browser storage.
 - **`/ask` hides the model's own code when a verified example is shown** — `message-view.tsx`: with the example's Preview and Code below, the small model's snippet was a second, often wrong version (`useDataGrid<TRow extends GridRow>(…)` is not valid TypeScript). The example needs a match score of at least 15 (`MIN_EXAMPLE_SCORE`; "install with radix" had matched `inline-edit` at 3.6). Answers with no example still show their code.
