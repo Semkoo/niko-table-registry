@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`niko-table-best-practices` skill split into `niko-table-setup`, `niko-table-server-nuqs` and `niko-grid-editor`** — `.agents/skills/<name>/SKILL.md`, each with `.claude/skills/<name>` symlinked. `niko-table-best-practices` is now a short router, so existing installs and `skills-lock.json` stay valid. Content moved, not rewritten (server-side, URL state and Data Grid sections left `niko-table-setup`); the grid skill adds a validation and layout note. Docs: `getting-started/skills.mdx`. First step toward a client-side docs assistant that loads one skill per question. Run `npx skills add` again to refresh `skills-lock.json` hashes.
 - **Cookie consent and privacy policy for the docs site** — `src/components/cookie-consent.astro` (`vanilla-cookieconsent`, one `analytics` category) is mounted in `overrides/footer.astro`, with a "Privacy Policy" link and a "Cookie preferences" button (`data-cc="show-preferencesModal"`). `components/posthog.astro` now inits with `opt_out_capturing_by_default: true`; the banner calls `opt_in_capturing()` / `opt_out_capturing()` on consent and change. No cookies and no events before consent. New page `src/content/docs/privacy-policy.mdx`. `/view/*` block previews stay opted out (no banner there). `PUBLIC_POSTHOG_HOST` defaults to `https://us.i.posthog.com`; only `PUBLIC_POSTHOG_PROJECT_TOKEN` is required in Cloudflare Pages.
 
 ### Fixed
