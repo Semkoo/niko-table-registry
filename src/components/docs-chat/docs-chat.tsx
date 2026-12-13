@@ -54,7 +54,6 @@ interface ChatState {
   status: Status
   cached: boolean
   progress: number
-  progressText: string
   error: string
   messages: ChatMessage[]
   busy: boolean
@@ -80,7 +79,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("idle")
   const [cached, setCached] = useState(false)
   const [progress, setProgress] = useState(0)
-  const [progressText, setProgressText] = useState("")
   const [error, setError] = useState("")
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [busy, setBusy] = useState(false)
@@ -96,10 +94,8 @@ export function DocsChat({ children }: { children: ReactNode }) {
     setError("")
     const ctl = new AbortController()
     startAbort.current = ctl
-    const p = startEngine((fraction, text) => {
-      if (ctl.signal.aborted) return
-      setProgress(fraction)
-      setProgressText(text)
+    const p = startEngine(fraction => {
+      if (!ctl.signal.aborted) setProgress(fraction)
     }, ctl.signal)
       .then(e => {
         engine.current = e
@@ -267,7 +263,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
       status,
       cached,
       progress,
-      progressText,
       error,
       messages,
       busy,
@@ -283,7 +278,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
       status,
       cached,
       progress,
-      progressText,
       error,
       messages,
       busy,
@@ -334,7 +328,8 @@ export function ChatModelNotice() {
 }
 
 export function ChatLoading() {
-  const { status, progress, progressText, cancelLoad, error } = useChat()
+  const { status, cached, progress, cancelLoad, error } = useChat()
+  const percent = Math.round(progress * 100)
   if (status === "error") {
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -345,16 +340,15 @@ export function ChatLoading() {
   if (status !== "loading") return null
   return (
     <div className="flex flex-col gap-2">
-      <Progress
-        value={Math.round(progress * 100)}
-        aria-label="Model download progress"
-      />
+      <Progress value={percent} aria-label="Model download progress" />
       <div className="flex items-center justify-between gap-2">
-        <p
-          className="min-w-0 truncate text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          {progressText || "Starting…"}
+        <p className="min-w-0 text-xs text-muted-foreground">
+          <span aria-live="polite">
+            {cached
+              ? "Loading the model from this device."
+              : `Downloading the model (${MODEL_SIZE}). This happens once.`}
+          </span>{" "}
+          <span className="tabular-nums">{percent}%</span>
         </p>
         <Button size="sm" variant="outline" onClick={cancelLoad}>
           Cancel
@@ -393,7 +387,7 @@ export function ChatStarters() {
 }
 
 export function ChatMessages() {
-  const { messages, busy, regenerate } = useChat()
+  const { messages, busy, regenerate, status, progress } = useChat()
   const list = useRef<HTMLUListElement>(null)
   const turns = useRef(0)
 
@@ -427,6 +421,11 @@ export function ChatMessages() {
             key={i}
             message={m}
             streaming={busy && i === last}
+            modelPercent={
+              busy && i === last && status === "loading"
+                ? Math.round(progress * 100)
+                : undefined
+            }
             onRegenerate={!busy && i === last ? regenerate : undefined}
           />
         ))}

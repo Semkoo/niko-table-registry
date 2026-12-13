@@ -20,7 +20,7 @@ export interface Engine {
 
 /** Downloads (first visit only; the browser caches it) and starts the model in a worker. */
 export async function startEngine(
-  onProgress: (fraction: number, text: string) => void,
+  onProgress: (fraction: number) => void,
   signal?: AbortSignal,
 ): Promise<Engine> {
   const worker = new Worker(
@@ -42,7 +42,7 @@ export async function startEngine(
     )
     const mlc = await Promise.race([
       CreateWebWorkerMLCEngine(worker, MODEL_ID, {
-        initProgressCallback: r => onProgress(r.progress, r.text),
+        initProgressCallback: r => onProgress(r.progress),
       }),
       cancelled,
     ])
