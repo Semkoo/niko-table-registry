@@ -1,0 +1,64 @@
+import {
+  CreateWebWorkerMLCEngine,
+  hasModelInCache,
+  type MLCEngineInterface,
+} from "@mlc-ai/web-llm"
+
+export const MODEL_ID = "Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC"
+export const MODEL_SIZE = "~1.1 GB"
+
+export const supportsWebGPU = () =>
+  typeof navigator !== "undefined" && "gpu" in navigator
+
+export const isModelCached = () => hasModelInCache(MODEL_ID).catch(() => false)
+
+export interface Engine {
+  mlc: MLCEngineInterface
+  /** Stops the model and frees the GPU. Also cancels a download in progress. */
+  dispose: () => void
+}
+
+/** Downloads (first visit only; the browser caches it) and starts the model in a worker. */
+export async function startEngine(
+  onProgress: (fraction: number, text: string) => void,
+): Promise<Engine> {
+  const worker = new Worker(
+    new URL("../../workers/llm.worker.ts", import.meta.url),
+    { type: "module" },
+  )
+  try {
+    const mlc = await CreateWebWorkerMLCEngine(worker, MODEL_ID, {
+      initProgressCallback: r => onProgress(r.progress, r.text),
+    })
+    return { mlc, dispose: () => worker.terminate() }
+  } catch (error) {
+    worker.terminate()
+    throw error
+  }
+}
+
+export interface Turn {
+  role: "user" | "assistant"
+  content: string
+}
+
+/** Streams the answer. `system`/`user` come from the router; history holds earlier plain turns. */
+export async function* streamAnswer(
+  engine: Engine,
+  { system, user, history }: { system: string; user: string; history: Turn[] },
+): AsyncGenerator<string> {
+  const stream = await engine.mlc.chat.completions.create({
+    stream: true,
+    temperature: 0.2,
+    max_tokens: 700,
+    messages: [
+      { role: "system", content: system },
+      ...history,
+      { role: "user", content: user },
+    ],
+  })
+  for await (const chunk of stream) {
+    const delta = chunk.choices[0]?.delta?.content
+    if (delta) yield delta
+  }
+}

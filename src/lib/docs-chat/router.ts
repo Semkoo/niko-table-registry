@@ -154,7 +154,16 @@ export function createRouter(bundle: AiBundle) {
     return { skill: skill?.name, docs, example, system, user }
   }
 
-  return { pickSkill, route }
+  /** Plain docs search, for browsers that cannot run the model. */
+  function search(query: string, limit = 8) {
+    return docIndex
+      .search(query)
+      .slice(0, limit)
+      .map(r => docById.get(String(r.id)))
+      .filter((d): d is BundleDoc => !!d)
+  }
+
+  return { pickSkill, route, search }
 }
 
 /** Static hosting: the bundle is a plain file next to the site. */

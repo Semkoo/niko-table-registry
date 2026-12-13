@@ -203,6 +203,8 @@ export default defineConfig({
     // Vite 8 (Rolldown) defaults CSS minification to the stricter lightningcss,
     // which rejects some valid-in-browser selectors emitted by dependencies.
     // Keep esbuild (Astro 6 / Vite 7 behavior) to avoid breaking the build.
+    // The docs assistant runs its model in src/workers/llm.worker.ts.
+    worker: { format: "es" },
     build: {
       cssMinify: "esbuild",
     },

@@ -68,6 +68,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@mlc-ai/web-llm": "^0.2.89",
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-slot": "^1.5.0",
     "@tailwindcss/vite": "^4.3.5",

@@ -1,0 +1,15 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import { AskPage } from "@/components/docs-chat/ask-page"
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Ask the docs",
+    description:
+      "An AI assistant that runs 100% in your browser and answers from the Niko Table docs. Experimental.",
+    pagefind: false,
+  }}
+>
+  <AskPage client:only="react" />
+</StarlightPage>
