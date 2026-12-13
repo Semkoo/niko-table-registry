@@ -20,6 +20,9 @@ export const MASS_EDIT_PAGES = 20
 const SOURCES = [
   "src/content/docs",
   "src/pages/blocks.astro",
+  "src/pages/ask.astro",
+  "src/components/docs-chat",
+  "src/lib/docs-chat",
   "src/data/blocks.ts",
   "src/registry/bases/base/blocks",
 ]
@@ -30,6 +33,12 @@ export function pageForFile(file) {
   if (doc) return `/${doc[1] === "index" ? "" : doc[1]}`
   if (file === "src/pages/blocks.astro" || file === "src/data/blocks.ts")
     return "/blocks"
+  if (
+    file === "src/pages/ask.astro" ||
+    file.startsWith("src/components/docs-chat/") ||
+    file.startsWith("src/lib/docs-chat/")
+  )
+    return "/ask"
   const block = /^src\/registry\/bases\/base\/blocks\/([^/]+)\//.exec(file)
   if (block) return `/blocks/${block[1]}`
   return null

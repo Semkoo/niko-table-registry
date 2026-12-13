@@ -33,7 +33,14 @@ It covers both **tables** and the **Niko Grid**.
 
 <CliCommandCode action="run" command="skills add Semkoo/niko-table-registry" />
 
-The CLI finds `niko-table-best-practices` in this repo. It installs it into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
+The CLI finds four skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
+
+| Skill                       | Use it for                                                  |
+| --------------------------- | ----------------------------------------------------------- |
+| `niko-table-best-practices` | Entry point. Points the agent to the right one below.       |
+| `niko-table-setup`          | Install, bases, structure, imports, filters, drag and drop. |
+| `niko-table-server-nuqs`    | Server-side data and URL state with nuqs.                   |
+| `niko-grid-editor`          | The editable Niko Grid.                                     |
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
 
@@ -49,7 +56,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
    npx skills list
    ```
 
-   You should see `niko-table-best-practices`.
+   You should see the four skills above.
 
 2. **Smoke-test in chat**
 
@@ -57,7 +64,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 3. **Optional: manual install**
 
-   Copy [`.agents/skills/niko-table-best-practices`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills/niko-table-best-practices) into your agent’s skills directory. The folder must include `SKILL.md`.
+   Copy all four folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-table-setup`, `niko-table-server-nuqs` and `niko-grid-editor`) into your agent’s skills directory. Each folder must include `SKILL.md`.
 
    | Agent              | Project path                          | Global (all projects) |
    | ------------------ | ------------------------------------- | --------------------- |

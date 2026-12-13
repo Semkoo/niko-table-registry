@@ -1,0 +1,383 @@
+import { memo, useEffect, useState } from "react"
+import { CheckIcon, CopyIcon, LinkIcon, Loader2Icon } from "lucide-react"
+import { BasePreview } from "@/components/markdown/live-preview/base-preview"
+import {
+  EXAMPLE_MODULES,
+  exampleFile,
+} from "@/components/markdown/live-preview/preview-modules"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import {
+  copyTarget,
+  parseBlocks,
+  parseInline,
+  splitMessage,
+  type ChatMessage,
+} from "@/lib/docs-chat/message"
+
+function Inline({ text }: { text: string }) {
+  return parseInline(text).map((n, i) =>
+    n.type === "code" ? (
+      <code
+        key={i}
+        className="rounded bg-muted px-1 py-0.5 text-[0.85em] break-all"
+      >
+        {n.text}
+      </code>
+    ) : n.type === "bold" ? (
+      <strong key={i}>{n.text}</strong>
+    ) : n.type === "link" ? (
+      <a key={i} href={n.href} className="underline underline-offset-2">
+        {n.text}
+      </a>
+    ) : (
+      n.text
+    ),
+  )
+}
+
+function Prose({ text }: { text: string }) {
+  return parseBlocks(text).map((b, i) =>
+    b.type === "h" ? (
+      <p key={i} className="font-semibold">
+        <Inline text={b.text} />
+      </p>
+    ) : b.type === "p" ? (
+      <p key={i} className="break-words whitespace-pre-wrap">
+        <Inline text={b.text} />
+      </p>
+    ) : b.type === "ul" ? (
+      <ul key={i} className="list-disc space-y-1 pl-5">
+        {b.items.map((t, j) => (
+          <li key={j} className="break-words">
+            <Inline text={t} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <ol key={i} className="list-decimal space-y-1 pl-5">
+        {b.items.map((t, j) => (
+          <li key={j} className="break-words">
+            <Inline text={t} />
+          </li>
+        ))}
+      </ol>
+    ),
+  )
+}
+
+function CodeBlock({ lang, code }: { lang: string; code: string }) {
+  const { isCopied, copyToClipboard } = useCopyToClipboard()
+  const target = copyTarget({ lang, code })
+  return (
+    <div className="overflow-hidden rounded-md border bg-muted/40">
+      <div className="flex items-center justify-between gap-2 border-b px-2 py-1">
+        <span className="text-xs text-muted-foreground">{lang || "code"}</span>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={() => copyToClipboard(target.text)}
+        >
+          {isCopied ? <CheckIcon /> : <CopyIcon />}
+          {isCopied ? "Copied" : target.label}
+        </Button>
+      </div>
+      <pre className="overflow-x-auto p-3 text-xs">
+        <code>{code}</code>
+      </pre>
+    </div>
+  )
+}
+
+// Each example's full source, fetched only when its Code tab opens.
+const RAW = import.meta.glob<string>(
+  "../../registry/bases/base/examples/niko-table/*.tsx",
+  { query: "?raw", import: "default" },
+)
+
+function ExampleCode({ demo }: { demo: string }) {
+  const [code, setCode] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    const load = RAW[`../../registry/bases/base/examples/${demo}.tsx`]
+    setFailed(false)
+    void (load ? load() : Promise.resolve("// Source not found")).then(
+      setCode,
+      () => setFailed(true),
+    )
+  }, [demo, attempt])
+  return failed ? (
+    <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
+      Could not load the code.
+      <Button
+        size="xs"
+        variant="outline"
+        onClick={() => setAttempt(n => n + 1)}
+      >
+        Try again
+      </Button>
+    </div>
+  ) : code === null ? (
+    <p className="p-3 text-sm text-muted-foreground">Loading code…</p>
+  ) : (
+    <div className="max-h-[32rem] overflow-auto">
+      <CodeBlock lang="tsx" code={code} />
+    </div>
+  )
+}
+
+/** A table-shaped placeholder shown until the answer is done and the real table mounts. */
+function TableSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-hidden>
+      <Skeleton className="h-9 w-full" />
+      <div className="flex gap-2">
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-8 w-24" />
+        <Skeleton className="h-8 w-24" />
+      </div>
+      <div className="flex flex-col gap-2 rounded-md border p-3">
+        <Skeleton className="h-5 w-full" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-5 w-full opacity-60" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** The docs example behind the answer: it runs, and its full code is one tab away. */
+function ExampleCard({
+  example,
+  ready,
+}: {
+  example: NonNullable<ChatMessage["example"]>
+  /** False while the answer is still being written: the preview waits behind a skeleton. */
+  ready: boolean
+}) {
+  return (
+    <section
+      className="flex min-w-0 flex-col gap-2 rounded-lg border p-3"
+      aria-label="Working example"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-medium">Working example: {example.title}</p>
+        <a
+          href={example.url}
+          className="text-xs text-muted-foreground underline underline-offset-2"
+        >
+          Open in docs
+        </a>
+      </div>
+      {example.install && <CodeBlock lang="bash" code={example.install} />}
+      <Tabs defaultValue="preview">
+        <TabsList>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="code">Code</TabsTrigger>
+        </TabsList>
+        <TabsContent
+          value="preview"
+          // No vertical scroll box here: it would trap the mouse wheel and the page could not scroll past the card.
+          className="min-w-0 overflow-x-auto overflow-y-clip rounded-md border p-3"
+        >
+          {ready ? (
+            <BasePreview
+              modules={EXAMPLE_MODULES}
+              file={exampleFile(example.demo)}
+            />
+          ) : (
+            <TableSkeleton />
+          )}
+        </TabsContent>
+        <TabsContent value="code" className="min-w-0">
+          <ExampleCode demo={example.demo} />
+        </TabsContent>
+      </Tabs>
+    </section>
+  )
+}
+
+function Sources({
+  sources,
+}: {
+  sources: NonNullable<ChatMessage["sources"]>
+}) {
+  return (
+    <ul
+      className="flex flex-wrap gap-1.5"
+      aria-label="Docs this answer is based on"
+    >
+      {sources.map(s => (
+        <li key={s.url + s.heading} className="min-w-0">
+          <a
+            href={s.url}
+            className="flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <LinkIcon className="size-3 shrink-0" aria-hidden />
+            <span className="truncate">
+              {s.title}
+              {s.heading ? `: ${s.heading}` : ""}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * What the assistant already did, shown while the model writes. The first two
+ * steps are real and finished before the first word, so they tick at once and
+ * only fade in one after another.
+ */
+function WorkSteps({
+  message,
+  writing,
+}: {
+  message: ChatMessage
+  writing: boolean
+}) {
+  const rows = [
+    message.sources?.length
+      ? `Searched the docs: ${message.sources.length} pages`
+      : null,
+    message.example
+      ? `Matched a working example: ${message.example.title}`
+      : "No ready-made example for this question",
+  ].filter((t): t is string => t !== null)
+  return (
+    <ol
+      className="flex flex-col gap-1 text-xs text-muted-foreground"
+      aria-hidden
+    >
+      {rows.map((text, i) => (
+        <Step key={text} index={i}>
+          <CheckIcon className="size-3.5 text-success" />
+          {text}
+        </Step>
+      ))}
+      <Step index={rows.length}>
+        <Loader2Icon className="size-3.5 motion-safe:animate-spin" />
+        {writing ? "Writing the explanation…" : "Reading the pages…"}
+      </Step>
+    </ol>
+  )
+}
+
+function Step({
+  index,
+  children,
+}: {
+  index: number
+  children: React.ReactNode
+}) {
+  return (
+    <li
+      className="flex items-center gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1"
+      style={{ animationDelay: `${index * 120}ms`, animationFillMode: "both" }}
+    >
+      {children}
+    </li>
+  )
+}
+
+/** Stands in for the explanation until the first word arrives. */
+function AnswerSkeleton() {
+  return (
+    <div className="flex flex-col gap-2" aria-hidden>
+      <Skeleton className="h-3.5 w-11/12" />
+      <Skeleton className="h-3.5 w-9/12" />
+      <Skeleton className="h-3.5 w-6/12" />
+    </div>
+  )
+}
+
+/** Copies the full prompt (rules, docs, question) so it can go to any other AI. */
+export function CopyPromptButton({
+  prompt,
+}: {
+  prompt: string | (() => string)
+}) {
+  const { isCopied, copyToClipboard } = useCopyToClipboard()
+  return (
+    <Button
+      size="xs"
+      variant="ghost"
+      onClick={() =>
+        copyToClipboard(typeof prompt === "function" ? prompt() : prompt)
+      }
+      title="Copy the question with the matching docs, to paste into ChatGPT, Claude or any AI"
+    >
+      {isCopied ? <CheckIcon /> : <CopyIcon />}
+      {isCopied ? "Copied" : "Copy prompt"}
+    </Button>
+  )
+}
+
+/** One chat turn. Memoized: while an answer streams, only its own item re-renders. */
+export const MessageItem = memo(function MessageItem({
+  message,
+  streaming,
+  onRegenerate,
+}: {
+  message: ChatMessage
+  streaming: boolean
+  onRegenerate?: () => void
+}) {
+  const { isCopied, copyToClipboard } = useCopyToClipboard()
+  if (message.role === "user") {
+    return (
+      <li className="mt-4 ml-auto max-w-[85%] scroll-mt-24 rounded-2xl bg-muted px-4 py-2.5 text-sm font-medium break-words first:mt-0">
+        {message.content}
+      </li>
+    )
+  }
+  const waiting = streaming && !message.content
+  return (
+    <li className="flex min-w-0 flex-col gap-4 text-sm leading-relaxed">
+      {message.sources?.length ? <Sources sources={message.sources} /> : null}
+      {streaming && <WorkSteps message={message} writing={!waiting} />}
+      {waiting && <AnswerSkeleton />}
+      {splitMessage(message.content).map((part, i) =>
+        part.type === "code" ? (
+          // With a verified example below, the model's own snippet only adds a second, less reliable version.
+          message.example ? null : (
+            <CodeBlock key={i} lang={part.lang} code={part.code} />
+          )
+        ) : (
+          <Prose key={i} text={part.text} />
+        ),
+      )}
+      {streaming && message.content && (
+        <span
+          aria-hidden
+          className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
+        />
+      )}
+      {message.example && (
+        <ExampleCard example={message.example} ready={!streaming} />
+      )}
+      {!streaming && message.content && (
+        <div className="flex gap-1">
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={() => copyToClipboard(message.content)}
+          >
+            {isCopied ? <CheckIcon /> : <CopyIcon />}
+            {isCopied ? "Copied" : "Copy answer"}
+          </Button>
+          {message.prompt && <CopyPromptButton prompt={message.prompt} />}
+          {onRegenerate && (
+            <Button size="xs" variant="ghost" onClick={onRegenerate}>
+              Regenerate
+            </Button>
+          )}
+        </div>
+      )}
+    </li>
+  )
+})

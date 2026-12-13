@@ -16,6 +16,7 @@ describe("og-image", () => {
   it("names the section", () => {
     expect(ogSection("data-grid/introduction")).toBe("Niko Grid")
     expect(ogSection("blocks/orders-table")).toBe("Blocks")
+    expect(ogSection("ask")).toBe("Ask AI")
     expect(ogSection("changelog")).toBe("Niko Table")
   })
   it("shrinks the headline as the title grows", () => {

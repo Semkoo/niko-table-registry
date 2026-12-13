@@ -1,0 +1,34 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import { AskPage } from "@/components/docs-chat/ask-page"
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Ask the docs",
+    description:
+      "An AI assistant that runs 100% in your browser and answers from the Niko Table docs. Experimental.",
+    pagefind: false,
+  }}
+>
+  <p>
+    Ask how to build a table with Niko Table or an editable grid with Niko Grid.
+    Answers come from these docs and show the pages they used, a live example,
+    its code and the exact <code>npx shadcn@latest add</code> command. The model
+    runs in your browser, so nothing you type leaves your device.
+  </p>
+  <ul>
+    <li>
+      <a href="/examples/faceted-filter-table">Build a faceted filter table</a>
+    </li>
+    <li>
+      <a href="/examples/server-side-nuqs-table">
+        Set up server-side pagination with nuqs
+      </a>
+    </li>
+    <li>
+      <a href="/examples/basic-grid">Create an editable Niko Grid</a>
+    </li>
+  </ul>
+  <AskPage client:only="react" />
+</StarlightPage>
