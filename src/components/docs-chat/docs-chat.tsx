@@ -430,9 +430,12 @@ export function ChatLoading() {
   const percent = Math.round(progress * 100)
   if (status === "error") {
     return (
-      <p role="alert" className="text-sm text-destructive">
-        Could not start the model: {error}
-      </p>
+      <>
+        <p role="alert" className="text-sm break-words text-destructive">
+          Could not start the model: {error}
+        </p>
+        <ChatDocsSearch />
+      </>
     )
   }
   if (status !== "loading") return null
@@ -621,7 +624,7 @@ export function ChatForm() {
 
 /** For browsers with no WebGPU: the same index, as plain search. */
 export function ChatDocsSearch() {
-  const { router } = useChat()
+  const { router, mode } = useChat()
   const [query, setQuery] = useState("")
   const results = useMemo(
     () => (query.trim() && router ? router.search(query) : []),
@@ -630,8 +633,9 @@ export function ChatDocsSearch() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        This browser cannot run the AI assistant (it needs WebGPU), so here is
-        the docs search instead.
+        {mode === "search"
+          ? "This browser cannot run the AI assistant (it needs WebGPU), so here is the docs search instead."
+          : "The AI assistant did not start on this device. Search the docs here, or ask a question to try again."}
       </p>
       <Input
         type="search"

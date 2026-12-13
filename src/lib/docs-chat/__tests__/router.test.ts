@@ -284,3 +284,14 @@ it("reads the example's own page first, with its short snippet and install line"
   expect(user).toContain("columnPinning: {")
   expect(user).toContain("@niko-table/data-table-column-pin")
 })
+
+it.each([
+  ["I need a spreadsheet", "niko-grid-editor"],
+  ["paste from excel", "niko-grid-editor"],
+  ["edit cell values", "niko-grid-editor"],
+  ["build a grid", "niko-grid-editor"],
+  ["Load the table data from a server", "niko-table-server-nuqs"],
+  ["how do I pin a column?", "niko-table-setup"],
+])("picks the skill: %s", (q, skill) => {
+  expect(router.route(q).skill).toBe(skill)
+})

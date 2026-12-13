@@ -54,6 +54,12 @@ export const BUDGET = {
 const SUMMARY_CHARS = 700
 const MIN_EXAMPLE_SCORE = 15
 const DEFAULT_SKILL = "niko-table-setup"
+const GRID_SKILL = "niko-grid-editor"
+/** Words that only fit the editable grid. Word search alone sends "I need a spreadsheet" to another skill. */
+const GRID_WORDS =
+  /\b(spreadsheets?|excel|google sheets?|grids?|cells?|clipboard|paste|fill handle|undo|redo)\b/i
+const SERVER_WORDS =
+  /\b(servers?|backend|database|nuqs|drizzle|prisma|supabase)\b/i
 const ROUTER_SKILL = "niko-table-best-practices" // only points to the others
 
 /** What the assistant says when a question is not about Niko Table. The model is not called. */
@@ -218,8 +224,12 @@ export function createRouter(bundle: AiBundle) {
 
   /** Step A: the skill whose description fits the question best. */
   function pickSkill(question: string): BundleSkill | undefined {
-    const hit = skillIndex.search(question)[0]
-    return skills.find(s => s.name === (hit?.id ?? DEFAULT_SKILL))
+    const name = GRID_WORDS.test(question)
+      ? GRID_SKILL
+      : SERVER_WORDS.test(question)
+        ? "niko-table-server-nuqs"
+        : (skillIndex.search(question)[0]?.id ?? DEFAULT_SKILL)
+    return skills.find(s => s.name === name)
   }
 
   /** The skill's best sections for this question, within the character budget. */
@@ -322,7 +332,7 @@ export function createRouter(bundle: AiBundle) {
     const grid = last.example
       ? last.example.url.endsWith("-grid")
       : // "what can niko-table do?" also lands on the grid skill.
-        last.skill === "niko-grid-editor" &&
+        last.skill === GRID_SKILL &&
         /grid|sheet|cell|edit/i.test(last.question ?? "")
     const asked = new Set(turns.map(t => t.question?.toLowerCase()))
     const shown = new Set(turns.map(t => t.example?.demo).filter(Boolean))

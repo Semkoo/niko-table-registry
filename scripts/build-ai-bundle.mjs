@@ -262,6 +262,27 @@ export function keyPart(body) {
   }
 }
 
+/** The snippet with the imports it uses, taken from the full example, so it works when pasted. */
+export function withImports(snippet, full) {
+  const used = name =>
+    new RegExp(`\\b${name}\\b`).test(snippet) &&
+    !new RegExp(`import[^"]*\\b${name}\\b`).test(snippet)
+  const imports = [
+    ...full.matchAll(
+      /^import (type )?\{([^}]*)\} from ("@\/components\/niko-table\/[^"]+")/gm,
+    ),
+  ].flatMap(([, type = "", names, path]) => {
+    const keep = names
+      .split(",")
+      .map(n => n.trim())
+      .filter(n => n && used(n.replace(/^type /, "")))
+    return keep.length
+      ? [formatImport(`import ${type}{ ${keep.join(", ")} } from ${path}`)]
+      : []
+  })
+  return imports.length ? `${imports.join("\n")}\n\n${snippet}` : snippet
+}
+
 export function buildBundle() {
   const skills = readdirSync(SKILLS_DIR)
     .map(name => join(SKILLS_DIR, name, "SKILL.md"))
@@ -330,7 +351,8 @@ export function buildBundle() {
       .map(n => join(EXAMPLES_DIR, `${n}.tsx`))
       .find(existsSync)
     if (!file) continue
-    const code = exampleSnippet(readFileSync(file, "utf8"))
+    const full = readFileSync(file, "utf8")
+    const code = exampleSnippet(full)
     if (!code) continue
     seen.add(base)
     examples.push({
@@ -339,7 +361,8 @@ export function buildBundle() {
       title: page.title,
       url: page.url,
       install: page.install ? `npx ${page.install}` : "",
-      ...(page.key ?? { code }),
+      part: page.key?.part,
+      code: page.key ? withImports(page.key.code, full) : code,
     })
   }
 
