@@ -24,7 +24,9 @@ export const supportsWebGPU = () =>
 export async function canRunModel(): Promise<boolean> {
   if (!supportsWebGPU()) return false
   try {
-    const adapter = await navigator.gpu.requestAdapter()
+    const adapter = await navigator.gpu.requestAdapter({
+      powerPreference: "high-performance", // the adapter web-llm picks
+    })
     if (!adapter) return false
     const GIB = 1024 ** 3
     const { maxBufferSize, maxStorageBufferBindingSize } = adapter.limits
