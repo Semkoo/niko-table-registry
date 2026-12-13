@@ -282,18 +282,16 @@ export const MessageItem = memo(function MessageItem({
   const { isCopied, copyToClipboard } = useCopyToClipboard()
   if (message.role === "user") {
     return (
-      <li className="ml-auto max-w-[85%] rounded-2xl bg-muted px-3 py-2 text-sm font-medium break-words">
+      <li className="mt-4 ml-auto max-w-[85%] scroll-mt-24 rounded-2xl bg-muted px-4 py-2.5 text-sm font-medium break-words first:mt-0">
         {message.content}
       </li>
     )
   }
   const waiting = streaming && !message.content
   return (
-    <li className="flex min-w-0 flex-col gap-2 text-sm">
+    <li className="flex min-w-0 flex-col gap-4 text-sm leading-relaxed">
       {message.sources?.length ? <Sources sources={message.sources} /> : null}
       {streaming && <WorkSteps message={message} writing={!waiting} />}
-      {/* The example is known before the first word, so it is usable while the model writes. */}
-      {message.example && <ExampleCard example={message.example} />}
       {waiting && <AnswerSkeleton />}
       {splitMessage(message.content).map((part, i) =>
         part.type === "code" ? (
@@ -311,6 +309,7 @@ export const MessageItem = memo(function MessageItem({
           className="-mt-1 inline-block h-4 w-1.5 bg-foreground/70 motion-safe:animate-pulse"
         />
       )}
+      {message.example && <ExampleCard example={message.example} />}
       {!streaming && message.content && (
         <div className="flex gap-1">
           <Button

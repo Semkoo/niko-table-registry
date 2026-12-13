@@ -380,23 +380,25 @@ export function ChatStarters() {
 
 export function ChatMessages() {
   const { messages, busy, regenerate } = useChat()
-  const end = useRef<HTMLDivElement>(null)
-  const follow = useRef(true)
+  const list = useRef<HTMLUListElement>(null)
+  const turns = useRef(0)
 
-  // Follow the answer as it grows, unless the reader scrolled up to read.
+  // Like ChatGPT: a new question scrolls to the top of the view and the answer
+  // grows below it. The page never chases the stream, so the reader can scroll freely.
   useEffect(() => {
-    const onScroll = () => {
-      // The page has a footer under the chat, so measure to the end of the chat itself.
-      const bottom = end.current?.getBoundingClientRect().bottom ?? 0
-      follow.current = bottom - window.innerHeight < 160
+    if (
+      messages.length > turns.current &&
+      messages.at(-1)?.role === "assistant"
+    ) {
+      const question = list.current?.children[messages.length - 2]
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      question?.scrollIntoView({
+        block: "start",
+        behavior: calm ? "auto" : "smooth",
+      })
     }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-  useEffect(() => {
-    if (busy && messages.at(-1)?.content === "") follow.current = true // a new question
-    if (follow.current) end.current?.scrollIntoView({ block: "end" })
-  }, [messages, busy])
+    turns.current = messages.length
+  }, [messages])
 
   if (!messages.length) return null
   const last = messages.length - 1
@@ -405,7 +407,7 @@ export function ChatMessages() {
       <p role="status" className="sr-only">
         {busy ? "Answering…" : "Answer ready"}
       </p>
-      <ul className="flex flex-col gap-5" aria-busy={busy}>
+      <ul ref={list} className="flex flex-col gap-6" aria-busy={busy}>
         {messages.map((m, i) => (
           <MessageItem
             key={i}
@@ -415,7 +417,6 @@ export function ChatMessages() {
           />
         ))}
       </ul>
-      <div ref={end} className="scroll-mb-24" />
     </>
   )
 }
