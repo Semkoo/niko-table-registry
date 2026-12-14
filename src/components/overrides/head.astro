@@ -13,6 +13,13 @@ const canonicalUrl = new URL(pathname, Astro.site).href
 // Served for every missing URL with status 404: no canonical, never indexed.
 const isNotFound = Astro.locals.starlightRoute.entry.id === "404"
 const isHomePage = pathname === "/"
+// Search title: leads with what people type ("... for shadcn/ui"); the page H1 and sidebar keep the short title.
+const seoTitle =
+  pathname === "/getting-started/introduction"
+    ? "Niko Table: shadcn/ui Data Table Components for React"
+    : pathname.startsWith("/examples/") && title?.endsWith(" Table")
+      ? `${title} for shadcn/ui | Niko Table`
+      : undefined
 const ogImageUrl = new URL(ogImagePath(pathname), Astro.site).href
 const ogImageKeys = ["og:image", "og:image:secure_url", "twitter:image"]
 
@@ -39,6 +46,18 @@ const processedHead = head
     if (h.tag !== "link" || typeof h.attrs !== "object") return true
     const rel = h.attrs.rel
     return rel !== "canonical"
+  })
+  .map(h => {
+    if (!seoTitle) return h
+    if (h.tag === "title") return { ...h, content: seoTitle }
+    if (
+      h.tag === "meta" &&
+      typeof h.attrs === "object" &&
+      (h.attrs.property === "og:title" || h.attrs.name === "twitter:title")
+    ) {
+      return { ...h, attrs: { ...h.attrs, content: seoTitle } }
+    }
+    return h
   })
   .map(h => {
     if (h.tag !== "meta" || typeof h.attrs !== "object") return h
