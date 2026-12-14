@@ -4,6 +4,6 @@
   "pages_build_output_dir": "./dist",
   "vars": {
     "PUBLIC_POSTHOG_PROJECT_TOKEN": "phc_n6otWpVKULbGeBgn3vTZ3CLLBxMDcqw2hW4UKUMERNa3",
-    "PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"
+    "PUBLIC_POSTHOG_HOST": "https://n.niko-table.com"
   }
 }
