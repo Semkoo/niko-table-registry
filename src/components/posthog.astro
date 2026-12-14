@@ -73,6 +73,8 @@ const isDev = import.meta.env.DEV
   if (apiKey && apiKey.trim()) {
     posthog.init(apiKey, {
       api_host: apiHost || "https://us.i.posthog.com",
+      // Managed reverse proxy (n.niko-table.com): keep toolbar and app links on PostHog.
+      ui_host: "https://us.posthog.com",
       defaults: "2026-08-30",
       // No cookies and no events until the visitor accepts analytics
       // (components/cookie-consent.astro calls opt_in_capturing()).
