@@ -12,7 +12,7 @@ export const getStaticPaths = (async () => {
   const pages = [
     ...docs,
     { slug: "blocks", title: "Blocks" },
-    { slug: "ask", title: "Ask the docs" },
+    { slug: "ask", title: "Ask AI about Niko Table" },
     ...blocks.map(block => ({
       slug: `blocks/${block.name}`,
       title: block.title,

@@ -1,11 +1,8 @@
-import {
-  CreateWebWorkerMLCEngine,
-  deleteModelAllInfoInCache,
-  hasModelInCache,
-  type ChatCompletionChunk,
-  type MLCEngineInterface,
-} from "@mlc-ai/web-llm"
+import type { ChatCompletionChunk, MLCEngineInterface } from "@mlc-ai/web-llm"
 import { withoutThinking } from "./message"
+
+// web-llm is ~2 MB gzipped: load it only once a model check needs it, not with the page.
+const webLlm = () => import("@mlc-ai/web-llm")
 
 export const MODEL_ID = "Qwen3.5-2B-q4f16_1-MLC"
 /** The model before this one: its 880 MB is of no use once the new one runs. */
@@ -42,7 +39,10 @@ export async function canRunModel(): Promise<boolean> {
   }
 }
 
-export const isModelCached = () => hasModelInCache(MODEL_ID).catch(() => false)
+export const isModelCached = () =>
+  webLlm()
+    .then(({ hasModelInCache }) => hasModelInCache(MODEL_ID))
+    .catch(() => false)
 
 export interface Engine {
   mlc: MLCEngineInterface
@@ -55,6 +55,12 @@ export async function startEngine(
   onProgress: (fraction: number) => void,
   signal?: AbortSignal,
 ): Promise<Engine> {
+  const {
+    CreateWebWorkerMLCEngine,
+    deleteModelAllInfoInCache,
+    hasModelInCache,
+  } = await webLlm()
+  signal?.throwIfAborted() // cancelled while the library loaded
   const worker = new Worker(
     new URL("../../workers/llm.worker.ts", import.meta.url),
     { type: "module" },
