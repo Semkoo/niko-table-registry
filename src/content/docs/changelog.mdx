@@ -9,22 +9,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
-- **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer from the Niko Table docs, all in your browser.
-  - There is no server and no account.
-  - While it writes, you see what it already found, and the live example and install command show right away.
-  - Answers scroll like a chat app: your question moves to the top and the answer fills in below, with no jumping.
-  - The live example and its code show a skeleton until the answer is done.
-  - The first download shows one clear percentage.
-  - Every answer shows the docs it used, a live example with its code, and the exact install command.
-  - Copy the prompt to use the same context in ChatGPT, Claude or any other AI.
-  - It only answers questions about Niko Table and Niko Grid.
-  - Most how-to answers show the few lines that matter, taken from the docs, above the full example.
-  - You can talk to it naturally: say what you are building and it picks up from there.
-  - Every answer ends with follow-up questions you can tap, so you can keep building.
-  - Found a bug or have an idea? Say so, write it in the box, and it opens a GitHub issue with your text filled in.
-  - It warns you when an answer uses a component that does not exist.
-  - If you accept analytics, we count which answers went wrong, never what you typed.
-  - The first visit downloads a model of about 1.1 GB, which your browser keeps.
+- **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer from the Niko Table docs.
+  - Every answer shows the docs it used, a live example with its code, and the install command.
+  - No server and no account. The first visit downloads a model of about 1.1 GB.
   - Browsers without WebGPU get docs search instead.
 - **Agent skill split into three.** The [skill](/getting-started/skills) now has focused parts for setup, server-side data with nuqs, and the editable grid.
   - Your agent loads only what the task needs.
@@ -117,9 +104,6 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
-- **Ask AI answers are shorter.** The extra docs snippet above the live example is gone; the example's Code tab has the full code ([Ask AI](/ask)).
-- **Ask AI checks device capabilities.** Devices below the reported limits get [docs search](/ask) instead of a model download.
-- **The Ask AI chat recovers when a phone drops the model.** It now says so and the retry button starts the model again ([Ask AI](/ask)).
 - **All four agent skills install again.** `npx skills add` was skipping `niko-table-best-practices` ([skills](/getting-started/skills)).
 - **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
   - The table keeps its own state and calls your handler with each new value.
