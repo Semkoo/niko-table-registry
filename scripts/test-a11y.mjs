@@ -116,19 +116,6 @@ const KNOWN_ISSUES = new Map([
   ["ui-sdk Faceted filter", commandInPopover],
   ["aria Faceted filter", ariaAutocomplete],
   [
-    "radix Price range slider",
-    {
-      expect: [
-        "End should set the value to its maximum",
-        "Home should set the value to its minimum",
-      ],
-      reason:
-        "Radix UI's slider moves the first thumb on Home and the last on " +
-        "End, whichever thumb has focus (APG: the focused thumb). " +
-        "Upstream Radix UI.",
-    },
-  ],
-  [
     "ui-sdk Price range slider",
     {
       // Both thumbs, and nothing else: any other slider problem still fails.
