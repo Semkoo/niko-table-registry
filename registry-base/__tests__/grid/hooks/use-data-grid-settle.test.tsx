@@ -272,3 +272,26 @@ test("a settle that loads rows trims undo history to the row budget first", () =
   // Undo kept the loaded rows.
   expect(result.current.rows).toHaveLength(150_000)
 })
+
+test("rows loaded past maxRows survive a bulk edit, and the grid still cannot grow (#497)", () => {
+  const rows = Array.from({ length: 500 }, (_, i) => ({
+    id: `r${i}`,
+    a: cell("x"),
+  }))
+  // `maxRows` left at its default of 200.
+  const { result } = renderHook(() =>
+    useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows: rows,
+    }),
+  )
+  act(() =>
+    result.current.updateRows(prev =>
+      prev.map((r, i) => (i === 0 ? { ...r, a: cell("edited") } : r)),
+    ),
+  )
+  expect(result.current.rows).toHaveLength(500)
+  act(() => result.current.updateRows(prev => [...prev, { id: "extra" }]))
+  expect(result.current.rows).toHaveLength(500)
+})

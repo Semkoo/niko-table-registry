@@ -339,9 +339,9 @@ function applyFilterOperator(
   operator: FilterOperator,
   filterValue: string | number | boolean | null | undefined | string[],
 ): boolean {
-  // Handle null/undefined cell values. An empty cell is "not X" for every X,
-  // so the negative operators keep it.
-  if (cellValue == null) {
+  // Handle empty cell values ("" too, or `Number("")` reads as 0). An empty
+  // cell is "not X" for every X, so the negative operators keep it.
+  if (cellValue == null || cellValue === "") {
     switch (operator) {
       case FILTER_OPERATORS.EMPTY:
       case FILTER_OPERATORS.NEQ:
@@ -673,8 +673,11 @@ export const numberRangeFilter: AnyFilterFn = (
   // Handle array format [min, max] from slider
   if (Array.isArray(filterValue) && filterValue.length === 2) {
     const [min, max] = filterValue
+    const cellValue = row.getValue(columnId)
+    // `Number(null)` and `Number("")` are 0: a blank is in no range.
+    if (cellValue == null || cellValue === "") return false
     // Float noise (0.1 + 0.2) must not push a value past a slider bound.
-    const value = cleanNumber(Number(row.getValue(columnId)))
+    const value = cleanNumber(Number(cellValue))
     if (isNaN(value)) return false
     const numMin = Number(min)
     const numMax = Number(max)

@@ -152,7 +152,7 @@ export function DataGridMove() {
       ?.closest("[data-cell]")
       ?.getAttribute("data-cell")
     if (attr && source && grab) {
-      const sep = attr.indexOf(":")
+      const sep = attr.lastIndexOf(":") // row ids may contain ":"
       const tRow = env.displayIndexOf(attr.slice(0, sep))
       const tCol = env.columnIds.indexOf(attr.slice(sep + 1))
       if (tRow !== undefined && tCol >= 0) {

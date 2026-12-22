@@ -104,6 +104,14 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Deleting a row while it saves works.** The grid used to forget the delete; now the next save sends it ([saving changes](/examples/persistence-grid)).
+- **Big grids keep all their rows.** A paste into more than 200 loaded rows no longer drops the rest. `maxRows` now only limits how far the [grid](/data-grid/overview/hooks) can grow.
+- **Unsaved deletes stay deleted while you scroll.** In the [server-side grid](/examples/server-side-grid) example, a deleted row came back when more rows loaded.
+  - Did you copy this example? Copy its row sync code again.
+- **Row ids can contain a colon.** Cells in a row like `order:1` can be selected in the [Niko Grid](/data-grid/introduction) again.
+- **Blank numbers are not zero.** [Number filters](/niko-table/overview/filters) no longer show rows without a value.
+- **Clear filters from the keyboard.** Enter and Space work on the clear icon of the date and slider [filters](/niko-table/overview/filters).
+- **Accents survive in Excel.** The [CSV export](/niko-table/overview/filters) now tells Excel how to read the file.
 - **All four agent skills install again.** `npx skills add` was skipping `niko-table-best-practices` ([skills](/getting-started/skills)).
 - **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
   - The table keeps its own state and calls your handler with each new value.

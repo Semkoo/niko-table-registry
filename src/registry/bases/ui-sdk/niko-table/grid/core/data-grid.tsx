@@ -429,7 +429,7 @@ export function DataGrid<TRow extends GridRow>({
         ?.closest("[data-cell]")
         ?.getAttribute("data-cell")
       if (attr) {
-        const sep = attr.indexOf(":")
+        const sep = attr.lastIndexOf(":") // row ids may contain ":"
         grid.extendSelectionTo({
           rowId: attr.slice(0, sep),
           columnId: attr.slice(sep + 1),

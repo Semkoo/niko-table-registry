@@ -162,3 +162,26 @@ test("a chunk requested while a delete is saving still loads every row once", as
   expect(seen.has("emp-1")).toBe(false)
   expect(seen.size).toBe(399)
 }, 30_000)
+
+test("an unsaved delete stays deleted when the next chunk loads (#498)", async () => {
+  const g = await setup()
+  g.selectCell("emp-2:name")
+  act(() => {
+    fireEvent.contextMenu(g.cell("emp-2:name"))
+  })
+  await tick(0)
+  await act(async () =>
+    screen.getByRole("menuitem", { name: /Delete/ }).click(),
+  )
+
+  await g.scrollTo(1_000_000)
+  await tick(500)
+  await g.scrollTo(0)
+  expect(g.renderedIds()).toContain("emp-3")
+  expect(g.renderedIds()).not.toContain("emp-2")
+
+  await tick(500) // Save waits for a chunk still loading
+  await g.save()
+  await tick(700)
+  expect(screen.getByText(/Saved 1 change/)).toBeTruthy()
+}, 30_000)

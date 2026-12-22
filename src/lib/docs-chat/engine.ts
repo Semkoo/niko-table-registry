@@ -39,10 +39,16 @@ export async function canRunModel(): Promise<boolean> {
   }
 }
 
-export const isModelCached = () =>
-  webLlm()
-    .then(({ hasModelInCache }) => hasModelInCache(MODEL_ID))
-    .catch(() => false)
+export async function isModelCached(): Promise<boolean> {
+  try {
+    // Where web-llm keeps models. Not there yet: no need to load the library.
+    if (!(await caches.has("webllm/model"))) return false
+    const { hasModelInCache } = await webLlm()
+    return await hasModelInCache(MODEL_ID)
+  } catch {
+    return false
+  }
+}
 
 export interface Engine {
   mlc: MLCEngineInterface
