@@ -1491,7 +1491,7 @@ Adds a right-click menu to every row of a body. It renders nothing itself: the b
 | `children`   | `React.ReactNode \| ((row: TData) => React.ReactNode)` | -       | The menu (required). A function of the row also works.                                              |
 | `enabledFor` | `(row: TData) => boolean`                              | -       | Return `false` to give a row no menu. To hide the menu for the whole table, do not render the slot. |
 
-The body's `renderRowContextMenu` prop wins when both are set.
+The right-click menu code loads with this piece, so a table without it does not download it.
 
 #### DataTableRowContextMenu
 
