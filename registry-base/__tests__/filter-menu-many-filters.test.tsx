@@ -190,6 +190,8 @@ it("leaves no timer behind when unmounted right after adding a filter", async ()
     // The reset timer is pending: the filter was added.
     expect(vi.getTimerCount()).toBeGreaterThan(0)
     view.unmount()
+    // jsdom may hold a 16ms frame timer of its own; the reset waits 100ms.
+    vi.advanceTimersByTime(20)
     expect(vi.getTimerCount()).toBe(0)
   } finally {
     vi.useRealTimers()
