@@ -607,8 +607,13 @@ export function TableFilterMenu<TData extends RowData>({
       joinOperator: JOIN_OPERATORS.AND, // Default to AND for new filters
     }
 
-    // Use current filter length as index to ensure unique IDs
-    const newFilterIndex = filters.length
+    // The first free index: after a removal, the length can name a live filter
+    let newFilterIndex = filters.length
+    const isTaken = (filterId: string) =>
+      filters.some(filter => filter.filterId === filterId)
+    while (isTaken(createFilterId(filterWithoutId, newFilterIndex))) {
+      newFilterIndex++
+    }
 
     onFiltersChange([
       ...filters,
@@ -1042,7 +1047,7 @@ function FilterBooleanSelect<TData extends RowData>({
     <Select
       open={showValueSelector}
       onOpenChange={setShowValueSelector}
-      value={typeof filter.value === "string" ? filter.value : undefined}
+      value={String(filter.value ?? "") || null}
       // The closed trigger reads its label from `items`; UI SDK's is a
       // mutable list, so copy the readonly config.
       items={[...dataTableConfig.booleanValues]}
@@ -1061,7 +1066,7 @@ function FilterBooleanSelect<TData extends RowData>({
         size="sm"
         className="w-full rounded"
       >
-        <SelectValue placeholder={filter.value ? "True" : "False"} />
+        <SelectValue placeholder="Select a value..." />
       </SelectTrigger>
       <SelectContent id={inputListboxId}>
         {dataTableConfig.booleanValues.map(option => (

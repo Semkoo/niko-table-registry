@@ -170,6 +170,11 @@ function isComparableScalar(value: unknown): boolean {
   )
 }
 
+/** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
+function contains(text: unknown): string {
+  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
+}
+
 /** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */
 function hasValue(filter: MenuFilter): boolean {
   if (filter.operator === "empty" || filter.operator === "not.empty") return true
@@ -270,9 +275,9 @@ function menuFilterToSql(filter: MenuFilter, timeZone: string): SQL | undefined 
 
   switch (filter.operator) {
     case "ilike":
-      return ilike(column, `%${String(value)}%`)
+      return ilike(column, contains(value))
     case "not.ilike":
-      return notIlike(column, `%${String(value)}%`)
+      return notIlike(column, contains(value))
     case "eq":
       return isComparableScalar(value) ? eq(column, value) : undefined
     case "neq":
@@ -361,7 +366,7 @@ function columnFilterToSql(
 
   if (typeof value === "boolean") return eq(column, value)
 
-  return ilike(column, `%${String(value)}%`)
+  return ilike(column, contains(value))
 }
 
 /** Timestamp columns receive Date objects; everything else passes through. */
@@ -382,7 +387,7 @@ export function buildWhere(
   // global text search across the searchable columns
   if (typeof query.search === "string" && query.search) {
     conditions.push(
-      or(...searchableColumns.map(c => ilike(c, `%${query.search}%`))),
+      or(...searchableColumns.map(c => ilike(c, contains(query.search)))),
     )
   }
 

@@ -233,3 +233,23 @@ test("a new row deleted while its create is saving becomes a delete (#496)", () 
   expect(result.current.changes.isDirty).toBe(true)
   expect(result.current.changes.getChangeSet().deleted).toEqual([id])
 })
+
+test("undoing a delete while it is saving makes the row a create again", () => {
+  const { result } = setup([row("r1", "x"), row("r2", "y")], { isEqual: sameA })
+  act(() => result.current.grid.removeRow("r1"))
+  const sent = result.current.changes.getChangeSet()
+  expect(sent.deleted).toEqual(["r1"])
+  act(() => result.current.grid.undo())
+  act(() => result.current.changes.reconcile({ succeededIds: ["r1"], sent }))
+
+  // The server no longer has r1, but the grid shows it: the next save sends it.
+  expect(result.current.changes.isDirty).toBe(true)
+  const next = result.current.changes.getChangeSet()
+  expect(next.created.map(r => r.id)).toEqual(["r1"])
+  expect(next.updated).toEqual([])
+  expect(next.deleted).toEqual([])
+  act(() =>
+    result.current.changes.reconcile({ succeededIds: ["r1"], sent: next }),
+  )
+  expect(result.current.changes.isDirty).toBe(false)
+})

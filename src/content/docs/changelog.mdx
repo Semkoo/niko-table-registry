@@ -107,6 +107,16 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Undo a delete while it saves.** The row no longer looks saved while it is gone from your server; the next save adds it back ([saving changes](/examples/persistence-grid)).
+- **"Is not" works on true/false columns.** It used to keep every row ([filter menu](/examples/advanced-table)).
+- **Blank cells stay out of number ranges.** A range that includes 0 no longer shows rows with an empty value.
+- **Removing a filter removes only that one.** After a remove and an add, two filters could share an id and go together.
+- **A true/false filter starts empty.** It now says "Select a value..." and not "False" before you pick.
+- **Japanese, Chinese and Korean typing in the grid.** Enter that confirms the text no longer closes the [cell](/examples/basic-grid).
+- **Checkbox cells with your own "true" values can be ticked.** They now store a value from your `truthy` list.
+- **Quotes in row ids.** Selecting a cell in such a row no longer throws an error.
+- **Searching for % or \_ in the Drizzle example.** They now match as plain text ([Drizzle](/examples/drizzle-orm)).
+  - Did you copy this example? Copy the `contains` helper and use it in each `ilike`.
 - **Deleting a row while it saves works.** The grid used to forget the delete; now the next save sends it ([saving changes](/examples/persistence-grid)).
 - **Big grids keep all their rows.** A paste into more than 200 loaded rows no longer drops the rest. `maxRows` now only limits how far the [grid](/data-grid/overview/hooks) can grow.
 - **Unsaved deletes stay deleted while you scroll.** In the [server-side grid](/examples/server-side-grid) example, a deleted row came back when more rows loaded.

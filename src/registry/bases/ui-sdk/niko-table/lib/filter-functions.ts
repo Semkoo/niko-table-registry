@@ -134,6 +134,8 @@ export const extendedFilter: AnyFilterFn = (
       typeof filterValue[1] === "number"
     ) {
       const [min, max] = filterValue
+      // A blank is empty, not 0.
+      if (typeof cellValue === "string" && !cellValue.trim()) return false
       const value = Number(cellValue)
       if (isNaN(value)) return false
       return value >= min && value <= max
@@ -450,35 +452,7 @@ function applyFilterOperator(
       return cellValue === filterValue
 
     case FILTER_OPERATORS.NEQ:
-      // Case-insensitive comparison for strings
-      if (typeof cellValue === "string" && typeof filterValue === "string") {
-        return cellStr !== filterStr
-      }
-      // Date comparison - check if cellValue is a Date object
-      if (
-        typeof cellValue === "object" &&
-        cellValue !== null &&
-        "getTime" in cellValue
-      ) {
-        const dateCell = (cellValue as { getTime: () => number }).getTime()
-        const dateFilter = Number(filterValue)
-        // For date inequality, compare dates at day level (midnight to midnight)
-        if (!isNaN(dateCell) && !isNaN(dateFilter)) {
-          const cellDate = new Date(dateCell).setHours(0, 0, 0, 0)
-          const filterDate = new Date(dateFilter).setHours(0, 0, 0, 0)
-          return cellDate !== filterDate
-        }
-      }
-      // Numeric comparison - convert both to numbers
-      if (typeof cellValue === "number" || typeof filterValue === "number") {
-        const numCell = Number(cellValue)
-        const numFilter = Number(filterValue)
-        // Check for valid numbers before comparing
-        if (!isNaN(numCell) && !isNaN(numFilter)) {
-          return numCell !== numFilter
-        }
-      }
-      return cellValue !== filterValue
+      return !applyFilterOperator(cellValue, FILTER_OPERATORS.EQ, filterValue)
 
     case FILTER_OPERATORS.EMPTY:
       // Check for empty strings and whitespace-only strings

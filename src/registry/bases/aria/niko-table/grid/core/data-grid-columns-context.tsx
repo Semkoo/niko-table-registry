@@ -259,6 +259,8 @@ function RenameForm({
         value={draft}
         onChange={e => setDraft(e.target.value)}
         onKeyDown={e => {
+          // Not the Enter that confirms IME text (229 is Safari's).
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return
           if (e.key === "Enter") {
             e.preventDefault()
             commit()

@@ -222,3 +222,28 @@ describe("blank values are not 0 (#500)", () => {
     expect(run(numberRangeFilter, "0", [0, 50])).toBe(true)
   })
 })
+
+describe("NEQ is the opposite of EQ", () => {
+  it.each([
+    [true, "true"],
+    [true, "false"],
+    [false, "false"],
+    ["true", true],
+    [5, "5"],
+    [5, "6"],
+    ["Nike", "nike"],
+    [new Date(2026, 0, 2, 9), String(new Date(2026, 0, 2).getTime())],
+  ])("cell %s, value %s", (cell, value) => {
+    const eq = run(extendedFilter, cell, rule(FILTER_OPERATORS.EQ, value))
+    const neq = run(extendedFilter, cell, rule(FILTER_OPERATORS.NEQ, value))
+    expect(neq).toBe(!eq)
+  })
+})
+
+it.each(["", "  "])(
+  "extendedFilter: a blank cell %j is not 0 in a range",
+  v => {
+    expect(run(extendedFilter, v, [0, 10])).toBe(false)
+    expect(run(extendedFilter, "0", [0, 10])).toBe(true)
+  },
+)

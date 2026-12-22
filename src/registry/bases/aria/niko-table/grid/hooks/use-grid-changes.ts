@@ -72,9 +72,11 @@ export interface GridReconcileResult<TRow extends GridRow = GridRow> {
    * The change set this save sent (what `getChangeSet()` returned for it).
    * Succeeded rows are baselined to these versions, so an edit made while the
    * save was in flight stays dirty. Without it, the row as it is now is
-   * baselined and such an edit reads as saved.
+   * baselined and such an edit reads as saved. A row in `deleted` that was
+   * brought back meanwhile (undo) becomes a create.
    */
-  sent?: Pick<GridChangeSet<TRow>, "created" | "updated">
+  sent?: Pick<GridChangeSet<TRow>, "created" | "updated"> &
+    Partial<Pick<GridChangeSet<TRow>, "deleted">>
   // NB: client→server id remapping for created rows (rename the grid row under
   // its DB id) is intentionally NOT in v1 — no current consumer needs it
   // (imports create-then-close), and renaming a row id in an uncontrolled grid
@@ -260,17 +262,21 @@ export function useGridChanges<TRow extends GridRow>(
         sentById.set(getRowId(row), row)
       for (const row of result.sent?.updated ?? [])
         sentById.set(getRowId(row), row)
+      const sentDeleted = new Set(result.sent?.deleted)
 
       for (const id of result.succeededIds ?? []) {
         dirty.delete(id)
         // A row this save sent as a create/update is on the server: if it was
         // removed meanwhile, that DELETE has not been sent yet.
         const wasSent = sentById.has(id)
-        if (deleted.has(id) && !wasSent) {
+        if (sentDeleted.has(id) || (deleted.has(id) && !wasSent)) {
           // A persisted DELETE — drop it from the baseline entirely.
           deleted.delete(id)
           existing.delete(id)
           baseline.delete(id)
+          // Undone while the delete was in flight: the server no longer has
+          // the row but the grid does, so the next save must create it.
+          if (byId.has(id)) dirty.add(id)
           continue
         }
         // Fold the row the server received into the baseline — subsequent

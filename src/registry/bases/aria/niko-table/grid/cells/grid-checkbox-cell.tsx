@@ -32,7 +32,8 @@ const DEFAULT_TRUTHY = ["true", "1", "yes"] as const
 
 /**
  * Boolean cell — a checkbox that's always interactive (no separate edit mode).
- * Stores `"true"` / `"false"` in the cell's `raw`. Click toggles; and because
+ * Stores `"true"` (or the first `truthy` value, when `truthy` lacks it) /
+ * `"false"` in the cell's `raw`. Click toggles; and because
  * the grid routes Enter/Space/type-to-edit through `isEditing`, this cell
  * interprets that "edit" as a toggle (then exits), so keyboard works too.
  */
@@ -51,8 +52,10 @@ export function GridCheckboxCell({
 
   const toggleRef = React.useRef<() => void>(() => {})
   toggleRef.current = () => {
-    const next = !checked
-    onCommit({ raw: String(next), value: String(next), status: "valid" })
+    // Ticked must read back as ticked: use a raw value `truthy` contains.
+    const on = set.has("true") ? "true" : (truthy[0] ?? "true")
+    const next = checked ? "false" : on
+    onCommit({ raw: next, value: next, status: "valid" })
   }
 
   // The grid triggers editing on Enter/Space/type — for a checkbox that means

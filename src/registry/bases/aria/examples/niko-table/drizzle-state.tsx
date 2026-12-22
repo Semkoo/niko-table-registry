@@ -168,15 +168,18 @@ const ne = (c: Col, v: unknown): Cond => ({
   params: [v],
   test: r => lower(r[c.key]) !== lower(v),
 })
+/** The text inside a `contains()` pattern, as the database would match it. */
+const likeText = (pattern: string): string =>
+  lower(pattern).slice(1, -1).replace(/\\(.)/g, "$1")
 const ilike = (c: Col, v: string): Cond => ({
   sql: `${c.name} ILIKE ?`,
   params: [v],
-  test: r => lower(r[c.key]).includes(lower(v).replaceAll("%", "")),
+  test: r => lower(r[c.key]).includes(likeText(v)),
 })
 const notIlike = (c: Col, v: string): Cond => ({
   sql: `${c.name} NOT ILIKE ?`,
   params: [v],
-  test: r => !lower(r[c.key]).includes(lower(v).replaceAll("%", "")),
+  test: r => !lower(r[c.key]).includes(likeText(v)),
 })
 const gt = (c: Col, v: unknown): Cond => ({
   sql: `${c.name} > ?`,
@@ -403,6 +406,11 @@ function menuDateFilterToSql(
   }
 }
 
+/** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
+function contains(text: unknown): string {
+  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
+}
+
 /** One advanced-filter-menu rule → SQL condition. */
 function menuFilterToSql(
   filter: MenuFilter,
@@ -419,9 +427,9 @@ function menuFilterToSql(
 
   switch (filter.operator) {
     case FILTER_OPERATORS.ILIKE:
-      return ilike(column, `%${String(value)}%`)
+      return ilike(column, contains(value))
     case FILTER_OPERATORS.NOT_ILIKE:
-      return notIlike(column, `%${String(value)}%`)
+      return notIlike(column, contains(value))
     case FILTER_OPERATORS.EQ:
       return isComparableScalar(value) ? eq(column, value) : undefined
     case FILTER_OPERATORS.NEQ:
@@ -510,7 +518,7 @@ function columnFilterToSql(
 
   if (typeof value === "boolean") return eq(column, value)
 
-  return ilike(column, `%${String(value)}%`)
+  return ilike(column, contains(value))
 }
 
 /** Timestamp columns receive Date objects; everything else passes through. */
@@ -531,7 +539,7 @@ function buildWhere(
   // global text search across the searchable columns
   if (typeof query.search === "string" && query.search) {
     const term = query.search
-    conditions.push(or(...searchableColumns.map(c => ilike(c, `%${term}%`))))
+    conditions.push(or(...searchableColumns.map(c => ilike(c, contains(term)))))
   }
 
   // OR / MIXED logic from the advanced filter menu (rides in `search`)
