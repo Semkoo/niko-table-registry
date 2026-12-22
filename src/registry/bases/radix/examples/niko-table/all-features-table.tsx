@@ -826,14 +826,15 @@ export default function AllFeaturesTableExample() {
         },
         enableColumnFilter: true,
         cell: ({ row }) => (
-          <div
-            className="cursor-pointer font-medium hover:underline"
+          <button
+            type="button"
+            className="cursor-pointer text-left font-medium hover:underline"
             onClick={() => {
               setSelectedProductId(row.original.id)
             }}
           >
             {row.getValue("name")}
-          </div>
+          </button>
         ),
       },
       {

@@ -203,3 +203,22 @@ describe("number range (slider)", () => {
     expect(run(numberRangeFilter, 1000000000000, bounds)).toBe(false)
   })
 })
+
+describe("blank values are not 0 (#500)", () => {
+  it.each([null, undefined, ""])("%j is in no number range", blank => {
+    const between = rule(FILTER_OPERATORS.BETWEEN, ["0", "50"], "range")
+    expect(run(numberRangeFilter, blank, [0, 50])).toBe(false)
+    expect(run(numberRangeFilter, blank, between)).toBe(false)
+    for (const op of [FILTER_OPERATORS.LT, FILTER_OPERATORS.LTE])
+      expect(run(numberRangeFilter, blank, rule(op, "10", "number"))).toBe(
+        false,
+      )
+    const not = rule(FILTER_OPERATORS.NEQ, "10", "number")
+    expect(run(numberRangeFilter, blank, not)).toBe(true)
+  })
+
+  it("keeps a real 0", () => {
+    expect(run(numberRangeFilter, 0, [0, 50])).toBe(true)
+    expect(run(numberRangeFilter, "0", [0, 50])).toBe(true)
+  })
+})

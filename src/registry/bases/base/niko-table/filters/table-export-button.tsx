@@ -221,7 +221,10 @@ export function exportTableToCSV<TData extends RowData>(
   const csvContent = [headerRow, ...dataRows].join("\n")
 
   // Create blob and trigger download
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+  // The byte order mark tells Excel the file is UTF-8, so accents survive.
+  const blob = new Blob(["\uFEFF", csvContent], {
+    type: "text/csv;charset=utf-8;",
+  })
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
   link.setAttribute("href", url)

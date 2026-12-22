@@ -9,6 +9,8 @@ import astro from "eslint-plugin-astro"
 import * as astroParser from "astro-eslint-parser"
 import prettier from "eslint-config-prettier"
 import reactHooks from "eslint-plugin-react-hooks"
+// @ts-expect-error the plugin ships no types
+import jsxA11y from "eslint-plugin-jsx-a11y"
 import { defineConfig, globalIgnores } from "eslint/config"
 import { fixupConfigRules, fixupPluginRules } from "@eslint/compat"
 
@@ -116,6 +118,35 @@ export default defineConfig([
     rules: {
       "react-hooks/set-state-in-effect": "off",
     },
+  },
+  {
+    // shadcn's ui files are vendored: report accessibility bugs upstream.
+    files: ["**/*.tsx"],
+    ignores: ["src/components/ui/**", "**/*.test.tsx"],
+    extends: fixupConfigRules([jsxA11y.flatConfigs.recommended] as any[]),
+    rules: {
+      // Focus moves into an editor or popup the reader just opened.
+      "jsx-a11y/no-autofocus": "off",
+      // Mouse handlers on grid cells and drag strips, and the focusable
+      // resize handle: the grid and the handle have their own keyboard model.
+      "jsx-a11y/no-static-element-interactions": "off",
+      "jsx-a11y/no-noninteractive-element-interactions": "off",
+      "jsx-a11y/no-noninteractive-tabindex": "off",
+      // False hits: content arrives through `render` or `{...props}`, and
+      // `aria-invalid` marks an invalid cell on its button.
+      "jsx-a11y/anchor-has-content": "off",
+      "jsx-a11y/heading-has-content": "off",
+      "jsx-a11y/role-supports-aria-props": "off",
+    },
+  },
+  {
+    // The wrapper only guards clicks around a real checkbox, which has the
+    // keyboard. Set here: a disable comment would ship in the copied source.
+    files: [
+      "src/registry/bases/*/examples/niko-table/grid-all-features.tsx",
+      "src/registry/bases/*/niko-table/grid/cells/grid-checkbox-cell.tsx",
+    ],
+    rules: { "jsx-a11y/click-events-have-key-events": "off" },
   },
   {
     plugins: { astro: fixupPluginRules(astro as any) },

@@ -88,9 +88,11 @@ React.useEffect(() => {
     prev => {
       const prevById = new Map(prev.map(r => [r.id, r]))
       const serverIds = new Set(serverRows.map(r => r.id))
-      const merged = serverRows.map(r =>
-        dirtyIds.has(r.id) && prevById.has(r.id) ? prevById.get(r.id)! : r,
-      )
+      const merged = serverRows
+        // Dirty but not in the grid: deleted here and not saved yet
+        .filter(r => prevById.has(r.id) || !dirtyIds.has(r.id))
+        // A copy, so the hook always sees a change and recounts after reset
+        .map(r => (dirtyIds.has(r.id) ? { ...prevById.get(r.id)! } : r))
       for (const r of prev)
         if (!serverIds.has(r.id) && dirtyIds.has(r.id)) merged.push(r)
       return merged

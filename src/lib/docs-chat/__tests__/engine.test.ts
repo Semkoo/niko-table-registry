@@ -1,5 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest"
-import { canRunModel } from "../engine"
+import { MODEL_ID, canRunModel, isModelCached } from "../engine"
+
+const webLlm = vi.hoisted(() => ({ loads: 0, hasModelInCache: vi.fn() }))
+vi.mock("@mlc-ai/web-llm", () => {
+  webLlm.loads++
+  return { hasModelInCache: webLlm.hasModelInCache }
+})
 
 const GIB = 1024 ** 3
 const device = (limits: object | null, deviceMemory?: number) =>
@@ -30,4 +36,19 @@ it("falls back when there is no adapter or little memory", async () => {
 it("falls back when WebGPU is missing", async () => {
   vi.stubGlobal("navigator", {})
   expect(await canRunModel()).toBe(false)
+})
+
+it("does not load web-llm to find out nothing is cached (#504)", async () => {
+  vi.stubGlobal("caches", { has: async () => false })
+  expect(await isModelCached()).toBe(false)
+  vi.stubGlobal("caches", undefined) // no Cache API (insecure page)
+  expect(await isModelCached()).toBe(false)
+  expect(webLlm.loads).toBe(0)
+})
+
+it("asks web-llm once its cache exists", async () => {
+  vi.stubGlobal("caches", { has: async (n: string) => n === "webllm/model" })
+  webLlm.hasModelInCache.mockResolvedValue(true)
+  expect(await isModelCached()).toBe(true)
+  expect(webLlm.hasModelInCache).toHaveBeenCalledWith(MODEL_ID)
 })

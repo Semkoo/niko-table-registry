@@ -226,6 +226,14 @@ export function TableDateFilter<TData extends RowData>({
                   aria-label={`Clear ${title} filter`}
                   tabIndex={0}
                   onClick={onReset}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      // The icon goes away: keep focus on the filter button.
+                      e.currentTarget.closest("button")?.focus()
+                      onReset(e as unknown as React.MouseEvent)
+                    }
+                  }}
                   className="rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <XCircle className="size-4" />

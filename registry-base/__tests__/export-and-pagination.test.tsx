@@ -53,6 +53,9 @@ async function exportedCsv() {
   })
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
   await act(async () => screen.getByText("export").click())
+  // `text()` drops the byte order mark, so check it on the bytes.
+  const bytes = new Uint8Array(await blob!.arrayBuffer())
+  expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf])
   return blob!.text()
 }
 
