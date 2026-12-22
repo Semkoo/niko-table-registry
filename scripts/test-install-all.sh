@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Installs the locally built registry into a fresh Vite app for every shadcn
 # style, 4 at a time (about 10 minutes), and prints "<style> PASS|FAIL".
-# STYLES="base-nova aria-nova" tests only those styles.
 # Run `pnpm run registry:build` first. Apps and logs stay in the printed folder.
 # `default` is expected to FAIL: 17 type errors (the log prints each twice) in
 # shadcn's old ui components. Exits 0 when nothing else fails.
@@ -42,10 +41,6 @@ one() {
 }
 styles() {
   local base preset
-  if [ -n "${STYLES:-}" ]; then
-    printf '%s\n' $STYLES
-    return
-  fi
   for base in base radix aria ui-sdk; do
     for preset in vega nova maia lyra mira luma rhea sera; do
       echo "$base-$preset"
@@ -77,8 +72,7 @@ check() {
     grep -qx "$style PASS" "$WORK/results.txt" && continue
     [ "$style" = default ] && grep -qx "default FAIL" "$WORK/results.txt" &&
       known_failure "$WORK/logs/default.log" && continue
-    echo "Unexpected result: $style (end of its log below)"
-    tail -n 60 "$WORK/logs/$style.log"
+    echo "Unexpected result: $style"
     status=1
   done
   return $status
