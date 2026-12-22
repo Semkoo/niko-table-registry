@@ -63,5 +63,27 @@ describe.each([
       expect(screen.queryByRole("button", { name: /^Clear/ })).toBeNull(),
     )
     expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("button"))
   })
+})
+
+it("the slider's count leaves out blank cells, as its filter does", async () => {
+  const user = userEvent.setup()
+  render(
+    <DataTableRoot
+      data={[{ price: 0 }, { price: "" }, { price: null }]}
+      columns={[
+        {
+          accessorKey: "price",
+          header: "Price",
+          meta: { label: "Price", variant: "range", range: [0, 100] },
+        },
+      ]}
+    >
+      <Filter id="price" />
+    </DataTableRoot>,
+  )
+  await user.click(screen.getByRole("button", { name: "Price" }))
+  const dialog = await screen.findByRole("dialog")
+  expect(dialog.querySelector("p + span")?.textContent).toBe("1")
 })

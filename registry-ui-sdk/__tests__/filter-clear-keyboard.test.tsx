@@ -63,5 +63,6 @@ describe.each([
       expect(screen.queryByRole("button", { name: /^Clear/ })).toBeNull(),
     )
     expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("button"))
   })
 })

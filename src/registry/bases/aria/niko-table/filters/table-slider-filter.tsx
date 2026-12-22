@@ -212,6 +212,7 @@ export function TableSliderFilter<TData extends RowData>({
     let count = 0
     for (const row of facetedRows) {
       const raw = row.getValue(column.id)
+      if (raw == null || raw === "") continue // blank is not 0
       const value = cleanNumber(typeof raw === "number" ? raw : Number(raw))
       if (!Number.isFinite(value)) continue
       if (value >= filterMin && value <= filterMax) count += 1
@@ -300,6 +301,8 @@ export function TableSliderFilter<TData extends RowData>({
             onKeyDown={e => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault()
+                // The icon goes away: keep focus on the filter button.
+                e.currentTarget.closest("button")?.focus()
                 onReset(e as unknown as React.MouseEvent)
               }
             }}

@@ -258,6 +258,7 @@ function edgesEqual(a: CopyEdges | null, b: CopyEdges | null): boolean {
 
 interface DataGridCellInnerProps {
   dataCell: string
+  columnId: string
   state: GridCellState
   /** The fill handle is rendered (feature mounted + corner cell). */
   showFillHandle: boolean
@@ -275,6 +276,7 @@ function cellInnerPropsEqual(
   const b = next.state
   return (
     prev.dataCell === next.dataCell &&
+    prev.columnId === next.columnId &&
     prev.showFillHandle === next.showFillHandle &&
     prev.showMoveStrips === next.showMoveStrips &&
     prev.handlers === next.handlers &&
@@ -294,6 +296,7 @@ function cellInnerPropsEqual(
 
 const DataGridCellInner = React.memo(function DataGridCellInner({
   dataCell,
+  columnId,
   state,
   showFillHandle,
   showMoveStrips,
@@ -349,6 +352,7 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
       ref={ref}
       className="relative h-full w-full"
       data-cell={dataCell}
+      data-cell-column={columnId}
       onMouseDown={h.onMouseDown}
       onMouseEnter={h.onMouseEnter}
       onDoubleClick={h.onDoubleClick}
@@ -549,6 +553,7 @@ export function DataGridCell({
   return (
     <DataGridCellInner
       dataCell={`${row.id}:${columnId}`}
+      columnId={columnId}
       state={state}
       showFillHandle={!!features.fill}
       showMoveStrips={!!features.move}

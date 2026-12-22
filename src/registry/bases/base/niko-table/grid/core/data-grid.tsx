@@ -430,16 +430,14 @@ export function DataGrid<TRow extends GridRow>({
       else if (x > rect.right - GRID_EDGE_ZONE)
         scrollEl.scrollLeft += GRID_EDGE_SPEED
 
-      const attr = document
-        .elementFromPoint(x, y)
-        ?.closest("[data-cell]")
-        ?.getAttribute("data-cell")
-      if (attr) {
-        const sep = attr.lastIndexOf(":") // row ids may contain ":"
-        grid.extendSelectionTo({
-          rowId: attr.slice(0, sep),
-          columnId: attr.slice(sep + 1),
-        })
+      const el = document.elementFromPoint(x, y)?.closest("[data-cell]")
+      const columnId = el?.getAttribute("data-cell-column")
+      if (el && columnId) {
+        // `data-cell` is `rowId:columnId`; either id may contain ":".
+        const rowId = el
+          .getAttribute("data-cell")!
+          .slice(0, -columnId.length - 1)
+        grid.extendSelectionTo({ rowId, columnId })
       }
     }
     rafRef.current = requestAnimationFrame(dragStep)
