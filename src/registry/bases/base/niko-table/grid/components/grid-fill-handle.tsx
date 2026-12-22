@@ -148,14 +148,13 @@ export function DataGridFillHandle() {
       else if (x > rect.right - GRID_EDGE_ZONE)
         scrollEl.scrollLeft += GRID_EDGE_SPEED
     }
-    const attr = document
-      .elementFromPoint(x, y)
-      ?.closest("[data-cell]")
-      ?.getAttribute("data-cell")
-    if (attr && source) {
-      const sep = attr.indexOf(":")
-      const tRow = env.displayIndexOf(attr.slice(0, sep))
-      const tCol = env.columnIds.indexOf(attr.slice(sep + 1))
+    const el = document.elementFromPoint(x, y)?.closest("[data-cell]")
+    const columnId = el?.getAttribute("data-cell-column")
+    if (el && columnId && source) {
+      // `data-cell` is `rowId:columnId`; either id may contain ":".
+      const rowId = el.getAttribute("data-cell")!.slice(0, -columnId.length - 1)
+      const tRow = env.displayIndexOf(rowId)
+      const tCol = env.columnIds.indexOf(columnId)
       if (tRow !== undefined && tCol >= 0) {
         // Runs every frame: keep the old object when nothing moved, so the
         // feature payload (and the grid) doesn't re-render 60×/s.

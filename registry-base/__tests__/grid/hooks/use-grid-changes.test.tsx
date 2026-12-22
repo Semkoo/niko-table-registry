@@ -203,3 +203,33 @@ test("editing a row back to its original value clears it from dirty", () => {
   })
   expect(result.current.changes.isDirty).toBe(false)
 })
+
+test("an existing row deleted while its update is saving is still a delete (#496)", () => {
+  const { result } = setup([row("r1", "x"), row("r2", "y")])
+  act(() => result.current.grid.setCell("r1", "a", cell("saved")))
+  const sent = result.current.changes.getChangeSet()
+  act(() => result.current.grid.removeRow("r1"))
+  act(() => result.current.changes.reconcile({ succeededIds: ["r1"], sent }))
+  expect(result.current.changes.getChangeSet().deleted).toEqual(["r1"])
+
+  // The next save sends that delete; then the grid is clean.
+  const next = result.current.changes.getChangeSet()
+  act(() =>
+    result.current.changes.reconcile({ succeededIds: ["r1"], sent: next }),
+  )
+  expect(result.current.changes.isDirty).toBe(false)
+  expect(result.current.changes.getChangeSet().deleted).toEqual([])
+})
+
+test("a new row deleted while its create is saving becomes a delete (#496)", () => {
+  const { result } = setup([row("r1", "x")])
+  let id = ""
+  act(() => {
+    id = result.current.grid.addRows(1)[0]!.id
+  })
+  const sent = result.current.changes.getChangeSet()
+  act(() => result.current.grid.removeRow(id))
+  act(() => result.current.changes.reconcile({ succeededIds: [id], sent }))
+  expect(result.current.changes.isDirty).toBe(true)
+  expect(result.current.changes.getChangeSet().deleted).toEqual([id])
+})

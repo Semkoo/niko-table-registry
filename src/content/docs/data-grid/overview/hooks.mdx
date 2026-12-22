@@ -35,7 +35,7 @@ const grid = useDataGrid<TRow extends GridRow>({
   createEmptyRow,    // (id) => TRow
   initialRows,       // seed data (optional)
   initialRowCount,   // blank seed count when no initialRows (default 5)
-  maxRows,           // hard cap (default 200)
+  maxRows,           // most rows the grid can grow to (default 200)
   makeId,            // runtime inserts only (default crypto.randomUUID)
 })
 ```
@@ -45,14 +45,14 @@ const grid = useDataGrid<TRow extends GridRow>({
 
 #### Config
 
-| Name              | Type                   | Default | Description                            |
-| ----------------- | ---------------------- | ------- | -------------------------------------- |
-| `columnIds`       | `readonly string[]`    | -       | Editable column ids in visual order    |
-| `createEmptyRow`  | `(id: string) => TRow` | -       | Factory for blank rows                 |
-| `initialRows`     | `TRow[]`               | -       | Seed with exact rows                   |
-| `initialRowCount` | `number`               | `5`     | Blank seed count when no `initialRows` |
-| `maxRows`         | `number`               | `200`   | Hard cap                               |
-| `makeId`          | `() => string`         | UUID    | Runtime inserts only                   |
+| Name              | Type                   | Default | Description                                             |
+| ----------------- | ---------------------- | ------- | ------------------------------------------------------- |
+| `columnIds`       | `readonly string[]`    | -       | Editable column ids in visual order                     |
+| `createEmptyRow`  | `(id: string) => TRow` | -       | Factory for blank rows                                  |
+| `initialRows`     | `TRow[]`               | -       | Seed with exact rows                                    |
+| `initialRowCount` | `number`               | `5`     | Blank seed count when no `initialRows`                  |
+| `maxRows`         | `number`               | `200`   | Most rows it can grow to; loaded rows are never dropped |
+| `makeId`          | `() => string`         | UUID    | Runtime inserts only                                    |
 
 #### Return values (high level)
 

@@ -363,10 +363,14 @@ export default function GridServerSideExample() {
       prev => {
         const prevById = new Map(prev.map(r => [r.id, r]))
         const serverIds = new Set(serverRows.map(r => r.id))
-        const merged = serverRows.map(r => {
-          const local = prevById.get(r.id)
-          return dirtyIds.has(r.id) && local ? local : r
-        })
+        const merged = serverRows
+          // A dirty row missing here was deleted and not saved yet: keep it out.
+          .filter(r => prevById.has(r.id) || !dirtyIds.has(r.id))
+          .map(r => {
+            const local = prevById.get(r.id)
+            // A copy, so the hook always sees a change and recounts after reset.
+            return dirtyIds.has(r.id) && local ? { ...local } : r
+          })
         for (const r of prev) {
           if (!serverIds.has(r.id) && dirtyIds.has(r.id)) merged.push(r)
         }

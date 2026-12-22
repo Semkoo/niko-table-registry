@@ -228,7 +228,10 @@ export interface UseDataGridConfig<TRow extends GridRow> {
   columnIds: readonly string[]
   /** Factory for a fresh, all-empty row. Owns id generation. */
   createEmptyRow: (id: string) => TRow
-  /** Hard cap on rows (e.g. a server's bulk-create max). Default 200. */
+  /**
+   * Cap the grid can grow to (e.g. a server's bulk-create max). Rows already
+   * loaded past it are kept. Default 200.
+   */
   maxRows?: number
   /** Rows to seed on mount. Default 5. Ignored when `initialRows` is given. */
   initialRowCount?: number
@@ -421,7 +424,9 @@ export function useDataGrid<TRow extends GridRow>(
         // reducer's no-op guard holds and no phantom history entry is pushed.
         const next = updater(prev)
         if (next === prev) return prev
-        return next.length > maxRows ? next.slice(0, maxRows) : next
+        // The cap limits growth: rows already loaded past it are never dropped.
+        const cap = Math.max(maxRows, prev.length)
+        return next.length > cap ? next.slice(0, cap) : next
       }
       // `history: false` re-settles derived state without an undoable entry —
       // used by validation to fold cell status after an edit (see the reducer's

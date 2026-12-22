@@ -222,6 +222,8 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
                   onKeyDown={e => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault()
+                      // The icon goes away: keep focus on the filter button.
+                      e.currentTarget.closest("button")?.focus()
                       onReset(e as unknown as React.MouseEvent)
                     }
                   }}

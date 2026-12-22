@@ -263,7 +263,10 @@ export function useGridChanges<TRow extends GridRow>(
 
       for (const id of result.succeededIds ?? []) {
         dirty.delete(id)
-        if (deleted.has(id)) {
+        // A row this save sent as a create/update is on the server: if it was
+        // removed meanwhile, that DELETE has not been sent yet.
+        const wasSent = sentById.has(id)
+        if (deleted.has(id) && !wasSent) {
           // A persisted DELETE — drop it from the baseline entirely.
           deleted.delete(id)
           existing.delete(id)
@@ -278,6 +281,10 @@ export function useGridChanges<TRow extends GridRow>(
         existing.add(id)
         if (sent) baseline.set(id, sent)
         if (row && sent && row !== sent && !isEqual(row, sent)) dirty.add(id)
+        if (!row && wasSent) {
+          deleted.add(id)
+          dirty.add(id)
+        }
       }
 
       setFailedRowIds(new Set(result.failedIds ?? []))
