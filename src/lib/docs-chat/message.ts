@@ -121,6 +121,8 @@ export interface ChatMessage {
   question?: string
   /** A bug or idea question: shows the issue buttons. */
   feedback?: boolean
+  /** Shows how accurate the AI filter prompt is. Our own numbers: no model writes them. */
+  accuracy?: boolean
   /** Names in the answer that are not in the docs or the source: the model made them up. */
   invented?: string[]
 }

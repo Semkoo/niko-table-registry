@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { buildBundle } from "../../../../scripts/build-ai-bundle.mjs"
 import {
+  ACCURACY_QUESTION,
   BUDGET,
   NEXT_MOVES,
   STARTERS,
@@ -8,6 +9,7 @@ import {
   clip,
   createRouter,
   forOurModel,
+  isAccuracyQuestion,
   type AiBundle,
 } from "../router"
 import { inventedNames } from "../message"
@@ -294,4 +296,13 @@ it.each([
   ["how do I pin a column?", "niko-table-setup"],
 ])("picks the skill: %s", (q, skill) => {
   expect(router.route(q).skill).toBe(skill)
+})
+
+it.each([
+  [ACCURACY_QUESTION, true],
+  ["filter prompt benchmarks?", true],
+  ["How accurate are you?", false],
+  ["Add faceted filters to the table", false],
+])("answers with the test results: %s", (question, expected) => {
+  expect(isAccuracyQuestion(question)).toBe(expected)
 })

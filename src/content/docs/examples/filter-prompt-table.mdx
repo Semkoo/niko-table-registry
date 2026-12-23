@@ -5,7 +5,7 @@ description: "Type what you want in plain language and get real filters on a sha
 
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
-import FilterPromptAccuracy from "@/components/markdown/filter-prompt-accuracy.astro"
+import { FilterPromptAccuracy } from "@/components/markdown/filter-prompt-accuracy"
 
 Type "electronics under $1,500, in stock" and the table filters itself. An AI model turns the words into the same filters the [filter menu](/examples/advanced-table) makes, so users can see, edit and remove every one.
 
@@ -31,7 +31,7 @@ Nothing downloads until the user presses the button.
 
 ### Accuracy
 
-How often each model set the right filters in our tests, one run each:
+How often each model set the right filters in our tests, one run each. Every mark is one request:
 
 <FilterPromptAccuracy />
 

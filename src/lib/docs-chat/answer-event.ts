@@ -1,5 +1,5 @@
 import type { ChatMessage } from "./message"
-import { NEXT_MOVES, STARTERS } from "./router"
+import { ACCURACY_QUESTION, NEXT_MOVES, STARTERS } from "./router"
 
 export type Outcome =
   | "answered"
@@ -11,8 +11,15 @@ export type Outcome =
   | "no_model"
   | "refused"
   | "feedback"
+  /** The test results of the AI filter prompt. */
+  | "accuracy"
 
-const OURS = new Set([...STARTERS, ...NEXT_MOVES.table, ...NEXT_MOVES.grid])
+const OURS = new Set([
+  ...STARTERS,
+  ACCURACY_QUESTION,
+  ...NEXT_MOVES.table,
+  ...NEXT_MOVES.grid,
+])
 
 /**
  * What PostHog may know about one answer. The privacy policy promises that

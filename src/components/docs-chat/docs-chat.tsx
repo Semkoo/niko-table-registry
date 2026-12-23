@@ -45,12 +45,15 @@ import {
   type ChatMessage,
 } from "@/lib/docs-chat/message"
 import {
+  ACCURACY_ANSWER,
+  ACCURACY_QUESTION,
   MAX_QUESTION_CHARS,
   REFUSAL,
   STARTERS,
   clip,
   createRouter,
   forOurModel,
+  isAccuracyQuestion,
   loadBundle,
 } from "@/lib/docs-chat/router"
 
@@ -58,9 +61,9 @@ import {
  * The docs assistant, as pieces the page nests:
  *
  *   <DocsChat>
- *     <ChatModelNotice /> <ChatLoading /> <ChatStarters />
- *     <ChatMessages /> <ChatFollowUps /> <ChatForm />
- *     <ChatDocsSearch />        (shown instead when WebGPU is missing)
+ *     <ChatLoading /> <ChatMessages /> <ChatFollowUps />
+ *     <ChatForm /> <ChatStarters /> <ChatModelNotice />
+ *     <ChatDocsSearch /> <ChatAccuracyStarter />   (when the model cannot run)
  *   </DocsChat>
  *
  * Each piece reads the shared state from context.
@@ -209,6 +212,20 @@ export function DocsChat({ children }: { children: ReactNode }) {
             history.filter(m => m.role === "user").map(m => m.content),
           ),
         )
+      if (isAccuracyQuestion(q)) {
+        setMessages([
+          ...history,
+          {
+            role: "assistant",
+            content: ACCURACY_ANSWER,
+            question: q,
+            accuracy: true,
+          },
+        ])
+        track("accuracy")
+        setBusy(false)
+        return
+      }
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
@@ -368,6 +385,14 @@ export function DocsChat({ children }: { children: ReactNode }) {
     [busy, messages, router, startModel],
   )
 
+  // /ask#filter-prompt opens the test results.
+  const isLinked = useRef(window.location.hash === "#filter-prompt")
+  useEffect(() => {
+    if (!isLinked.current || !router || mode === "checking") return
+    isLinked.current = false
+    void ask(ACCURACY_QUESTION)
+  }, [ask, mode, router])
+
   const regenerate = useCallback(() => {
     const i = messages.findLastIndex(m => m.role === "user")
     if (i >= 0) void ask(messages[i].content, messages.slice(0, i))
@@ -477,25 +502,43 @@ export function ChatLoading() {
   )
 }
 
+function Starter({ question }: { question: string }) {
+  const { ask, busy } = useChat()
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={busy}
+      onClick={() => ask(question)}
+      className="h-auto rounded-full px-3 py-1.5 text-left whitespace-normal"
+    >
+      {question}
+    </Button>
+  )
+}
+
 export function ChatStarters() {
-  const { ask, busy, messages } = useChat()
+  const { messages } = useChat()
   if (messages.length) return null
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Starter questions">
-      {STARTERS.map(q => (
+      {[...STARTERS, ACCURACY_QUESTION].map(q => (
         <li key={q}>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onClick={() => ask(q)}
-            className="h-auto rounded-full px-3 py-1.5 text-left whitespace-normal"
-          >
-            {q}
-          </Button>
+          <Starter question={q} />
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The one starter that needs no model, for devices that cannot run it. */
+export function ChatAccuracyStarter() {
+  const { messages } = useChat()
+  if (messages.length) return null
+  return (
+    <div>
+      <Starter question={ACCURACY_QUESTION} />
+    </div>
   )
 }
 

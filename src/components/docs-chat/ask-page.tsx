@@ -1,4 +1,5 @@
 import {
+  ChatAccuracyStarter,
   ChatDocsSearch,
   ChatFollowUps,
   ChatForm,
@@ -14,19 +15,24 @@ export function AskPage() {
   return (
     <DocsChat>
       <div className="not-content flex min-w-0 flex-col gap-4">
-        <ChatModelNotice />
+        <ChatWhen mode="checking">
+          <ChatModelNotice />
+        </ChatWhen>
         <ChatWhen mode="model">
           <ChatLoading />
-          <ChatStarters />
           <ChatMessages />
           <ChatFollowUps />
           <ChatForm />
-          <p className="text-center text-xs text-muted-foreground">
+          <ChatStarters />
+          <ChatModelNotice />
+          <p className="text-xs text-muted-foreground">
             An in-browser model can be wrong. Check the docs before you ship.
           </p>
         </ChatWhen>
         <ChatWhen mode="search">
           <ChatDocsSearch />
+          <ChatAccuracyStarter />
+          <ChatMessages />
         </ChatWhen>
         <ChatWhen mode="failed">
           <p role="alert" className="text-sm text-destructive">
