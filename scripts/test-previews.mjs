@@ -15,6 +15,7 @@
  *   the viewport (`checkAnchored`); the filter-heavy pages (PHONE_PAGES) are
  *   checked at 390px wide too;
  * - afterwards it still runs that base and shows no fallback note;
+ * - the sidebar is scrolled to the current page's link;
  * - on a block page, the screenshot placeholder is gone once the block shows;
  * - the page logs no console error and throws no page error meanwhile.
  *
@@ -488,6 +489,20 @@ async function pick(page, label) {
     .click()
 }
 
+/** The sidebar, when the page has one, shows the link of the current page. */
+async function checkSidebar(page) {
+  const hidden = await page.evaluate(() => {
+    const link = document.querySelector(
+      "#starlight__sidebar [aria-current=page]",
+    )
+    if (!link) return false
+    const { top, bottom } = link.getBoundingClientRect()
+    const box = link.closest(".sidebar-content")?.getBoundingClientRect()
+    return !box || top < box.top - 1 || bottom > box.bottom + 1
+  })
+  if (hidden) throw new Error("the sidebar does not show the current page")
+}
+
 async function visit(browser, baseUrl, path) {
   const context = await browser.newContext({
     viewport: DESKTOP,
@@ -503,6 +518,7 @@ async function visit(browser, baseUrl, path) {
   page.on("pageerror", error => onError(error.message))
   try {
     await page.goto(baseUrl + path, { waitUntil: "load", timeout: TIMEOUT })
+    await checkSidebar(page)
     await waitForSwitch(page)
     for (const { value, label } of BASES) {
       errors = []
