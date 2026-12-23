@@ -76,16 +76,16 @@ export function DataGridToolbar({
  * Append N empty rows to the grid. `count={1}` reads "Add row" (the singular);
  * any other count reads "Add {count} rows". Pass `className` to restyle — e.g. a
  * full-width dashed "Add row" bar under the grid body for a spreadsheet-style
- * always-visible single-row append. `label` overrides the text entirely.
+ * always-visible single-row append. Nest your own text to replace it.
  */
 export function DataGridAddRows({
   count = 5,
   className,
-  label,
+  children,
 }: {
   count?: number
   className?: string
-  label?: React.ReactNode
+  children?: React.ReactNode
 }) {
   const { grid, columnIds } = useDataGridContext<GridRow>()
   const atCap = grid.rows.length >= grid.maxRows
@@ -105,7 +105,7 @@ export function DataGridAddRows({
       isDisabled={atCap}
     >
       <Plus className="size-4" />
-      {label ?? (count === 1 ? "Add row" : `Add ${count} rows`)}
+      {children ?? (count === 1 ? "Add row" : `Add ${count} rows`)}
     </Button>
   )
 }

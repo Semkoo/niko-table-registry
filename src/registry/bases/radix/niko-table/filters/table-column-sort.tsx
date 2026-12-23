@@ -31,7 +31,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "../core/data-table-context"
 
 import { SORT_ICONS, SORT_LABELS } from "../config/data-table"
 import type { SortIconVariant } from "../config/data-table"
@@ -51,18 +50,17 @@ import type { DataTableColumn, DataTableInstance } from "../types"
  */
 export function TableColumnSortOptions<TData extends RowData, TValue>({
   column,
-  table: propTable,
+  table,
   variant: propVariant,
   withSeparator = true,
 }: {
   column: DataTableColumn<TData, TValue>
+  /** Shows the sort position when sorting by several columns. */
   table?: DataTableInstance<TData>
   variant?: SortIconVariant
   /** Whether to render a separator before the options. @default true */
   withSeparator?: boolean
 }) {
-  const context = useDataTable<TData>()
-  const table = propTable || context.table
   const sortState = column.getIsSorted()
 
   const variant: FilterVariant =
@@ -72,7 +70,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
   const labels = SORT_LABELS[variant] || SORT_LABELS[FILTER_VARIANTS.TEXT]
 
   const sortIndex = column.getSortIndex()
-  const isMultiSort = table && table.state.sorting.length > 1
+  const isMultiSort = (table?.state.sorting.length ?? 0) > 1
   const showSortBadge = isMultiSort && sortIndex !== -1
 
   /**
@@ -207,17 +205,16 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
  */
 export function TableColumnSortMenu<TData extends RowData, TValue>({
   column,
-  table: propTable,
+  table,
   variant: propVariant,
   className,
 }: {
   column: DataTableColumn<TData, TValue>
+  /** Shows the sort position when sorting by several columns. */
   table?: DataTableInstance<TData>
   variant?: SortIconVariant
   className?: string
 }) {
-  const context = useDataTable<TData>()
-  const table = propTable || context.table
   const canSort = column.getCanSort()
   const sortState = column.getIsSorted()
 
@@ -236,7 +233,7 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
         : icons.unsorted
 
   const sortIndex = column.getSortIndex()
-  const isMultiSort = table && table.state.sorting.length > 1
+  const isMultiSort = (table?.state.sorting.length ?? 0) > 1
   const showSortBadge = isMultiSort && sortIndex !== -1
 
   return (

@@ -74,14 +74,18 @@ export interface TableDateFilterProps<TData extends RowData> {
   column: DataTableColumn<TData, unknown>
   title?: string
   multiple?: boolean
-  trigger?: React.ReactNode
+  /**
+   * Your own trigger element, in place of the default button. Nest it:
+   * `<DataTableDateFilter><Button size="icon">…</Button></DataTableDateFilter>`.
+   */
+  children?: React.ReactNode
 }
 
 export function TableDateFilter<TData extends RowData>({
   column,
   title,
   multiple,
-  trigger,
+  children,
 }: TableDateFilterProps<TData>) {
   const columnFilterValue = rangeFilterValue(column.getFilterValue())
 
@@ -198,8 +202,8 @@ export function TableDateFilter<TData extends RowData>({
     <Popover>
       <PopoverTrigger
         render={
-          React.isValidElement(trigger) ? (
-            trigger
+          React.isValidElement(children) ? (
+            children
           ) : (
             <Button variant="outline" size="sm" className="h-8 border-dashed">
               {hasValue ? (

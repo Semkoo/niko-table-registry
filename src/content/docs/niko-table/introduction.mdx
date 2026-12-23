@@ -70,31 +70,15 @@ This registry targets **TanStack Table v9**.
 `DataTableRoot` wires this up for you.
 
 - **Install:** `@niko-table/data-table` (or `data-table-core`) copies `lib/data-table-features.ts` into your project.
-- **Trim it:** delete the features, row models, and built-in `sortFns` / `aggregationFns` your tables never use.
+- **Trim it:** delete the groups your tables never use. [What each group is for](/niko-table/overview/lib#trimming-it-down)
 
 ```tsx showLineNumbers title="components/niko-table/lib/data-table-features.ts"
-import {
-  columnFilteringFeature,
-  // …
-  createFilteredRowModel,
-  createPaginatedRowModel,
-  createSortedRowModel,
-  rowPaginationFeature,
-  rowSortingFeature,
-  tableFeatures,
-} from "@tanstack/react-table"
-
 export const features = tableFeatures({
-  columnFilteringFeature,
-  rowPaginationFeature,
-  rowSortingFeature,
-  filteredRowModel: createFilteredRowModel(),
-  paginatedRowModel: createPaginatedRowModel(),
-  sortedRowModel: createSortedRowModel(),
-  // filterFns / sortFns / aggregationFns you actually use
-})
-
-export type DataTableFeatures = typeof features
+  ...coreFeatures, // always keep this one
+  ...filteringFeatures,
+  ...sortingFeatures,
+  ...paginationFeatures,
+}) as DataTableFeatures
 ```
 
 Notes:

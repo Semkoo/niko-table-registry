@@ -124,8 +124,9 @@ const columns: DataTableColumnDef<Product>[] = [
               accessorKey="category"
               title="Category"
               options={categoryOptions}
-              trigger={<DataTableColumnFilterTrigger />}
-            />
+            >
+              <DataTableColumnFilterTrigger />
+            </DataTableFacetedFilter>
           </DataTableColumnFilter>
           <DataTableColumnSortOptions variant={FILTER_VARIANTS.TEXT} />
         </DataTableColumnActions>
@@ -154,8 +155,9 @@ const columns: DataTableColumnDef<Product>[] = [
               accessorKey="brand"
               title="Brand"
               options={brandOptions}
-              trigger={<DataTableColumnFilterTrigger />}
-            />
+            >
+              <DataTableColumnFilterTrigger />
+            </DataTableFacetedFilter>
           </DataTableColumnFilter>
           <DataTableColumnSortMenu variant={FILTER_VARIANTS.TEXT} />
         </DataTableColumnActions>

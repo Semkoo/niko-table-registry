@@ -267,7 +267,6 @@ export function DataTableFacetedFilter<
   limitToFilteredRows,
   title,
   multiple,
-  trigger,
   ...props
 }: DataTableFacetedFilterProps<TData, TValue>) {
   // Default: multi-select shows all options, single-select filters to visible rows
@@ -298,7 +297,6 @@ export function DataTableFacetedFilter<
       options={dynamicOptions}
       title={derivedTitle}
       multiple={multiple}
-      trigger={trigger}
       {...props}
     />
   )

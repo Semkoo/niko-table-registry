@@ -115,8 +115,11 @@ export function useGridChanges<TRow extends GridRow>(
   const seenSeqRef = React.useRef(0)
   // The grid as it is now. A save handler awaits the server and then calls the
   // `reconcile` of the render it started in, whose own `grid` is out of date.
+  // Written on commit: a render React throws away was never on screen.
   const gridRef = React.useRef(grid)
-  gridRef.current = grid
+  React.useLayoutEffect(() => {
+    gridRef.current = grid
+  }, [grid])
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
   if (existingIdsRef.current === null) {

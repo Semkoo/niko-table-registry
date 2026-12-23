@@ -26,8 +26,8 @@ type SlotElement<TData extends RowData> = React.ReactElement<
  * **stable** `RowContextMenu`, so memoized rows don't re-render just because
  * the body did. Its identity only changes when the slot appears or goes away.
  *
- * This file must not import the slot or the menu at runtime: the menu shell
- * comes from the slot element itself (`Slot.Shell`), so a table without a row
+ * This file must not import the slot or the menu at runtime: the menu pieces
+ * come from the slot element itself (`Slot.Menu`), so a table without a row
  * menu never loads the context-menu code.
  */
 export function useRowContextMenu<TData extends RowData>(
@@ -44,26 +44,46 @@ export function useRowContextMenu<TData extends RowData>(
   const slotRef = React.useRef(slot)
   slotRef.current = slot
 
+  // Rows are memoized, so an open menu hears about a new slot from here.
+  const [openMenus] = React.useState(() => new Set<() => void>())
+  React.useLayoutEffect(() => {
+    openMenus.forEach(update => update())
+  }, [slot, openMenus])
+
   const hasSlot = !!slot
   return React.useMemo(() => {
     if (!hasSlot) return undefined
     const has = (row: TData) => resolveMenu(slotRef.current, row) != null
+    const getSlot = () => slotRef.current
+    const subscribe = (update: () => void) => {
+      openMenus.add(update)
+      return () => {
+        openMenus.delete(update)
+      }
+    }
     return {
       has,
       wrap: (row, rowElement) => {
-        const Shell = slotRef.current?.type.Shell
-        if (!Shell || !has(row)) return rowElement
+        const Slot = slotRef.current?.type
+        if (!Slot || !has(row)) return rowElement
         // A memoized row keeps this element until the row itself re-renders.
-        // The menu is read when the content mounts (on open), so items composed
-        // by permission and their handlers are never stale.
+        // The menu reads the slot itself, on open and while open, so items
+        // composed by permission and their handlers are never stale.
         return (
-          <Shell row={row} trigger={rowElement}>
-            <LatestRowMenu row={row} slotRef={slotRef} />
-          </Shell>
+          <Slot.Menu row={row}>
+            <Slot.Trigger>{rowElement}</Slot.Trigger>
+            <Slot.Content>
+              <LatestRowMenu
+                row={row}
+                getSlot={getSlot}
+                subscribe={subscribe}
+              />
+            </Slot.Content>
+          </Slot.Menu>
         )
       },
     }
-  }, [hasSlot])
+  }, [hasSlot, openMenus])
 }
 
 function resolveMenu<TData extends RowData>(
@@ -77,10 +97,13 @@ function resolveMenu<TData extends RowData>(
 
 function LatestRowMenu<TData extends RowData>({
   row,
-  slotRef,
+  getSlot,
+  subscribe,
 }: {
   row: TData
-  slotRef: React.RefObject<SlotElement<TData> | undefined>
+  getSlot: () => SlotElement<TData> | undefined
+  subscribe: (update: () => void) => () => void
 }) {
-  return <>{resolveMenu(slotRef.current, row)}</>
+  const slot = React.useSyncExternalStore(subscribe, getSlot, getSlot)
+  return <>{resolveMenu(slot, row)}</>
 }

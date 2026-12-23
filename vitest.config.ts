@@ -12,6 +12,12 @@ const tree = (base: string) => ({
   replacement: `${src}/registry/bases/${base}/niko-table/$1`,
 })
 
+/** One `table` for every base: the previews have no copy of their own. */
+const sharedTable = {
+  find: "@/components/ui/table",
+  replacement: `${src}/components/ui/table.tsx`,
+}
+
 /** Stock shadcn Radix components the Radix tests import (test-only). */
 const RADIX_UI = [
   "button",
@@ -69,11 +75,16 @@ export default defineConfig({
         extends: true,
         test: {
           name: "aria",
-          include: ["registry-aria/__tests__/**/*.test.tsx"],
+          include: [
+            "registry-aria/__tests__/**/*.test.tsx",
+            "registry-base/__tests__/trimmed-features.test.tsx",
+            "registry-base/__tests__/row-menu-latest.test.tsx",
+          ],
         },
         resolve: {
           alias: [
             tree("aria"),
+            sharedTable,
             {
               find: /^@\/components\/ui\/(.*)$/,
               replacement: `${src}/previews/aria/ui/$1.tsx`,
@@ -89,12 +100,17 @@ export default defineConfig({
         extends: true,
         test: {
           name: "ui-sdk",
-          include: ["registry-ui-sdk/__tests__/**/*.test.tsx"],
+          include: [
+            "registry-ui-sdk/__tests__/**/*.test.tsx",
+            "registry-base/__tests__/trimmed-features.test.tsx",
+            "registry-base/__tests__/row-menu-latest.test.tsx",
+          ],
           env: { TZ: "America/New_York" },
         },
         resolve: {
           alias: [
             tree("ui-sdk"),
+            sharedTable,
             {
               find: /^@\/components\/ui\/(.*)$/,
               replacement: `${src}/previews/ui-sdk/ui/$1.tsx`,

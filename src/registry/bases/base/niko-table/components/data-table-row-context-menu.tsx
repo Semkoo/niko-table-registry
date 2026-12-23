@@ -10,78 +10,98 @@ import {
 
 import { DataTableRowMenuScope } from "./data-table-row-menu"
 
-export interface DataTableRowContextMenuProps {
-  /**
-   * The row's `original` data. Provided to the menu children via
-   * `DataTableRowMenuScope` so a declarative `<XRowMenu>` can read it with
-   * `useDataTableRow()` and render the same items as the kebab dropdown.
-   */
+const RowContextMenuContext = React.createContext<{
   row: unknown
-  /**
-   * The `<TableRow>` element the menu anchors to. `ContextMenuTrigger`'s
-   * `render` merges the right-click listener onto this element, so no wrapper
-   * node is introduced and table markup (`<tbody> > <tr>`) stays valid.
-   */
-  trigger: React.ReactElement
-  /**
-   * The menu items to show on right-click — compose `ContextMenuItem`,
-   * `ContextMenuSeparator`, `ContextMenuSub`, etc. The portal + surface
-   * chrome is owned here so callers only supply the actions.
-   *
-   * Tip: reuse the same items your row's "…" actions column renders so
-   * right-click and the kebab menu stay in sync (write once).
-   */
-  children: React.ReactNode
-  /** Extra className for the popup surface. */
-  className?: string
+  isOpen: boolean
+} | null>(null)
+
+function useRowContextMenuState() {
+  const context = React.useContext(RowContextMenuContext)
+  if (!context)
+    throw new Error(
+      "Row context menu pieces must be inside <DataTableRowContextMenu>.",
+    )
+  return context
 }
 
 /**
- * Attaches a right-click context menu to a single data-table row.
- *
- * Low-level primitive used internally by the bodies (and directly by card
- * views): pass the row's data as `row`, the row's `<TableRow>` element as
- * `trigger`, and the menu as `children`. Children are wrapped in a
- * `DataTableRowMenuScope surface="context"`, so a declarative `<XRowMenu>`
- * built from `RowMenuItem`/… (see `data-table-row-menu`) works here — as do
- * raw `ContextMenuItem`s. The popup is portalled and only mounts on open.
+ * A right-click menu around one row or card. Nest the element it opens on and
+ * the menu, as with shadcn's own `ContextMenu`. The bodies build it from
+ * `DataTableRowContextMenuSlot`; use it directly for card views.
  *
  * @example
- * <DataTableRowContextMenu
- *   row={row.original}
- *   trigger={<TableRow data-row-id={row.id}>{cells}</TableRow>}
- * >
- *   <PlayerRowMenu onView={view} onRemove={remove} />
+ * <DataTableRowContextMenu row={player}>
+ *   <DataTableRowContextMenuTrigger>
+ *     <PlayerCard player={player} />
+ *   </DataTableRowContextMenuTrigger>
+ *   <DataTableRowContextMenuContent>
+ *     <PlayerRowMenu onView={view} onRemove={remove} />
+ *   </DataTableRowContextMenuContent>
  * </DataTableRowContextMenu>
  */
 export function DataTableRowContextMenu({
   row,
-  trigger,
   children,
-  className,
-}: DataTableRowContextMenuProps) {
-  // Keep the anchored row visually highlighted while its menu is open, so the
-  // user can see which row they're acting on. We stamp `data-context-menu-open`
-  // on the row element; the table's row/cell styles react to it the same way
-  // they react to `data-state="selected"`.
-  const [open, setOpen] = React.useState(false)
-  const anchoredTrigger = open
+}: {
+  /**
+   * The row's `original` data, which the menu inside reads with
+   * `useDataTableRow()`.
+   */
+  row: unknown
+  children: React.ReactNode
+}) {
+  const [isOpen, setIsOpen] = React.useState(false)
+  const value = React.useMemo(() => ({ row, isOpen }), [row, isOpen])
+  return (
+    <RowContextMenuContext.Provider value={value}>
+      <ContextMenu onOpenChange={setIsOpen}>{children}</ContextMenu>
+    </RowContextMenuContext.Provider>
+  )
+}
+
+/**
+ * The element the menu opens on. The right-click listener is merged onto it, so
+ * no wrapper node is added and table markup (`<tbody> > <tr>`) stays valid. It
+ * carries `data-context-menu-open` while the menu is open; the row styles use it
+ * to show which row the menu acts on.
+ */
+export function DataTableRowContextMenuTrigger({
+  children,
+}: {
+  children: React.ReactElement
+}) {
+  const { isOpen } = useRowContextMenuState()
+  const trigger = isOpen
     ? React.cloneElement(
-        trigger as React.ReactElement<{ "data-context-menu-open"?: string }>,
+        children as React.ReactElement<{ "data-context-menu-open"?: string }>,
         { "data-context-menu-open": "" },
       )
-    : trigger
+    : children
+  return <ContextMenuTrigger render={trigger} />
+}
 
+/**
+ * The menu. Nest a `<XRowMenu>` built from `RowMenuItem`/… (see
+ * `data-table-row-menu`), the same one the row's "…" dropdown shows, or raw
+ * `ContextMenuItem`s. It only mounts on open.
+ */
+export function DataTableRowContextMenuContent({
+  className,
+  children,
+}: {
+  className?: string
+  children: React.ReactNode
+}) {
+  const { row } = useRowContextMenuState()
   return (
-    <ContextMenu onOpenChange={setOpen}>
-      <ContextMenuTrigger render={anchoredTrigger} />
-      <ContextMenuContent className={className}>
-        <DataTableRowMenuScope row={row} surface="context">
-          {children}
-        </DataTableRowMenuScope>
-      </ContextMenuContent>
-    </ContextMenu>
+    <ContextMenuContent className={className}>
+      <DataTableRowMenuScope row={row} surface="context">
+        {children}
+      </DataTableRowMenuScope>
+    </ContextMenuContent>
   )
 }
 
 DataTableRowContextMenu.displayName = "DataTableRowContextMenu"
+DataTableRowContextMenuTrigger.displayName = "DataTableRowContextMenuTrigger"
+DataTableRowContextMenuContent.displayName = "DataTableRowContextMenuContent"

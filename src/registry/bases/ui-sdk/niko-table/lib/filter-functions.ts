@@ -73,7 +73,7 @@ function getOrCreateRegex(pattern: string, flags: string): RegExp {
 }
 
 /** `Number()`, but blank text is no number: `Number("  ")` is 0. */
-function toNumber(value: unknown): number {
+export function toNumber(value: unknown): number {
   return typeof value === "string" && !value.trim() ? NaN : Number(value)
 }
 

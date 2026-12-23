@@ -284,7 +284,7 @@ const BodyRow = React.memo(function BodyRow({
               // on top of shadcn TableCell's `whitespace-nowrap` so shrink-via-
               // resize doesn't paint into neighboring columns. Skip on grouped
               // cells so the expand control + count stay visible.
-              !cell.getIsGrouped() && "truncate",
+              !cell.getIsGrouped?.() && "truncate",
               cell.column.getIsPinned() &&
                 "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
             )}
@@ -583,12 +583,12 @@ export function DataTableBody<TData extends RowData>({
             // A grouped row is chrome, not a record: it gets the group renderer
             // rather than BodyRow, and never carries expanded content or a row
             // context menu.
-            groupedRowsSlot && row.getIsGrouped() ? (
+            groupedRowsSlot && row.getIsGrouped?.() ? (
               <GroupedBodyRow
                 key={row.id}
                 row={row as DataTableRow<RowData>}
                 displayIndex={displayIndex}
-                isExpanded={row.getIsExpanded()}
+                isExpanded={row.getIsExpanded?.() ?? false}
                 columnWidths={columnWidths}
                 columnLayoutSignature={columnLayoutSignature}
                 slot={groupedRowsSlot}
@@ -600,8 +600,8 @@ export function DataTableBody<TData extends RowData>({
                 displayIndex={displayIndex}
                 expandColumnId={expandColumnId}
                 isClickable={isClickable}
-                isExpanded={row.getIsExpanded()}
-                isSelected={row.getIsSelected()}
+                isExpanded={row.getIsExpanded?.() ?? false}
+                isSelected={row.getIsSelected?.() ?? false}
                 columnWidths={columnWidths}
                 columnLayoutSignature={columnLayoutSignature}
                 rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}

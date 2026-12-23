@@ -21,9 +21,10 @@
  *
  * `DataTableRoot` passes this object to `useTable`. Feature detection /
  * `enable*` flags still decide *when* behavior runs; registration decides
- * *whether the API exists at all*. Delete features, row models, and built-in
- * `sortFns` / `aggregationFns` your tables never use — you own this file after
- * install, just like every other copied component.
+ * *whether the API exists at all*. Drop the groups your tables never use: the
+ * headers, bodies and cells work without them. A piece you compose needs its own
+ * group (`DataTablePagination` needs `paginationFeatures`). You own this file
+ * after install, just like every other copied component.
  *
  * Pass `DataTableFeatures` as the first generic to `ColumnDef`, `Column`,
  * `Row`, and `ReactTable` so feature-gated APIs typecheck. For column defs,
@@ -90,6 +91,7 @@ import {
  * `tableFeatures({ … })` and the rest never enters the bundle. That is the
  * engine-side mirror of installing only the `DataTable*` pieces you need —
  * you compose by listing what you want, not by toggling flags.
+ * (`@__PURE__` lets every bundler drop a group you do not list.)
  *
  * @example
  * // A read-only table: columns, sorting, nothing else.
@@ -99,7 +101,10 @@ import {
  * })
  */
 
-/** Column visibility, ordering, pinning, sizing and resizing. Always useful. */
+/**
+ * Column visibility, ordering, pinning, sizing and resizing. Always keep it:
+ * every header and body lays its columns out with these.
+ */
 export const coreFeatures = {
   columnOrderingFeature,
   columnPinningFeature,
@@ -113,10 +118,10 @@ export const filteringFeatures = {
   columnFacetingFeature,
   columnFilteringFeature,
   globalFilteringFeature,
-  facetedRowModel: createFacetedRowModel(),
-  facetedUniqueValues: createFacetedUniqueValues(),
-  facetedMinMaxValues: createFacetedMinMaxValues(),
-  filteredRowModel: createFilteredRowModel(),
+  facetedRowModel: /* @__PURE__ */ createFacetedRowModel(),
+  facetedUniqueValues: /* @__PURE__ */ createFacetedUniqueValues(),
+  facetedMinMaxValues: /* @__PURE__ */ createFacetedMinMaxValues(),
+  filteredRowModel: /* @__PURE__ */ createFilteredRowModel(),
   filterFns: {
     extended: extendedFilter,
     numberRange: numberRangeFilter,
@@ -132,7 +137,7 @@ export const filteringFeatures = {
  */
 export const sortingFeatures = {
   rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
+  sortedRowModel: /* @__PURE__ */ createSortedRowModel(),
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
     alphanumericCaseSensitive: sortFn_alphanumericCaseSensitive,
@@ -146,7 +151,7 @@ export const sortingFeatures = {
 /** Row expansion — sub-rows and expanded content. Grouping requires it. */
 export const expandingFeatures = {
   rowExpandingFeature,
-  expandedRowModel: createExpandedRowModel(),
+  expandedRowModel: /* @__PURE__ */ createExpandedRowModel(),
 } as const
 
 /**
@@ -161,7 +166,7 @@ export const groupingFeatures = {
   ...expandingFeatures,
   columnGroupingFeature,
   rowAggregationFeature,
-  groupedRowModel: createGroupedRowModel(),
+  groupedRowModel: /* @__PURE__ */ createGroupedRowModel(),
   aggregationFns: {
     count: aggregationFn_count,
     extent: aggregationFn_extent,
@@ -180,7 +185,7 @@ export const groupingFeatures = {
 /** Client-side pagination. Omit it for server-driven or infinite tables. */
 export const paginationFeatures = {
   rowPaginationFeature,
-  paginatedRowModel: createPaginatedRowModel(),
+  paginatedRowModel: /* @__PURE__ */ createPaginatedRowModel(),
 } as const
 
 /** Row selection — checkboxes, the selection bar, bulk actions. */
@@ -189,22 +194,32 @@ export const selectionFeatures = {
 } as const
 
 /**
- * Batteries-included default: every group above.
- *
- * It exists so a fresh install and every copy-paste example work with no
- * setup. It is a starting point, not a recommendation — replace it with the
- * groups your tables actually use and the rest drops out of the bundle.
+ * Every group. The types cover all of them whatever `features` registers, so
+ * the components keep compiling after you trim; calling an API whose group you
+ * dropped is a runtime error.
+ */
+export type DataTableFeatures = typeof coreFeatures &
+  typeof filteringFeatures &
+  typeof sortingFeatures &
+  typeof expandingFeatures &
+  typeof groupingFeatures &
+  typeof paginationFeatures &
+  typeof selectionFeatures
+
+/**
+ * What your tables register. Every group by default, so a fresh install and
+ * every copy-paste example work with no setup. Delete the lines your tables do
+ * not need, except `coreFeatures`, and they drop out of the bundle.
  */
 export const features = tableFeatures({
   ...coreFeatures,
   ...filteringFeatures,
   ...sortingFeatures,
+  ...expandingFeatures,
   ...groupingFeatures,
   ...paginationFeatures,
   ...selectionFeatures,
-})
-
-export type DataTableFeatures = typeof features
+}) as DataTableFeatures
 
 /**
  * Pre-bound column helper for DataTable. TanStack v9's `createColumnHelper`

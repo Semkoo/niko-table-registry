@@ -455,7 +455,7 @@ export default function InventoryGrid({
             <DataGridToolbar className="ml-auto">
               <DataGridUndo />
               <DataGridRedo />
-              <DataGridAddRows count={1} label="Add product" />
+              <DataGridAddRows count={1}>Add product</DataGridAddRows>
             </DataGridToolbar>
           </DataTableToolbarSection>
           {unsaved > 0 ? (

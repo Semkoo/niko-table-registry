@@ -84,9 +84,10 @@ export function TableClearFilter<TData extends RowData>({
 }: TableClearFilterProps<TData>) {
   // Read state directly - should be reactive via table re-renders
   const state = table.state
-  const hasActiveFilters = state.columnFilters.some(
-    filter => !excludeColumnIds.includes(filter.id),
-  )
+  const hasActiveFilters =
+    state.columnFilters?.some(
+      filter => !excludeColumnIds.includes(filter.id),
+    ) ?? false
   // A whitespace-only search is invisible in the input, so counting it as
   // active pops a Reset the reader cannot account for — they see a button
   // offering to clear something, and nothing on screen that needs clearing.
@@ -95,7 +96,7 @@ export function TableClearFilter<TData extends RowData>({
     typeof state.globalFilter === "string"
       ? state.globalFilter.trim().length > 0
       : Boolean(state.globalFilter)
-  const hasSorting = state.sorting.length > 0
+  const hasSorting = (state.sorting?.length ?? 0) > 0
 
   // Only check for states that are meant to be reset
   const hasAnythingToReset =
@@ -108,18 +109,18 @@ export function TableClearFilter<TData extends RowData>({
       if (excludeColumnIds.length > 0) {
         // Keep the excluded entries exactly as they are — resetColumnFilters()
         // would drop the tab the user is standing on along with their filters.
-        table.setColumnFilters(prev =>
+        table.setColumnFilters?.(prev =>
           prev.filter(filter => excludeColumnIds.includes(filter.id)),
         )
       } else {
-        table.resetColumnFilters()
+        table.resetColumnFilters?.()
       }
     }
     if (enableResetGlobalFilter) {
-      table.setGlobalFilter("")
+      table.setGlobalFilter?.("")
     }
     if (enableResetSorting) {
-      table.resetSorting()
+      table.resetSorting?.()
     }
   }, [
     table,

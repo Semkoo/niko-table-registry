@@ -9,408 +9,128 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### New
 
-- **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer from the Niko Table docs.
-  - Every answer shows the docs it used, a live example with its code, and the install command.
-  - No server and no account. The first visit downloads a model of about 1.1 GB.
-  - Browsers without WebGPU get docs search instead.
-- **Agent skill split into three.** The [skill](/getting-started/skills) now has focused parts for setup, server-side data with nuqs, and the editable grid.
-  - Your agent loads only what the task needs.
-  - `niko-table-best-practices` stays as the entry point, so existing installs keep working.
-- **Cookie choice and a privacy policy.** The site now asks before it counts visits, and nothing is tracked until you accept.
-  - Change your mind any time with Cookie preferences in the footer.
-  - Read what is collected in the [privacy policy](/privacy-policy).
-- **Server or client, three filter styles on the home page.** The Table tab now has a Data switch and a Filters switch, so you can try every combination before you install.
-  - Server-side pages, sorts and filters on a mock server; Client-side does it all in the browser.
-  - Faceted shows one [filter button per column](/examples/faceted-filter-table), Menu opens the [filter menu](/examples/advanced-table), and Inline shows each filter as a chip in the toolbar ([inline filter](/examples/advanced-inline-table)).
-  - The Grid tab has the same Filters switch, so you can filter the [Niko Grid](/data-grid/introduction) all three ways too.
-  - A filter stays on when you switch styles, and the search box is in all three.
-  - Table and Grid start fresh each time you switch between them.
-- **A million rows on the home page.** The Table tab has its own stress test now: pick 500 rows up to 1M rows and search, sort, filter and page through them in the browser.
-- **A million rows in the Niko Grid.** The [Niko Grid](/data-grid/introduction) stress test now goes to 1M rows, and every row can be scrolled to and edited.
-  - Browsers cap how tall a scroll area can be. Past that, [virtualized tables](/examples/virtualization-table) now scroll scaled, so the last rows are always reachable.
-- **New docs pages.** A [FAQ](/getting-started/faq), measured [Performance](/getting-started/performance) numbers, and [Table or Grid?](/getting-started/table-or-grid) to help you pick between DataTable and Niko Grid.
-- **Pointer cursor tip.** [Installation](/getting-started/installation#pointer-cursor-on-buttons) shows how to get the hand cursor back on buttons.
-- **Live previews on every base.** Pick Base UI, Radix UI, React Aria or UI SDK and every preview on the page switches to that build, so you try exactly what you will install.
-- **UI SDK support (experimental).** Niko Table now installs on shadcn's new `ui-sdk` base.
-- **Block screenshots.** Every [block](/blocks) page shows a picture of the screen while its live preview loads.
-  - In dark mode the picture is dark too.
-- **Pick your base in the docs.** A Base UI, Radix UI, React Aria and UI SDK switch on the home page, every [example](/examples/simple-table), every [block](/blocks) and every install step shows the install command for your base. Example code works on every base.
-  - Your pick is remembered on every page.
-  - The [API reference](/niko-table/overview/components) pages have the switch too: a prop that works differently on your base gets a note under its props table.
+- **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer with a live example. It runs in your browser: no server, no account.
+- **UI SDK support (experimental).** Niko Table installs on shadcn's new `ui-sdk` base.
+- **Pick your base in the docs.** Every [example](/examples/simple-table), [block](/blocks) and install step follows your choice of Base UI, Radix UI, React Aria or UI SDK.
+- **A million rows.** The [Niko Grid](/data-grid/introduction) and [virtualized tables](/examples/virtualization-table) scroll to the last of 1M rows. Try it on the [home page](/).
+- **Smaller agent skills.** The [skill](/getting-started/skills) is split into setup, server-side data and the grid. Existing installs keep working.
+- **New docs pages.** [FAQ](/getting-started/faq), [Performance](/getting-started/performance) and [Table or Grid?](/getting-started/table-or-grid)
+- **Cookie choice.** Nothing is tracked until you accept. See the [privacy policy](/privacy-policy).
 
 ### Changed
 
-- **Import shadcn components from your own `components/ui`.** This is a breaking change. [Installation](/getting-started/installation#which-button-do-i-import)
-  - The `components/niko-table/primitives/` folder is gone. Delete yours once nothing imports it.
-  - **Base UI and Radix:** nothing replaces the folder, and you can update one item at a time.
-    - One exception: update the filter menu or inline filter together with `data-table` (see "URL filter helpers moved" below).
-    - When you move your own imports to `components/ui`, remove the `DropdownMenuPanel` and `CommandPanel` wrappers, and give each `CommandInput` an `aria-label`.
-    - On Radix, also change `render` to `asChild` on triggers and close buttons, and `indeterminate` to `checked="indeterminate"` on checkboxes.
-    - On Radix, add `collisionPadding={5}` to your popover and dropdown menu content, so popups keep a gap from the screen edge.
-    - If your `CommandItem` draws its own check, put `<span data-slot="command-shortcut" hidden />` inside it, so shadcn's extra check stays hidden.
-  - **React Aria:** see "React Aria code uses React Aria's own props" below.
-  - **UI SDK:** see "UI SDK code uses UI SDK's own props" below.
-    - Its `CommandItem` no longer hides shadcn's extra check for you. In your own code, add the `command-shortcut` span above.
-  - Our source on GitHub imports from `components/ui` too, so it reads like the code you install.
-  - Every Niko Table file on GitHub now works copied as is into a Base UI project. No helper file is missing.
-  - Code examples and manual install files on this site follow the base you pick.
-- **React Aria is no longer marked experimental.** shadcn treats it as a main base, and so do we.
-  - The [known gaps](/getting-started/installation) are still listed.
-- **The filter menu lists every column with data.** This is a breaking change.
-  - It now follows the same rule as the [inline filter](/examples/advanced-inline-table).
-  - To leave a column out, set `enableColumnFilter: false` on it.
-  - A column with no data is no longer listed. To keep it, add `accessorFn: () => null`, `enableSorting: false` and `enableHiding: false`, and leave it out of the export with `excludeColumns`.
-  - Server-side tables: make sure your server handles each listed column.
-- **One name for the table.** The docs now say Niko Table where they used to say DataTable, to match Niko Grid. Component names in code, such as `DataTable` and `DataTableRoot`, are unchanged, so nothing in your project changes.
-- **Better for search engines and AI assistants.** The sitemap now says when each page last changed. [llms.txt](/llms.txt) lists every page, Niko Grid included, and [llms-full.txt](/llms-full.txt) has every docs page in one file. AI agents may now read the registry files. `niko-table.com/docs` and `niko-table.com/sitemap.xml` take you to the right place.
-- **Shorter page addresses.** Docs pages no longer end with a slash: `niko-table.com/examples/basic-table` instead of `niko-table.com/examples/basic-table/`. Old links and bookmarks still work and take you straight to the page.
-- **Base UI is now the default.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation) before your next install or update. Tables already in your project keep working.
-- **Radix has its own build.** The `new-york`, `new-york-v4` and `radix-*` styles install it.
-  - Nothing to do if you use the `registries` line.
-- **The old `default` style is not supported.** shadcn retired it, and its button, select and dropdown menu lack sizes the table uses. [How to switch](/getting-started/installation#prerequisites)
-- **Menu headings sit in a group.** Column and filter menus wrap their headings in a menu group, as Base UI requires.
-  - Nothing changes on Radix.
-- **Newer table styles.** The table's styles now match shadcn's current Base UI table.
-  - Row checkboxes are no longer nudged 2px down.
-  - A row whose menu is open or that is expanded gets a muted background.
-- **React Aria code uses React Aria's own props.** This is a breaking change if you import from `components/niko-table/adapters/`. [Installation](/getting-started/installation#which-button-do-i-import)
-  - Reinstall all your Niko Table items together, in one command.
-  - Import shadcn components from your own `components/ui`.
-  - Delete `components/niko-table/adapters/` once nothing imports it.
-  - Buttons take `onPress`, checkboxes `isSelected`, and popups `placement`, as in shadcn's React Aria components.
-  - Row menu pieces take `onAction` and `isDisabled`.
-  - Short code snippets on docs pages are written for Base UI. On React Aria, open the example's Code tab.
-- **UI SDK code uses UI SDK's own props.** This is a breaking change if you import from `components/niko-table/adapters/`. [Installation](/getting-started/installation#which-button-do-i-import)
-  - No install has an `adapters/` folder now, on any base.
-  - Reinstall all your Niko Table items together, in one command.
-  - Import shadcn components from your own `components/ui`.
-  - Delete `components/niko-table/adapters/` once nothing imports it.
-  - Menu items take `onSelect`, a partly checked checkbox takes `checked="indeterminate"`, and calendars take dates as text like `2026-03-05`.
-  - Short code snippets on docs pages show UI SDK code where it matches Base UI. Where it differs, open the example's Code tab.
-- **Fewer packages on UI SDK.** Date filters, the filter menu, the inline filter and the Niko Grid no longer install `react-day-picker` or `date-fns`.
-- **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl` and `serializeFiltersForUrl` now come from `@/components/niko-table/lib/data-table` instead of `filters/table-filter-menu`. See the [nuqs example](/examples/server-side-nuqs-table).
-  - Updating the filter menu or inline filter? Update `data-table` in the same command, or the build fails: `npx shadcn add @niko-table/data-table @niko-table/data-table-filter-menu --overwrite`.
-- **Deleting the last grid row.** In the [Niko Grid](/data-grid/introduction), deleting the last row now leaves one blank row, whether you delete one row or many.
-- **AND and OR filters work like SQL.** This is a breaking change. AND is read before OR, so "A AND B OR C" means "(A AND B) OR C". See the [filter menu example](/examples/advanced-table).
-  - Two rules on one column joined by AND are no longer turned into OR. "Brand is Nike AND brand is Adidas" now shows no rows. Use OR to see both brands.
-  - "Brand is Apple OR brand is Samsung AND category is clothing" now keeps Apple shoes, as SQL would.
-  - An "is any of" rule next to an AND stays one rule in the menu, so its meaning never changes.
-  - A rule with no value yet never filters, even when it is joined by OR. Giving it a value later applies it only to the rules it was joined to.
-  - If your server reads the filter menu's rules, read them the same way. The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) guides show how.
+- **Import shadcn components from your own `components/ui`.** This is a breaking change. [Which import do I use?](/getting-started/installation#which-button-do-i-import)
+  - Delete `components/niko-table/primitives/` and `components/niko-table/adapters/` once nothing imports them.
+  - React Aria and UI SDK: reinstall all your Niko Table items together, in one command.
+  - In your own code, remove the `DropdownMenuPanel` and `CommandPanel` wrappers, and give each `CommandInput` an `aria-label`.
+  - In your own `CommandItem`, add `<span data-slot="command-shortcut" hidden />` to hide shadcn's extra check.
+  - Then use your base's own props:
+    - Radix: `asChild` on triggers and close buttons, `checked="indeterminate"` on checkboxes, `collisionPadding={5}` on popover and dropdown content.
+    - React Aria: `onPress` on buttons, `isSelected` on checkboxes, `placement` on popups, `onAction` and `isDisabled` on row menu items.
+    - UI SDK: `onSelect` on menu items, `checked="indeterminate"` on checkboxes, dates as text like `2026-03-05`.
+- **Base UI is the default, and Radix has its own build.** This is a breaking change if you use Radix with the plain install link. Add the `registries` line from [Installation](/getting-started/installation).
+- **Custom triggers are nested, not passed as a prop.** This is a breaking change if you use `trigger` or `label` below.
+  - Date filter, faceted filter and View menus: change `trigger={<MyButton />}` to `<MyButton />` inside the component.
+  - `DataTableColumnActions`: put the same option pieces in your own `DropdownMenu`.
+  - `DataTableRowContextMenu`: nest [`DataTableRowContextMenuTrigger` and `DataTableRowContextMenuContent`](/niko-table/overview/components#datatablerowcontextmenu).
+  - `DataGridAddRows`: change `label="Add product"` to text inside the component.
+- **AND and OR filters work like SQL.** This is a breaking change. "A AND B OR C" now means "(A AND B) OR C". See the [filter menu](/examples/advanced-table).
+  - Two AND rules on one column are no longer turned into OR.
+  - If your server reads these rules, read them the same way. The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) guides show how.
+- **The filter menu lists every column with data.** This is a breaking change. Set `enableColumnFilter: false` to leave one out.
+  - A column with no data is no longer listed. To keep it, add `accessorFn: () => null`, `enableSorting: false` and `enableHiding: false`.
+- **URL filter helpers moved.** This is a breaking change if you import them. `normalizeFiltersFromUrl` and `serializeFiltersForUrl` now come from `lib/data-table`.
+  - Update `data-table` in the same command as the filter menu or inline filter.
+- **State without a handler is read-only.** This is a breaking change if you pass `state.rowSelection` alone. Use `initialState.rowSelection`, or add `onRowSelectionChange`. See [event handlers](/niko-table/overview/core#event-handlers).
+- **Column drag provider needs the table.** This is a breaking change if you use `TableColumnDndProvider` directly. Add `table={table}`.
+- **Drizzle dates follow the user's time zone.** This is a breaking change if you copied the [Drizzle](/examples/drizzle-orm) server code.
+  - Add a `timeZone` field to your request and your `ProductQuery` type.
+  - Replace `nextDay` with the new `startOfDay` and `zoneOffset` helpers.
+- **Saved sub-row state resets once.** Sub-rows without an `id` have new ids, so saved selection and expansion for them no longer match.
+- **React Aria is no longer experimental.** The [known gaps](/getting-started/installation) are listed.
+- **Every item installs on its own.** Each one also adds the Niko Table `table.tsx` and the `success`, `warning` and `info` theme colors.
 
 ### Removed
 
-- **The `renderRowContextMenu` prop on table bodies.** This is a breaking change if you use it.
-  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead, with your menu component inside it.
-  - The menu component reads its row with `useDataTableRow()`. See the [row context menu example](/examples/row-context-menu-table).
-  - If you call `useResolvedRowContextMenuRenderer`, rename it to `useRowContextMenu`. It takes only `children` and returns `has` and `wrap`.
-  - Update all your Niko Table items together, in one command.
-- **A function inside `DataTableRowContextMenuSlot`.** This is a breaking change if you use one.
-  - Change `{row => <MyMenu row={row} />}` to `<MyMenu />`, and read the row in `MyMenu` with `useDataTableRow()`.
-  - To give some rows no menu, use [`enabledFor`](/examples/row-context-menu-table#per-row-opt-out).
-- **Two unused Niko Grid helpers.** This is a breaking change if you import them. `useGridCell` and `GridCellRender` are gone from the grid context. Read the cell from the row in your own cell component instead.
+- **`renderRowContextMenu` on table bodies.** This is a breaking change. Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) instead.
+  - A function inside the slot is gone too: change `{row => <MyMenu row={row} />}` to `<MyMenu />`, and read the row with `useDataTableRow()`.
+  - `useResolvedRowContextMenuRenderer` is now `useRowContextMenu`.
+- **`useGridCell` and `GridCellRender`.** This is a breaking change if you import them. Read the cell from the row in your own cell component.
+- **The old shadcn `default` style.** [How to switch](/getting-started/installation#prerequisites)
 
 ### Fixed
 
-- **Undo a delete while it saves.** The row no longer looks saved while it is gone from your server; the next save adds it back ([saving changes](/examples/persistence-grid)).
-- **Typing while a save runs is kept.** An edit made before the server answers is sent with the next save ([saving changes](/examples/persistence-grid)).
-- **"Is not" works on true/false columns.** It used to keep every row ([filter menu](/examples/advanced-table)).
-- **Blank cells stay out of number ranges.** A range that includes 0 no longer shows rows with an empty value ([number filters](/niko-table/overview/filters)).
-- **Removing a filter removes only that one.** After a remove and an add, two filters could share an id and go together ([filter menu](/examples/advanced-table)).
-- **A true/false filter starts empty.** It now says "Select a value..." and not "False" before you pick ([inline filter](/examples/advanced-inline-table)).
-- **Japanese, Chinese and Korean typing in the grid.** Enter that confirms the text no longer closes the [cell](/examples/basic-grid).
-- **Checkbox cells with your own "true" values can be ticked.** They now store a value from your `truthy` list.
-- **Quotes in row ids.** Selecting a [cell](/examples/basic-grid) in such a row no longer throws an error.
-- **Searching for % or \_ in the Drizzle example.** They now match as plain text ([Drizzle](/examples/drizzle-orm)).
-  - Did you copy this example? Copy the `contains` helper and use it in each `ilike` and `notIlike`.
-- **Deleting a row while it saves works.** The grid used to forget the delete; now the next save sends it ([saving changes](/examples/persistence-grid)).
-- **Big grids keep all their rows.** A paste into more than 200 loaded rows no longer drops the rest. `maxRows` now only limits how far the [grid](/data-grid/overview/hooks) can grow.
-- **Unsaved deletes stay deleted while you scroll.** In the [server-side grid](/examples/server-side-grid) example, a deleted row came back when more rows loaded.
-  - Did you copy this example? Copy its row sync code again.
-- **Row ids can contain a colon.** Cells in a row like `order:1` can be selected in the [Niko Grid](/data-grid/introduction) again.
-- **Blank numbers are not zero.** [Number filters](/niko-table/overview/filters) no longer show rows without a value.
-- **Clear filters from the keyboard.** Enter and Space work on the clear icon of the date and slider [filters](/niko-table/overview/filters), and focus stays on the filter button.
-- **Accents survive in Excel.** The [CSV export](/niko-table/overview/filters) now tells Excel how to read the file.
-- **All four agent skills install again.** `npx skills add` was skipping `niko-table-best-practices` ([skills](/getting-started/skills)).
-- **Change handlers can just listen.** Passing `onSortingChange` (or any other `on…Change`) without its `state` no longer freezes that feature ([event handlers](/niko-table/overview/core#event-handlers)).
-  - The table keeps its own state and calls your handler with each new value.
-  - Passing both the handler and its `state` works as before.
-- **Locked rows stay unselected.** Passing `enableRowSelection` a function now keeps those rows out of the selection ([row selection](/examples/row-selection-table#rows-that-cannot-be-selected)).
-  - The function also turns selection on, so you no longer need `config.enableRowSelection` with it.
-  - Before, turning selection on made every row selectable.
-- **A warning explains state that can't change.** Passing a value in `state`, like `state.rowSelection`, without its `on…Change` handler now logs a console warning in development ([event handlers](/niko-table/overview/core#event-handlers)).
-  - Such a value is read-only. Before, clicks did nothing and nothing said why.
-  - Use `initialState` to only set where it starts, or pass the handler too.
-  - This is a breaking change. An earlier fix this month let `state.rowSelection` change without its handler. That exception is gone, so every kind of state works the same way.
-  - To migrate, replace `state.rowSelection` with `initialState.rowSelection` for a starting value, or add `onRowSelectionChange`.
-- **Pinned columns stay pinned when you drag them.** In [column drag and drop](/examples/column-dnd-table), a pinned column now moves only among the other pinned columns on its side.
-  - Before, it could land among unpinned columns and show up mid-list once unpinned.
-- **Filters keep your value when you change the operator.** Switching "is" to "is any of", or back with one value picked, keeps what you typed or picked in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
-- **Removing one filter row removes only that row.** Two "is any of" rows that share a value no longer remove or edit each other in the [filter menu](/examples/advanced-table).
-- **Turning off auto options skips the work.** With `autoOptions={false}`, the filter menu and inline filter no longer scan every row for options they never show.
-- **Dragging the last row no longer loads more.** In a [virtualized row drag and drop](/examples/row-dnd-table) table, scrolling back up while you drag the last row no longer counts as reaching the end.
-- **Tab in the grid stays where it should.** In the [Niko Grid](/examples/basic-grid), Tab off the last cell no longer adds a hidden row while a filter is on, and Shift+Tab on the first cell stays there.
-- **Clearing a cell clears it fully.** Delete and fill in the [Niko Grid](/examples/basic-grid) no longer skip a cell that looks empty but still holds an old value or error.
-- **Date filters keep the day a row shows.** Pick a date range in the [filter menu](/examples/advanced-table), [faceted filter](/examples/faceted-filter-table), [server-side](/examples/server-side-table) or [Drizzle](/examples/drizzle-orm) example and every row shown on those days stays in, in any time zone.
-  - Release dates in the examples show in your own time zone again, still with no hydration error in New Zealand.
-  - The server-side and faceted filter examples now keep the whole last day of a range.
-  - The [orders](/blocks/orders-table) and [invoices](/blocks/invoices-table) blocks filter by the day they show.
-- **Grid columns no longer jump right after the page loads.** With [column resizing](/examples/basic-grid) on, the columns paint at their final widths straight away.
-  - This covers the [Niko Grid](/data-grid/introduction) and any table with resizing on.
-- **The View button shows on phones and tablets.** It was hidden below 1024px wide, so you could not hide or show columns on a small screen.
-  - It shows at every width now, in the [View menu](/examples/advanced-table) and the [drag to reorder](/examples/column-dnd-table) version.
-- **Typed text survives scrolling away.** In the [Niko Grid](/examples/basic-grid), text you type into a cell and then scroll away from is now saved, as if you had clicked away.
-  - The grid no longer jumps back to that cell, and Escape still throws the text away.
-- **No blank flash after you stop scrolling a huge table.** With more than about 400,000 rows, the [Niko Grid](/data-grid/introduction) body no longer goes empty for a moment after a long scroll.
-  - It also applies to [virtualized tables](/examples/virtualization-table) that big.
-- **Column group headers span their columns.** A group header such as "Name" over First and Last now sits over both, in regular and [virtualized tables](/examples/virtualization-table).
-  - Grouped columns keep their own widths, and dragging a column wider works with groups.
-  - Date and number columns inside a group now filter the right way.
-  - A group header over a pinned column now stays in place instead of covering another header.
-- **Grouped columns show up in the menus.** The [View menu](/examples/advanced-table), the Sort menu and the filter menus now list the columns inside a column group.
-  - A sortable header inside a group now turns sorting on, as it does for a top-level column.
-  - These menus now list columns in the order the table shows them, so a reordered column moves in the menus too.
-- **Group rows count their rows.** With nested [grouping](/examples/grouping-table), a group row now shows how many rows it holds, not how many sub-groups.
-  - Example: Eng with 5 people in 2 teams now reads "5 rows", not "2 rows".
-- **Faceted counts count each row once.** A row whose list repeats a value now adds 1 to that option's count, not 2. See [faceted filters](/examples/faceted-filter-table).
-- **Column drag moves the column you drag.** It works when `columnOrder` lists only some columns, or none. See [Column DnD](/examples/column-dnd-table).
-  - With the keyboard, each arrow key now moves the column one place.
-  - A pinned column stays in place while you drag another column.
-  - Group headers no longer look draggable. Drag the columns inside a group instead.
-  - `TableColumnDndProvider` now needs `table={table}`. This is a breaking change if you use it directly. `DataTableColumnDndProvider` passes it for you.
-- **Pinned columns stick in drag-and-drop tables.** A pinned column now stays put in the header and the body together. See [Column DnD](/examples/column-dnd-table).
-- **Flash and scroll-to-row work on drag-and-drop tables.** `flashRows`, `flashCells` and `scrollRowIntoView` now work on every drag-and-drop body, as on a plain table. See [useDataTable](/niko-table/overview/hooks#usedatatable).
-- **A dragged row stays visible in a virtualized table.** The row no longer disappears when the table scrolls it far off screen during a drag. See [Row DnD](/examples/row-dnd-table).
-- **No freeze after a big paste or fill.** Pasting or filling tens of thousands of cells in the [Niko Grid](/data-grid/introduction) no longer locks the tab about 1.4 seconds later, when the highlight fades.
-- **AltGr and Option characters start an edit.** Typing "@", "€", "ł" or "ø" on a selected grid cell now opens the editor with that character. See the [basic grid](/examples/basic-grid).
-- **Server grid loads every row once.** In the [server-side grid](/examples/server-side-grid), adding and saving a row no longer skips the next server row or shows the new row twice.
-  - Deleting a row while more rows load no longer stops the grid one row short. Save now waits while a chunk loads.
-- **`GridMarchingAnts` respects reduced motion.** If you use this standalone component, its dashed outline now stays still when your system asks for less motion.
-  - The grid's built-in copy outline was already still.
-- **Virtualized tables show the loading skeleton.** While a table reloads, the old rows now hide and the skeleton shows at the top, as in a normal table. See [virtualization](/examples/virtualization-table).
-  - The table goes back to the top while it reloads. To keep the scroll position when loading the next page, use `isFetching` with `DataTableVirtualizedLoadingMore`.
-- **The tree table counts each budget once.** Selecting a project and its tasks no longer adds the same money twice. See the [tree table](/examples/tree-table).
-- **CSV export matches the columns you see.** Hidden columns are left out, and columns come out in the order on screen, pinned ones included. See [row selection](/examples/row-selection-table).
-- **CSV export writes every row.** Rows in collapsed groups and closed tree rows are exported, in the table's sort order.
-  - "Export selected" follows the sort too, and includes a selected child row whose parent is not selected.
-  - Each row keeps its group value when grouping takes that column out of the table, unless you hid the column yourself.
-- **One bad date no longer stops a CSV export.** An invalid date is written as an empty cell.
-- **Header buttons show when you tab to them.** The Pin, Hide and column actions buttons in a header now appear on keyboard focus, not only on hover. See [column pinning](/examples/column-pinning-table).
-- **Example dates show the right day in every time zone.** The [column pinning](/examples/column-pinning-table), [column resize](/examples/column-resize-table) and [row expansion](/examples/row-expansion-table) examples no longer show the day before west of UTC.
-  - The pages no longer log a hydration error there.
-- **Release dates show the right day in New Zealand.** The [filter menu](/examples/advanced-table), [inline filter](/examples/advanced-inline-table), [URL state](/examples/advanced-nuqs-table), [faceted filter](/examples/faceted-filter-table) and [introduction](/niko-table/introduction) examples no longer show the next day at UTC+12 and later.
-  - The pages no longer log a hydration error there.
-  - The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples and the home page table get the same fix.
-- **The URL-state example starts clean.** In the [URL state example](/examples/advanced-nuqs-table), switching filter mode clears the OR rules too, and Reset All State also unpins columns.
-- **State panels use the shadcn Collapsible.** "View Full State Object" in the state examples is now a themed, keyboard-friendly Collapsible instead of a browser-native disclosure.
-- **The all-features row menu button has a name.** Screen readers now read "Open actions for" and the product name. See the [introduction](/niko-table/introduction).
-- **Drag-and-drop tables keep both row menus in sync.** Rebuilding columns with the same ids now refreshes the row dropdown, so it matches the right-click menu. See [Row DnD](/examples/row-dnd-table) and [Column DnD](/examples/column-dnd-table).
-- **Shrinking data no longer leaves the table on an empty page.** The pager now moves back to the last page that exists when a filter or new data leaves fewer rows. See the [basic table](/examples/basic-table).
-  - Server-side pagination is unchanged.
-- **Select filter options stay current.** The [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) now refresh generated options and counts when the data or other filters change.
-- **Faceted filters no longer misread "is not" rules.** A [faceted filter](/examples/faceted-filter-table) checks options only for "is" and "is any of" rules.
-  - With "Brand is not Apple", Apple is no longer shown as checked, and picking Samsung no longer adds Apple back.
-  - Picking an option under any other rule starts a fresh "is" selection.
-  - The clear button shows whenever the column has a filter.
-- **Virtualized tables show rows on first paint.** A [virtualized table](/examples/virtualization-table) no longer shows only its header while the page loads, then jumps taller when the rows appear.
-  - The page's HTML now holds the first rows. This covers the [Niko Grid](/data-grid/introduction) and the drag-and-drop tables too.
-- **Server examples read AND and OR filters right.** The [server-side](/examples/server-side-table) and [Drizzle](/examples/drizzle-orm) examples now return the same rows as the table would.
-  - Before, they joined every rule with OR.
-  - They now also handle "is between", and date rules match whole days.
-- **Date filters match the user's day on a server in another time zone.** The [Drizzle](/examples/drizzle-orm) guide now sends the browser's time zone with each request. This is a breaking change if you copied the guide's server code.
-  - Add a `timeZone` field to your request (`Intl.DateTimeFormat().resolvedOptions().timeZone`) and to your `ProductQuery` type.
-  - Copy the new `startOfDay` and `zoneOffset` helpers. They replace `nextDay`.
-  - A picked day covers that whole day where the user is, also on the days the clocks change.
-  - A date saved in the URL with a time of day now matches its whole day again.
-  - A date range now keeps the whole of its last day.
-- **"Is any of" compares like "is".** On a number column, "code is any of 01, 2" now keeps a row with code 1, as "code is 01" does. See the [filter menu example](/examples/advanced-table).
-- **Clearing a filter shows every row again.** Picking the selected option again in a single-select filter used to hide every row. See the [filter menu example](/examples/advanced-table).
-- **Number range bounds stay valid.** An explicit `0` is now treated as a real bound, and an empty or non-numeric opposite bound falls back to the column range instead of blocking input. See the [advanced example](/examples/advanced-table).
-- **Date "is between" now starts on your first click.** Date range pickers no longer preselect today, so your first date click starts the range in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
-- **View menu drag-and-drop.** Dropping a column with Enter now only reorders it, never also hides or shows it. Closing and reopening the menu clears drag state.
-- **Column headers keep their keyboard controls.** Enter or Space in a sort button or header popover now activates the control instead of starting a column drag. This applies to every base.
-- **Row dragging stays working after the handle remounts.** It now reads its sortable controls from the row, and throws clearly when used outside a [row drag-and-drop](/examples/row-dnd-table) body. Virtualized row dragging uses the same fix.
-- **Filter values clear when operators stop matching.** Switching from a range to a single-value operator now clears the old range instead of keeping an inactive value that can hide every row. The fix applies to the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table).
-- **Saved sub-row state resets after upgrade.** Sub-rows without an `id` now use `parent.index` IDs, so saved selection or expansion state for those sub-rows no longer matches and resets.
-- **Infinite scroll keeps loading while you stay near the end.** In [virtualized tables](/examples/virtualization-table), `onNearEnd` now runs again after each loaded chunk if you are still inside the prefetch range.
-- **No undo step when Delete or Cut changes nothing in the grid.** Clearing an already-empty selection, including never-filled cells, no longer creates a fake undo step or copies every selected row.
-- **Grid copy keeps trailing empty cells.** Copy and paste now keeps a last empty cell in a copied column, and a copied single empty cell clears one cell on paste, matching spreadsheet behavior.
-- **Grid status totals keep plain decimal cells.** [Niko Grid](/data-grid/introduction) Sum, Avg, Min and Max now include values like `.5`, `5.` and `-.5`, while hex and exponent text stays excluded.
-- **Row context menus now follow live permissions.** A `DataTableRowContextMenuSlot enabledFor` predicate updates as soon as outside state changes, instead of leaving previously locked or unlocked rows stale. See the [row context menu example](/examples/row-context-menu-table).
-- **Every item installs on its own.** Each registry item now brings every file it imports, so a single control installs without missing files. See [Components](/getting-started/components).
-  - Controls still do not add `DataTableRoot`. Add `@niko-table/data-table` for it.
-  - Every item now also adds the Niko Table `table.tsx`. If you have one, the CLI asks before replacing it.
-- **Number range filter.** The Min and Max boxes keep focus while you type, so "50" no longer becomes "5". See the [advanced example](/examples/advanced-table).
-  - A filter value that is not a number, such as one from a hand-edited link, no longer crashes the filter.
-  - Changing Max no longer wipes what you were typing in Min, and the other way round. Clearing the filter, from the filter or anywhere else, resets both fields to the full range.
-- **Source Code links follow your library.** Pick Radix, React Aria or UI SDK and each Source Code button opens that library's file. Block pages show that library's code too. See [Blocks](/blocks).
-- **Example install commands.** Every example page now lists every item its code needs. See [Examples](/examples).
-- **Examples use theme colors.** Examples no longer use hardcoded colors.
-  - Every install now adds three theme colors: `success`, `warning` and `info`.
-- **Reference pages.** Props tables match the code, and the row menu pieces are documented. See [Components](/niko-table/overview/components).
-- **Enter works in UI SDK menus.** Enter on a column menu item, a [Niko Grid](/data-grid/introduction) column menu item or an example's row menu item now runs it. Before, it only closed the menu. See the [advanced example](/examples/advanced-table).
-  - Shift+Enter adds a sort, like Shift+click.
-- **Typing in UI SDK column menus.** The search box and the number fields inside a column menu now keep every key you type, Space included. See the [faceted filter example](/examples/faceted-filter-table).
-  - The field keeps focus when the mouse leaves the menu.
-  - Tab moves between the fields, then leaves the menu.
-  - Arrow keys from a filter button inside a column menu move to the menu items.
-- **UI SDK menus open outside the table.** Clicking a row menu's gap or divider no longer opens the row, as in the [customers block](/blocks/customers-table). Column menu text no longer turns bold.
-- **Right-click a Niko Grid header on UI SDK.** It opens the column menu again. See the [composed grid](/examples/composed-grid).
-- **React Aria grids keep focus.** In the [Niko Grid](/data-grid/introduction), closing a select or date editor puts focus back on the cell, so arrow keys work right away.
-  - Clicking a checkbox cell now selects that cell too.
-- **React Aria selects have a name.** Screen readers now name the sort direction, page size and form selects in the [blocks](/blocks).
-- **Row menus open on a long press on React Aria.** On a phone or tablet, press and hold a row to open its [right-click menu](/examples/row-context-menu-table).
-- **Date filters on React Aria can jump months and years.** The toolbar [date filter](/examples/faceted-filter-table) has the month and year dropdowns again.
-- **Screen readers on React Aria.** The Sort and Filter popups read their description, and a grid cell editor announces an invalid value.
-- **The filter menu says why "Add filter" is off.** With no column to filter, the [filter menu](/examples/advanced-table) now disables the button and explains it.
-- **Filters stay visible when you switch styles.** A filter added in the [inline filter](/examples/advanced-inline-table) now always shows in the filter menu.
-- **"Reset filters" no longer freezes the table** in one rare setup: OR rules in the filter menu together with a filter set by your own widget.
-- **The filter menu leaves filters it cannot show alone.** A filter set by your own widget, in a shape the menu has no row for, used to be cut down or removed when a rule was added or removed in the menu. It now stays. "Reset filters" still clears everything.
-- **Two rare edge cases.** A table that gets its row id function after it first showed no longer crashes when new data arrives at the same moment, and the range slider no longer drops very large whole numbers (13 digits and up) that sit exactly on a limit.
-- **Radix popups on a phone.** Sort, Filter and other popups on the Radix build now keep a small gap from the screen edge, as on Base UI, instead of touching it. See the [advanced example](/examples/advanced-table).
-- **Filter menu and inline filter follow other filters.** A filter you set or clear in a column header now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table) right away.
-- **Inline filter chips after the filter menu.** A filter that went through the filter menu no longer shows in the [inline filter](/examples/advanced-inline-table) as a bare "in" or "between" with no value.
-- **Filters carry over between filter styles.** A price range or date set with the slider or date picker now shows up in the [filter menu](/examples/advanced-table) and [inline filter](/examples/advanced-inline-table), and the reverse.
-- **Mouse wheel on very large tables, again.** On a busy computer, a wheel step in Safari is no longer cut short when the table lines up its scrollbar. See the [virtualization example](/examples/virtualization-table).
-- **Slider filters keep every row.** A value like 0.1 + 0.2 no longer falls just outside the slider's top stop. See the [faceted filter example](/examples/faceted-filter-table).
-- **No gap after collapsing a row at the end of a very large table.** The last row now stays at the bottom. See the [virtualization example](/examples/virtualization-table).
-- **Less memory after loading rows into a large Niko Grid.** Undo history is trimmed before the new rows are added to it. See the [Niko Grid](/data-grid/introduction).
-- **Row selection callback.** `onRowSelection` no longer fires again when the selection you pass in has the same rows as before. See the [row selection example](/examples/row-selection-table).
-- **Blank dates in "is not" filters.** A row with a blank date now passes an "is not" date filter, the same as a row with no date.
-- **Scroll to a row on very large tables.** Asking for a second row right after a far one now lands on the second row. See the [virtualization example](/examples/virtualization-table).
-- **Mouse wheel on very large tables.** In Firefox and Safari, a wheel step on a table with a million rows no longer gets cut short on a slow computer. See the [virtualization example](/examples/virtualization-table).
-- **Column drag in the View menu on UI SDK.** Dragging columns in the View menu now works on the UI SDK base, as on the other bases. See the [column drag example](/examples/column-dnd-table).
-- **Inline filter chip lines up.** The field, operator, value and remove parts of a filter chip in the [inline filter](/examples/advanced-inline-table) now share one border.
-- **Search kept when you add a filter.** Adding an inline filter no longer clears the search box.
-- **Empty filter rows do nothing.** A filter row with no value yet no longer hides rows, and Reset shows every row again.
-- **Date filters compare whole days.** "Is 5 March" matches any time on 5 March, and dates saved as text like `2026-03-05` filter correctly.
-- **Filters on tag lists and empty cells.** "Is" on a column of tag lists matches any tag, and "is not" keeps rows with an empty cell.
-- **Custom option labels in header filters.** A column header filter now uses your `formatOptionLabel`, like the toolbar filter, on any column type. See the [faceted filter example](/examples/faceted-filter-table).
-- **Row drag with sorting or filters.** In the [row drag example](/examples/row-dnd-table), dropping a row moves the row you dragged, even when the table is sorted or filtered.
-- **CSV export writes every page.** Export now writes every filtered row, not only the page you see, and leaves out the select and actions columns.
-- **Page size from the URL is kept.** The pager no longer resets a page size read from the URL.
-  - Without `defaultPageSize`, the pager keeps the table's page size if it is one of your `pageSizeOptions`, and uses the first option otherwise.
-  - Want the first option every time? Pass it as `defaultPageSize`.
-- **Row selection callback.** `onRowSelection` now fires when you control the selection yourself, and reports selected sub-rows.
-- **Pagination added after load.** A pager that appears after your data loads now turns pagination on.
-- **Row menus stay up to date.** A [row right-click menu](/examples/row-context-menu-table) shows its current items, not the ones from an earlier render.
-- **Row drag on very long lists.** Virtualized drag tables reach their last rows on lists of a million rows, and scrolling to a row finds it in the right table.
-- **Grid undo after loading more rows.** In the [server-side grid](/examples/server-side-grid), undo no longer drops rows that loaded after your edit. Undo and redo keep working.
-- **Grid undo after a column type change.** In the [validation grid](/examples/validation-grid), undo no longer makes an old value look valid again after you change that column's type.
-  - Retyping still does not add its own undo step.
-- **Grid saves an edit made while saving.** Pass the change set you saved to `reconcile` as `sent`, and an edit made while the save runs stays marked unsaved. See [Persistence](/examples/persistence-grid).
-- **Grid paste with stray quotes.** Pasting text with a quote mark inside a cell keeps the text as is.
-- **Grid range kept while editing.** Starting to edit the focused cell keeps your selected range.
-- **Grid Tab on a filtered grid.** Tab on the last cell of a filtered grid no longer adds a row.
-- **Grid Tab while editing text cells.** In the [Niko Grid](/data-grid/introduction), Tab and Shift+Tab in a text cell now follow the same row-wrap behavior as Tab in navigation mode.
-- **Validation example checks every row.** The [validation grid](/examples/validation-grid) now flags an end time before its start on load, and the error no longer turns on and off by itself.
-- **Fewer re-renders.** Passing `state={{...}}` inline no longer re-renders the whole table when an unrelated part of your page changes.
-- **Manual install lists only real files.** The Manual install tab no longer lists our test files.
-- **Mouse wheel on a 1M-row table in Firefox.** Scrolling slowly with the wheel snapped the rows back to where they were. Chrome lost some steps too. The wheel now moves the rows the same as on a small table.
-- **Shift+click selects a range of rows on React Aria.** In the [Niko Grid](/data-grid/introduction) example, Shift+click on a row checkbox ticked only that row on the React Aria build.
-- **Old links land on the right page.** Old docs addresses now go straight to the page that replaced them, in one step.
-  - The old Niko Grid overview address opens [Niko Grid Core](/data-grid/overview/core) instead of a "page not found".
-- **Clearer page details for search engines.** Every page now tells search engines who makes Niko Table, what it is, and how the page fits in the site. Breadcrumbs start at Home and list each page once.
-- **Better search engine indexing.** Every docs page is listed for search engines with the date it last changed, and links inside the docs no longer pass through a redirect.
-- **Menu buttons on Base UI.** The View, filter and date buttons are now one button instead of a button inside a button.
-- **Plan and Role pickers on Base UI.** The Customers and Team Members blocks show the chosen plan or role name instead of its raw value.
-- **Date and range filters on React Aria.** The calendar and slider buttons in a column header open their filter instead of crashing.
-- **Slider filter button height.** The Price filter button in the toolbar is as tall as the other filter buttons.
-- **Sort and filter menus on React Aria and UI SDK.** The Sort, Filter and Add filter menus open under their button at their own width instead of across the whole screen.
-  - On React Aria, the sort field picker matches its button's width again.
-- **Slider filters reach the top.** After you move a slider thumb, you can move it back to the highest value in the data again.
-  - A range read from the data now starts and ends on a whole step, like 0 to 2,500.
-- **Slider thumbs have names.** Screen readers name the thumbs of a slider filter on Base UI and React Aria.
-- **Search boxes have names.** The search box in the View menu and the filter menus is named after its placeholder on Base UI and Radix UI.
-- **Column menu tips on React Aria.** The help icons in column menus and the Sort menu no longer add an extra Tab stop.
-- **FAQ page layout.** The [FAQ](/getting-started/faq) now lines up with the other docs pages and lists its questions under "On this page".
+- **Removing table features no longer crashes the table.** Drop the groups you do not use from `data-table-features.ts`. [How to trim](/niko-table/overview/lib#trimming-it-down)
+- **[Filters](/niko-table/overview/filters).**
+  - A filter set in one place shows in the filter menu, inline filter, slider and column header.
+  - Removing a filter removes only that one, and a row with no value yet hides nothing.
+  - Changing the operator keeps your value when it still fits.
+  - Date filters compare whole days, in any time zone.
+  - Blank cells are not 0, also in the match count, and "is not" works on true/false columns.
+- **[Niko Grid](/data-grid/introduction).**
+  - Edits, deletes and undo made while a save runs are kept.
+  - Big pastes no longer freeze the tab or drop rows.
+  - Text you typed is saved when you scroll away.
+  - Tab, Delete, copy and undo behave like a spreadsheet.
+  - Japanese, Chinese, Korean and AltGr typing works.
+- **[Virtualized tables](/examples/virtualization-table).**
+  - Rows show on first paint, and the skeleton shows while loading.
+  - The mouse wheel and scroll to row work on very large tables.
+  - `onNearEnd` keeps loading while you stay near the end.
+- **[Drag and drop](/examples/column-dnd-table).**
+  - Pinned columns stay pinned, and the right row or column moves.
+  - Flash, scroll to row and row menus work on every drag-and-drop table.
+- **[Row menus](/examples/row-context-menu-table).** A right-click menu that is already open shows the latest actions.
+- **[CSV export](/examples/row-selection-table).**
+  - It writes every filtered row, with the columns and order you see.
+  - Accents survive in Excel, and one bad date no longer stops it.
+- **Column groups, row groups and paging.**
+  - [Group headers](/examples/virtualization-table) span their columns, and grouped columns show in the menus.
+  - [Group rows](/examples/grouping-table) count their rows, not their sub-groups.
+  - The pager leaves a page that no longer exists, and keeps a page size from the URL.
+- **[Row selection](/examples/row-selection-table).** A function in `enableRowSelection` keeps those rows out, and `onRowSelection` fires only on real changes.
+- **Phones, keyboard and screen readers.**
+  - The View button shows at every width.
+  - Header buttons show on keyboard focus.
+  - Sliders, selects and search boxes have names.
+- **React Aria and UI SDK.** Menus, date and slider filters, and grid focus work as they do on Base UI.
+- **Server examples.** Copied the [server-side grid](/examples/server-side-grid) or [Drizzle](/examples/drizzle-orm) example? Copy its row sync code or its `contains` helper again.
 
 ### Faster
 
-- **Smaller tables.** A table without a [right-click row menu](/examples/row-context-menu-table) no longer downloads the menu's code.
-  - A basic table is 16 to 56 KB smaller (gzipped), depending on your base.
-  - If your app already uses shadcn menus elsewhere, the saving is small.
-- **Faster row selection on very large tables.** Changing the selection with a million rows selected does less work ([row selection](/examples/row-selection-table)).
-  - Tables that don't use `onRowSelection` skip the check of every selected row.
-  - Tables that use it check about twice as fast.
-- **Lighter Installation page.** The [Installation](/getting-started/installation) page is about a third smaller to download. Nothing on it looks different.
-- **Instant cell clicks in big grids.** Clicking a cell or moving with the arrow keys in a 500,000-row [Niko Grid](/data-grid/introduction) now shows the selection right away, instead of about half a second later.
-  - Ticking a row checkbox, resizing a column and pinning a column are instant too.
-  - Tables that pass `getRowId` or event handlers inline also re-render less.
-- **Faster search, filters and edits on big tables.** With 500,000 rows in the [Niko Grid](/data-grid/introduction):
-  - A search keystroke shows results about ten times sooner.
-  - Letting go of the fill handle fills the cells in about 0.25 seconds instead of 0.9.
-  - A saved cell shows up about three times sooner.
-  - Filter counts update just after the table instead of holding it up.
-  - Select all is a little faster.
-- **Search uses half the memory.** One search over 500,000 rows used to keep about 860MB; now it keeps about 430MB.
+- **Smaller tables.** A basic table is 16 to 56 KB smaller (gzipped), because the row menu loads only when you use it.
+- **Trimming saves more.** A table with only sorting now ships about half of the table engine, in every bundler.
+- **Instant clicks in big grids.** Selecting a cell in 500,000 rows no longer takes half a second.
+- **Faster search and edits.** At 500,000 rows, search is about ten times faster and uses half the memory.
 
 ## November 2026
 
 ### New
 
-- **Multi-select hint.** Filters that allow several picks now say "Select one or more." under the list.
-- **Multi-sort hint.** `DataTableSortHint` tells users to hold Shift and click a column's sort to sort by more than one column.
-- **One footer.** "Star on GitHub" now sits in the site footer.
-- **Niko Table logo across the site.** It now shows on every live demo, in the page footer and on shared links.
-  - Each docs page has its own share image with its title and a preview of a data table.
-- **Blocks.** Full screens you install with one command and then own. [Browse blocks](/blocks)
-  - Customers, Orders, Support Tickets
-  - Team Members, Invoices, API Request Logs
-  - Inventory Grid, Sprint Backlog, Shipments, Transactions Ledger
-  - The Blocks page shows a live preview of each, grouped by category.
-- **Example galleries.** Every example as a card with a live preview.
-  - [Table Examples](/examples)
-  - [Grid Examples](/data-grid/examples)
-- **GitHub stars.** The header shows the star count.
-- **React Aria (new, experimental).** Niko Table now installs on shadcn React Aria projects, like Radix UI and Base UI.
-  - The registry line changed to `https://niko-table.com/r/{style}/{name}.json`. Until December 2026, the old line also worked on Radix and Base UI. [Installation](/getting-started/installation#base-ui-radix-ui-react-aria-and-ui-sdk)
-  - `shadcn search`, `list` and `view` work on React Aria too.
-  - Buttons, popovers, dialogs, tooltips and search lists are shadcn's own React Aria components.
-  - Known gaps:
-    - Popovers, menus and the right-click menu are always modal: the page does not scroll while one is open.
-    - Arrow keys do not move between menu items and a search box or other controls inside the same menu. Tab and the mouse do.
-    - Right-click menus do not open with a long press on touch, and after one closes, focus goes to the page, not the row.
-    - Search in filters and menus matches text that contains what you type. It does not do fuzzy matches, and results keep their order.
-    - The first Escape in a search box clears it. The next one closes the popover.
-    - In the drag-to-reorder column menu, arrow keys do not move between rows. Tab, Enter and the mouse do.
-    - A picked date cannot be cleared by clicking it again, and a date range only reports once both ends are picked.
-    - Help icons with a tooltip are an extra Tab stop, and tooltips open on hover only after a first click on the page.
-    - shadcn's own React Aria `components/ui/label.tsx` imports `React` without using it, which fails strict TypeScript (`noUnusedLocals`). Delete that import line. It is a shadcn issue, not Niko Table.
+- **Blocks.** Ten full screens you install with one command. [Browse blocks](/blocks)
+- **React Aria support (experimental).** Niko Table installs on shadcn React Aria projects. [Installation](/getting-started/installation#base-ui-radix-ui-react-aria-and-ui-sdk)
+  - Use the new registry line: `https://niko-table.com/r/{style}/{name}.json`.
+- **Example galleries.** Every example as a card with a live preview: [tables](/examples) and [grids](/data-grid/examples).
+- **Hints for users.** Multi-pick filters say "Select one or more.", and `DataTableSortHint` explains Shift + click.
 
 ### Changed
 
-- **Bigger virtualization demo.** The [Virtualization Table](/examples/virtualization-table) now scrolls 100,000 rows.
-  - The docs now say what the [Niko Grid stress test](/data-grid/introduction) shows: 500,000 rows in the browser.
-- **Built from shadcn/ui, said plainly.** The [home page](/) now states that every component reuses your shadcn/ui components.
-- **Tabs stay put after a refresh.** The home page Table / Grid switch and the block page Preview / Code and width are saved in the link, so you can also share them.
-- **Installs add a primitives folder.**
-  - New files in `components/niko-table/primitives/` pass through to your shadcn components.
-  - The table works the same as before.
-  - They let the same table install on React Aria.
-- **Data Grid is now called Niko Grid.**
-  - Only the name changed.
-  - Install names (`data-table-grid`) and URLs (`/data-grid/`) are the same.
-- **`onReorder` tells you which row moved.** It gets an optional second argument, `{ activeId, overId }`. Existing code keeps working.
-- **Easier navigation.**
-  - Breadcrumbs show where a page sits, and every step is a link.
-  - Sidebar examples are grouped and fold away.
-  - The Preview / Code switch is smaller.
-- **"Open in v0" is removed** from example previews.
+- **Data Grid is now called Niko Grid.** Only the name changed. Install names and URLs are the same.
+- **`onReorder` tells you which row moved.** It gets an optional second argument, `{ activeId, overId }`.
+- **Easier navigation.** Breadcrumbs, grouped sidebar examples, and tabs that stay put after a refresh.
+
+### Removed
+
+- **"Open in v0"** on example previews.
 
 ### Fixed
 
-- **Date columns show a calendar sort icon.** It points up for oldest first and down for newest first, and no longer looks like the date filter button.
-- **Adding a second filter no longer freezes or breaks the page.** It happened in the filter menu and the inline filter when two filters used the same column.
-- **Sort and filter menus work cleanly on Base UI and React Aria.** The drag handle is no longer a button inside a button.
-  - After you pick a new sort field, focus stays on that field.
-- **Undo after typing in a grid cell works in development.** With React StrictMode on, the first typed character was saved as its own undo step.
-- **Right-click menus work on draggable rows.** They never opened before, in regular and virtualized tables.
-- **Docs lists show bullets again.** Sub-points are indented.
-- **The page-size picker shows its full value.** "10" was cut off next to the arrow.
-- **Some installs were missing a component.**
-  - Data Table, Data Table Core and the column slider filter now install everything they use.
-- **New Vite projects now build.** Installing into a fresh `shadcn init -t vite` app used to fail the type check.
+- **Adding a second filter on the same column** no longer freezes the page.
+- **Right-click menus** open on draggable rows.
+- **Sort and filter menus** work cleanly on Base UI and React Aria.
+- **Undo in a grid cell** works with React StrictMode on.
+- **Installs** include every file they need, and new Vite projects build.
+- **Small display fixes.** Date columns have a calendar sort icon, and the page-size picker shows its full value.
 
 ## July 2026
 
@@ -526,11 +246,6 @@ The short version of each release. For every technical detail, see the [full cha
 - **Virtualized tables.** Columns no longer squeeze together on wide data.
 - **Scroll callbacks.** `onScrolledTop` and `onScrolledBottom` work without an `onScroll` handler.
 - **Faceted filter.** `dynamicCounts` is respected everywhere.
-
-### Behind the scenes
-
-- Tests added with Vitest.
-- GitHub Actions run tests, lint and build on every pull request.
 
 ## March 2026
 

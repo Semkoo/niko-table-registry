@@ -171,7 +171,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   ...props
 }: Omit<
   React.ComponentProps<typeof TableFacetedFilter>,
-  "column" | "trigger" | "options"
+  "column" | "children" | "options"
 > & {
   column: DataTableColumn<TData, TValue>
   table?: DataTableInstance<TData>
@@ -415,9 +415,10 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       options={resolvedOptions}
       multiple={multiple}
       onValueChange={onValueChange}
-      trigger={<TableColumnFilterTrigger column={column} />}
       {...props}
-    />
+    >
+      <TableColumnFilterTrigger column={column} />
+    </TableFacetedFilter>
   )
 }
 
