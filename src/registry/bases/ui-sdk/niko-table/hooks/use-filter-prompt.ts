@@ -214,7 +214,8 @@ async function writeFilters<TData extends RowData>(
   )
   for (;;) {
     const now = stateKeys(read().state)
-    if (changed.every(slice => now[slice] === wanted[slice])) return true
+    const isTaken = changed.every(slice => now[slice] === wanted[slice])
+    if (isTaken && !signal.aborted) return true
     if (signal.aborted || Date.now() >= end) {
       const isOurs = (slice: (typeof changed)[number]) =>
         changed.includes(slice) &&

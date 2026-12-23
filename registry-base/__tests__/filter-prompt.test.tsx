@@ -581,6 +581,18 @@ describe("a table whose parent holds the filters", () => {
     expect(screen.queryByRole("status")?.textContent).toBe("")
   })
 
+  it("takes the change back when stopped just as the parent has it", async () => {
+    let finish = () => {}
+    render(<Held models={[model()]} onChange={set => (finish = set)} />)
+    await askHeld()
+    act(() => finish())
+    expect(shown()).toBe("Shoe,Boot")
+    act(() => screen.getByRole("button", { name: "Stop" }).click())
+    await screen.findByRole("button", { name: "Apply filters" })
+    act(() => finish())
+    expect(shown()).toBe("Shoe,Boot,Phone")
+  })
+
   it("waits for a parent that passes the change back later", async () => {
     render(
       <Held models={[model()]} onChange={set => void setTimeout(set, 150)} />,
