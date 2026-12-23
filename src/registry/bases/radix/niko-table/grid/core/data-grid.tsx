@@ -88,42 +88,22 @@ export function DataGrid<TRow extends GridRow>({
   // `row.index` is the row's SOURCE (data-array) position, which diverges from
   // its display position once the table is sorted or filtered.
   const { rows: orderedRows, rowsById } = table.getRowModel()
-  // The display position of each source position. Kept across edits, which
-  // change rows but not their order; every read checks that it still holds.
-  const positionsRef = React.useRef<Int32Array>(null)
   const displayIndexOf = React.useMemo(() => {
-    const read = (id: string) => {
-      const index = positionsRef.current?.[rowsById[id].index]
-      return index !== undefined && orderedRows[index]?.id === id
-        ? index
-        : undefined
-    }
-    let isFresh = false
-    let byId: Map<string, number> | undefined
+    // Cells ask row by row: try the row found last, then the one below it.
+    let last = 0
     return (id: string): number | undefined => {
-      if (!(id in rowsById)) return undefined // filtered out, or deleted
-      const index = read(id)
-      if (index !== undefined) return index
-      if (!isFresh) {
-        isFresh = true
-        let positions = new Int32Array(orderedRows.length)
-        orderedRows.forEach((row, i) => {
-          if (row.index >= positions.length) {
-            // A filtered list: source positions go past its length.
-            const longer = new Int32Array(row.index * 2)
-            longer.set(positions)
-            positions = longer
-          }
-          positions[row.index] = i
-        })
-        positionsRef.current = positions
-        const found = read(id)
-        if (found !== undefined) return found
+      const row = rowsById[id]
+      if (!row) return undefined // filtered out, or deleted
+      if (orderedRows[last]?.id !== id) last++
+      if (orderedRows[last]?.id !== id) {
+        // Compares references: 0.2ms in 1M rows, where a list of every row's
+        // place takes 90ms after each sort.
+        last = orderedRows.indexOf(row)
+        // A sorted parent row is a copy of the one in `rowsById`.
+        if (last < 0 && row.subRows.length > 0)
+          last = orderedRows.findIndex(ordered => ordered.id === id)
       }
-      // Sub-rows share source positions, and a row on another page has none. A
-      // map of every id takes 0.2s at 1M rows, so it is only for these.
-      byId ??= new Map(orderedRows.map((row, i) => [row.id, i]))
-      return byId.get(id)
+      return last < 0 ? undefined : last // on another page, or collapsed
     }
   }, [orderedRows, rowsById])
 

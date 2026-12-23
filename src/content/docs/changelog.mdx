@@ -48,6 +48,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Add a `timeZone` field to your request and your `ProductQuery` type.
   - Replace `nextDay` with the new `startOfDay` and `zoneOffset` helpers.
 - **Saved sub-row state resets once.** Sub-rows without an `id` have new ids, so saved selection and expansion for them no longer match.
+- **Give a changed row a new object, as React expects.** Rows whose object is the same are kept, so a row changed in place can show its old value. [How it works](/niko-table/overview/lib#faster-rows-on-big-tables)
 - **React Aria is no longer experimental.** The [known gaps](/getting-started/installation) are listed.
 - **Every item installs on its own.** Each one also adds the Niko Table `table.tsx` and the `success`, `warning` and `info` theme colors.
 
@@ -68,6 +69,12 @@ The short version of each release. For every technical detail, see the [full cha
   - Changing the operator keeps your value when it still fits.
   - Date filters compare whole days, in any time zone.
   - Blank cells are not 0, also in the match count, and "is not" works on true/false columns.
+- **[Search](/niko-table/overview/lib#globalfilter).**
+  - `enableGlobalFilter: false` leaves a column out.
+  - Dates match on their day, not on the name of the time zone.
+  - Filter counts are right with your own filter and search functions.
+  - With `debounceMs`, a letter typed at the wrong moment is no longer lost.
+- **[Blocks](/blocks).** Priority, role and status sort in their own order again, not by letter.
 - **[Niko Grid](/data-grid/introduction).**
   - Edits, deletes and undo made while a save runs are kept.
   - Big pastes no longer freeze the tab or drop rows.

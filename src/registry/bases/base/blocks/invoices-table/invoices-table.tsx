@@ -323,7 +323,7 @@ function useInvoiceColumns(rowMenu: React.ReactNode) {
         header: statusHeader,
         // Groups and sorts by what needs attention first, not alphabetically.
         // Group rows have no `original`, so read the value instead.
-        sortingFn: (
+        sortFn: (
           a: { getValue: (id: string) => unknown },
           b: { getValue: (id: string) => unknown },
         ) =>

@@ -212,6 +212,8 @@ interface VirtualizedDndBodyRowProps<TData extends RowData> {
   columnLayoutSignature: string
   /** Column definitions reference — invalidates React.memo when same-id columns are rebuilt. */
   columns: unknown[]
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -676,6 +678,7 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
                 columnSizingEnabled={resizing}
                 columnLayoutSignature={columnLayoutSignature}
                 columns={columns}
+                data={table.options.data}
                 rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
                 rowContextMenu={rowContextMenu}
               />

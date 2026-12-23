@@ -369,6 +369,8 @@ interface VirtualizedBodyRowProps<TData extends RowData> {
   getCellClassName?: (row: TData, columnId: string) => string | undefined
   /** Column layout signature — invalidates React.memo on visibility/order/pinning change. */
   columnLayoutSignature: string
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -1096,6 +1098,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
+            data={table.options.data}
             rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}

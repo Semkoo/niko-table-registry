@@ -4,7 +4,7 @@
  */
 import * as React from "react"
 import { act, render, screen } from "@testing-library/react"
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
 
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { DataTableSelectionBar } from "@/components/niko-table/components/data-table-selection-bar"
@@ -50,4 +50,29 @@ test("memo components are detected", () => {
     <DataTableSelectionBar selectedCount={0} onClear={() => {}} />,
   )
   expect(found.enableRowSelection).toBe(true)
+})
+
+test("a filter inside a component of your own says how to turn it on", () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const table = (props: object) =>
+    render(
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        initialState={{ globalFilter: "R1" }}
+        {...props}
+      >
+        <VisibleRows />
+      </DataTableRoot>,
+    ).unmount()
+  table({ config: { enableFilters: true } })
+  table({ config: { enableFilters: false } })
+  table({ config: { manualFiltering: true } })
+  table({ initialState: {} })
+  expect(warn).not.toHaveBeenCalled()
+  table({})
+  expect(warn.mock.calls).toEqual([
+    [expect.stringContaining("config={{ enableFilters: true }}")],
+  ])
+  warn.mockRestore()
 })

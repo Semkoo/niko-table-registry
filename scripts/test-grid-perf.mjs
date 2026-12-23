@@ -15,7 +15,8 @@
  * - select all: tick the header checkbox (and check the selected count);
  * - sort:   Asc / Desc on First Name (and check the first row);
  * - filter: tick "Draft" in the Status faceted filter (and check its count);
- * - search: one keystroke in the global search (worst of the keystrokes);
+ * - typing: one keystroke in the global search, until the letter is painted;
+ * - search: the same keystroke, until the rows follow;
  * - scroll: drag the scrollbar from top to bottom over ~1.5s: the longest
  *   frame and the frames over 50ms, then the last row must render and take
  *   an edit;
@@ -398,21 +399,48 @@ async function measureFilter(page, openButton, option, check) {
 }
 
 /** Median input → paint of each keystroke typing `text` into the search. */
-async function measureSearch(page, input, text, check) {
-  const keys = []
+async function measureSearch(page, scope, input, text, check) {
+  const typing = []
+  const search = []
   for (let i = 0; i < SAMPLES; i++) {
     await input.fill("")
+    await page.waitForTimeout(500)
     await input.focus()
     for (const ch of text) {
+      // The letter shows first and the rows follow: time both.
+      const rows = scope.locator("tbody").evaluate(
+        tbody =>
+          new Promise(done => {
+            const from = performance.now()
+            const stop = value => {
+              observer.disconnect()
+              done(value)
+            }
+            const observer = new MutationObserver(() =>
+              requestAnimationFrame(() =>
+                setTimeout(() => stop(performance.now() - from)),
+              ),
+            )
+            observer.observe(tbody, {
+              subtree: true,
+              childList: true,
+              characterData: true,
+            })
+            // A letter that leaves the rows on screen as they were.
+            setTimeout(stop, 10_000, null)
+          }),
+      )
       const t = await now(page)
       await page.keyboard.type(ch)
-      keys.push(await latency(page, ["keydown", "keypress", "input"], t))
+      typing.push(await latency(page, ["keydown", "keypress", "input"], t))
+      const ms = await rows
+      if (ms !== null) search.push(ms)
     }
     await check()
   }
   await input.fill("")
-  await page.waitForTimeout(300)
-  return median(keys)
+  await page.waitForTimeout(500)
+  return { typing: median(typing), search: median(search) }
 }
 
 const cellText = (row, col) =>
@@ -529,8 +557,9 @@ async function measureGridMore(page, rows) {
   )
 
   // Search "kai": every 8th row (FIRST has 8 names).
-  const search = await measureSearch(
+  const { typing, search } = await measureSearch(
     page,
+    g,
     g.getByPlaceholder("Search rows..."),
     "kai",
     async () => {
@@ -542,6 +571,7 @@ async function measureGridMore(page, rows) {
     selectAll: median(selectAll),
     sort,
     filter,
+    typing,
     search,
     scrollMaxFrame: frames.maxFrame,
     scrollSlowFrames: frames.slowFrames,
@@ -707,8 +737,9 @@ async function measureTable(page, rows) {
     },
   )
 
-  const search = await measureSearch(
+  const { typing, search } = await measureSearch(
     page,
+    tp,
     tp.getByPlaceholder("Search products..."),
     "jordan",
     async () => {
@@ -716,7 +747,7 @@ async function measureTable(page, rows) {
       if (!got.includes("Jordan")) throw new Error(`search: first row ${got}`)
     },
   )
-  return { click: median(click), sort, filter, search }
+  return { click: median(click), sort, filter, typing, search }
 }
 
 const show = v => (typeof v !== "number" ? v : v ? `${Math.round(v)}` : "<16")
@@ -740,21 +771,21 @@ async function run(browser, url, base, view) {
     await page.locator(`[role="tab"][data-view="${view}"]`).click()
     const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
     await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
-    // Hydrated: Astro drops `ssr` from the island once React runs, and a click
-    // before that does nothing.
-    await page.waitForFunction(
-      id => !document.querySelector(`${id} astro-island[ssr]`),
-      `#showcase-panel-${view}`,
-      { timeout: TIMEOUT },
-    )
     // The showcase opens on the filter menu, and the table on its (mocked)
     // server: the Status filter is in Faceted, and the rows are client-side.
-    await root
-      .getByRole("button", {
-        name: view === "grid" ? "Faceted" : "Client-side",
-        exact: true,
-      })
-      .click()
+    const mode = root.getByRole("button", {
+      name: view === "grid" ? "Faceted" : "Client-side",
+      exact: true,
+    })
+    // Hydrated: React has attached its props. A click before that does nothing.
+    await page.waitForFunction(
+      button => Object.keys(button).some(key => key.startsWith("__reactProps")),
+      await mode.elementHandle(),
+      { timeout: TIMEOUT },
+    )
+    await mode.click()
+    if ((await mode.getAttribute("aria-pressed")) !== "true")
+      throw new Error("the showcase did not switch its mode")
     // The rows are server-rendered: wait for the island to hydrate before
     // clicking the stress test, or the click is lost.
     await panel(page, view)

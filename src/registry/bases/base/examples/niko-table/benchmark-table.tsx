@@ -78,7 +78,13 @@ const INITIAL_ROWS = makeRows(FIRST_ROWS)
 export function BenchmarkTable() {
   const [rows, setRows] = React.useState(INITIAL_ROWS)
   return (
-    <DataTableRoot data={rows} columns={columns} getRowId={row => row.id}>
+    <DataTableRoot
+      data={rows}
+      columns={columns}
+      getRowId={row => row.id}
+      // The filters sit in BenchmarkToolbar, where the table cannot see them.
+      config={{ enableFilters: true }}
+    >
       <BenchmarkTarget
         commands={{ rows: count => setRows(makeRows(Number(count))) }}
       />

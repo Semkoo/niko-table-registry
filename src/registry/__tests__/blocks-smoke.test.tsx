@@ -4,7 +4,14 @@
  * Table's own interactions (search, row click, add customer).
  */
 import * as React from "react"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { blocks } from "@/data/blocks"
 import registry from "../../../registry.json"
@@ -95,6 +102,40 @@ describe("blocks", () => {
       ).toEqual([...block.files].sort())
     },
   )
+})
+
+describe("sort orders of a block's own", () => {
+  it.each([
+    ["tickets-table", "Priority", ["urgent", "high", "normal", "low"]],
+    ["team-table", "Role", ["owner", "admin", "member", "viewer"]],
+  ])("%s sorts %s by rank, not A to Z", async (name, title, ranked) => {
+    const container = await mount(name)
+    const headers = [...container.querySelectorAll("th")]
+    const index = headers.findIndex(th => th.textContent!.startsWith(title))
+    fireEvent.click(
+      within(headers[index]!).getByRole("button", { name: /sort column/i }),
+    )
+    await act(async () => {
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Asc" }))
+    })
+    const ranks = [...container.querySelectorAll("tbody tr")].map(row =>
+      ranked.indexOf(row.querySelectorAll("td")[index]!.textContent!),
+    )
+    expect(ranks[0]).toBe(0)
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+  })
+
+  it("invoices-table groups by what needs attention first", async () => {
+    await mount("invoices-table")
+    const groups = screen
+      .getAllByRole("button", { name: /^(Collapse|Expand) the .* group$/ })
+      .map(button => button.getAttribute("aria-label")!.split(" ")[2])
+    expect(groups).toEqual(
+      ["overdue", "sent", "draft", "paid", "void"].filter(status =>
+        groups.includes(status),
+      ),
+    )
+  })
 })
 
 describe("customers-table", () => {

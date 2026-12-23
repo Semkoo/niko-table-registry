@@ -1,7 +1,7 @@
 /**
- * `displayIndexOf` gives a row's place on screen order. It keeps a list of
- * places by source position across edits, so it must notice every change that
- * moves rows: a sort, a filter, sub-rows (which share source positions).
+ * `displayIndexOf` gives a row's place in the order on screen. It tries the row
+ * it found last first, so it must be right in any order of asking, and after
+ * every change that moves rows: a sort, a filter, an edit, sub-rows.
  */
 import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, expect, test } from "vitest"
@@ -69,6 +69,8 @@ function setup(rows: GridRow[], subRowsOf?: (row: GridRow) => GridRow[]) {
     const ids = table.getRowModel().rows.map(row => row.id)
     expect(ids).toHaveLength(count)
     expect(ids.map(id => indexOf(id))).toEqual(ids.map((_, i) => i))
+    const upwards = ids.map((id, i) => [id, i] as const).reverse()
+    for (const [id, i] of upwards) expect(indexOf(id)).toBe(i)
   }
   return {
     expectRight,
@@ -104,11 +106,11 @@ test("finds rows whose source position is past a filtered list's length", () => 
   expectRight(50)
 })
 
-test("tells sub-rows apart from rows with the same source position", () => {
+test("finds sub-rows, and parents whose sub-rows a sort moved", () => {
   const children = (row: GridRow) =>
     row.id.includes(".")
       ? []
-      : [0, 1].map(i => ({ id: `${row.id}.${i}`, n: cell("0") }))
+      : [0, 1].map(i => ({ id: `${row.id}.${i}`, n: cell(String(i)) }))
   const { expectRight, table, indexOf } = setup(
     initialRows.slice(0, 3),
     children,
@@ -116,4 +118,9 @@ test("tells sub-rows apart from rows with the same source position", () => {
   act(() => table().toggleAllRowsExpanded(true))
   expectRight(9)
   expect(indexOf("r1.1")).toBe(5)
+  act(() => table().getColumn("n")!.toggleSorting(true))
+  expectRight(9)
+  act(() => table().toggleAllRowsExpanded(false))
+  expectRight(3)
+  expect(indexOf("r1.1")).toBeUndefined() // collapsed
 })

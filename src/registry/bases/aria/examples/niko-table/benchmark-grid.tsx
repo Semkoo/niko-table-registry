@@ -151,7 +151,13 @@ export function BenchmarkGrid() {
     initialRows: INITIAL_ROWS,
   })
   return (
-    <DataTableRoot data={grid.rows} columns={columns} getRowId={row => row.id}>
+    <DataTableRoot
+      data={grid.rows}
+      columns={columns}
+      getRowId={row => row.id}
+      // The filters sit in BenchmarkToolbar, where the table cannot see them.
+      config={{ enableFilters: true }}
+    >
       <DataGrid grid={grid} className="space-y-2 outline-none">
         <DataGridClipboard resolveCell={resolveCell} />
         <DataGridFillHandle />
