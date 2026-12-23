@@ -107,7 +107,7 @@ export function TableFilterPromptInput({
     <div className={cn("relative flex w-full items-center", className)}>
       <Sparkles
         className={cn(
-          "absolute left-3 size-4 text-muted-foreground",
+          "pointer-events-none absolute left-3 size-4 text-muted-foreground",
           !isReady && "opacity-50",
         )}
         aria-hidden="true"

@@ -93,6 +93,10 @@ describe("reading a model's answer", () => {
       'name contains anna or "a = b"',
       ["name ilike anna", "or name ilike a = b"],
     ],
+    [
+      "name contains anna or 'a = b'",
+      ["name ilike anna", "or name ilike a = b"],
+    ],
     ["- brand in Nike\n- price < 5", ["brand eq nike", "and price lt 5"]],
     ["```\nprice < 5\n```", ["price lt 5"]],
   ])("%s", (answer, expected) => expect(read(answer)).toEqual(expected))

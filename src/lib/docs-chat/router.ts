@@ -79,7 +79,7 @@ export const ACCURACY_QUESTION = "How accurate is the AI filter prompt?"
 export const ACCURACY_ANSWER = `The [AI Filter Prompt](/examples/filter-prompt-table) turns "electronics under $1,500, in stock" into real filters. This is how often each model set the right ones in our tests. Every mark is one request.`
 export const isAccuracyQuestion = (question: string) =>
   /\b(accura\w+|benchmarks?|test results?)\b/i.test(question) &&
-  /\bfilter/i.test(question)
+  /\b(ai filter|filter prompt)/i.test(question)
 
 /** What to add next, in the order most people build it. */
 export const NEXT_MOVES = {

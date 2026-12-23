@@ -301,7 +301,9 @@ it.each([
 it.each([
   [ACCURACY_QUESTION, true],
   ["filter prompt benchmarks?", true],
+  ["How accurate are the AI filters?", true],
   ["How accurate are you?", false],
+  ["How do I benchmark table filtering on 100000 rows?", false],
   ["Add faceted filters to the table", false],
 ])("answers with the test results: %s", (question, expected) => {
   expect(isAccuracyQuestion(question)).toBe(expected)

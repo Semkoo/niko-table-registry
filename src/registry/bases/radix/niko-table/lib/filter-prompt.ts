@@ -702,7 +702,8 @@ interface ParsedCondition {
 const isUnknownCondition = ({ column }: ParsedCondition, part: string) =>
   !column.options?.length &&
   /[<>=]|\s(is|in|contains|contain|like|ilike|between|before|after|since|empty)(\s|$)/i.test(
-    part.replace(/"[^"]*"/g, ""),
+    // Single quotes only around the whole value: "men's" has one too.
+    part.replace(/"[^"]*"|^\s*'[^']*'\s*$/g, ""),
   )
 
 /**
