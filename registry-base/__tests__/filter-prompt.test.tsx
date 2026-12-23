@@ -555,6 +555,32 @@ describe("a table whose parent holds the filters", () => {
     expect(shown()).toBe("Shoe")
   })
 
+  it("keeps a search typed while it waits for a table that refuses", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<Held models={[model()]} />)
+    await askHeld()
+    await userEvent.click(screen.getByText("search oo"))
+    await waitFor(
+      () => expect(status()).toContain("does not let its filters"),
+      {
+        timeout: 4000,
+      },
+    )
+    expect(shown()).toBe("Boot")
+  })
+
+  it("takes the change back when stopped before the parent has it", async () => {
+    render(
+      <Held models={[model()]} onChange={set => void setTimeout(set, 300)} />,
+    )
+    await askHeld()
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }))
+    await screen.findByRole("button", { name: "Apply filters" })
+    await act(() => new Promise(resolve => setTimeout(resolve, 700)))
+    expect(shown()).toBe("Shoe,Boot,Phone")
+    expect(screen.queryByRole("status")?.textContent).toBe("")
+  })
+
   it("waits for a parent that passes the change back later", async () => {
     render(
       <Held models={[model()]} onChange={set => void setTimeout(set, 150)} />,

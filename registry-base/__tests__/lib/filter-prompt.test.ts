@@ -105,6 +105,8 @@ describe("reading a model's answer", () => {
       "name contains men's or boys' or women's",
       ["name ilike men's", "or name ilike boys'", "or name ilike women's"],
     ],
+    ["name contains 'tis or 'twas", ["name ilike 'tis", "or name ilike 'twas"]],
+    ["name contains 'men's red or blue'", ["name ilike men's red or blue"]],
     ["brand in Any", ["brand eq any"]],
     ["- brand in Nike\n- price < 5", ["brand eq nike", "and price lt 5"]],
     ["```\nprice < 5\n```", ["price lt 5"]],
@@ -151,6 +153,15 @@ describe("reading a model's answer", () => {
     expect(result.status).toBe("not-understood")
     expect(result.filters).toBe(on)
   })
+})
+
+it("reads a long answer full of open quotes at once", () => {
+  const start = performance.now()
+  apply("name contains " + "'a ".repeat(3_000))
+  expect(performance.now() - start).toBeLessThan(200)
+  expect(apply("name contains " + "'a ".repeat(30_000)).status).toBe(
+    "not-understood",
+  )
 })
 
 describe("AND and OR", () => {

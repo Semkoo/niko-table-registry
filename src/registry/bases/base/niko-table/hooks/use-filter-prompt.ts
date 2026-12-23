@@ -164,24 +164,67 @@ function readOtherFilters<TData extends RowData>(
 /** How long a parent that holds the filter state may take to pass it back. */
 const WRITE_TIMEOUT = 2000
 
-/** All the filters the table applies, whichever of its two states holds them. */
-const tableKey = <TData extends RowData>(table: DataTableInstance<TData>) =>
-  filtersKey(filtersFromTable(table)) + readOtherFilters(table)
+/** The two states that hold a table's filters. */
+interface FilterState {
+  columnFilters: ColumnFilter[]
+  globalFilter?: unknown
+}
+
+/** Each state as text, whatever the ids or the shape its rows have. */
+function stateKeys({ columnFilters, globalFilter }: FilterState) {
+  const rowsKey = (rows: unknown) =>
+    filtersKey(rows as ExtendedColumnFilter<RowData>[])
+  const isObject = (value: unknown): value is object =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+  return {
+    columnFilters: JSON.stringify(
+      columnFilters
+        .map(({ id, value }) => [
+          id,
+          isObject(value) ? rowsKey([value]) : value,
+        ])
+        .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    ),
+    globalFilter:
+      isObject(globalFilter) && "filters" in globalFilter
+        ? rowsKey(globalFilter.filters)
+        : JSON.stringify(globalFilter ?? ""),
+  }
+}
 
 /**
- * Do the table's filters become `wanted`? One with `state.columnFilters` and
- * no `onColumnFiltersChange` keeps its own, and it does not say so.
+ * Writes the filters and waits until the table has them. One with
+ * `state.columnFilters` and no `onColumnFiltersChange` keeps its own, and it
+ * does not say so. Then, or on Stop, it takes back what it wrote and returns
+ * false. What it did not write, or the user has changed since, stays.
  */
-async function tookFilters<TData extends RowData>(
+async function writeFilters<TData extends RowData>(
   read: () => DataTableInstance<TData>,
-  wanted: string,
+  filters: ExtendedColumnFilter<TData>[],
+  signal: AbortSignal,
 ) {
+  const table = read()
+  const { columnFilters, globalFilter } = table.state
+  const old = stateKeys({ columnFilters, globalFilter })
+  // At once, so the check below seldom has to wait.
+  const wanted = stateKeys(flushSync(() => setTableFilters(table, filters)))
   const end = Date.now() + WRITE_TIMEOUT
-  while (tableKey(read()) !== wanted) {
-    if (Date.now() >= end) return false
+  const changed = (["columnFilters", "globalFilter"] as const).filter(
+    slice => wanted[slice] !== old[slice],
+  )
+  for (;;) {
+    const now = stateKeys(read().state)
+    if (changed.every(slice => now[slice] === wanted[slice])) return true
+    if (signal.aborted || Date.now() >= end) {
+      const isOurs = (slice: (typeof changed)[number]) =>
+        changed.includes(slice) &&
+        (now[slice] === wanted[slice] || now[slice] === old[slice])
+      if (isOurs("columnFilters")) read().setColumnFilters(columnFilters)
+      if (isOurs("globalFilter")) read().setGlobalFilter(globalFilter)
+      return false
+    }
     await new Promise(resolve => setTimeout(resolve, 20))
   }
-  return true
 }
 
 export function useFilterPrompt<TData extends RowData>({
@@ -416,13 +459,13 @@ export function useFilterPrompt<TData extends RowData>({
             )
         if (onFiltersChange) onFiltersChange(result.filters)
         else {
-          // At once, so the check below seldom has to wait.
-          flushSync(() => setTableFilters(table, result.filters))
-          if (!(await tookFilters(() => latest.current.table, after))) {
-            // It may have taken half: the column filters and the OR rows are
-            // two states, and a parent can hold just one of them.
-            latest.current.table.setColumnFilters(columnFilters)
-            latest.current.table.setGlobalFilter(globalFilter)
+          const isWritten = await writeFilters(
+            () => latest.current.table,
+            result.filters,
+            controller.signal,
+          )
+          if (!isWritten) {
+            controller.signal.throwIfAborted()
             throw new Error("This table does not let its filters change.")
           }
         }

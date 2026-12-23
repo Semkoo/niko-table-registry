@@ -281,13 +281,32 @@ export function createRouter(bundle: AiBundle) {
     return out
   }
 
+  /** The docs that match, best first. */
+  function findDocs(query: string) {
+    const found = docIndex.search(query)
+    // "not.in" is an operator made of filler words only: find it as written.
+    const exact = query.trim().toLowerCase()
+    const results =
+      found.length > 0 || !exact
+        ? found
+        : docIndex.search(query, {
+            processTerm: term => term.toLowerCase(),
+            combineWith: "AND",
+            prefix: false,
+            fuzzy: false,
+            filter: r =>
+              docById.get(String(r.id))?.text.toLowerCase().includes(exact) ??
+              false,
+          })
+    return results
+      .map(r => docById.get(String(r.id)))
+      .filter((d): d is BundleDoc => !!d)
+  }
+
   /** Steps A, B, C: everything the model reads for one question. */
   function route(question: string) {
     const skill = pickSkill(question)
-    const found = docIndex
-      .search(question)
-      .map(r => docById.get(String(r.id)))
-      .filter((d): d is BundleDoc => !!d)
+    const found = findDocs(question)
     // A weak match would show an unrelated example ("install with radix" scored 3.6), so it needs a real score.
     const hit = exampleIndex.search(question)[0]
     const example =
@@ -386,27 +405,7 @@ export function createRouter(bundle: AiBundle) {
   ])
 
   /** Plain docs search, for browsers that cannot run the model. */
-  function search(query: string, limit = 8) {
-    const found = docIndex.search(query)
-    // "not.in" is an operator made of filler words only: find it as written.
-    const exact = query.trim().toLowerCase()
-    const results =
-      found.length > 0 || !exact
-        ? found
-        : docIndex.search(query, {
-            processTerm: term => term.toLowerCase(),
-            combineWith: "AND",
-            prefix: false,
-            fuzzy: false,
-            filter: r =>
-              docById.get(String(r.id))?.text.toLowerCase().includes(exact) ??
-              false,
-          })
-    return results
-      .slice(0, limit)
-      .map(r => docById.get(String(r.id)))
-      .filter((d): d is BundleDoc => !!d)
-  }
+  const search = (query: string, limit = 8) => findDocs(query).slice(0, limit)
 
   return { pickSkill, route, search, isOnTopic, isFeedback, nextMoves, known }
 }

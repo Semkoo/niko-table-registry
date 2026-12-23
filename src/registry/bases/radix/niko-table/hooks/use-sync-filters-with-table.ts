@@ -143,26 +143,31 @@ function writeTableState<TData extends RowData>(
   table: DataTableInstance<TData>,
   { columnFilters, rows }: ReturnType<typeof toTableState<TData>>,
 ) {
+  const { globalFilter } = table.state
   if (rows) {
     table.setColumnFilters(columnFilters)
     table.setGlobalFilter(rows)
-    return
+    return { columnFilters, globalFilter: rows }
   }
-  if (isFilterRowsGlobalFilter(table.state.globalFilter)) {
-    table.setGlobalFilter("")
-  }
+  const hadRows = isFilterRowsGlobalFilter(globalFilter)
+  if (hadRows) table.setGlobalFilter("")
   table.setColumnFilters(columnFilters)
+  return { columnFilters, globalFilter: hadRows ? "" : globalFilter }
 }
 
 /**
  * Replace the table's filter rows once, from outside the filter menu. The
- * menu and inline filter follow, as they do any outside change.
+ * menu and inline filter follow, as they do any outside change. Returns the
+ * state it wrote.
  */
 export function setTableFilters<TData extends RowData>(
   table: DataTableInstance<TData>,
   filters: ExtendedColumnFilter<TData>[],
 ) {
-  writeTableState(table, toTableState(table, processFiltersForLogic(filters)))
+  return writeTableState(
+    table,
+    toTableState(table, processFiltersForLogic(filters)),
+  )
 }
 
 /** The table's filter state as text, to tell this hook's writes from others'. */

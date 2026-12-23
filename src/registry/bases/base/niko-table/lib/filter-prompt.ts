@@ -670,15 +670,37 @@ function toCondition(
 }
 
 /**
- * Quoted text. A single quote opens only at the start of a word and closes only
- * at the end of one: "men's" and "boys' shoes" hold apostrophes.
+ * The text with `_` for everything in quotes. A single quote opens only at the
+ * start of a word and closes only at the end of one: "men's" and "boys' shoes"
+ * hold apostrophes. Reads the text once, however many quotes stay open.
  */
-const QUOTED = /"[^"]*(?:"|$)|(?<![^\s|,])'[^\n]*?'(?=[\s|,]|$)/g
+function maskQuoted(text: string): string {
+  const isEdge = (at: number) => !text[at] || /[\s|,]/.test(text[at])
+  let masked = ""
+  let from = 0
+  let hasClosing = true
+  for (let at = 0; at < text.length; at++) {
+    let end = -1
+    if (text[at] === '"') {
+      end = text.indexOf('"', at + 1)
+      if (end < 0) end = text.length - 1
+    } else if (text[at] === "'" && hasClosing && isEdge(at - 1)) {
+      do end = text.indexOf("'", (end < 0 ? at : end) + 1)
+      while (end >= 0 && !isEdge(end + 1))
+      hasClosing = end >= 0
+    }
+    if (end < 0) continue
+    masked += text.slice(from, at) + "_".repeat(end + 1 - at)
+    from = end + 1
+    at = end
+  }
+  return masked + text.slice(from)
+}
 
 /** Split outside quotes. */
 function splitOutsideQuotes(text: string, separator: RegExp): string[] {
   // Same length, so what is found here has the same place in the text.
-  const masked = text.replace(QUOTED, quoted => "_".repeat(quoted.length))
+  const masked = maskQuoted(text)
   const parts: string[] = []
   let from = 0
   for (const match of masked.matchAll(new RegExp(separator, "gi"))) {
@@ -918,6 +940,9 @@ function toRows<TData>(
     })
 }
 
+/** No list of filters is this long: a model that writes more is rambling. */
+const MAX_ANSWER = 10_000
+
 /**
  * Turn a model's answer into the table's new filters. Anything that is not a
  * known column, an operator it allows and a value that fits rejects the whole
@@ -941,7 +966,8 @@ export function applyFilterPromptAnswer<TData extends RowData>({
     .trim()
   const active = current.filter(isValidFilter)
   const rejected = { status: "not-understood", filters: current } as const
-  if (!text || /^none\b/i.test(text)) return rejected
+  if (!text || text.length > MAX_ANSWER || /^none\b/i.test(text))
+    return rejected
   if (/^(clear|\(empty\))\s*$/i.test(text))
     return active.length > 0
       ? { status: "applied", filters: [] }

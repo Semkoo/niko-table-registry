@@ -320,6 +320,8 @@ it("finds an operator made of filler words only", () => {
   expect(found.length).toBeGreaterThan(0)
   for (const doc of found) expect(doc.text).toContain("not.in")
   expect(router.search("  ")).toEqual([])
+  // "Copy prompt" has the same docs.
+  expect(router.route("not.in").user).toContain(found[0]!.url)
 })
 
 it("finds pages by a word every object has", () => {
