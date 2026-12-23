@@ -76,3 +76,26 @@ export function getFilteredRowsExcludingColumn<TData extends RowData>(
     return true
   })
 }
+
+/**
+ * How many rows have each value of a column, by the value as text: one walk
+ * that gives the options and their counts. A row whose array repeats a value
+ * counts once for it (#409).
+ */
+export function countRowValues<TData extends RowData>(
+  rows: DataTableRow<TData>[],
+  columnId: string,
+): Map<string, number> {
+  const counts = new Map<string, number>()
+  const count = (value: unknown) => {
+    if (value === null || value === undefined) return
+    const text = String(value)
+    counts.set(text, (counts.get(text) ?? 0) + 1)
+  }
+  for (const row of rows) {
+    const raw = row.getValue(columnId) as unknown
+    if (Array.isArray(raw)) new Set(raw).forEach(count)
+    else count(raw)
+  }
+  return counts
+}

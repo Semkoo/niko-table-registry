@@ -508,8 +508,9 @@ export interface DataTableVirtualizedBodyProps<TData extends RowData> {
   children?: React.ReactNode
   estimateSize?: number
   /**
-   * Rows kept rendered past each edge of the view. More rows cost speed on
-   * every scroll; fewer can show a blank edge on a slow device. Default 10.
+   * Rows kept rendered past each edge of the view (none while the scrollbar
+   * is dragged fast). More rows cost speed on every scroll; fewer can show a
+   * blank edge on a slow device. Default 10.
    */
   overscan?: number
   /**
@@ -874,13 +875,18 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // Past MAX_SCROLL_HEIGHT the browser clamps the spacer, so the list is
   // rendered capped and scrolled through a shift (see `useScaledScroll`).
   const scaled = rows.length * estimateSize > MAX_SCROLL_HEIGHT
-  const scaledScroll = useScaledScroll(scrollElement, scaled, rows.length)
+  const scaledScroll = useScaledScroll(scrollElement, {
+    enabled: scaled,
+    rowCount: rows.length,
+    overscan,
+    estimateSize,
+  })
+  const { shift } = scaledScroll
 
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
-    overscan,
+    overscan: scaledScroll.overscan,
     // Before the scroll box is known (server render, first client render),
     // lay out the first rows anyway, so the table doesn't paint empty and
     // then jump taller when the rows arrive.
@@ -888,7 +894,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     // Fixed-height mode: no measurement — every row is exactly `estimateSize`,
     // so the virtualizer never measures/corrects and scroll stays jitter-free.
     measureElement: fixedRowHeight ? undefined : measureRowWithExpansion,
-    ...(scaled && { scrollMargin: -scaledScroll.shift }),
+    ...scaledScroll.options,
   })
   scaledScroll.virtualizerRef.current = rowVirtualizer
 
@@ -933,18 +939,18 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
-        item => item.start >= 0 && item.end <= renderedHeight,
+        item => item.start >= shift && item.end - shift <= renderedHeight,
       )
     : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
   // Calculate spacer heights for virtual scrolling
-  const topSpacerHeight = hasVirtualItems ? virtualItems[0]!.start : 0
+  const topSpacerHeight = hasVirtualItems ? virtualItems[0]!.start - shift : 0
   const lastItem = hasVirtualItems
     ? virtualItems[virtualItems.length - 1]!
     : null
   const bottomSpacerHeight = lastItem
-    ? (scaled ? renderedHeight : totalSize) - lastItem.end
+    ? (scaled ? renderedHeight : totalSize) - (lastItem.end - shift)
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   // Virtualizer-index-driven prefetch: catches fast scrolls, scrollbar drags,

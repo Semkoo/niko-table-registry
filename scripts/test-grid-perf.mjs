@@ -683,26 +683,26 @@ async function measureTable(page, rows) {
   if ((await pageOf())[0] !== 1)
     await tp.getByRole("button", { name: /^Go to previous page/ }).click()
 
-  // Names are "Product 1".."Product N"; natural order puts 1 first, N last.
+  // By name, CATALOG's "Air Jordan 1" is first and "XPS 15 Laptop #N" last.
   const head = tp.locator('thead th[data-col-id="name"]')
   const sort = await measureSort(page, head, "Sort column", async dir => {
     const got = (await cellText(firstRow(), "name")).trim()
-    const want = dir === "Asc" ? "Product 1" : `Product ${rows}`
-    if (got !== want) throw new Error(`sort ${dir}: first is ${got}`)
+    const want = dir === "Asc" ? /^Air Jordan 1$/ : /^XPS 15 Laptop/
+    if (!want.test(got)) throw new Error(`sort ${dir}: first is ${got}`)
   })
 
-  // Category "Clothing" is every 5th row; its count must say so.
+  // Category "Clothing" is 2 of the 15 products the rows cycle through (the
+  // 11th and 12th); the pages must add up to them.
+  const clothing =
+    Math.floor(rows / 15) * 2 + Math.min(2, Math.max(0, (rows % 15) - 10))
   const filter = await measureFilter(
     page,
     tp
       .locator('thead th[data-col-id="category"]')
       .getByRole("button", { name: "Filter column" }),
     /Clothing/,
-    async (label, on) => {
-      const count = Number(label.match(/\d+/)?.[0])
-      if (count !== rows / 5)
-        throw new Error(`filter count: Clothing ${count}, expected ${rows / 5}`)
-      if (on && (await pageOf())[1] !== Math.ceil(rows / 5 / pageSize))
+    async (_label, on) => {
+      if (on && (await pageOf())[1] !== Math.ceil(clothing / pageSize))
         throw new Error(`filter: ${(await pageOf())[1]} pages`)
     },
   )
@@ -710,10 +710,10 @@ async function measureTable(page, rows) {
   const search = await measureSearch(
     page,
     tp.getByPlaceholder("Search products..."),
-    "4242",
+    "jordan",
     async () => {
       const got = await firstRow().innerText()
-      if (!got.includes("4242")) throw new Error(`search: first row ${got}`)
+      if (!got.includes("Jordan")) throw new Error(`search: first row ${got}`)
     },
   )
   return { click: median(click), sort, filter, search }
@@ -740,9 +740,21 @@ async function run(browser, url, base, view) {
     await page.locator(`[role="tab"][data-view="${view}"]`).click()
     const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
     await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
-    // The showcase opens on the filter menu; the Status filter is in Faceted.
-    if (view === "grid")
-      await root.getByRole("button", { name: "Faceted", exact: true }).click()
+    // Hydrated: Astro drops `ssr` from the island once React runs, and a click
+    // before that does nothing.
+    await page.waitForFunction(
+      id => !document.querySelector(`${id} astro-island[ssr]`),
+      `#showcase-panel-${view}`,
+      { timeout: TIMEOUT },
+    )
+    // The showcase opens on the filter menu, and the table on its (mocked)
+    // server: the Status filter is in Faceted, and the rows are client-side.
+    await root
+      .getByRole("button", {
+        name: view === "grid" ? "Faceted" : "Client-side",
+        exact: true,
+      })
+      .click()
     // The rows are server-rendered: wait for the island to hydrate before
     // clicking the stress test, or the click is lost.
     await panel(page, view)

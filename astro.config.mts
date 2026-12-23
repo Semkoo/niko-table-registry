@@ -67,6 +67,7 @@ export default defineConfig({
       routeMiddleware: "./src/route-data.ts",
       components: {
         Head: "./src/components/overrides/head.astro",
+        ContentPanel: "./src/components/overrides/content-panel.astro",
         PageTitle: "./src/components/overrides/page-title.astro",
         Sidebar: "./src/components/overrides/sidebar.astro",
         SocialIcons: "./src/components/overrides/social-icons.astro",

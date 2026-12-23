@@ -101,7 +101,10 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Smaller tables.** A basic table is 16 to 56 KB smaller (gzipped), because the row menu loads only when you use it.
 - **Trimming saves more.** A table with only sorting now ships about half of the table engine, in every bundler.
-- **Smoother scrolling.** On a slow device, Niko Grid scrolls about twice as fast. Want more rows ready off screen? Set `overscan={20}`, the old default.
+- **Smoother scrolling.** Built for 120 Hz screens now.
+  - Dragging the scrollbar through 1,000,000 rows takes a quarter of the work per frame.
+  - On a slow device, Niko Grid scrolls about twice as fast with the wheel.
+  - Want more rows ready off screen? Set `overscan={20}`, the old default.
 - **Instant clicks in big grids.** Selecting a cell in 500,000 rows no longer takes half a second.
 - **Faster search and edits.** At 500,000 rows, search is about ten times faster and uses half the memory.
 

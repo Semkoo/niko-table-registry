@@ -204,9 +204,8 @@ export function BenchmarkProgress() {
 }
 
 /**
- * The live table or grid the steps run on. In an iframe with a bare page, so
- * the docs site's own CSS does not count: some of it restyles the whole table
- * on every scrolled row.
+ * The live table or grid the steps run on, in an iframe with a bare page: the
+ * docs site's own styles and scripts do not count.
  */
 export function BenchmarkStage() {
   const { view, status, frameRef } = useBenchmark()

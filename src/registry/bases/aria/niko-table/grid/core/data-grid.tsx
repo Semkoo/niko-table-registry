@@ -80,21 +80,46 @@ export function DataGrid<TRow extends GridRow>({
 
   // Display order (post filter/sort) — the source of truth for navigation.
   // `row.index` is the row's SOURCE (data-array) position, which diverges from
-  // its display position once the table is sorted or filtered — so we build the
-  // id→DISPLAY-index map from `rows` array positions. Memoized on the row-model
-  // identity: it rebuilds only when the model actually changes (incl. per edit),
-  // not on unrelated renders.
-  const rowModel = table.getRowModel()
-  const orderedRows = rowModel.rows
-  const displayIndexById = React.useMemo(() => {
-    const map = new Map<string, number>()
-    orderedRows.forEach((r, i) => map.set(r.id, i))
-    return map
-  }, [orderedRows])
-  const displayIndexOf = React.useCallback(
-    (id: string): number | undefined => displayIndexById.get(id),
-    [displayIndexById],
-  )
+  // its display position once the table is sorted or filtered.
+  const { rows: orderedRows, rowsById } = table.getRowModel()
+  // The display position of each source position. Kept across edits, which
+  // change rows but not their order; every read checks that it still holds.
+  const positionsRef = React.useRef<Int32Array>(null)
+  const displayIndexOf = React.useMemo(() => {
+    const read = (id: string) => {
+      const index = positionsRef.current?.[rowsById[id].index]
+      return index !== undefined && orderedRows[index]?.id === id
+        ? index
+        : undefined
+    }
+    let isFresh = false
+    let byId: Map<string, number> | undefined
+    return (id: string): number | undefined => {
+      if (!(id in rowsById)) return undefined // filtered out, or deleted
+      const index = read(id)
+      if (index !== undefined) return index
+      if (!isFresh) {
+        isFresh = true
+        let positions = new Int32Array(orderedRows.length)
+        orderedRows.forEach((row, i) => {
+          if (row.index >= positions.length) {
+            // A filtered list: source positions go past its length.
+            const longer = new Int32Array(row.index * 2)
+            longer.set(positions)
+            positions = longer
+          }
+          positions[row.index] = i
+        })
+        positionsRef.current = positions
+        const found = read(id)
+        if (found !== undefined) return found
+      }
+      // Sub-rows share source positions, and a row on another page has none. A
+      // map of every id takes 0.2s at 1M rows, so it is only for these.
+      byId ??= new Map(orderedRows.map((row, i) => [row.id, i]))
+      return byId.get(id)
+    }
+  }, [orderedRows, rowsById])
 
   const { focusedCell, editingCell, selectionAnchor } = grid
 

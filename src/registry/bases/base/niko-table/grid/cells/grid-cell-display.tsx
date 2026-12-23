@@ -11,7 +11,6 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
@@ -59,10 +58,13 @@ export function GridCellDisplay({
   error,
   children,
 }: GridCellDisplayProps) {
+  // A plain button, not shadcn's `Button`: a fast scroll draws hundreds of
+  // these, and the cell style replaces nearly all that `Button` adds. Text, the
+  // common case, is cut off with "…" by the button itself.
+  const isText = typeof children === "string" || typeof children === "number"
   const button = (
-    <Button
+    <button
       type="button"
-      variant="ghost"
       tabIndex={-1}
       aria-invalid={status === "invalid"}
       className={cn(
@@ -72,15 +74,21 @@ export function GridCellDisplay({
           isSelected,
           isEmpty: status === "empty",
         }),
-        align === "right" && "justify-end",
+        "select-none",
+        isText && "block leading-9",
+        align === "right" && (isText ? "text-right" : "justify-end"),
       )}
     >
-      <span
-        className={cn("flex-1 truncate", align === "right" && "text-right")}
-      >
-        {children}
-      </span>
-    </Button>
+      {isText ? (
+        children
+      ) : (
+        <span
+          className={cn("flex-1 truncate", align === "right" && "text-right")}
+        >
+          {children}
+        </span>
+      )}
+    </button>
   )
 
   // Only invalid cells with a reason get the tooltip wrapper — valid/empty
