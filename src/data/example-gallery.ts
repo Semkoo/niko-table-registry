@@ -42,7 +42,6 @@ export const exampleGallery = {
     { slug: "faceted-filter-table", demo: "niko-table/faceted" },
     { slug: "advanced-table", demo: "niko-table/advanced" },
     { slug: "advanced-inline-table", demo: "niko-table/advanced-inline" },
-    { slug: "filter-prompt-table", demo: "niko-table/filter-prompt" },
   ],
   "server-side": [
     { slug: "advanced-nuqs-table", demo: "niko-table/advanced-nuqs-state" },

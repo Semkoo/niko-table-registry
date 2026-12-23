@@ -24,7 +24,6 @@ export type Demo =
   | "niko-table/virtualization-table-state"
   | "niko-table/faceted"
   | "niko-table/faceted-state"
-  | "niko-table/filter-prompt"
   | "niko-table/aside"
   | "niko-table/aside-state"
   | "niko-table/advanced-state"

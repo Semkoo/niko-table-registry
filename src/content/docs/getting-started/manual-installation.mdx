@@ -148,7 +148,6 @@ your-project/
 │   │       │   ├── data-table-slider-filter.tsx
 │   │       │   ├── data-table-date-filter.tsx
 │   │       │   ├── data-table-inline-filter.tsx
-│   │       │   ├── data-table-filter-prompt.tsx                   # Filters from plain language (AI)
 │   │       │   ├── data-table-pagination.tsx
 │   │       │   ├── data-table-export-button.tsx
 │   │       │   ├── data-table-row-dnd.tsx
@@ -191,7 +190,6 @@ your-project/
 │   │       │   ├── table-range-filter.tsx
 │   │       │   ├── table-date-filter.tsx
 │   │       │   ├── table-inline-filter.tsx
-│   │       │   ├── table-filter-prompt.tsx
 │   │       │   ├── table-filter-menu.tsx
 │   │       │   ├── table-clear-filter.tsx
 │   │       │   ├── table-view-menu.tsx
@@ -278,14 +276,6 @@ To keep table state in the URL:
 For virtualized tables (and Niko Grid):
 
 <CliCommandCode action="install" command="@tanstack/react-virtual" />
-
-### AI Filter Prompt
-
-The model that downloads to the browser needs `@mlc-ai/web-llm`:
-
-<CliCommandCode action="install" command="@mlc-ai/web-llm" />
-
-Not using it? Skip this package, and do not copy `lib/filter-prompt-web-llm.ts` and `lib/filter-prompt-web-llm.worker.ts`: both import it. The rest of the filter prompt works without them.
 
 ### Sortable Rows / Column DnD
 

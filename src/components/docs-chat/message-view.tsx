@@ -2,7 +2,6 @@ import { memo, useEffect, useState } from "react"
 import {
   BugIcon,
   CheckIcon,
-  ChevronRightIcon,
   CopyIcon,
   FlagIcon,
   LightbulbIcon,
@@ -11,23 +10,16 @@ import {
   RotateCwIcon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { FilterPromptAccuracy } from "@/components/markdown/filter-prompt-accuracy"
 import { BasePreview } from "@/components/markdown/live-preview/base-preview"
 import {
   EXAMPLE_MODULES,
   exampleFile,
 } from "@/components/markdown/live-preview/preview-modules"
 import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { GITHUB_REPO_URL } from "@/data/env"
-import { filterPromptAccuracy as accuracy } from "@/data/filter-prompt-accuracy"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { cn } from "@/lib/utils"
 import { issueUrl, type IssueKind } from "@/lib/docs-chat/feedback"
@@ -461,52 +453,6 @@ function FeedbackForm({ message }: { message: ChatMessage }) {
   )
 }
 
-/** A quiet line that opens what is under it. Goes in a Collapsible. */
-export function DisclosureTrigger({ children }: { children: React.ReactNode }) {
-  return (
-    <CollapsibleTrigger className="group -ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-      <ChevronRightIcon
-        className="size-4 shrink-0 transition-transform group-aria-expanded:rotate-90 motion-reduce:transition-none"
-        aria-hidden
-      />
-      <span>{children}</span>
-    </CollapsibleTrigger>
-  )
-}
-
-/** The test results, with how they were made one tap away. */
-export function AccuracyCard() {
-  return (
-    <section
-      className="flex min-w-0 flex-col items-start gap-2"
-      aria-label="Test results"
-    >
-      <div className="w-full">
-        <FilterPromptAccuracy />
-      </div>
-      <Collapsible className="w-full">
-        <DisclosureTrigger>How we tested</DisclosureTrigger>
-        <CollapsibleContent>
-          <ul className="list-disc space-y-1 pt-1 pl-6 text-muted-foreground">
-            <li>
-              {accuracy.requests} requests and {accuracy.followUps} follow-ups,
-              in English, on three made-up tables. Follow-ups are asked with
-              filters already on.
-            </li>
-            <li>
-              One run per model on an M4 Max Mac. An answer counts only when it
-              leaves exactly the right rows.
-            </li>
-            <li>
-              The numbers are for filters, not for the answers in this chat.
-            </li>
-          </ul>
-        </CollapsibleContent>
-      </Collapsible>
-    </section>
-  )
-}
-
 /** A small model can make names up. These are checked against the docs and the source. */
 function InventedWarning({ names }: { names: string[] }) {
   return (
@@ -585,7 +531,6 @@ export const MessageItem = memo(function MessageItem({
       {message.example && (
         <ExampleCard example={message.example} ready={!streaming} />
       )}
-      {message.accuracy && <AccuracyCard />}
       {message.feedback && <FeedbackForm message={message} />}
       {!streaming && message.content && !message.feedback && (
         <div className="-ml-1.5 flex items-center gap-0.5 text-muted-foreground">
@@ -598,7 +543,7 @@ export const MessageItem = memo(function MessageItem({
           >
             {isCopied ? <CheckIcon /> : <CopyIcon />}
           </Button>
-          {onRegenerate && !message.accuracy && (
+          {onRegenerate && (
             <Button
               size="icon-sm"
               variant="ghost"

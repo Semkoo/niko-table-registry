@@ -13,7 +13,7 @@ import { AskPage } from "@/components/docs-chat/ask-page"
   headings={[{ depth: 2, slug: "how-it-works", text: "How Ask AI works" }]}
 >
   {/* The chat first. The height keeps the text below from jumping as it loads. */}
-  <div id="filter-prompt" class="min-h-60">
+  <div class="min-h-60">
     <AskPage client:only="react" />
   </div>
   <h2 id="how-it-works">How Ask AI works</h2>
@@ -35,9 +35,6 @@ import { AskPage } from "@/components/docs-chat/ask-page"
     </li>
     <li>
       <a href="/examples/basic-grid">Create an editable Niko Grid</a>
-    </li>
-    <li>
-      <a href="/examples/filter-prompt-table">Filter a table with AI</a>
     </li>
   </ul>
 </StarlightPage>

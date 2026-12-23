@@ -1,5 +1,4 @@
 import {
-  ChatAccuracy,
   ChatDocsSearch,
   ChatFollowUps,
   ChatForm,
@@ -24,7 +23,6 @@ export function AskPage() {
           <ChatFollowUps />
           <ChatForm />
           <ChatStarters />
-          <ChatAccuracy />
           <ChatModelNotice />
           <p className="text-xs text-muted-foreground">
             An in-browser model can be wrong. Check the docs before you ship.
@@ -32,8 +30,6 @@ export function AskPage() {
         </ChatWhen>
         <ChatWhen mode="search">
           <ChatDocsSearch />
-          <ChatAccuracy />
-          <ChatMessages />
         </ChatWhen>
         <ChatWhen mode="failed">
           <p role="alert" className="text-sm text-destructive">

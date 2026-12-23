@@ -11,7 +11,6 @@ import {
 import { ArrowUpIcon, CornerDownRightIcon, SquareIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import {
   InputGroup,
@@ -21,8 +20,6 @@ import {
 } from "@/components/ui/input-group"
 import { Progress } from "@/components/ui/progress"
 import {
-  AccuracyCard,
-  DisclosureTrigger,
   CopyPromptButton,
   MessageItem,
 } from "@/components/docs-chat/message-view"
@@ -35,7 +32,6 @@ import {
   type Engine,
 } from "@/lib/docs-chat/engine"
 import { GITHUB_REPO_URL } from "@/data/env"
-import { filterPromptAccuracy as accuracy } from "@/data/filter-prompt-accuracy"
 import { captureEvent } from "@/lib/analytics"
 import { answerEvent, type Outcome } from "@/lib/docs-chat/answer-event"
 import { feedbackReply } from "@/lib/docs-chat/feedback"
@@ -49,15 +45,12 @@ import {
   type ChatMessage,
 } from "@/lib/docs-chat/message"
 import {
-  ACCURACY_ANSWER,
-  ACCURACY_QUESTION,
   MAX_QUESTION_CHARS,
   REFUSAL,
   STARTERS,
   clip,
   createRouter,
   forOurModel,
-  isAccuracyQuestion,
   loadBundle,
 } from "@/lib/docs-chat/router"
 
@@ -66,8 +59,8 @@ import {
  *
  *   <DocsChat>
  *     <ChatLoading /> <ChatMessages /> <ChatFollowUps />
- *     <ChatForm /> <ChatStarters /> <ChatAccuracy /> <ChatModelNotice />
- *     <ChatDocsSearch /> <ChatAccuracy />   (when the model cannot run)
+ *     <ChatForm /> <ChatStarters /> <ChatModelNotice />
+ *     <ChatDocsSearch />        (shown instead when WebGPU is missing)
  *   </DocsChat>
  *
  * Each piece reads the shared state from context.
@@ -216,20 +209,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
             history.filter(m => m.role === "user").map(m => m.content),
           ),
         )
-      if (isAccuracyQuestion(q)) {
-        setMessages([
-          ...history,
-          {
-            role: "assistant",
-            content: ACCURACY_ANSWER,
-            question: q,
-            accuracy: true,
-          },
-        ])
-        track("accuracy")
-        setBusy(false)
-        return
-      }
       // Guardrail: a question that is not about Niko Table never reaches the model
       // (and never starts the download).
       const feedback = router.isFeedback(q)
@@ -389,14 +368,6 @@ export function DocsChat({ children }: { children: ReactNode }) {
     [busy, messages, router, startModel],
   )
 
-  // /ask#filter-prompt opens the test results.
-  const isLinked = useRef(window.location.hash === "#filter-prompt")
-  useEffect(() => {
-    if (!isLinked.current || !router || mode === "checking") return
-    isLinked.current = false
-    void ask(ACCURACY_QUESTION)
-  }, [ask, mode, router])
-
   const regenerate = useCallback(() => {
     const i = messages.findLastIndex(m => m.role === "user")
     if (i >= 0) void ask(messages[i].content, messages.slice(0, i))
@@ -525,25 +496,6 @@ export function ChatStarters() {
         </li>
       ))}
     </ul>
-  )
-}
-
-/** Which model sets filters best, one closed line until opened. Needs no model, so every device gets it. */
-export function ChatAccuracy() {
-  const { messages } = useChat()
-  if (messages.length) return null
-  const [best] = accuracy.models
-  return (
-    <Collapsible>
-      <DisclosureTrigger>
-        Most accurate AI filters:{" "}
-        <span className="font-medium text-foreground">{best.name}</span>,{" "}
-        {best.requests} of {accuracy.requests}
-      </DisclosureTrigger>
-      <CollapsibleContent className="pt-2">
-        <AccuracyCard />
-      </CollapsibleContent>
-    </Collapsible>
   )
 }
 
