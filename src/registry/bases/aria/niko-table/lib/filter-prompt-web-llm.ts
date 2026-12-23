@@ -31,11 +31,19 @@ const GIB = 1024 ** 3
 const MAX_TURNS = 8
 
 /**
+ * Phones and tablets end a page that needs this much memory, and nothing can
+ * catch that. iPads say they are Macs, but no Mac has a touch screen.
+ */
+const isPhoneOrTablet = () =>
+  /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
+/**
  * Can this device plausibly hold the model? Asked before any download. The
  * browser reports limits, not free memory, so some weak devices still pass.
  */
 async function canRun(): Promise<boolean> {
-  if (typeof navigator === "undefined") return false
+  if (typeof navigator === "undefined" || isPhoneOrTablet()) return false
   // Typed here: older TypeScript versions do not know WebGPU.
   const { gpu, deviceMemory } = navigator as {
     gpu?: {

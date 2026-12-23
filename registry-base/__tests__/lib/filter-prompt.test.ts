@@ -88,6 +88,11 @@ describe("reading a model's answer", () => {
     ["inStock = no", ["inStock eq false"]],
     ["Product Name contains anna", ["name ilike anna"]],
     ["name is empty", ["name empty"]],
+    ["name contains anna or bob", ["name ilike anna", "or name ilike bob"]],
+    [
+      'name contains anna or "a = b"',
+      ["name ilike anna", "or name ilike a = b"],
+    ],
     ["- brand in Nike\n- price < 5", ["brand eq nike", "and price lt 5"]],
     ["```\nprice < 5\n```", ["price lt 5"]],
   ])("%s", (answer, expected) => expect(read(answer)).toEqual(expected))
@@ -113,6 +118,9 @@ describe("reading a model's answer", () => {
     "Sure! Here are the filters",
     "color in Red",
     "price < 100 | color = red",
+    "name contains anna or color = red",
+    "name contains anna | color is red",
+    `price < 100 ${"a".repeat(20_000)}:`,
     "price < 100\nname is empty garbage",
     "brand in Puma",
     "brand in Nike | Puma",
@@ -247,6 +255,13 @@ describe("follow-ups that reuse a filter", () => {
       "brand eq nike",
       "or brand eq samsung",
     ])
+  })
+
+  it("does not read an unknown condition as a value of a filter that is on", () => {
+    const on = apply("name contains anna").filters
+    expect(apply("name contains anna or color = red", on).status).toBe(
+      "not-understood",
+    )
   })
 
   it("changes one side of an OR in every group it was written out to", () => {

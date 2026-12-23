@@ -24,7 +24,7 @@ You pass a list of models. The table uses the first one that is ready. If none i
 | Model            | Where it runs               | Download                       | Works in                                                                                                     |
 | ---------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
 | `builtInModel()` | The user's device           | None, or about 4 GB once       | Chrome 148 and later on desktop, on [devices that qualify](https://developer.chrome.com/docs/ai/get-started) |
-| `webLlmModel()`  | The user's device           | About 2.2 GB, once per website | Browsers with WebGPU and 8 GB of memory or more                                                              |
+| `webLlmModel()`  | The user's device           | About 2.2 GB, once per website | Computers with WebGPU and 8 GB of memory or more; never phones or tablets                                    |
 | `chatApiModel()` | Ollama, or a server you run | None                           | Every browser                                                                                                |
 
 Nothing downloads until the user presses the button.

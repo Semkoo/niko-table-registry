@@ -68,3 +68,24 @@ it("cancels a waiting question without interrupting the running one", async () =
   await cancelled
   expect(engine.chat.completions.create).toHaveBeenCalledTimes(1)
 })
+
+it.each([
+  ["Mac", "Macintosh; Intel Mac OS X 10_15_7", 0, "downloadable"],
+  ["iPhone", "iPhone; CPU iPhone OS 26_0 like Mac OS X", 5, "unavailable"],
+  ["iPad", "Macintosh; Intel Mac OS X 10_15_7", 5, "unavailable"],
+  ["Android", "Linux; Android 16; Pixel 10", 5, "unavailable"],
+  ["touch laptop", "Windows NT 10.0; Win64; x64", 10, "downloadable"],
+])("offers the download by device: %s", async (_, os, touches, expected) => {
+  const limits = {
+    maxBufferSize: 2 ** 32,
+    maxStorageBufferBindingSize: 2 ** 32,
+  }
+  const adapter = { features: new Set(["shader-f16"]), limits }
+  vi.stubGlobal("navigator", {
+    userAgent: `Mozilla/5.0 (${os})`,
+    maxTouchPoints: touches,
+    gpu: { requestAdapter: async () => adapter },
+  })
+  vi.stubGlobal("caches", { has: async () => false })
+  expect(await webLlmModel().availability()).toBe(expected)
+})

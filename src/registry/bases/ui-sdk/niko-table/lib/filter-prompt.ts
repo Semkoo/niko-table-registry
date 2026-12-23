@@ -587,6 +587,8 @@ const unquote = (text: string) => text.trim().replace(/^(["'])(.*)\1$/, "$2")
  * the number, with no syntax: more is a condition that was not understood.
  */
 function toNumber(text: string): number {
+  // No number is this long, and the pattern is slow on very long text.
+  if (text.length > 60) return NaN
   const match =
     /^[^\d.|<>=!-]*(-?[\d,]*\.?\d+)\s*(?:([km])(?:illion)?\b)?(?:\s*[^\s\d|<>=!,;:"]+){0,2}$/i.exec(
       unquote(text),
@@ -693,6 +695,17 @@ interface ParsedCondition {
 }
 
 /**
+ * Is a part that names no column still written as a condition ("color = red")?
+ * It is on a column the table lacks, not a value. With options, the value has
+ * to be one of them anyway, and an option can be "Made in Italy".
+ */
+const isUnknownCondition = ({ column }: ParsedCondition, part: string) =>
+  !column.options?.length &&
+  /[<>=]|\s(is|in|contains|contain|like|ilike|between|before|after|since|empty)(\s|$)/i.test(
+    part.replace(/"[^"]*"/g, ""),
+  )
+
+/**
  * The conditions in one alternative. `|` separates values, but models also
  * write "brand in Sony | brand in Dell" and "brand in Sony | price < 20", so a
  * part that is a condition of its own is one. A part with no column belongs to
@@ -710,9 +723,12 @@ function readConditions(
     if (parsed && last?.column === parsed.column && isSameList(last, parsed))
       last.value += ` | ${parsed.value}`
     else if (parsed) conditions.push(parsed)
-    else if (last) last.value += ` | ${part}`
-    else if (before) conditions.push({ ...before, value: part.trim() })
-    else return null
+    else {
+      const owner = last ?? before
+      if (!owner || isUnknownCondition(owner, part)) return null
+      if (last) last.value += ` | ${part}`
+      else conditions.push({ ...owner, value: part.trim() })
+    }
   }
   return conditions
 }

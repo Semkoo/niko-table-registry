@@ -16,10 +16,9 @@
 // pieces inside it read it from context. Nest the ones you want.
 
 import type { RowData } from "@tanstack/react-table"
-import { ArrowUp, Square, Undo2 } from "lucide-react"
+import { ArrowUp, Sparkles, Square, Undo2 } from "lucide-react"
 import * as React from "react"
 
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -106,13 +105,22 @@ export function TableFilterPromptInput({
   // Not a form: a table can sit inside the page's own, and forms cannot nest.
   return (
     <div className={cn("relative flex w-full items-center", className)}>
+      <Sparkles
+        className={cn(
+          "absolute left-3 size-4 text-muted-foreground",
+          !isReady && "opacity-50",
+        )}
+        aria-hidden="true"
+      />
       <Input
         ref={inputRef}
         value={prompt}
         onChange={event => setPrompt(event.target.value)}
         onKeyDown={event => {
-          // Enter also picks a word in Japanese or Chinese input.
-          if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+          if (event.key !== "Enter") return
+          // Enter also picks a word in Japanese or Chinese input. Safari
+          // reports that one only by its key code.
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return
           event.preventDefault()
           submit()
         }}
@@ -127,7 +135,7 @@ export function TableFilterPromptInput({
         maxLength={MAX_PROMPT_LENGTH}
         autoComplete="off"
         disabled={!isReady}
-        className="pr-10"
+        className="pr-10 pl-9"
       />
       {isAsking ? (
         <Button
@@ -169,10 +177,25 @@ export function TableFilterPromptSetup({
   className?: string
   children?: React.ReactNode
 }) {
-  const { setup, model, progress, setupError, download, cancelDownload } =
-    useFilterPromptContext()
+  const {
+    setup,
+    model,
+    progress,
+    setupError,
+    download,
+    cancelDownload,
+    inputRef,
+  } = useFilterPromptContext()
+  // The button goes when the model is ready: take its focus to the prompt.
+  const isOnButton = React.useRef(false)
+  React.useEffect(() => {
+    if (setup !== "ready" || !isOnButton.current) return
+    isOnButton.current = false
+    inputRef.current?.focus()
+  }, [setup, inputRef])
   if (setup === "checking" || setup === "ready") return null
   const percent = Math.round(progress * 100)
+  const isLoading = setup === "loading"
 
   return (
     <div
@@ -192,39 +215,50 @@ export function TableFilterPromptSetup({
           cannot run one.
         </p>
       ) : null}
-      {setup === "downloadable" ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={download}>
-            Download the model
-          </Button>
-          <Badge variant="secondary" className="h-auto whitespace-normal">
-            {[model?.name, model?.downloadSize, "one-time download"]
-              .filter(Boolean)
-              .join(" • ")}
-          </Badge>
-        </div>
+      {isLoading ? (
+        <Progress value={percent} aria-label="Model download progress" />
       ) : null}
-      {setup === "loading" ? (
-        <>
-          <Progress value={percent} aria-label="Model download progress" />
-          <div className="flex items-center justify-between gap-2">
-            <p className="min-w-0 text-xs">
+      {setup === "unavailable" ? null : (
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            isLoading ? "flex-row-reverse justify-between" : "flex-wrap",
+          )}
+        >
+          {/* One button for both, so it keeps the keyboard focus. */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="text-foreground"
+            onClick={isLoading ? cancelDownload : download}
+            onFocus={() => {
+              isOnButton.current = true
+            }}
+            onBlur={event => {
+              // Leaving the window is not leaving the button.
+              isOnButton.current =
+                document.activeElement === event.currentTarget
+            }}
+          >
+            {isLoading ? "Cancel" : "Download the model"}
+          </Button>
+          {isLoading ? (
+            <p className="min-w-0">
               <span aria-live="polite">
-                Downloading {model?.name}. This happens once.
+                {model?.name} is downloading. This happens once.
               </span>{" "}
               <span className="tabular-nums">{percent}%</span>
             </p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={cancelDownload}
-            >
-              Cancel
-            </Button>
-          </div>
-        </>
-      ) : null}
+          ) : (
+            <p className="min-w-0">
+              {[model?.name, model?.downloadSize, "one-time download"]
+                .filter(Boolean)
+                .join(" • ")}
+            </p>
+          )}
+        </div>
+      )}
       {children}
     </div>
   )
@@ -265,7 +299,7 @@ export function TableFilterPromptStatus({ className }: { className?: string }) {
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 px-2"
+          className="-ml-2 h-7 px-2"
           onClick={() => {
             undo()
             // This button is about to go: keep the keyboard in the prompt.

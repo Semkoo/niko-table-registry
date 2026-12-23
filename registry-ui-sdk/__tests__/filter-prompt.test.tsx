@@ -92,6 +92,13 @@ function Rows() {
       >
         filter by hand
       </button>
+      <button
+        onClick={() =>
+          table.setColumnFilters([{ id: "price", value: [0, 60] }])
+        }
+      >
+        slide price
+      </button>
       <div data-testid="rows">
         {table
           .getFilteredRowModel()
@@ -238,6 +245,24 @@ describe("asking", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
   })
 
+  it("sees a slider moved while an OR is on, for Undo and for a waiting answer", async () => {
+    let answer = (_: string) => {}
+    const { ask, user } = await show([
+      fake([], { generate: () => new Promise(resolve => (answer = resolve)) }),
+    ])
+    await ask("nike or over 500")
+    await act(async () => answer("brand in Nike or price > 500"))
+    expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy()
+    await ask("only adidas")
+    await user.click(screen.getByText("slide price"))
+    await act(async () => answer("clear\nbrand in Adidas"))
+    expect(screen.getByRole("status").textContent).toContain(
+      "changed in the meantime",
+    )
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+    expect(shown()).toBe("Shoe")
+  })
+
   it("does not replace a text search typed while the model was thinking", async () => {
     let answer = (_: string) => {}
     const { ask, user } = await show([
@@ -329,6 +354,47 @@ describe("picking a model", () => {
     expect(start).toHaveBeenCalledTimes(2)
     expect(box().disabled).toBe(false)
     expect(screen.queryByText("own model hint")).toBeNull()
+  })
+
+  it("keeps the keyboard focus through a download, and shows no error on cancel", async () => {
+    let finish = () => {}
+    const { user, box } = await show([
+      fake([], {
+        availability: async () => "downloadable",
+        start: ({ signal }) =>
+          new Promise((resolve, reject) => {
+            finish = () => resolve(() => {})
+            signal.addEventListener("abort", () => reject(new Error("closed")))
+          }),
+      }),
+    ])
+    const focused = () => document.activeElement?.textContent
+    screen.getByRole("button", { name: "Download the model" }).focus()
+    await user.keyboard("{Enter}")
+    expect(focused()).toBe("Cancel")
+    await user.keyboard("{Enter}")
+    expect(focused()).toBe("Download the model")
+    expect(screen.queryByRole("alert")).toBeNull()
+    await user.keyboard("{Enter}")
+    await act(async () => finish())
+    expect(document.activeElement).toBe(box())
+  })
+
+  it("leaves the focus alone when it is elsewhere as a download ends", async () => {
+    let finish = () => {}
+    const { user } = await show([
+      fake([], {
+        availability: async () => "downloadable",
+        start: () =>
+          new Promise(resolve => {
+            finish = () => resolve(() => {})
+          }),
+      }),
+    ])
+    await user.click(screen.getByRole("button", { name: "Download the model" }))
+    await user.click(screen.getByText("search oo"))
+    await act(async () => finish())
+    expect(document.activeElement?.textContent).toBe("search oo")
   })
 
   it("offers the next model when a download fails", async () => {

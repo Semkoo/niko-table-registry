@@ -17,7 +17,7 @@
  */
 
 import * as React from "react"
-import type { RowData } from "@tanstack/react-table"
+import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import { buildFacetedOptions } from "../lib/build-faceted-options"
 import { FILTER_VARIANTS } from "../lib/constants"
@@ -141,15 +141,24 @@ const messageOf = (error: unknown) =>
 const searchOf = (globalFilter: unknown) =>
   typeof globalFilter === "object" ? "" : (globalFilter ?? "")
 
+const otherFiltersKey = (search: unknown, columnFilters: ColumnFilter[]) =>
+  JSON.stringify([search, columnFilters])
+
 /**
- * The table's filter state that is not a filter row: the text search and the
- * filters of custom widgets. `rowIds` are columns that rows filter instead.
+ * The table's filter state that `filtersFromTable` leaves out: the text search
+ * and the filters of custom widgets. With OR rows in the global filter it
+ * reads no column filter at all, so a slider's range counts here then.
  */
-const otherFiltersKey = <TData extends RowData>(
+function readOtherFilters<TData extends RowData>(
   table: DataTableInstance<TData>,
-  search = searchOf(table.state.globalFilter),
-  rowIds: ReadonlySet<string> = new Set(),
-) => JSON.stringify([search, columnFiltersWithoutRow(table, rowIds)])
+) {
+  const { columnFilters, globalFilter } = table.state
+  const hasOrRows = typeof globalFilter === "object" && globalFilter !== null
+  return otherFiltersKey(
+    searchOf(globalFilter),
+    hasOrRows ? columnFilters : columnFiltersWithoutRow(table, new Set()),
+  )
+}
 
 export function useFilterPrompt<TData extends RowData>({
   table,
@@ -275,11 +284,13 @@ export function useFilterPrompt<TData extends RowData>({
     setSetup("loading")
     setSetupError(undefined)
     setProgress(0)
-    start(model).then(
+    const done = start(model)
+    const signal = running.current?.controller.signal
+    done.then(
       () => setSetup("ready"),
       async error => {
         // Cancelled: `cancelDownload` or an unmount already set the state.
-        if (error instanceof DOMException && error.name === "AbortError") return
+        if (signal?.aborted) return
         failed.current.add(model)
         setSetupError(`${model.name} did not start: ${messageOf(error)}`)
         const next = await pick()
@@ -322,7 +333,7 @@ export function useFilterPrompt<TData extends RowData>({
       )
       const readState = () => {
         const { table, onFiltersChange } = latest.current
-        const other = onFiltersChange ? "" : otherFiltersKey(table)
+        const other = onFiltersChange ? "" : readOtherFilters(table)
         return JSON.stringify([readFilters(), other])
       }
       const finish = (
@@ -366,9 +377,11 @@ export function useFilterPrompt<TData extends RowData>({
         const other = onFiltersChange
           ? ""
           : otherFiltersKey(
-              table,
               shouldUseGlobalFilter ? "" : searchOf(globalFilter),
-              new Set(getValidFilters(result.filters).map(f => f.id)),
+              columnFiltersWithoutRow(
+                table,
+                new Set(getValidFilters(result.filters).map(f => f.id)),
+              ),
             )
         if (onFiltersChange) onFiltersChange(result.filters)
         else setTableFilters(table, result.filters)
@@ -409,7 +422,7 @@ export function useFilterPrompt<TData extends RowData>({
   const canUndo =
     undoStep !== undefined &&
     !isAsking &&
-    filtersKey(shown) + (onFiltersChange ? "" : otherFiltersKey(table)) ===
+    filtersKey(shown) + (onFiltersChange ? "" : readOtherFilters(table)) ===
       undoStep.after
 
   return {

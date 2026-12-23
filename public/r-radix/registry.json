@@ -606,7 +606,6 @@
       ],
       "registryDependencies": [
         "https://niko-table.com/r-radix/data-table-core.json",
-        "badge",
         "button",
         "input",
         "progress"
