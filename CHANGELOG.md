@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Docs sidebar shows the current page again** — the scroll script in `overrides/head.astro` looked for `aside.aside .sidebar`, which `starlight-theme-black` no longer renders, so it did nothing. It now uses `#starlight__sidebar .sidebar-content`, and reopens the current page's groups when Starlight restores them closed. `test:previews` checks it on every page with a preview.
 - **Grid: undoing a delete while it saves no longer loses the row** — `reconcile` (`grid/hooks/use-grid-changes.ts`) marked the row saved although the server had just deleted it. It now reads `sent.deleted` and lists the restored row in the next `getChangeSet().created`. `GridReconcileResult.sent` accepts an optional `deleted`. `getChangeSet`, `reconcile` and `reset` read the current grid through a ref: a save handler calls the `reconcile` of the render it started in, whose rows were stale, so an undo or an edit made during the save read as saved.
 - **`neq` on boolean columns** — `applyFilterOperator` compared `true` with `"true"` strictly, so "is not true" kept every row. `NEQ` is now the negation of `EQ` (`lib/filter-functions.ts`).
 - **Blank and whitespace-only cells are not 0** — `extendedFilter` ranges, `numberRangeFilter` and the number operators read cells through `toNumber` (`lib/filter-functions.ts`).
