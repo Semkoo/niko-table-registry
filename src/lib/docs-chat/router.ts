@@ -387,8 +387,22 @@ export function createRouter(bundle: AiBundle) {
 
   /** Plain docs search, for browsers that cannot run the model. */
   function search(query: string, limit = 8) {
-    return docIndex
-      .search(query)
+    const found = docIndex.search(query)
+    // "not.in" is an operator made of filler words only: find it as written.
+    const exact = query.trim().toLowerCase()
+    const results =
+      found.length > 0 || !exact
+        ? found
+        : docIndex.search(query, {
+            processTerm: term => term.toLowerCase(),
+            combineWith: "AND",
+            prefix: false,
+            fuzzy: false,
+            filter: r =>
+              docById.get(String(r.id))?.text.toLowerCase().includes(exact) ??
+              false,
+          })
+    return results
       .slice(0, limit)
       .map(r => docById.get(String(r.id)))
       .filter((d): d is BundleDoc => !!d)

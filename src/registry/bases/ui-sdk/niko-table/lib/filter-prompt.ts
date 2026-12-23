@@ -669,23 +669,23 @@ function toCondition(
   return { operator: plain, value: values[0]!, variant }
 }
 
+/**
+ * Quoted text. A single quote opens only at the start of a word and closes only
+ * at the end of one: "men's" and "boys' shoes" hold apostrophes.
+ */
+const QUOTED = /"[^"]*(?:"|$)|(?<![^\s|,])'[^\n]*?'(?=[\s|,]|$)/g
+
 /** Split outside quotes. */
 function splitOutsideQuotes(text: string, separator: RegExp): string[] {
+  // Same length, so what is found here has the same place in the text.
+  const masked = text.replace(QUOTED, quoted => "_".repeat(quoted.length))
   const parts: string[] = []
-  let rest = text
   let from = 0
-  for (;;) {
-    const match = separator.exec(rest.slice(from))
-    if (!match) return [...parts, rest]
-    const at = from + match.index
-    if ((rest.slice(0, at).split('"').length - 1) % 2 === 1) {
-      from = at + match[0].length
-      continue
-    }
-    parts.push(rest.slice(0, at))
-    rest = rest.slice(at + match[0].length)
-    from = 0
+  for (const match of masked.matchAll(new RegExp(separator, "gi"))) {
+    parts.push(text.slice(from, match.index))
+    from = match.index + match[0].length
   }
+  return [...parts, text.slice(from)]
 }
 
 interface ParsedCondition {
@@ -739,13 +739,13 @@ const isSameList = (a: ParsedCondition, b: ParsedCondition) =>
 
 /** Reads "<column> any": the column whose filter goes. */
 function readRemoval(line: string, columns: FilterPromptColumn[]) {
-  const name = /^(.+?)\s*(?:=|:|\bis|\bin)?\s+any$/i.exec(line)?.[1]
+  const [, name, link] = /^(.+?)\s*(=|:|\bis|\bin)?\s+any$/i.exec(line) ?? []
   const column = columns.find(
     c =>
       loose(c.id) === loose(name ?? "") || loose(c.label) === loose(name ?? ""),
   )
-  // A choice can be called "Any".
-  return column?.options?.some(o => loose(o.label) === "any")
+  // A choice can be called "Any": "brand in Any" picks it, "brand any" does not.
+  return link && column?.options?.some(o => loose(o.label) === "any")
     ? undefined
     : column
 }
@@ -892,9 +892,12 @@ function mergeLines<TData>(
   return [...merged, ...lines.filter(l => !placed.has(l))]
 }
 
-/** Rows for the table, each with an id of its own. */
-function toRows<TData>(groups: Filter<TData>[][]): Filter<TData>[] {
-  const seen = new Set<string>()
+/** Rows for the table, each with an id of its own that no `other` row has. */
+function toRows<TData>(
+  groups: Filter<TData>[][],
+  other: Filter<TData>[],
+): Filter<TData>[] {
+  const seen = new Set(other.map(filter => filter.filterId))
   return groups
     .flatMap((group, groupIndex) =>
       group.map((filter, index) => ({
@@ -970,7 +973,6 @@ export function applyFilterPromptAnswer<TData extends RowData>({
       : { status: "unchanged", filters: current }
   const groups = distribute(lines)
   if (!groups) return rejected
-  const rows = toRows(groups)
   // The same conditions in other groups match other rows.
   const groupsKey = (from: Filter<TData>[][]) =>
     JSON.stringify(from.map(group => group.map(conditionKey)))
@@ -978,7 +980,10 @@ export function applyFilterPromptAnswer<TData extends RowData>({
     return { status: "unchanged", filters: current }
   // Rows the user has not finished yet stay in the menu.
   const unfinished = current.filter(filter => !isValidFilter(filter))
-  return { status: "applied", filters: [...rows, ...unfinished] }
+  return {
+    status: "applied",
+    filters: [...toRows(groups, unfinished), ...unfinished],
+  }
 }
 
 /* ---------------------------------- Display --------------------------------- */

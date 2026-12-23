@@ -315,6 +315,13 @@ it("shows the example of the page that answers best", () => {
   ).toBe("niko-table/row-expansion")
 })
 
+it("finds an operator made of filler words only", () => {
+  const found = router.search("not.in")
+  expect(found.length).toBeGreaterThan(0)
+  for (const doc of found) expect(doc.text).toContain("not.in")
+  expect(router.search("  ")).toEqual([])
+})
+
 it("finds pages by a word every object has", () => {
   expect(() => router.route("constructor toString")).not.toThrow()
 })

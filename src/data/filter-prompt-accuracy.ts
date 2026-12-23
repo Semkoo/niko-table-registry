@@ -18,7 +18,7 @@ export const filterPromptAccuracy = {
       name: "Chrome's built-in AI",
       note: "Default in Chrome",
       download: "~4 GB if Chrome lacks it",
-      requests: 34,
+      requests: 33,
       followUps: 12,
     },
     {

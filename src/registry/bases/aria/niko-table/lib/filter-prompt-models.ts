@@ -153,6 +153,10 @@ export function builtInModel({
         if (--shared.users > 0) return
         close(JSON.stringify(messages), shared)
         shared.controller.abort()
+        // A new day or new options open a session no table started: the last
+        // table to leave ends those too.
+        if ([...sessions.values()].every(({ users }) => users === 0))
+          sessions.forEach((left, key) => close(key, left))
       }
       signal.addEventListener("abort", release, { once: true })
       await shared.session

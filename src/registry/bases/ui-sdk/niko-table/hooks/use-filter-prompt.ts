@@ -17,6 +17,7 @@
  */
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import { buildFacetedOptions } from "../lib/build-faceted-options"
@@ -160,6 +161,28 @@ function readOtherFilters<TData extends RowData>(
   )
 }
 
+/** How long a parent that holds the filter state may take to pass it back. */
+const WRITE_TIMEOUT = 2000
+
+/**
+ * Did the table take a write? One with `state.columnFilters` and no
+ * `onColumnFiltersChange` never does, and it does not say so.
+ */
+async function hasChanged<TData extends RowData>(
+  read: () => DataTableInstance<TData>,
+  before: DataTableInstance<TData>,
+) {
+  const keyOf = ({ state }: DataTableInstance<TData>) =>
+    JSON.stringify([state.columnFilters, state.globalFilter])
+  const old = keyOf(before)
+  const end = Date.now() + WRITE_TIMEOUT
+  while (keyOf(read()) === old) {
+    if (Date.now() >= end) return false
+    await new Promise(resolve => setTimeout(resolve, 20))
+  }
+  return true
+}
+
 export function useFilterPrompt<TData extends RowData>({
   table,
   models,
@@ -192,6 +215,9 @@ export function useFilterPrompt<TData extends RowData>({
 
   /* ------------------------------ Picking a model ------------------------------ */
 
+  // Goes up when the models change or the user cancels: a download that ends
+  // after that must not choose the model any more.
+  const selection = React.useRef(0)
   // A model that failed to start is passed over for the next one.
   const failed = React.useRef(new Set<FilterPromptModel>())
   const running = React.useRef<{
@@ -220,6 +246,7 @@ export function useFilterPrompt<TData extends RowData>({
 
   React.useEffect(() => {
     let isCurrent = true
+    selection.current++
     failed.current.clear()
     setSetup("checking")
     void pick().then(picked => {
@@ -284,16 +311,18 @@ export function useFilterPrompt<TData extends RowData>({
     setSetup("loading")
     setSetupError(undefined)
     setProgress(0)
-    const done = start(model)
-    const signal = running.current?.controller.signal
-    done.then(
-      () => setSetup("ready"),
+    const started = ++selection.current
+    const isCurrent = () => selection.current === started
+    start(model).then(
+      () => {
+        if (isCurrent()) setSetup("ready")
+      },
       async error => {
-        // Cancelled: `cancelDownload` or an unmount already set the state.
-        if (signal?.aborted) return
+        if (!isCurrent()) return
         failed.current.add(model)
         setSetupError(`${model.name} did not start: ${messageOf(error)}`)
         const next = await pick()
+        if (!isCurrent()) return
         // Nothing else to try: offer the same one again.
         if (!next) failed.current.delete(model)
         setModel(next?.model ?? model)
@@ -303,6 +332,7 @@ export function useFilterPrompt<TData extends RowData>({
   }, [model, pick, start])
 
   const cancelDownload = React.useCallback(() => {
+    selection.current++
     stopModel()
     setProgress(0)
     setSetup("downloadable")
@@ -384,7 +414,12 @@ export function useFilterPrompt<TData extends RowData>({
               ),
             )
         if (onFiltersChange) onFiltersChange(result.filters)
-        else setTableFilters(table, result.filters)
+        else {
+          // At once, so the check below seldom has to wait.
+          flushSync(() => setTableFilters(table, result.filters))
+          if (!(await hasChanged(() => latest.current.table, table)))
+            throw new Error("This table does not let its filters change.")
+        }
         const { added, removed } = diffFilters(before, result.filters)
         finish({
           status: "applied",

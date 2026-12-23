@@ -29,6 +29,7 @@ const columns: FilterPromptColumn[] = [
       { label: "Home & Garden", value: "home-garden" },
       { label: "Black or White", value: "bw" },
       { label: "A|B", value: "ab" },
+      { label: "Any", value: "any" },
     ],
   },
   {
@@ -97,6 +98,14 @@ describe("reading a model's answer", () => {
       "name contains anna or 'a = b'",
       ["name ilike anna", "or name ilike a = b"],
     ],
+    ["name contains 'red or blue'", ["name ilike red or blue"]],
+    ["brand in 'Black or White' | Nike", ["brand in bw|nike"]],
+    // Apostrophes are not quotes.
+    [
+      "name contains men's or boys' or women's",
+      ["name ilike men's", "or name ilike boys'", "or name ilike women's"],
+    ],
+    ["brand in Any", ["brand eq any"]],
     ["- brand in Nike\n- price < 5", ["brand eq nike", "and price lt 5"]],
     ["```\nprice < 5\n```", ["price lt 5"]],
   ])("%s", (answer, expected) => expect(read(answer)).toEqual(expected))
@@ -192,6 +201,12 @@ describe("filters that are already on", () => {
     const open = { ...on[1]!, filterId: "open", value: "" }
     expect(apply("brand in Samsung", [...on, open]).filters.at(-1)).toBe(open)
   })
+  it("never gives a new filter the id of an unfinished one", () => {
+    const open = { ...apply("price < 100").filters[0]!, value: "" }
+    const { filters } = apply("price < 100", [open])
+    expect(filters).toHaveLength(2)
+    expect(new Set(filters.map(f => f.filterId)).size).toBe(2)
+  })
 })
 
 describe("changing only what the answer names", () => {
@@ -238,6 +253,23 @@ describe("changing only what the answer names", () => {
   ])("%j, then %j", (on, answer, result) => {
     const { filters } = apply(answer, apply(on).filters)
     expect(rows(filters)).toEqual(read(result))
+  })
+
+  it("removes a filter with 'any' when a choice is called Any too", () => {
+    const on = apply("brand in Nike\nprice < 100").filters
+    expect(read("brand any", on)).toEqual(["price lt 100"])
+    expect(read("brand in Any", on)).toEqual([
+      "brand eq any",
+      "and price lt 100",
+    ])
+  })
+
+  it("lets a new OR of two columns take the old one's place", () => {
+    const on = apply("brand in Nike or price < 20").filters
+    expect(read("brand in Nike or inStock = yes", on)).toEqual([
+      "brand eq nike",
+      "or inStock eq true",
+    ])
   })
 
   it("clears when the old lines follow the word", () => {

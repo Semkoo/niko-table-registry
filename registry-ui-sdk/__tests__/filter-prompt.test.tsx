@@ -4,6 +4,8 @@
  */
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import type { ColumnFiltersState } from "@tanstack/react-table"
+import { useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTableFilterPrompt } from "@/components/niko-table/components/data-table-filter-prompt"
@@ -421,7 +423,131 @@ describe("picking a model", () => {
   })
 })
 
+describe("a table whose parent holds the filters", () => {
+  const model = () => fake(["price < 100"])
+  function Held({
+    models,
+    onChange,
+  }: {
+    models: FilterPromptModel[]
+    onChange?: (set: () => void) => void
+  }) {
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+    return (
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        state={{ columnFilters }}
+        onColumnFiltersChange={
+          onChange && (updater => onChange(() => setColumnFilters(updater)))
+        }
+      >
+        <DataTableFilterPrompt models={models}>
+          <TableFilterPromptInput />
+          <TableFilterPromptStatus />
+        </DataTableFilterPrompt>
+        <Rows />
+      </DataTableRoot>
+    )
+  }
+  const askHeld = async () => {
+    await act(async () => {})
+    await userEvent.type(screen.getByRole("textbox"), "cheap{Enter}")
+  }
+  const status = () => screen.getByRole("status").textContent
+
+  it("does not claim a change the table refused", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    render(<Held models={[model()]} />)
+    await askHeld()
+    await waitFor(
+      () => expect(status()).toContain("does not let its filters"),
+      {
+        timeout: 4000,
+      },
+    )
+    expect(shown()).toBe("Shoe,Boot,Phone")
+    expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("cheap")
+  })
+
+  it("waits for a parent that passes the change back later", async () => {
+    render(
+      <Held models={[model()]} onChange={set => void setTimeout(set, 150)} />,
+    )
+    await askHeld()
+    await waitFor(() => expect(status()).toContain("Added: Price"))
+    expect(shown()).toBe("Shoe,Boot")
+  })
+})
+
+it("drops a failed download's next choice once the models change", async () => {
+  let answer = (_: "downloadable") => {}
+  let hasFailed = false
+  const old = [
+    fake([], {
+      name: "First",
+      availability: async () => "downloadable",
+      start: async () => {
+        hasFailed = true
+        throw new Error("no space")
+      },
+    }),
+    fake([], {
+      name: "Second",
+      availability: async () =>
+        hasFailed
+          ? new Promise<"downloadable">(resolve => (answer = resolve))
+          : "downloadable",
+    }),
+  ]
+  const next = [fake(["price < 100"], { name: "Third" })]
+  const tree = (models: FilterPromptModel[]) => (
+    <DataTableRoot data={data} columns={columns}>
+      <DataTableFilterPrompt models={models}>
+        <TableFilterPromptInput />
+        <TableFilterPromptSetup />
+      </DataTableFilterPrompt>
+      <Rows />
+    </DataTableRoot>
+  )
+  const { rerender } = render(tree(old))
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Download the model" }),
+  )
+  rerender(tree(next))
+  await act(async () => {})
+  await act(async () => answer("downloadable"))
+  expect(
+    screen.queryByRole("button", { name: "Download the model" }),
+  ).toBeNull()
+  await userEvent.type(screen.getByRole("textbox"), "cheap{Enter}")
+  await waitFor(() => expect(shown()).toBe("Shoe,Boot"))
+})
+
 describe("model adapters", () => {
+  it("ends the sessions opened for a new day when the last table leaves", async () => {
+    const destroy = vi.fn()
+    const copy = { prompt: async () => "none", destroy: () => {} }
+    const create = vi.fn(async () => ({ clone: async () => copy, destroy }))
+    vi.stubGlobal("LanguageModel", { create })
+    const model = builtInModel()
+    const { signal } = new AbortController()
+    const day = (content: string) => [{ role: "system" as const, content }]
+    const start = () =>
+      model.start!({ messages: day("Monday"), onProgress: () => {}, signal })
+    const [first, second] = [await start(), await start()]
+    await model.generate(
+      [...day("Tuesday"), { role: "user", content: "cheap" }],
+      { signal },
+    )
+    first()
+    await act(async () => {})
+    expect(destroy).not.toHaveBeenCalled()
+    second()
+    await waitFor(() => expect(destroy).toHaveBeenCalledTimes(2))
+    expect(create).toHaveBeenCalledTimes(2)
+  })
+
   it("keeps a shared start going when one of two tables leaves", async () => {
     let finish = (_: unknown) => {}
     const session = { clone: vi.fn(), destroy: vi.fn() }
