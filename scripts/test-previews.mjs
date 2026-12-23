@@ -517,8 +517,10 @@ async function checkPhoneWidth(page) {
       new Promise(done =>
         requestAnimationFrame(() =>
           setTimeout(() => {
-            const { scrollWidth, clientWidth } = document.documentElement
-            done(scrollWidth - clientWidth)
+            // Really scroll: the widths alone miss the scrollbar's own 15px.
+            scrollTo({ left: 9_999, behavior: "instant" })
+            done(scrollX)
+            scrollTo({ left: 0, behavior: "instant" })
           }),
         ),
       ),
