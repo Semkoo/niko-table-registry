@@ -652,7 +652,7 @@ export function ChatDocsSearch() {
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {mode === "search"
-          ? "This device cannot run the AI assistant (it needs WebGPU and enough graphics memory), so here is the docs search instead."
+          ? "The AI assistant needs a computer with WebGPU and enough graphics memory, so here is the docs search instead."
           : "The AI assistant did not start on this device. Search the docs here, or ask a question to try again."}
       </p>
       <Input
