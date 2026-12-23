@@ -13,13 +13,23 @@ export const supportsWebGPU = () =>
   typeof navigator !== "undefined" && "gpu" in navigator
 
 /**
+ * Phones and tablets end a page that needs this much memory, and nothing can catch that.
+ * iPads say they are Macs, and Android tablets asking for desktop sites say Linux: a touch
+ * screen gives them away (a Linux laptop with one gets the docs search too).
+ */
+const isPhoneOrTablet = () =>
+  /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh|X11; Linux/.test(navigator.userAgent) &&
+    navigator.maxTouchPoints > 1)
+
+/**
  * Can this device plausibly hold the model (~2.2 GB of GPU memory)? Asked before any
- * download, so a weak phone gets the docs search instead of a 1 GB download that then dies.
+ * download, so a weak device gets the docs search instead of a 1 GB download that then dies.
  * shortcut: the browser reports limits, not free memory, so some weak devices still pass
  * (the answer's retry message covers them); tune the numbers when real devices report back.
  */
 export async function canRunModel(): Promise<boolean> {
-  if (!supportsWebGPU()) return false
+  if (!supportsWebGPU() || isPhoneOrTablet()) return false
   try {
     const adapter = await navigator.gpu.requestAdapter({
       powerPreference: "high-performance", // the adapter web-llm picks
