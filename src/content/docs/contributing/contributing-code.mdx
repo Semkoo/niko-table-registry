@@ -56,13 +56,26 @@ For how to shape docs and example pages, see [Documentation Guidelines](/contrib
 
 ## Development
 
+Anyone can open a pull request. You don't need write access: you push to your own copy of the repo (a fork).
+
+Small docs fix? Open the file on GitHub and click the pencil icon. GitHub makes the fork for you and walks you through the pull request.
+
 <Steps>
 
-1. **[Fork the repository](https://github.com/Semkoo/niko-table-registry/fork)**
-2. **Clone on your local machine**
+1. **Fork the repository**
+
+   With the [GitHub CLI](https://cli.github.com) (run `gh auth login` once first), this also clones your fork:
 
    ```bash
-   git clone git@github.com:Semkoo/niko-table-registry.git
+   gh repo fork Semkoo/niko-table-registry --clone
+   ```
+
+2. **Clone your fork**
+
+   Skip this if you used the command above. Otherwise [fork on GitHub](https://github.com/Semkoo/niko-table-registry/fork), then clone **your fork**. You can't push to a clone of the main repo.
+
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/niko-table-registry.git
    ```
 
 3. **Navigate to project directory**
@@ -79,10 +92,11 @@ For how to shape docs and example pages, see [Documentation Guidelines](/contrib
 
 5. **Install dependencies**
 
+   This project uses [pnpm](https://pnpm.io). The first line installs it; skip it if you have pnpm.
+
    ```bash
+   npm install -g pnpm
    pnpm install
-   # or
-   npm install
    ```
 
 6. **Copy `.env.example` to `.env`**
@@ -95,11 +109,35 @@ For how to shape docs and example pages, see [Documentation Guidelines](/contrib
 
    ```bash
    pnpm dev
-   # or
-   npm run dev
    ```
 
+8. **Check your change**
+
+   ```bash
+   pnpm test
+   pnpm lint
+   pnpm build
+   ```
+
+9. **Commit and push to your fork**
+
+   ```bash
+   git add -A
+   git commit -m "fix: describe your change"
+   git push -u origin my-new-branch
+   ```
+
+10. **Open the pull request**
+
+    Run this, or open your fork on GitHub and click **Compare & pull request**.
+
+    ```bash
+    gh pr create
+    ```
+
 </Steps>
+
+On your first pull request, some checks start only after a maintainer approves them.
 
 ## Building the registry locally
 

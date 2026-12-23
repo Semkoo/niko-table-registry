@@ -70,14 +70,22 @@ Shared types live in the single file `niko-table/types.ts` (type-only declaratio
 
 ## Development
 
-### Fork this repo
+Anyone can open a pull request. You don't need write access: you push to your own copy of the repo (a fork).
 
-You can fork this repo by clicking the fork button in the top right corner of this page.
+Small docs fix? Open the file on GitHub and click the pencil icon. GitHub makes the fork for you and walks you through the pull request.
 
-### Clone on your local machine
+### Fork and clone
+
+With the [GitHub CLI](https://cli.github.com) (run `gh auth login` once first):
 
 ```bash
-git clone git@github.com:Semkoo/niko-table-registry.git
+gh repo fork Semkoo/niko-table-registry --clone
+```
+
+Without it, [fork the repo](https://github.com/Semkoo/niko-table-registry/fork) on GitHub, then clone **your fork**. You can't push to a clone of this repo.
+
+```bash
+git clone https://github.com/YOUR-USERNAME/niko-table-registry.git
 ```
 
 ### Navigate to project directory
@@ -94,10 +102,11 @@ git checkout -b my-new-branch
 
 ### Install dependencies
 
+This project uses [pnpm](https://pnpm.io). The first line installs it; skip it if you have pnpm.
+
 ```bash
+npm install -g pnpm
 pnpm install
-# or
-npm install
 ```
 
 ### Copy `.env.example` to `.env`
@@ -110,9 +119,19 @@ cp .env.example .env
 
 ```bash
 pnpm dev
-# or
-npm run dev
 ```
+
+### Open a pull request
+
+Run `pnpm test`, `pnpm lint` and `pnpm build`. Then commit (see [Commit message format](#commit-message-format)) and push to your fork:
+
+```bash
+git add -A
+git commit -m "fix: describe your change"
+git push -u origin my-new-branch
+```
+
+Then run `gh pr create`, or open your fork on GitHub and click **Compare & pull request**. On your first pull request, some checks start only after a maintainer approves them.
 
 ## Building the registry locally
 
