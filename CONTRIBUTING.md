@@ -102,10 +102,11 @@ git checkout -b my-new-branch
 
 ### Install dependencies
 
+This project uses [pnpm](https://pnpm.io). The first line installs it; skip it if you have pnpm.
+
 ```bash
+npm install -g pnpm
 pnpm install
-# or
-npm install
 ```
 
 ### Copy `.env.example` to `.env`
@@ -118,8 +119,6 @@ cp .env.example .env
 
 ```bash
 pnpm dev
-# or
-npm run dev
 ```
 
 ### Open a pull request
