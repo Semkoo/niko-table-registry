@@ -21,7 +21,7 @@ import { flushSync } from "react-dom"
 import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import { buildFacetedOptions } from "../lib/build-faceted-options"
-import { FILTER_VARIANTS } from "../lib/constants"
+import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
 import { getValidFilters, processFiltersForLogic } from "../lib/data-table"
 import {
   applyFilterPromptAnswer,
@@ -164,18 +164,20 @@ function readOtherFilters<TData extends RowData>(
 /** How long a parent that holds the filter state may take to pass it back. */
 const WRITE_TIMEOUT = 2000
 
+/** All the filters the table applies, whichever of its two states holds them. */
+const tableKey = <TData extends RowData>(table: DataTableInstance<TData>) =>
+  filtersKey(filtersFromTable(table)) + readOtherFilters(table)
+
 /**
- * Does the table hold these filters now? One with `state.columnFilters` and no
- * `onColumnFiltersChange` keeps its own, and it does not say so.
+ * Do the table's filters become `wanted`? One with `state.columnFilters` and
+ * no `onColumnFiltersChange` keeps its own, and it does not say so.
  */
 async function tookFilters<TData extends RowData>(
   read: () => DataTableInstance<TData>,
-  filters: ExtendedColumnFilter<TData>[],
+  wanted: string,
 ) {
-  // Rows still waiting for a value never reach the table.
-  const wanted = filtersKey(getValidFilters(filters))
   const end = Date.now() + WRITE_TIMEOUT
-  while (filtersKey(filtersFromTable(read())) !== wanted) {
+  while (tableKey(read()) !== wanted) {
     if (Date.now() >= end) return false
     await new Promise(resolve => setTimeout(resolve, 20))
   }
@@ -403,22 +405,20 @@ export function useFilterPrompt<TData extends RowData>({
         const { table, onFiltersChange } = latest.current
         const { columnFilters, globalFilter } = table.state
         const { shouldUseGlobalFilter } = processFiltersForLogic(result.filters)
-        const other = onFiltersChange
-          ? ""
-          : otherFiltersKey(
+        // Rows still waiting for a value never reach the table.
+        const ready = getValidFilters(result.filters)
+        const after = onFiltersChange
+          ? filtersKey(result.filters)
+          : filtersKey(ready) +
+            otherFiltersKey(
               shouldUseGlobalFilter ? "" : searchOf(globalFilter),
-              columnFiltersWithoutRow(
-                table,
-                new Set(getValidFilters(result.filters).map(f => f.id)),
-              ),
+              columnFiltersWithoutRow(table, new Set(ready.map(f => f.id))),
             )
         if (onFiltersChange) onFiltersChange(result.filters)
         else {
           // At once, so the check below seldom has to wait.
           flushSync(() => setTableFilters(table, result.filters))
-          if (
-            !(await tookFilters(() => latest.current.table, result.filters))
-          ) {
+          if (!(await tookFilters(() => latest.current.table, after))) {
             // It may have taken half: the column filters and the OR rows are
             // two states, and a parent can hold just one of them.
             latest.current.table.setColumnFilters(columnFilters)
@@ -433,7 +433,7 @@ export function useFilterPrompt<TData extends RowData>({
           removed: removed.map(filter => formatFilter(filter, columns)),
         })
         setUndoStep({
-          after: filtersKey(result.filters) + other,
+          after,
           run: () => {
             const { table, onFiltersChange } = latest.current
             if (onFiltersChange) onFiltersChange(before)
@@ -482,16 +482,25 @@ export function useFilterPrompt<TData extends RowData>({
   }
 }
 
+const PLAIN_OPERATORS: Partial<Record<string, string>> = {
+  [FILTER_OPERATORS.IN]: FILTER_OPERATORS.EQ,
+  [FILTER_OPERATORS.NOT_IN]: FILTER_OPERATORS.NEQ,
+}
+
 /** What the filters match, whatever their ids or the shape the table stores them in. */
 function filtersKey<TData>(filters: ExtendedColumnFilter<TData>[]): string {
   // The table merges "Nike or Adidas" rows into one.
   const { processedFilters } = processFiltersForLogic(filters)
   return JSON.stringify(
-    processedFilters.map(({ id, operator, value, joinOperator }, index) => [
-      id,
-      operator,
-      value,
-      index === 0 ? "and" : (joinOperator ?? "and"),
-    ]),
+    processedFilters.map(({ id, operator, value, joinOperator }, index) => {
+      // The filter menu writes a list with one choice as a plain "is".
+      const isOne = Array.isArray(value) && value.length === 1
+      return [
+        id,
+        isOne ? (PLAIN_OPERATORS[operator] ?? operator) : operator,
+        isOne ? value[0] : value,
+        index === 0 ? "and" : (joinOperator ?? "and"),
+      ]
+    }),
   )
 }

@@ -188,6 +188,37 @@ describe("asking", () => {
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
   })
 
+  it("offers undo when the menu rewrites a list with one choice", async () => {
+    const tags = {
+      id: "tags",
+      accessorFn: (row: Row) => (row.price < 100 ? ["Sale", "New"] : ["New"]),
+      header: "Tags",
+      enableColumnFilter: true,
+      meta: {
+        label: "Tags",
+        variant: "multiSelect",
+        options: [{ label: "Sale", value: "Sale" }],
+      },
+    } as DataTableColumnDef<Row>
+    const models = [fake(["tags in Sale"])]
+    render(
+      <DataTableRoot data={data} columns={[...columns, tags]}>
+        <DataTableFilterPrompt models={models}>
+          <TableFilterPromptInput />
+          <TableFilterPromptStatus />
+        </DataTableFilterPrompt>
+        <DataTableFilterMenu />
+        <Rows />
+      </DataTableRoot>,
+    )
+    await act(async () => {})
+    await userEvent.type(screen.getByRole("textbox"), "on sale{Enter}")
+    const undo = await screen.findByRole("button", { name: "Undo" })
+    expect(shown()).toBe("Shoe,Boot")
+    await userEvent.click(undo)
+    expect(shown()).toBe("Shoe,Boot,Phone")
+  })
+
   it("offers undo for merged choices, until something else changes", async () => {
     const { ask, user } = await show(
       [fake(["brand in Nike or brand in Apple"])],
@@ -441,11 +472,13 @@ describe("a table whose parent holds the filters", () => {
   function Held({
     models,
     onChange,
+    start = [],
   }: {
     models: FilterPromptModel[]
     onChange?: (set: () => void) => void
+    start?: ColumnFiltersState
   }) {
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+    const [columnFilters, setColumnFilters] = useState(start)
     return (
       <DataTableRoot
         data={data}
@@ -501,6 +534,25 @@ describe("a table whose parent holds the filters", () => {
       },
     )
     expect(shown()).toBe("Shoe,Phone")
+  })
+
+  it("sees that the old filter stayed when a new OR went in beside it", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    const value = { operator: "lt", value: "60", variant: "number" }
+    render(
+      <Held
+        models={[fake(["clear\nbrand in Adidas or price > 500"])]}
+        start={[{ id: "price", value: { id: "price", ...value } }]}
+      />,
+    )
+    await askHeld()
+    await waitFor(
+      () => expect(status()).toContain("does not let its filters"),
+      {
+        timeout: 4000,
+      },
+    )
+    expect(shown()).toBe("Shoe")
   })
 
   it("waits for a parent that passes the change back later", async () => {
