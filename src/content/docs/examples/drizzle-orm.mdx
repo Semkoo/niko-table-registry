@@ -3,6 +3,7 @@ title: Drizzle ORM
 description: "Turn shadcn/ui data table filters, sorting, pagination and facet counts into real SQL with Drizzle ORM and Postgres, on the server."
 ---
 
+import { Aside } from "@astrojs/starlight/components"
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
@@ -19,8 +20,17 @@ The client does not change. You replace the example's `MOCK SERVER` section with
 
 The same steps work for the MySQL and SQLite Drizzle dialects. The structure also maps to Prisma or raw SQL.
 
-- MySQL and SQLite have no `ilike`: use `like` and `notLike`.
-- SQLite also needs to be told that `\` escapes: use ``sql`${column} LIKE ${contains(value)} ESCAPE '\\'` `` in place of `like`.
+<Aside type="caution" title="Using MySQL or SQLite?">
+
+MySQL and SQLite have no `ilike`. Use `like` and `notLike`.
+
+SQLite also needs to be told that `\` escapes. Use this in place of `like` (and `NOT LIKE` in place of `notLike`):
+
+```ts
+sql`${column} LIKE ${contains(value)} ESCAPE '\\'`
+```
+
+</Aside>
 
 ## Live demo (mocked)
 
