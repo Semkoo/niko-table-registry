@@ -329,6 +329,10 @@ const VirtualizedDndBodyRow = React.memo(
 export interface DataTableVirtualizedDndBodyProps<TData extends RowData> {
   children?: React.ReactNode
   estimateSize?: number
+  /**
+   * Rows kept rendered past each edge of the view. More rows cost speed on
+   * every scroll; fewer can show a blank edge on a slow device. Default 10.
+   */
   overscan?: number
   className?: string
   onScroll?: (event: ScrollEvent) => void
@@ -388,7 +392,7 @@ export interface DataTableVirtualizedDndBodyProps<TData extends RowData> {
 export function DataTableVirtualizedDndBody<TData extends RowData>({
   children,
   estimateSize = 34,
-  overscan = 20,
+  overscan = 10,
   className,
   onScroll,
   onRowClick,

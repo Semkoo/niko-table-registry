@@ -507,6 +507,10 @@ const VirtualizedBodyRow = React.memo(
 export interface DataTableVirtualizedBodyProps<TData extends RowData> {
   children?: React.ReactNode
   estimateSize?: number
+  /**
+   * Rows kept rendered past each edge of the view. More rows cost speed on
+   * every scroll; fewer can show a blank edge on a slow device. Default 10.
+   */
   overscan?: number
   /**
    * All rows are EXACTLY `estimateSize` tall — skip per-row `ResizeObserver`
@@ -577,7 +581,7 @@ export interface DataTableVirtualizedBodyProps<TData extends RowData> {
 export function DataTableVirtualizedBody<TData extends RowData>({
   children,
   estimateSize = 34,
-  overscan = 20,
+  overscan = 10,
   fixedRowHeight = false,
   className,
   onScroll,

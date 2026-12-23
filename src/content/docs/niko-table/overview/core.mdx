@@ -415,7 +415,7 @@ import {
 
 <DataTable>
   <DataTableVirtualizedHeader />
-  <DataTableVirtualizedBody estimateSize={34} overscan={20}>
+  <DataTableVirtualizedBody estimateSize={34} overscan={10}>
     {/* rows */}
   </DataTableVirtualizedBody>
 </DataTable>
@@ -440,7 +440,7 @@ While `isLoading` is `true` (on `DataTableRoot`), the body hides its rows and sh
 | ------------------- | ------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `children`          | `React.ReactNode`                                       | -       | Child components (VirtualizedSkeleton, VirtualizedEmptyBody).                                                                                                                |
 | `estimateSize`      | `number`                                                | `34`    | Estimated row height in pixels.                                                                                                                                              |
-| `overscan`          | `number`                                                | `20`    | Number of items to render outside visible area.                                                                                                                              |
+| `overscan`          | `number`                                                | `10`    | Rows kept rendered past each edge of the view.                                                                                                                               |
 | `className`         | `string`                                                | -       | Additional CSS classes.                                                                                                                                                      |
 | `onScroll`          | `(event: ScrollEvent) => void`                          | -       | Scroll event handler.                                                                                                                                                        |
 | `onScrolledTop`     | `() => void`                                            | -       | Called when scrolled to top.                                                                                                                                                 |
@@ -710,7 +710,7 @@ import { DataTableRowDndProvider } from "@/components/niko-table/components/data
 | ------------------- | ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
 | `children`          | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`).                                                    |
 | `estimateSize`      | `number`                                        | `34`    | Estimated row height in pixels.                                                                             |
-| `overscan`          | `number`                                        | `20`    | Number of items to render outside visible area.                                                             |
+| `overscan`          | `number`                                        | `10`    | Rows kept rendered past each edge of the view.                                                              |
 | `className`         | `string`                                        | -       | Additional CSS classes.                                                                                     |
 | `onScroll`          | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                                       |
 | `onScrolledTop`     | `() => void`                                    | -       | Called when scrolled to top.                                                                                |
@@ -778,7 +778,7 @@ Virtualized body for **column** drag-and-drop. Each cell follows its column's dr
 | ------------------- | ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
 | `children`          | `React.ReactNode`                               | -       | Child components (e.g. `DataTableVirtualizedEmptyBody`).                                                    |
 | `estimateSize`      | `number`                                        | `34`    | Estimated row height in pixels.                                                                             |
-| `overscan`          | `number`                                        | `20`    | Number of items to render outside visible area.                                                             |
+| `overscan`          | `number`                                        | `10`    | Rows kept rendered past each edge of the view.                                                              |
 | `className`         | `string`                                        | -       | Additional CSS classes.                                                                                     |
 | `onScroll`          | `(event: ScrollEvent) => void`                  | -       | Scroll event handler.                                                                                       |
 | `onScrolledTop`     | `() => void`                                    | -       | Called when scrolled to top.                                                                                |

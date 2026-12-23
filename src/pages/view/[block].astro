@@ -4,11 +4,11 @@
  * iframe (so the desktop / tablet / mobile widths are real viewport widths),
  * and "Open in new tab" links here.
  */
-import "@/styles/global.css"
 import { BlockView } from "@/components/blocks/block-view"
 import { blocks } from "@/data/blocks"
 import LogoMark from "@/components/brand/logo-mark.astro"
 import PostHog from "@/components/posthog.astro"
+import BarePage from "@/components/blocks/bare-page.astro"
 
 export function getStaticPaths() {
   return blocks.map(block => ({ params: { block: block.name }, props: block }))
@@ -17,58 +17,22 @@ export function getStaticPaths() {
 const { name, title } = Astro.props
 ---
 
-<!doctype html>
-<html lang="en" class="bg-background">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>{title} · Niko Table</title>
-    <PostHog />
-    <script is:inline>
-      // Match the docs theme (same key Starlight's ThemeProvider uses).
-      const stored = localStorage.getItem("starlight-theme")
-      const theme =
-        stored === "light" || stored === "dark"
-          ? stored
-          : matchMedia("(prefers-color-scheme: light)").matches
-            ? "light"
-            : "dark"
-      document.documentElement.dataset.theme = theme
-    </script>
-  </head>
-  <body class="bg-background text-foreground antialiased">
-    {/*
-      Padding lives on a wrapper, not <body>: Radix menus lock scroll by
-      overriding body padding, which made the layout jump and misplaced the menu.
-    */}
-    <div class="p-4 md:p-8">
-      <BlockView name={name} client:only="react" />
-    </div>
-    {/* Only on the full page: hidden until the script below sees no parent frame. */}
-    <a
-      id="built-with"
-      href={`https://niko-table.com/blocks/${name}`}
-      hidden
-      class="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-    >
-      <LogoMark size="0.875rem" />
-      Built with Niko Table
-    </a>
-    <script is:inline>
-      if (window.self === window.top) {
-        document.getElementById("built-with").hidden = false
-      }
-    </script>
-    <script is:inline>
-      // When embedded on the block page, size the iframe to the block so it
-      // never scrolls inside the frame (same origin, so frameElement is readable).
-      // `?thumb` = a fixed-size thumbnail on /blocks/: keep the frame's own height.
-      if (window.frameElement && !location.search.includes("thumb")) {
-        new ResizeObserver(([entry]) => {
-          window.frameElement.style.height = `${Math.ceil(entry.borderBoxSize[0].blockSize)}px`
-        }).observe(document.body)
-      }
-    </script>
-  </body>
-</html>
+<BarePage title={title}>
+  <PostHog slot="head" />
+  <BlockView name={name} client:only="react" />
+  {/* Only on the full page: hidden until the script below sees no parent frame. */}
+  <a
+    id="built-with"
+    href={`https://niko-table.com/blocks/${name}`}
+    hidden
+    class="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+  >
+    <LogoMark size="0.875rem" />
+    Built with Niko Table
+  </a>
+  <script is:inline>
+    if (window.self === window.top) {
+      document.getElementById("built-with").hidden = false
+    }
+  </script>
+</BarePage>

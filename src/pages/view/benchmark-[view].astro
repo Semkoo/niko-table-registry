@@ -1,0 +1,16 @@
+---
+/** The table or grid of /benchmark, alone on a bare page (see BenchmarkStage). */
+import { BenchmarkView } from "@/components/benchmark/benchmark-view"
+import { VIEWS, type View } from "@/components/benchmark/steps"
+import BarePage from "@/components/blocks/bare-page.astro"
+
+export function getStaticPaths() {
+  return (Object.keys(VIEWS) as View[]).map(view => ({ params: { view } }))
+}
+
+const view = Astro.params.view as View
+---
+
+<BarePage title={`${VIEWS[view].label} benchmark`}>
+  <BenchmarkView view={view} client:only="react" />
+</BarePage>
