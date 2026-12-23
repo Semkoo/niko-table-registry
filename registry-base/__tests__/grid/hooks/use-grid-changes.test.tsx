@@ -253,3 +253,29 @@ test("undoing a delete while it is saving makes the row a create again", () => {
   )
   expect(result.current.changes.isDirty).toBe(false)
 })
+
+/** A save handler: `changes` is the one from the render that clicked Save. */
+test("reconcile sees what changed during the save, though the handler is older", () => {
+  const { result } = setup([row("r1", "x"), row("r2", "y")], { isEqual: sameA })
+  act(() => result.current.grid.removeRow("r1"))
+  act(() => result.current.grid.setCell("r2", "a", cell("saved")))
+  const { changes } = result.current
+  const sent = changes.getChangeSet()
+
+  // While the request is in flight: type in r2, then bring r1 back.
+  act(() => result.current.grid.setCell("r2", "a", cell("typed-during-save")))
+  act(() => {
+    result.current.grid.undo()
+    result.current.grid.undo()
+    result.current.grid.undo()
+  })
+  act(() => result.current.grid.setCell("r2", "a", cell("typed-during-save")))
+  act(() => changes.reconcile({ succeededIds: ["r1", "r2"], sent }))
+
+  const next = result.current.changes.getChangeSet()
+  expect(next.created.map(r => r.id)).toEqual(["r1"])
+  expect(next.updated.map(r => (r.a as CellState<string>).raw)).toEqual([
+    "typed-during-save",
+  ])
+  expect([...result.current.changes.dirtyRowIds].sort()).toEqual(["r1", "r2"])
+})

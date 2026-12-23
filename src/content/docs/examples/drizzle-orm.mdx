@@ -19,6 +19,9 @@ The client does not change. You replace the example's `MOCK SERVER` section with
 
 The same steps work for the MySQL and SQLite Drizzle dialects. The structure also maps to Prisma or raw SQL.
 
+- MySQL and SQLite have no `ilike`: use `like` and `notLike`.
+- SQLite also needs to be told that `\` escapes: use ``sql`${column} LIKE ${contains(value)} ESCAPE '\\'` `` in place of `like`.
+
 ## Live demo (mocked)
 
 The demo runs this guide's `buildWhere`, `buildOrderBy` and `computeFacets` code as written. It uses a mocked stand-in (about 80 lines) for Drizzle's operators. The stand-in compiles each condition to a predicate **and** SQL text.

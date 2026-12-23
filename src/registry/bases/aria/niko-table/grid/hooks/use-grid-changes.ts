@@ -113,6 +113,10 @@ export function useGridChanges<TRow extends GridRow>(
   const dirtyRef = React.useRef<Set<string>>(null as never)
   const deletedRef = React.useRef<Set<string>>(null as never)
   const seenSeqRef = React.useRef(0)
+  // The grid as it is now. A save handler awaits the server and then calls the
+  // `reconcile` of the render it started in, whose own `grid` is out of date.
+  const gridRef = React.useRef(grid)
+  gridRef.current = grid
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
   if (existingIdsRef.current === null) {
@@ -231,7 +235,7 @@ export function useGridChanges<TRow extends GridRow>(
     const deleted = deletedRef.current
     // O(n) once: index the current rows by id.
     const byId = new Map<string, TRow>()
-    for (const row of grid.rows) byId.set(getRowId(row), row)
+    for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
 
     const created: TRow[] = []
     const updated: TRow[] = []
@@ -256,7 +260,7 @@ export function useGridChanges<TRow extends GridRow>(
       const dirty = dirtyRef.current
       const deleted = deletedRef.current
       const byId = new Map<string, TRow>()
-      for (const row of grid.rows) byId.set(getRowId(row), row)
+      for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
       const sentById = new Map<string, TRow>()
       for (const row of result.sent?.created ?? [])
         sentById.set(getRowId(row), row)
@@ -301,12 +305,12 @@ export function useGridChanges<TRow extends GridRow>(
 
   const reset = React.useCallback(
     (rows?: readonly TRow[]) => {
-      const base = rows ?? grid.rows
+      const base = rows ?? gridRef.current.rows
       existingIdsRef.current = new Set(base.map(r => getRowId(r)))
       baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
       dirtyRef.current = new Set()
       deletedRef.current = new Set()
-      seenSeqRef.current = grid.lastCommit?.seq ?? 0
+      seenSeqRef.current = gridRef.current.lastCommit?.seq ?? 0
       setDirtyRowIds(EMPTY_SET)
       setFailedRowIds(EMPTY_SET)
     },

@@ -72,6 +72,11 @@ function getOrCreateRegex(pattern: string, flags: string): RegExp {
   }
 }
 
+/** `Number()`, but blank text is no number: `Number("  ")` is 0. */
+function toNumber(value: unknown): number {
+  return typeof value === "string" && !value.trim() ? NaN : Number(value)
+}
+
 /** True for a filter rule object (`{ operator, value, ... }`), with or without a value. */
 function isFilterRule(value: unknown): value is ExtendedColumnFilter<RowData> {
   return (
@@ -134,9 +139,7 @@ export const extendedFilter: AnyFilterFn = (
       typeof filterValue[1] === "number"
     ) {
       const [min, max] = filterValue
-      // A blank is empty, not 0.
-      if (typeof cellValue === "string" && !cellValue.trim()) return false
-      const value = Number(cellValue)
+      const value = toNumber(cellValue)
       if (isNaN(value)) return false
       return value >= min && value <= max
     }
@@ -442,7 +445,7 @@ function applyFilterOperator(
       }
       // Numeric comparison - convert both to numbers
       if (typeof cellValue === "number" || typeof filterValue === "number") {
-        const numCell = Number(cellValue)
+        const numCell = toNumber(cellValue)
         const numFilter = Number(filterValue)
         // Check for valid numbers before comparing
         if (!isNaN(numCell) && !isNaN(numFilter)) {
@@ -470,7 +473,7 @@ function applyFilterOperator(
 
     // Numeric operators
     case FILTER_OPERATORS.LT: {
-      const numCell = Number(cellValue)
+      const numCell = toNumber(cellValue)
       const numFilter = Number(filterValue)
       // Check for valid numbers (NaN would make comparison false)
       if (isNaN(numCell) || isNaN(numFilter)) return false
@@ -478,21 +481,21 @@ function applyFilterOperator(
     }
 
     case FILTER_OPERATORS.LTE: {
-      const numCell = Number(cellValue)
+      const numCell = toNumber(cellValue)
       const numFilter = Number(filterValue)
       if (isNaN(numCell) || isNaN(numFilter)) return false
       return numCell <= numFilter
     }
 
     case FILTER_OPERATORS.GT: {
-      const numCell = Number(cellValue)
+      const numCell = toNumber(cellValue)
       const numFilter = Number(filterValue)
       if (isNaN(numCell) || isNaN(numFilter)) return false
       return numCell > numFilter
     }
 
     case FILTER_OPERATORS.GTE: {
-      const numCell = Number(cellValue)
+      const numCell = toNumber(cellValue)
       const numFilter = Number(filterValue)
       if (isNaN(numCell) || isNaN(numFilter)) return false
       return numCell >= numFilter
@@ -501,7 +504,7 @@ function applyFilterOperator(
     case FILTER_OPERATORS.BETWEEN:
       if (Array.isArray(filterValue) && filterValue.length === 2) {
         const [min, max] = filterValue
-        const numValue = Number(cellValue)
+        const numValue = toNumber(cellValue)
         const numMin = Number(min)
         const numMax = Number(max)
         // Validate all numbers are valid
@@ -648,10 +651,10 @@ export const numberRangeFilter: AnyFilterFn = (
   if (Array.isArray(filterValue) && filterValue.length === 2) {
     const [min, max] = filterValue
     const cellValue = row.getValue(columnId)
-    // `Number(null)` and `Number("")` are 0: a blank is in no range.
-    if (cellValue == null || cellValue === "") return false
+    // `Number(null)` is 0: a blank is in no range.
+    if (cellValue == null) return false
     // Float noise (0.1 + 0.2) must not push a value past a slider bound.
-    const value = cleanNumber(Number(cellValue))
+    const value = cleanNumber(toNumber(cellValue))
     if (isNaN(value)) return false
     const numMin = Number(min)
     const numMax = Number(max)
