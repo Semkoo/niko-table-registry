@@ -326,3 +326,33 @@ test("a render React throws away is not read by reconcile", async () => {
   )
   expect(changes.getChangeSet().deleted).toEqual([])
 })
+
+test("reconcile uses the isEqual of the latest render", () => {
+  const initialRows = [row("r1", "a")]
+  const { result, rerender } = renderHook(
+    ({ byValue }: { byValue: boolean }) => {
+      const grid = useDataGrid<GridRow>({
+        columnIds: ["a"],
+        createEmptyRow,
+        initialRows,
+      })
+      const isEqual = (a: GridRow, b: GridRow) =>
+        byValue
+          ? (a.a as CellState<string>).raw === (b.a as CellState<string>).raw
+          : a === b
+      return { grid, changes: useGridChanges(grid, { initialRows, isEqual }) }
+    },
+    { initialProps: { byValue: false } },
+  )
+  act(() => result.current.grid.setCell("r1", "a", cell("x")))
+  const sent = result.current.changes.getChangeSet()
+  // Edited away and back while the save runs: a new row with the same value.
+  act(() => result.current.grid.setCell("r1", "a", cell("y")))
+  act(() => result.current.grid.setCell("r1", "a", cell("x")))
+  // The save handler holds the function of the render it started in.
+  const { reconcile } = result.current.changes
+  rerender({ byValue: true })
+
+  act(() => reconcile({ succeededIds: ["r1"], sent }))
+  expect(result.current.changes.isDirty).toBe(false)
+})

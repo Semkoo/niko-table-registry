@@ -113,13 +113,13 @@ export function useGridChanges<TRow extends GridRow>(
   const dirtyRef = React.useRef<Set<string>>(null as never)
   const deletedRef = React.useRef<Set<string>>(null as never)
   const seenSeqRef = React.useRef(0)
-  // The grid as it is now. A save handler awaits the server and then calls the
-  // `reconcile` of the render it started in, whose own `grid` is out of date.
-  // Written on commit: a render React throws away was never on screen.
-  const gridRef = React.useRef(grid)
+  // The grid and options as they are now. A save handler awaits the server and
+  // then calls the `reconcile` of the render it started in, whose own are out of
+  // date. Written on commit: a render React throws away was never on screen.
+  const latestRef = React.useRef({ grid, getRowId, isEqual })
   React.useLayoutEffect(() => {
-    gridRef.current = grid
-  }, [grid])
+    latestRef.current = { grid, getRowId, isEqual }
+  })
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
   if (existingIdsRef.current === null) {
@@ -233,12 +233,13 @@ export function useGridChanges<TRow extends GridRow>(
   }, [grid.lastCommit])
 
   const getChangeSet = React.useCallback((): GridChangeSet<TRow> => {
+    const { grid, getRowId, isEqual } = latestRef.current
     const existing = existingIdsRef.current
     const baseline = baselineRef.current
     const deleted = deletedRef.current
     // O(n) once: index the current rows by id.
     const byId = new Map<string, TRow>()
-    for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
+    for (const row of grid.rows) byId.set(getRowId(row), row)
 
     const created: TRow[] = []
     const updated: TRow[] = []
@@ -253,72 +254,68 @@ export function useGridChanges<TRow extends GridRow>(
       }
     }
     return { created, updated, deleted: [...deleted] }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads live refs + grid.rows
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads live refs; new per edit, so effects keyed on `changes` rerun
   }, [grid])
 
-  const reconcile = React.useCallback(
-    (result: GridReconcileResult<TRow>) => {
-      const existing = existingIdsRef.current
-      const baseline = baselineRef.current
-      const dirty = dirtyRef.current
-      const deleted = deletedRef.current
-      const byId = new Map<string, TRow>()
-      for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
-      const sentById = new Map<string, TRow>()
-      for (const row of result.sent?.created ?? [])
-        sentById.set(getRowId(row), row)
-      for (const row of result.sent?.updated ?? [])
-        sentById.set(getRowId(row), row)
-      const sentDeleted = new Set(result.sent?.deleted)
+  const reconcile = React.useCallback((result: GridReconcileResult<TRow>) => {
+    const { grid, getRowId, isEqual } = latestRef.current
+    const existing = existingIdsRef.current
+    const baseline = baselineRef.current
+    const dirty = dirtyRef.current
+    const deleted = deletedRef.current
+    const byId = new Map<string, TRow>()
+    for (const row of grid.rows) byId.set(getRowId(row), row)
+    const sentById = new Map<string, TRow>()
+    for (const row of result.sent?.created ?? [])
+      sentById.set(getRowId(row), row)
+    for (const row of result.sent?.updated ?? [])
+      sentById.set(getRowId(row), row)
+    const sentDeleted = new Set(result.sent?.deleted)
 
-      for (const id of result.succeededIds ?? []) {
-        dirty.delete(id)
-        // A row this save sent as a create/update is on the server: if it was
-        // removed meanwhile, that DELETE has not been sent yet.
-        const wasSent = sentById.has(id)
-        if (sentDeleted.has(id) || (deleted.has(id) && !wasSent)) {
-          // A persisted DELETE — drop it from the baseline entirely.
-          deleted.delete(id)
-          existing.delete(id)
-          baseline.delete(id)
-          // Undone while the delete was in flight: the server no longer has
-          // the row but the grid does, so the next save must create it.
-          if (byId.has(id)) dirty.add(id)
-          continue
-        }
-        // Fold the row the server received into the baseline — subsequent
-        // edits to it are UPDATEs. An edit typed while the save was in flight
-        // differs from the sent row, so the row stays dirty for the next save.
-        const row = byId.get(id)
-        const sent = sentById.get(id) ?? row
-        existing.add(id)
-        if (sent) baseline.set(id, sent)
-        if (row && sent && row !== sent && !isEqual(row, sent)) dirty.add(id)
-        if (!row && wasSent) {
-          deleted.add(id)
-          dirty.add(id)
-        }
+    for (const id of result.succeededIds ?? []) {
+      dirty.delete(id)
+      // A row this save sent as a create/update is on the server: if it was
+      // removed meanwhile, that DELETE has not been sent yet.
+      const wasSent = sentById.has(id)
+      if (sentDeleted.has(id) || (deleted.has(id) && !wasSent)) {
+        // A persisted DELETE — drop it from the baseline entirely.
+        deleted.delete(id)
+        existing.delete(id)
+        baseline.delete(id)
+        // Undone while the delete was in flight: the server no longer has
+        // the row but the grid does, so the next save must create it.
+        if (byId.has(id)) dirty.add(id)
+        continue
       }
+      // Fold the row the server received into the baseline — subsequent
+      // edits to it are UPDATEs. An edit typed while the save was in flight
+      // differs from the sent row, so the row stays dirty for the next save.
+      const row = byId.get(id)
+      const sent = sentById.get(id) ?? row
+      existing.add(id)
+      if (sent) baseline.set(id, sent)
+      if (row && sent && row !== sent && !isEqual(row, sent)) dirty.add(id)
+      if (!row && wasSent) {
+        deleted.add(id)
+        dirty.add(id)
+      }
+    }
 
-      setFailedRowIds(new Set(result.failedIds ?? []))
-      setDirtyRowIds(new Set(dirty))
-    },
-    [grid],
-  )
+    setFailedRowIds(new Set(result.failedIds ?? []))
+    setDirtyRowIds(new Set(dirty))
+  }, [])
 
-  const reset = React.useCallback(
-    (rows?: readonly TRow[]) => {
-      const base = rows ?? gridRef.current.rows
-      existingIdsRef.current = new Set(base.map(r => getRowId(r)))
-      baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
-      dirtyRef.current = new Set()
-      deletedRef.current = new Set()
-      seenSeqRef.current = gridRef.current.lastCommit?.seq ?? 0
-      setDirtyRowIds(EMPTY_SET)
-      setFailedRowIds(EMPTY_SET)
-    },
-    [grid],
-  )
+  const reset = React.useCallback((rows?: readonly TRow[]) => {
+    const { grid, getRowId } = latestRef.current
+    const base = rows ?? grid.rows
+    existingIdsRef.current = new Set(base.map(r => getRowId(r)))
+    baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
+    dirtyRef.current = new Set()
+    deletedRef.current = new Set()
+    seenSeqRef.current = grid.lastCommit?.seq ?? 0
+    setDirtyRowIds(EMPTY_SET)
+    setFailedRowIds(EMPTY_SET)
+  }, [])
 
   return React.useMemo(
     () => ({

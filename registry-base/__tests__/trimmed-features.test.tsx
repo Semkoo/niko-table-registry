@@ -5,7 +5,7 @@
  * The React Aria and UI SDK projects run this file too, on their own tree.
  */
 import * as React from "react"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { tableFeatures, useTable } from "@tanstack/react-table"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -23,6 +23,7 @@ import {
   DataTableDndColumnBody,
   DataTableDndHeader,
 } from "@/components/niko-table/core/data-table-column-dnd-structure"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTableDndBody } from "@/components/niko-table/core/data-table-row-dnd-structure"
 import {
@@ -102,6 +103,7 @@ function register(groups: Groups) {
 }
 
 type Row = { id: string; name: string }
+type Table = ReturnType<typeof useDataTable<Row>>["table"]
 const data: Row[] = [
   { id: "1", name: "Ada" },
   { id: "2", name: "Bob" },
@@ -204,6 +206,91 @@ describe.each(Object.entries(SETS))("with %s registered", (_set, groups) => {
       </DataTableRoot>,
     )
     expect(container.textContent!.match(/Nothing here/g)).toHaveLength(2)
+  })
+})
+
+// Each feature does its job when it is the only group registered.
+const ALONE: Record<
+  string,
+  { groups: Groups; use: (table: Table) => void; expected: string[] }
+> = {
+  sorting: {
+    groups: { sortingFeatures },
+    use: table => table.getColumn("name")!.toggleSorting(true),
+    expected: ["Bob", "Ada"],
+  },
+  "column filtering": {
+    groups: { filteringFeatures },
+    use: table => table.getColumn("name")!.setFilterValue("Bob"),
+    expected: ["Bob"],
+  },
+  "global filtering": {
+    groups: { filteringFeatures },
+    use: table => table.setGlobalFilter("Ada"),
+    expected: ["Ada"],
+  },
+  pagination: {
+    groups: { paginationFeatures },
+    use: table => table.setPagination({ pageIndex: 1, pageSize: 1 }),
+    expected: ["Bob"],
+  },
+  expanding: {
+    groups: { expandingFeatures },
+    use: table => table.getRowModel().rows[0]!.toggleExpanded(true),
+    expected: ["Ada", "About Ada", "Bob"],
+  },
+  grouping: {
+    groups: { groupingFeatures },
+    use: table => table.setGrouping(["name"]),
+    expected: ["Ada(1)", "Bob(1)"],
+  },
+}
+
+describe("each feature on its own", () => {
+  let table: Table
+  function Grab() {
+    table = useDataTable<Row>().table
+    return null
+  }
+  function setup(groups: Groups) {
+    register(groups)
+    const { container } = render(
+      <DataTableRoot
+        data={data}
+        columns={columns}
+        getRowCanExpand={() => true}
+        config={{
+          enableSorting: true,
+          enableFilters: true,
+          enablePagination: true,
+          enableRowSelection: true,
+          enableExpanding: true,
+          enableGrouping: true,
+        }}
+      >
+        <Grab />
+        <DataTable>
+          <DataTableHeader />
+          <DataTableBody />
+        </DataTable>
+      </DataTableRoot>,
+    )
+    return () => [...container.querySelectorAll("tbody tr")]
+  }
+
+  it.each(Object.entries(ALONE))("%s works", (_name, feature) => {
+    const rows = setup(feature.groups)
+    act(() => feature.use(table))
+    expect(rows().map(row => row.textContent)).toEqual(feature.expected)
+  })
+
+  it("selection works", () => {
+    const rows = setup({ selectionFeatures })
+    act(() => table.getRowModel().rows[1]!.toggleSelected(true))
+    expect(rows().map(row => row.getAttribute("data-state"))).toEqual([
+      null,
+      "selected",
+    ])
   })
 })
 

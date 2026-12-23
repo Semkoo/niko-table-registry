@@ -148,10 +148,12 @@ export const sortingFeatures = {
   },
 } as const
 
+const expandedRowModel = /* @__PURE__ */ createExpandedRowModel()
+
 /** Row expansion — sub-rows and expanded content. Grouping requires it. */
 export const expandingFeatures = {
   rowExpandingFeature,
-  expandedRowModel: /* @__PURE__ */ createExpandedRowModel(),
+  expandedRowModel,
 } as const
 
 /**
@@ -163,7 +165,9 @@ export const expandingFeatures = {
  * neither.
  */
 export const groupingFeatures = {
-  ...expandingFeatures,
+  // Listed, not `...expandingFeatures`: esbuild keeps a spread it could drop.
+  rowExpandingFeature,
+  expandedRowModel,
   columnGroupingFeature,
   rowAggregationFeature,
   groupedRowModel: /* @__PURE__ */ createGroupedRowModel(),
