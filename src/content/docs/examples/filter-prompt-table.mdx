@@ -4,6 +4,7 @@ description: "Type what you want in plain language and get real filters on a sha
 ---
 
 import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import { FilterPromptAccuracy } from "@/components/markdown/filter-prompt-accuracy"
 
@@ -15,9 +16,17 @@ This is not part of Niko Table's core. No other install adds it, so you only get
 
 <CodePreview demo="niko-table/filter-prompt" />
 
+The next version holds the filter state itself. It lists every filter that is on, says whether the prompt or a person set it, and lets you remove each one:
+
+<CollapsiblePreview>
+  <CodePreview demo="niko-table/filter-prompt-state" />
+</CollapsiblePreview>
+
 ## Introduction
 
 Each request builds on the filters that are already on. Follow up with "also clothing" or "drop the price limit", and only that part changes.
+
+It does not matter who set a filter. Ask the prompt for "electronics", pick a brand in the column header, then ask for "in stock": all three stay on. The prompt, the filter menu and the column headers share one set of filters.
 
 The model never sees your rows. It gets the column names and types, the choices of select columns, the filters that are on, and what the user typed.
 
@@ -56,6 +65,10 @@ To let users download a model too, add this. It brings in the `@mlc-ai/web-llm` 
 Starting fresh? This installs everything the example above uses:
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-filter-prompt @niko-table/data-table-filter-prompt-web-llm @niko-table/data-table-filter-menu @niko-table/data-table-sort-menu @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+
+The controlled example also uses two shadcn components:
+
+<CliCommandCode action="run" command="shadcn@latest add card collapsible" />
 
 > First time using `@niko-table`? See the [Installation Guide](/getting-started/installation#configure-the-registry) to set up the registry.
 
@@ -188,15 +201,73 @@ webLlmModel({
 </TableFilterPromptSetup>
 ```
 
-## Hold the filters yourself
+## Controlled State
 
-Pass `filters` and `onFiltersChange` when your own state or the URL holds the filters, as you do for the [filter menu](/examples/advanced-nuqs-table).
+Hold the filter state yourself to show it, save it or put it in the URL. The table keeps filters in two states, so hold both: filters joined with OR go to `globalFilter`.
+
+```tsx showLineNumbers
+const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+const [globalFilter, setGlobalFilter] = useState<string | object>("")
+
+<DataTableRoot
+  data={data}
+  columns={columns}
+  state={{ columnFilters, globalFilter }}
+  onColumnFiltersChange={setColumnFilters}
+  onGlobalFilterChange={setGlobalFilter}
+>
+  <DataTableFilterPrompt models={models}>
+    <TableFilterPromptInput />
+    <TableFilterPromptStatus />
+  </DataTableFilterPrompt>
+  <DataTableFilterMenu />
+  {/* ...your table */}
+</DataTableRoot>
+```
+
+### Show the filters that are on
+
+`filtersFromTable` gives one list, whichever part of the table set them. `setTableFilters` replaces that list. Use both anywhere inside `DataTableRoot`.
+
+```tsx showLineNumbers
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
+import {
+  filtersFromTable,
+  setTableFilters,
+} from "@/components/niko-table/hooks/use-sync-filters-with-table"
+
+function ActiveFilters() {
+  const { table } = useDataTable<Product>()
+  const filters = filtersFromTable(table)
+
+  return filters.map(filter => (
+    <button
+      key={filter.filterId}
+      onClick={() =>
+        setTableFilters(
+          table,
+          filters.filter(f => f.filterId !== filter.filterId),
+        )
+      }
+    >
+      Remove {filter.id}
+    </button>
+  ))
+}
+```
+
+### Know what the prompt changed
+
+Pass `filters` and `onFiltersChange` to the prompt to handle its changes yourself. The example above uses this to label each filter. It also suits filters that live in the URL, as in the [Advanced Nuqs Table](/examples/advanced-nuqs-table).
 
 ```tsx showLineNumbers
 <DataTableFilterPrompt
   models={models}
   filters={filters}
-  onFiltersChange={setFilters}
+  onFiltersChange={next => {
+    // Only the prompt calls this, never the menu or a column header.
+    setTableFilters(table, next)
+  }}
 >
   <TableFilterPromptInput />
   <TableFilterPromptStatus />

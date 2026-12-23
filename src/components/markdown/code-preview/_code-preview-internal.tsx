@@ -25,6 +25,7 @@ export type Demo =
   | "niko-table/faceted"
   | "niko-table/faceted-state"
   | "niko-table/filter-prompt"
+  | "niko-table/filter-prompt-state"
   | "niko-table/aside"
   | "niko-table/aside-state"
   | "niko-table/advanced-state"

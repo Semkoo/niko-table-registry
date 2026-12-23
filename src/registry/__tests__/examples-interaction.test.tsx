@@ -22,9 +22,11 @@ import SearchExample from "../bases/base/examples/niko-table/search"
 import RowSelectionExample from "../bases/base/examples/niko-table/row-selection"
 import RowExpansionExample from "../bases/base/examples/niko-table/row-expansion"
 import FacetedExample from "../bases/base/examples/niko-table/faceted"
+import FilterPromptStateExample from "../bases/base/examples/niko-table/filter-prompt-state"
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -197,5 +199,68 @@ describe("example interactions", () => {
 
     await user.click(expandButton!)
     expect(document.querySelectorAll("tbody tr").length).toBeGreaterThan(before)
+  })
+})
+
+describe("filter prompt with state", () => {
+  it("stacks filters from the prompt and by hand, and says which is which", async () => {
+    const answers = ["category in Electronics", "inStock = yes"]
+    const asked: string[] = []
+    vi.stubGlobal("LanguageModel", {
+      availability: async () => "available",
+      create: async () => ({
+        clone: async () => ({
+          prompt: async (text: string) => {
+            asked.push(text)
+            return answers[asked.length - 1]
+          },
+          destroy: () => {},
+        }),
+        destroy: () => {},
+      }),
+    })
+    const user = await renderExample(FilterPromptStateExample)
+    const active = () =>
+      within(screen.getByRole("list", { name: "Active filters" }))
+        .getAllByRole("listitem")
+        .map(item => item.textContent)
+    const ask = async (text: string) => {
+      await user.type(
+        screen.getByRole("textbox", { name: /describe the filters/i }),
+        `${text}{Enter}`,
+      )
+      await act(async () => {})
+    }
+
+    await ask("electronics")
+    expect(active()).toEqual(["WhereCategory is ElectronicsPrompt"])
+
+    // By hand, from the column header.
+    const brand = screen.getByRole("columnheader", { name: /^Brand/ })
+    await user.click(
+      within(brand).getByRole("button", { name: "Filter column" }),
+    )
+    await user.click(await screen.findByRole("option", { name: /sony/i }))
+    await user.keyboard("{Escape}")
+    expect(active()).toEqual([
+      "WhereCategory is ElectronicsPrompt",
+      "andBrand has any of SonyBy hand",
+    ])
+
+    // The next request sees both and keeps both.
+    await ask("in stock")
+    expect(asked[1]).toContain("brand in Sony")
+    expect(active()).toEqual([
+      "WhereCategory is ElectronicsPrompt",
+      "andBrand has any of SonyBy hand",
+      "andIn Stock is yesPrompt",
+    ])
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove Category is Electronics" }),
+    )
+    expect(active()).toHaveLength(2)
+    await user.click(screen.getByRole("button", { name: "Clear Filters" }))
+    expect(screen.getByText(/no filters yet/i)).toBeTruthy()
   })
 })
