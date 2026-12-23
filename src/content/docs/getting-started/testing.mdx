@@ -1,0 +1,53 @@
+---
+title: How It Is Tested
+description: "How each Niko Table promise is checked: types, accessibility, phone width, bundle size and speed, on Base UI, Radix UI, React Aria and UI SDK."
+---
+
+The promises on the [home page](/#key-features) have checks behind them. Most run on every change, for all four shadcn/ui bases: Base UI, Radix UI, React Aria and UI SDK. You can read each check, and run it yourself.
+
+See the [latest runs on GitHub](https://github.com/Semkoo/niko-table-registry/actions/workflows/ci.yml).
+
+## What we promise and how we check it
+
+| Promise               | How it is checked                                                                                                                                                                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type-safe             | TypeScript checks every base's code against that base's own shadcn components, in [the build](https://github.com/Semkoo/niko-table-registry/blob/main/package.json).                                                                                                                                           |
+| Accessible            | A browser opens menus and lists and [uses them with the keyboard only](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-a11y.mjs). jsx-a11y also checks the code.                                                                                                                          |
+| Works on a phone      | Every docs page opens [390px wide](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-previews.mjs) and must not scroll sideways.                                                                                                                                                            |
+| Works on every base   | [Every live example and block](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-previews.mjs) runs on all four bases. Its menus open and close, and it logs no errors.                                                                                                                     |
+| Install only you need | Each item [ships every file it imports](https://github.com/Semkoo/niko-table-registry/blob/main/src/registry/__tests__/registry-variants.test.ts), and a table feature you remove [leaves your bundle](https://github.com/Semkoo/niko-table-registry/blob/main/src/registry/__tests__/trimmed-bundle.test.ts). |
+| 1,000,000 rows        | Chromium, Firefox and WebKit (Safari's engine) [scroll to the last row](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-scaled-scroll.mjs) of a million.                                                                                                                                  |
+| Correct results       | Our faster sorting must give [the same rows in the same order](https://github.com/Semkoo/niko-table-registry/blob/main/registry-base/__tests__/lib/row-models.test.ts) as TanStack Table's own.                                                                                                                |
+
+## What we check by hand
+
+These do not run on every change:
+
+- **Speed.** Timing depends on the machine, so we measure on one laptop and publish the [numbers](/getting-started/performance#how-we-measured).
+- **A fresh install.** A [script](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-install-local.mjs) installs every item into a new app on each base and type-checks it.
+
+## What we do not promise
+
+- **No accessibility certificate.** Test complex tables in your own app, with a screen reader.
+- **Phones are simulated.** The tests use a phone-sized browser window, not a real phone.
+- **UI SDK is experimental.** It passes the same tests, but its components still change.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/Semkoo/niko-table-registry.git
+cd niko-table-registry
+pnpm install
+pnpm exec playwright install
+pnpm test
+pnpm build
+pnpm test:previews
+```
+
+To test speed, you do not need to install anything. Press Run on the [Performance page](/getting-started/performance#test-your-own-device).
+
+## Related
+
+- [Performance](/getting-started/performance)
+- [FAQ](/getting-started/faq)
+- [Changelog](/changelog)

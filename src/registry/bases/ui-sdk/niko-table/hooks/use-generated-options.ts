@@ -117,7 +117,7 @@ export function useGeneratedOptions<TData extends RowData>(
   const includeKey = includeColumns?.join(",") ?? ""
   const excludeKey = excludeColumns?.join(",") ?? ""
 
-  // Expensive: walks all columns × all rows (~50-100ms at 1k rows × 5 selects).
+  // Expensive: walks all rows for each select column.
   // Memoize so generation only runs when columns, filters, or config change.
   const optionsByColumn = React.useMemo(() => {
     const result: Record<string, Option[]> = {}

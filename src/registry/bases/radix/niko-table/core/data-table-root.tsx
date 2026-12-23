@@ -415,8 +415,8 @@ function DataTableRootInternal<TData extends RowData>({
     ],
   )
 
-  // Cache once: `detectFeaturesFromChildren` recursively walks the React tree
-  // (50-150ms on deep trees). Children structure is stable post-mount.
+  // Cache once: `detectFeaturesFromChildren` recursively walks the React tree.
+  // Children structure is stable post-mount.
   const detectedFeaturesRef = React.useRef<ReturnType<
     typeof detectFeaturesFromChildren
   > | null>(null)

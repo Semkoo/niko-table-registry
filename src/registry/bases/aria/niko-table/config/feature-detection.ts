@@ -36,7 +36,7 @@ export interface FeatureRequirements {
   pageCount?: number
 }
 
-// Tree-walk detection is 50-150ms; cache by `children` identity. Client-only
+// Walks the whole element tree, so cache by `children` identity. Client-only
 // (SSR cache would mismatch) and skipped when `columns` provided (changes too
 // often). Weak: children hold their props, and a grid's props hold all its rows.
 const detectionCache =

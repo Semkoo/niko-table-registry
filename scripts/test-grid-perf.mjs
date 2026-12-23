@@ -407,33 +407,37 @@ async function measureSearch(page, scope, input, text, check) {
     await page.waitForTimeout(500)
     await input.focus()
     for (const ch of text) {
-      // The letter shows first and the rows follow: time both.
-      const rows = scope.locator("tbody").evaluate(
-        tbody =>
-          new Promise(done => {
-            const from = performance.now()
-            const stop = value => {
-              observer.disconnect()
-              done(value)
-            }
-            const observer = new MutationObserver(() =>
-              requestAnimationFrame(() =>
-                setTimeout(() => stop(performance.now() - from)),
-              ),
-            )
-            observer.observe(tbody, {
-              subtree: true,
-              childList: true,
-              characterData: true,
-            })
-            // A letter that leaves the rows on screen as they were.
-            setTimeout(stop, 10_000, null)
-          }),
-      )
+      // The letter shows first and the rows follow: time both, from the key.
+      const table = scope.locator('[data-slot="table-container"]').first()
+      await table.evaluate(box => {
+        window.__rowsFollow = new Promise(done => {
+          let from
+          addEventListener("keydown", () => (from = performance.now()), {
+            capture: true,
+            once: true,
+          })
+          const stop = value => {
+            observer.disconnect()
+            done(value)
+          }
+          const observer = new MutationObserver(() =>
+            requestAnimationFrame(() =>
+              setTimeout(() => stop(performance.now() - from)),
+            ),
+          )
+          observer.observe(box, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+          })
+          // A letter that leaves the rows on screen as they were.
+          setTimeout(stop, 2_500, null)
+        })
+      })
       const t = await now(page)
       await page.keyboard.type(ch)
       typing.push(await latency(page, ["keydown", "keypress", "input"], t))
-      const ms = await rows
+      const ms = await page.evaluate(() => window.__rowsFollow)
       if (ms !== null) search.push(ms)
     }
     await check()

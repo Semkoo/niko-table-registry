@@ -14,6 +14,8 @@
  *   popup goes), and each popup sits by its trigger at its own width, inside
  *   the viewport (`checkAnchored`); the filter-heavy pages (PHONE_PAGES) are
  *   checked at 390px wide too;
+ * - at 390px wide the page does not scroll sideways (every other docs page is
+ *   checked for this too);
  * - afterwards it still runs that base and shows no fallback note;
  * - the sidebar is scrolled to the current page's link;
  * - on a block page, the screenshot placeholder is gone once the block shows;
@@ -84,6 +86,14 @@ function mdxFiles(dir) {
   })
 }
 
+/** The site path of a docs file. */
+function sitePath(file) {
+  const slug = relative(DOCS, file)
+    .replace(/\.mdx$/, "")
+    .replace(/(^|\/)index$/, "")
+  return slug ? `/${slug}` : "/"
+}
+
 /** Site paths to visit: pages with a CodePreview, the homepage, the blocks. */
 function pages() {
   const docs = mdxFiles(DOCS)
@@ -93,12 +103,7 @@ function pages() {
         readFileSync(path, "utf8").replace(/```[\s\S]*?```/g, ""),
       ),
     )
-    .map(path => {
-      const slug = relative(DOCS, path)
-        .replace(/\.mdx$/, "")
-        .replace(/(^|\/)index$/, "")
-      return slug ? `/${slug}` : "/"
-    })
+    .map(sitePath)
   const blocks = [
     ...readFileSync(join(repo, "src/data/blocks.ts"), "utf8").matchAll(
       /^\s+name: "([a-z-]+)"/gm,
@@ -503,6 +508,25 @@ async function checkSidebar(page) {
   if (hidden) throw new Error("the sidebar does not show the current page")
 }
 
+/** At phone width, the page itself does not scroll sideways. */
+async function checkPhoneWidth(page) {
+  await page.setViewportSize(PHONE)
+  // One frame, so a layout that follows the width has settled.
+  const extra = await page.evaluate(
+    () =>
+      new Promise(done =>
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            const { scrollWidth, clientWidth } = document.documentElement
+            done(scrollWidth - clientWidth)
+          }),
+        ),
+      ),
+  )
+  if (extra > 0)
+    throw new Error(`the page scrolls sideways by ${extra}px on a phone`)
+}
+
 async function visit(browser, baseUrl, path) {
   const context = await browser.newContext({
     viewport: DESKTOP,
@@ -530,18 +554,17 @@ async function visit(browser, baseUrl, path) {
           await exercisePopups(doc, page)
           await checkNoFallback(doc, value)
         }
-        if (PHONE_PAGES.has(path)) {
-          await page.setViewportSize(PHONE)
-          try {
+        try {
+          await checkPhoneWidth(page)
+          if (PHONE_PAGES.has(path))
             for (const doc of await previewDocs(page, path))
               await exercisePopups(doc, page)
-          } catch (error) {
-            throw new Error(`at ${PHONE.width}px: ${error.message}`, {
-              cause: error,
-            })
-          } finally {
-            await page.setViewportSize(DESKTOP)
-          }
+        } catch (error) {
+          throw new Error(`at ${PHONE.width}px: ${error.message}`, {
+            cause: error,
+          })
+        } finally {
+          await page.setViewportSize(DESKTOP)
         }
         // Let effects and late errors settle.
         await page.waitForTimeout(300)
@@ -561,6 +584,30 @@ async function visit(browser, baseUrl, path) {
   return result
 }
 
+/** The phone check for the docs pages without a live preview. */
+async function checkTextPages(browser, baseUrl, only) {
+  const visited = new Set(pages())
+  const list = mdxFiles(DOCS)
+    .map(sitePath)
+    .filter(path => !visited.has(path) && (!only || path.includes(only)))
+  const failures = []
+  const context = await browser.newContext({ viewport: PHONE })
+  const page = await context.newPage()
+  for (const path of list) {
+    try {
+      await page.goto(baseUrl + path, { waitUntil: "load", timeout: TIMEOUT })
+      await checkPhoneWidth(page)
+    } catch (error) {
+      failures.push(`${path}: ${error.message.split("\n")[0]}`)
+    }
+  }
+  await context.close()
+  console.log(
+    `\n${list.length - failures.length}/${list.length} text pages fit a phone`,
+  )
+  return failures
+}
+
 async function main() {
   const only = arg("only")
   const list = pages().filter(path => !only || path.includes(only))
@@ -569,6 +616,7 @@ async function main() {
     : await startPreview()
   let browser
   const results = new Map()
+  let textFailures
   const start = Date.now()
   try {
     // Inside the try: a failed launch still stops `astro preview`.
@@ -582,6 +630,7 @@ async function main() {
         }
       }),
     )
+    textFailures = await checkTextPages(browser, server.url, only)
   } finally {
     await browser?.close()
     server.stop()
@@ -592,7 +641,7 @@ async function main() {
   console.log(
     ["page".padEnd(width), ...BASES.map(b => b.label.padEnd(10))].join("  "),
   )
-  const failures = []
+  const failures = [...textFailures]
   for (const path of list) {
     const row = results.get(path)
     console.log(

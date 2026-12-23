@@ -5,7 +5,7 @@ description: "Benchmark Niko Table and Niko Grid on your own device with up to 1
 
 import { BenchmarkPage } from "@/components/benchmark/benchmark-page"
 
-With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The Niko Table stress test builds 1,000,000 rows in under a second.
+With 1,000,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 16ms on every shadcn/ui base. It saves a cell in about 56ms and sorts a column in about 0.1 seconds. Niko Table sorts the same number of rows in about 50ms.
 
 Test it on your own device below, or skip to [our numbers](#how-we-measured).
 
@@ -40,53 +40,65 @@ Both run the same rows and columns, on the code you install, with search, a face
 - **Build:** the production build of this site (`NODE_ENV=production pnpm build`).
 - **Browser:** headless Chromium, driven by Playwright.
 - **Metric:** time from the input event to the next paint, read with the Event Timing API (the same number as Interaction to Next Paint). The browser reports it in 8ms steps.
-- **Samples:** the median of 5 runs per interaction.
+- **Samples:** the median of 5 runs per interaction, or 3 runs from 500,000 rows up.
+- **Search:** "Letter shows" is when the key you pressed appears. "Rows follow" is when the matching rows are on screen.
+- **Device:** an Apple laptop with 18 processor cores.
 - **Page:** the stress tests on the [home page](/): the Grid tab (Niko Grid) and the Table tab (Niko Table with pagination, filters and search).
 - **Script:** `pnpm test:grid-perf` in the [repository](https://github.com/Semkoo/niko-table-registry). Timing depends on the machine, so treat the numbers as a guide and measure on your own hardware.
 
-## Niko Grid with 500,000 rows
+## Niko Grid, from 500 to 1,000,000 rows
 
-Milliseconds from the input to the next paint. Lower is better.
+Milliseconds from the input to the next paint, on Base UI. Lower is better.
 
-| Base       | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter |
-| ---------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ |
-| Base UI    | 24           | 16         | 232         | 16         | 296        | 440  | 192    |
-| Radix UI   | 16           | 16         | 240         | 16         | 312        | 464  | 248    |
-| React Aria | 24           | 24         | 248         | 32         | 288        | 448  | 208    |
-| UI SDK     | 16           | 16         | 232         | 16         | 304        | 480  | 232    |
+| Rows      | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter | Letter shows | Rows follow a search |
+| --------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ | ------------ | -------------------- |
+| 500       | 16           | under 16   | 16          | 16         | 32         | 64   | 24     | under 16     | 29                   |
+| 10,000    | 16           | under 16   | 16          | 16         | 32         | 64   | 24     | under 16     | 34                   |
+| 100,000   | 16           | under 16   | 16          | 16         | 88         | 72   | 64     | under 16     | 87                   |
+| 500,000   | 16           | under 16   | 32          | 16         | 352        | 96   | 176    | under 16     | 278                  |
+| 1,000,000 | 16           | 16         | 56          | 16         | 752        | 104  | 352    | under 16     | 590                  |
 
-- **Drags** (range select, column resize, column reorder, fill handle) keep 16.7ms frames on every base.
-- **Fill handle release** takes about 250ms, down from 936ms.
-- **Scrollbar thumb drag** still drops frames here. Part of that is this site's own article styles: the [test above](#test-your-own-device) runs without them.
+- **Clicking, typing and ticking a row take the same time at every size.** Only the rows in view are drawn.
+- **The letter comes before the search.** The rows follow, and letters typed close together become one search. Past 500,000 rows, a letter typed while a search is running can wait for it.
+- **Dragging the scrollbar** to the last row is smooth at every size: the slowest frame is usually 17ms, one frame of a 60 Hz screen. A second test counts the work itself: about 5ms per frame at 1,000,000 rows, and a 120 Hz screen allows 8.3ms.
+- **A sort of all-different values takes longer.** The first sort of 1,000,000 different names takes about 1 second. The column in this test has repeated names.
+- **Memory at 1,000,000 rows:** building them takes about 1.1s, and the page uses about 780MB.
 
-## Niko Grid with 1,000,000 rows
+## Niko Grid with 1,000,000 rows, on every base
 
-Same test, median of 5. Building the rows takes about 1.1s and the page uses about 1GB of JavaScript heap.
+| Base       | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter | Letter shows | Rows follow a search |
+| ---------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ | ------------ | -------------------- |
+| Base UI    | 16           | 16         | 56          | 16         | 752        | 104  | 352    | under 16     | 590                  |
+| Radix UI   | 16           | under 16   | 56          | 16         | 824        | 96   | 408    | under 16     | 750                  |
+| React Aria | 16           | 16         | 56          | 16         | 736        | 88   | 384    | under 16     | 720                  |
+| UI SDK     | 16           | under 16   | 48          | 16         | 664        | 112  | 328    | under 16     | 551                  |
 
-| Base       | Click a cell | Start edit | Save a cell | Tick a row | Select all | Sort | Filter | Ctrl+End to the last row |
-| ---------- | ------------ | ---------- | ----------- | ---------- | ---------- | ---- | ------ | ------------------------ |
-| Base UI    | 24           | 16         | 808         | 32         | 712        | 880  | 488    | 96                       |
-| Radix UI   | 16           | 16         | 680         | 16         | 688        | 864  | 448    | 104                      |
-| React Aria | 24           | 24         | 664         | 32         | 688        | 880  | 432    | 120                      |
-| UI SDK     | 16           | 16         | 928         | 24         | 680        | 864  | 424    | 96                       |
+- **Every row is reachable.** On every base, the test drags the scrollbar to the bottom, edits the last row, and presses Ctrl+End and Ctrl+Home. See [how it is tested](/getting-started/testing).
 
-- **Every row is reachable.** The test drags the scrollbar to the bottom and edits the last row, and presses Ctrl+End and Ctrl+Home, on every base.
-- **Scrollbar thumb drag** drops frames the same way it does at 500,000 rows.
+## Niko Table, from 500 to 1,000,000 rows
 
-## Niko Table with 1,000,000 rows
+The same measure, on Base UI, with pagination, filters and search.
 
-Measured on the home page Table tab with Base UI.
+| Rows      | Next page | Sort | Filter | Letter shows | Rows follow a search |
+| --------- | --------- | ---- | ------ | ------------ | -------------------- |
+| 500       | 32        | 24   | 24     | under 16     | 31                   |
+| 10,000    | 32        | 24   | 16     | under 16     | 30                   |
+| 100,000   | 32        | 32   | 24     | under 16     | 60                   |
+| 500,000   | 16        | 32   | 112    | under 16     | 276                  |
+| 1,000,000 | 16        | 48   | 208    | under 16     | 569                  |
 
-| Action                     | Time or size |
-| -------------------------- | ------------ |
-| Build the rows and render  | about 0.8s   |
-| Go to the next page        | 48ms         |
-| Sort a column              | about 140ms  |
-| Pick a faceted filter      | about 320ms  |
-| Search, per keystroke      | about 1s     |
-| JavaScript heap afterwards | about 680MB  |
+- **Memory at 1,000,000 rows:** building them takes about 0.5s, and the page uses about 530MB.
 
-One search over 500,000 rows used to keep about 860MB of memory. It now keeps about 430MB.
+## Niko Table with 1,000,000 rows, on every base
+
+| Base       | Next page | Sort | Filter | Letter shows | Rows follow a search |
+| ---------- | --------- | ---- | ------ | ------------ | -------------------- |
+| Base UI    | 16        | 48   | 208    | under 16     | 569                  |
+| Radix UI   | 32        | 48   | 264    | under 16     | 598                  |
+| React Aria | 24        | 56   | 392    | under 16     | 586                  |
+| UI SDK     | 24        | 48   | 208    | under 16     | 625                  |
+
+- **React Aria's filter is slower here.** The table filter takes about twice as long as on Base UI from 500,000 rows up. Smaller tables show no difference.
 
 ## How Niko Grid scrolls past 1,000,000 rows
 
@@ -96,11 +108,14 @@ Browsers cap the height of one element: about 33.5 million pixels in Chrome and 
 
 - **Virtual scrolling.** Only the rows in view, and 10 past each edge, are in the DOM. See the [Virtualization Table](/examples/virtualization-table).
 - **Row ids, not row positions.** Moving the selection re-renders only the cells whose focus changed.
+- **Only what changed is redone.** An edit rebuilds the row it touched, not every row. A sort reads each different value once, and keeps the order for next time. Your data stays a plain array. See [faster rows on big tables](/niko-table/overview/lib#faster-rows-on-big-tables).
+- **Letters first.** The search box shows what you type before it searches.
 - **Deferred counts.** Faceted filter counts update right after the table paints, so they never hold up an edit, a search or a filter pick.
 - **Opt-in features.** A Niko Grid feature you do not mount adds no event listeners.
 
 ## Related
 
+- [How it is tested](/getting-started/testing)
 - [Table or Grid?](/getting-started/table-or-grid)
 - [FAQ](/getting-started/faq)
 - [Changelog](/changelog)
