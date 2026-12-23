@@ -461,8 +461,21 @@ function FeedbackForm({ message }: { message: ChatMessage }) {
   )
 }
 
+/** A quiet line that opens what is under it. Goes in a Collapsible. */
+export function DisclosureTrigger({ children }: { children: React.ReactNode }) {
+  return (
+    <CollapsibleTrigger className="group -ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-left text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+      <ChevronRightIcon
+        className="size-4 shrink-0 transition-transform group-aria-expanded:rotate-90 motion-reduce:transition-none"
+        aria-hidden
+      />
+      <span>{children}</span>
+    </CollapsibleTrigger>
+  )
+}
+
 /** The test results, with how they were made one tap away. */
-function AccuracyCard() {
+export function AccuracyCard() {
   return (
     <section
       className="flex min-w-0 flex-col items-start gap-2"
@@ -472,13 +485,7 @@ function AccuracyCard() {
         <FilterPromptAccuracy />
       </div>
       <Collapsible className="w-full">
-        <CollapsibleTrigger className="group -ml-1 flex items-center gap-1 rounded-md px-1 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-          <ChevronRightIcon
-            className="size-4 transition-transform group-aria-expanded:rotate-90 motion-reduce:transition-none"
-            aria-hidden
-          />
-          How we tested
-        </CollapsibleTrigger>
+        <DisclosureTrigger>How we tested</DisclosureTrigger>
         <CollapsibleContent>
           <ul className="list-disc space-y-1 pt-1 pl-6 text-muted-foreground">
             <li>

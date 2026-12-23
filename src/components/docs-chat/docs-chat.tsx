@@ -11,6 +11,7 @@ import {
 import { ArrowUpIcon, CornerDownRightIcon, SquareIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import {
   InputGroup,
@@ -20,6 +21,8 @@ import {
 } from "@/components/ui/input-group"
 import { Progress } from "@/components/ui/progress"
 import {
+  AccuracyCard,
+  DisclosureTrigger,
   CopyPromptButton,
   MessageItem,
 } from "@/components/docs-chat/message-view"
@@ -32,6 +35,7 @@ import {
   type Engine,
 } from "@/lib/docs-chat/engine"
 import { GITHUB_REPO_URL } from "@/data/env"
+import { filterPromptAccuracy as accuracy } from "@/data/filter-prompt-accuracy"
 import { captureEvent } from "@/lib/analytics"
 import { answerEvent, type Outcome } from "@/lib/docs-chat/answer-event"
 import { feedbackReply } from "@/lib/docs-chat/feedback"
@@ -62,8 +66,8 @@ import {
  *
  *   <DocsChat>
  *     <ChatLoading /> <ChatMessages /> <ChatFollowUps />
- *     <ChatForm /> <ChatStarters /> <ChatModelNotice />
- *     <ChatDocsSearch /> <ChatAccuracyStarter />   (when the model cannot run)
+ *     <ChatForm /> <ChatStarters /> <ChatAccuracy /> <ChatModelNotice />
+ *     <ChatDocsSearch /> <ChatAccuracy />   (when the model cannot run)
  *   </DocsChat>
  *
  * Each piece reads the shared state from context.
@@ -502,43 +506,44 @@ export function ChatLoading() {
   )
 }
 
-function Starter({ question }: { question: string }) {
-  const { ask, busy } = useChat()
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      disabled={busy}
-      onClick={() => ask(question)}
-      className="h-auto rounded-full px-3 py-1.5 text-left whitespace-normal"
-    >
-      {question}
-    </Button>
-  )
-}
-
 export function ChatStarters() {
-  const { messages } = useChat()
+  const { ask, busy, messages } = useChat()
   if (messages.length) return null
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Starter questions">
-      {[...STARTERS, ACCURACY_QUESTION].map(q => (
+      {STARTERS.map(q => (
         <li key={q}>
-          <Starter question={q} />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={() => ask(q)}
+            className="h-auto rounded-full px-3 py-1.5 text-left whitespace-normal"
+          >
+            {q}
+          </Button>
         </li>
       ))}
     </ul>
   )
 }
 
-/** The one starter that needs no model, for devices that cannot run it. */
-export function ChatAccuracyStarter() {
+/** Which model sets filters best, one closed line until opened. Needs no model, so every device gets it. */
+export function ChatAccuracy() {
   const { messages } = useChat()
   if (messages.length) return null
+  const [best] = accuracy.models
   return (
-    <div>
-      <Starter question={ACCURACY_QUESTION} />
-    </div>
+    <Collapsible>
+      <DisclosureTrigger>
+        Best for AI filters:{" "}
+        <span className="font-medium text-foreground">{best.name}</span>,{" "}
+        {best.requests} of {accuracy.requests} right
+      </DisclosureTrigger>
+      <CollapsibleContent className="pt-2">
+        <AccuracyCard />
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 
