@@ -9,6 +9,7 @@ import {
   ChatWhen,
   DocsChat,
 } from "@/components/docs-chat/docs-chat"
+import { ModelScores } from "@/components/docs-chat/model-scores"
 
 export function AskPage() {
   return (
@@ -24,6 +25,7 @@ export function AskPage() {
           <ChatForm />
           <ChatStarters />
           <ChatModelNotice />
+          <ModelScores />
           <p className="text-xs text-muted-foreground">
             An in-browser model can be wrong. Check the docs before you ship.
           </p>
