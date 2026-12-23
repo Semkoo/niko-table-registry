@@ -222,3 +222,41 @@ describe("blank values are not 0 (#500)", () => {
     expect(run(numberRangeFilter, "0", [0, 50])).toBe(true)
   })
 })
+
+describe("NEQ is the opposite of EQ", () => {
+  it.each([
+    [true, "true"],
+    [true, "false"],
+    [false, "false"],
+    ["true", true],
+    [5, "5"],
+    [5, "6"],
+    ["Nike", "nike"],
+    [new Date(2026, 0, 2, 9), String(new Date(2026, 0, 2).getTime())],
+  ])("cell %s, value %s", (cell, value) => {
+    const eq = run(extendedFilter, cell, rule(FILTER_OPERATORS.EQ, value))
+    const neq = run(extendedFilter, cell, rule(FILTER_OPERATORS.NEQ, value))
+    expect(neq).toBe(!eq)
+  })
+})
+
+describe.each(["", "  "])("a blank cell %j is not 0", cell => {
+  it("in a range", () => {
+    expect(run(extendedFilter, cell, [0, 10])).toBe(false)
+    expect(run(numberRangeFilter, cell, [0, 10])).toBe(false)
+    expect(run(extendedFilter, "0", [0, 10])).toBe(true)
+  })
+
+  it.each([
+    [FILTER_OPERATORS.BETWEEN, ["0", "10"]],
+    [FILTER_OPERATORS.LT, "5"],
+    [FILTER_OPERATORS.LTE, "5"],
+    [FILTER_OPERATORS.GT, "-5"],
+    [FILTER_OPERATORS.GTE, "0"],
+    [FILTER_OPERATORS.EQ, 0],
+  ])("with %s", (operator, value) => {
+    const filter = rule(operator, value, "number")
+    expect(run(extendedFilter, cell, filter)).toBe(false)
+    expect(run(extendedFilter, "0", filter)).toBe(true)
+  })
+})

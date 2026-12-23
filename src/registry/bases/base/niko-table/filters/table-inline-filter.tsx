@@ -202,8 +202,13 @@ export function TableInline<TData extends RowData>({
         joinOperator: JOIN_OPERATORS.AND, // Default to AND for new filters
       }
 
-      // Use current filter length as index to ensure unique IDs
-      const newFilterIndex = filters.length
+      // The first free index: after a removal, the length can name a live filter
+      let newFilterIndex = filters.length
+      const isTaken = (filterId: string) =>
+        filters.some(filter => filter.filterId === filterId)
+      while (isTaken(createFilterId(filterWithoutId, newFilterIndex))) {
+        newFilterIndex++
+      }
 
       const newFilter: ExtendedColumnFilter<TData> = {
         ...filterWithoutId,
@@ -859,7 +864,7 @@ function onFilterInputRender<TData extends RowData>({
         <Select
           open={showValueSelector}
           onOpenChange={setShowValueSelector}
-          value={typeof filter.value === "string" ? filter.value : "true"}
+          value={String(filter.value ?? "")}
           onValueChange={(value: string | null) =>
             // The value type allows null (Base UI); skip null and empty
             value && onFilterUpdate(filter.filterId, { value })
@@ -873,7 +878,7 @@ function onFilterInputRender<TData extends RowData>({
             aria-controls={inputListboxId}
             className="rounded-none bg-transparent px-1.5 py-0.5 [&_svg]:hidden"
           >
-            <SelectValue placeholder={filter.value ? "True" : "False"} />
+            <SelectValue placeholder="Select a value..." />
           </SelectTrigger>
           <SelectContent id={inputListboxId}>
             {dataTableConfig.booleanValues.map(option => (

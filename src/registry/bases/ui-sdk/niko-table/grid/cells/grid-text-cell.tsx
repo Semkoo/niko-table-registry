@@ -172,6 +172,9 @@ function GridTextEditor({
         onEditingChange(false)
       }}
       onKeyDown={e => {
+        // Keys that confirm IME text (Japanese, Chinese, …) are not ours.
+        // Safari sends that Enter after the composition ends, as keyCode 229.
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return
         // Commit the current value, close the editor, and move the focus.
         const commitAndMove = (dRow: number, dCol: number) => {
           commitDraft(e.currentTarget.value)

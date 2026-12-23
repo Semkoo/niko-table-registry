@@ -72,9 +72,11 @@ export interface GridReconcileResult<TRow extends GridRow = GridRow> {
    * The change set this save sent (what `getChangeSet()` returned for it).
    * Succeeded rows are baselined to these versions, so an edit made while the
    * save was in flight stays dirty. Without it, the row as it is now is
-   * baselined and such an edit reads as saved.
+   * baselined and such an edit reads as saved. A row in `deleted` that was
+   * brought back meanwhile (undo) becomes a create.
    */
-  sent?: Pick<GridChangeSet<TRow>, "created" | "updated">
+  sent?: Pick<GridChangeSet<TRow>, "created" | "updated"> &
+    Partial<Pick<GridChangeSet<TRow>, "deleted">>
   // NB: client→server id remapping for created rows (rename the grid row under
   // its DB id) is intentionally NOT in v1 — no current consumer needs it
   // (imports create-then-close), and renaming a row id in an uncontrolled grid
@@ -111,6 +113,10 @@ export function useGridChanges<TRow extends GridRow>(
   const dirtyRef = React.useRef<Set<string>>(null as never)
   const deletedRef = React.useRef<Set<string>>(null as never)
   const seenSeqRef = React.useRef(0)
+  // The grid as it is now. A save handler awaits the server and then calls the
+  // `reconcile` of the render it started in, whose own `grid` is out of date.
+  const gridRef = React.useRef(grid)
+  gridRef.current = grid
 
   // Lazy one-time init from `initialRows` (the baseline). `reset()` re-bases.
   if (existingIdsRef.current === null) {
@@ -229,7 +235,7 @@ export function useGridChanges<TRow extends GridRow>(
     const deleted = deletedRef.current
     // O(n) once: index the current rows by id.
     const byId = new Map<string, TRow>()
-    for (const row of grid.rows) byId.set(getRowId(row), row)
+    for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
 
     const created: TRow[] = []
     const updated: TRow[] = []
@@ -254,23 +260,27 @@ export function useGridChanges<TRow extends GridRow>(
       const dirty = dirtyRef.current
       const deleted = deletedRef.current
       const byId = new Map<string, TRow>()
-      for (const row of grid.rows) byId.set(getRowId(row), row)
+      for (const row of gridRef.current.rows) byId.set(getRowId(row), row)
       const sentById = new Map<string, TRow>()
       for (const row of result.sent?.created ?? [])
         sentById.set(getRowId(row), row)
       for (const row of result.sent?.updated ?? [])
         sentById.set(getRowId(row), row)
+      const sentDeleted = new Set(result.sent?.deleted)
 
       for (const id of result.succeededIds ?? []) {
         dirty.delete(id)
         // A row this save sent as a create/update is on the server: if it was
         // removed meanwhile, that DELETE has not been sent yet.
         const wasSent = sentById.has(id)
-        if (deleted.has(id) && !wasSent) {
+        if (sentDeleted.has(id) || (deleted.has(id) && !wasSent)) {
           // A persisted DELETE — drop it from the baseline entirely.
           deleted.delete(id)
           existing.delete(id)
           baseline.delete(id)
+          // Undone while the delete was in flight: the server no longer has
+          // the row but the grid does, so the next save must create it.
+          if (byId.has(id)) dirty.add(id)
           continue
         }
         // Fold the row the server received into the baseline — subsequent
@@ -295,12 +305,12 @@ export function useGridChanges<TRow extends GridRow>(
 
   const reset = React.useCallback(
     (rows?: readonly TRow[]) => {
-      const base = rows ?? grid.rows
+      const base = rows ?? gridRef.current.rows
       existingIdsRef.current = new Set(base.map(r => getRowId(r)))
       baselineRef.current = new Map(base.map(r => [getRowId(r), r]))
       dirtyRef.current = new Set()
       deletedRef.current = new Set()
-      seenSeqRef.current = grid.lastCommit?.seq ?? 0
+      seenSeqRef.current = gridRef.current.lastCommit?.seq ?? 0
       setDirtyRowIds(EMPTY_SET)
       setFailedRowIds(EMPTY_SET)
     },

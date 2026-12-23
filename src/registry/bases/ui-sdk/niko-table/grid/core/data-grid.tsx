@@ -177,8 +177,13 @@ export function DataGrid<TRow extends GridRow>({
       const scrollEl = wrapper?.querySelector<HTMLElement>(
         '[data-slot="table-container"]',
       )
+      // Row ids are the caller's: escape the two characters special in quotes.
+      const cellKey = `${focusedCell.rowId}:${focusedCell.columnId}`.replace(
+        /["\\]/g,
+        "\\$&",
+      )
       const cellEl = wrapper?.querySelector<HTMLElement>(
-        `[data-cell="${focusedCell.rowId}:${focusedCell.columnId}"]`,
+        `[data-cell="${cellKey}"]`,
       )
       if (!scrollEl || !cellEl) return
       const cont = scrollEl.getBoundingClientRect()

@@ -208,8 +208,13 @@ export function TableInline<TData extends RowData>({
         joinOperator: JOIN_OPERATORS.AND, // Default to AND for new filters
       }
 
-      // Use current filter length as index to ensure unique IDs
-      const newFilterIndex = filters.length
+      // The first free index: after a removal, the length can name a live filter
+      let newFilterIndex = filters.length
+      const isTaken = (filterId: string) =>
+        filters.some(filter => filter.filterId === filterId)
+      while (isTaken(createFilterId(filterWithoutId, newFilterIndex))) {
+        newFilterIndex++
+      }
 
       const newFilter: ExtendedColumnFilter<TData> = {
         ...filterWithoutId,
@@ -902,7 +907,7 @@ function onFilterInputRender<TData extends RowData>({
           aria-label={`${column.columnDef.meta?.label} boolean filter`}
           isOpen={showValueSelector}
           onOpenChange={setShowValueSelector}
-          value={typeof filter.value === "string" ? filter.value : "true"}
+          value={String(filter.value ?? "")}
           onChange={key =>
             // The key is null when nothing is selected; skip null and empty
             key && onFilterUpdate(filter.filterId, { value: String(key) })
@@ -914,11 +919,7 @@ function onFilterInputRender<TData extends RowData>({
           >
             <SelectValue>
               {({ isPlaceholder, defaultChildren }) =>
-                isPlaceholder
-                  ? filter.value
-                    ? "True"
-                    : "False"
-                  : defaultChildren
+                isPlaceholder ? "Select a value..." : defaultChildren
               }
             </SelectValue>
           </SelectTrigger>
