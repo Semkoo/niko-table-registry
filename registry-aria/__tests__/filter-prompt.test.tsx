@@ -470,6 +470,26 @@ describe("a table whose parent holds the filters", () => {
     expect(screen.getByRole<HTMLInputElement>("textbox").value).toBe("cheap")
   })
 
+  it("puts the filters back when the table took only half a change", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    // Only the column filters are held: OR rows go to the global filter.
+    render(
+      <Held
+        models={[fake(["brand in Nike or price > 500", "clear\nprice < 100"])]}
+      />,
+    )
+    await askHeld()
+    await waitFor(() => expect(shown()).toBe("Shoe,Phone"))
+    await askHeld()
+    await waitFor(
+      () => expect(status()).toContain("does not let its filters"),
+      {
+        timeout: 4000,
+      },
+    )
+    expect(shown()).toBe("Shoe,Phone")
+  })
+
   it("waits for a parent that passes the change back later", async () => {
     render(
       <Held models={[model()]} onChange={set => void setTimeout(set, 150)} />,

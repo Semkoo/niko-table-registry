@@ -165,18 +165,17 @@ function readOtherFilters<TData extends RowData>(
 const WRITE_TIMEOUT = 2000
 
 /**
- * Did the table take a write? One with `state.columnFilters` and no
- * `onColumnFiltersChange` never does, and it does not say so.
+ * Does the table hold these filters now? One with `state.columnFilters` and no
+ * `onColumnFiltersChange` keeps its own, and it does not say so.
  */
-async function hasChanged<TData extends RowData>(
+async function tookFilters<TData extends RowData>(
   read: () => DataTableInstance<TData>,
-  before: DataTableInstance<TData>,
+  filters: ExtendedColumnFilter<TData>[],
 ) {
-  const keyOf = ({ state }: DataTableInstance<TData>) =>
-    JSON.stringify([state.columnFilters, state.globalFilter])
-  const old = keyOf(before)
+  // Rows still waiting for a value never reach the table.
+  const wanted = filtersKey(getValidFilters(filters))
   const end = Date.now() + WRITE_TIMEOUT
-  while (keyOf(read()) === old) {
+  while (filtersKey(filtersFromTable(read())) !== wanted) {
     if (Date.now() >= end) return false
     await new Promise(resolve => setTimeout(resolve, 20))
   }
@@ -417,8 +416,15 @@ export function useFilterPrompt<TData extends RowData>({
         else {
           // At once, so the check below seldom has to wait.
           flushSync(() => setTableFilters(table, result.filters))
-          if (!(await hasChanged(() => latest.current.table, table)))
+          if (
+            !(await tookFilters(() => latest.current.table, result.filters))
+          ) {
+            // It may have taken half: the column filters and the OR rows are
+            // two states, and a parent can hold just one of them.
+            latest.current.table.setColumnFilters(columnFilters)
+            latest.current.table.setGlobalFilter(globalFilter)
             throw new Error("This table does not let its filters change.")
+          }
         }
         const { added, removed } = diffFilters(before, result.filters)
         finish({
