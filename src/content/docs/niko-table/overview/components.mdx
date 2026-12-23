@@ -1387,8 +1387,6 @@ function PlayerRowMenu({ onView, onRemove }: PlayerRowMenuProps) {
   )
 }
 
-const rowMenu = <PlayerRowMenu onView={onView} onRemove={onRemove} />
-
 // In the actions column
 const actionsColumn: DataTableColumnDef<Player> = {
   id: "actions",
@@ -1401,7 +1399,7 @@ const actionsColumn: DataTableColumnDef<Player> = {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DataTableRowMenuScope row={row.original} surface="dropdown">
-          {rowMenu}
+          <PlayerRowMenu onView={onView} onRemove={onRemove} />
         </DataTableRowMenuScope>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -1412,7 +1410,7 @@ const actionsColumn: DataTableColumnDef<Player> = {
 function PlayersBody() {
   return (
     <DataTableBody>
-      <DataTableRowContextMenuSlot>{rowMenu}</DataTableRowContextMenuSlot>
+      <DataTableRowContextMenuSlot><PlayerRowMenu onView={onView} onRemove={onRemove} /></DataTableRowContextMenuSlot>
     </DataTableBody>
   )
 }
@@ -1481,15 +1479,15 @@ Adds a right-click menu to every row of a body. It renders nothing itself: the b
 ```tsx showLineNumbers
 <DataTableVirtualizedBody estimateSize={44}>
   <DataTableRowContextMenuSlot enabledFor={player => !player.isLocked}>
-    {rowMenu}
+    <PlayerRowMenu onView={onView} onRemove={onRemove} />
   </DataTableRowContextMenuSlot>
 </DataTableVirtualizedBody>
 ```
 
-| Name         | Type                                                   | Default | Description                                                                                         |
-| ------------ | ------------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
-| `children`   | `React.ReactNode \| ((row: TData) => React.ReactNode)` | -       | The menu (required). A function of the row also works.                                              |
-| `enabledFor` | `(row: TData) => boolean`                              | -       | Return `false` to give a row no menu. To hide the menu for the whole table, do not render the slot. |
+| Name         | Type                      | Default | Description                                                                                         |
+| ------------ | ------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `children`   | `React.ReactNode`         | -       | The menu (required). It reads its row with `useDataTableRow()`.                                     |
+| `enabledFor` | `(row: TData) => boolean` | -       | Return `false` to give a row no menu. To hide the menu for the whole table, do not render the slot. |
 
 The right-click menu code loads with this piece, so a table without it does not download it.
 
@@ -1505,7 +1503,7 @@ Adds a right-click menu to one element. The bodies use it for each row. Use it y
 import { DataTableRowContextMenu } from "@/components/niko-table/components/data-table-row-context-menu"
 
 <DataTableRowContextMenu row={player} trigger={<PlayerCard player={player} />}>
-  {rowMenu}
+  <PlayerRowMenu onView={onView} onRemove={onRemove} />
 </DataTableRowContextMenu>
 ```
 

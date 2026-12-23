@@ -71,9 +71,8 @@ function resolveMenu<TData extends RowData>(
   row: TData,
 ): React.ReactNode {
   if (!slot) return null
-  const { children: menu, enabledFor } = slot.props
-  if (enabledFor && !enabledFor(row)) return null
-  return typeof menu === "function" ? menu(row) : menu
+  const { children, enabledFor } = slot.props
+  return enabledFor && !enabledFor(row) ? null : children
 }
 
 function LatestRowMenu<TData extends RowData>({

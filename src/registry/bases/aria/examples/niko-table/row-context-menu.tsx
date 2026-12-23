@@ -77,9 +77,6 @@ export default function RowContextMenuExample() {
     [],
   )
 
-  // Declared once — dropped into BOTH the kebab cell and the body's slot.
-  const rowMenu = <PlayerRowMenu onView={onView} onRemove={onRemove} />
-
   const columns = React.useMemo<DataTableColumnDef<Player>[]>(
     () => [
       {
@@ -133,7 +130,7 @@ export default function RowContextMenuExample() {
               <DropdownMenu placement="bottom end">
                 {/* Same menu as right-click, rendered as a dropdown. */}
                 <DataTableRowMenuScope row={row.original} surface="dropdown">
-                  {rowMenu}
+                  <PlayerRowMenu onView={onView} onRemove={onRemove} />
                 </DataTableRowMenuScope>
               </DropdownMenu>
             </DropdownMenuTrigger>
@@ -141,7 +138,7 @@ export default function RowContextMenuExample() {
         ),
       },
     ],
-    [rowMenu],
+    [onView, onRemove],
   )
 
   return (
@@ -152,7 +149,9 @@ export default function RowContextMenuExample() {
           <DataTableHeader />
           <DataTableBody>
             {/* Same menu as the ⋯ dropdown, rendered on right-click. */}
-            <DataTableRowContextMenuSlot>{rowMenu}</DataTableRowContextMenuSlot>
+            <DataTableRowContextMenuSlot>
+              <PlayerRowMenu onView={onView} onRemove={onRemove} />
+            </DataTableRowContextMenuSlot>
           </DataTableBody>
         </DataTable>
       </div>

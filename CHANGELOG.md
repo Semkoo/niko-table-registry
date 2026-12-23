@@ -375,7 +375,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **`renderRowContextMenu` body prop** (breaking) — gone from all six bodies: it forced every body to import the context-menu shell. Nest `<DataTableRowContextMenuSlot>{row => …}</DataTableRowContextMenuSlot>` instead. `useResolvedRowContextMenuRenderer` is replaced by `useRowContextMenu` (`hooks/use-row-context-menu.tsx`).
+- **`renderRowContextMenu` body prop** (breaking) — gone from all six bodies: it forced every body to import the context-menu shell. Nest `<DataTableRowContextMenuSlot><MyMenu /></DataTableRowContextMenuSlot>` instead; `MyMenu` reads its row with `useDataTableRow()`. `useResolvedRowContextMenuRenderer` is replaced by `useRowContextMenu` (`hooks/use-row-context-menu.tsx`).
+- **BREAKING: function children on `DataTableRowContextMenuSlot`** — `children` is `React.ReactNode` only (was also `(row) => ReactNode`), so there is one way to write a row menu: a component that reads its row with `useDataTableRow()`. A function that returned `null` for some rows becomes `enabledFor`. The `row-context-menu` example and docs nest `<PlayerRowMenu … />` directly on both surfaces; the example's `rowMenu` const was a new element each render, so its memoized columns were rebuilt every time.
 - **BREAKING: `useGridCell` and `GridCellRender`** removed from `grid/core/data-grid-context.tsx`; nothing in the repo, docs or registry used them. (#303)
 - **Docs: "Open in v0" button** on example previews. The Preview / Code switch is now a compact pill with icons instead of a full-width bar.
 - **`data-table-dnd-structure.tsx` / `data-table-virtualized-dnd-structure.tsx`** — no re-export shims. Import the axis files above instead.

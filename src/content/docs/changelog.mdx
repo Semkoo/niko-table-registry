@@ -101,9 +101,13 @@ The short version of each release. For every technical detail, see the [full cha
 ### Removed
 
 - **The `renderRowContextMenu` prop on table bodies.** This is a breaking change if you use it.
-  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead. It takes the same function as its child.
+  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead, with your menu component inside it.
+  - The menu component reads its row with `useDataTableRow()`. See the [row context menu example](/examples/row-context-menu-table).
   - If you call `useResolvedRowContextMenuRenderer`, rename it to `useRowContextMenu`. It takes only `children` and returns `has` and `wrap`.
   - Update all your Niko Table items together, in one command.
+- **A function inside `DataTableRowContextMenuSlot`.** This is a breaking change if you use one.
+  - Change `{row => <MyMenu row={row} />}` to `<MyMenu />`, and read the row in `MyMenu` with `useDataTableRow()`.
+  - To give some rows no menu, use [`enabledFor`](/examples/row-context-menu-table#per-row-opt-out).
 - **Two unused Niko Grid helpers.** This is a breaking change if you import them. `useGridCell` and `GridCellRender` are gone from the grid context. Read the cell from the row in your own cell component instead.
 
 ### Fixed
