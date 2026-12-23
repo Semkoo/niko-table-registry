@@ -1,7 +1,8 @@
 /**
  * How well each model answers questions about Niko Table through the /ask
- * pipeline (router, prompt and settings), measured in December 2026. Every
- * model gets the same questions and rules; update every row together.
+ * pipeline (router, prompt and settings), measured in December 2026, before the
+ * docs search learned to skip filler words. Every model gets the same questions
+ * and rules; update every row together.
  */
 export const askAiScores = {
   questions: 30,

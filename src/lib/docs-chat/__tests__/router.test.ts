@@ -295,3 +295,26 @@ it.each([
 ])("picks the skill: %s", (q, skill) => {
   expect(router.route(q).skill).toBe(skill)
 })
+
+it.each([
+  ["How do I add pagination to my table?", /DataTablePagination/],
+  ["How do I make columns resizable?", /DataTableColumnResize/],
+  ["How do I add a sort menu to the toolbar?", /DataTableSortMenu/],
+  ["How do I show 100000 rows without lag?", /DataTableVirtualized/],
+  ["How do I validate cells in the grid?", /validation/i],
+  ["How do I save only the edited rows from the grid?", /useGridChanges/],
+  ["Can users paste from Excel into the grid?", /paste/i],
+  ["Can I nest rows inside other rows?", /subRows/i],
+])("gives the model the docs with the answer: %s", (question, answer) => {
+  expect(router.route(question).user.split("QUESTION:")[0]).toMatch(answer)
+})
+
+it("shows the example of the page that answers best", () => {
+  expect(
+    router.route("How do I expand a row to show details?").example?.demo,
+  ).toBe("niko-table/row-expansion")
+})
+
+it("finds pages by a word every object has", () => {
+  expect(() => router.route("constructor toString")).not.toThrow()
+})
