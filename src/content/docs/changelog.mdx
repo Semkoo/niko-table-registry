@@ -100,6 +100,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Removed
 
+- **The `renderRowContextMenu` prop on table bodies.** This is a breaking change if you use it.
+  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead. It takes the same function as its child.
+  - Update all your Niko Table items together, in one command.
 - **Two unused Niko Grid helpers.** This is a breaking change if you import them. `useGridCell` and `GridCellRender` are gone from the grid context. Read the cell from the row in your own cell component instead.
 
 ### Fixed
@@ -308,6 +311,9 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Faster
 
+- **Smaller tables.** A table without a [right-click row menu](/examples/row-context-menu-table) no longer downloads the menu's code.
+  - A basic table is 16 to 56 KB smaller (gzipped), depending on your base.
+  - If your app already uses shadcn menus elsewhere, the saving is small.
 - **Faster row selection on very large tables.** Changing the selection with a million rows selected does less work ([row selection](/examples/row-selection-table)).
   - Tables that don't use `onRowSelection` skip the check of every selected row.
   - Tables that use it check about twice as fast.

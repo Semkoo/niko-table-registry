@@ -24,8 +24,10 @@ import { cn } from "@/lib/utils"
 import React from "react"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
-import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
+import {
+  useRowContextMenu,
+  type RowContextMenu,
+} from "../hooks/use-row-context-menu"
 import { resolveGroupedRowsSlot } from "../components/data-table-grouped-rows"
 import { GroupedBodyRow } from "./data-table-grouped-row"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
@@ -218,12 +220,8 @@ interface BodyRowProps {
   isRowFlashing: boolean
   /** Keys of individual flashing cells (`flashCellKey`). */
   flashingCellKeys: ReadonlySet<string>
-  /**
-   * Right-click menu items for this row. Must be a stable callback (wrap in
-   * `useCallback`) so `React.memo` keeps holding. Return `null` to opt a
-   * specific row out of having a menu.
-   */
-  renderRowContextMenu?: (row: unknown) => React.ReactNode
+  /** The body's right-click menu. Stable, so `React.memo` keeps holding. */
+  rowContextMenu?: RowContextMenu<RowData>
 }
 
 /** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
@@ -239,7 +237,7 @@ const BodyRow = React.memo(function BodyRow({
   columnWidths,
   isRowFlashing,
   flashingCellKeys,
-  renderRowContextMenu,
+  rowContextMenu,
 }: BodyRowProps) {
   const expandCell =
     isExpanded && expandColumnId
@@ -298,19 +296,9 @@ const BodyRow = React.memo(function BodyRow({
     </TableRow>
   )
 
-  // Only stand up the context-menu shell when the consumer supplies items
-  // for this row — a `null` return keeps the plain row (and zero portal cost).
-  const menuItems = renderRowContextMenu?.(row.original)
-
   return (
     <>
-      {menuItems ? (
-        <DataTableRowContextMenu row={row.original} trigger={rowElement}>
-          {menuItems}
-        </DataTableRowContextMenu>
-      ) : (
-        rowElement
-      )}
+      {rowContextMenu?.wrap(row.original, rowElement) ?? rowElement}
 
       {expandCell && (
         <TableRow>
@@ -349,15 +337,6 @@ export interface DataTableBodyProps<TData extends RowData> {
    * specific row, only that row re-renders.
    */
   getRowMemoKey?: (row: TData) => string
-  /**
-   * Attach a native right-click context menu to each row. Return the menu
-   * items (`ContextMenuItem`, `ContextMenuSeparator`, `ContextMenuSub`, …)
-   * for the given row, or `null` to give that row no menu. The popup shell
-   * and portalling are handled internally.
-   *
-   * Wrap the callback in `useCallback` so memoized rows don't re-render.
-   */
-  renderRowContextMenu?: (row: TData) => React.ReactNode
 }
 
 export function DataTableBody<TData extends RowData>({
@@ -369,7 +348,6 @@ export function DataTableBody<TData extends RowData>({
   scrollThreshold = 50,
   onRowClick,
   getRowMemoKey,
-  renderRowContextMenu,
 }: DataTableBodyProps<TData>) {
   const {
     table,
@@ -514,12 +492,8 @@ export function DataTableBody<TData extends RowData>({
 
   const isClickable = !!onRowClick
 
-  // Composable path: the per-row menu may come from the `renderRowContextMenu`
-  // prop OR a nested `<DataTableRowContextMenuSlot>` child (prop wins).
-  const resolvedRenderRowContextMenu = useResolvedRowContextMenuRenderer(
-    renderRowContextMenu,
-    children,
-  )
+  // The per-row menu comes from a nested `<DataTableRowContextMenuSlot>`.
+  const rowContextMenu = useRowContextMenu<TData>(children)
 
   // Composable path: group rows render only when `<DataTableGroupedRows>` is
   // nested in the body. Its presence is also what feature detection reads to
@@ -630,12 +604,11 @@ export function DataTableBody<TData extends RowData>({
                 isSelected={row.getIsSelected()}
                 columnWidths={columnWidths}
                 columnLayoutSignature={columnLayoutSignature}
-                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
+                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
                 isRowFlashing={flashingRowIds.has(row.id)}
                 flashingCellKeys={flashingCellKeys}
-                renderRowContextMenu={
-                  resolvedRenderRowContextMenu as
-                    ((row: unknown) => React.ReactNode) | undefined
+                rowContextMenu={
+                  rowContextMenu as RowContextMenu<RowData> | undefined
                 }
               />
             ),

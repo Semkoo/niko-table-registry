@@ -28,8 +28,10 @@ import {
 import { cn } from "@/lib/utils"
 import { flashCellKey, useDataTable } from "./data-table-context"
 import { TableRow, TableBody, TableCell } from "@/components/ui/table"
-import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
+import {
+  useRowContextMenu,
+  type RowContextMenu,
+} from "../hooks/use-row-context-menu"
 import { createScrollHandler } from "../lib/create-scroll-handler"
 import { resolveRowFromClick } from "../lib/row-click"
 import { renderCellContent } from "../lib/render-cell-content"
@@ -220,11 +222,8 @@ interface VirtualizedDndBodyRowProps<TData extends RowData> {
   isRowFlashing: boolean
   /** Keys of individual flashing cells (`flashCellKey`). */
   flashingCellKeys: ReadonlySet<string>
-  /**
-   * Right-click menu items for this row. Must be a stable callback so
-   * `React.memo` keeps holding. Return `null` to opt a specific row out.
-   */
-  renderRowContextMenu?: (row: TData) => React.ReactNode
+  /** The body's right-click menu. Stable, so `React.memo` keeps holding. */
+  rowContextMenu?: RowContextMenu<TData>
 }
 
 /** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
@@ -246,7 +245,7 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
   rowMemoKey,
   isRowFlashing,
   flashingCellKeys,
-  renderRowContextMenu,
+  rowContextMenu,
 }: VirtualizedDndBodyRowProps<TData>) {
   const expandCell =
     isExpanded && expandColumnId
@@ -304,24 +303,9 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
     </VirtualizedDraggableRow>
   )
 
-  // Only stand up the context-menu shell when the consumer returns items
-  // for this row. `useSortable`'s ref merges through the trigger the same
-  // as any other className/prop pass-through, so row measurement/drag is
-  // unaffected by the extra wrapper.
-  const menuItems = renderRowContextMenu?.(row.original as TData)
-
   return (
     <>
-      {menuItems ? (
-        <DataTableRowContextMenu
-          row={row.original as TData}
-          trigger={rowElement}
-        >
-          {menuItems}
-        </DataTableRowContextMenu>
-      ) : (
-        rowElement
-      )}
+      {rowContextMenu?.wrap(row.original as TData, rowElement) ?? rowElement}
 
       {isExpanded && expandCell && (
         <TableRow data-slot="datatable-expanded-row" className="flex w-full">
@@ -384,15 +368,6 @@ export interface DataTableVirtualizedDndBodyProps<TData extends RowData> {
    * getRowMemoKey={(row) => (isEditing(row.id) ? "editing" : "")}
    */
   getRowMemoKey?: (row: TData) => string
-  /**
-   * Attach a native right-click context menu to each row. Return the menu
-   * items (`ContextMenuItem`, `ContextMenuSeparator`, `ContextMenuSub`, …)
-   * for the given row, or `null` to give that row no menu. The popup shell
-   * and portalling are handled internally.
-   *
-   * Wrap the callback in `useCallback` so memoized rows don't re-render.
-   */
-  renderRowContextMenu?: (row: TData) => React.ReactNode
 }
 
 /**
@@ -423,7 +398,6 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   onNearEnd,
   prefetchThreshold = 10,
   getRowMemoKey,
-  renderRowContextMenu,
 }: DataTableVirtualizedDndBodyProps<TData>) {
   const {
     table,
@@ -635,12 +609,8 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
 
   const isClickable = !!onRowClick
 
-  // Composable path: the per-row menu may come from the `renderRowContextMenu`
-  // prop OR a nested `<DataTableRowContextMenuSlot>` child (prop wins).
-  const resolvedRenderRowContextMenu = useResolvedRowContextMenuRenderer(
-    renderRowContextMenu,
-    children,
-  )
+  // The per-row menu comes from a nested `<DataTableRowContextMenuSlot>`.
+  const rowContextMenu = useRowContextMenu<TData>(children)
 
   // Stable wrapper around the virtualizer's measure callback (see
   // `DataTableVirtualizedBody` for full rationale — `measureElement`
@@ -696,8 +666,8 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
                 columnSizingEnabled={resizing}
                 columnLayoutSignature={columnLayoutSignature}
                 columns={columns}
-                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
-                renderRowContextMenu={resolvedRenderRowContextMenu}
+                rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
+                rowContextMenu={rowContextMenu}
               />
             </React.Fragment>
           )

@@ -8,6 +8,7 @@ Table-level React hooks (not the Niko Grid hooks under `grid/hooks/`).
 | `use-generated-options.ts`       | Faceted option generation from rows                    |
 | `use-derived-column-title.ts`    | Label resolution for columns                           |
 | `use-data-table-flash.ts`        | Flash / highlight helpers                              |
+| `use-row-context-menu.tsx`       | Finds the `DataTableRowContextMenuSlot` in a body      |
 | `use-data-table-scroll.ts`       | Scroll-into-view helpers                               |
 | `use-keyboard-shortcut.ts`       | Shortcut binding helper                                |
 | `use-sync-filters-with-table.ts` | Filter-row state for the filter menu and inline filter |

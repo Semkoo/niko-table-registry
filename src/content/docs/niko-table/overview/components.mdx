@@ -1491,7 +1491,7 @@ Adds a right-click menu to every row of a body. It renders nothing itself: the b
 | `children`   | `React.ReactNode \| ((row: TData) => React.ReactNode)` | -       | The menu (required). A function of the row also works.                                              |
 | `enabledFor` | `(row: TData) => boolean`                              | -       | Return `false` to give a row no menu. To hide the menu for the whole table, do not render the slot. |
 
-The body's `renderRowContextMenu` prop wins when both are set.
+The right-click menu code loads with this piece, so a table without it does not download it.
 
 #### DataTableRowContextMenu
 
@@ -1580,7 +1580,7 @@ Exported for the bodies. You rarely need them.
 
 - `DataTableGroupRowProvider`: the provider the body puts around each group row.
 - `resolveGroupedRowsSlot(children)`: finds a nested `DataTableGroupedRows` among a body's children.
-- `useResolvedRowContextMenuRenderer(prop, children)`: turns `renderRowContextMenu` or a `DataTableRowContextMenuSlot` child into a per-row function with a stable identity.
+- `useRowContextMenu(children)` (from `hooks/use-row-context-menu`): finds a nested `DataTableRowContextMenuSlot`. Returns `undefined` without one, or a stable object: `has(row)` says whether a row has a menu, and `wrap(row, rowElement)` puts the menu around it.
 
 ## Column Header Internal Helpers
 

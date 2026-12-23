@@ -26,8 +26,10 @@ import { Loader2 } from "lucide-react"
 import React from "react"
 import { DataTableColumnHeaderRoot } from "../components/data-table-column-header"
 import { DataTableEmptyState } from "../components/data-table-empty-state"
-import { DataTableRowContextMenu } from "../components/data-table-row-context-menu"
-import { useResolvedRowContextMenuRenderer } from "../components/data-table-row-context-menu-slot"
+import {
+  useRowContextMenu,
+  type RowContextMenu,
+} from "../hooks/use-row-context-menu"
 import { resolveGroupedRowsSlot } from "../components/data-table-grouped-rows"
 import { GroupedBodyRow } from "./data-table-grouped-row"
 import { DataTableColumnResizeHandle } from "../lib/column-resize-handle"
@@ -377,11 +379,8 @@ interface VirtualizedBodyRowProps<TData extends RowData> {
   isRowFlashing: boolean
   /** Keys of individual flashing cells (`flashCellKey`). */
   flashingCellKeys: ReadonlySet<string>
-  /**
-   * Right-click menu items for this row. Must be a stable callback so
-   * `React.memo` keeps holding. Return `null` to opt a specific row out.
-   */
-  renderRowContextMenu?: (row: TData) => React.ReactNode
+  /** The body's right-click menu. Stable, so `React.memo` keeps holding. */
+  rowContextMenu?: RowContextMenu<TData>
 }
 
 /** Fade-pulse animation applied to a flashing cell (keyframe in the provider). */
@@ -406,7 +405,7 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
   rowMemoKey,
   isRowFlashing,
   flashingCellKeys,
-  renderRowContextMenu,
+  rowContextMenu,
 }: VirtualizedBodyRowProps<TData>) {
   const expandCell =
     isExpanded && expandColumnId
@@ -481,23 +480,9 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
     </TableRow>
   )
 
-  // Stand up the context-menu shell only when the consumer returns items
-  // for this row. Base UI merges its anchor ref with the virtualizer's
-  // `measureRef` via the `render` prop, so row measurement is unaffected.
-  const menuItems = renderRowContextMenu?.(row.original as TData)
-
   return (
     <>
-      {menuItems ? (
-        <DataTableRowContextMenu
-          row={row.original as TData}
-          trigger={rowElement}
-        >
-          {menuItems}
-        </DataTableRowContextMenu>
-      ) : (
-        rowElement
-      )}
+      {rowContextMenu?.wrap(row.original as TData, rowElement) ?? rowElement}
 
       {isExpanded && expandCell && (
         <TableRow data-slot="datatable-expanded-row">
@@ -587,13 +572,6 @@ export interface DataTableVirtualizedBodyProps<TData extends RowData> {
    * getRowMemoKey={(row) => (isEditing(row.id) ? "editing" : "")}
    */
   getRowMemoKey?: (row: TData) => string
-  /**
-   * Attach a native right-click context menu to each row. Return the menu
-   * items for the given row, or `null` to give that row no menu. The popup
-   * shell and portalling are handled internally. Wrap the callback in
-   * `useCallback` so memoized rows don't re-render.
-   */
-  renderRowContextMenu?: (row: TData) => React.ReactNode
 }
 
 export function DataTableVirtualizedBody<TData extends RowData>({
@@ -609,7 +587,6 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   scrollThreshold = 50,
   onNearEnd,
   prefetchThreshold = 10,
-  renderRowContextMenu,
   getRowClassName,
   getCellClassName,
   getRowMemoKey,
@@ -1026,12 +1003,8 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   const isClickable = !!onRowClick
   const visibleColumnCount = table.getVisibleLeafColumns().length
 
-  // Composable path: the per-row menu may come from the `renderRowContextMenu`
-  // prop OR a nested `<DataTableRowContextMenuSlot>` child (prop wins).
-  const resolvedRenderRowContextMenu = useResolvedRowContextMenuRenderer(
-    renderRowContextMenu,
-    children,
-  )
+  // The per-row menu comes from a nested `<DataTableRowContextMenuSlot>`.
+  const rowContextMenu = useRowContextMenu<TData>(children)
 
   // Composable path: same marker as the standard body. A band is taller than a
   // leaf row, so it relies on the virtualizer's dynamic measurement — which is
@@ -1114,10 +1087,10 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
-            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${resolvedRenderRowContextMenu?.(row.original as TData) != null}`}
+            rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
-            renderRowContextMenu={resolvedRenderRowContextMenu}
+            rowContextMenu={rowContextMenu}
           />
         )
       })}
