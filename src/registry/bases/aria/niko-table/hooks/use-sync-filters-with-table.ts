@@ -23,7 +23,11 @@ import {
   normalizeFiltersFromUrl,
   processFiltersForLogic,
 } from "../lib/data-table"
-import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
+import {
+  FILTER_OPERATORS,
+  FILTER_VARIANTS,
+  JOIN_OPERATORS,
+} from "../lib/constants"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
@@ -81,20 +85,60 @@ function columnFilterToRow<TData extends RowData>(
 }
 
 /**
- * The filter rows the table holds now: its `globalFilter` object (OR logic),
- * else its `columnFilters` (AND logic).
+ * Add column filters to OR rows. The table applies them on top of the rows, so
+ * each goes into every OR group: "A or B" and C is "A and C or B and C".
+ */
+function addToEveryGroup<TData extends RowData>(
+  rows: ExtendedColumnFilter<TData>[],
+  added: ExtendedColumnFilter<TData>[],
+): ExtendedColumnFilter<TData>[] {
+  if (added.length === 0 || rows.length === 0) return [...rows, ...added]
+  const groups: ExtendedColumnFilter<TData>[][] = []
+  rows.forEach((row, index) => {
+    if (index === 0 || row.joinOperator === JOIN_OPERATORS.OR)
+      groups.push([row])
+    else groups.at(-1)!.push(row)
+  })
+  const keyOf = ({ id, operator, value }: ExtendedColumnFilter<TData>) =>
+    JSON.stringify([id, operator, value])
+  const addedIds = new Set<string>(added.map(filter => filter.id))
+  // A row every group has is one filter on the whole table, such as an earlier
+  // pick in the same column header: the new pick takes its place.
+  const replaced = new Set(
+    groups[0]!
+      .filter(row => addedIds.has(row.id))
+      .map(keyOf)
+      .filter(key => groups.every(group => group.some(r => keyOf(r) === key))),
+  )
+  const seen = new Set<string>()
+  return groups.flatMap((group, groupIndex) =>
+    [...group.filter(row => !replaced.has(keyOf(row))), ...added].map(
+      (row, index) => {
+        let { filterId } = row
+        while (seen.has(filterId)) filterId += "~"
+        seen.add(filterId)
+        const joinOperator =
+          index === 0 && groupIndex > 0 ? JOIN_OPERATORS.OR : JOIN_OPERATORS.AND
+        return { ...row, filterId, joinOperator }
+      },
+    ),
+  )
+}
+
+/**
+ * The filter rows the table holds now: its `columnFilters` (AND logic), inside
+ * each group of its `globalFilter` object (OR logic) when it has one.
  */
 export function filtersFromTable<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): ExtendedColumnFilter<TData>[] {
   const globalFilter: unknown = table.state.globalFilter
-  if (isFilterRowsGlobalFilter(globalFilter)) {
-    return normalizeFiltersFromUrl<TData>(globalFilter.filters)
-  }
-  const fromColumns = (table.state.columnFilters ?? []).map(cf =>
-    columnFilterToRow(table, cf),
+  const fromColumns = normalizeFiltersFromUrl<TData>(
+    (table.state.columnFilters ?? []).map(cf => columnFilterToRow(table, cf)),
   )
-  return normalizeFiltersFromUrl<TData>(fromColumns)
+  if (!isFilterRowsGlobalFilter(globalFilter)) return fromColumns
+  const rows = normalizeFiltersFromUrl<TData>(globalFilter.filters)
+  return fromColumns.length > 0 ? addToEveryGroup(rows, fromColumns) : rows
 }
 
 /**

@@ -1,12 +1,13 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import type { ColumnFiltersState } from "@tanstack/react-table"
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import {
   filtersFromTable,
   setTableFilters,
 } from "@/components/niko-table/hooks/use-sync-filters-with-table"
+import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
 import { formatFilter } from "@/components/niko-table/lib/filter-prompt"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTable } from "@/components/niko-table/core/data-table"
@@ -451,23 +452,63 @@ const keyOf = ({ id, operator, value }: ProductFilter) => {
   return JSON.stringify([id, isOne ? FILTER_OPERATORS.EQ : operator, values])
 }
 
+/** The filters as the table stores them: "Nike or Adidas" becomes one. */
+const keysOf = (filters: ProductFilter[]) =>
+  processFiltersForLogic(filters).processedFilters.map(keyOf)
+
 function FilterToolbar({
-  onPromptChange,
+  sources,
+  onSourcesChange,
 }: {
-  onPromptChange: (before: ProductFilter[], after: ProductFilter[]) => void
+  sources: Record<string, Source>
+  onSourcesChange: (sources: Record<string, Source>) => void
 }) {
   const { table } = useDataTable<Product>()
   // Every filter that is on, from the prompt, the menu or a column header.
   const filters = filtersFromTable(table)
+  const { columnFilters, globalFilter } = table.state
+  const beforePrompt = useRef<{
+    keys: string
+    columnFilters: ColumnFiltersState
+    globalFilter: string | object
+    sources: Record<string, Source>
+  }>(undefined)
+
+  const handlePromptChange = (next: ProductFilter[]) => {
+    const last = beforePrompt.current
+    // Undo: put the state itself back, so a search that "or" replaced returns.
+    if (last && last.keys === String(keysOf(next))) {
+      beforePrompt.current = undefined
+      table.setColumnFilters(last.columnFilters)
+      table.setGlobalFilter(last.globalFilter)
+      onSourcesChange(last.sources)
+      return
+    }
+    const before = keysOf(filters)
+    beforePrompt.current = {
+      keys: String(before),
+      columnFilters,
+      globalFilter,
+      sources,
+    }
+    // Filters that were on already keep their source.
+    onSourcesChange(
+      Object.fromEntries(
+        keysOf(next).map(key => [
+          key,
+          before.includes(key) ? (sources[key] ?? "hand") : "prompt",
+        ]),
+      ),
+    )
+    setTableFilters(table, next)
+  }
+
   return (
     <DataTableToolbarSection>
       <DataTableFilterPrompt<Product>
         models={models}
         filters={filters}
-        onFiltersChange={next => {
-          onPromptChange(filters, next)
-          setTableFilters(table, next)
-        }}
+        onFiltersChange={handlePromptChange}
       >
         <TableFilterPromptInput placeholder="Try: electronics under $1,500, in stock" />
         <TableFilterPromptSetup>
@@ -505,17 +546,46 @@ function FilterToolbar({
 /** The filters that are on, in words, with where each came from. */
 function ActiveFilters({
   sources,
+  onSourcesChange,
   columnFilters,
   globalFilter,
   onClear,
 }: {
   sources: Record<string, Source>
+  onSourcesChange: (sources: Record<string, Source>) => void
   columnFilters: ColumnFiltersState
   globalFilter: string | object
   onClear: () => void
 }) {
   const { table } = useDataTable<Product>()
   const filters = filtersFromTable(table)
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // Forget a filter once it is off, so setting it again by hand says so.
+  const isOn = new Set(keysOf(filters))
+  const known = Object.entries(sources).filter(([key]) => isOn.has(key))
+  const isStale = known.length < Object.keys(sources).length
+  useEffect(() => {
+    if (isStale) onSourcesChange(Object.fromEntries(known))
+  })
+
+  const removeFilter = (filterId: string) => {
+    const index = filters.findIndex(f => f.filterId === filterId)
+    const joinOperator = filters[index]?.joinOperator
+    setTableFilters(
+      table,
+      filters.flatMap((filter, i) => {
+        if (i === index) return []
+        // The next filter takes over an "or", so the groups stay apart.
+        const startsGroup =
+          i === index + 1 && joinOperator === JOIN_OPERATORS.OR
+        return startsGroup ? { ...filter, joinOperator } : filter
+      }),
+    )
+    // The button is about to go: keep keyboard users in the list.
+    listRef.current?.focus()
+  }
+
   const described = useMemo(
     () =>
       columns.map(({ meta, ...column }) => ({
@@ -541,48 +611,51 @@ function ActiveFilters({
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-4">
-        {filters.length > 0 ? (
-          <ul aria-label="Active filters" className="space-y-2 text-sm">
-            {filters.map((filter, index) => {
-              const text = formatFilter(filter, described)
-              const isPrompt = sources[keyOf(filter)] === "prompt"
-              return (
-                <li key={filter.filterId} className="flex items-center gap-2">
-                  <span className="w-10 shrink-0 text-xs text-muted-foreground">
-                    {index === 0
-                      ? "Where"
-                      : filter.joinOperator === JOIN_OPERATORS.OR
-                        ? "or"
-                        : "and"}
-                  </span>
-                  <span className="min-w-0 break-words">{text}</span>
-                  <Badge variant={isPrompt ? "default" : "secondary"}>
-                    {isPrompt ? "Prompt" : "By hand"}
-                  </Badge>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="ml-auto size-7 shrink-0"
-                    aria-label={`Remove ${text}`}
-                    onClick={() =>
-                      setTableFilters(
-                        table,
-                        filters.filter(f => f.filterId !== filter.filterId),
-                      )
-                    }
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </Button>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            No filters yet. Ask the prompt, or add one from the filter menu or a
-            column header.
-          </p>
-        )}
+        <div
+          ref={listRef}
+          tabIndex={-1}
+          role="group"
+          aria-label="Filters that are on"
+          className="outline-none"
+        >
+          {filters.length > 0 ? (
+            <ul aria-label="Active filters" className="space-y-2 text-sm">
+              {filters.map((filter, index) => {
+                const text = formatFilter(filter, described)
+                const isPrompt = sources[keyOf(filter)] === "prompt"
+                return (
+                  <li key={filter.filterId} className="flex items-center gap-2">
+                    <span className="w-10 shrink-0 text-xs text-muted-foreground">
+                      {index === 0
+                        ? "Where"
+                        : filter.joinOperator === JOIN_OPERATORS.OR
+                          ? "or"
+                          : "and"}
+                    </span>
+                    <span className="min-w-0 break-words">{text}</span>
+                    <Badge variant={isPrompt ? "default" : "secondary"}>
+                      {isPrompt ? "Prompt" : "By hand"}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="ml-auto size-7 shrink-0"
+                      aria-label={`Remove ${text}`}
+                      onClick={() => removeFilter(filter.filterId)}
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No filters yet. Ask the prompt, or add one from the filter menu or
+              a column header.
+            </p>
+          )}
+        </div>
 
         <div className="grid gap-2 border-t pt-4 text-xs text-muted-foreground">
           <div className="flex justify-between">
@@ -638,19 +711,8 @@ export default function FilterPromptStateTableExample({
   // The table keeps filters in two states: OR rows go to the global filter.
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState<string | object>("")
-  // Who set each filter first, for the labels in the list.
+  // Who set each filter, for the labels in the list.
   const [sources, setSources] = useState<Record<string, Source>>({})
-
-  const handlePromptChange = (
-    before: ProductFilter[],
-    after: ProductFilter[],
-  ) =>
-    setSources(known => ({
-      ...Object.fromEntries(after.map(f => [keyOf(f), "prompt" as const])),
-      // Those that were on already keep their source.
-      ...Object.fromEntries(before.map(f => [keyOf(f), "hand" as const])),
-      ...known,
-    }))
 
   const clearFilters = () => {
     setColumnFilters([])
@@ -666,7 +728,7 @@ export default function FilterPromptStateTableExample({
       onColumnFiltersChange={setColumnFilters}
       onGlobalFilterChange={setGlobalFilter}
     >
-      <FilterToolbar onPromptChange={handlePromptChange} />
+      <FilterToolbar sources={sources} onSourcesChange={setSources} />
       <DataTable>
         <DataTableHeader />
         <DataTableBody>
@@ -696,6 +758,7 @@ export default function FilterPromptStateTableExample({
       <DataTablePagination />
       <ActiveFilters
         sources={sources}
+        onSourcesChange={setSources}
         columnFilters={columnFilters}
         globalFilter={globalFilter}
         onClear={clearFilters}

@@ -120,6 +120,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Fixed
 
+- **Column header filters work with OR rules.** Picking a filter in a column header did nothing while the [filter menu](/examples/advanced-table) held rules joined with OR. Now it applies on top of them.
 - **Undo a delete while it saves.** The row no longer looks saved while it is gone from your server; the next save adds it back ([saving changes](/examples/persistence-grid)).
 - **Typing while a save runs is kept.** An edit made before the server answers is sent with the next save ([saving changes](/examples/persistence-grid)).
 - **"Is not" works on true/false columns.** It used to keep every row ([filter menu](/examples/advanced-table)).

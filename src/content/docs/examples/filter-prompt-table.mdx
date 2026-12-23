@@ -256,9 +256,11 @@ function ActiveFilters() {
 }
 ```
 
+When filters are joined with OR, give the filter after the removed one its `joinOperator`, as the example above does. Otherwise two groups become one.
+
 ### Know what the prompt changed
 
-Pass `filters` and `onFiltersChange` to the prompt to handle its changes yourself. The example above uses this to label each filter. It also suits filters that live in the URL, as in the [Advanced Nuqs Table](/examples/advanced-nuqs-table).
+Pass `filters` and `onFiltersChange` to the prompt to handle its changes yourself. The example above uses this to label each filter. **Undo** then calls `onFiltersChange` with the filters from before, and only those: a text search that an OR request replaced is yours to put back. It also suits filters that live in the URL, as in the [Advanced Nuqs Table](/examples/advanced-nuqs-table).
 
 ```tsx showLineNumbers
 <DataTableFilterPrompt
