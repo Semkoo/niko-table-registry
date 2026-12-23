@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Niko Table as the benchmark page (/benchmark) runs it: a virtualized table
+ * Niko Table as the Performance page's benchmark runs it: a virtualized table
  * with search, a faceted filter, sorting and row selection.
  */
 import * as React from "react"

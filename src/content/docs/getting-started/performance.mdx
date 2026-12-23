@@ -1,9 +1,39 @@
 ---
 title: Performance
-description: "Measured speed of Niko Table and Niko Grid with 500,000 and 1,000,000 rows in the browser: click, edit, sort, filter, search and memory, and how we test."
+description: "Benchmark Niko Table and Niko Grid on your own device with up to 1,000,000 rows, and see our measured numbers for click, edit, sort, filter and search."
 ---
 
-With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The Niko Table stress test builds 1,000,000 rows in under a second. This page lists the measured numbers and how they were taken. To measure your own device, run the [live benchmark](/benchmark).
+import { BenchmarkPage } from "@/components/benchmark/benchmark-page"
+
+With 500,000 rows in the browser, Niko Grid shows a cell click, the start of an edit or a ticked row within 32ms on every shadcn/ui base. The Niko Table stress test builds 1,000,000 rows in under a second.
+
+Test it on your own device below, or skip to [our numbers](#how-we-measured).
+
+## Test your own device
+
+Pick a table or a grid, pick how many rows, and press Run. It scrolls, sorts, filters, searches and edits for you, and shows how fast each step was.
+
+<div class="not-content">
+  <BenchmarkPage client:load />
+</div>
+
+Both run the same rows and columns, on the code you install, with search, a faceted filter, sorting and row selection on. Niko Grid also edits a cell, pastes 1,000 cells and undoes it. Each action runs three times, and the middle time counts.
+
+### How to read the results
+
+- **Speed.** Scrolling shows frames per second: the closer to your screen's own rate, the better. Everything else shows the time to the next paint: lower is better.
+- **Every frame.** Each bar is one moment of the step. A taller bar is a slower frame, and an amber bar means your screen missed at least one.
+- **Slowest frame.** The longest wait in that step.
+- **Feels.** One word for the row:
+  - Scrolling is **Smooth** when at most 5% of frames were missed, and **Choppy** past 25%.
+  - Actions are **Fast** up to 200 ms and **Slow** past 500 ms, the limits of [Interaction to Next Paint](https://web.dev/articles/inp).
+
+### For fair numbers
+
+1. Close other heavy tabs and apps.
+2. Keep this tab in view. Browsers pause a tab in the background, so the test stops.
+3. Plug in a laptop. Battery saving slows the screen down.
+4. Compare runs from the same device and browser only.
 
 ## How we measured
 
@@ -27,7 +57,7 @@ Milliseconds from the input to the next paint. Lower is better.
 
 - **Drags** (range select, column resize, column reorder, fill handle) keep 16.7ms frames on every base.
 - **Fill handle release** takes about 250ms, down from 936ms.
-- **Scrollbar thumb drag** still drops frames here. Part of that is this site's own article styles: the [benchmark](/benchmark) runs without them.
+- **Scrollbar thumb drag** still drops frames here. Part of that is this site's own article styles: the [test above](#test-your-own-device) runs without them.
 
 ## Niko Grid with 1,000,000 rows
 

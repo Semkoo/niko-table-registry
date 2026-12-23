@@ -320,12 +320,12 @@ export function BenchmarkResults({ children }: { children?: React.ReactNode }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="benchmark-results" className="text-lg font-semibold">
+          <h3 id="benchmark-results" className="text-lg font-semibold">
             {good} of {results.length} steps smooth or fast
             {responses.length > 0
               ? `, ${formatMs(median(responses))} typical response`
               : null}
-          </h2>
+          </h3>
           <p className="text-sm text-muted-foreground">
             {describeRun(view, run)}
           </p>

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Runs the /benchmark page of the built site in headless Chromium, as a phone
+ * Runs the Performance page's benchmark on the built site in headless
+ * Chromium, as a phone
  * (390px wide, 10K rows): Niko Grid on every base, and Niko Table on Base UI.
  * Every step must end with a result, the page must not scroll sideways, and
  * nothing may log an error. The numbers themselves are not checked: they
@@ -31,7 +32,7 @@ async function run(browser, url, view, base) {
   const errors = []
   page.on("console", m => m.type() === "error" && errors.push(m.text()))
   page.on("pageerror", error => errors.push(String(error)))
-  await page.goto(`${url}/benchmark`)
+  await page.goto(`${url}/getting-started/performance`)
   // Hydrated: Astro drops `ssr` from the island once React runs.
   await page
     .locator("astro-island:not([ssr]) button", { hasText: "Run benchmark" })

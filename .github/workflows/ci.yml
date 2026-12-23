@@ -93,7 +93,7 @@ jobs:
         # every base; known issues are listed in scripts/test-a11y.mjs.
         run: pnpm test:a11y
 
-      - name: The benchmark page finishes on every base
+      - name: The live benchmark finishes on every base
         # Niko Grid on each base and Niko Table on Base UI, at 390px: every
         # step gives a result (~30 s). The numbers are not checked.
         run: pnpm test:benchmark

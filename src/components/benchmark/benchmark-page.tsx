@@ -11,7 +11,7 @@ import {
 } from "@/components/benchmark/benchmark"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 
-/** The live benchmark of /benchmark. */
+/** The live benchmark on /getting-started/performance. */
 export function BenchmarkPage() {
   return (
     <Benchmark>

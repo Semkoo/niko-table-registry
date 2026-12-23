@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * Niko Grid as the benchmark page (/benchmark) runs it: the same rows and
+ * Niko Grid as the Performance page's benchmark runs it: the same rows and
  * columns as the table, every cell editable, with clipboard, fill and undo.
  */
 import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
