@@ -123,6 +123,10 @@ export const sidebar = [
             label: "Advanced Inline Filter",
             slug: "examples/advanced-inline-table",
           },
+          {
+            label: "AI Filter (Experimental)",
+            slug: "examples/filter-prompt-table",
+          },
         ],
       },
       {

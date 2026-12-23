@@ -116,6 +116,17 @@ Editable spreadsheet layer on the virtualized table. See the [Niko Grid docs](/d
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-grid" />
 
+## Experimental
+
+Optional add-ons that may still change. No other item installs them, so you only get them if you ask.
+
+| Name                               | What it does                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-table-filter-prompt`         | Text box that turns plain language into filters with the browser's built-in AI, Ollama or a chat API. See [the example](/examples/filter-prompt-table). |
+| `data-table-filter-prompt-web-llm` | A model for the filter prompt. It downloads once and runs in the browser. Pulls in `@mlc-ai/web-llm`.                                                   |
+
+<CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-filter-prompt" />
+
 ## Picking a starting point
 
 Not sure where to start? Pick the example closest to what you are building and copy its install line:
@@ -134,4 +145,4 @@ Not sure where to start? Pick the example closest to what you are building and c
 
 Each example page lists the registry items it uses.
 
-To install **every** item in one command, see [Install Everything](/getting-started/installation#install-everything). The CLI does not support `@niko-table/**`.
+To install every item except the experimental ones in one command, see [Install Everything](/getting-started/installation#install-everything). The CLI does not support `@niko-table/**`.
