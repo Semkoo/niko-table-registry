@@ -68,6 +68,7 @@ export default defineConfig({
       components: {
         Head: "./src/components/overrides/head.astro",
         PageTitle: "./src/components/overrides/page-title.astro",
+        Sidebar: "./src/components/overrides/sidebar.astro",
         SocialIcons: "./src/components/overrides/social-icons.astro",
         Footer: "./src/components/overrides/footer.astro",
       },

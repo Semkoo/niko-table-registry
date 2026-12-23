@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   type ComponentType,
@@ -79,8 +80,9 @@ class VariantBoundary extends Component<
 /**
  * A live preview that runs the picked base. The first paint (and the server
  * render) is the Base UI file; picking another base loads that base's copy of
- * the same file (compiled by scripts/vite-base-variants.mjs), shows a
- * skeleton the size of the preview meanwhile, then swaps. If the copy fails
+ * the same file (compiled by scripts/vite-base-variants.mjs), then swaps. The
+ * Base UI copy stays in view meanwhile, under a skeleton once the load takes
+ * longer than 300ms, so a reload does not flicker. If the copy fails
  * to load or throws while rendering, Base UI stays and one line says which
  * (`[data-preview-fallback]`); picking that base again retries.
  *
@@ -149,40 +151,42 @@ export function BasePreview({
         : `Couldn't load the ${label(picked)} preview. Showing Base UI.`}
     </p>
   )
-  const baseUi = (
-    <Suspense
-      fallback={
-        <div className="flex min-h-96 items-center justify-center">
-          <Loader2Icon className="size-10 animate-spin text-muted-foreground" />
-        </div>
-      }
-    >
-      {/* eslint-disable-next-line react-hooks/static-components -- one lazy per file, cached in baseComponent */}
-      <BaseUi />
-    </Suspense>
+  // The same element every render: React then leaves the server-rendered table
+  // alone when a saved base starts loading before this island has hydrated.
+  const baseUi = useMemo(
+    () => (
+      <Suspense
+        fallback={
+          <div className="flex min-h-96 items-center justify-center">
+            <Loader2Icon className="size-10 animate-spin text-muted-foreground" />
+          </div>
+        }
+      >
+        {/* eslint-disable-next-line react-hooks/static-components -- one lazy per file, cached in baseComponent */}
+        <BaseUi />
+      </Suspense>
+    ),
+    [BaseUi],
   )
 
   let content: ReactNode = null
-  if (loading)
-    // The Base UI copy, hidden, keeps the preview's size under the skeleton.
+  if (loading || running === "base")
     content = (
       <div className="relative">
-        <div inert aria-hidden className="invisible">
+        <div inert={loading} aria-hidden={loading || undefined}>
           {baseUi}
         </div>
-        <Skeleton
-          role="status"
-          aria-label={`Loading the ${label(picked)} preview`}
-          className="absolute inset-0 rounded-lg"
-        />
-      </div>
-    )
-  else if (failed || picked === "base")
-    content = (
-      <>
-        {baseUi}
+        {loading ? (
+          <div className="absolute inset-0 animate-in bg-background delay-300 duration-150 fill-mode-backwards fade-in">
+            <Skeleton
+              role="status"
+              aria-label={`Loading the ${label(picked)} preview`}
+              className="size-full rounded-lg"
+            />
+          </div>
+        ) : null}
         {failed ? note : null}
-      </>
+      </div>
     )
   else if (Variant)
     content = (
