@@ -536,9 +536,9 @@ export function ChatAccuracy() {
   return (
     <Collapsible>
       <DisclosureTrigger>
-        Best for AI filters:{" "}
+        Most accurate AI filters:{" "}
         <span className="font-medium text-foreground">{best.name}</span>,{" "}
-        {best.requests} of {accuracy.requests} right
+        {best.requests} of {accuracy.requests}
       </DisclosureTrigger>
       <CollapsibleContent className="pt-2">
         <AccuracyCard />
