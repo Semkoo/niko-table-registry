@@ -74,6 +74,7 @@ it.each([
   ["iPhone", "iPhone; CPU iPhone OS 26_0 like Mac OS X", 5, "unavailable"],
   ["iPad", "Macintosh; Intel Mac OS X 10_15_7", 5, "unavailable"],
   ["Android", "Linux; Android 16; Pixel 10", 5, "unavailable"],
+  ["Android, desktop site", "X11; Linux x86_64", 5, "unavailable"],
   ["touch laptop", "Windows NT 10.0; Win64; x64", 10, "downloadable"],
 ])("offers the download by device: %s", async (_, os, touches, expected) => {
   const limits = {

@@ -32,11 +32,14 @@ const MAX_TURNS = 8
 
 /**
  * Phones and tablets end a page that needs this much memory, and nothing can
- * catch that. iPads say they are Macs, but no Mac has a touch screen.
+ * catch that. iPads say they are Macs, and Android tablets asking for desktop
+ * sites say Linux: a touch screen gives them away (and rules out a Linux
+ * laptop with one).
  */
 const isPhoneOrTablet = () =>
   /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  (/Macintosh|X11; Linux/.test(navigator.userAgent) &&
+    navigator.maxTouchPoints > 1)
 
 /**
  * Can this device plausibly hold the model? Asked before any download. The
