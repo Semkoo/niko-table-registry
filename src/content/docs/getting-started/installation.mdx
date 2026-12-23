@@ -8,7 +8,7 @@ import Installation from "@/components/markdown/installation-tabs/installation-t
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
 
-export const ALL_ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd", "data-table-grid", "data-table-grid-changes"]
+export const ALL_ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-filter-prompt", "data-table-filter-prompt-web-llm", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd", "data-table-grid", "data-table-grid-changes"]
 
 export const installAllUrls = urlInstallCommands(ALL_ITEMS)
 
@@ -132,7 +132,7 @@ Want every registry item at once? List them all. The shadcn CLI does **not** sup
 
 <CliCommandCode
   action="run"
-  command="shadcn@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-sort-menu @niko-table/data-table-view-menu @niko-table/data-table-view-dnd-menu @niko-table/data-table-clear-filter @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-inline-filter @niko-table/data-table-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-export-button @niko-table/data-table-aside @niko-table/data-table-selection-bar @niko-table/data-table-column-sort @niko-table/data-table-column-hide @niko-table/data-table-column-pin @niko-table/data-table-column-group @niko-table/data-table-column-resize @niko-table/data-table-column-auto-fit @niko-table/data-table-column-sizing-persistence @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter @niko-table/data-table-row-dnd @niko-table/data-table-column-dnd @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-virtualized-column-dnd @niko-table/data-table-grid @niko-table/data-table-grid-changes"
+  command="shadcn@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-sort-menu @niko-table/data-table-view-menu @niko-table/data-table-view-dnd-menu @niko-table/data-table-clear-filter @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-inline-filter @niko-table/data-table-filter-prompt @niko-table/data-table-filter-prompt-web-llm @niko-table/data-table-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-export-button @niko-table/data-table-aside @niko-table/data-table-selection-bar @niko-table/data-table-column-sort @niko-table/data-table-column-hide @niko-table/data-table-column-pin @niko-table/data-table-column-group @niko-table/data-table-column-resize @niko-table/data-table-column-auto-fit @niko-table/data-table-column-sizing-persistence @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter @niko-table/data-table-row-dnd @niko-table/data-table-column-dnd @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-virtualized-column-dnd @niko-table/data-table-grid @niko-table/data-table-grid-changes"
 />
 
 To browse the registry, run:
@@ -194,6 +194,14 @@ Add only what you need. Each component installs on its own:
 **DataTableInlineFilter:**
 
 <Installation registryItem="data-table-inline-filter" />
+
+**DataTableFilterPrompt:**
+
+<Installation registryItem="data-table-filter-prompt" />
+
+**A model for the filter prompt that downloads:**
+
+<Installation registryItem="data-table-filter-prompt-web-llm" />
 
 **DataTableSliderFilter:**
 

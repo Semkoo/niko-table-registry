@@ -84,7 +84,7 @@ function columnFilterToRow<TData extends RowData>(
  * The filter rows the table holds now: its `globalFilter` object (OR logic),
  * else its `columnFilters` (AND logic).
  */
-function filtersFromTable<TData extends RowData>(
+export function filtersFromTable<TData extends RowData>(
   table: DataTableInstance<TData>,
 ): ExtendedColumnFilter<TData>[] {
   const globalFilter: unknown = table.state.globalFilter
@@ -109,6 +109,60 @@ function columnFiltersWithoutRow<TData extends RowData>(
   return (table.state.columnFilters ?? []).filter(
     cf => !rowIds.has(cf.id) && columnFilterToRow(table, cf) === undefined,
   )
+}
+
+/** Filter rows as the table state that holds them. */
+function toTableState<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  filterLogic: ReturnType<typeof processFiltersForLogic<TData>>,
+) {
+  const ready = getValidFilters(filterLogic.processedFilters)
+  const kept = columnFiltersWithoutRow(
+    table,
+    new Set(ready.map(filter => filter.id)),
+  )
+  if (filterLogic.shouldUseGlobalFilter) {
+    const rows = { filters: ready, joinOperator: filterLogic.joinOperator }
+    return { columnFilters: kept, rows }
+  }
+  const written: ColumnFilter[] = ready.map(filter => ({
+    id: filter.id,
+    value: {
+      operator: filter.operator,
+      value: filter.value,
+      variant: filter.variant,
+      id: filter.id,
+      filterId: filter.filterId,
+      joinOperator: filter.joinOperator,
+    },
+  }))
+  return { columnFilters: [...written, ...kept], rows: null }
+}
+
+function writeTableState<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  { columnFilters, rows }: ReturnType<typeof toTableState<TData>>,
+) {
+  if (rows) {
+    table.setColumnFilters(columnFilters)
+    table.setGlobalFilter(rows)
+    return
+  }
+  if (isFilterRowsGlobalFilter(table.state.globalFilter)) {
+    table.setGlobalFilter("")
+  }
+  table.setColumnFilters(columnFilters)
+}
+
+/**
+ * Replace the table's filter rows once, from outside the filter menu. The
+ * menu and inline filter follow, as they do any outside change.
+ */
+export function setTableFilters<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  filters: ExtendedColumnFilter<TData>[],
+) {
+  writeTableState(table, toTableState(table, processFiltersForLogic(filters)))
 }
 
 /** The table's filter state as text, to tell this hook's writes from others'. */
@@ -195,37 +249,9 @@ export function useSyncFiltersWithTable<TData extends RowData>(
     if (isControlled) return
     wroteThisCommit.current = true
     const table = tableRef.current
-    const ready = getValidFilters(filterLogic.processedFilters)
-    const kept = columnFiltersWithoutRow(
-      table,
-      new Set(ready.map(filter => filter.id)),
-    )
-
-    if (filterLogic.shouldUseGlobalFilter) {
-      const rows = { filters: ready, joinOperator: filterLogic.joinOperator }
-      writtenKey.current = filterStateKey(kept, rows)
-      table.setColumnFilters(kept)
-      table.setGlobalFilter(rows)
-      return
-    }
-
-    const written: ColumnFilter[] = ready.map(filter => ({
-      id: filter.id,
-      value: {
-        operator: filter.operator,
-        value: filter.value,
-        variant: filter.variant,
-        id: filter.id,
-        filterId: filter.filterId,
-        joinOperator: filter.joinOperator,
-      },
-    }))
-    written.push(...kept)
-    writtenKey.current = filterStateKey(written, null)
-    if (isFilterRowsGlobalFilter(table.state.globalFilter)) {
-      table.setGlobalFilter("")
-    }
-    table.setColumnFilters(written)
+    const next = toTableState(table, filterLogic)
+    writtenKey.current = filterStateKey(next.columnFilters, next.rows)
+    writeTableState(table, next)
   }, [filterLogic, isControlled])
 
   React.useEffect(() => {

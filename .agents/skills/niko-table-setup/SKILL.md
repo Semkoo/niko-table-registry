@@ -111,6 +111,7 @@ Use `DataTable*` components from their direct paths (e.g. `data-table-pagination
 - **Global search**: `DataTableSearchFilter` — single search input; no column meta required.
 - **Advanced (rule-based)**: `DataTableFilterMenu` — command-palette style; add multiple filter rules with AND/OR. Column `meta.variant` (e.g. `text`, `select`, `range`, `date`) determines filter type. Install `@niko-table/data-table-filter-menu` and optionally `checkbox` from Shadcn for multi-select.
 - **Faceted (inline)**: `DataTableFacetedFilter` — one filter per column; shows options with counts. Use `accessorKey` to tie to a column; options come from column `meta.options` or `meta.autoOptions`. Use `multiple` for multi-select. `limitToFilteredRows` restricts options to current result set.
+- **Plain language (AI)**: `DataTableFilterPrompt` with `TableFilterPromptInput`, `TableFilterPromptSetup`, `TableFilterPromptStatus` inside. Pass `models`, created outside the component: `builtInModel()` (Chrome), `webLlmModel()` (opt-in download, separate item `data-table-filter-prompt-web-llm`) or `chatApiModel({ url })` (Ollama, or your own route that adds the API key; never put a key in the browser). It relies on column `meta.label`, `variant` and `options`.
 - **Other toolbar**: `DataTableSliderFilter`, `DataTableDateFilter` for range/date in toolbar; `DataTableClearFilter` to clear all filters.
 
 ### Column-level filter menus (in header)

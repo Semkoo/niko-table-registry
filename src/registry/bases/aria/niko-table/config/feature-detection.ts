@@ -77,6 +77,8 @@ const COMPONENT_FEATURES: Record<string, FeatureRequirements> = {
   DataTableDateFilter: { enableFilters: true },
   DataTableInlineFilter: { enableFilters: true },
   TableInline: { enableFilters: true },
+  DataTableFilterPrompt: { enableFilters: true },
+  TableFilterPrompt: { enableFilters: true },
   DataTableClearFilter: { enableFilters: true },
   TableClearFilter: { enableFilters: true },
 

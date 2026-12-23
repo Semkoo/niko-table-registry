@@ -43,19 +43,21 @@ For large datasets (100,000+ rows).
 
 Filter controls above the table. Each one is independent. Install only what you need.
 
-| Name                        | What it does                                                                                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `data-table-search-filter`  | Global search input with debounce.                                                                                                                           |
-| `data-table-pagination`     | Page-size picker, page navigation and row count.                                                                                                             |
-| `data-table-sort-menu`      | Multi-column sorting, with drag-to-reorder of sort entries.                                                                                                  |
-| `data-table-view-menu`      | Menu to show or hide columns. Optional `lockedColumnIds` and `onReset`.                                                                                      |
-| `data-table-view-dnd-menu`  | Column visibility menu **with drag-to-reorder**. Use it instead of `data-table-view-menu` to let users reorder columns from the menu. Pulls in `@dnd-kit/*`. |
-| `data-table-filter-menu`    | Command-palette-style menu to add and manage column filters.                                                                                                 |
-| `data-table-inline-filter`  | Inline toolbar that shows active filters as editable chips.                                                                                                  |
-| `data-table-faceted-filter` | Faceted filter (single or multi select) with option counts and search.                                                                                       |
-| `data-table-slider-filter`  | Slider filter for a number range.                                                                                                                            |
-| `data-table-date-filter`    | Date picker filter for a single date or a date range.                                                                                                        |
-| `data-table-clear-filter`   | Button that clears all active filters.                                                                                                                       |
+| Name                               | What it does                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-table-search-filter`         | Global search input with debounce.                                                                                                                           |
+| `data-table-pagination`            | Page-size picker, page navigation and row count.                                                                                                             |
+| `data-table-sort-menu`             | Multi-column sorting, with drag-to-reorder of sort entries.                                                                                                  |
+| `data-table-view-menu`             | Menu to show or hide columns. Optional `lockedColumnIds` and `onReset`.                                                                                      |
+| `data-table-view-dnd-menu`         | Column visibility menu **with drag-to-reorder**. Use it instead of `data-table-view-menu` to let users reorder columns from the menu. Pulls in `@dnd-kit/*`. |
+| `data-table-filter-menu`           | Command-palette-style menu to add and manage column filters.                                                                                                 |
+| `data-table-inline-filter`         | Inline toolbar that shows active filters as editable chips.                                                                                                  |
+| `data-table-filter-prompt`         | Text box that turns plain language into filters with the browser's built-in AI, Ollama or a chat API.                                                        |
+| `data-table-filter-prompt-web-llm` | Optional model for the filter prompt. It downloads once and runs in the browser.                                                                             |
+| `data-table-faceted-filter`        | Faceted filter (single or multi select) with option counts and search.                                                                                       |
+| `data-table-slider-filter`         | Slider filter for a number range.                                                                                                                            |
+| `data-table-date-filter`           | Date picker filter for a single date or a date range.                                                                                                        |
+| `data-table-clear-filter`          | Button that clears all active filters.                                                                                                                       |
 
 <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu" />
 

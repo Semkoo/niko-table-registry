@@ -1,0 +1,354 @@
+/**
+ * The filter prompt against fake models: which model it picks, the download the
+ * user agrees to, and that a change lands on the filters already on.
+ */
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { DataTableFilterMenu } from "@/components/niko-table/components/data-table-filter-menu"
+import { DataTableFilterPrompt } from "@/components/niko-table/components/data-table-filter-prompt"
+import { useDataTable } from "@/components/niko-table/core/data-table-context"
+import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
+import {
+  TableFilterPromptInput,
+  TableFilterPromptSetup,
+  TableFilterPromptStatus,
+} from "@/components/niko-table/filters/table-filter-prompt"
+import {
+  builtInModel,
+  chatApiModel,
+  type FilterPromptModel,
+} from "@/components/niko-table/lib/filter-prompt-models"
+import type { DataTableColumnDef } from "@/components/niko-table/types"
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+type Row = { name: string; brand: string; price: number }
+const data: Row[] = [
+  { name: "Shoe", brand: "nike", price: 50 },
+  { name: "Boot", brand: "adidas", price: 80 },
+  { name: "Phone", brand: "apple", price: 900 },
+]
+const columns: DataTableColumnDef<Row>[] = [
+  { accessorKey: "name", header: "Name", meta: { label: "Name" } },
+  {
+    accessorKey: "brand",
+    header: "Brand",
+    meta: { label: "Brand", variant: "select" },
+  },
+  {
+    accessorKey: "price",
+    header: "Price",
+    meta: { label: "Price", variant: "number" },
+  },
+].map(
+  column =>
+    ({ ...column, enableColumnFilter: true }) as DataTableColumnDef<Row>,
+)
+
+/** Answers with the given lines in turn; `seen` holds what it was asked. */
+function fake(
+  answers: string[],
+  more: Partial<FilterPromptModel> = {},
+): FilterPromptModel & { seen: string[] } {
+  const seen: string[] = []
+  return {
+    name: "Fake",
+    availability: async () => "ready",
+    generate: async messages => {
+      seen.push(messages.map(m => m.content).join("\n---\n"))
+      return answers[seen.length - 1] ?? "none"
+    },
+    ...more,
+    seen,
+  }
+}
+
+function Rows() {
+  const { table } = useDataTable<Row>()
+  return (
+    <>
+      <button onClick={() => table.setGlobalFilter("oo")}>search oo</button>
+      <button onClick={() => table.setColumnFilters([])}>drop filters</button>
+      <button
+        onClick={() =>
+          table.setColumnFilters([
+            {
+              id: "price",
+              value: {
+                id: "price",
+                operator: "gt",
+                value: "500",
+                variant: "number",
+                filterId: "hand",
+                joinOperator: "and",
+              },
+            },
+          ])
+        }
+      >
+        filter by hand
+      </button>
+      <div data-testid="rows">
+        {table
+          .getFilteredRowModel()
+          .rows.map(r => r.original.name)
+          .join(",")}
+      </div>
+    </>
+  )
+}
+
+async function show(models: FilterPromptModel[], withMenu = false) {
+  const user = userEvent.setup()
+  render(
+    <DataTableRoot data={data} columns={columns}>
+      <DataTableFilterPrompt models={models}>
+        <TableFilterPromptInput />
+        <TableFilterPromptSetup>own model hint</TableFilterPromptSetup>
+        <TableFilterPromptStatus />
+      </DataTableFilterPrompt>
+      {withMenu ? <DataTableFilterMenu /> : null}
+      <Rows />
+    </DataTableRoot>,
+  )
+  await act(async () => {})
+  const box = () =>
+    screen.getByRole<HTMLInputElement>("textbox", {
+      name: /describe the filters/i,
+    })
+  return {
+    user,
+    box,
+    ask: async (text: string) => {
+      await user.clear(box())
+      await user.type(box(), `${text}{Enter}`)
+      await act(async () => {})
+    },
+  }
+}
+const shown = () => screen.getByTestId("rows").textContent
+
+describe("asking", () => {
+  it("filters the table, says what changed and clears the box", async () => {
+    const { ask, box } = await show([fake(["price < 100"])])
+    await ask("under 100")
+    expect(shown()).toBe("Shoe,Boot")
+    expect(screen.getByRole("status").textContent).toContain(
+      "Added: Price is less than 100.",
+    )
+    expect(box().value).toBe("")
+  })
+
+  it("works on top of the filters that are on, with every option", async () => {
+    const model = fake(["brand in Nike", "brand in Nike | Adidas\nprice > 60"])
+    const { ask } = await show([model], true)
+    await ask("nike")
+    expect(shown()).toBe("Shoe")
+    await ask("also adidas, over 60")
+    expect(model.seen[1]).toContain("Filters:\nbrand in Nike\nRequest: also")
+    // Adidas is filtered out on screen, and the model still knows it.
+    expect(model.seen[1]).toContain("one of Adidas | Apple | Nike")
+    expect(shown()).toBe("Boot")
+  })
+
+  it("shows its filters in the filter menu", async () => {
+    const { ask, user } = await show(
+      [fake(["brand in Nike\nprice < 100"])],
+      true,
+    )
+    await ask("nike under 100")
+    await user.click(screen.getByRole("button", { name: "Filter2" }))
+    expect(await screen.findAllByRole("listitem")).toHaveLength(2)
+  })
+
+  it("undoes the change, bringing back a text search it replaced", async () => {
+    const { ask, user, box } = await show([
+      fake(["brand in Nike or price > 500"]),
+    ])
+    await user.click(screen.getByText("search oo"))
+    await ask("nike or over 500")
+    expect(shown()).toBe("Shoe,Phone")
+    await user.click(screen.getByRole("button", { name: "Undo" }))
+    expect(shown()).toBe("Boot")
+    expect(document.activeElement).toBe(box())
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+  })
+
+  it("offers undo for merged choices, until something else changes", async () => {
+    const { ask, user } = await show(
+      [fake(["brand in Nike or brand in Apple"])],
+      true,
+    )
+    await ask("nike or apple")
+    expect(shown()).toBe("Shoe,Phone")
+    expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy()
+    await user.click(screen.getByText("drop filters"))
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+  })
+
+  it("changes nothing on an answer that does not fit, and keeps the text", async () => {
+    const { ask, box } = await show([fake(["color in Red"])])
+    await ask("red ones")
+    expect(shown()).toBe("Shoe,Boot,Phone")
+    expect(screen.getByRole("status").textContent).toContain(
+      "Could not turn that",
+    )
+    expect(box().value).toBe("red ones")
+  })
+
+  it("reports a model that fails, and can be stopped", async () => {
+    let call = 0
+    const { ask, user } = await show([
+      fake([], {
+        generate: (_, { signal }) =>
+          call++ === 0
+            ? Promise.reject(new Error("offline"))
+            : new Promise((_, reject) =>
+                signal.addEventListener("abort", () => reject(signal.reason)),
+              ),
+      }),
+    ])
+    await ask("x")
+    expect(screen.getByRole("status").textContent).toContain("offline")
+    await ask("y")
+    await user.click(screen.getByRole("button", { name: "Stop" }))
+    expect(screen.getByRole("button", { name: "Apply filters" })).toBeTruthy()
+    expect(screen.queryByText(/went wrong/)).toBeNull()
+  })
+
+  it("does not overwrite a change made while the model was thinking", async () => {
+    let answer = (_: string) => {}
+    const { ask, user } = await show([
+      fake([], { generate: () => new Promise(resolve => (answer = resolve)) }),
+    ])
+    await ask("nike")
+    await user.click(screen.getByText("filter by hand"))
+    expect(shown()).toBe("Phone")
+    await act(async () => answer("brand in Nike"))
+    expect(shown()).toBe("Phone")
+    expect(screen.getByRole("status").textContent).toContain(
+      "changed in the meantime",
+    )
+  })
+})
+
+describe("picking a model", () => {
+  it("uses a ready model over one that must download first", async () => {
+    const later = fake(["price < 1"], {
+      availability: async () => "downloadable",
+    })
+    const ready = fake(["price < 100"])
+    const { ask } = await show([later, ready])
+    await ask("cheap")
+    expect(shown()).toBe("Shoe,Boot")
+  })
+
+  it("downloads only when asked, with progress and cancel", async () => {
+    let finish = () => {}
+    let report = (_: number) => {}
+    const start = vi.fn<NonNullable<FilterPromptModel["start"]>>(
+      ({ onProgress, signal }) =>
+        new Promise((resolve, reject) => {
+          report = onProgress
+          finish = () => resolve(() => {})
+          signal.addEventListener("abort", () => reject(signal.reason))
+        }),
+    )
+    const { user, box } = await show([
+      fake([], {
+        availability: async () => "downloadable",
+        downloadSize: "~2 GB",
+        start,
+      }),
+    ])
+    expect(start).not.toHaveBeenCalled()
+    expect(box().disabled).toBe(true)
+    expect(screen.getByText(/Fake • ~2 GB/)).toBeTruthy()
+    expect(screen.getByText("own model hint")).toBeTruthy()
+
+    await user.click(screen.getByRole("button", { name: "Download the model" }))
+    act(() => report(0.42))
+    expect(screen.getByText("42%")).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Cancel" }))
+    expect(box().disabled).toBe(true)
+
+    await user.click(screen.getByRole("button", { name: "Download the model" }))
+    await act(async () => finish())
+    expect(start).toHaveBeenCalledTimes(2)
+    expect(box().disabled).toBe(false)
+    expect(screen.queryByText("own model hint")).toBeNull()
+  })
+
+  it("offers the next model when a download fails", async () => {
+    const { user } = await show([
+      fake([], {
+        name: "First",
+        availability: async () => "downloadable",
+        start: () => Promise.reject(new Error("no space")),
+      }),
+      fake([], { name: "Second", availability: async () => "downloadable" }),
+    ])
+    await user.click(screen.getByRole("button", { name: "Download the model" }))
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "First did not start: no space",
+    )
+    expect(screen.getByText(/Second •/)).toBeTruthy()
+  })
+
+  it("says so when no model works here", async () => {
+    await show([builtInModel()])
+    expect(screen.queryByRole("textbox")).toBeNull()
+    expect(screen.getByText(/cannot run one/)).toBeTruthy()
+    expect(screen.getByText("own model hint")).toBeTruthy()
+  })
+})
+
+describe("model adapters", () => {
+  it("asks the browser's model on a copy of one session", async () => {
+    const copy = { prompt: vi.fn(async () => "price < 100"), destroy: vi.fn() }
+    const session = { clone: vi.fn(async () => copy), destroy: vi.fn() }
+    const create = vi.fn(async () => session)
+    vi.stubGlobal("LanguageModel", {
+      availability: async () => "available",
+      create,
+    })
+    const { ask } = await show([builtInModel()])
+    await ask("cheap")
+    expect(shown()).toBe("Shoe,Boot")
+    await ask("cheaper")
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(copy.destroy).toHaveBeenCalledTimes(2)
+    cleanup()
+    await waitFor(() => expect(session.destroy).toHaveBeenCalled())
+  })
+
+  it("talks to a chat API, and passes its errors on", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({
+          choices: [{ message: { content: "<think>hm</think>\nprice < 100" } }],
+        }),
+      )
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+    vi.stubGlobal("fetch", fetch)
+    const url = "http://localhost:11434/v1/chat/completions"
+    const { ask } = await show([chatApiModel({ url, model: "qwen3:8b" })])
+    await ask("cheap")
+    expect(fetch.mock.calls[0]![0]).toBe(url)
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toMatchObject({
+      model: "qwen3:8b",
+      temperature: 0,
+    })
+    expect(shown()).toBe("Shoe,Boot")
+    await ask("again")
+    expect(screen.getByRole("status").textContent).toContain(
+      "qwen3:8b answered 503.",
+    )
+  })
+})

@@ -47,6 +47,7 @@ const PHONE_PAGES = new Set([
   "/",
   "/examples/advanced-table",
   "/examples/advanced-inline-table",
+  "/examples/filter-prompt-table",
   "/examples/faceted-filter-table",
   "/examples/advanced-nuqs-table",
 ])

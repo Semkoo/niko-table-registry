@@ -1,6 +1,8 @@
 ---
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 import { AskPage } from "@/components/docs-chat/ask-page"
+import FilterPromptAccuracy from "@/components/markdown/filter-prompt-accuracy.astro"
+import { filterPromptAccuracy as accuracy } from "@/data/filter-prompt-accuracy"
 ---
 
 <StarlightPage
@@ -10,6 +12,14 @@ import { AskPage } from "@/components/docs-chat/ask-page"
       "Ask AI how to build a shadcn/ui data table or editable grid with Niko Table. Free, runs in your browser and answers from the docs with live examples.",
     pagefind: false,
   }}
+  headings={[
+    {
+      depth: 2,
+      slug: "filter-prompt",
+      text: "Filter your own tables with AI",
+    },
+    { depth: 2, slug: "ask", text: "Ask a question" },
+  ]}
 >
   <p>
     Ask how to build a table with Niko Table or an editable grid with Niko Grid.
@@ -30,5 +40,48 @@ import { AskPage } from "@/components/docs-chat/ask-page"
       <a href="/examples/basic-grid">Create an editable Niko Grid</a>
     </li>
   </ul>
+  <h2 id="filter-prompt">Filter your own tables with AI</h2>
+  <p>
+    The <a href="/examples/filter-prompt-table">AI Filter Prompt</a> lets your
+    users type "electronics under $1,500, in stock" and get real filters. This
+    is how often each model set the right ones in our tests:
+  </p>
+  <FilterPromptAccuracy />
+  <details>
+    <summary>How it works and how we tested</summary>
+    <ul>
+      <li>
+        <strong>Model choice.</strong> The table uses Chrome's built-in AI when
+        it is ready. Without it, the user can choose to download a model.
+      </li>
+      <li>
+        <strong>Your own model.</strong> You can{" "}
+        <a href="/examples/filter-prompt-table#use-your-own-model">
+          connect Ollama or an AI API
+        </a>{" "}
+        instead.
+      </li>
+      <li>
+        <strong>Privacy.</strong> The model gets column names, filter choices
+        and the filters that are on, never whole rows. With Chrome's AI or a
+        downloaded model, all of it stays on the device.
+      </li>
+      <li>
+        <strong>Mistakes.</strong> An answer that does not fit the table changes
+        nothing. Every change is listed, with an Undo button.
+      </li>
+      <li>
+        <strong>The test.</strong> {accuracy.requests} requests and{" "}
+        {accuracy.followUps} follow-ups with several filters already on, in
+        English, on three made-up tables. One run per model on an M4 Max Mac. An
+        answer counts only when it leaves exactly the right rows.
+      </li>
+      <li>
+        <strong>Not measured here.</strong> These numbers are for filters, not
+        for the answers in the chat below.
+      </li>
+    </ul>
+  </details>
+  <h2 id="ask">Ask a question</h2>
   <AskPage client:only="react" />
 </StarlightPage>
