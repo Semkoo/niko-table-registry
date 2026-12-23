@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * Runs the Performance page's benchmark on the built site in headless
- * Chromium, as a phone
- * (390px wide, 10K rows): Niko Grid on every base, and Niko Table on Base UI.
- * Every step must end with a result, the page must not scroll sideways, and
- * nothing may log an error. The numbers themselves are not checked: they
- * depend on the machine.
+ * Chromium, as a phone (390px wide, 10K rows): Niko Grid on every base, and
+ * Niko Table on Base UI. Every step must end with a result, the page must not
+ * scroll sideways, and nothing may log an error. The numbers themselves are
+ * not checked: they depend on the machine.
  *
  * Usage: pnpm build, then `pnpm test:benchmark`.
  */
