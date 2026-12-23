@@ -95,25 +95,28 @@ export function TableFilterPromptInput({
   const [prompt, setPrompt] = React.useState("")
   if (setup === "unavailable") return null
   const isReady = setup === "ready"
+  const submit = () => {
+    const asked = prompt
+    void ask(asked).then(isApplied => {
+      // Keep the text when it did not work, to edit and try again.
+      if (isApplied) setPrompt(now => (now === asked ? "" : now))
+    })
+  }
 
+  // Not a form: a table can sit inside the page's own, and forms cannot nest.
   return (
-    <form
-      className={cn("relative flex w-full items-center", className)}
-      onSubmit={event => {
-        event.preventDefault()
-        // A table can sit inside the page's own form.
-        event.stopPropagation()
-        const asked = prompt
-        void ask(asked).then(isApplied => {
-          // Keep the text when it did not work, to edit and try again.
-          if (isApplied) setPrompt(now => (now === asked ? "" : now))
-        })
-      }}
-    >
+    <div className={cn("relative flex w-full items-center", className)}>
       <Input
         ref={inputRef}
         value={prompt}
         onChange={event => setPrompt(event.target.value)}
+        onKeyDown={event => {
+          // Enter also picks a word in Japanese or Chinese input.
+          if (event.key !== "Enter" || event.nativeEvent.isComposing) return
+          event.preventDefault()
+          submit()
+        }}
+        enterKeyHint="go"
         onFocus={warmUp}
         placeholder={
           isReady || setup === "checking"
@@ -139,9 +142,10 @@ export function TableFilterPromptInput({
         </Button>
       ) : (
         <Button
-          type="submit"
+          type="button"
           variant="ghost"
           size="icon"
+          onClick={submit}
           disabled={!isReady || !prompt.trim()}
           aria-label="Apply filters"
           className="absolute right-1 size-7"
@@ -149,7 +153,7 @@ export function TableFilterPromptInput({
           <ArrowUp className="size-4" aria-hidden="true" />
         </Button>
       )}
-    </form>
+    </div>
   )
 }
 

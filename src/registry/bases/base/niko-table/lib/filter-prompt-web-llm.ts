@@ -79,6 +79,8 @@ export function webLlmModel({
   let loading: {
     engine: Promise<MLCEngineInterface>
     listeners: Set<(fraction: number) => void>
+    /** Rejects when the worker is stopped. */
+    stopped: Promise<never>
     stop: () => void
   } | null = null
   // The model re-reads only what is new when a request continues the last
@@ -88,6 +90,18 @@ export function webLlmModel({
     turns: number
     messages: FilterPromptMessage[]
   } | null = null
+
+  // One request at a time: `interruptGenerate` stops whichever one is running,
+  // so a request may only call it on its own turn.
+  let queue: Promise<unknown> = Promise.resolve()
+  const inTurn = <T>(signal: AbortSignal, run: () => Promise<T>) => {
+    const result = queue.then(() => {
+      signal.throwIfAborted()
+      return run()
+    })
+    queue = result.catch(() => {})
+    return result
+  }
 
   const load = () => {
     if (loading) return loading
@@ -115,6 +129,7 @@ export function webLlmModel({
     const current = {
       engine: Promise.race([create(), stopped]),
       listeners,
+      stopped,
       stop: () => {
         isStopped = true
         worker?.terminate()
@@ -138,12 +153,16 @@ export function webLlmModel({
     const interrupt = () => void engine.interruptGenerate()
     signal.addEventListener("abort", interrupt, { once: true })
     try {
-      const reply = await engine.chat.completions.create({
-        messages,
-        temperature: 0,
-        max_tokens: 200,
-        extra_body: { enable_thinking: false },
-      })
+      // A stopped worker never replies.
+      const reply = await Promise.race([
+        engine.chat.completions.create({
+          messages,
+          temperature: 0,
+          max_tokens: 200,
+          extra_body: { enable_thinking: false },
+        }),
+        current.stopped,
+      ])
       signal.throwIfAborted()
       const choice = reply.choices[0]
       if (choice?.finish_reason === "length")
@@ -218,13 +237,14 @@ export function webLlmModel({
         signal.removeEventListener("abort", release)
         // Read the table's part of the prompt now: it is most of the first wait.
         // Asking the last example again leaves the chat where a question goes on.
-        const key = JSON.stringify(messages)
-        if (chat?.key !== key) {
+        await inTurn(signal, async () => {
+          const key = JSON.stringify(messages)
+          if (chat?.key === key) return
           const examples = messages.slice(0, -1)
           const content = await ask(examples, signal)
           const answer = { role: "assistant", content } as const
           chat = { key, turns: 0, messages: [...examples, answer] }
-        }
+        })
         return release
       } catch (error) {
         release()
@@ -232,6 +252,8 @@ export function webLlmModel({
       }
     },
     generate: (messages, { signal }) =>
-      askInChat(messages.slice(0, -1), messages.at(-1)!, signal),
+      inTurn(signal, () =>
+        askInChat(messages.slice(0, -1), messages.at(-1)!, signal),
+      ),
   }
 }

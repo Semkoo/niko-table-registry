@@ -235,6 +235,66 @@ describe("asking", () => {
       "changed in the meantime",
     )
   })
+
+  it("keeps Undo when the next request changes nothing", async () => {
+    const { ask } = await show([fake(["price < 100", "none"])])
+    await ask("under 100")
+    await ask("hello")
+    expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy()
+  })
+
+  it("ends Undo when a later text search would be lost", async () => {
+    const { ask, user } = await show([fake(["price < 1000"])])
+    await ask("under 1000")
+    expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy()
+    await user.click(screen.getByText("search oo"))
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
+  })
+
+  it("does not replace a text search typed while the model was thinking", async () => {
+    let answer = (_: string) => {}
+    const { ask, user } = await show([
+      fake([], { generate: () => new Promise(resolve => (answer = resolve)) }),
+    ])
+    await ask("nike or over 500")
+    await user.click(screen.getByText("search oo"))
+    await act(async () => answer("brand in Nike or price > 500"))
+    expect(shown()).toBe("Boot")
+  })
+
+  it("stops while the model is still starting, or never answers", async () => {
+    const never = () => new Promise<never>(() => {})
+    for (const more of [{ start: never }, { generate: never }]) {
+      const { ask, user } = await show([fake([], more)])
+      await ask("cheap")
+      await user.click(screen.getByRole("button", { name: "Stop" }))
+      expect(screen.getByRole("button", { name: "Apply filters" })).toBeTruthy()
+      cleanup()
+    }
+  })
+
+  it("works inside the page's own form without submitting it", async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <DataTableRoot data={data} columns={columns}>
+          <DataTableFilterPrompt models={[fake(["price < 100", "price < 60"])]}>
+            <TableFilterPromptInput />
+          </DataTableFilterPrompt>
+          <Rows />
+        </DataTableRoot>
+      </form>,
+    )
+    await act(async () => {})
+    expect(container.querySelectorAll("form")).toHaveLength(1)
+    await user.type(screen.getByRole("textbox"), "{Enter}cheap{Enter}")
+    await waitFor(() => expect(shown()).toBe("Shoe,Boot"))
+    await user.type(screen.getByRole("textbox"), "cheaper")
+    await user.click(screen.getByRole("button", { name: "Apply filters" }))
+    await waitFor(() => expect(shown()).toBe("Shoe"))
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
 })
 
 describe("picking a model", () => {
@@ -309,6 +369,40 @@ describe("picking a model", () => {
 })
 
 describe("model adapters", () => {
+  it("keeps a shared start going when one of two tables leaves", async () => {
+    let finish = (_: unknown) => {}
+    const session = { clone: vi.fn(), destroy: vi.fn() }
+    const signals: AbortSignal[] = []
+    vi.stubGlobal("LanguageModel", {
+      create: ({ signal }: { signal: AbortSignal }) => {
+        signals.push(signal)
+        return new Promise((resolve, reject) => {
+          finish = resolve
+          signal.addEventListener("abort", () => reject(signal.reason))
+        })
+      },
+    })
+    const model = builtInModel()
+    const [a, b] = [new AbortController(), new AbortController()]
+    const start = (signal: AbortSignal) =>
+      model.start!({ messages: [], onProgress: () => {}, signal })
+    const first = start(a.signal)
+    const second = start(b.signal)
+    a.abort()
+    finish(session)
+    ;(await first)()
+    expect(signals).toHaveLength(1)
+    expect(session.destroy).not.toHaveBeenCalled()
+    ;(await second)()
+    await waitFor(() => expect(session.destroy).toHaveBeenCalledTimes(1))
+
+    // Alone, leaving does stop it.
+    const c = new AbortController()
+    const alone = start(c.signal)
+    c.abort()
+    await expect(alone).rejects.toThrow()
+  })
+
   it("asks the browser's model on a copy of one session", async () => {
     const copy = { prompt: vi.fn(async () => "price < 100"), destroy: vi.fn() }
     const session = { clone: vi.fn(async () => copy), destroy: vi.fn() }

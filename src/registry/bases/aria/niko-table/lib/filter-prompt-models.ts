@@ -85,40 +85,45 @@ export function builtInModel({
 > = {}): FilterPromptModel {
   // A session per table has read that table's columns; each question runs on
   // a copy of it, so no question sees the one before.
-  const sessions = new Map<string, Promise<BuiltInSession>>()
-  const close = (key: string) => {
-    void sessions
-      .get(key)
-      ?.then(session => session.destroy())
-      .catch(() => {})
-    sessions.delete(key)
+  interface Shared {
+    session: Promise<BuiltInSession>
+    /** Tables using it: the last one to leave ends it. */
+    users: number
+    listeners: Set<(fraction: number) => void>
+    controller: AbortController
   }
-  const open = (
-    messages: FilterPromptMessage[],
-    onProgress?: (fraction: number) => void,
-    signal?: AbortSignal,
-  ) => {
+  const sessions = new Map<string, Shared>()
+  const close = (key: string, shared: Shared) => {
+    void shared.session.then(session => session.destroy()).catch(() => {})
+    if (sessions.get(key) === shared) sessions.delete(key)
+  }
+  const open = (messages: FilterPromptMessage[]): Shared => {
     const key = JSON.stringify(messages)
     const existing = sessions.get(key)
     if (existing) return existing
     const api = builtInApi()
-    if (!api) return Promise.reject(new Error("No built-in AI here."))
+    if (!api) throw new Error("No built-in AI here.")
     // New select options make a new key: let the oldest go.
-    if (sessions.size >= MAX_SESSIONS) close([...sessions.keys()][0]!)
+    if (sessions.size >= MAX_SESSIONS) close(...[...sessions][0]!)
+    const listeners: Shared["listeners"] = new Set()
+    const controller = new AbortController()
     const session = api.create({
       ...LANGUAGES,
       initialPrompts: messages,
-      signal,
+      signal: controller.signal,
       monitor: (target: EventTarget) =>
         target.addEventListener("downloadprogress", event =>
-          onProgress?.((event as ProgressEvent).loaded),
+          listeners.forEach(listener =>
+            listener((event as ProgressEvent).loaded),
+          ),
         ),
     })
-    sessions.set(key, session)
+    const shared: Shared = { session, users: 0, listeners, controller }
+    sessions.set(key, shared)
     session.catch(() => {
-      if (sessions.get(key) === session) sessions.delete(key)
+      if (sessions.get(key) === shared) sessions.delete(key)
     })
-    return session
+    return shared
   }
 
   return {
@@ -136,12 +141,26 @@ export function builtInModel({
       }
     },
     start: async ({ messages, onProgress, signal }) => {
-      await open(messages, onProgress, signal)
-      return () => close(JSON.stringify(messages))
+      signal.throwIfAborted()
+      const shared = open(messages)
+      shared.users++
+      shared.listeners.add(onProgress)
+      let isDone = false
+      const release = () => {
+        if (isDone) return
+        isDone = true
+        shared.listeners.delete(onProgress)
+        if (--shared.users > 0) return
+        close(JSON.stringify(messages), shared)
+        shared.controller.abort()
+      }
+      signal.addEventListener("abort", release, { once: true })
+      await shared.session
+      return release
     },
     generate: async (messages, { signal }) => {
       const session = await (
-        await open(messages.slice(0, -1))
+        await open(messages.slice(0, -1)).session
       ).clone({ signal })
       try {
         return await session.prompt(messages.at(-1)!.content, { signal })

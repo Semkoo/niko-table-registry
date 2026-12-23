@@ -28,6 +28,7 @@ const columns: FilterPromptColumn[] = [
       { label: "Samsung", value: "samsung" },
       { label: "Home & Garden", value: "home-garden" },
       { label: "Black or White", value: "bw" },
+      { label: "A|B", value: "ab" },
     ],
   },
   {
@@ -74,10 +75,15 @@ describe("reading a model's answer", () => {
     ["brand in Samsung, BW", ["brand in samsung|bw"]],
     ["brand in home and garden", ["brand eq home-garden"]],
     ['brand in "Black or White" | Nike', ["brand in bw|nike"]],
+    ['brand in "A|B" | Nike', ["brand in ab|nike"]],
     ["brand not in Nike", ["brand neq nike"]],
     ["tags in New", ["tags in new"]],
     ["price < $1,200", ["price lt 1200"]],
     ["price >= 80k", ["price gte 80000"]],
+    ["price >= 80k USD", ["price gte 80000"]],
+    ["price < 1.5 million", ["price lt 1500000"]],
+    ["price < 10 kg", ["price lt 10"]],
+    ["price < 50%", ["price lt 50"]],
     ["price between 50 and 10", ["price between 10|50"]],
     ["inStock = no", ["inStock eq false"]],
     ["Product Name contains anna", ["name ilike anna"]],
@@ -106,6 +112,8 @@ describe("reading a model's answer", () => {
     "",
     "Sure! Here are the filters",
     "color in Red",
+    "price < 100 | color = red",
+    "price < 100\nname is empty garbage",
     "brand in Puma",
     "brand in Nike | Puma",
     "brand > Nike",
@@ -229,6 +237,48 @@ describe("changing only what the answer names", () => {
     const on = apply("price < 100").filters
     expect(apply("price any", on)).toEqual({ status: "applied", filters: [] })
     expect(apply("brand any", on).status).toBe("not-understood")
+  })
+})
+
+describe("follow-ups that reuse a filter", () => {
+  it("reads a bare choice after a filter that is already on", () => {
+    const on = apply("brand in Nike").filters
+    expect(read("brand in Nike or Samsung", on)).toEqual([
+      "brand eq nike",
+      "or brand eq samsung",
+    ])
+  })
+
+  it("changes one side of an OR in every group it was written out to", () => {
+    const on = apply(
+      "brand in Nike or price < 20\nbrand in Nike or inStock = yes",
+    )
+    expect(read("brand in Samsung", on.filters)).toEqual([
+      "price lt 20",
+      "and inStock eq true",
+      "or brand eq samsung",
+    ])
+  })
+
+  it("keeps the part of the old filters named after clear", () => {
+    const on = apply("brand in Nike\nprice < 100").filters
+    expect(read("clear\nbrand in Nike", on)).toEqual(["brand eq nike"])
+  })
+
+  it("sees that only the grouping changed", () => {
+    const [nike, cheap, stock] = apply(
+      "brand in Nike\nprice < 20\ninStock = yes",
+    ).filters
+    const on: Filters = [nike!, cheap!, { ...stock!, joinOperator: "or" }]
+    const answer = "brand in Nike or price < 20\nbrand in Nike or inStock = yes"
+    const next = apply(answer, on)
+    expect(next.status).toBe("applied")
+    expect(rows(next.filters)).toEqual([
+      "brand eq nike",
+      "or price lt 20",
+      "and inStock eq true",
+    ])
+    expect(apply(answer, next.filters).status).toBe("unchanged")
   })
 })
 

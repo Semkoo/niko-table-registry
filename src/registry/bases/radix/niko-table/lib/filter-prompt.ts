@@ -582,11 +582,17 @@ function findOption(options: Option[], text: string): string | undefined {
 
 const unquote = (text: string) => text.trim().replace(/^(["'])(.*)\1$/, "$2")
 
-/** "$1,200", "80k" and "50%" as numbers. */
+/**
+ * "$1,200", "80k", "50%" and "10 sq ft" as numbers. At most two words follow
+ * the number, with no syntax: more is a condition that was not understood.
+ */
 function toNumber(text: string): number {
-  const match = /^[^\d.-]*(-?[\d,]*\.?\d+)\s*([km]?)\D*$/i.exec(unquote(text))
+  const match =
+    /^[^\d.|<>=!-]*(-?[\d,]*\.?\d+)\s*(?:([km])(?:illion)?\b)?(?:\s*[^\s\d|<>=!,;:"]+){0,2}$/i.exec(
+      unquote(text),
+    )
   if (!match) return NaN
-  const scale = { k: 1e3, m: 1e6 }[match[2]!.toLowerCase()] ?? 1
+  const scale = { k: 1e3, m: 1e6 }[match[2]?.toLowerCase() ?? ""] ?? 1
   return Number(match[1]!.replace(/,/g, "")) * scale
 }
 
@@ -598,6 +604,7 @@ function toCondition(
   today: Date,
 ): Condition | null {
   if (isValueless(operator)) {
+    if (text) return null
     const allowed = getFilterOperators(variant).some(o => o.value === operator)
     return allowed ? { operator, value: "", variant } : null
   }
@@ -612,9 +619,10 @@ function toCondition(
     const pick = (label: string) =>
       options?.length ? findOption(options, unquote(label)) : unquote(label)
     const whole = options?.length ? pick(text) : undefined
+    const parts = splitOutsideQuotes(text, /\|/)
     const picked = whole
       ? [whole]
-      : text.split(text.includes("|") ? "|" : ",").map(pick)
+      : (parts.length > 1 ? parts : splitOutsideQuotes(text, /,/)).map(pick)
     if (picked.some(value => !value)) return null
     const value = [...new Set(picked as string[])]
     // One pick on a single-select column is the menu's plain "is" / "is not".
@@ -789,6 +797,8 @@ function parseLines<TData>(
       const same = known.get(part.trim().toLowerCase())
       if (same) {
         alternatives.push(same)
+        // "brand in Nike or Adidas": Adidas belongs to the filter before it.
+        previous = parse(part.trim()) ?? undefined
         continue
       }
       const conditions = readConditions(part, parse, previous)
@@ -845,14 +855,16 @@ function mergeLines<TData>(
     const rest = line.filter(f => !changed.has(f.id))
     if (rest.length === line.length) return [line]
     // The new lines go where the column was.
-    const next = lines.filter(
-      l => !placed.has(l) && l.some(f => line.some(old => old.id === f.id)),
+    const matching = lines.filter(l =>
+      l.some(f => line.some(old => old.id === f.id)),
     )
+    const next = matching.filter(l => !placed.has(l))
     if (rest.length === 0 && next.length === 1 && isRangeWith(line, next[0]!))
       return [line]
     if (rest.length > 0) {
-      // Half of an "A or B" changed: "A or new B".
-      const [only, more] = next
+      // Half of an "A or B" changed: "A or new B". An OR written out repeats
+      // the half, so every line that had it gets the new one.
+      const [only, more] = matching
       if (!only || more) return [rest]
       placed.add(only)
       return [[...rest, ...only]]
@@ -929,10 +941,12 @@ export function applyFilterPromptAnswer<TData extends RowData>({
   const isFiltered = (id: string) => active.some(f => f.id === id)
   if (!isFresh && !parsed.lines.length && ![...parsed.removed].some(isFiltered))
     return rejected
-  // "clear" and then the old lines again: the model meant "clear".
-  const isOld = (line: Filter<TData>[]) => line.every(f => active.includes(f))
-  const lines =
-    isFresh && parsed.lines.every(isOld) ? [] : mergeLines(on, parsed)
+  // "clear" and then all the old lines again: the model meant "clear".
+  const written = parsed.lines.flat()
+  const isCopy =
+    written.every(f => active.includes(f)) &&
+    active.every(f => written.includes(f))
+  const lines = isFresh && isCopy ? [] : mergeLines(on, parsed)
   if (lines.length === 0)
     return active.length > 0
       ? { status: "applied", filters: current.filter(f => !isValidFilter(f)) }
@@ -940,11 +954,10 @@ export function applyFilterPromptAnswer<TData extends RowData>({
   const groups = distribute(lines)
   if (!groups) return rejected
   const rows = toRows(groups)
-  const before = active.map(conditionKey).join()
-  if (
-    rows.map(conditionKey).join() === before &&
-    toGroups(active).length === groups.length
-  )
+  // The same conditions in other groups match other rows.
+  const groupsKey = (from: Filter<TData>[][]) =>
+    JSON.stringify(from.map(group => group.map(conditionKey)))
+  if (groupsKey(groups) === groupsKey(toGroups(active)))
     return { status: "unchanged", filters: current }
   // Rows the user has not finished yet stay in the menu.
   const unfinished = current.filter(filter => !isValidFilter(filter))

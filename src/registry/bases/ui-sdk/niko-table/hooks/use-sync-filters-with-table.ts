@@ -102,7 +102,7 @@ export function filtersFromTable<TData extends RowData>(
  * the rows now filter themselves. Every write keeps them: a custom widget's
  * value must not vanish because a rule was added or removed in the menu.
  */
-function columnFiltersWithoutRow<TData extends RowData>(
+export function columnFiltersWithoutRow<TData extends RowData>(
   table: DataTableInstance<TData>,
   rowIds: ReadonlySet<string>,
 ): ColumnFilter[] {

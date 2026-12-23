@@ -21,7 +21,7 @@ import type { RowData } from "@tanstack/react-table"
 
 import { buildFacetedOptions } from "../lib/build-faceted-options"
 import { FILTER_VARIANTS } from "../lib/constants"
-import { processFiltersForLogic } from "../lib/data-table"
+import { getValidFilters, processFiltersForLogic } from "../lib/data-table"
 import {
   applyFilterPromptAnswer,
   createFilterPromptRequest,
@@ -32,6 +32,7 @@ import {
 import type { FilterPromptModel } from "../lib/filter-prompt-models"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 import {
+  columnFiltersWithoutRow,
   filtersFromTable,
   setTableFilters,
 } from "./use-sync-filters-with-table"
@@ -135,6 +136,20 @@ function describeColumns<TData extends RowData>(
 
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
+
+/** The text search in the global filter; filter rows with an OR sit there too. */
+const searchOf = (globalFilter: unknown) =>
+  typeof globalFilter === "object" ? "" : (globalFilter ?? "")
+
+/**
+ * The table's filter state that is not a filter row: the text search and the
+ * filters of custom widgets. `rowIds` are columns that rows filter instead.
+ */
+const otherFiltersKey = <TData extends RowData>(
+  table: DataTableInstance<TData>,
+  search = searchOf(table.state.globalFilter),
+  rowIds: ReadonlySet<string> = new Set(),
+) => JSON.stringify([search, columnFiltersWithoutRow(table, rowIds)])
 
 export function useFilterPrompt<TData extends RowData>({
   table,
@@ -299,7 +314,17 @@ export function useFilterPrompt<TData extends RowData>({
       question.current = controller
       setIsAsking(true)
       setOutcome(undefined)
-      setUndoStep(undefined)
+      // Ends the wait at once, whatever the model does with its signal.
+      const stopped = new Promise<never>((_, reject) =>
+        controller.signal.addEventListener("abort", () =>
+          reject(controller.signal.reason),
+        ),
+      )
+      const readState = () => {
+        const { table, onFiltersChange } = latest.current
+        const other = onFiltersChange ? "" : otherFiltersKey(table)
+        return JSON.stringify([readFilters(), other])
+      }
       const finish = (
         next: Omit<FilterPromptOutcome, "added" | "removed"> &
           Partial<FilterPromptOutcome>,
@@ -307,6 +332,7 @@ export function useFilterPrompt<TData extends RowData>({
       try {
         const columns = describeColumns(latest.current.table)
         const before = readFilters()
+        const stateBefore = readState()
         const today = new Date()
         const { messages } = createFilterPromptRequest({
           prompt,
@@ -314,14 +340,15 @@ export function useFilterPrompt<TData extends RowData>({
           filters: before,
           today,
         })
-        await start(model)
-        const answer = await model.generate(messages, {
-          signal: controller.signal,
-        })
+        await Promise.race([start(model), stopped])
+        const answer = await Promise.race([
+          model.generate(messages, { signal: controller.signal }),
+          stopped,
+        ])
         controller.signal.throwIfAborted()
         // The answer is the whole list, so it must not undo a change the user
         // made by hand in the meantime.
-        if (JSON.stringify(readFilters()) !== JSON.stringify(before))
+        if (readState() !== stateBefore)
           throw new Error("The filters changed in the meantime. Try again.")
         const result = applyFilterPromptAnswer({
           answer,
@@ -335,6 +362,14 @@ export function useFilterPrompt<TData extends RowData>({
         }
         const { table, onFiltersChange } = latest.current
         const { columnFilters, globalFilter } = table.state
+        const { shouldUseGlobalFilter } = processFiltersForLogic(result.filters)
+        const other = onFiltersChange
+          ? ""
+          : otherFiltersKey(
+              table,
+              shouldUseGlobalFilter ? "" : searchOf(globalFilter),
+              new Set(getValidFilters(result.filters).map(f => f.id)),
+            )
         if (onFiltersChange) onFiltersChange(result.filters)
         else setTableFilters(table, result.filters)
         const { added, removed } = diffFilters(before, result.filters)
@@ -344,7 +379,7 @@ export function useFilterPrompt<TData extends RowData>({
           removed: removed.map(filter => formatFilter(filter, columns)),
         })
         setUndoStep({
-          after: filtersKey(result.filters),
+          after: filtersKey(result.filters) + other,
           run: () => {
             const { table, onFiltersChange } = latest.current
             if (onFiltersChange) onFiltersChange(before)
@@ -371,7 +406,11 @@ export function useFilterPrompt<TData extends RowData>({
   )
 
   const shown = controlledFilters ?? filtersFromTable(table)
-  const canUndo = undoStep !== undefined && filtersKey(shown) === undoStep.after
+  const canUndo =
+    undoStep !== undefined &&
+    !isAsking &&
+    filtersKey(shown) + (onFiltersChange ? "" : otherFiltersKey(table)) ===
+      undoStep.after
 
   return {
     setup,
