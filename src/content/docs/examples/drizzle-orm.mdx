@@ -22,13 +22,15 @@ The same steps work for the MySQL and SQLite Drizzle dialects. The structure als
 
 <Aside type="caution" title="Using MySQL or SQLite?">
 
-MySQL and SQLite have no `ilike`. Use `like` and `notLike`.
+MySQL and SQLite have no `ilike`. Use `like` and `notLike`. On MySQL, `like` ignores case only when the column's collation does (the default ones do).
 
 SQLite also needs to be told that `\` escapes. Use this in place of `like` (and `NOT LIKE` in place of `notLike`):
 
 ```ts
 sql`${column} LIKE ${contains(value)} ESCAPE '\\'`
 ```
+
+SQLite's `LIKE` ignores case only for A to Z: searching `æ` does not find `Æ`. Its ICU extension adds the rest.
 
 </Aside>
 

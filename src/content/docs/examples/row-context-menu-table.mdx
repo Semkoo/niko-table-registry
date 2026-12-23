@@ -27,7 +27,7 @@ Three pieces make it work:
 - **Polymorphic `RowMenuItem` / `RowMenuSeparator` / `RowMenuSub` / ...**: each renders as the dropdown piece or the context-menu piece, based on the surface it reads from context. Use them like `DropdownMenuItem`s.
   - Put a `RowMenuLabel` inside a `RowMenuGroup`. Base UI throws on a menu label outside a group.
 
-Read the row inside your menu component with **`useDataTableRow<T>()`**. The same element then works for every row.
+Read the row inside your menu component with **`useDataTableRow<T>()`**. The same component then works for every row.
 
 ## Anatomy
 
@@ -46,18 +46,16 @@ function PlayerRowMenu({ onView, onRemove }: PlayerRowMenuProps) {
   )
 }
 
-const rowMenu = <PlayerRowMenu onView={onView} onRemove={onRemove} />
-
-// 2. Kebab cell — same element, rendered as a dropdown.
+// 2. Kebab cell — same component, rendered as a dropdown.
 <DropdownMenuContent align="end">
   <DataTableRowMenuScope row={row.original} surface="dropdown">
-    {rowMenu}
+    <PlayerRowMenu onView={onView} onRemove={onRemove} />
   </DataTableRowMenuScope>
 </DropdownMenuContent>
 
-// 3. Right-click — same element, rendered as a context menu.
+// 3. Right-click — same component, rendered as a context menu.
 <DataTableBody>
-  <DataTableRowContextMenuSlot>{rowMenu}</DataTableRowContextMenuSlot>
+  <DataTableRowContextMenuSlot><PlayerRowMenu onView={onView} onRemove={onRemove} /></DataTableRowContextMenuSlot>
 </DataTableBody>
 ```
 
@@ -67,7 +65,7 @@ To hide the menu for some rows (locked, read-only, and so on), pass an `enabledF
 
 ```tsx
 <DataTableRowContextMenuSlot enabledFor={(row) => !row.isLocked}>
-  {rowMenu}
+  <PlayerRowMenu onView={onView} onRemove={onRemove} />
 </DataTableRowContextMenuSlot>
 ```
 

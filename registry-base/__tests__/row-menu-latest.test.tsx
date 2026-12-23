@@ -80,7 +80,7 @@ describe("DataTableRowContextMenuSlot", () => {
     expect(screen.queryByText("Context action")).toBeNull()
   })
 
-  it("re-checks function children when outside state changes", async () => {
+  it("re-checks its children when outside state changes", async () => {
     function Table({ locked }: { locked: boolean }) {
       return (
         <DataTableRoot data={data} columns={columns}>
@@ -88,9 +88,7 @@ describe("DataTableRowContextMenuSlot", () => {
             <DataTableHeader />
             <DataTableBody>
               <DataTableRowContextMenuSlot>
-                {() =>
-                  locked ? null : <RowMenuItem>Context action</RowMenuItem>
-                }
+                {locked ? null : <RowMenuItem>Context action</RowMenuItem>}
               </DataTableRowContextMenuSlot>
             </DataTableBody>
           </DataTable>

@@ -7,17 +7,13 @@ import { DataTableRowContextMenu } from "./data-table-row-context-menu"
 
 export interface DataTableRowContextMenuSlotProps<TData extends RowData> {
   /**
-   * The row menu. Preferred (shadcn/composable) form is a declarative
-   * component that reads the row via `useDataTableRow()`:
+   * The row menu: a component that reads its row via `useDataTableRow()`:
    *
    *   <DataTableRowContextMenuSlot>
    *     <TeamRowMenu onEdit={…} onDelete={…} />
    *   </DataTableRowContextMenuSlot>
-   *
-   * A `(row) => menu` function is also accepted for cases that would rather
-   * close over the row explicitly.
    */
-  children: React.ReactNode | ((row: TData) => React.ReactNode)
+  children: React.ReactNode
   /**
    * Optional per-row predicate — return `false` to give a specific row no
    * menu (e.g. locked/browse-only rows). Table-level gating (e.g. "no manage

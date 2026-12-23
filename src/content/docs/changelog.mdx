@@ -101,9 +101,13 @@ The short version of each release. For every technical detail, see the [full cha
 ### Removed
 
 - **The `renderRowContextMenu` prop on table bodies.** This is a breaking change if you use it.
-  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead. It takes the same function as its child.
+  - Nest a [`DataTableRowContextMenuSlot`](/niko-table/overview/components#datatablerowcontextmenuslot) in the body instead, with your menu component inside it.
+  - The menu component reads its row with `useDataTableRow()`. See the [row context menu example](/examples/row-context-menu-table).
   - If you call `useResolvedRowContextMenuRenderer`, rename it to `useRowContextMenu`. It takes only `children` and returns `has` and `wrap`.
   - Update all your Niko Table items together, in one command.
+- **A function inside `DataTableRowContextMenuSlot`.** This is a breaking change if you use one.
+  - Change `{row => <MyMenu row={row} />}` to `<MyMenu />`, and read the row in `MyMenu` with `useDataTableRow()`.
+  - To give some rows no menu, use [`enabledFor`](/examples/row-context-menu-table#per-row-opt-out).
 - **Two unused Niko Grid helpers.** This is a breaking change if you import them. `useGridCell` and `GridCellRender` are gone from the grid context. Read the cell from the row in your own cell component instead.
 
 ### Fixed
@@ -118,7 +122,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Checkbox cells with your own "true" values can be ticked.** They now store a value from your `truthy` list.
 - **Quotes in row ids.** Selecting a [cell](/examples/basic-grid) in such a row no longer throws an error.
 - **Searching for % or \_ in the Drizzle example.** They now match as plain text ([Drizzle](/examples/drizzle-orm)).
-  - Did you copy this example? Copy the `contains` helper and use it in each `ilike`.
+  - Did you copy this example? Copy the `contains` helper and use it in each `ilike` and `notIlike`.
 - **Deleting a row while it saves works.** The grid used to forget the delete; now the next save sends it ([saving changes](/examples/persistence-grid)).
 - **Big grids keep all their rows.** A paste into more than 200 loaded rows no longer drops the rest. `maxRows` now only limits how far the [grid](/data-grid/overview/hooks) can grow.
 - **Unsaved deletes stay deleted while you scroll.** In the [server-side grid](/examples/server-side-grid) example, a deleted row came back when more rows loaded.
