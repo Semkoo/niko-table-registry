@@ -1,0 +1,49 @@
+---
+import ThemeSidebar from "starlight-theme-black/overrides/Sidebar.astro"
+---
+
+<ThemeSidebar />
+
+{/*
+    Keep the sidebar's scroll across pages and show the current page's link.
+    theme-black scrolls `.sidebar-content`; Starlight saves the scroll of
+    `#starlight__sidebar`, which never scrolls in this theme.
+    Inline, right after the links: later than that, the sidebar paints at the
+    top first and then jumps.
+  */}
+<script is:inline>
+  ;(() => {
+    const KEY = "niko-sidebar-scroll"
+    try {
+      if (!matchMedia("(min-width: 50em)").matches) return
+      const el = document.querySelector("#starlight__sidebar .sidebar-content")
+      if (!el) return
+
+      // Starlight restores a group the reader once closed as closed, even
+      // when it holds the current page.
+      const current = el.querySelector("[aria-current='page']")
+      for (
+        let group = current?.closest("details");
+        group;
+        group = group.parentElement?.closest("details")
+      ) {
+        group.open = true
+      }
+
+      el.scrollTop = Number(sessionStorage.getItem(KEY)) || 0
+      if (current) {
+        const c = current.getBoundingClientRect()
+        const s = el.getBoundingClientRect()
+        // Centered: the theme fades out the links at both edges.
+        if (c.top < s.top || c.bottom > s.bottom)
+          el.scrollTop += c.top - s.top - (s.height - c.height) / 2
+      }
+
+      addEventListener("pagehide", () => {
+        try {
+          sessionStorage.setItem(KEY, String(el.scrollTop))
+        } catch {}
+      })
+    } catch {}
+  })()
+</script>
