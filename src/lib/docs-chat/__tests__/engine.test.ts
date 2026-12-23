@@ -38,6 +38,8 @@ it.each([
   ["iPhone", "iPhone; CPU iPhone OS 26_0 like Mac OS X", 5, false],
   ["iPad", "Macintosh; Intel Mac OS X 10_15_7", 5, false],
   ["Android", "Linux; Android 16; Pixel 10", 5, false],
+  ["Android, desktop site", "X11; Linux x86_64", 5, false],
+  ["Linux", "X11; Linux x86_64", 0, true],
   ["touch laptop", "Windows NT 10.0; Win64; x64", 10, true],
 ])("runs the model on computers only: %s", async (_, os, touches, expected) => {
   const limits = {

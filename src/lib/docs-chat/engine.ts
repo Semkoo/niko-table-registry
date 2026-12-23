@@ -14,11 +14,13 @@ export const supportsWebGPU = () =>
 
 /**
  * Phones and tablets end a page that needs this much memory, and nothing can catch that.
- * iPads say they are Macs, but no Mac has a touch screen.
+ * iPads say they are Macs, and Android tablets asking for desktop sites say Linux: a touch
+ * screen gives them away (a Linux laptop with one gets the docs search too).
  */
 const isPhoneOrTablet = () =>
   /Android|iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  (/Macintosh|X11; Linux/.test(navigator.userAgent) &&
+    navigator.maxTouchPoints > 1)
 
 /**
  * Can this device plausibly hold the model (~2.2 GB of GPU memory)? Asked before any
