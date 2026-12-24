@@ -26,11 +26,11 @@ describe("router: step A, skill selection", () => {
       "sync filters to the URL so I can share the link",
       "niko-table-server-nuqs",
     ],
-    ["Build a faceted filter table", "niko-table-setup"],
-    ["row drag and drop", "niko-table-setup"],
+    ["Build a faceted filter table", "niko-data-table"],
+    ["row drag and drop", "niko-data-table"],
     ["use niko table in a claude artifact", "niko-table-artifacts"],
-    ["how do I install it with radix", "niko-table-setup"],
-    ["hello", "niko-table-setup"], // nothing matches: the default
+    ["how do I install it with radix", "niko-data-table"],
+    ["hello", "niko-data-table"], // nothing matches: the default
   ])("%s -> %s", (q, skill) => {
     expect(router.pickSkill(q)?.name).toBe(skill)
   })
@@ -292,7 +292,7 @@ it.each([
   ["edit cell values", "niko-data-grid"],
   ["build a grid", "niko-data-grid"],
   ["Load the table data from a server", "niko-table-server-nuqs"],
-  ["how do I pin a column?", "niko-table-setup"],
+  ["how do I pin a column?", "niko-data-table"],
 ])("picks the skill: %s", (q, skill) => {
   expect(router.route(q).skill).toBe(skill)
 })

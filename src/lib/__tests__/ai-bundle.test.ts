@@ -79,7 +79,7 @@ describe("ai-bundle", () => {
     const bundle = buildBundle()
     expect(bundle.skills.map((s: { name: string }) => s.name)).toEqual(
       expect.arrayContaining([
-        "niko-table-setup",
+        "niko-data-table",
         "niko-table-server-nuqs",
         "niko-data-grid",
       ]),

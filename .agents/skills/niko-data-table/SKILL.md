@@ -1,8 +1,8 @@
 ---
-name: niko-table-setup
+name: niko-data-table
 description: >-
-  Set up and compose Niko Table (shadcn-compatible data tables on TanStack
-  Table). Use for installing via the shadcn CLI registry (@niko-table/...),
+  Build a React data table with Niko Table, for shadcn/ui and TanStack Table.
+  Use for installing via the shadcn CLI registry (@niko-table/...),
   choosing Base UI vs Radix UI vs React Aria vs UI SDK, DataTableRoot structure,
   direct file imports, column definitions and meta, search, faceted and advanced
   filters, column menus, row or column drag-and-drop, grouping, virtualization,
@@ -11,7 +11,7 @@ description: >-
   data, URL state or the editable grid; those have their own skills.
 ---
 
-# Niko Table Setup and Composition
+# Niko Table: setup and composition
 
 - Build tables from small nested pieces inside `DataTableRoot`. Each piece reads the table from context.
 - Import every piece from its own file. There are no barrel (`index.ts`) files.
