@@ -143,7 +143,8 @@ export function createLazyFilteredRowModel<
   TData extends RowData,
 >() {
   return (table: Table<TFeatures, TData>) => {
-    const getFiltered = createFilteredRowModel<TFeatures, TData>()(table)
+    const buildFiltered = createFilteredRowModel<TFeatures, TData>()
+    let getFiltered: ReturnType<typeof buildFiltered> | undefined
     const getFilters = () =>
       readState<ColumnFiltersState>(table, "columnFilters")
     const getSearch = () => readState<unknown>(table, "globalFilter")
@@ -160,7 +161,10 @@ export function createLazyFilteredRowModel<
       ],
       fn: () => {
         if (getFilters()?.length || (getSearch() ?? "") !== "")
-          return getFiltered()
+          return (getFiltered ??= buildFiltered(table))()
+        // Its memo would give the same filter its old answer, without writing
+        // on the rows what is cleared below and the faceted rows read.
+        getFiltered = undefined
         const model = table.getPreFilteredRowModel()
         for (const row of model.flatRows as unknown as FilterAnswers[]) {
           row.columnFilters = none
