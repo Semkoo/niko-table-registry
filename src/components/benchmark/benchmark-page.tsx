@@ -1,5 +1,7 @@
 import {
   Benchmark,
+  BenchmarkBase,
+  BenchmarkCompare,
   BenchmarkCopyButton,
   BenchmarkProgress,
   BenchmarkResults,
@@ -24,11 +26,13 @@ export function BenchmarkPage() {
           <BenchmarkRunButton />
           <BenchmarkRows />
           <BenchmarkProgress />
+          <BenchmarkBase />
         </BenchmarkToolbar>
         <BenchmarkStage />
         <BenchmarkResults>
           <BenchmarkCopyButton />
         </BenchmarkResults>
+        <BenchmarkCompare />
       </div>
     </Benchmark>
   )

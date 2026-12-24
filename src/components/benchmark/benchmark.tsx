@@ -7,7 +7,7 @@ import {
   TriangleAlertIcon,
   CircleXIcon,
 } from "lucide-react"
-import { BASES } from "@/components/markdown/base-switch/bases"
+import { BASES, useBase } from "@/components/markdown/base-switch/bases"
 import {
   formatMs,
   formatSpeed,
@@ -44,7 +44,9 @@ interface BenchmarkContextValue {
   rows: number
   setRows: (rows: number) => void
   status: Status
-  /** The last run of the view on screen. */
+  /** The runs of the view on screen, one per base and row count, last one last. */
+  runs: Run[]
+  /** The last of them. */
   run: Run | undefined
   start: () => void
   stop: () => void
@@ -67,13 +69,18 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
   const [view, setView] = React.useState<View>("table")
   const [pickedRows, setRows] = React.useState<number | null>(null)
   const [status, setStatus] = React.useState<Status>({ state: "idle" })
-  const [runs, setRuns] = React.useState<Partial<Record<View, Run>>>({})
+  const [runs, setRuns] = React.useState<Record<View, Run[]>>({
+    table: [],
+    grid: [],
+  })
   const frameRef = React.useRef<HTMLIFrameElement>(null)
   const controller = React.useRef<AbortController>(null)
   const rows = pickedRows ?? (isMobile ? 10_000 : 100_000)
 
   const stop = React.useCallback(() => controller.current?.abort(), [])
-  React.useEffect(() => stop, [stop])
+  // Picking another base swaps the table, so a run on the old one ends.
+  const base = useBase()
+  React.useEffect(() => stop, [stop, base])
 
   const start = React.useCallback(async () => {
     const frameElement = frameRef.current
@@ -92,9 +99,19 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
         signal,
         onStep: index => setStatus({ state: "running", index }),
         onResults: results =>
-          setRuns(prev => ({ ...prev, [view]: { ...results, rows } })),
+          setRuns(prev => ({
+            ...prev,
+            [view]: [
+              ...prev[view].filter(
+                run => run.base !== results.base || run.rows !== rows,
+              ),
+              { ...results, rows },
+            ],
+          })),
       })
     } catch (error) {
+      // Half a run says little: back to the runs that finished.
+      setRuns(prev => ({ ...prev, [view]: runs[view] }))
       if (!signal.aborted) {
         console.error(error)
         message = "The benchmark hit an error. Reload the page and try again."
@@ -103,7 +120,7 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
       document.removeEventListener("visibilitychange", onHidden)
       setStatus({ state: "idle", message })
     }
-  }, [rows, view])
+  }, [rows, view, runs])
 
   const value = React.useMemo(
     () => ({
@@ -112,7 +129,8 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
       rows,
       setRows,
       status,
-      run: runs[view],
+      runs: runs[view],
+      run: runs[view].at(-1),
       start,
       stop,
       frameRef,
@@ -167,6 +185,21 @@ export function BenchmarkRows() {
       </div>
       <span className="text-sm text-muted-foreground">rows</span>
     </div>
+  )
+}
+
+/** The base on screen, as on every live preview: BasePreview writes it here. */
+export function BenchmarkBase() {
+  return (
+    <span
+      className="nt-bar-base"
+      data-preview-base-label
+      title="The base this benchmark runs on"
+      // The iframe may write its base before this page hydrates.
+      suppressHydrationWarning
+    >
+      Base UI
+    </span>
   )
 }
 
@@ -361,6 +394,68 @@ export function BenchmarkResults({ children }: { children?: React.ReactNode }) {
           <tbody>
             {results.map(result => (
               <ResultRow key={result.id} result={result} interval={interval} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+/** Every finished run side by side, once there are two to compare. */
+export function BenchmarkCompare() {
+  const { view, runs } = useBenchmark()
+  const steps = STEPS[view]
+  const finished = runs.filter(run => run.results.length === steps.length)
+  if (finished.length < 2) return null
+  return (
+    <section
+      aria-labelledby="benchmark-compare"
+      className="space-y-4 border-t border-border p-4 sm:p-5"
+    >
+      <h3 id="benchmark-compare" className="text-lg font-semibold">
+        Your runs, side by side
+      </h3>
+      {/* relative: else the sr-only words escape this box and widen the page. */}
+      <div className="relative overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="text-muted-foreground">
+            <tr>
+              <th scope="col" className="pr-3 pb-2 text-left font-normal">
+                Step
+              </th>
+              {finished.map(run => (
+                <th
+                  key={`${run.base}-${run.rows}`}
+                  scope="col"
+                  className="px-3 pb-2 text-right font-normal whitespace-nowrap"
+                >
+                  {baseLabel(run.base)}, {COMPACT.format(run.rows)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {steps.map((step, i) => (
+              <tr key={step.id} className="border-t border-border">
+                <th scope="row" className="py-2.5 pr-3 text-left font-medium">
+                  {step.label}
+                </th>
+                {finished.map(run => {
+                  const result = run.results[i]
+                  return (
+                    <td key={`${run.base}-${run.rows}`} className="px-3">
+                      <span className="flex items-center justify-end gap-1.5 whitespace-nowrap tabular-nums [&_svg]:size-4 [&_svg]:shrink-0">
+                        {formatSpeed(result)}
+                        {GRADE_ICONS[result.grade]}
+                        <span className="sr-only">
+                          {GRADE_LABELS[result.kind][result.grade]}
+                        </span>
+                      </span>
+                    </td>
+                  )
+                })}
+              </tr>
             ))}
           </tbody>
         </table>

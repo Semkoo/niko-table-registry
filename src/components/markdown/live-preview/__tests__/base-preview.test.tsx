@@ -52,6 +52,8 @@ describe("BasePreview fallback", () => {
     await settle()
     expect(root()).toBe("base")
     expect(note()).toBe("Couldn't load the Radix UI preview. Showing Base UI.")
+    // A page older than the last deploy can only load it after a reload.
+    expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy()
 
     act(() => setBase("base"))
     act(() => setBase("radix"))
