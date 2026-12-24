@@ -2,7 +2,7 @@
 /**
  * Runs the Performance page's benchmark on the built site in headless
  * Chromium, as a phone (390px wide, 10K rows): Niko Grid on every base, and
- * Niko Table on Base UI. Every step must end with a result, sorting, filtering
+ * Niko Table on Base UI, then on Radix UI to compare the two. Every step must end with a result, sorting, filtering
  * and searching must change the rows, the page must not scroll sideways, and
  * nothing may log an error. The numbers themselves are
  * not checked: they depend on the machine.
@@ -56,6 +56,39 @@ async function checkCommands(page) {
   return errors
 }
 
+/** A base picked mid-run stops it; a finished second run is compared. */
+async function checkCompare(page) {
+  const errors = []
+  const run = page.getByRole("button", { name: "Run benchmark" })
+  const pick = async label => {
+    await page
+      .locator("[data-preview-frame]")
+      .filter({ has: page.locator("iframe[title$=benchmark]") })
+      .locator("xpath=preceding-sibling::*")
+      .getByRole("combobox", { name: "Component base" })
+      .click()
+    await page.getByRole("option", { name: label }).click()
+  }
+  const compare = page.locator("section[aria-labelledby=benchmark-compare]")
+  if (await compare.count()) errors.push("compares a single run")
+  await run.click()
+  await page.getByRole("status").filter({ hasText: "2 of" }).waitFor()
+  await pick("Radix")
+  await run.waitFor({ timeout: 2_000 })
+  await run.click()
+  await compare.waitFor({ timeout: 60_000 })
+  const heads = await compare.locator("thead th").allTextContents()
+  // The stopped run did not replace the finished one.
+  if (heads.join("|") !== "Step|Base UI, 10K|Radix UI, 10K")
+    errors.push(`compares ${heads.join("|")}`)
+  const badge = await page
+    .locator("[data-preview-frame] .nt-bar-base")
+    .filter({ hasText: "Radix UI" })
+    .count()
+  if (!badge) errors.push("the badge does not say Radix UI")
+  return errors
+}
+
 async function run(browser, url, view, base) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -88,6 +121,7 @@ async function run(browser, url, view, base) {
     .getAttribute("data-preview-base")
   if (ran !== base) errors.push(`ran ${ran}`)
   errors.push(...(await checkCommands(page)))
+  if (view === "Niko Table") errors.push(...(await checkCompare(page)))
   const extra = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
