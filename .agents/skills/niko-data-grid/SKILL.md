@@ -7,12 +7,12 @@ description: >-
   GridSelectCell, GridComboboxCell, GridCheckboxCell), cell validation and
   CellState, clipboard, fill handle, undo and redo, saving edits with
   useGridChanges, and server-backed grids that stream rows on scroll. For
-  read-only tables use niko-table-setup.
+  read-only tables use niko-data-table.
 ---
 
 # Niko Grid: editable data grid
 
-A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports and base choice are in the `niko-table-setup` skill.
+A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports and base choice are in the `niko-data-table` skill.
 
 Install `@niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` to save edits.
 

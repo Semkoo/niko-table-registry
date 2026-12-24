@@ -30,7 +30,8 @@ The short version of each release. For every technical detail, see the [full cha
   - The result is one HTML file, ready to publish, with CSV export.
   - It only needs npm, so it is made for sandboxes that block other sites.
 - **Smaller agent skills.** The [skill](/getting-started/skills) is split into setup, server-side data and the grid. Existing installs keep working.
-  - The grid skill is now called `niko-data-grid`. If you installed `niko-grid-editor`, run `npx skills remove niko-grid-editor` and install the skills again.
+  - Two skills have new names: `niko-table-setup` is now `niko-data-table`, and `niko-grid-editor` is now `niko-data-grid`.
+  - If you installed the old ones, run `npx skills remove niko-table-setup niko-grid-editor` (add `-g` if you installed them for all projects), then install the skills again.
 - **New docs pages.** [FAQ](/getting-started/faq), [Performance](/getting-started/performance) and [Table or Grid?](/getting-started/table-or-grid)
 - **Proof for our promises.** [How it is tested](/getting-started/testing) lists the check behind each one.
 - **Cookie choice.** Nothing is tracked until you accept. See the [privacy policy](/privacy-policy).

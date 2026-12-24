@@ -38,12 +38,18 @@ The CLI finds five skills in this repo and installs them into your agent’s ski
 | Skill                       | Use it for                                                  |
 | --------------------------- | ----------------------------------------------------------- |
 | `niko-table-best-practices` | Entry point. Points the agent to the right one below.       |
-| `niko-table-setup`          | Install, bases, structure, imports, filters, drag and drop. |
+| `niko-data-table`           | Install, bases, structure, imports, filters, drag and drop. |
 | `niko-table-server-nuqs`    | Server-side data and URL state with nuqs.                   |
 | `niko-data-grid`            | The editable Niko Grid.                                     |
 | `niko-table-artifacts`      | Tables and grids in artifacts and single-file HTML pages.   |
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
+
+**Two skills have new names.** `niko-table-setup` is now `niko-data-table`, and `niko-grid-editor` is now `niko-data-grid`. If you have the old ones, remove them, then install again with the command above. Add `-g` to both if you installed them for all projects.
+
+```bash
+npx skills remove niko-table-setup niko-grid-editor
+```
 
 Learn about the skills format at [skills.sh](https://skills.sh).
 
@@ -65,7 +71,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 3. **Optional: manual install**
 
-   Copy all five folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-table-setup`, `niko-table-server-nuqs`, `niko-data-grid` and `niko-table-artifacts`) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
+   Copy all five folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-data-table`, `niko-table-server-nuqs`, `niko-data-grid` and `niko-table-artifacts`) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
 
    | Agent              | Project path                          | Global (all projects) |
    | ------------------ | ------------------------------------- | --------------------- |

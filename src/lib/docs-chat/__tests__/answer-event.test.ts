@@ -5,7 +5,7 @@ it("sends what went wrong, never what the reader typed", () => {
   const event = answerEvent(
     "answered",
     {
-      skill: "niko-table-setup",
+      skill: "niko-data-table",
       sources: [
         { title: "Core", heading: "", url: "/niko-table/overview/core" },
       ],

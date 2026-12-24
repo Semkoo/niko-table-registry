@@ -6,13 +6,13 @@ description: >-
   manualFiltering, pageCount, totalCount, infinite scroll with onNearEnd,
   Drizzle ORM, Prisma or Supabase backends, and syncing table state to the URL
   with nuqs (shareable, bookmarkable tables, NuqsAdapter, useQueryStates).
-  Assumes the table is already set up; see niko-table-setup for structure and
+  Assumes the table is already set up; see niko-data-table for structure and
   imports.
 ---
 
 # Niko Table: server-side data and URL state
 
-Table structure, install and imports are in the `niko-table-setup` skill.
+Table structure, install and imports are in the `niko-data-table` skill.
 
 ## Server-side
 
