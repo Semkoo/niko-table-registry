@@ -32,6 +32,7 @@ import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
 import { rangeFilterValue, toNumber } from "../lib/filter-functions"
+import { getFilterButtonClass } from "../lib/styles"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 
@@ -118,6 +119,7 @@ export function TableSliderFilter<TData extends RowData>({
   const defaultRange = column.columnDef.meta?.range
   const unit = manualUnit ?? column.columnDef.meta?.unit
   const label = title ?? column.columnDef.meta?.label ?? column.id
+  const description = column.columnDef.meta?.description
 
   // Capture faceted min/max as scalars so the memo re-runs when filters/data change.
   const facetedValues = column.getFacetedMinMaxValues()
@@ -291,7 +293,11 @@ export function TableSliderFilter<TData extends RowData>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-8 border-dashed">
+        <Button
+          variant="outline"
+          size="sm"
+          className={getFilterButtonClass(!!columnFilterValue)}
+        >
           {columnFilterValue ? (
             <div
               role="button"
@@ -343,6 +349,14 @@ export function TableSliderFilter<TData extends RowData>({
               {matchCount}
             </span>
           </div>
+          {description && (
+            <p
+              id={`${id}-description`}
+              className="text-sm text-muted-foreground"
+            >
+              {description}
+            </p>
+          )}
           <div className="flex items-center gap-2">
             <Label htmlFor={`${id}-from`} className="sr-only">
               From
@@ -352,6 +366,7 @@ export function TableSliderFilter<TData extends RowData>({
                 id={`${id}-from`}
                 type="number"
                 aria-label={`${label} minimum value`}
+                aria-describedby={description ? `${id}-description` : undefined}
                 aria-valuemin={min}
                 aria-valuemax={max}
                 inputMode="numeric"
@@ -379,6 +394,7 @@ export function TableSliderFilter<TData extends RowData>({
                 id={`${id}-to`}
                 type="number"
                 aria-label={`${label} maximum value`}
+                aria-describedby={description ? `${id}-description` : undefined}
                 aria-valuemin={min}
                 aria-valuemax={max}
                 inputMode="numeric"

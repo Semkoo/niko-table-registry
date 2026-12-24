@@ -13,13 +13,17 @@
 import * as React from "react"
 import {
   type Cell,
+  type CellContext,
   type Column,
   type ColumnDef,
+  type FilterFn,
   type Header,
+  type HeaderContext,
   type ReactTable,
   type Row,
   type RowData,
   type TableFeatures,
+  type TableState,
 } from "@tanstack/react-table"
 import {
   JOIN_OPERATORS,
@@ -44,6 +48,8 @@ declare module "@tanstack/react-table" {
     // Display
     label?: string
     placeholder?: string
+    /** Help text, shown inside the column's slider filter. */
+    description?: string
     /**
      * Which column absorbs the leftover row width when column resizing is on
      * (needs `<DataTableColumnResize />`). Filling is ON BY DEFAULT — the first
@@ -235,6 +241,27 @@ export type DataTableCell<TData extends RowData, TValue = unknown> = Cell<
   TData,
   TValue
 >
+
+/** What a column's `header` and `footer` functions receive. */
+export type DataTableHeaderContext<
+  TData extends RowData,
+  TValue = unknown,
+> = HeaderContext<DataTableFeatures, TData, TValue>
+
+/** What a column's `cell` function receives. */
+export type DataTableCellContext<
+  TData extends RowData,
+  TValue = unknown,
+> = CellContext<DataTableFeatures, TData, TValue>
+
+/** A column's `filterFn`, or the table's `globalFilterFn`. */
+export type DataTableFilterFn<TData extends RowData> = FilterFn<
+  DataTableFeatures,
+  TData
+>
+
+/** The table's `initialState`: any part of its state. */
+export type DataTableInitialState = Partial<TableState<DataTableFeatures>>
 
 export type DataTableInstance<TData extends RowData> = ReactTable<
   DataTableFeatures,

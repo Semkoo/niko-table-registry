@@ -85,6 +85,7 @@ export function GridNumberCell(
 
 /** The editing `<input>` — mounted only while this cell is being edited. */
 function GridTextEditor({
+  required,
   cell,
   placeholder,
   resolve,
@@ -155,6 +156,7 @@ function GridTextEditor({
       defaultValue={editSeed ?? cell.raw}
       placeholder={placeholder}
       aria-invalid={cell.status === "invalid"}
+      aria-required={required}
       onFocus={e => {
         // Type-to-edit seeds the input with the typed character — that seed IS
         // a draft, so a click-away with no further typing must still commit it.

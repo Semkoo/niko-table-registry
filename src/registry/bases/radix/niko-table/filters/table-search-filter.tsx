@@ -15,7 +15,7 @@ import * as React from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Search, X } from "lucide-react"
+import { LoaderCircle, Search, X } from "lucide-react"
 
 import { getSearchText, withSearchText } from "../lib/data-table"
 import type { DataTableInstance } from "../types"
@@ -37,6 +37,11 @@ export interface TableSearchFilterProps<TData extends RowData> {
    * @default 0
    */
   debounceMs?: number
+  /**
+   * Shows a spinner in place of the magnifier while results load, such as
+   * TanStack Query's `isFetching` for a server-side search.
+   */
+  isSearching?: boolean
 }
 
 export function TableSearchFilter<TData extends RowData>({
@@ -47,6 +52,7 @@ export function TableSearchFilter<TData extends RowData>({
   onChange,
   value,
   debounceMs = 0,
+  isSearching,
 }: TableSearchFilterProps<TData>) {
   const isControlled = value !== undefined
   const { globalFilter } = table.state
@@ -102,10 +108,22 @@ export function TableSearchFilter<TData extends RowData>({
       className={cn("relative flex flex-1 items-center", className)}
       role="search"
     >
-      <Search
-        className="absolute left-3 h-4 w-4 text-muted-foreground"
-        aria-hidden="true"
-      />
+      {isSearching ? (
+        <LoaderCircle
+          className="absolute left-3 h-4 w-4 text-muted-foreground motion-safe:animate-spin"
+          aria-hidden="true"
+        />
+      ) : (
+        <Search
+          className="absolute left-3 h-4 w-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+      )}
+      {isSearching !== undefined && (
+        <span role="status" className="sr-only">
+          {isSearching ? "Searching" : ""}
+        </span>
+      )}
       <Input
         placeholder={placeholder}
         value={currentValue}

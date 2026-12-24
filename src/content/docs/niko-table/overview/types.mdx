@@ -154,6 +154,28 @@ The column array type for `DataTableRoot`. Helper columns each have their own `T
 type DataTableColumns<TData> = DataTableColumnDef<TData, any>[]
 ```
 
+### DataTableHeaderContext, DataTableCellContext and DataTableFilterFn
+
+What a column's `header`, `cell` and `filterFn` receive, with `DataTableFeatures` filled in.
+
+```tsx
+const priceCell = (ctx: DataTableCellContext<Product, number>) =>
+  ctx.getValue().toFixed(2)
+
+const startsWith: DataTableFilterFn<Product> = (row, columnId, value) =>
+  String(row.getValue(columnId)).startsWith(String(value))
+```
+
+### DataTableInitialState
+
+The `initialState` of `DataTableRoot`.
+
+```tsx
+const initialState: DataTableInitialState = {
+  sorting: [{ id: "price", desc: true }],
+}
+```
+
 ### ColumnMeta
 
 Extra column metadata. It adds to TanStack Table's `ColumnMeta`.
@@ -163,6 +185,8 @@ interface ColumnMeta<TData extends RowData, TValue> {
   // Display
   label?: string
   placeholder?: string
+  /** Help text, shown inside the column's slider filter. */
+  description?: string
 
   // Filtering
   variant?: FilterVariant

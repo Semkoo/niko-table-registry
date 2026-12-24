@@ -43,7 +43,7 @@ type Product = {
   stock: number
   rating: number
   inStock: boolean
-  releaseDate: Date
+  releaseDate: Date | null
 }
 
 const categoryOptions = [
@@ -218,8 +218,8 @@ const columns: DataTableColumnDef<Product>[] = [
       variant: "dateRange", // Auto-applies dateRangeFilter
     },
     cell: ({ row }) => {
-      const date = row.getValue("releaseDate") as Date
-      return <span>{date.toLocaleDateString("en-US")}</span>
+      const date = row.getValue("releaseDate") as Date | null
+      return <span>{date?.toLocaleDateString("en-US") ?? "No date set"}</span>
     },
     enableColumnFilter: true,
     // filterFn auto-applied based on variant: "dateRange" -> dateRangeFilter
@@ -390,7 +390,7 @@ const data: Product[] = [
     stock: 200,
     rating: 3,
     inStock: true,
-    releaseDate: daysAgo(150),
+    releaseDate: null,
   },
 ]
 
@@ -415,7 +415,12 @@ function FilterToolbar() {
         {/* In Stock: preserve static options (no counts) - show only options in filtered rows */}
         <DataTableFacetedFilter accessorKey="inStock" limitToFilteredRows />
         <DataTableSliderFilter accessorKey="price" />
-        <DataTableDateFilter accessorKey="releaseDate" multiple />
+        <DataTableDateFilter
+          accessorKey="releaseDate"
+          multiple
+          // Rows a calendar cannot find
+          options={[{ label: "No date set", value: "empty" }]}
+        />
         <DataTableClearFilter />
       </DataTableToolbarSection>
     </DataTableToolbarSection>

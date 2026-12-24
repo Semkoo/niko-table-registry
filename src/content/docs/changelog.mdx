@@ -20,6 +20,12 @@ The short version of each release. For every technical detail, see the [full cha
 - **Pick your base in the docs.** Every [example](/examples/simple-table), [block](/blocks) and install step follows your choice of Base UI, Radix UI, React Aria or UI SDK.
 - **A million rows.** The [Niko Grid](/data-grid/introduction) and [virtualized tables](/examples/virtualization-table) scroll to the last of 1M rows. Try it on the [home page](/).
 - **Live benchmark.** [Test Niko Table and Niko Grid](/getting-started/performance#test-your-own-device) on your own device, with up to 1M rows, and see every slow frame.
+- **Find rows with no date.** The [date filter](/niko-table/overview/components#rows-with-no-date) takes extra choices beside the calendar, such as "To be announced".
+- **Small helpers.**
+  - The [search box](/niko-table/overview/components#datatablesearchfilter) can show that a search is running: `isSearching`.
+  - A [slider filter](/niko-table/overview/components#datatablesliderfilter) can explain its numbers: `meta.description`.
+  - [Grid cells](/data-grid/overview/core#datagridcell) can be marked `required`, and [date cells](/data-grid/overview/components#cell-editors) can turn days off: `isDateDisabled`.
+  - [Four more types](/niko-table/overview/types#datatableinitialstate) for column headers, cells, filters and initial state.
 - **Smaller agent skills.** The [skill](/getting-started/skills) is split into setup, server-side data and the grid. Existing installs keep working.
 - **New docs pages.** [FAQ](/getting-started/faq), [Performance](/getting-started/performance) and [Table or Grid?](/getting-started/table-or-grid)
 - **Proof for our promises.** [How it is tested](/getting-started/testing) lists the check behind each one.
@@ -27,6 +33,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Changed
 
+- **A filter that is on looks on.** Its button gets a solid, tinted border instead of the dashed one.
 - **Import shadcn components from your own `components/ui`.** This is a breaking change. [Which import do I use?](/getting-started/installation#which-button-do-i-import)
   - Delete `components/niko-table/primitives/` and `components/niko-table/adapters/` once nothing imports them.
   - React Aria and UI SDK: reinstall all your Niko Table items together, in one command.

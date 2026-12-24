@@ -18,7 +18,7 @@
  * Users can search for columns and toggle their visibility.
  */
 
-import { CalendarIcon, XCircle } from "lucide-react"
+import { CalendarIcon, Check, XCircle } from "lucide-react"
 import * as React from "react"
 import type { DateRange } from "react-day-picker"
 
@@ -30,10 +30,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
+import { cn } from "@/lib/utils"
 import { formatDate } from "../lib/format"
 
-import { rangeFilterValue } from "../lib/filter-functions"
-import type { DataTableColumn } from "../types"
+import { isDateChoice, rangeFilterValue } from "../lib/filter-functions"
+import { getFilterButtonClass } from "../lib/styles"
+import type { DataTableColumn, Option } from "../types"
 import type { RowData } from "@tanstack/react-table"
 type DateSelection = Date[] | DateRange
 
@@ -70,10 +72,22 @@ function parseColumnFilterValue(value: unknown) {
   return []
 }
 
+/** A filter value without the extra choices. */
+const datesOf = (value: unknown) =>
+  parseColumnFilterValue(value).filter(item => !isDateChoice(item))
+
 export interface TableDateFilterProps<TData extends RowData> {
   column: DataTableColumn<TData, unknown>
   title?: string
   multiple?: boolean
+  /**
+   * Extra choices beside the calendar, for rows a day cannot find, such as
+   * `{ label: "To be announced", value: "tba" }`. A choice finds rows whose
+   * cell is that text; the value `"empty"` finds rows with no date. With one
+   * picked, the filter value is the dates and then the choices:
+   * `[from, to, "tba"]`. A value must not read as a date.
+   */
+  options?: Option[]
   /**
    * Your own trigger element, in place of the default button. Nest it:
    * `<DataTableDateFilter><Button size="icon">…</Button></DataTableDateFilter>`.
@@ -85,118 +99,89 @@ export function TableDateFilter<TData extends RowData>({
   column,
   title,
   multiple,
+  options,
   children,
 }: TableDateFilterProps<TData>) {
   const columnFilterValue = rangeFilterValue(column.getFilterValue())
+  const picked = parseColumnFilterValue(columnFilterValue).filter(isDateChoice)
+  const pickedOptions = options?.filter(o => picked.includes(o.value)) ?? []
 
-  const selectedDates = React.useMemo<DateSelection>(() => {
-    if (!columnFilterValue) {
-      return multiple ? { from: undefined, to: undefined } : []
+  const dates = datesOf(columnFilterValue).map(parseAsDate)
+  const selectedDates: DateSelection = multiple
+    ? { from: dates[0], to: dates[1] }
+    : dates[0]
+      ? [dates[0]]
+      : []
+
+  const setDates = (range: (number | undefined)[]) => {
+    const next = [...(range.some(Boolean) ? range : []), ...picked]
+    column.setFilterValue(next.length > 0 ? next : undefined)
+  }
+
+  const onSelect = (date: Date | DateRange | undefined) => {
+    if (!date) return setDates([])
+
+    if (multiple && !("getTime" in date)) {
+      setDates([date.from?.getTime(), date.to?.getTime()])
+    } else if (!multiple && "getTime" in date) {
+      column.setFilterValue(date.getTime())
     }
+  }
 
-    if (multiple) {
-      const timestamps = parseColumnFilterValue(columnFilterValue)
-      return {
-        from: parseAsDate(timestamps[0]),
-        to: parseAsDate(timestamps[1]),
-      }
-    }
+  // With `multiple`, choices add up, next to the dates. Else one thing is on.
+  const toggleOption = (value: string) => {
+    const others = multiple
+      ? [
+          ...datesOf(columnFilterValue),
+          ...picked.filter(choice => choice !== value),
+        ]
+      : []
+    const next = picked.includes(value) ? others : [...others, value]
+    column.setFilterValue(next.length > 0 ? next : undefined)
+  }
 
-    const timestamps = parseColumnFilterValue(columnFilterValue)
-    const date = parseAsDate(timestamps[0])
-    return date ? [date] : []
-  }, [columnFilterValue, multiple])
+  const onReset = (event: React.MouseEvent) => {
+    event.stopPropagation()
+    column.setFilterValue(undefined)
+  }
 
-  const onSelect = React.useCallback(
-    (date: Date | DateRange | undefined) => {
-      if (!date) {
-        column.setFilterValue(undefined)
-        return
-      }
+  const hasDates = getIsDateRange(selectedDates)
+    ? Boolean(selectedDates.from || selectedDates.to)
+    : selectedDates.length > 0
+  const hasValue = hasDates || picked.length > 0
 
-      if (multiple && !("getTime" in date)) {
-        const from = date.from?.getTime()
-        const to = date.to?.getTime()
-        column.setFilterValue(from || to ? [from, to] : undefined)
-      } else if (!multiple && "getTime" in date) {
-        column.setFilterValue(date.getTime())
-      }
-    },
-    [column, multiple],
-  )
-
-  const onReset = React.useCallback(
-    (event: React.MouseEvent) => {
-      event.stopPropagation()
-      column.setFilterValue(undefined)
-    },
-    [column],
-  )
-
-  const hasValue = React.useMemo(() => {
-    if (multiple) {
-      if (!getIsDateRange(selectedDates)) return false
-      return selectedDates.from || selectedDates.to
-    }
-    if (!Array.isArray(selectedDates)) return false
-    return selectedDates.length > 0
-  }, [multiple, selectedDates])
-
-  const formatDateRange = React.useCallback((range: DateRange) => {
+  const formatDateRange = (range: DateRange) => {
     if (!range.from && !range.to) return ""
     if (range.from && range.to) {
       return `${formatDate(range.from)} - ${formatDate(range.to)}`
     }
     return formatDate(range.from ?? range.to)
-  }, [])
+  }
 
-  const label = React.useMemo(() => {
-    if (multiple) {
-      if (!getIsDateRange(selectedDates)) return null
-
-      const hasSelectedDates = selectedDates.from || selectedDates.to
-      const dateText = hasSelectedDates
+  const valueText = [
+    hasDates &&
+      (getIsDateRange(selectedDates)
         ? formatDateRange(selectedDates)
-        : "Select date range"
+        : formatDate(selectedDates[0])),
+    ...pickedOptions.map(option => option.label),
+  ]
+    .filter(Boolean)
+    .join(", ")
 
-      return (
-        <span className="flex items-center gap-2">
-          <span>{title}</span>
-          {hasSelectedDates && (
-            <>
-              <Separator
-                orientation="vertical"
-                className="mx-0.5 data-[orientation=vertical]:h-4"
-              />
-              <span>{dateText}</span>
-            </>
-          )}
-        </span>
-      )
-    }
-
-    if (getIsDateRange(selectedDates)) return null
-
-    const hasSelectedDate = selectedDates.length > 0
-    const dateText = hasSelectedDate
-      ? formatDate(selectedDates[0])
-      : "Select date"
-
-    return (
-      <span className="flex items-center gap-2">
-        <span>{title}</span>
-        {hasSelectedDate && (
-          <>
-            <Separator
-              orientation="vertical"
-              className="mx-0.5 data-[orientation=vertical]:h-4"
-            />
-            <span>{dateText}</span>
-          </>
-        )}
-      </span>
-    )
-  }, [selectedDates, multiple, formatDateRange, title])
+  const label = (
+    <span className="flex items-center gap-2">
+      <span>{title}</span>
+      {valueText && (
+        <>
+          <Separator
+            orientation="vertical"
+            className="mx-0.5 data-[orientation=vertical]:h-4"
+          />
+          <span>{valueText}</span>
+        </>
+      )}
+    </span>
+  )
 
   return (
     <Popover>
@@ -204,7 +189,11 @@ export function TableDateFilter<TData extends RowData>({
         {React.isValidElement(children) ? (
           children
         ) : (
-          <Button variant="outline" size="sm" className="h-8 border-dashed">
+          <Button
+            variant="outline"
+            size="sm"
+            className={getFilterButtonClass(hasValue)}
+          >
             {hasValue ? (
               <div
                 role="button"
@@ -230,7 +219,37 @@ export function TableDateFilter<TData extends RowData>({
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent collisionPadding={5} className="w-auto p-0" align="start">
+      <PopoverContent
+        collisionPadding={5}
+        className="flex w-auto flex-col gap-0 p-0 sm:flex-row"
+        align="start"
+      >
+        {options && options.length > 0 && (
+          <div
+            role="group"
+            aria-label={`${title ?? "Date"} choices`}
+            className="flex flex-col gap-1 border-b p-2 sm:border-r sm:border-b-0"
+          >
+            {options.map(option => (
+              <Button
+                key={option.value}
+                variant="ghost"
+                size="sm"
+                aria-pressed={picked.includes(option.value)}
+                onClick={() => toggleOption(option.value)}
+                className="justify-start font-normal"
+              >
+                <Check
+                  className={cn(
+                    "size-4",
+                    !picked.includes(option.value) && "invisible",
+                  )}
+                />
+                {option.label}
+              </Button>
+            ))}
+          </div>
+        )}
         {multiple ? (
           <Calendar
             captionLayout="dropdown"
