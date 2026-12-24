@@ -163,13 +163,14 @@ describe("asking", () => {
     expect(shown()).toBe("Boot")
   })
 
-  it("undoes the change, bringing back a text search it replaced", async () => {
+  it("keeps a text search next to an OR change and its undo", async () => {
     const { ask, user, box } = await show([
       fake(["brand in Nike or price > 500"]),
     ])
     await user.click(screen.getByText("search oo"))
     await ask("nike or over 500")
-    expect(shown()).toBe("Shoe,Phone")
+    // Shoe and Phone match the filters, and neither has "oo".
+    expect(shown()).toBe("")
     await user.click(screen.getByRole("button", { name: "Undo" }))
     expect(shown()).toBe("Boot")
     expect(document.activeElement).toBe(box())

@@ -77,10 +77,12 @@ import {
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
   getValidFilters,
   isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
+  withSearchText,
 } from "@/components/niko-table/lib/data-table"
 import { useDebounce } from "@/components/niko-table/hooks/use-debounce"
 import type {
@@ -125,8 +127,9 @@ type Product = {
  * - `sorting`            → ORDER BY (multi-column)
  * - `search`             → global text search. When the advanced filter menu
  *                          uses OR/MIXED join logic it stores an object
- *                          `{ filters, joinOperator }` here instead of a
- *                          string (that is how Niko Table routes OR logic).
+ *                          `{ filters, joinOperator, search? }` here: the
+ *                          text moves to its `search`. `getSearchText` reads
+ *                          it from both shapes.
  *                          Read the rules as SQL does: AND binds tighter
  *                          than OR, so "A AND B OR C" is "(A AND B) OR C".
  * - `columnFilters`      → WHERE clauses. Each entry is `{ id, value }`;
@@ -174,7 +177,7 @@ type ProductQueryResult = {
  *   FILTER_OPERATORS.BETWEEN    → WHERE price BETWEEN $1 AND $2
  *   [min, max] range tuples     → WHERE price BETWEEN $1 AND $2
  *   query.search (menu rules)   → WHERE (a AND b) OR (c): AND before OR
- *   query.search (string)       → WHERE to_tsvector(...) @@ $1 (or ILIKE)
+ *   getSearchText(query.search) → AND to_tsvector(...) @@ $1 (or ILIKE)
  *   query.sorting               → ORDER BY col1 ASC, col2 DESC
  *   query.page / pageSize       → LIMIT $2 OFFSET $1 * $2
  *
@@ -570,8 +573,8 @@ function filterProductsByQuery(
   let filtered = [...products]
 
   // Global text search across all fields
-  if (typeof query.search === "string" && query.search) {
-    const searchTerm = query.search.toLowerCase()
+  const searchTerm = getSearchText(query.search).trim().toLowerCase()
+  if (searchTerm) {
     filtered = filtered.filter(product =>
       Object.values(product).some(value =>
         String(value).toLowerCase().includes(searchTerm),
@@ -1030,14 +1033,7 @@ function ServerSideTableContent() {
   )
 
   const handleGlobalFilterChange = useCallback((value: string | object) => {
-    setGlobalFilter(prev => {
-      // The search input emits "" on mount/clear; don't let that wipe an
-      // OR-filter object the advanced filter menu stored here
-      if (value === "" && typeof prev === "object" && prev !== null) {
-        return prev
-      }
-      return value
-    })
+    setGlobalFilter(value)
     setPagination(prev => ({ ...prev, pageIndex: 0 }))
   }, [])
 
@@ -1071,17 +1067,22 @@ function ServerSideTableContent() {
       // the menu-owned entries are rewritten
       if (next.length === 0) {
         setColumnFilters(prev => prev.filter(f => !isMenuFilterValue(f.value)))
-        setGlobalFilter(prev => (typeof prev === "object" ? "" : prev))
+        setGlobalFilter(getSearchText)
       } else {
         const result = processFiltersForLogic(next)
         if (result.shouldUseGlobalFilter) {
           setColumnFilters(prev =>
             prev.filter(f => !isMenuFilterValue(f.value)),
           )
-          setGlobalFilter({
-            filters: result.processedFilters,
-            joinOperator: result.joinOperator,
-          })
+          setGlobalFilter(prev =>
+            withSearchText(
+              {
+                filters: result.processedFilters,
+                joinOperator: result.joinOperator,
+              },
+              getSearchText(prev),
+            ),
+          )
         } else {
           setColumnFilters(prev => [
             ...prev.filter(f => !isMenuFilterValue(f.value)),
@@ -1090,7 +1091,7 @@ function ServerSideTableContent() {
               value: filter,
             })),
           ])
-          setGlobalFilter(prev => (typeof prev === "object" ? "" : prev))
+          setGlobalFilter(getSearchText)
         }
       }
       setPagination(prev => ({ ...prev, pageIndex: 0 }))

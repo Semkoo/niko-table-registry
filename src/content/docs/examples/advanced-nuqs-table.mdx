@@ -150,7 +150,7 @@ Define the URL parsers with nuqs:
 ```tsx showLineNumbers
 import { parseAsInteger, parseAsJson, parseAsString } from "nuqs"
 import type { SortingState } from "@tanstack/react-table"
-import type { ExtendedColumnFilter } from "@/components/niko-table/types"
+import type { ExtendedColumnFilter, GlobalFilter } from "@/components/niko-table/types"
 
 const tableStateParsers = {
   pageIndex: parseAsInteger.withDefault(0),
@@ -162,6 +162,8 @@ const tableStateParsers = {
     value => value as ExtendedColumnFilter<Product>[],
   ).withDefault([]),
   search: parseAsString.withDefault(""),
+  // OR rules: TanStack's column filters can only do AND
+  global: parseAsJson<GlobalFilter>(value => value as GlobalFilter),
 }
 ```
 
@@ -201,9 +203,14 @@ import { DataTableFilterMenu } from "@/components/niko-table/components/data-tab
 import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
 import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
 import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
+import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
 import type {
   DataTableColumnDef,
   ExtendedColumnFilter,
+  GlobalFilter,
 } from "@/components/niko-table/types"
 
 type Product = {
@@ -273,15 +280,11 @@ const tableStateParsers = {
     value => value as ExtendedColumnFilter<Product>[],
   ).withDefault([]),
   search: parseAsString.withDefault(""),
+  // OR rules: TanStack's column filters can only do AND
+  global: parseAsJson<GlobalFilter>(value => value as GlobalFilter),
 }
 
-function FilterToolbar({
-  filters,
-  onFiltersChange,
-}: {
-  filters: ExtendedColumnFilter<Product>[]
-  onFiltersChange: (filters: ExtendedColumnFilter<Product>[] | null) => void
-}) {
+function FilterToolbar() {
   return (
     <DataTableToolbarSection>
       <DataTableToolbarSection className="px-0">
@@ -290,10 +293,7 @@ function FilterToolbar({
       </DataTableToolbarSection>
       <DataTableToolbarSection className="px-0">
         <DataTableSortMenu className="ml-auto" />
-        <DataTableFilterMenu
-          filters={filters}
-          onFiltersChange={onFiltersChange}
-        />
+        <DataTableFilterMenu />
       </DataTableToolbarSection>
     </DataTableToolbarSection>
   )
@@ -324,11 +324,11 @@ function AdvancedNuqsTableContent({ data }: { data: Product[] }) {
     [urlParams.filters],
   )
 
-  const handleFiltersChange = (
-    filters: ExtendedColumnFilter<Product>[] | null,
-  ) => {
-    setUrlParams({ filters: filters || [] })
-  }
+  // The table holds the search text and the OR rules in one globalFilter
+  const globalFilter = useMemo(
+    () => withSearchText(urlParams.global ?? "", urlParams.search),
+    [urlParams.global, urlParams.search],
+  )
 
   return (
     <DataTableRoot
@@ -341,13 +341,16 @@ function AdvancedNuqsTableContent({ data }: { data: Product[] }) {
         enableFilters: true,
       }}
       state={{
-        globalFilter: urlParams.search,
+        globalFilter,
         sorting,
         columnFilters,
         pagination,
       }}
-      onGlobalFilterChange={search =>
-        setUrlParams({ search: search as string })
+      onGlobalFilterChange={next =>
+        setUrlParams({
+          search: getSearchText(next),
+          global: typeof next === "object" ? withSearchText(next, "") : null,
+        })
       }
       // TanStack passes an updater: a new value or a function of the old one
       onSortingChange={updater => {
@@ -367,10 +370,7 @@ function AdvancedNuqsTableContent({ data }: { data: Product[] }) {
         setUrlParams({ pageIndex: next.pageIndex, pageSize: next.pageSize })
       }}
     >
-      <FilterToolbar
-        filters={urlParams.filters}
-        onFiltersChange={handleFiltersChange}
-      />
+      <FilterToolbar />
       <DataTable>
         <DataTableHeader />
         <DataTableBody>
@@ -422,6 +422,8 @@ const tableStateParsers = {
     value => value as ExtendedColumnFilter<Product>[],
   ).withDefault([]),
   search: parseAsString.withDefault(""),
+  // OR rules: TanStack's column filters can only do AND
+  global: parseAsJson<GlobalFilter>(value => value as GlobalFilter),
 }
 ```
 

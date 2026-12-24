@@ -20,7 +20,8 @@ const rule = (
 async function renderAt(Example: React.ComponentType, params: object) {
   const query = Object.entries(params)
     .map(
-      ([key, value]) => `${key}=${encodeURIComponent(JSON.stringify(value))}`,
+      ([key, value]) =>
+        `${key}=${encodeURIComponent(typeof value === "string" ? value : JSON.stringify(value))}`,
     )
     .join("&")
   window.history.replaceState(null, "", `/?${query}`)
@@ -37,9 +38,40 @@ describe.each([
   // Products in the mock: 2,000 and 500. The mixed rules match 1,318 and 299;
   // ORing all three rules, as before, matched 1,642 and 367.
   // apple OR sports: 535 and 135; every product: 2,000 and 500.
-  ["server-side-nuqs-state", ServerSideNuqsTableExample, 1318, 535, 2000],
-  ["drizzle-nuqs-state", DrizzleNuqsTableExample, 299, 135, 500],
-])("%s mock backend", (_, Example, mixed, appleOrSports, all) => {
+  // "pro" in those: iPhone 15 Pro and MacBook Pro 16, 267 and 67. "pro" alone
+  // also finds Programming Book: 400 and 100.
+  ["server-side-nuqs-state", ServerSideNuqsTableExample, 1318, 535, 2000, 267],
+  ["drizzle-nuqs-state", DrizzleNuqsTableExample, 299, 135, 500, 67],
+])("%s mock backend", (_, Example, mixed, appleOrSports, all, proToo) => {
+  it("applies the search and the OR rules of one URL together", async () => {
+    await renderAt(Example, {
+      search: "pro",
+      global: {
+        joinOperator: "mixed",
+        filters: [
+          rule("brand", "eq", "apple", "and"),
+          rule("category", "eq", "sports", "or"),
+        ],
+      },
+    })
+    expect(await findTotal(proToo)).toBeTruthy()
+    expect(screen.getByDisplayValue("pro")).toBeTruthy()
+  }, 10_000)
+
+  it("ignores a search of only spaces next to OR rules", async () => {
+    await renderAt(Example, {
+      search: "   ",
+      global: {
+        joinOperator: "mixed",
+        filters: [
+          rule("brand", "eq", "apple", "and"),
+          rule("category", "eq", "sports", "or"),
+        ],
+      },
+    })
+    expect(await findTotal(appleOrSports)).toBeTruthy()
+  }, 10_000)
+
   it("keeps a top-level OR payload whose rules carry no join", async () => {
     const { joinOperator: _a, ...apple } = rule("brand", "eq", "apple", "or")
     const { joinOperator: _b, ...sports } = rule(

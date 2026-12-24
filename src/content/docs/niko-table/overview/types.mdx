@@ -108,7 +108,7 @@ interface ExtendedColumnSort<TData> {
 
 ### GlobalFilter
 
-The global (search) filter value.
+The search text. When the filter menu has OR rules it is an object, `{ filters, joinOperator, search? }`, with the search text in `search`. [`getSearchText` and `withSearchText`](/niko-table/overview/lib#getsearchtext-and-withsearchtext) read and set the text.
 
 ```tsx
 type GlobalFilter = string | Record<string, unknown>

@@ -121,12 +121,18 @@ IN / NOT_IN         → WHERE category = ANY($1)
 EMPTY / NOT_EMPTY   → WHERE col IS NULL OR col = ''
 BETWEEN             → WHERE price BETWEEN $1 AND $2
 [min, max] tuple    → WHERE price BETWEEN $1 AND $2
-search (string)     → ILIKE across columns, or full-text search
+search (text)       → ILIKE across columns, or full-text search
 ```
 
 ### OR / MIXED logic rides in `search`
 
-TanStack combines `columnFilters` with AND only. When the advanced filter menu uses OR (or mixed) join logic, Niko Table sends those rules through the `globalFilter` slot instead. So `query.search` is either a plain search string or `{ filters: ExtendedColumnFilter[], joinOperator: "or" | "mixed" }`. The example's mock server shows the exact handling.
+TanStack combines `columnFilters` with AND only. When the advanced filter menu uses OR (or mixed) join logic, Niko Table sends those rules through the `globalFilter` slot instead. So `query.search` is one of these:
+
+- **Only a search:** the text, like `"sony"`.
+- **OR or mixed rules:** `{ filters: ExtendedColumnFilter[], joinOperator: "or" | "mixed" }`.
+- **Both:** the same object with the text in `search`. A row must match the rules and the text.
+
+`getSearchText(query.search)` from `lib/data-table` returns the text in all three cases. Trim it, so a search of only spaces hides nothing. The example's mock server shows the exact handling.
 
 Read the rules like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`, and `A OR B AND C` means `A OR (B AND C)`. Skip rules with no value, and ignore the first rule's join. See [the advanced filter menu section](#the-advanced-filter-menu-controlled) for code that evaluates them.
 
@@ -244,6 +250,8 @@ const rows = products.filter(
     groups.some(group => group.every(filter => matchesFilter(product, filter))),
 )
 ```
+
+The user can search at the same time. Read that text with `getSearchText(globalFilter)`, and keep only the rows that match it too. When your handler stores new rules, keep the text: `withSearchText(rules, getSearchText(globalFilter))`.
 
 ## Error handling
 

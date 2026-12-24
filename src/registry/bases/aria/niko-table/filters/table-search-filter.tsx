@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Search, X } from "lucide-react"
 
+import { getSearchText, withSearchText } from "../lib/data-table"
 import type { DataTableInstance } from "../types"
 import type { RowData } from "@tanstack/react-table"
 export interface TableSearchFilterProps<TData extends RowData> {
@@ -49,7 +50,7 @@ export function TableSearchFilter<TData extends RowData>({
 }: TableSearchFilterProps<TData>) {
   const isControlled = value !== undefined
   const { globalFilter } = table.state
-  const tableValue = typeof globalFilter === "string" ? globalFilter : ""
+  const tableValue = getSearchText(globalFilter)
 
   // What was typed, until the table has it: searching many rows takes a
   // moment, and the letter should not wait for that.
@@ -75,7 +76,9 @@ export function TableSearchFilter<TData extends RowData>({
   const search = (text: string) => {
     stopWaiting()
     sentRef.current = text
-    table.setGlobalFilter(text)
+    // The filter now, not when the letter was typed: its rules may be new.
+    const filter = table.atoms.globalFilter?.get()
+    table.setGlobalFilter(withSearchText(filter, text))
     onChange?.(text)
   }
 

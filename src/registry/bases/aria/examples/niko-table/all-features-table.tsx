@@ -73,6 +73,10 @@ import {
   FILTER_VARIANTS,
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
+import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
 import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { daysAgo } from "@/components/niko-table/lib/format"
 import { exportTableToCSV } from "@/components/niko-table/filters/table-export-button"
@@ -602,7 +606,7 @@ export default function AllFeaturesTableExample() {
     (filters: ExtendedColumnFilter<Product>[] | null) => {
       if (!filters || filters.length === 0) {
         setColumnFilters([])
-        setGlobalFilter("")
+        setGlobalFilter(getSearchText)
         setPagination(prev => ({ ...prev, pageIndex: 0 }))
       } else {
         const hasOrFilters = filters.some(
@@ -610,13 +614,18 @@ export default function AllFeaturesTableExample() {
         )
         if (hasOrFilters) {
           setColumnFilters([])
-          setGlobalFilter({
-            filters,
-            joinOperator: "mixed",
-          })
+          setGlobalFilter(prev =>
+            withSearchText(
+              {
+                filters,
+                joinOperator: "mixed",
+              },
+              getSearchText(prev),
+            ),
+          )
           setPagination(prev => ({ ...prev, pageIndex: 0 }))
         } else {
-          setGlobalFilter("")
+          setGlobalFilter(getSearchText)
           setColumnFilters(
             filters.map(filter => ({
               id: filter.id,
@@ -629,25 +638,6 @@ export default function AllFeaturesTableExample() {
     },
     [],
   )
-
-  // Helper to display global filter state
-  const getGlobalFilterDisplay = () => {
-    if (typeof globalFilter === "string") {
-      return globalFilter || "None"
-    }
-    if (
-      typeof globalFilter === "object" &&
-      globalFilter &&
-      "filters" in globalFilter
-    ) {
-      const filterObj = globalFilter as {
-        filters: unknown[]
-        joinOperator: string
-      }
-      return `OR Filter (${filterObj.filters?.length || 0} conditions)`
-    }
-    return "None"
-  }
 
   // Extract actual filter data for display
   const displayFilters = useMemo(() => {
@@ -1199,7 +1189,7 @@ export default function AllFeaturesTableExample() {
             <div className="flex justify-between">
               <span className="font-medium">Search Query:</span>
               <span className="text-foreground">
-                {getGlobalFilterDisplay()}
+                {getSearchText(globalFilter) || "None"}
               </span>
             </div>
 

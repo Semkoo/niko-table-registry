@@ -92,11 +92,13 @@ import {
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
   getValidFilters,
   isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
   serializeFiltersForUrl,
+  withSearchText,
 } from "@/components/niko-table/lib/data-table"
 import { useDebounce } from "@/components/niko-table/hooks/use-debounce"
 import type {
@@ -142,8 +144,9 @@ type Product = {
  * - `sorting`            → ORDER BY (multi-column)
  * - `search`             → global text search. When the advanced filter menu
  *                          uses OR/MIXED join logic it stores an object
- *                          `{ filters, joinOperator }` here instead of a
- *                          string (that is how Niko Table routes OR logic).
+ *                          `{ filters, joinOperator, search? }` here: the
+ *                          text moves to its `search`. `getSearchText` reads
+ *                          it from both shapes.
  *                          Read the rules as SQL does: AND binds tighter
  *                          than OR, so "A AND B OR C" is "(A AND B) OR C".
  * - `columnFilters`      → WHERE clauses. Each entry is `{ id, value }`;
@@ -191,7 +194,7 @@ type ProductQueryResult = {
  *   FILTER_OPERATORS.BETWEEN    → WHERE price BETWEEN $1 AND $2
  *   [min, max] range tuples     → WHERE price BETWEEN $1 AND $2
  *   query.search (menu rules)   → WHERE (a AND b) OR (c): AND before OR
- *   query.search (string)       → WHERE to_tsvector(...) @@ $1 (or ILIKE)
+ *   getSearchText(query.search) → AND to_tsvector(...) @@ $1 (or ILIKE)
  *   query.sorting               → ORDER BY col1 ASC, col2 DESC
  *   query.page / pageSize       → LIMIT $2 OFFSET $1 * $2
  *
@@ -587,8 +590,8 @@ function filterProductsByQuery(
   let filtered = [...products]
 
   // Global text search across all fields
-  if (typeof query.search === "string" && query.search) {
-    const searchTerm = query.search.toLowerCase()
+  const searchTerm = getSearchText(query.search).trim().toLowerCase()
+  if (searchTerm) {
     filtered = filtered.filter(product =>
       Object.values(product).some(value =>
         String(value).toLowerCase().includes(searchTerm),
@@ -1020,8 +1023,11 @@ function ServerSideNuqsTableContent() {
   const sorting = urlParams.sort
   const columnFilters = urlParams.filters
   const columnVisibility = urlParams.cols
-  // string search and the OR/MIXED filter object share the globalFilter slot
-  const globalFilter: string | object = urlParams.global ?? urlParams.search
+  // The search text and the OR/MIXED rules share the globalFilter slot
+  const globalFilter = useMemo(
+    () => withSearchText(urlParams.global, urlParams.search),
+    [urlParams.global, urlParams.search],
+  )
 
   // Batch rapid filter clicks (e.g. toggling several faceted options) into a
   // single server request
@@ -1125,14 +1131,14 @@ function ServerSideNuqsTableContent() {
 
   const handleGlobalFilterChange = useCallback(
     (value: string | object) => {
-      // Only search strings arrive here; OR/MIXED objects are written by
-      // handleMenuFiltersChange. The search input emits "" on mount/clear —
-      // don't let that wipe an active OR-filter object
-      if (typeof value !== "string") return
-      if (value === "" && urlParams.global) return
-      void setUrlParams({ search: value || null, page: 0 })
+      void setUrlParams({
+        search: getSearchText(value) || null,
+        // Text alone: the rules were cleared. handleMenuFiltersChange sets them.
+        ...(typeof value === "string" && { global: null }),
+        page: 0,
+      })
     },
-    [urlParams.global, setUrlParams],
+    [setUrlParams],
   )
 
   /**

@@ -42,6 +42,10 @@ import { DataTablePagination } from "@/components/niko-table/components/data-tab
 import { daysAgo } from "@/components/niko-table/lib/format"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
+import {
   dateRangeFilter,
   extendedFilter,
   globalFilter as globalFilterFn,
@@ -319,10 +323,10 @@ const TEXT_ORDER = new Intl.Collator("en-US", {
 
 function queryProducts(rows: Product[], query: ProductQuery) {
   const { pagination, sorting, columnFilters, globalFilter } = query
-  const search =
-    typeof globalFilter === "string" ? globalFilter.trim().toLowerCase() : ""
+  const search = getSearchText(globalFilter).trim().toLowerCase()
   // The advanced menu puts OR / mixed rules in globalFilter as an object
-  const ruleSet = typeof globalFilter === "object" ? globalFilter : null
+  const ruleSet =
+    typeof globalFilter === "object" ? withSearchText(globalFilter, "") : null
 
   let result = rows
   if (search || ruleSet || columnFilters.length > 0) {

@@ -86,11 +86,13 @@ import {
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
   getValidFilters,
   isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
   serializeFiltersForUrl,
+  withSearchText,
 } from "@/components/niko-table/lib/data-table"
 import { useDebounce } from "@/components/niko-table/hooks/use-debounce"
 import type {
@@ -553,8 +555,8 @@ function buildWhere(
   const conditions: (Cond | undefined)[] = []
 
   // global text search across the searchable columns
-  if (typeof query.search === "string" && query.search) {
-    const term = query.search
+  const term = getSearchText(query.search).trim()
+  if (term) {
     conditions.push(or(...searchableColumns.map(c => ilike(c, contains(term)))))
   }
 
@@ -1211,8 +1213,11 @@ function DrizzleNuqsTableContent() {
   const sorting = urlParams.sort
   const columnFilters = urlParams.filters
   const columnVisibility = urlParams.cols
-  // string search and the OR/MIXED filter object share the globalFilter slot
-  const globalFilter: string | object = urlParams.global ?? urlParams.search
+  // The search text and the OR/MIXED rules share the globalFilter slot
+  const globalFilter = useMemo(
+    () => withSearchText(urlParams.global, urlParams.search),
+    [urlParams.global, urlParams.search],
+  )
 
   // Debounce search + columnFilters as ONE snapshot, not separately. A single
   // advanced-menu action can write both URL params at once; debouncing them
@@ -1335,14 +1340,14 @@ function DrizzleNuqsTableContent() {
 
   const handleGlobalFilterChange = useCallback(
     (value: string | object) => {
-      // Only search strings arrive here; OR/MIXED objects are written by
-      // handleMenuFiltersChange. The search input emits "" on mount/clear —
-      // don't let that wipe an active OR-filter object
-      if (typeof value !== "string") return
-      if (value === "" && urlParams.global) return
-      void setUrlParams({ search: value || null, page: 0 })
+      void setUrlParams({
+        search: getSearchText(value) || null,
+        // Text alone: the rules were cleared. handleMenuFiltersChange sets them.
+        ...(typeof value === "string" && { global: null }),
+        page: 0,
+      })
     },
-    [urlParams.global, setUrlParams],
+    [setUrlParams],
   )
 
   const menuFilters = useMemo(() => {
