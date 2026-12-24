@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { Loader2Icon } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   BASES,
@@ -145,11 +146,23 @@ export function BasePreview({
   }, [loading, picked, running])
 
   const note = (
-    <p data-preview-fallback className="mt-3 text-sm text-muted-foreground">
-      {failure === "crash"
-        ? `The ${label(picked)} preview hit an error. Showing Base UI.`
-        : `Couldn't load the ${label(picked)} preview. Showing Base UI.`}
-    </p>
+    <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+      <p data-preview-fallback>
+        {failure === "crash"
+          ? `The ${label(picked)} preview hit an error. Showing Base UI.`
+          : `Couldn't load the ${label(picked)} preview. Showing Base UI.`}
+      </p>
+      {/* A page opened before a deploy asks for files that are gone since. */}
+      {failure === "load" ? (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => window.location.reload()}
+        >
+          Reload
+        </Button>
+      ) : null}
+    </div>
   )
   // The same element every render: React then leaves the server-rendered table
   // alone when a saved base starts loading before this island has hydrated.
