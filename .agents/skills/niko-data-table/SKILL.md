@@ -19,7 +19,7 @@ description: >-
 - Most features turn on by themselves when you render their piece (`DataTablePagination` turns on paging).
 - For a vague request, start from the minimal table below. Copy more from https://niko-table.com/examples.
 - Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-data-grid`. An artifact or a single-file HTML page: start with `niko-table-artifacts`.
-- If the project already uses another table library, stay with it.
+- If the project already uses another table library, stay with it, unless the user asks to move. To move a TanStack or shadcn table, use `tanstack-table-to-niko-table`.
 
 ## Minimal table
 
@@ -69,14 +69,26 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
      "@niko-table": "https://niko-table.com/r/{style}/{name}.json"
    }
    ```
-3. Install the table: `npx shadcn@latest add @niko-table/data-table`.
+3. Install the table: `npx shadcn@latest add @niko-table/data-table`. It asks before it overwrites a file. Say yes for `table.tsx`, unless the user edited theirs. Then say no, and add the `TableComponent` export to their file: https://niko-table.com/getting-started/installation. Without it the table does not build.
 4. Add only the pieces you use, such as `@niko-table/data-table-pagination` or `@niko-table/data-table-search-filter`. All names: https://niko-table.com/getting-started/components
 5. Put `"use client"` at the top of files that render the table (Next.js App Router).
 
-- **Updating on Base UI or Radix:** one item at a time. Update the filter menu or inline filter together with `data-table`.
-- **Updating on React Aria or UI SDK:** reinstall all Niko Table items in one command.
 - **You own the TanStack instance:** install the control items without `data-table`, and wrap them in `DataTableProvider`.
 - **shadcn's old `default` style** is not supported. Fix: https://niko-table.com/getting-started/installation#prerequisites
+
+## Update an existing copy
+
+The files are the user's own copy, so they never update by themselves. Fixes and speed work reach them only when they install again.
+
+- **When to bring it up:** the table is slow, a fix or feature from https://niko-table.com/changelog is missing, or `components/niko-table/lib/row-models.ts` does not exist. That file came with the December 2026 speed work, which made edits and sorting in big tables many times faster.
+- **Suggest it once and let the user decide.** Do not update as a side effect of another task.
+
+1. Is the project still on TanStack Table v8? The update moves all of it to v9 and breaks other v8 tables. Follow "Keep the other v8 tables working" in `tanstack-table-to-niko-table`.
+2. Commit everything first. The update replaces files, with the user's own edits in them.
+3. Install every Niko Table item the project uses again, in one command: `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite`.
+4. That also replaced their shadcn files. Bring those back: `git checkout -- <their components/ui folder>`. Then get our new `table.tsx` again: `npx shadcn@latest add @niko-table/data-table-ui --overwrite`, and put back any edits they had made to it.
+5. Read `git diff` and put their edits to Niko Table back, such as a trimmed `lib/data-table-features.ts`. Changes to only the comment at the top of a file mean nothing.
+6. Check the changelog for renames, then type-check and try the table in a browser.
 
 ## Bases
 

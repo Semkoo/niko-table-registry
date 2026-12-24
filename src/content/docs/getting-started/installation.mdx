@@ -95,6 +95,26 @@ Yours: `@/components/ui/button`. The same goes for every shadcn component.
   - React Aria and UI SDK: reinstall all your Niko Table items together.
     - Coming from an install with `adapters/`: after the reinstall, delete `components/niko-table/adapters/` once nothing of yours imports it.
 
+## Update to the latest version
+
+The files are your own copy, so they do not update by themselves. Install them again to get the latest [fixes and speed work](/changelog).
+
+**Is your copy old?** If `components/niko-table/lib/row-models.ts` is missing, you do not have the December 2026 speed work yet.
+
+**Still on TanStack Table v8?** The update moves your whole project to v9, so your other v8 tables need [a small change](https://tanstack.com/table/latest/docs/framework/react/guide/use-legacy-table) to keep working.
+
+1. **Commit your work.** The update replaces files, including your own edits in them.
+2. **Install again.** List every Niko Table item you use, in one command:
+
+   <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite" />
+
+3. **Bring back your own shadcn files,** because `--overwrite` replaces those too: `git checkout -- components/ui` (or `src/components/ui`). Then get the new `table.tsx` again, and put back any edits you had made to it:
+
+   <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-ui --overwrite" />
+
+4. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
+5. **Check the [changelog](/changelog)** for renames, then try your tables.
+
 ## Pointer cursor on buttons
 
 Tailwind v4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:
