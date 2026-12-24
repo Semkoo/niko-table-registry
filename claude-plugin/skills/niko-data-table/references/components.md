@@ -1,0 +1,50 @@
+# What can be installed
+
+The name goes in the install command as `@niko-table/<name>`.
+
+- `data-table-ui`: Shadcn table primitive extended with TableComponent and a keyboard-focusable scroll container (tabIndex={0}, WCAG 2.1.1). Installed by data-table-core, so every Niko Table item brings it.
+- `data-table-core`: Shared floor for Niko Table: context, non-virtualized structure, types, config, and the lib/hooks bodies and controls need. Installs components/ui/table.tsx through data-table-ui. Does not include DataTableRoot — install @niko-table/data-table for the full owner.
+- `data-table`: Full DataTable owner (DataTableRoot, DataTable chrome, feature detection) on top of data-table-core, plus the Table UI primitive via data-table-ui. Prefer this for typical installs; à-la-carte controls depend on data-table-core instead.
+- `data-table-virtualized`: Virtualized table structure for rendering large datasets efficiently using TanStack Virtual.
+- `data-table-pagination`: Full-featured pagination controls with page size selector, page navigation, and row count display.
+- `data-table-search-filter`: Global search input with debouncing for filtering table data.
+- `data-table-sort-menu`: Sort management menu with multi-column sorting and drag-and-drop reordering.
+- `data-table-view-menu`: Column visibility toggle menu for showing/hiding table columns.
+- `data-table-view-dnd-menu`: Column visibility toggle menu with drag-to-reorder support. Use instead of data-table-view-menu when you need users to reorder columns from the menu.
+- `data-table-clear-filter`: Button to clear all active table filters at once.
+- `data-table-filter-menu`: Command palette-style filter interface for adding and managing column filters.
+- `data-table-faceted-filter`: Faceted filter for single/multiple selection with option counts and search.
+- `data-table-inline-filter`: Inline filter toolbar that displays active filters as editable chips.
+- `data-table-filter-prompt`: Experimental. Text box that turns plain language into table filters, using the browser's built-in AI, Ollama or any chat API.
+- `data-table-filter-prompt-web-llm`: Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.
+- `data-table-slider-filter`: Slider-based filter for numeric range filtering.
+- `data-table-date-filter`: Date picker filter supporting single date and date range selection.
+- `data-table-export-button`: Export table data to CSV with configurable options.
+- `data-table-aside`: Sidebar panel component for displaying row details or additional content alongside the table.
+- `data-table-selection-bar`: Bulk actions bar that appears when rows are selected.
+- `data-table-column-sort`: Column header sort options with ascending/descending/clear controls, plus a Shift + click multi-sort hint.
+- `data-table-column-hide`: Column header option to hide/show individual columns.
+- `data-table-column-pin`: Column header option to pin columns to left or right.
+- `data-table-column-group`: Column header option to group rows by column values with TanStack aggregation support.
+- `data-table-column-faceted-filter`: Column header faceted filter with multi-select options in a dropdown.
+- `data-table-column-slider-filter`: Column header slider filter for numeric range filtering in a dropdown.
+- `data-table-column-date-filter`: Column header date filter with calendar picker in a dropdown.
+- `data-table-row-dnd`: Drag-and-drop row reordering with composable primitives. Includes DnD provider, draggable row, drag handle, and row DnD table body. Does not ship column DnD.
+- `data-table-column-dnd`: Drag-and-drop column reordering with composable primitives. Includes DnD provider, draggable header, drag-along cell, and column DnD header/body. Does not ship row DnD.
+- `data-table-virtualized-row-dnd`: Virtualized row drag-and-drop body (`DataTableVirtualizedDndBody`). Requires data-table-virtualized + data-table-row-dnd. Does not ship column DnD.
+- `data-table-virtualized-column-dnd`: Virtualized column drag-and-drop header/body (`DataTableVirtualizedDndHeader`, `DataTableVirtualizedDndColumnBody`). Requires data-table-virtualized + data-table-column-dnd. Does not ship row DnD.
+- `data-table-column-resize`: Opt-in column resizing with drag handles and double-click autosize (measures natural text width). Keyboard-operable handle. Drop <DataTableColumnResize/> into the table to enable — works with DataTableHeader/Body and the virtualized variants.
+- `data-table-column-auto-fit`: Opt-in even-split fill for resizable columns. Drop <DataTableColumnAutoFit/> next to <DataTableColumnResize/> and the resizable columns grow by an equal share of the leftover space on load (the alternative to the default single-flex-column fill). Self-contained — the body ships no auto-fit code unless you install this.
+- `data-table-column-sizing-persistence`: Opt-in localStorage persistence for column widths. Call useColumnSizingPersistence(storageKey) and wire the returned columnSizing + onColumnSizingChange into <DataTableRoot> so resized widths survive reloads. Writes immediately, SSR-safe, and sanitizes corrupt storage.
+- `data-table-grid`: Composable editable spreadsheet grid: a headless engine (focus, selection, edit lifecycle, undo/redo, clipboard — all rowId-addressed so sort/filter work while editing) + a skin composed with DataTableRoot and the virtualized body. Keyboard cell nav, drag range-select with edge auto-scroll, quote-aware TSV copy/cut/paste with one-to-many tiling, fill handle, drag-move, dynamic columns, row drag-to-reorder, selection status bar, cross-highlight, and text/number/checkbox/date/select/combobox cells. Virtualized to 100k+ rows.
+- `data-table-grid-changes`: Opt-in useGridChanges hook that observes the uncontrolled grid engine and turns edits into a create/update/delete change-set — for staging saves, autosave, and full CRUD with per-row reconcile. Plain React, no dependency. Requires data-table-grid.
+- `customers-table`: A complete customers screen: search, status and plan filters, sortable columns, bulk selection, CSV export, a details panel on row click, an add-customer form, and a row menu that also opens on right-click.
+- `orders-table`: An orders screen with live totals, payment and fulfillment filters, a price slider, a date range, expandable rows with line items, and ship and refund actions shared by the row menu and right-click.
+- `tickets-table`: A support inbox with quick views (Mine, Unassigned, At risk, Solved), SLA timers, priority/status/assignee filters, a priority submenu in the row menu, and assign / solve actions per ticket or in bulk.
+- `team-table`: A workspace members screen: pinned member and actions columns that stay put while the table scrolls sideways, a Role submenu in the row menu, suspend and remove actions, bulk remove, and an invite dialog.
+- `request-logs-table`: A developer request log with 5,000 virtualized rows, live error rate and p95 latency, method / status class / region filters, a latency slider, and a details panel with a response preview.
+- `invoices-table`: A billing screen with invoices grouped by status (count and summed amount per group, switchable off), due-date tracking, KPIs, a due date range filter, and mark paid / send reminder / copy link / void actions per invoice, plus bulk mark paid.
+- `backlog-table`: A sprint backlog you prioritize by dragging rows, with a capacity line that moves as you reorder, column order from a drag-and-drop view menu, handles that switch off while filtering, and move to top / bottom, status and remove actions.
+- `shipments-table`: A wide logistics table you shape yourself: drag-resizable columns with saved widths, pin left / right / unpin and hide from each column menu, a Reset layout button, route and late ETA cells, and copy ID / mark delivered / flag exception actions.
+- `transactions-table`: A bank-style ledger that loads as you scroll: 20,000 transactions served 100 at a time by a fake server, a virtualized body, server-side search, category and type filters, money in and out totals, and a details panel with a copy ID button.
+- `inventory-grid`: An editable product inventory on Niko Grid: typed cells (text, number, select, checkbox, date), inline validation, low-stock markers, live totals, an unsaved changes bar with Save and Discard, add, duplicate and delete product, undo and redo, copy and paste, and a virtualized body.

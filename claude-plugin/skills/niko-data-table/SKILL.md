@@ -17,8 +17,8 @@ description: >-
 - Import every piece from its own file. There are no barrel (`index.ts`) files.
 - Nest custom UI as children, such as your own filter button. Pieces have no `trigger` prop.
 - Most features turn on by themselves when you render their piece (`DataTablePagination` turns on paging).
-- For a vague request, start from the minimal table below. Copy more from https://niko-table.com/examples.
-- Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-data-grid`. A table or grid in an artifact or a single-file HTML page needs a skill this plugin does not have: https://niko-table.com/getting-started/skills
+- For a vague request, start from the minimal table below. The full examples are in `references/`.
+- Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-data-grid`. This plugin does not cover tables in artifacts or single-file HTML pages. If the user wants one, tell them so.
 - If the project already uses another table library, stay with it, unless the user asks to move. To move a TanStack or shadcn table, use `tanstack-table-to-niko-table`.
 
 ## Minimal table
@@ -62,6 +62,8 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
 
 ## Installation
 
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.
+
 1. Set up shadcn/ui with Tailwind and TypeScript.
 2. Add the registry to `components.json`. `{style}` picks the build for your base.
    ```json
@@ -70,27 +72,38 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
    }
    ```
    niko-table.com is Niko Table's own site. It serves the MIT-licensed source in https://github.com/Semkoo/niko-table-registry, and `--dry-run` on any install command below lists the files before anything is written.
-3. Install the table: `npx shadcn@latest add @niko-table/data-table`. It asks before it overwrites a file. Our `table.tsx` changes every table in the app a little (keyboard focus on the scroll area, checkboxes can move by 2px), so ask the user first. If they say no, or they edited theirs, keep it and add the `TableComponent` export to it: https://niko-table.com/getting-started/installation. Without it the table does not build.
-4. Add only the pieces you use, such as `@niko-table/data-table-pagination` or `@niko-table/data-table-search-filter`. All names: https://niko-table.com/getting-started/components
+3. Ask the user to run `npx shadcn@latest add @niko-table/data-table`. It asks before it overwrites a file. Our `table.tsx` changes every table in the app a little (keyboard focus on the scroll area, checkboxes can move by 2px): tell them, so they can choose. If they keep their own, add this to it, and to its exports. Without it the table does not build.
+   ```tsx
+   function TableComponent({ className, ...props }: React.ComponentProps<"table">) {
+     return (
+       <table
+         data-slot="table"
+         className={cn("w-full caption-bottom text-sm", className)}
+         {...props}
+       />
+     )
+   }
+   ```
+4. Put only the pieces you use in that command, such as `@niko-table/data-table-pagination` or `@niko-table/data-table-search-filter`. All names: `references/components.md`
 5. Put `"use client"` at the top of files that render the table (Next.js App Router).
 
 - **You own the TanStack instance:** install the control items without `data-table`, and wrap them in `DataTableProvider`.
-- **shadcn's old `default` style** is not supported. Fix: https://niko-table.com/getting-started/installation#prerequisites
+- **shadcn's old `default` style** is not supported. Fix: set `"style": "new-york"` in `components.json`, then ask the user to run `npx shadcn@latest add button select dropdown-menu --overwrite`. It replaces those three files.
 
 ## Update an existing copy
 
 The files are the user's own copy, so they never update by themselves. Fixes and speed work reach them only when they install again.
 
-- **When to bring it up:** the table is slow, a fix or feature from https://niko-table.com/changelog is missing, or `components/niko-table/lib/row-models.ts` does not exist. That file came with the December 2026 speed work, which made edits and sorting in big tables many times faster.
+- **When to bring it up:** the table is slow, the user misses a new fix or feature, or `components/niko-table/lib/row-models.ts` does not exist. That file came with the December 2026 speed work, which made edits and sorting in big tables many times faster.
 - **Suggest it once and let the user decide.** Do not update as a side effect of another task, and do not start step 4 without their yes.
 
 1. Is the project still on TanStack Table v8? The update moves all of it to v9 and breaks other v8 tables. Follow "Keep the other v8 tables working" in `tanstack-table-to-niko-table`.
 2. Ask the user to commit their work, and check that `git status` is clean. If it is not, stop: the update would replace edits that git cannot bring back.
-3. Preview, with every Niko Table item the project uses in one command: `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run`. It writes nothing. Show the user the files marked `overwrite`, and ask if you may go on.
-4. After their yes, run the same command with `--overwrite` in place of `--dry-run`.
+3. Ask the user to run a preview, with every Niko Table item the project uses in one command: `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run`. It writes nothing. Go through the files marked `overwrite` with them.
+4. If they want to go on, ask them to run the same command with `--overwrite` in place of `--dry-run`.
 5. The list can include shadcn files of theirs, such as `button.tsx`. Restore those by name, not the whole folder: `git restore src/components/ui/button.tsx`. Keep the new `table.tsx`, and put back any edits they had made to it.
 6. Read `git diff` and put their edits to Niko Table back, such as a trimmed `lib/data-table-features.ts`. Changes to only the comment at the top of a file mean nothing.
-7. Check the changelog for renames, then type-check and try the table in a browser.
+7. Type-check to find what was renamed (`references/upgrading.md` has the v9 names) and try the table in a browser.
 
 ## Bases
 
@@ -103,7 +116,7 @@ The `style` in `components.json` tells you the base. On every base, import shadc
 | React Aria (`aria-*`)             | `Button` and menu inside the trigger | `isIndeterminate`            |
 | UI SDK (`ui-sdk-*`, experimental) | `render={<Button />}`                | `checked="indeterminate"`    |
 
-React Aria also uses `isSelected` on checkboxes, `onPress` on buttons, `onAction` on menu items and `placement` on popups. The examples on niko-table.com show code for each base.
+React Aria also uses `isSelected` on checkboxes, `onPress` on buttons, `onAction` on menu items and `placement` on popups. The examples in `references/` are for Base UI: change the props with this table.
 
 ## Imports and layers
 
@@ -136,7 +149,7 @@ export const columns: DataTableColumns<Product> = [
 ```
 
 - **Types with the features filled in** (from `types`): `DataTableHeaderContext`, `DataTableCellContext`, `DataTableFilterFn`, `DataTableInitialState`.
-- **Custom sort:** `sortFn`. TanStack Table v9 ignores the old name `sortingFn` without an error. More renames: https://niko-table.com/niko-table/introduction#upgrading-an-existing-install
+- **Custom sort:** `sortFn`. TanStack Table v9 ignores the old name `sortingFn` without an error. More renames: `references/upgrading.md`
 - **Keep a column out of the search:** `enableGlobalFilter: false`.
 - **Keep a column out of filters and search:** `enableColumnFilter: false`.
 - **`meta` sets up the filters:**
@@ -154,7 +167,7 @@ Toolbar pieces, inside `DataTableToolbarSection`:
 - `DataTableSliderFilter` and `DataTableDateFilter`: a number range, and a day or date range.
 - `DataTableFilterMenu`: the user builds rules with AND and OR. `DataTableInlineFilter` shows the rules in the toolbar.
 - `DataTableClearFilter`: clears every filter.
-- `DataTableFilterPrompt` (AI, experimental, separate install): suggest it only when the user asks for filters in plain language. Never put an API key in the browser. https://niko-table.com/examples/filter-prompt-table
+- `DataTableFilterPrompt` (AI, experimental, separate install): suggest it only when the user asks for filters in plain language. Never put an API key in the browser. Its guide, for the user: https://niko-table.com/examples/filter-prompt-table
 
 In a column header:
 
@@ -219,18 +232,18 @@ function UserRowMenu({ onEdit }: { onEdit: (user: User) => void }) {
 
 - `enabledFor` on the slot turns the right-click menu off for some rows.
 - `renderRowContextMenu` no longer exists. Use the slot.
-- Full example: https://niko-table.com/examples/row-context-menu-table
+- Full example: `references/row-context-menu-table.md`
 
 ## State and config
 
 - **Only set the start:** `initialState={{ sorting: [{ id: "name", desc: false }] }}`.
 - **Own the state:** pass both the slice and its handler, such as `state={{ sorting }}` with `onSortingChange`.
 - **Only listen:** pass the handler alone.
-- **`config`** overrides what the table detects: `initialPageSize`, `autoResetPageIndex`, `enableMultiSort` and the `manual*` server modes. All keys: https://niko-table.com/niko-table/overview/core#config-object
+- **`config`** overrides what the table detects: `initialPageSize`, `autoResetPageIndex`, `enableMultiSort` and the `manual*` server modes. All keys: `DataTableConfig` in the project's `components/niko-table/core/data-table-root.tsx`
 
 ## Large lists
 
-- Above about 10,000 rows, use `DataTableVirtualizedHeader` and `DataTableVirtualizedBody` from `core/data-table-virtualized-structure`. Install `@niko-table/data-table-virtualized`.
+- Above about 10,000 rows, use `DataTableVirtualizedHeader` and `DataTableVirtualizedBody` from `core/data-table-virtualized-structure`. It is a separate install: `@niko-table/data-table-virtualized`.
 - They have their own `DataTableVirtualizedSkeleton` and `DataTableVirtualizedEmptyBody`.
 - The `DataTable` around them must have a height: `<DataTable height={600}>`.
 - Load more rows with `onNearEnd`: see `niko-table-server-nuqs`.
@@ -241,21 +254,21 @@ function UserRowMenu({ onEdit }: { onEdit: (user: User) => void }) {
 
 - Always keep `coreFeatures`.
 - A piece whose group is gone fails when it renders, and TypeScript does not warn you.
-- Which piece needs which group: https://niko-table.com/niko-table/overview/lib#trimming-it-down
+- Which piece needs which group: `references/trimming.md`
 
 ## Drag and drop
 
 - **Rows:** put `DataTableRowDndProvider` around `DataTable`, never inside it. Use `DataTableDndBody`, and a column with `<DataTableRowDragHandle rowId={row.id} />`. Do not combine it with sorting, filtering or grouping.
 - **Columns:** `DataTableColumnDndProvider` with `DataTableDndHeader` and `DataTableDndColumnBody`. Safe with every feature.
-- Guides: https://niko-table.com/examples/row-dnd-table and https://niko-table.com/examples/column-dnd-table
+- Guides: `references/row-dnd-table.md` and `references/column-dnd-table.md`
 
 ## Grouping, trees and side panels
 
-- **Grouping** (flat rows, grouped by a column): nest `DataTableGroupedRows` in the body, or no groups show. Add `DataTableColumnGroupOptions` inside `DataTableColumnActions` in the header. Totals come from `aggregationFn`. https://niko-table.com/examples/grouping-table
-- **Tree** (rows with sub-rows): `getSubRows={row => row.subRows}` on `DataTableRoot`. Do not combine it with grouping. https://niko-table.com/examples/tree-table
-- **Expandable rows:** a column with `id: "expand"`, and `meta.expandedContent`. https://niko-table.com/examples/row-expansion-table
-- **Row selection:** a column with `id: "select"`, and `DataTableSelectionBar`. https://niko-table.com/examples/row-selection-table
-- **Side panel:** `DataTableAside`. https://niko-table.com/examples/aside-table
+- **Grouping** (flat rows, grouped by a column): nest `DataTableGroupedRows` in the body, or no groups show. Add `DataTableColumnGroupOptions` inside `DataTableColumnActions` in the header. Totals come from `aggregationFn`. `references/grouping-table.md`
+- **Tree** (rows with sub-rows): `getSubRows={row => row.subRows}` on `DataTableRoot`. Do not combine it with grouping. `references/tree-table.md`
+- **Expandable rows:** a column with `id: "expand"`, and `meta.expandedContent`. `references/row-expansion-table.md`
+- **Row selection:** a column with `id: "select"`, and `DataTableSelectionBar`. `references/row-selection-table.md`
+- **Side panel:** `DataTableAside`. `references/aside-table.md`
 
 ## Pitfalls
 

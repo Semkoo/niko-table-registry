@@ -29,8 +29,28 @@ it("has only files Claude's plugin directory accepts", () => {
 
 it("lists its skills in the README and names no skill it does not have", () => {
   const readme = readFileSync(join(plugin, "README.md"), "utf8")
-  const names = Object.keys(skills).map(f => f.split("/")[0])
+  const names = [...new Set(Object.keys(skills).map(f => f.split("/")[0]))]
   expect(names.length).toBeGreaterThan(0)
   expect(names.filter(name => !readme.includes(`\`${name}\``))).toEqual([])
   expect(Object.values(skills).join("")).not.toContain("niko-table-artifacts")
+})
+
+// The directory refuses a plugin that has Claude download code, or follow
+// instructions it reads on the web.
+it("leaves installs to the user and brings its own examples", () => {
+  for (const [path, text] of Object.entries(skills)) {
+    if (!path.endsWith("/SKILL.md")) continue
+    if (text.includes("npx "))
+      expect(text, path).toContain("The user runs the install commands")
+    const skill = path.split("/")[0]
+    for (const [, name] of text.matchAll(/`references\/([\w-]+\.md)`/g))
+      expect(skills).toHaveProperty([`${skill}/references/${name}`])
+    const pages = text.match(
+      /(?<!for the user: )https:\/\/niko-table\.com[^\s"`]*/g,
+    )
+    expect(
+      pages?.filter(url => !url.includes("/r/{style}/")) ?? [],
+      path,
+    ).toEqual([])
+  }
 })
