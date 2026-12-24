@@ -26,6 +26,8 @@ export interface CellEditorProps {
   isSelected: boolean
   /** Whether this cell's editor is open. */
   isEditing: boolean
+  /** The column needs a value: the editor says so to screen readers. */
+  required?: boolean
   /** Char to seed the editor with when editing started by typing (else null). */
   editSeed?: string | null
   /** Open/close this cell's editor. */

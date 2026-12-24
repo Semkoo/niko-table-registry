@@ -91,6 +91,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
     options,
     searchPlaceholder,
     searchable = true,
+    required,
     isSelected,
     editSeed,
     onEditingChange,
@@ -141,6 +142,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
         }
       >
         <span className="flex-1 truncate">{triggerText}</span>
+        {required && <span className="sr-only">Required</span>}
       </PopoverTrigger>
       <PopoverContent
         data-grid-cell-editor=""
@@ -151,6 +153,7 @@ function GridComboboxEditor(props: GridComboboxCellProps) {
           {searchable && (
             <CommandInput
               aria-label={searchPlaceholder ?? "Search…"}
+              aria-required={required}
               autoFocus
               value={search}
               onValueChange={setSearch}

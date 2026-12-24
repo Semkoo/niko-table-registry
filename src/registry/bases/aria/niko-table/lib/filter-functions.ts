@@ -567,6 +567,15 @@ function toTimestamp(value: unknown): number {
   return Date.parse(value)
 }
 
+/** True for a date filter's extra choice, such as "tba": text, not a date. */
+export function isDateChoice(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    Number.isNaN(toTimestamp(value))
+  )
+}
+
 /** Local midnight of a timestamp (NaN stays NaN). */
 function startOfDay(timestamp: number): number {
   return isNaN(timestamp) ? NaN : new Date(timestamp).setHours(0, 0, 0, 0)
@@ -678,6 +687,20 @@ export const dateRangeFilter: AnyFilterFn = (
     const filter = filterValue as ExtendedColumnFilter<RowData>
     if (!isValidFilter(filter)) return true
     return applyFilter(filter, row.getValue(columnId), true)
+  }
+
+  // Extra choices beside the dates: a row matches a choice or the dates.
+  if (Array.isArray(filterValue) && filterValue.some(isDateChoice)) {
+    const cell: unknown = row.getValue(columnId)
+    const text = cell == null ? "" : String(cell).trim()
+    const isChosen = filterValue
+      .filter(isDateChoice)
+      .some(choice =>
+        choice === FILTER_OPERATORS.EMPTY ? text === "" : text === choice,
+      )
+    const dates = filterValue.filter(value => !isDateChoice(value))
+    if (isChosen || dates.length === 0) return isChosen
+    return dateRangeFilter(row, columnId, dates, addMeta)
   }
 
   // Compare whole days: the picker gives local midnight, cells carry a time.

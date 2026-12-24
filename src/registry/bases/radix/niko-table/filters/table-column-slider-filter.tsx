@@ -222,6 +222,7 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
 
   const derivedTitle = useDerivedColumnTitle(column, column.id, title)
   const labelText = "Range Filter"
+  const description = column.columnDef.meta?.description
   const tooltipText = "Set a range to filter values"
 
   const applyFilterValue = React.useCallback(
@@ -308,6 +309,14 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
           }}
         >
           <div className="flex flex-col gap-3">
+            {description && (
+              <p
+                id={`${id}-description`}
+                className="max-w-56 text-xs text-muted-foreground"
+              >
+                {description}
+              </p>
+            )}
             <div className="flex items-center gap-2">
               <Label htmlFor={`${id}-from`} className="sr-only">
                 From
@@ -317,6 +326,9 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                   id={`${id}-from`}
                   type="number"
                   aria-label={`${derivedTitle} minimum value`}
+                  aria-describedby={
+                    description ? `${id}-description` : undefined
+                  }
                   aria-valuemin={min}
                   aria-valuemax={max}
                   inputMode="numeric"
@@ -344,6 +356,9 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
                   id={`${id}-to`}
                   type="number"
                   aria-label={`${derivedTitle} maximum value`}
+                  aria-describedby={
+                    description ? `${id}-description` : undefined
+                  }
                   aria-valuemin={min}
                   aria-valuemax={max}
                   inputMode="numeric"

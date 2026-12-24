@@ -25,6 +25,7 @@ import {
   processFiltersForLogic,
   withSearchText,
 } from "../lib/data-table"
+import { isDateChoice } from "../lib/filter-functions"
 import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
@@ -39,11 +40,14 @@ function isFilterRowsGlobalFilter(
   return value !== null && typeof value === "object" && "filters" in value
 }
 
+const DATE_VARIANTS: readonly string[] = [
+  FILTER_VARIANTS.DATE,
+  FILTER_VARIANTS.DATE_RANGE,
+]
 const RANGE_VARIANTS: readonly string[] = [
   FILTER_VARIANTS.NUMBER,
   FILTER_VARIANTS.RANGE,
-  FILTER_VARIANTS.DATE,
-  FILTER_VARIANTS.DATE_RANGE,
+  ...DATE_VARIANTS,
 ]
 
 /**
@@ -76,6 +80,9 @@ function columnFilterToRow<TData extends RowData>(
   const toText = (v: unknown) => (v == null ? "" : String(v))
   const values = Array.isArray(value) ? value : [value]
   if (values.length < 1 || values.length > 2) return undefined
+  // No rule says "these dates or no date set".
+  if (DATE_VARIANTS.includes(variant) && values.some(isDateChoice))
+    return undefined
   return values.length === 2
     ? {
         id,

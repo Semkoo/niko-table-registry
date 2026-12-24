@@ -43,6 +43,7 @@ export function GridCheckboxCell({
   isSelected,
   isEditing,
   truthy = DEFAULT_TRUTHY,
+  required,
   "aria-label": ariaLabel,
   onCommit,
   onEditingChange,
@@ -88,6 +89,7 @@ export function GridCheckboxCell({
         checked={checked}
         onCheckedChange={() => toggleRef.current()}
         aria-label={ariaLabel ?? (checked ? "Checked" : "Unchecked")}
+        aria-required={required}
       />
     </div>
   )

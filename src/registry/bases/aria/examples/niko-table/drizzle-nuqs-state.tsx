@@ -109,7 +109,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { AlertCircle, Database, Loader2, SearchX } from "lucide-react"
+import { AlertCircle, Database, SearchX } from "lucide-react"
 
 /* -------------------------------------------------------------------------
  * 1. The wire contract — the Server-Side Table example's, plus `timeZone`
@@ -1471,7 +1471,10 @@ function DrizzleNuqsTableContent() {
       >
         <DataTableToolbarSection>
           <DataTableToolbarSection className="px-0">
-            <DataTableSearchFilter placeholder="Search products..." />
+            <DataTableSearchFilter
+              placeholder="Search products..."
+              isSearching={isPlaceholderData && isFetching}
+            />
             <DataTableViewMenu />
           </DataTableToolbarSection>
           {/* Facets on the left, sort/filter pushed to the right of the same
@@ -1496,12 +1499,6 @@ function DrizzleNuqsTableContent() {
               dynamicCounts={false}
               limitToFilteredRows={false}
             />
-            {isPlaceholderData && isFetching && (
-              <Loader2
-                className="ml-auto size-4 animate-spin text-muted-foreground"
-                aria-label="Loading new results"
-              />
-            )}
             <DataTableSortMenu className="ml-auto" />
             <DataTableFilterMenu
               filters={menuFilters}

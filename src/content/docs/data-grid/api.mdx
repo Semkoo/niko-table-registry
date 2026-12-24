@@ -58,6 +58,7 @@ const grid = useDataGrid<TRow extends GridRow>({
 - `<DataGridCell row columnId>`: wrap each column `cell`.
   - It finds the display index from the row id, after sort and filter.
   - Do **not** pass TanStack `row.index`.
+  - Add `required` to tell screen readers the cell needs a value.
 
 ```tsx
 cell: (ctx) => (
@@ -73,15 +74,15 @@ Context helpers (via `useDataGridContext`): `selectRow`, `selectColumn`, `fillSe
 
 Every visible cell shows a light display shell. The heavy editor mounts only while you edit.
 
-| Component          | Use                                             |
-| ------------------ | ----------------------------------------------- |
-| `GridTextCell`     | Free text                                       |
-| `GridNumberCell`   | Numeric; optional `format` for currency display |
-| `GridCheckboxCell` | Boolean; always interactive                     |
-| `GridDateCell`     | Calendar; stores `YYYY-MM-DD`                   |
-| `GridSelectCell`   | Dropdown (no search)                            |
-| `GridComboboxCell` | Searchable dropdown                             |
-| `GridCellDisplay`  | Shared read-only shell for custom cells         |
+| Component          | Use                                                      |
+| ------------------ | -------------------------------------------------------- |
+| `GridTextCell`     | Free text                                                |
+| `GridNumberCell`   | Numeric; optional `format` for currency display          |
+| `GridCheckboxCell` | Boolean; always interactive                              |
+| `GridDateCell`     | Calendar; stores `YYYY-MM-DD`; optional `isDateDisabled` |
+| `GridSelectCell`   | Dropdown (no search)                                     |
+| `GridComboboxCell` | Searchable dropdown                                      |
+| `GridCellDisplay`  | Shared read-only shell for custom cells                  |
 
 ## Features
 

@@ -37,6 +37,7 @@ import { TableSearchFilter } from "@/components/niko-table/filters/table-search-
 | `onChange`        | `(value: string) => void`  | -             | Change handler for controlled mode.                                                                   |
 | `showClearButton` | `boolean`                  | `true`        | Show clear button when input has value.                                                               |
 | `debounceMs`      | `number`                   | `0`           | Wait after the last letter before searching, in ms. The letter shows at once. Uncontrolled mode only. |
+| `isSearching`     | `boolean`                  | `false`       | Shows a spinner in place of the magnifier, and tells screen readers.                                  |
 | `className`       | `string`                   | -             | Additional CSS classes.                                                                               |
 
 ### TablePagination
@@ -320,12 +321,13 @@ import { TableDateFilter } from "@/components/niko-table/filters/table-date-filt
 
 #### Props
 
-| Name       | Type                     | Default | Description                                                   |
-| ---------- | ------------------------ | ------- | ------------------------------------------------------------- |
-| `column`   | `DataTableColumn<TData>` | -       | Table column instance (required).                             |
-| `title`    | `string`                 | -       | Filter title.                                                 |
-| `multiple` | `boolean`                | -       | Enable date range selection.                                  |
-| `children` | `React.ReactNode`        | -       | Your own trigger, nested inside. Replaces the default button. |
+| Name       | Type                     | Default | Description                                                                                                         |
+| ---------- | ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| `column`   | `DataTableColumn<TData>` | -       | Table column instance (required).                                                                                   |
+| `title`    | `string`                 | -       | Filter title.                                                                                                       |
+| `multiple` | `boolean`                | -       | Enable date range selection.                                                                                        |
+| `options`  | `Option[]`               | -       | [Extra choices](/niko-table/overview/components#rows-with-no-date) beside the calendar, for rows a day cannot find. |
+| `children` | `React.ReactNode`        | -       | Your own trigger, nested inside. Replaces the default button.                                                       |
 
 <div data-base-only="aria">
 

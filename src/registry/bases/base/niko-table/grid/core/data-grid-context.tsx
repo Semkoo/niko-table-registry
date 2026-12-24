@@ -264,6 +264,7 @@ interface DataGridCellInnerProps {
   showFillHandle: boolean
   /** The drag-to-move grab strips are rendered (feature mounted). */
   showMoveStrips: boolean
+  required?: boolean
   handlers: StableCellHandlers
   children: (props: CellEditorProps) => React.ReactNode
 }
@@ -277,6 +278,7 @@ function cellInnerPropsEqual(
   return (
     prev.dataCell === next.dataCell &&
     prev.columnId === next.columnId &&
+    prev.required === next.required &&
     prev.showFillHandle === next.showFillHandle &&
     prev.showMoveStrips === next.showMoveStrips &&
     prev.handlers === next.handlers &&
@@ -300,6 +302,7 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
   state,
   showFillHandle,
   showMoveStrips,
+  required,
   handlers: h,
   children,
 }: DataGridCellInnerProps) {
@@ -331,6 +334,7 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
     isFocused,
     isSelected,
     isEditing,
+    required,
     editSeed,
     onEditingChange: h.onEditingChange,
     onCommit: h.onCommit,
@@ -460,6 +464,7 @@ export function DataGridCell({
   row,
   columnId,
   displayIndex: displayIndexProp,
+  required,
   children,
 }: {
   row: GridRow
@@ -471,6 +476,8 @@ export function DataGridCell({
    * still in the current display model.
    */
   displayIndex?: number
+  /** The column needs a value: its editor says so to screen readers. */
+  required?: boolean
   children: (props: CellEditorProps) => React.ReactNode
 }) {
   const {
@@ -551,6 +558,7 @@ export function DataGridCell({
       state={state}
       showFillHandle={!!features.fill}
       showMoveStrips={!!features.move}
+      required={required}
       handlers={handlers}
     >
       {children}

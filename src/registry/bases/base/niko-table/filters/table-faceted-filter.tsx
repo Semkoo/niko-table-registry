@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+import { getFilterButtonClass } from "../lib/styles"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"
 import {
   FILTER_OPERATORS,
@@ -213,7 +214,11 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
           React.isValidElement(children) ? (
             children
           ) : (
-            <Button variant="outline" size="sm" className="h-8 border-dashed">
+            <Button
+              variant="outline"
+              size="sm"
+              className={getFilterButtonClass(hasFilter)}
+            >
               {hasFilter ? (
                 <div
                   role="button"

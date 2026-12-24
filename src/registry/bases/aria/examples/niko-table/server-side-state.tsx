@@ -99,7 +99,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { AlertCircle, Loader2, SearchX, UserSearch } from "lucide-react"
+import { AlertCircle, SearchX, UserSearch } from "lucide-react"
 
 /* -------------------------------------------------------------------------
  * 1. The wire contract — what the table sends to YOUR backend
@@ -1156,16 +1156,13 @@ function ServerSideTableContent() {
       >
         <DataTableToolbarSection>
           <DataTableToolbarSection className="px-0">
-            <DataTableSearchFilter placeholder="Search products..." />
+            <DataTableSearchFilter
+              placeholder="Search products..."
+              isSearching={isPlaceholderData && isFetching}
+            />
             <DataTableViewMenu />
           </DataTableToolbarSection>
           <DataTableToolbarSection className="px-0">
-            {isPlaceholderData && isFetching && (
-              <Loader2
-                className="size-4 animate-spin text-muted-foreground"
-                aria-label="Loading new results"
-              />
-            )}
             <DataTableSortMenu className="ml-auto" />
             <DataTableFilterMenu
               filters={menuFilters}

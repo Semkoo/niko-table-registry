@@ -226,7 +226,11 @@ export function GridValidation() {
         size: col.id === "venue" ? 200 : 170,
         meta: { label: col.label, required: col.required },
         cell: ctx => (
-          <DataGridCell row={ctx.row.original} columnId={col.id}>
+          <DataGridCell
+            row={ctx.row.original}
+            columnId={col.id}
+            required={col.required}
+          >
             {(p: CellEditorProps) => (
               <GridTextCell
                 {...p}

@@ -138,16 +138,16 @@ Put `<GridRowMenu />` inside `<DataTableRowContextMenuSlot>`. It offers Copy, Cu
 
 Every visible cell shows a light display shell. The heavy editor mounts only while you edit. See [Cell Types](/examples/cell-types-grid) for a walkthrough.
 
-| Component          | Use                                             |
-| ------------------ | ----------------------------------------------- |
-| `GridTextCell`     | Free text                                       |
-| `GridNumberCell`   | Numeric; optional `format` for currency display |
-| `GridCheckboxCell` | Boolean; always interactive                     |
-| `GridDateCell`     | Calendar; stores `YYYY-MM-DD`                   |
-| `GridSelectCell`   | Dropdown (no search)                            |
-| `GridComboboxCell` | Searchable dropdown                             |
-| `GridCellDisplay`  | Shared read-only shell for custom cells         |
-| `GridMarchingAnts` | Copy outline                                    |
+| Component          | Use                                                      |
+| ------------------ | -------------------------------------------------------- |
+| `GridTextCell`     | Free text                                                |
+| `GridNumberCell`   | Numeric; optional `format` for currency display          |
+| `GridCheckboxCell` | Boolean; always interactive                              |
+| `GridDateCell`     | Calendar; stores `YYYY-MM-DD`; optional `isDateDisabled` |
+| `GridSelectCell`   | Dropdown (no search)                                     |
+| `GridComboboxCell` | Searchable dropdown                                      |
+| `GridCellDisplay`  | Shared read-only shell for custom cells                  |
+| `GridMarchingAnts` | Copy outline                                             |
 
 ```tsx showLineNumbers
 cell: (ctx) => (
@@ -155,6 +155,12 @@ cell: (ctx) => (
     {(p) => <GridTextCell {...p} resolve={(raw) => resolveCell(col.id, raw)} />}
   </DataGridCell>
 )
+```
+
+To keep a day out of the calendar, pass `isDateDisabled`. It covers the calendar only, so check pasted dates in your `resolveCell` too.
+
+```tsx
+<GridDateCell {...p} isDateDisabled={date => date < seasonStart || date > seasonEnd} />
 ```
 
 ## Related guides

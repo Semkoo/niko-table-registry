@@ -64,12 +64,13 @@ cell: (ctx) => (
 )
 ```
 
-| Prop           | Type                                | Description                                                                  |
-| -------------- | ----------------------------------- | ---------------------------------------------------------------------------- |
-| `row`          | `TRow`                              | Row original (`GridRow`)                                                     |
-| `columnId`     | `string`                            | Editable column id                                                           |
-| `children`     | `(p: CellEditorProps) => ReactNode` | Render prop with cell APIs                                                   |
-| `displayIndex` | `number`                            | Optional fallback, used only when the row id is not in the current row model |
+| Prop           | Type                                | Description                                                                                 |
+| -------------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `row`          | `TRow`                              | Row original (`GridRow`)                                                                    |
+| `columnId`     | `string`                            | Editable column id                                                                          |
+| `children`     | `(p: CellEditorProps) => ReactNode` | Render prop with cell APIs                                                                  |
+| `required`     | `boolean`                           | Tells screen readers the cell needs a value. It does not validate: do that in `resolveCell` |
+| `displayIndex` | `number`                            | Optional fallback, used only when the row id is not in the current row model                |
 
 ### useDataGridContext
 

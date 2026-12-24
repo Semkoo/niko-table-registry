@@ -25,6 +25,11 @@ import { GridCellDisplay } from "./grid-cell-display"
 
 export interface GridDateCellProps extends CellEditorProps {
   placeholder?: string
+  /**
+   * Days the calendar does not offer, such as days outside a season. It covers
+   * the calendar only: check pasted and filled dates in your `resolveCell`.
+   */
+  isDateDisabled?: (date: Date) => boolean
 }
 
 /** Parse an ISO `YYYY-MM-DD` (local, no TZ shift), or undefined. */
@@ -70,6 +75,8 @@ export function GridDateCell(props: GridDateCellProps) {
 
 /** The open calendar popover — mounted only while this cell is being edited. */
 function GridDateEditor({
+  required,
+  isDateDisabled,
   cell,
   placeholder,
   isSelected,
@@ -104,6 +111,7 @@ function GridDateEditor({
         }
       >
         <span className="flex-1 truncate">{cell.raw || placeholder}</span>
+        {required && <span className="sr-only">Required</span>}
       </PopoverTrigger>
       <PopoverContent
         data-grid-cell-editor=""
@@ -111,6 +119,10 @@ function GridDateEditor({
         className="w-auto p-0 data-closed:fill-mode-forwards"
       >
         <Calendar
+          unavailable={iso => {
+            const date = parseISODate(iso)
+            return date !== undefined && (isDateDisabled?.(date) ?? false)
+          }}
           mode="single"
           deselectable
           value={valid}

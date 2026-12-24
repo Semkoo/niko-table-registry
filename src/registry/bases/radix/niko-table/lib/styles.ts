@@ -14,6 +14,12 @@ import { type Column, type RowData } from "@tanstack/react-table"
 import type { DataTableFeatures } from "./data-table-features"
 import type React from "react"
 
+/** A toolbar filter button: dashed, or solid and tinted while its filter is on. */
+export const getFilterButtonClass = (isActive: boolean) =>
+  isActive
+    ? "h-8 border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10"
+    : "h-8 border-dashed"
+
 export const getCommonPinningStyles = <TData extends RowData>(
   column: Column<DataTableFeatures, TData>,
   isHeader: boolean = false,
