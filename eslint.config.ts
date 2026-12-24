@@ -173,12 +173,9 @@ export default defineConfig([
     rules: { "react/prop-types": "off" },
   },
   {
-    // niko-table is battle-tested engine code mirrored verbatim from its
-    // upstream source (the edge2 monorepo, where it's developed and tested).
-    // It follows upstream's lint stance for a few rules so the mirror stays
-    // turnkey — no per-sync rewrites — and so the React Compiler's most
-    // aggressive rules don't flag intentional, correct patterns. Consistent
-    // with this project already disabling `react-hooks/set-state-in-effect`.
+    // niko-table keeps a few rules off so the React Compiler's most aggressive
+    // checks don't flag intentional, correct patterns. Consistent with this
+    // project already disabling `react-hooks/set-state-in-effect`.
     files: [
       "src/registry/bases/*/niko-table/**/*.{ts,tsx}",
       "src/registry/bases/*/examples/niko-table/**/*.{ts,tsx}",
@@ -186,9 +183,8 @@ export default defineConfig([
       "registry-base/__tests__/**/*.{ts,tsx}",
     ],
     rules: {
-      // The engine uses `!` on invariant array/map access (matching upstream);
-      // rewriting every site on each mirror risks regressions for no real gain
-      // (correctness is enforced by upstream's tests).
+      // The engine uses `!` on invariant array/map access; rewriting every
+      // site risks regressions for no real gain (the tests cover correctness).
       "@typescript-eslint/no-non-null-assertion": "off",
       // The latest-ref pattern (writing `ref.current` during render) is a
       // deliberate, correct idiom for stale-closure-free handlers/effects.
