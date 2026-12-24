@@ -40,8 +40,12 @@ yes n | npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagi
 
 Niko Table needs one export that shadcn's `table.tsx` does not have, `TableComponent`. Without it: `has no exported member 'TableComponent'`.
 
-- **The user never edited `components/ui/table.tsx`:** `npx shadcn@latest add @niko-table/data-table-ui --overwrite`. It keeps every shadcn export.
-- **They edited it:** add `TableComponent` by hand: https://niko-table.com/getting-started/installation
+See if the user edited their file: `npx shadcn@latest add table --diff`.
+
+- **Not edited:** `npx shadcn@latest add @niko-table/data-table-ui --overwrite`. It keeps every shadcn export. Every table in the app also becomes reachable by keyboard (`tabIndex={0}`), and checkboxes in cells can move by 2px.
+- **Edited:** add only `TableComponent` by hand: https://niko-table.com/getting-started/installation
+
+The CLI tells you to add `TooltipProvider` to the app. Niko Table does not need that: `DataTableRoot` has its own.
 
 ## 3. Keep the other v8 tables working
 
@@ -59,6 +63,7 @@ import {
 
 - `useReactTable` becomes `useLegacyTable`, `ColumnDef<T>` becomes `LegacyColumnDef<T>`, `VisibilityState` becomes `ColumnVisibilityState`.
 - All `get*RowModel` functions come from `/legacy`.
+- Sorting changes here too: see "The sort order changed" in step 6.
 - TanStack calls this a temporary step, so tell the user which tables still use it.
 
 ## 4. Move the columns
@@ -70,7 +75,7 @@ Keep `accessorKey`, `cell`, `id` and `size`. Then:
 | `ColumnDef<T>[]`                                | `DataTableColumnDef<T>[]` from `types`                            |
 | `createColumnHelper<T>()`                       | `createDataTableColumnHelper<T>()` from `lib/data-table-features` |
 | `Row<T>`, `Column<T, V>` in your own components | `DataTableRow<T>`, `DataTableColumn<T, V>` from `types`           |
-| A header with a sort button                     | The header below                                                  |
+| A header with a sort button                     | The header below, or keep yours (see below)                       |
 | `filterFn` written for a multi-select filter    | Delete it                                                         |
 | `sortingFn`                                     | `sortFn` (the old name is ignored, with no error)                 |
 | `columnPinning: { left, right }`                | `columnPinning: { start, end }`                                   |
@@ -85,6 +90,9 @@ header: () => (
 ```
 
 Imports: `components/data-table-column-header`, `components/data-table-column-title` and `components/data-table-column-sort`.
+
+- **This header sorts in two clicks:** open the menu, then pick a direction. To keep a one-click sort button, keep the old header and set `config={{ enableSorting: true }}` on `DataTableRoot`.
+- **The old header menu had "Hide":** install `@niko-table/data-table-column-hide` and add `<DataTableColumnHideMenu className="opacity-100" />`. Without that class the button only shows on hover or keyboard focus.
 
 Columns with `id: "select"` and `id: "actions"` work as they are.
 
@@ -114,18 +122,22 @@ export function UsersTable({ data }: { data: User[] }) {
 }
 ```
 
-| Hand-written                                           | Niko Table                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------- |
-| `<Table>` with `getHeaderGroups()` and `getRowModel()` | `DataTable`, `DataTableHeader`, `DataTableBody`            |
-| "No results." row                                      | `DataTableEmptyBody`                                       |
-| Search `Input`                                         | `DataTableSearchFilter`                                    |
-| shadcn's own `DataTableFacetedFilter`                  | `DataTableFacetedFilter` with `accessorKey` and `multiple` |
-| "Reset" button                                         | `DataTableClearFilter`                                     |
-| "Columns" or "View" menu                               | `DataTableViewMenu`                                        |
-| Previous and Next buttons                              | `DataTablePagination`                                      |
-| `initialState.pagination.pageSize`                     | `config={{ initialPageSize: 25 }}`                         |
-| State that another part of the page uses               | Keep it: `state={{ sorting }}` with `onSortingChange`      |
-| `manualPagination`, `manualSorting`, `manualFiltering` | The same names in `config`. See `niko-table-server-nuqs`   |
+| Hand-written                                           | Niko Table                                                                                    |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `<Table>` with `getHeaderGroups()` and `getRowModel()` | `DataTable`, `DataTableHeader`, `DataTableBody`                                               |
+| "No results." row, keep its `className`                | `DataTableEmptyBody`                                                                          |
+| Search `Input`                                         | `DataTableSearchFilter`                                                                       |
+| shadcn's own `DataTableFacetedFilter`                  | `DataTableFacetedFilter` with `accessorKey` and `multiple`                                    |
+| "Reset" button                                         | `<DataTableClearFilter enableResetSorting={false} />`. Without the prop it clears sorting too |
+| "Columns" or "View" menu                               | `DataTableViewMenu`. It takes your own button as its child                                    |
+| Previous and Next buttons                              | `DataTablePagination`. Page sizes: `pageSizeOptions={[10, 20, 50]}`                           |
+| `initialState.pagination.pageSize`                     | `config={{ initialPageSize: 25 }}`                                                            |
+| State that another part of the page uses               | Keep it: `state={{ sorting }}` with `onSortingChange`                                         |
+| `manualPagination`, `manualSorting`, `manualFiltering` | The same names in `config`. See `niko-table-server-nuqs`                                      |
+
+`DataTablePagination` has no first page and last page buttons, and no "2 of 5 selected" text. If the user needs those, keep their pager or add the piece below.
+
+Each piece is in its own file, such as `@/components/niko-table/components/data-table-search-filter`. `DataTable`, `DataTableRoot` and `data-table-structure` (header, body, empty body) are in `core/`.
 
 **Keep a control of your own** by making it a component that reads the table from context, inside `DataTableRoot`:
 
@@ -144,17 +156,28 @@ function SelectedCount() {
 
 `table.getState().sorting` becomes `table.state.sorting`.
 
-shadcn's example and Niko Table both export `DataTable`, `DataTableColumnHeader`, `DataTablePagination` and `DataTableFacetedFilter`. Check that each import points to `@/components/niko-table/`. Then delete the old files that nothing imports.
+`DataTableRoot` only turns a feature on when it sees one of our pieces. It cannot look inside your own components, so say what they need:
+
+| Your own component has                       | Add to `config`                                         |
+| -------------------------------------------- | ------------------------------------------------------- |
+| A pager                                      | `enablePagination: true` and `autoResetPageIndex: true` |
+| A filter or search, or our filters inside it | `enableFilters: true`                                   |
+| A sort button                                | `enableSorting: true`                                   |
+
+shadcn's example and Niko Table both export `DataTable`, `DataTableColumnHeader`, `DataTablePagination` and `DataTableFacetedFilter`. Check that each import points to `@/components/niko-table/`. If your own wrapper must keep the name `DataTable`, import ours as `DataTable as NikoTable`. A generic wrapper (`DataTable<TData>`) must become one for the real row type, because `accessorKey` is type-checked. Then delete the old files that nothing imports.
 
 ## 6. Check it in a browser
 
-These four mistakes pass the type check, so a green build is not enough:
+These mistakes pass the type check, so a green build is not enough:
 
-- **Sort buttons do nothing.** You kept your own header button. Use `DataTableColumnSortMenu`, or pass `config={{ enableSorting: true }}`.
+- **Sort buttons do nothing.** You kept your own button without `enableSorting: true`.
+- **Your own filter input does nothing.** It needs `enableFilters: true`.
+- **Your own pager shows every row.** It needs `enablePagination: true`.
+- **"Page 4 of 1" with no rows after a search.** Your own pager needs `autoResetPageIndex: true`. With `DataTablePagination` the page stays where it is when it still exists. Set it there too if the user wants the old jump to page 1.
 - **A faceted filter changes nothing, or React throws an error.** The column still has its old `filterFn`. Delete it.
-- **Your own filter input does nothing.** Pass `config={{ enableFilters: true }}`.
 - **Search finds too much.** An old "Filter emails..." box searched one column. `DataTableSearchFilter` searches all of them. Set `enableGlobalFilter: false` on the others, or ask the user if they prefer searching everything.
+- **The sort order changed.** TanStack Table v9 can sort text without looking at upper and lower case, where v8 put capitals first. To get the old order back, set `sortFn: "basic"` on that column.
 
-Go through your list from step 1 and try each thing, at desktop width and at 390px. One change comes from TanStack Table v9, not from a mistake: sorting text can ignore upper and lower case, so the order may differ a little from v8.
+Go through your list from step 1 and try each thing, at desktop width and at 390px. Go to a later page before you test search and filters.
 
 Then tell the user what moved, which tables are still on `/legacy`, and two or three things they can now add, such as filter rules with AND and OR, grouping with totals, or CSV export.
