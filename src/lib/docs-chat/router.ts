@@ -188,7 +188,32 @@ export function splitSections(body: string): { id: string; text: string }[] {
     .filter(s => s.text)
 }
 
-const SEARCH = { prefix: true, fuzzy: 0.2, combineWith: "OR" } as const
+/** The reader's word, and the one the docs use. */
+const DOCS_WORDS = new Map([
+  ["drag", "dnd"],
+  ["lag", "virtualized"],
+  ["laggy", "virtualized"],
+  ["slow", "virtualized"],
+  ["validate", "validation"],
+  ["nest", "tree"],
+  ["nested", "tree"],
+  ["edited", "changes"],
+  ["changed", "changes"],
+  ["freeze", "pinning"],
+])
+
+const SEARCH = {
+  prefix: true,
+  fuzzy: 0.2,
+  combineWith: "OR",
+  // "How do I ..." must not find the heading "Which Button do I import?".
+  processTerm: (term: string) => {
+    const word = term.toLowerCase()
+    if (STOP.has(word)) return null
+    const same = DOCS_WORDS.get(word)
+    return same ? [word, same] : word
+  },
+} as const
 
 interface NextMoveTurn {
   question?: string
@@ -209,6 +234,11 @@ export function createRouter(bundle: AiBundle) {
   const docIndex = new MiniSearch<BundleDoc>({
     fields: ["heading", "title", "text"],
     storeFields: ["id"],
+    // "pagination" finds DataTablePagination too.
+    tokenize: text =>
+      `${text} ${text.replace(/([a-z0-9])([A-Z])/g, "$1 $2")}`.split(
+        /[^\p{L}\p{N}]+/u,
+      ),
     searchOptions: { ...SEARCH, boost: { heading: 3, title: 2 } },
   })
   docIndex.addAll(bundle.docs)
@@ -251,19 +281,39 @@ export function createRouter(bundle: AiBundle) {
     return out
   }
 
+  /** The docs that match, best first. */
+  function findDocs(query: string) {
+    const found = docIndex.search(query)
+    // "not.in" is an operator made of filler words only: find it as written.
+    const exact = query.trim().toLowerCase()
+    const results =
+      found.length > 0 || !exact
+        ? found
+        : docIndex.search(query, {
+            processTerm: term => term.toLowerCase(),
+            combineWith: "AND",
+            prefix: false,
+            fuzzy: false,
+            filter: r =>
+              docById.get(String(r.id))?.text.toLowerCase().includes(exact) ??
+              false,
+          })
+    return results
+      .map(r => docById.get(String(r.id)))
+      .filter((d): d is BundleDoc => !!d)
+  }
+
   /** Steps A, B, C: everything the model reads for one question. */
   function route(question: string) {
     const skill = pickSkill(question)
-    const found = docIndex
-      .search(question)
-      .map(r => docById.get(String(r.id)))
-      .filter((d): d is BundleDoc => !!d)
+    const found = findDocs(question)
     // A weak match would show an unrelated example ("install with radix" scored 3.6), so it needs a real score.
     const hit = exampleIndex.search(question)[0]
     const example =
       hit && hit.score >= MIN_EXAMPLE_SCORE
         ? exampleById.get(String(hit.id))
-        : undefined
+        : // "expand a row" names no title, but the best page can have an example.
+          bundle.examples.find(e => e.url === found[0]?.url)
     // The example's own page explains it best, so the model reads that first.
     const page = bundle.docs.find(d => d.url === example?.url)
     const docs = [...new Set(page ? [page, ...found] : found)].slice(
@@ -355,13 +405,7 @@ export function createRouter(bundle: AiBundle) {
   ])
 
   /** Plain docs search, for browsers that cannot run the model. */
-  function search(query: string, limit = 8) {
-    return docIndex
-      .search(query)
-      .slice(0, limit)
-      .map(r => docById.get(String(r.id)))
-      .filter((d): d is BundleDoc => !!d)
-  }
+  const search = (query: string, limit = 8) => findDocs(query).slice(0, limit)
 
   return { pickSkill, route, search, isOnTopic, isFeedback, nextMoves, known }
 }

@@ -9,19 +9,24 @@ import {
   ChatWhen,
   DocsChat,
 } from "@/components/docs-chat/docs-chat"
+import { ModelScores } from "@/components/docs-chat/model-scores"
 
 export function AskPage() {
   return (
     <DocsChat>
       <div className="not-content flex min-w-0 flex-col gap-4">
-        <ChatModelNotice />
+        <ChatWhen mode="checking">
+          <ChatModelNotice />
+        </ChatWhen>
         <ChatWhen mode="model">
           <ChatLoading />
-          <ChatStarters />
           <ChatMessages />
           <ChatFollowUps />
           <ChatForm />
-          <p className="text-center text-xs text-muted-foreground">
+          <ChatStarters />
+          <ChatModelNotice />
+          <ModelScores />
+          <p className="text-xs text-muted-foreground">
             An in-browser model can be wrong. Check the docs before you ship.
           </p>
         </ChatWhen>

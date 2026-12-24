@@ -10,13 +10,20 @@ import { AskPage } from "@/components/docs-chat/ask-page"
       "Ask AI how to build a shadcn/ui data table or editable grid with Niko Table. Free, runs in your browser and answers from the docs with live examples.",
     pagefind: false,
   }}
+  headings={[{ depth: 2, slug: "how-it-works", text: "How Ask AI works" }]}
 >
+  {/* The chat first. The height keeps the text below from jumping as it loads. */}
+  <div class="min-h-60">
+    <AskPage client:only="react" />
+  </div>
+  <h2 id="how-it-works">How Ask AI works</h2>
   <p>
     Ask how to build a table with Niko Table or an editable grid with Niko Grid.
     Answers come from these docs and show the pages they used, a live example,
     its code and the exact <code>npx shadcn@latest add</code> command. The model
     runs in your browser, so nothing you type leaves your device.
   </p>
+  <p>Prefer to read? Start from a finished example:</p>
   <ul>
     <li>
       <a href="/examples/faceted-filter-table">Build a faceted filter table</a>
@@ -30,5 +37,4 @@ import { AskPage } from "@/components/docs-chat/ask-page"
       <a href="/examples/basic-grid">Create an editable Niko Grid</a>
     </li>
   </ul>
-  <AskPage client:only="react" />
 </StarlightPage>

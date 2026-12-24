@@ -515,6 +515,53 @@ const [filters, setFilters] = useState<ExtendedColumnFilter<Product>[]>([])
 | `mergeStrategy`      | `"preserve" \| "augment" \| "replace"`             | Option merge behavior per column.   |
 | `className`          | `string`                                           | Additional CSS classes.             |
 
+### TableFilterPrompt
+
+An experimental add-on, installed on its own. It holds the state of the AI filter prompt. The pieces inside it read that state, so nest the ones you want. Other props go to the wrapping `<div>`.
+
+<div className="not-content mb-4 flex items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/filters/table-filter-prompt.tsx`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/hooks/use-filter-prompt.ts`} external>Hook ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/filter-prompt-models.ts`} external>Models ↗</DocsLink>
+</div>
+
+```tsx showLineNumbers
+import {
+  TableFilterPrompt,
+  TableFilterPromptInput,
+  TableFilterPromptSetup,
+  TableFilterPromptStatus,
+} from "@/components/niko-table/filters/table-filter-prompt"
+import { builtInModel } from "@/components/niko-table/lib/filter-prompt-models"
+
+// Outside the component, so every render shares them.
+const models = [builtInModel()]
+
+<TableFilterPrompt table={table} models={models}>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</TableFilterPrompt>
+```
+
+#### Props
+
+| Name              | Type                                               | Description                                                                                                                  |
+| ----------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `table`           | `DataTableInstance<TData>`                         | TanStack Table instance (required).                                                                                          |
+| `models`          | `readonly FilterPromptModel[]`                     | Models in order of preference (required). The first that is ready is used, else the first that can be downloaded is offered. |
+| `filters`         | `ExtendedColumnFilter<TData>[]`                    | Controlled filters array.                                                                                                    |
+| `onFiltersChange` | `(filters: ExtendedColumnFilter<TData>[]) => void` | Called with the new filters, in place of writing them to the table.                                                          |
+
+#### Pieces
+
+| Name                      | Props                      | What it shows                                                                                                                 |
+| ------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `TableFilterPromptInput`  | `placeholder`, `className` | The text box, with a send or stop button. Hidden when no model works.                                                         |
+| `TableFilterPromptSetup`  | `children`, `className`    | Only until a model is ready: the download button, its progress, or a note that no model works here. `children` show under it. |
+| `TableFilterPromptStatus` | `className`                | What the last request added and removed, with **Undo**.                                                                       |
+| `useFilterPromptContext`  | -                          | The same state, for a piece of your own. Throws outside `TableFilterPrompt`.                                                  |
+
 ### TableClearFilter
 
 The core button that clears filters.

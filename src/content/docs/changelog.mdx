@@ -10,6 +10,12 @@ The short version of each release. For every technical detail, see the [full cha
 ### New
 
 - **Ask AI (beta).** [Ask the docs](/ask) a question and get an answer with a live example. It runs in your browser: no server, no account.
+  - Phones, tablets and browsers without WebGPU get docs search instead.
+  - The page shows how three models scored in our tests, and which one it runs.
+- **AI filter prompt (experimental).** Type "electronics under $1,500, in stock" and the [table filters itself](/examples/filter-prompt-table).
+  - It is an optional add-on with its own install, so its parts may still change.
+  - Follow-ups like "also clothing" build on the filters that are on, and you can undo each change.
+  - It uses the AI built into Chrome, a one-time download of about 2.2 GB (computers only), or your own model.
 - **UI SDK support (experimental).** Niko Table installs on shadcn's new `ui-sdk` base.
 - **Pick your base in the docs.** Every [example](/examples/simple-table), [block](/blocks) and install step follows your choice of Base UI, Radix UI, React Aria or UI SDK.
 - **A million rows.** The [Niko Grid](/data-grid/introduction) and [virtualized tables](/examples/virtualization-table) scroll to the last of 1M rows. Try it on the [home page](/).
@@ -66,6 +72,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Removing table features no longer crashes the table.** Drop the groups you do not use from `data-table-features.ts`. [How to trim](/niko-table/overview/lib#trimming-it-down)
 - **[Filters](/niko-table/overview/filters).**
   - A filter set in one place shows in the filter menu, inline filter, slider and column header.
+  - Column header filters work while the filter menu holds OR rules.
   - Removing a filter removes only that one, and a row with no value yet hides nothing.
   - Changing the operator keeps your value when it still fits.
   - Date filters compare whole days, in any time zone.

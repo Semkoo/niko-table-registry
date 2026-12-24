@@ -5,6 +5,8 @@ dist/
 
 # dependencies
 node_modules/
+# the project uses pnpm-lock.yaml
+package-lock.json
 
 # logs
 npm-debug.log*

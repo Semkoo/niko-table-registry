@@ -31,10 +31,18 @@ The [Ask AI](/ask) page runs a language model inside your browser. What you type
 - **Reporting a problem.** The report links open a GitHub form in a new tab with your question, the answer and any text you wrote filled in. GitHub gets that text when the form opens. It becomes public only if you submit it.
 - **After that.** The model is kept in your browser's storage, so it loads from your device. Clear your site data to remove it.
 
+## AI filter prompt
+
+The [AI Filter Prompt](/examples/filter-prompt-table) example works the same way: what you type stays on your device.
+
+- **Built-in AI.** If your browser has its own model, the example uses that. If the browser still has to download it (about 4 GB, shared by every site), the example offers that first. Your browser downloads and stores it, not this site.
+- **Downloaded model.** If your browser has no model of its own, the example offers one of about 2.2 GB, from the same two sites as Ask AI.
+- **Your choice.** Neither download starts until you press the button.
+
 ## Cookies and storage
 
 - **Strictly necessary.** Your cookie choice, theme and picked component base. These stay on your device.
-- **Ask AI.** The downloaded model, if you use Ask AI. It stays on your device.
+- **AI models.** The downloaded models, if you use Ask AI or the AI filter prompt. They stay on your device.
 - **Analytics.** PostHog stores an anonymous ID in a cookie or local storage. Off until you accept.
 
 ## Your choices

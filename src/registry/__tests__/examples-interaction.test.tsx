@@ -22,9 +22,11 @@ import SearchExample from "../bases/base/examples/niko-table/search"
 import RowSelectionExample from "../bases/base/examples/niko-table/row-selection"
 import RowExpansionExample from "../bases/base/examples/niko-table/row-expansion"
 import FacetedExample from "../bases/base/examples/niko-table/faceted"
+import FilterPromptStateExample from "../bases/base/examples/niko-table/filter-prompt-state"
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -197,5 +199,130 @@ describe("example interactions", () => {
 
     await user.click(expandButton!)
     expect(document.querySelectorAll("tbody tr").length).toBeGreaterThan(before)
+  })
+})
+
+describe("filter prompt with state", () => {
+  async function openPrompt(answers: string[]) {
+    const asked: string[] = []
+    vi.stubGlobal("LanguageModel", {
+      availability: async () => "available",
+      create: async () => ({
+        clone: async () => ({
+          prompt: async (text: string) => {
+            asked.push(text)
+            return answers[asked.length - 1]
+          },
+          destroy: () => {},
+        }),
+        destroy: () => {},
+      }),
+    })
+    const user = await renderExample(FilterPromptStateExample)
+    return {
+      user,
+      asked,
+      active: () => {
+        const list = screen.queryByRole("list", { name: "Active filters" })
+        if (!list) return []
+        return within(list)
+          .getAllByRole("listitem")
+          .map(item => item.textContent)
+      },
+      ask: async (text: string) => {
+        await user.type(
+          screen.getByRole("textbox", { name: /describe the filters/i }),
+          `${text}{Enter}`,
+        )
+        await act(async () => {})
+      },
+      pick: async (column: RegExp, option: RegExp) => {
+        const header = screen.getByRole("columnheader", { name: column })
+        await user.click(
+          within(header).getByRole("button", { name: "Filter column" }),
+        )
+        await user.click(await screen.findByRole("option", { name: option }))
+        await user.keyboard("{Escape}")
+      },
+    }
+  }
+
+  it("stacks filters from the prompt and by hand, and says which is which", async () => {
+    const { user, asked, active, ask, pick } = await openPrompt([
+      "category in Electronics",
+      "inStock = yes",
+    ])
+    await ask("electronics")
+    expect(active()).toEqual(["WhereCategory is ElectronicsPrompt"])
+
+    await pick(/^Brand/, /sony/i)
+    expect(active()).toEqual([
+      "WhereCategory is ElectronicsPrompt",
+      "andBrand has any of SonyBy hand",
+    ])
+
+    // The next request sees both and keeps both.
+    await ask("in stock")
+    expect(asked[1]).toContain("brand in Sony")
+    expect(active()).toEqual([
+      "WhereCategory is ElectronicsPrompt",
+      "andBrand has any of SonyBy hand",
+      "andIn Stock is yesPrompt",
+    ])
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove Category is Electronics" }),
+    )
+    expect(active()).toHaveLength(2)
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Filters that are on",
+    )
+    await user.click(screen.getByRole("button", { name: "Clear Filters" }))
+    expect(screen.getByText(/no filters yet/i)).toBeTruthy()
+  })
+
+  it("adds a filter by hand on top of an OR request", async () => {
+    const { user, active, ask, pick } = await openPrompt([
+      "price < 100 or inStock = no",
+    ])
+    await ask("under 100 or out of stock")
+    await pick(/^Category/, /clothing/i)
+    expect(active()).toEqual([
+      "WherePrice is less than 100Prompt",
+      "andCategory has any of ClothingBy hand",
+      "orIn Stock is noPrompt",
+      "andCategory has any of ClothingBy hand",
+    ])
+    expect(new Set(columnValues(1))).toEqual(new Set(["Clothing"]))
+
+    // Removing the first filter of a group keeps the groups apart.
+    await user.click(
+      screen.getByRole("button", { name: "Remove In Stock is no" }),
+    )
+    expect(active()[2]).toMatch(/^orCategory .*Clothing/)
+  })
+
+  it("labels a filter by who set it last", async () => {
+    const { user, active, ask, pick } = await openPrompt([
+      "category in Clothing",
+    ])
+    await ask("clothing")
+    await user.click(screen.getByRole("button", { name: /^Remove Category/ }))
+    await pick(/^Category/, /clothing/i)
+    expect(active()).toEqual(["WhereCategory is ClothingBy hand"])
+  })
+
+  it("brings back the text search an OR request replaced on Undo", async () => {
+    const { user, ask } = await openPrompt(["price < 50 or inStock = no"])
+    const search = screen.getByRole<HTMLInputElement>("textbox", {
+      name: "Search table",
+    })
+    await user.type(search, "sony")
+    await waitFor(() => expect(columnValues(0)).toHaveLength(1))
+    await ask("under 50 or out of stock")
+    expect(columnValues(0).length).toBeGreaterThan(1)
+    await user.click(screen.getByRole("button", { name: "Undo" }))
+    await waitFor(() => expect(search.value).toBe("sony"))
+    expect(columnValues(0)).toHaveLength(1)
   })
 })
