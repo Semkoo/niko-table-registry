@@ -37,4 +37,22 @@ describe.each(readdirSync(BASES))("%s", base => {
       })
     expect(missing).toEqual([])
   })
+
+  it("opts custom group rows in blocks and examples out too", () => {
+    const missing = ["blocks", "examples"].flatMap(folder =>
+      readdirSync(join(BASES, base, folder), {
+        recursive: true,
+        encoding: "utf8",
+      })
+        .filter(file => file.endsWith(".tsx"))
+        .filter(file => {
+          const text = readFileSync(join(BASES, base, folder, file), "utf8")
+          return (
+            text.includes("useDataTableGroupRow") &&
+            !text.includes('"use no memo"')
+          )
+        }),
+    )
+    expect(missing).toEqual([])
+  })
 })

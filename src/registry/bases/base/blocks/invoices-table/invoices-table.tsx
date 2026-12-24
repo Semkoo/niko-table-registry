@@ -146,6 +146,8 @@ function VoidItem({ voidInvoices }: Pick<Actions, "voidInvoices">) {
  * the (narrow) status column, so this one spans the leading columns instead.
  */
 function StatusGroupRow() {
+  // The row is the same object after a column is hidden, so its cells must be read again.
+  "use no memo"
   const { row, groupLabel, count, isExpanded, toggle } =
     useDataTableGroupRow<Invoice>()
   const cells = row.getVisibleCells()
