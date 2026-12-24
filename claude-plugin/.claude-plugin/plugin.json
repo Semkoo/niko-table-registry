@@ -10,7 +10,7 @@
   "repository": "https://github.com/Semkoo/niko-table-registry",
   "license": "MIT",
   "keywords": ["data-table", "data-grid", "react", "shadcn", "tanstack-table"],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://niko-table.com/getting-started/skills",
   "supportUrl": "https://github.com/Semkoo/niko-table-registry/issues"
 }
