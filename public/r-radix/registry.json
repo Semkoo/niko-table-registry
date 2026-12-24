@@ -222,6 +222,7 @@
       "type": "registry:block",
       "title": "Data Table",
       "description": "Full DataTable owner (DataTableRoot, DataTable chrome, feature detection) on top of data-table-core, plus the Table UI primitive via data-table-ui. Prefer this for typical installs; à-la-carte controls depend on data-table-core instead.",
+      "docs": "Working with an AI assistant? Teach it Niko Table: npx skills add Semkoo/niko-table-registry (https://niko-table.com/getting-started/skills)",
       "dependencies": [
         "@tanstack/react-table@^9",
         "lucide-react"
@@ -1177,6 +1178,7 @@
       "type": "registry:block",
       "title": "Data Grid (editable)",
       "description": "Composable editable spreadsheet grid: a headless engine (focus, selection, edit lifecycle, undo/redo, clipboard — all rowId-addressed so sort/filter work while editing) + a skin composed with DataTableRoot and the virtualized body. Keyboard cell nav, drag range-select with edge auto-scroll, quote-aware TSV copy/cut/paste with one-to-many tiling, fill handle, drag-move, dynamic columns, row drag-to-reorder, selection status bar, cross-highlight, and text/number/checkbox/date/select/combobox cells. Virtualized to 100k+ rows.",
+      "docs": "The niko-data-grid skill teaches an AI assistant this grid: npx skills add Semkoo/niko-table-registry",
       "dependencies": [
         "lucide-react"
       ],

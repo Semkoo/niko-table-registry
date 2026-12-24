@@ -62,6 +62,14 @@ Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 
+## Agent skills
+
+Teach a coding assistant to set up, migrate and update these tables ([what each skill covers](${origin}/getting-started/skills)):
+
+\`\`\`bash
+npx skills add Semkoo/niko-table-registry
+\`\`\`
+
 ${sections.join("\n\n")}
 
 ## Blocks

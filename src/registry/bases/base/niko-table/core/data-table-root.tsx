@@ -1124,7 +1124,13 @@ function DataTableRootInternal<TData extends RowData>({
   )
 }
 
-// Main wrapper component
+/**
+ * Main wrapper: holds the table state every `DataTable*` piece inside it reads.
+ *
+ * Working with an AI assistant? The Niko Table skills teach it these components:
+ * `npx skills add Semkoo/niko-table-registry`
+ * https://niko-table.com/getting-started/skills
+ */
 export function DataTableRoot<TData extends RowData>({
   table: externalTable,
   columns,
