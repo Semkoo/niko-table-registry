@@ -133,8 +133,10 @@ import {
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
   processFiltersForLogic,
   serializeFiltersForUrl,
+  withSearchText,
 } from "@/components/niko-table/lib/data-table"
 import type {
   DataTableColumnDef,
@@ -827,23 +829,12 @@ function AdvancedNuqsTableContent() {
     }
   }
 
-  // Global filter from URL - separate search (text) from globalFilter (complex filters)
-  // - search: simple text search string
-  // - globalFilter: complex filter object (OR/MIXED logic)
-  const globalFilter = useMemo(() => {
-    // If globalFilter is stored in URL as object (OR/MIXED logic), use it
-    if (
-      urlParams.globalFilter &&
-      typeof urlParams.globalFilter === "object" &&
-      "filters" in urlParams.globalFilter
-    ) {
-      return urlParams.globalFilter
-    }
-
-    // Otherwise use search string (simple text search)
-    // Don't fall back to globalFilter if it's a string - that's a legacy format
-    return urlParams.search || ""
-  }, [urlParams.globalFilter, urlParams.search])
+  // The URL keeps the search text and the OR/MIXED rules in two params; the
+  // table takes both in one globalFilter
+  const globalFilter = useMemo(
+    () => withSearchText(urlParams.globalFilter, urlParams.search),
+    [urlParams.globalFilter, urlParams.search],
+  )
 
   // Convert URL state to TanStack Table format (using pageIndex from URL)
   const pagination: PaginationState = useMemo(
@@ -1021,14 +1012,13 @@ function AdvancedNuqsTableContent() {
           filterObj.filters,
         ) as ExtendedColumnFilter<Product>[]
         // OR filter object - store in globalFilter
-        // Keep search param independent - both can coexist
         void setUrlParams({
+          search: getSearchText(value) || null,
           globalFilter: {
             filters: serializedFilters,
             joinOperator: filterObj.joinOperator,
           },
           pageIndex: 0,
-          // Don't clear search - it's independent from globalFilter
         })
       }
     },
@@ -1039,12 +1029,11 @@ function AdvancedNuqsTableContent() {
   // Follow the same pattern as advanced-state.tsx: check for OR operators and same-column filters
   const handleStandardFiltersChange = useCallback(
     (filters: ExtendedColumnFilter<Product>[] | null) => {
-      // When clearing filters (null or empty array), also clear globalFilter and search
+      // When clearing filters (null or empty array), also clear globalFilter
       if (!filters || filters.length === 0) {
         void setUrlParams({
           filters: [],
           globalFilter: null, // null removes from URL
-          search: null, // null removes from URL
           pageIndex: 0,
         })
       } else {
@@ -1085,12 +1074,11 @@ function AdvancedNuqsTableContent() {
 
   const handleInlineFiltersChange = useCallback(
     (filters: ExtendedColumnFilter<Product>[]) => {
-      // When clearing filters (empty array), also clear globalFilter and search
+      // When clearing filters (empty array), also clear globalFilter
       if (filters.length === 0) {
         void setUrlParams({
           inlineFilters: [],
           globalFilter: null, // null removes from URL
-          search: null, // null removes from URL
           pageIndex: 0,
         })
       } else {
@@ -1655,9 +1643,7 @@ function AdvancedNuqsTableContent() {
             <div className="flex justify-between">
               <span className="font-medium">Search Query:</span>
               <span className="text-foreground">
-                {typeof globalFilter === "string"
-                  ? globalFilter || "None"
-                  : "Complex Filter"}
+                {getSearchText(globalFilter) || "None"}
               </span>
             </div>
 

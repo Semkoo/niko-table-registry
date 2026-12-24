@@ -22,7 +22,11 @@ import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import { buildFacetedOptions } from "../lib/build-faceted-options"
 import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants"
-import { getValidFilters, processFiltersForLogic } from "../lib/data-table"
+import {
+  getSearchText,
+  getValidFilters,
+  processFiltersForLogic,
+} from "../lib/data-table"
 import {
   applyFilterPromptAnswer,
   createFilterPromptRequest,
@@ -138,10 +142,6 @@ function describeColumns<TData extends RowData>(
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
 
-/** The text search in the global filter; filter rows with an OR sit there too. */
-const searchOf = (globalFilter: unknown) =>
-  typeof globalFilter === "object" ? "" : (globalFilter ?? "")
-
 const otherFiltersKey = (search: unknown, columnFilters: ColumnFilter[]) =>
   JSON.stringify([search, columnFilters])
 
@@ -156,7 +156,7 @@ function readOtherFilters<TData extends RowData>(
   const { columnFilters, globalFilter } = table.state
   const hasOrRows = typeof globalFilter === "object" && globalFilter !== null
   return otherFiltersKey(
-    searchOf(globalFilter),
+    getSearchText(globalFilter),
     hasOrRows ? columnFilters : columnFiltersWithoutRow(table, new Set()),
   )
 }
@@ -187,7 +187,7 @@ function stateKeys({ columnFilters, globalFilter }: FilterState) {
     ),
     globalFilter:
       isObject(globalFilter) && "filters" in globalFilter
-        ? rowsKey(globalFilter.filters)
+        ? rowsKey(globalFilter.filters) + getSearchText(globalFilter)
         : JSON.stringify(globalFilter ?? ""),
   }
 }
@@ -448,14 +448,13 @@ export function useFilterPrompt<TData extends RowData>({
         }
         const { table, onFiltersChange } = latest.current
         const { columnFilters, globalFilter } = table.state
-        const { shouldUseGlobalFilter } = processFiltersForLogic(result.filters)
         // Rows still waiting for a value never reach the table.
         const ready = getValidFilters(result.filters)
         const after = onFiltersChange
           ? filtersKey(result.filters)
           : filtersKey(ready) +
             otherFiltersKey(
-              shouldUseGlobalFilter ? "" : searchOf(globalFilter),
+              getSearchText(globalFilter),
               columnFiltersWithoutRow(table, new Set(ready.map(f => f.id))),
             )
         if (onFiltersChange) onFiltersChange(result.filters)
@@ -482,7 +481,6 @@ export function useFilterPrompt<TData extends RowData>({
             const { table, onFiltersChange } = latest.current
             if (onFiltersChange) onFiltersChange(before)
             else {
-              // The state itself, so a text search the change replaced returns.
               table.setColumnFilters(columnFilters)
               table.setGlobalFilter(globalFilter)
             }

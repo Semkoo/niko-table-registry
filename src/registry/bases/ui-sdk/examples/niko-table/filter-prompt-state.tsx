@@ -7,7 +7,11 @@ import {
   filtersFromTable,
   setTableFilters,
 } from "@/components/niko-table/hooks/use-sync-filters-with-table"
-import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
+import {
+  getSearchText,
+  processFiltersForLogic,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
 import { formatFilter } from "@/components/niko-table/lib/filter-prompt"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTable } from "@/components/niko-table/core/data-table"
@@ -476,11 +480,13 @@ function FilterToolbar({
 
   const handlePromptChange = (next: ProductFilter[]) => {
     const last = beforePrompt.current
-    // Undo: put the state itself back, so a search that "or" replaced returns.
+    // Undo: put the filters back, and keep the search as it is now.
     if (last && last.keys === String(keysOf(next))) {
       beforePrompt.current = undefined
       table.setColumnFilters(last.columnFilters)
-      table.setGlobalFilter(last.globalFilter)
+      table.setGlobalFilter(
+        withSearchText(last.globalFilter, getSearchText(globalFilter)),
+      )
       onSourcesChange(last.sources)
       return
     }
@@ -661,7 +667,7 @@ function ActiveFilters({
           <div className="flex justify-between">
             <span className="font-medium">Search Query:</span>
             <span className="text-foreground">
-              {(typeof globalFilter === "string" && globalFilter) || "None"}
+              {getSearchText(globalFilter) || "None"}
             </span>
           </div>
           <div className="flex justify-between">

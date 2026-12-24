@@ -124,7 +124,13 @@ export type ProductQuery = {
   page: number
   pageSize: number
   sorting: SortingState
-  search: string | { filters: MenuFilter[]; joinOperator: "or" | "mixed" }
+  search:
+    | string
+    | {
+        filters: MenuFilter[]
+        joinOperator: "or" | "mixed"
+        search?: string // the search text next to the rules
+      }
   columnFilters: ColumnFiltersState
   /** The browser's IANA time zone: date filters match its calendar days. */
   timeZone: string
@@ -400,10 +406,12 @@ export function buildWhere(
   const conditions: (SQL | undefined)[] = []
 
   // global text search across the searchable columns
-  if (typeof query.search === "string" && query.search) {
-    conditions.push(
-      or(...searchableColumns.map(c => ilike(c, contains(query.search)))),
-    )
+  // (next to the OR rules when there are any)
+  const text =
+    typeof query.search === "string" ? query.search : query.search.search
+  const term = text?.trim()
+  if (term) {
+    conditions.push(or(...searchableColumns.map(c => ilike(c, contains(term)))))
   }
 
   // OR / MIXED logic from the advanced filter menu (rides in `search`).

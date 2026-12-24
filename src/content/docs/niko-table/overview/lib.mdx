@@ -451,7 +451,7 @@ The search function. It keeps a row when any column that can be filtered contain
 - **Dates** are searched as their day, like `Mon Jan 05 2026`.
 - **Spaces** before and after the text are ignored.
 
-It also reads the `{ filters, joinOperator }` object that [`processFiltersForLogic`](#processfiltersforlogic) produces, with the same SQL rules: AND binds tighter than OR, and rules with no value are skipped.
+It also reads the `{ filters, joinOperator }` object that [`processFiltersForLogic`](#processfiltersforlogic) produces, with the same SQL rules: AND binds tighter than OR, and rules with no value are skipped. With a `search` text in that object, a row must match the rules and the text.
 
 ```tsx showLineNumbers
 import { useTable } from "@tanstack/react-table"
@@ -527,6 +527,28 @@ const {
   shouldUseGlobalFilter, // true → route via globalFilter, not columnFilters
   joinOperator, // "and" | "mixed"
 } = processFiltersForLogic(filters)
+```
+
+### getSearchText and withSearchText
+
+The search text and the OR rules share TanStack's one `globalFilter`. Use these two when you control `globalFilter`, so a search never removes the rules and new rules never remove the search. The search box and an uncontrolled filter menu already do.
+
+```tsx showLineNumbers
+import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
+
+// the search text, with or without rules next to it
+const text = getSearchText(globalFilter)
+
+// new OR rules: keep the search
+setGlobalFilter(prev =>
+  withSearchText({ filters, joinOperator }, getSearchText(prev)),
+)
+
+// no OR rules left: only the search stays
+setGlobalFilter(getSearchText)
 ```
 
 ## Style Utilities

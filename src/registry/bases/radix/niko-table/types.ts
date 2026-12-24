@@ -149,7 +149,11 @@ export interface ExtendedColumnFilter<TData> {
   // You can extend with additional properties if needed
 }
 
-/** Global filter type */
+/**
+ * What `globalFilter` holds: the search text or, while the filter menu has OR
+ * rules, `{ filters, joinOperator, search? }`, with the text next to them.
+ * Read the text with `getSearchText` and set it with `withSearchText`.
+ */
 export type GlobalFilter = string | Record<string, unknown>
 
 /**

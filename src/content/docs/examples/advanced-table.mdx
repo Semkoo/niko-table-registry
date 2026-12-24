@@ -22,8 +22,33 @@ State stays local. Use the [Advanced Nuqs Table](/examples/advanced-nuqs-table) 
 Users can:
 
 - Add several filter rules with `DataTableFilterMenu`.
-- Join the rules with AND or OR. They read like SQL: AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`.
+- Join the rules with [AND or OR](#how-and-or-and-search-work-together).
+- Search at the same time.
 - Manage sorting with `DataTableSortMenu`.
+
+## How AND, OR and search work together
+
+| The user asks for                                                       | The table shows                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------ |
+| Brand is Apple **AND** price is over 1000                               | Rows that match both.                                  |
+| Brand is Apple **OR** category is Sports                                | Rows that match at least one.                          |
+| Category is Electronics **AND** price is over 1000 **OR** brand is Nike | Expensive electronics, plus everything from Nike.      |
+| Brand is Nike **OR** brand is Adidas                                    | Both brands.                                           |
+| Brand is Nike **AND** brand is Adidas                                   | Nothing. One product cannot be both brands, so use OR. |
+| Any rules, plus "pro" in the search box                                 | Rows that match the rules and contain "pro".           |
+
+AND goes before OR, as in SQL. `A AND B OR C` means `(A AND B) OR C`.
+
+### Why the OR rules are in `globalFilter`
+
+You only need this if you hold the filter state yourself or filter on a server.
+
+- **TanStack's `columnFilters` can only do AND.** It keeps one value per column, and a row must match all of them.
+- **So it cannot hold an OR**, or two rules on one column.
+- **`globalFilter` can.** It looks at the whole row, so Niko Table puts those rules there.
+- **The search text is in `globalFilter` too.** TanStack has only one, so it holds both: `{ filters, joinOperator, search }`.
+
+Use [`getSearchText` and `withSearchText`](/niko-table/overview/lib#getsearchtext-and-withsearchtext) to change one and keep the other. On a server, see [how to read the rules](/examples/server-side-table#or--mixed-logic-rides-in-search).
 
 ## Installation
 
@@ -403,7 +428,6 @@ import type {
   SortingState,
   ColumnFiltersState,
 } from "@tanstack/react-table"
-import type { ExtendedColumnFilter } from "@/components/niko-table/types"
 
 export function ControlledAdvancedTable({ data }: { data: Product[] }) {
   const [globalFilter, setGlobalFilter] = useState<string | object>("")
@@ -413,21 +437,6 @@ export function ControlledAdvancedTable({ data }: { data: Product[] }) {
     pageIndex: 0,
     pageSize: 10,
   })
-
-  const handleFiltersChange = (
-    filters: ExtendedColumnFilter<Product>[] | null,
-  ) => {
-    if (!filters || filters.length === 0) {
-      setColumnFilters([])
-    } else {
-      setColumnFilters(
-        filters.map(filter => ({
-          id: filter.id,
-          value: filter,
-        })),
-      )
-    }
-  }
 
   return (
     <DataTableRoot
@@ -457,10 +466,7 @@ export function ControlledAdvancedTable({ data }: { data: Product[] }) {
         </DataTableToolbarSection>
         <DataTableToolbarSection className="px-0">
           <DataTableSortMenu className="ml-auto" />
-          <DataTableFilterMenu
-            filters={[]}
-            onFiltersChange={handleFiltersChange}
-          />
+          <DataTableFilterMenu />
         </DataTableToolbarSection>
       </DataTableToolbarSection>
       <DataTable>

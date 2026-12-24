@@ -16,6 +16,7 @@ import type {
   ExtendedColumnFilter,
   FilterOperator,
   FilterVariant,
+  GlobalFilter,
 } from "../types"
 
 export function getFilterOperators(filterVariant: FilterVariant) {
@@ -305,6 +306,47 @@ export function processFiltersForLogic<TData>(
     shouldUseGlobalFilter,
     joinOperator,
   }
+}
+
+/* ------------------------------- Global filter ------------------------------ */
+
+/** The search text in a `globalFilter`: all of it, or the part next to OR rules. */
+export function getSearchText(globalFilter: unknown): string {
+  const text =
+    globalFilter !== null && typeof globalFilter === "object"
+      ? (globalFilter as { search?: unknown }).search
+      : globalFilter
+  return text == null ? "" : String(text)
+}
+
+/**
+ * A `globalFilter` with this search text: next to its OR rules when it has
+ * them, else the text alone. TanStack has one `globalFilter`, and a search
+ * must not remove the rules, nor the rules the search.
+ *
+ * @example
+ * ```ts
+ * // A new search keeps the rules.
+ * table.setGlobalFilter(withSearchText(globalFilter, "sony"))
+ * // New rules keep the search.
+ * setGlobalFilter(prev => withSearchText(rules, getSearchText(prev)))
+ * // No OR rules any more: only the search stays.
+ * setGlobalFilter(getSearchText)
+ * ```
+ */
+export function withSearchText(
+  globalFilter: unknown,
+  text: string,
+): GlobalFilter {
+  if (
+    globalFilter === null ||
+    typeof globalFilter !== "object" ||
+    !("filters" in globalFilter)
+  )
+    return text
+  const rules: Record<string, unknown> = { ...globalFilter }
+  delete rules.search
+  return text ? { ...rules, search: text } : rules
 }
 
 /* ----------------------------- URL filter state ----------------------------- */

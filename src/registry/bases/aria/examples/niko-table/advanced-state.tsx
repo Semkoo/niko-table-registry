@@ -41,7 +41,11 @@ import {
   JOIN_OPERATORS,
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
-import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
+import {
+  getSearchText,
+  processFiltersForLogic,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
 import type {
   DataTableColumnDef,
   ExtendedColumnFilter,
@@ -481,25 +485,6 @@ export default function AdvancedStateTableExample() {
     setPagination({ pageIndex: 0, pageSize: 10 })
   }, [])
 
-  // Helper to display global filter state
-  const getGlobalFilterDisplay = () => {
-    if (typeof globalFilter === "string") {
-      return globalFilter || "None"
-    }
-    if (
-      typeof globalFilter === "object" &&
-      globalFilter &&
-      "filters" in globalFilter
-    ) {
-      const filterObj = globalFilter as {
-        filters: unknown[]
-        joinOperator: string
-      }
-      return `OR Filter (${filterObj.filters?.length || 0} conditions)`
-    }
-    return "None"
-  }
-
   // Extract actual filter data for display - handles both columnFilters and OR filters in globalFilter
   const displayFilters = useMemo(() => {
     // For OR logic: filters are stored in globalFilter object
@@ -668,7 +653,7 @@ export default function AdvancedStateTableExample() {
       if (!filters || filters.length === 0) {
         // Clear all filters
         setColumnFilters([])
-        setGlobalFilter("")
+        setGlobalFilter(getSearchText)
         setPagination(prev => ({ ...prev, pageIndex: 0 }))
       } else {
         // Use core utility to process filters and determine routing
@@ -677,14 +662,19 @@ export default function AdvancedStateTableExample() {
         if (result.shouldUseGlobalFilter) {
           // Use globalFilter for OR/MIXED logic
           setColumnFilters([])
-          setGlobalFilter({
-            filters: result.processedFilters,
-            joinOperator: result.joinOperator,
-          })
+          setGlobalFilter(prev =>
+            withSearchText(
+              {
+                filters: result.processedFilters,
+                joinOperator: result.joinOperator,
+              },
+              getSearchText(prev),
+            ),
+          )
           setPagination(prev => ({ ...prev, pageIndex: 0 }))
         } else {
           // Use columnFilters for AND logic
-          setGlobalFilter("")
+          setGlobalFilter(getSearchText)
           setColumnFilters(
             result.processedFilters.map(filter => ({
               id: filter.id,
@@ -771,7 +761,7 @@ export default function AdvancedStateTableExample() {
             <div className="flex justify-between">
               <span className="font-medium">Search Query:</span>
               <span className="text-foreground">
-                {getGlobalFilterDisplay()}
+                {getSearchText(globalFilter) || "None"}
               </span>
             </div>
 

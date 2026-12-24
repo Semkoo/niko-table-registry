@@ -71,10 +71,12 @@ import {
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
+  getSearchText,
   getValidFilters,
   isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
+  withSearchText,
 } from "@/components/niko-table/lib/data-table"
 import { useDebounce } from "@/components/niko-table/hooks/use-debounce"
 import type {
@@ -537,8 +539,8 @@ function buildWhere(
   const conditions: (Cond | undefined)[] = []
 
   // global text search across the searchable columns
-  if (typeof query.search === "string" && query.search) {
-    const term = query.search
+  const term = getSearchText(query.search).trim()
+  if (term) {
     conditions.push(or(...searchableColumns.map(c => ilike(c, contains(term)))))
   }
 
@@ -1236,12 +1238,7 @@ function DrizzleTableContent() {
   )
 
   const handleGlobalFilterChange = useCallback((value: string | object) => {
-    setGlobalFilter(prev => {
-      if (value === "" && typeof prev === "object" && prev !== null) {
-        return prev
-      }
-      return value
-    })
+    setGlobalFilter(value)
     setPagination(prev => ({ ...prev, pageIndex: 0 }))
   }, [])
 
@@ -1266,17 +1263,22 @@ function DrizzleTableContent() {
       const next = filters ?? []
       if (next.length === 0) {
         setColumnFilters(prev => prev.filter(f => !isMenuFilterValue(f.value)))
-        setGlobalFilter(prev => (typeof prev === "object" ? "" : prev))
+        setGlobalFilter(getSearchText)
       } else {
         const result = processFiltersForLogic(next)
         if (result.shouldUseGlobalFilter) {
           setColumnFilters(prev =>
             prev.filter(f => !isMenuFilterValue(f.value)),
           )
-          setGlobalFilter({
-            filters: result.processedFilters,
-            joinOperator: result.joinOperator,
-          })
+          setGlobalFilter(prev =>
+            withSearchText(
+              {
+                filters: result.processedFilters,
+                joinOperator: result.joinOperator,
+              },
+              getSearchText(prev),
+            ),
+          )
         } else {
           setColumnFilters(prev => [
             ...prev.filter(f => !isMenuFilterValue(f.value)),
@@ -1285,7 +1287,7 @@ function DrizzleTableContent() {
               value: filter,
             })),
           ])
-          setGlobalFilter(prev => (typeof prev === "object" ? "" : prev))
+          setGlobalFilter(getSearchText)
         }
       }
       setPagination(prev => ({ ...prev, pageIndex: 0 }))

@@ -312,7 +312,7 @@ describe("filter prompt with state", () => {
     expect(active()).toEqual(["WhereCategory is ClothingBy hand"])
   })
 
-  it("brings back the text search an OR request replaced on Undo", async () => {
+  it("keeps the text search next to an OR request, and as it is now on Undo", async () => {
     const { user, ask } = await openPrompt(["price < 50 or inStock = no"])
     const search = screen.getByRole<HTMLInputElement>("textbox", {
       name: "Search table",
@@ -320,9 +320,13 @@ describe("filter prompt with state", () => {
     await user.type(search, "sony")
     await waitFor(() => expect(columnValues(0)).toHaveLength(1))
     await ask("under 50 or out of stock")
-    expect(columnValues(0).length).toBeGreaterThan(1)
+    expect(search.value).toBe("sony")
+    expect(columnValues(0).length).toBeLessThan(2)
+    await user.clear(search)
+    await waitFor(() => expect(columnValues(0).length).toBeGreaterThan(1))
+    await user.type(search, "sony")
     await user.click(screen.getByRole("button", { name: "Undo" }))
-    await waitFor(() => expect(search.value).toBe("sony"))
-    expect(columnValues(0)).toHaveLength(1)
+    await waitFor(() => expect(columnValues(0)).toHaveLength(1))
+    expect(search.value).toBe("sony")
   })
 })

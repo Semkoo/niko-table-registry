@@ -78,6 +78,9 @@ The short version of each release. For every technical detail, see the [full cha
   - Date filters compare whole days, in any time zone.
   - Blank cells are not 0, also in the match count, and "is not" works on true/false columns.
 - **[Search](/niko-table/overview/lib#globalfilter).**
+  - Search and OR filters work at the same time. Before, each one removed the other.
+    - Does your server read the OR rules? Read the search text next to them too. [How](/examples/server-side-table#or--mixed-logic-rides-in-search)
+    - Do you control the filter menu yourself? [Keep the text when you store new rules](/niko-table/overview/lib#getsearchtext-and-withsearchtext).
   - `enableGlobalFilter: false` leaves a column out.
   - Dates match on their day, not on the name of the time zone.
   - Filter counts are right with your own filter and search functions.

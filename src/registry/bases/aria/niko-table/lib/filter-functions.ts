@@ -20,7 +20,7 @@ import type {
 import type { ExtendedColumnFilter, FilterOperator } from "../types"
 import { JOIN_OPERATORS, FILTER_OPERATORS, FILTER_VARIANTS } from "./constants"
 import { cleanNumber } from "./slider-range"
-import { getValidFilters, isValidFilter } from "./data-table"
+import { getSearchText, getValidFilters, isValidFilter } from "./data-table"
 
 // Lets this file type-check in projects without @types/node (e.g. a default Vite app); bundlers still inline NODE_ENV.
 declare const process: { env: { NODE_ENV?: string } }
@@ -238,6 +238,10 @@ const matchesGlobalFilter: AnyFilterFn = (
     filterValue.filters &&
     Array.isArray(filterValue.filters)
   ) {
+    // A search next to the rules narrows them.
+    if (getSearchText(filterValue) && !matchesSearchText(row, filterValue))
+      return false
+
     // Rows with no value yet are ignored, as if they weren't there.
     const filters = validRules(
       filterValue.filters as ExtendedColumnFilter<RowData>[],
@@ -299,7 +303,14 @@ const matchesGlobalFilter: AnyFilterFn = (
     })
   }
 
-  // Regular global search (string search across all columns).
+  return matchesSearchText(row, filterValue)
+}
+
+/** Text search across all columns, alone or next to OR rules. */
+const matchesSearchText = (
+  row: Parameters<AnyFilterFn>[0],
+  filterValue: unknown,
+): boolean => {
   if (
     textSearch?.table !== row.table ||
     textSearch.filterValue !== filterValue
@@ -309,7 +320,7 @@ const matchesGlobalFilter: AnyFilterFn = (
       filterValue,
       // Trimmed: a trailing space is invisible in the input, but "bob " would
       // match only where a space follows, and nothing on screen explains why.
-      text: String(filterValue).trim().toLowerCase(),
+      text: getSearchText(filterValue).trim().toLowerCase(),
       columnIds: row.table
         .getAllLeafColumns()
         .filter(

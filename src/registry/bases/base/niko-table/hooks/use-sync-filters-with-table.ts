@@ -19,9 +19,11 @@ import * as React from "react"
 import type { ColumnFilter, RowData } from "@tanstack/react-table"
 
 import {
+  getSearchText,
   getValidFilters,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
+  withSearchText,
 } from "../lib/data-table"
 import {
   FILTER_OPERATORS,
@@ -33,7 +35,7 @@ import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
 function isFilterRowsGlobalFilter(
   value: unknown,
-): value is { filters: unknown } {
+): value is { filters: unknown; joinOperator?: unknown } {
   return value !== null && typeof value === "object" && "filters" in value
 }
 
@@ -188,15 +190,18 @@ function writeTableState<TData extends RowData>(
   { columnFilters, rows }: ReturnType<typeof toTableState<TData>>,
 ) {
   const { globalFilter } = table.state
+  // The search text shares `globalFilter` with the rows, so keep it.
+  const search = getSearchText(globalFilter)
   if (rows) {
+    const next = withSearchText(rows, search)
     table.setColumnFilters(columnFilters)
-    table.setGlobalFilter(rows)
-    return { columnFilters, globalFilter: rows }
+    table.setGlobalFilter(next)
+    return { columnFilters, globalFilter: next }
   }
   const hadRows = isFilterRowsGlobalFilter(globalFilter)
-  if (hadRows) table.setGlobalFilter("")
+  if (hadRows) table.setGlobalFilter(search)
   table.setColumnFilters(columnFilters)
-  return { columnFilters, globalFilter: hadRows ? "" : globalFilter }
+  return { columnFilters, globalFilter: hadRows ? search : globalFilter }
 }
 
 /**
@@ -214,11 +219,16 @@ export function setTableFilters<TData extends RowData>(
   )
 }
 
-/** The table's filter state as text, to tell this hook's writes from others'. */
+/**
+ * The table's filter state as text, to tell this hook's writes from others'.
+ * Without the search text: a search changes no rule.
+ */
 function filterStateKey(columnFilters: unknown, globalFilter: unknown) {
   return JSON.stringify({
     columnFilters: columnFilters ?? [],
-    rows: isFilterRowsGlobalFilter(globalFilter) ? globalFilter : null,
+    rows: isFilterRowsGlobalFilter(globalFilter)
+      ? [globalFilter.filters, globalFilter.joinOperator]
+      : null,
   })
 }
 
@@ -248,8 +258,8 @@ export function useInitialFilters<TData extends RowData>(
  *   object read by the custom global filter function.
  * - Rows still waiting for a value are left out, so adding a filter doesn't
  *   change the table until it has something to match.
- * - The AND path clears `globalFilter` only when it holds this hook's own
- *   object, so a text search sharing `globalFilter` survives.
+ * - A search shares `globalFilter` with the OR rows, so every write keeps its
+ *   text.
  * - When something else changes the table's filters (a column header filter,
  *   a faceted button, a clear button), `onExternalChange` gets the rows read
  *   back from the table plus any rows still waiting for a value, so the
