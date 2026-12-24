@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -28,6 +27,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import {
   TableFacetedFilter,
   TableFacetedFilterContent,
@@ -50,7 +50,7 @@ export function TableColumnFilterTrigger<TData extends RowData, TValue>({
 }: {
   column: DataTableColumn<TData, TValue>
 } & React.ComponentProps<typeof Button>) {
-  const isFiltered = column.getIsFiltered()
+  const isFiltered = useTableValue(column, c => c.getIsFiltered())
 
   const Icon = isFiltered ? FilterX : Filter
 
@@ -203,7 +203,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   // away — otherwise a selection excluded by another filter disappears from
   // its own facet and can't be un-checked. Memoized on the filter value: a
   // fresh Set every render re-ran the row walks below on any table change.
-  const filterValue = column.getFilterValue()
+  const filterValue = useTableValue(column, c => c.getFilterValue())
   const selectedValues = React.useMemo(
     () => extractFilterSelectedValues(filterValue),
     [filterValue],

@@ -15,8 +15,6 @@
  * starting filters from table state, and write the rows back to the table.
  */
 
-"use no memo"
-
 import * as React from "react"
 import type { ColumnFilter, RowData } from "@tanstack/react-table"
 

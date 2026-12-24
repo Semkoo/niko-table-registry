@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
@@ -49,7 +49,7 @@ export function TableColumnHideOptions<TData extends RowData, TValue>({
   /** Whether to render a separator before the option. Defaults to true. */
   withSeparator?: boolean
 }) {
-  const canHide = column.getCanHide()
+  const canHide = useTableValue(column, c => c.getCanHide())
 
   if (!canHide) return null
 
@@ -93,7 +93,8 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
-  const canHide = column.getCanHide()
+  const canHide = useTableValue(column, c => c.getCanHide())
+  const isVisible = useTableValue(column, c => c.getIsVisible())
 
   if (!canHide) return null
 
@@ -104,7 +105,7 @@ export function TableColumnHideMenu<TData extends RowData, TValue>({
         size="icon"
         className={cn(
           "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
-          !column.getIsVisible() ? "text-primary opacity-100" : "opacity-0",
+          !isVisible ? "text-primary opacity-100" : "opacity-0",
           className,
         )}
       >

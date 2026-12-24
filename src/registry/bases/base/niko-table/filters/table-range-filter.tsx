@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -21,6 +20,7 @@ import * as React from "react"
 
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import type { DataTableColumn, ExtendedColumnFilter } from "../types"
 
 import type { RowData } from "@tanstack/react-table"
@@ -49,9 +49,8 @@ export function TableRangeFilter<TData extends RowData>({
   // Capture faceted min/max as scalars so the memo refreshes on data change
   // (column ref alone is stable across faceted-row updates).
   const metaRange = column.columnDef.meta?.range
-  const facetedValues = column.getFacetedMinMaxValues()
-  const facetedMin = facetedValues?.[0]
-  const facetedMax = facetedValues?.[1]
+  const facetedMin = useTableValue(column, c => c.getFacetedMinMaxValues()?.[0])
+  const facetedMax = useTableValue(column, c => c.getFacetedMinMaxValues()?.[1])
   const [min, max] = React.useMemo<[number, number]>(() => {
     if (Array.isArray(metaRange) && metaRange.length === 2) {
       const [a, b] = metaRange as [number, number]

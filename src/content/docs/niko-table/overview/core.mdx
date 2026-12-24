@@ -136,6 +136,23 @@ import { useContext } from "react"
 const context = useContext(DataTableContext)
 ```
 
+### useTableValue
+
+Reads a value that changes off a `column`, `row`, `cell` or `header`, and draws again when the table's state or data changes. Use it in your own components when your app uses the [React Compiler](/getting-started/installation#react-compiler). It works without the compiler too.
+
+```tsx
+import { useTableValue } from "@/components/niko-table/core/data-table-context"
+
+const isSelected = useTableValue(row, r => r.getIsSelected())
+const isFiltered = useTableValue(column, c => c.getIsFiltered())
+```
+
+Return a plain value, or one the table keeps, such as `r.getVisibleCells()`. Do not build a new array or object in it: React would draw again and again.
+
+The `table` from `useDataTable()` is safe to read directly. The `table` that a column's `header` or `cell` gets is not: use `useTableValue(column, c => c.table.getIsAllRowsSelected())`.
+
+If you call `useTable` yourself, wrap your components in `DataTableProvider`. Without it, the hook follows the table's state but not new data.
+
 ### DataTable
 
 The table container. It wraps the table and handles scrolling.

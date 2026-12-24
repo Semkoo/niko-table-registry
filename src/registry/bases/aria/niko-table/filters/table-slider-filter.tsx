@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -25,6 +24,7 @@ import { Label } from "@/components/ui/label"
 import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
+import { useTableValue } from "../core/data-table-context"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
@@ -110,7 +110,7 @@ export function TableSliderFilter<TData extends RowData>({
   const id = React.useId()
 
   const columnFilterValue = parseValuesAsNumbers(
-    rangeFilterValue(column.getFilterValue()),
+    rangeFilterValue(useTableValue(column, c => c.getFilterValue())),
   )
 
   const defaultRange = column.columnDef.meta?.range
@@ -119,9 +119,8 @@ export function TableSliderFilter<TData extends RowData>({
   const description = column.columnDef.meta?.description
 
   // Capture faceted min/max as scalars so the memo re-runs when filters/data change.
-  const facetedValues = column.getFacetedMinMaxValues()
-  const facetedMin = facetedValues?.[0]
-  const facetedMax = facetedValues?.[1]
+  const facetedMin = useTableValue(column, c => c.getFacetedMinMaxValues()?.[0])
+  const facetedMax = useTableValue(column, c => c.getFacetedMinMaxValues()?.[1])
 
   // Compute range values - memoized to avoid recalculation
   // This is safe because we're not triggering state updates, just reading values
@@ -209,7 +208,7 @@ export function TableSliderFilter<TData extends RowData>({
   // before this filter is applied" within the current cross-filter
   // context. Renders inside the popover next to the label so the user
   // sees the hit count for the active range as they drag the slider.
-  const facetedRows = column.getFacetedRowModel().rows
+  const facetedRows = useTableValue(column, c => c.getFacetedRowModel().rows)
   const matchCount = React.useMemo(() => {
     const [filterMin, filterMax] = range
     let count = 0

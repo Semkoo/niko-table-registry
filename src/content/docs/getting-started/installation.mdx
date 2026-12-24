@@ -118,15 +118,33 @@ The files are your own copy, so they do not update by themselves. Install them a
 
 ## React Compiler
 
-Niko Table works in apps that use the [React Compiler](https://react.dev/learn/react-compiler). There is nothing to set up. Its files start with `"use no memo"`, which tells the compiler to leave them alone, because they already avoid extra renders on their own. Keep that line when you edit them.
+Niko Table works in apps that use the [React Compiler](https://react.dev/learn/react-compiler). There is nothing to set up.
 
-Your own components need care when they read from `row`, `column` or `table`, such as a cell that calls `row.getIsSelected()`. TanStack Table changes those objects in place, so the compiler can keep showing an old value. Add the same line to that component:
+Your own components need one thing. TanStack Table changes `row`, `column`, `cell` and `header` in place, so the compiler can keep showing an old value. Read the value with [`useTableValue`](/niko-table/overview/core#usetablevalue):
 
 ```tsx
 function SelectedBadge({ row }: { row: DataTableRow<Order> }) {
-  "use no memo"
-  return row.getIsSelected() ? <Badge>Selected</Badge> : null
+  const isSelected = useTableValue(row, r => r.getIsSelected())
+  return isSelected ? <Badge>Selected</Badge> : null
 }
+```
+
+The `table` that a column's `header` and `cell` get also stays the same object. In your own component, read it through the column:
+
+```tsx
+function SelectAll({ column }: { column: DataTableColumn<Order, unknown> }) {
+  const isAllSelected = useTableValue(column, c => c.table.getIsAllRowsSelected())
+  return (
+    <Checkbox
+      aria-label="Select all"
+      checked={isAllSelected}
+      onCheckedChange={value => column.table.toggleAllRowsSelected(!!value)}
+    />
+  )
+}
+
+// In the column. Do not write `header: SelectAll`: React logs an error.
+header: ({ column }) => <SelectAll column={column} />
 ```
 
 ## Pointer cursor on buttons

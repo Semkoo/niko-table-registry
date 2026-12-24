@@ -10,8 +10,6 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-"use no memo"
-
 import { useEffect, useState } from "react"
 
 /**

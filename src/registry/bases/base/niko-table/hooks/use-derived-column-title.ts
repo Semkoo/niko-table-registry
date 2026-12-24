@@ -10,8 +10,6 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-"use no memo"
-
 import type { RowData } from "@tanstack/react-table"
 import * as React from "react"
 import { formatLabel } from "../lib/format"

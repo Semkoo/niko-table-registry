@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -93,6 +92,8 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
   flashingCellKeys,
   rowContextMenu,
 }: DndColumnBodyRowProps) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const expandCell =
     isExpanded && expandColumnId
       ? row.getAllCells().find(c => c.column.id === expandColumnId)

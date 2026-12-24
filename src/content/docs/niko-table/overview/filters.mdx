@@ -13,6 +13,8 @@ import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 
 These filters take a `table` prop directly. The components in `components/` use them inside. You can also use them on their own in custom components.
 
+If your app uses the [React Compiler](/getting-started/installation#react-compiler) and you call `useTable` yourself, wrap them in [`DataTableProvider`](/niko-table/overview/core#datatableprovider) so they follow new data.
+
 ### TableSearchFilter
 
 The core search input.

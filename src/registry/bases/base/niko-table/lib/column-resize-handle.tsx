@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -20,6 +19,7 @@
  */
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import { DEFAULT_MAX_COLUMN_SIZE, DEFAULT_MIN_COLUMN_SIZE } from "./constants"
 
 import type { RowData } from "@tanstack/react-table"
@@ -114,7 +114,8 @@ export function DataTableColumnResizeHandle<TData extends RowData>({
   isFlex = false,
   setResizePreview,
 }: DataTableColumnResizeHandleProps<TData>) {
-  const isResizing = header.column.getIsResizing()
+  const isResizing = useTableValue(header.column, c => c.getIsResizing())
+  const size = useTableValue(header.column, c => c.getSize())
   const resize = header.getResizeHandler()
   const def = header.column.columnDef
   const min = def.minSize ?? DEFAULT_MIN_COLUMN_SIZE
@@ -127,13 +128,12 @@ export function DataTableColumnResizeHandle<TData extends RowData>({
   // screen readers hear the real width; once an entry exists, `getSize()` is
   // the truth again (user choice wins, render and ARIA agree).
   const [focusedWidth, setFocusedWidth] = React.useState<number | null>(null)
-  const hasExplicitWidth =
-    header.getContext().table.atoms.columnSizing?.get()?.[header.column.id] !=
-    null
+  const hasExplicitWidth = useTableValue(
+    header.column,
+    c => c.table.atoms.columnSizing?.get()?.[c.id] != null,
+  )
   const ariaValueNow = Math.round(
-    hasExplicitWidth
-      ? header.column.getSize()
-      : (focusedWidth ?? header.column.getSize()),
+    hasExplicitWidth ? size : (focusedWidth ?? size),
   )
 
   // `fallbackWidth` seeds the first nudge for a flex column (no `columnSizing`

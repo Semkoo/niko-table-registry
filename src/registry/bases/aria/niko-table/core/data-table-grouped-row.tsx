@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -40,6 +39,8 @@ import type { DataTableRow } from "../types"
  * groups you don't want to special-case.
  */
 export function DataTableGroupedRowCells() {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const { row, groupLabel, count, isExpanded, toggle, columnWidths } =
     useDataTableGroupRow()
 
@@ -171,6 +172,8 @@ export const GroupedBodyRow = React.memo(function GroupedBodyRow<
   measureRef,
   virtualIndex,
 }: GroupedBodyRowProps<TData>) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const groupedColumnId = row.groupingColumnId
   const groupValue = groupedColumnId
     ? row.getGroupingValue(groupedColumnId)

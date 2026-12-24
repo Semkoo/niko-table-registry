@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -34,6 +33,7 @@ import {
 } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
+import { useTableValue } from "../core/data-table-context"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"
@@ -111,7 +111,9 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
   withSeparator?: boolean
 }) {
   const [showValueSelector, setShowValueSelector] = React.useState(false)
-  const columnFilterValue = rangeFilterValue(column.getFilterValue())
+  const columnFilterValue = rangeFilterValue(
+    useTableValue(column, c => c.getFilterValue()),
+  )
 
   const selectedDates = React.useMemo<DateSelection>(() => {
     if (!columnFilterValue) {
@@ -321,6 +323,7 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
+  const isFiltered = useTableValue(column, c => c.getIsFiltered())
   return (
     <Popover
       // UI SDK renders popups in place: in a table header the content would
@@ -334,13 +337,13 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
             size="icon"
             className={cn(
               "size-7 transition-opacity dark:text-muted-foreground",
-              column.getIsFiltered() && "text-primary",
+              isFiltered && "text-primary",
               className,
             )}
           />
         }
       >
-        {column.getIsFiltered() ? (
+        {isFiltered ? (
           <CalendarX2 className="size-3.5" />
         ) : (
           <CalendarIcon className="size-3.5" />

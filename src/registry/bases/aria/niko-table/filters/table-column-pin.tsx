@@ -1,5 +1,4 @@
 "use client"
-"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import { TABLE_TOOLTIP_DELAY_MS } from "../lib/constants"
 
 import type { DataTableColumn } from "../types"
@@ -49,8 +49,8 @@ export function TableColumnPinOptions<TData extends RowData, TValue>({
   /** Whether to render a separator before the options. Defaults to true. */
   withSeparator?: boolean
 }) {
-  const canPin = column.getCanPin()
-  const isPinned = column.getIsPinned()
+  const canPin = useTableValue(column, c => c.getCanPin())
+  const isPinned = useTableValue(column, c => c.getIsPinned())
 
   if (!canPin) return null
 
@@ -123,8 +123,8 @@ export function TableColumnPinMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
-  const canPin = column.getCanPin()
-  const isPinned = column.getIsPinned()
+  const canPin = useTableValue(column, c => c.getCanPin())
+  const isPinned = useTableValue(column, c => c.getIsPinned())
 
   if (!canPin) return null
 
