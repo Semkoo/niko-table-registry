@@ -193,8 +193,8 @@ export function TableSliderFilter<TData extends RowData>({
       range,
       filtered,
       text: [
-        minChanged || !filtered ? String(range[0]) : inputs.text[0],
-        maxChanged || !filtered ? String(range[1]) : inputs.text[1],
+        minChanged || !filtered ? String(range[0]) : inputs.text[0]!,
+        maxChanged || !filtered ? String(range[1]) : inputs.text[1]!,
       ],
     })
   }
@@ -237,8 +237,8 @@ export function TableSliderFilter<TData extends RowData>({
       setInputs(prev => ({
         ...prev,
         text: isMin
-          ? [String(value), prev.text[1]]
-          : [prev.text[0], String(value)],
+          ? [String(value), prev.text[1]!]
+          : [prev.text[0]!, String(value)],
       }))
 
       if (value === "") {
@@ -264,7 +264,7 @@ export function TableSliderFilter<TData extends RowData>({
     // React Aria emits number | number[]
     (value: number | number[]) => {
       if (Array.isArray(value) && value.length === 2) {
-        applyFilterValue([value[0], value[1]])
+        applyFilterValue([value[0]!, value[1]!])
       }
     },
     [applyFilterValue],
