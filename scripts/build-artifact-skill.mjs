@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url"
 
 const root = join(import.meta.dirname, "..")
 const OUT = join(root, ".agents/skills/niko-table-artifacts/assets/components")
-/** Claude's plugin directory holds a plugin with a file over 256 KiB for review. */
+/** Tools that check skills skip or refuse large files (256 KiB is a common limit). */
 const MAX_BYTES = 200 * 1024
 const read = path => readFileSync(join(root, path), "utf8")
 

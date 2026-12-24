@@ -1,28 +1,36 @@
-import { existsSync, globSync, readFileSync, statSync } from "node:fs"
+import { globSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { expect, it } from "vitest"
+import { buildClaudePluginSkills } from "../../../scripts/build-claude-plugin.mjs"
 
-// .agents is also a Claude plugin. These are the limits Claude's directory sets:
-// https://claude.com/docs/plugins/pre-submission-checklist
-const plugin = join(import.meta.dirname, "../../../.agents")
-const files = globSync("**/*", { cwd: plugin }).filter(f =>
+const plugin = join(import.meta.dirname, "../../../claude-plugin")
+const files = globSync("{**/*,.claude-plugin/*}", { cwd: plugin }).filter(f =>
   statSync(join(plugin, f)).isFile(),
 )
+const skills: Record<string, string> = buildClaudePluginSkills()
 
-it("has no file that Claude's directory would hold for review", () => {
-  const large = files.filter(
-    f => !f.endsWith(".png") && statSync(join(plugin, f)).size >= 256 * 1024,
+it("ships the current skills (if not: pnpm registry:build)", () => {
+  const shipped = Object.fromEntries(
+    globSync("**/*", { cwd: join(plugin, "skills") })
+      .filter(f => statSync(join(plugin, "skills", f)).isFile())
+      .map(f => [f, readFileSync(join(plugin, "skills", f), "utf8")]),
   )
-  expect(large).toEqual([])
-  expect(files.length).toBeLessThanOrEqual(512)
+  expect(shipped).toEqual(skills)
 })
 
-it("names every skill in its README", () => {
+// What Claude's plugin directory accepts from an organization that is not
+// Verified: text and images, with at most 500 KiB of text.
+it("has only files Claude's plugin directory accepts", () => {
+  expect(files.filter(f => !/(\.(md|json|png)|LICENSE)$/.test(f))).toEqual([])
+  const text = files.filter(f => !f.endsWith(".png"))
+  const bytes = text.reduce((n, f) => n + statSync(join(plugin, f)).size, 0)
+  expect(bytes).toBeLessThan(500 * 1024)
+})
+
+it("lists its skills in the README and names no skill it does not have", () => {
   const readme = readFileSync(join(plugin, "README.md"), "utf8")
-  const skills = globSync("skills/*/SKILL.md", { cwd: plugin }).map(
-    f => f.split(/[\\/]/)[1],
-  )
-  expect(skills.length).toBeGreaterThan(0)
-  expect(skills.filter(s => !readme.includes(`\`${s}\``))).toEqual([])
-  expect(existsSync(join(plugin, "LICENSE"))).toBe(true)
+  const names = Object.keys(skills).map(f => f.split("/")[0])
+  expect(names.length).toBeGreaterThan(0)
+  expect(names.filter(name => !readme.includes(`\`${name}\``))).toEqual([])
+  expect(Object.values(skills).join("")).not.toContain("niko-table-artifacts")
 })

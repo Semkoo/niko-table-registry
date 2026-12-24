@@ -1,7 +1,7 @@
 {
   "name": "niko-table",
   "displayName": "Niko Table",
-  "description": "Build React data tables and editable data grids with Niko Table, for shadcn/ui and TanStack Table. Search, filters, sorting, paging, server data and spreadsheet editing, in your app or in an artifact.",
+  "description": "Build React data tables and editable data grids with Niko Table, for shadcn/ui and TanStack Table. Search, filters, sorting, paging, server data and spreadsheet editing.",
   "author": {
     "name": "Semir N.",
     "url": "https://github.com/Semkoo"
@@ -9,14 +9,7 @@
   "homepage": "https://niko-table.com",
   "repository": "https://github.com/Semkoo/niko-table-registry",
   "license": "MIT",
-  "keywords": [
-    "data-table",
-    "data-grid",
-    "react",
-    "shadcn",
-    "tanstack-table",
-    "artifacts"
-  ],
+  "keywords": ["data-table", "data-grid", "react", "shadcn", "tanstack-table"],
   "icon": "./icon.png",
   "documentationUrl": "https://niko-table.com/getting-started/skills",
   "supportUrl": "https://github.com/Semkoo/niko-table-registry/issues"
