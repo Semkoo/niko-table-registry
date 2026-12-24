@@ -29,6 +29,7 @@ The short version of each release. For every technical detail, see the [full cha
 - **Niko Table in AI artifacts.** A new [agent skill](/getting-started/skills#tables-in-artifacts) makes your AI assistant use Niko Table when an artifact needs a table or an editable grid.
   - The result is one HTML file, ready to publish, with CSV export.
   - It only needs npm, so it is made for sandboxes that block other sites.
+- **Move a table you already have.** A new [agent skill](/getting-started/skills#move-a-table-you-already-have) moves a TanStack Table or shadcn data table to Niko Table, and keeps your columns and data.
 - **Smaller agent skills.** The [skill](/getting-started/skills) is split into setup, server-side data and the grid. Existing installs keep working.
   - Two skills have new names: `niko-table-setup` is now `niko-data-table`, and `niko-grid-editor` is now `niko-data-grid`.
   - If you installed the old ones, run `npx skills remove niko-table-setup niko-grid-editor` (add `-g` if you installed them for all projects), then install the skills again.
@@ -130,6 +131,7 @@ The short version of each release. For every technical detail, see the [full cha
 
 ### Faster
 
+- **Already using Niko Table?** Your copy does not update by itself. [Update it](/getting-started/installation#update-to-the-latest-version) to get everything below.
 - **Smaller tables.** A basic table is 16 to 56 KB smaller (gzipped), because the row menu loads only when you use it.
 - **Trimming saves more.** A table with only sorting now ships about half of the table engine, in every bundler.
 - **Smoother scrolling.** Built for 120 Hz screens now.

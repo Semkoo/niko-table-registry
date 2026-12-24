@@ -64,6 +64,10 @@ const ROUTER_SKILL = "niko-table-best-practices" // only points to the others
 /** Its description names every kind of table, so word search would pick it for any table question. */
 const ARTIFACT_SKILL = "niko-table-artifacts"
 const ARTIFACT_WORDS = /\bartifacts?\b/i
+/** Its description also names every table part. */
+const MIGRATE_SKILL = "tanstack-table-to-niko-table"
+const MIGRATE_WORDS =
+  /\bmigrat(e|ing|ion)\b|\b(convert|move|switch|replace)\b.*\b(tanstack|react[- ]table|shadcn)\b/i
 
 /** What the assistant says when a question is not about Niko Table. The model is not called. */
 export const REFUSAL =
@@ -226,7 +230,9 @@ interface NextMoveTurn {
 
 export function createRouter(bundle: AiBundle) {
   const skills = bundle.skills.filter(s => s.name !== ROUTER_SKILL)
-  const searchable = skills.filter(s => s.name !== ARTIFACT_SKILL)
+  const searchable = skills.filter(
+    s => s.name !== ARTIFACT_SKILL && s.name !== MIGRATE_SKILL,
+  )
   const skillIndex = new MiniSearch<BundleSkill>({
     idField: "name",
     fields: ["name", "description"],
@@ -260,11 +266,13 @@ export function createRouter(bundle: AiBundle) {
   function pickSkill(question: string): BundleSkill | undefined {
     const name = ARTIFACT_WORDS.test(question)
       ? ARTIFACT_SKILL
-      : GRID_WORDS.test(question)
-        ? GRID_SKILL
-        : SERVER_WORDS.test(question)
-          ? "niko-table-server-nuqs"
-          : (skillIndex.search(question)[0]?.id ?? DEFAULT_SKILL)
+      : MIGRATE_WORDS.test(question)
+        ? MIGRATE_SKILL
+        : GRID_WORDS.test(question)
+          ? GRID_SKILL
+          : SERVER_WORDS.test(question)
+            ? "niko-table-server-nuqs"
+            : (skillIndex.search(question)[0]?.id ?? DEFAULT_SKILL)
     return skills.find(s => s.name === name)
   }
 

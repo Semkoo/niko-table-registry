@@ -29,6 +29,9 @@ describe("router: step A, skill selection", () => {
     ["Build a faceted filter table", "niko-data-table"],
     ["row drag and drop", "niko-data-table"],
     ["use niko table in a claude artifact", "niko-table-artifacts"],
+    ["migrate my tanstack table to niko table", "tanstack-table-to-niko-table"],
+    ["replace my shadcn data table", "tanstack-table-to-niko-table"],
+    ["how do I move a column?", "niko-data-table"],
     ["how do I install it with radix", "niko-data-table"],
     ["hello", "niko-data-table"], // nothing matches: the default
   ])("%s -> %s", (q, skill) => {

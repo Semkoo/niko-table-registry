@@ -12,7 +12,7 @@ description: >-
 
 # Niko Grid: editable data grid
 
-A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports and base choice are in the `niko-data-table` skill.
+A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports, base choice and updating an old copy are in the `niko-data-table` skill. Is a big grid slow? Check first that the copy is up to date.
 
 Install `@niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` to save edits.
 

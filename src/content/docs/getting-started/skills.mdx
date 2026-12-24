@@ -33,15 +33,16 @@ It covers both **tables** and the **Niko Grid**.
 
 <CliCommandCode action="run" command="skills add Semkoo/niko-table-registry" />
 
-The CLI finds five skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
+The CLI finds six skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
 
-| Skill                       | Use it for                                                  |
-| --------------------------- | ----------------------------------------------------------- |
-| `niko-table-best-practices` | Entry point. Points the agent to the right one below.       |
-| `niko-data-table`           | Install, bases, structure, imports, filters, drag and drop. |
-| `niko-table-server-nuqs`    | Server-side data and URL state with nuqs.                   |
-| `niko-data-grid`            | The editable Niko Grid.                                     |
-| `niko-table-artifacts`      | Tables and grids in artifacts and single-file HTML pages.   |
+| Skill                          | Use it for                                                  |
+| ------------------------------ | ----------------------------------------------------------- |
+| `niko-table-best-practices`    | Entry point. Points the agent to the right one below.       |
+| `niko-data-table`              | Install, bases, structure, imports, filters, drag and drop. |
+| `niko-table-server-nuqs`       | Server-side data and URL state with nuqs.                   |
+| `niko-data-grid`               | The editable Niko Grid.                                     |
+| `niko-table-artifacts`         | Tables and grids in artifacts and single-file HTML pages.   |
+| `tanstack-table-to-niko-table` | Move a table you already have to Niko Table.                |
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
 
@@ -63,7 +64,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
    npx skills list
    ```
 
-   You should see the five skills above.
+   You should see the six skills above.
 
 2. **Smoke-test in chat**
 
@@ -71,7 +72,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 3. **Optional: manual install**
 
-   Copy all five folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-data-table`, `niko-table-server-nuqs`, `niko-data-grid` and `niko-table-artifacts`) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
+   Copy all six folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-data-table`, `niko-table-server-nuqs`, `niko-data-grid`, `niko-table-artifacts` and `tanstack-table-to-niko-table`) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
 
    | Agent              | Project path                          | Global (all projects) |
    | ------------------ | ------------------------------------- | --------------------- |
@@ -107,6 +108,16 @@ Then ask for more when you need it:
 - **Act:** [select rows](/examples/row-selection-table), [right-click menus](/examples/row-context-menu-table), [drag rows into order](/examples/row-dnd-table).
 - **Arrange:** [pin](/examples/column-pinning-table), [resize](/examples/column-resize-table) and [reorder](/examples/column-dnd-table) columns.
 - **Edit:** [cells like a spreadsheet](/examples/basic-grid), with [dates, numbers and dropdowns](/examples/cell-types-grid).
+
+## Move a table you already have
+
+With `tanstack-table-to-niko-table`, the assistant moves a table built with TanStack Table, or from the shadcn data table example, to Niko Table. Your columns, cells and data stay. Your search, filters, sorting and paging become Niko Table pieces.
+
+- **One table at a time.** Tables you do not move keep working.
+- **It upgrades TanStack Table to v9** for the whole project, if you are on v8. The skill handles your other tables too.
+- **Commit first,** so you can go back.
+
+Ask for something like _“Move our orders table from TanStack Table to Niko Table.”_
 
 ## What to ask
 

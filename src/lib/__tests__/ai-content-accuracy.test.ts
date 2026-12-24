@@ -105,6 +105,13 @@ describe("AI content matches the repo", () => {
         ),
       ].map(m => ({ from: s.name, value: m[1] })),
     )
-    expect(keys.filter(k => !source.includes(k.value))).toEqual([])
+    // The migration skill also names TanStack's own hooks.
+    const legacy = readFileSync(
+      join(root, "node_modules/@tanstack/react-table/dist/legacy.d.ts"),
+      "utf8",
+    )
+    expect(
+      keys.filter(k => !source.includes(k.value) && !legacy.includes(k.value)),
+    ).toEqual([])
   })
 })
