@@ -1,3 +1,4 @@
+import * as React from "react"
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -99,6 +100,13 @@ describe("scaled scroll mapping", () => {
   })
 })
 
+const OPTIONS = {
+  enabled: true,
+  rowCount: 1_000_000,
+  overscan: 10,
+  estimateSize: ROW,
+}
+
 describe("useScaledScroll", () => {
   it("a row collapsing at the bottom leaves no blank space", () => {
     const el = document.createElement("div")
@@ -117,10 +125,11 @@ describe("useScaledScroll", () => {
       measurementsCache: [],
       scrollToIndex: () => {},
       scrollOffset: null as number | null,
+      isScrolling: false,
     }
     top = metrics.maxScroll // at the bottom
     const { result, rerender } = renderHook(() => {
-      const scaled = useScaledScroll(el, true, 1_000_000)
+      const scaled = useScaledScroll(el, OPTIONS)
       scaled.virtualizerRef.current = virtualizer
       return scaled
     })
@@ -162,23 +171,47 @@ describe("useScaledScroll", () => {
         }>,
         scrollToIndex: () => {},
         scrollOffset: top as number | null,
+        isScrolling: false,
       }
-      const hook = renderHook(() => {
-        const scaled = useScaledScroll(el, true, 1_000_000)
-        scaled.virtualizerRef.current = virtualizer
-        return scaled
-      })
+      /** Every render: the shift, and the offset the rows are picked for. */
+      const renders: { shift: number; offset: number; overscan: number }[] = []
+      const hook = renderHook(
+        (options: typeof OPTIONS) => {
+          const scaled = useScaledScroll(el, options)
+          scaled.virtualizerRef.current = virtualizer
+          renders.push({
+            shift: scaled.shift,
+            offset: virtualizer.scrollOffset ?? 0,
+            overscan: scaled.overscan,
+          })
+          // As TanStack's virtualizer does: it listens on the element it is
+          // given, reads the position from it and renders.
+          const [, rerender] = React.useReducer((n: number) => n + 1, 0)
+          const box = scaled.options.getScrollElement()
+          React.useLayoutEffect(() => {
+            const onScroll = () => {
+              if (box?.scrollTop === virtualizer.scrollOffset) return
+              virtualizer.scrollOffset = box?.scrollTop ?? 0
+              virtualizer.isScrolling = true
+              rerender()
+            }
+            box?.addEventListener("scroll", onScroll)
+            return () => box?.removeEventListener("scroll", onScroll)
+          }, [box])
+          return scaled
+        },
+        { initialProps: OPTIONS },
+      )
       const scrollBy = (px: number) => {
         top += px
-        virtualizer.scrollOffset = top // as the virtualizer's own listener does
         el.dispatchEvent(new Event("scroll"))
       }
-      scrollBy(120) // a wheel step: 1:1, so the thumb is now off its mapping
+      act(() => scrollBy(120)) // a wheel step: 1:1, so the thumb is now off its mapping
       /** The browser moves scrollTop but sends no scroll event (busy page). */
       const moveSilently = (px: number) => {
         top += px
       }
-      return { el, writes, moveSilently, virtualizer, hook, scrollBy }
+      return { el, writes, moveSilently, virtualizer, hook, scrollBy, renders }
     }
 
     it("lines the thumb up once nothing moves", () => {
@@ -189,16 +222,16 @@ describe("useScaledScroll", () => {
 
     it("renders the new shift with the scrollTop it wrote, in one go", () => {
       const { writes, virtualizer, hook } = setup()
-      const offsetBefore = hook.result.current.shift + virtualizer.scrollOffset!
+      const offsetBefore = virtualizer.scrollOffset!
       act(() => vi.advanceTimersByTime(150 + 50))
       expect(writes).toHaveLength(1)
-      // The virtualizer already reads the written scrollTop (no scroll event
-      // yet), so shift + its offset still point at the same list offset.
-      expect(virtualizer.scrollOffset).toBe(writes[0])
+      // The virtualizer already has the written position (no scroll event
+      // yet), and it is still the same list offset.
+      expect(virtualizer.scrollOffset).toBe(
+        writes[0] + hook.result.current.shift,
+      )
       expect(
-        Math.abs(
-          hook.result.current.shift + virtualizer.scrollOffset! - offsetBefore,
-        ),
+        Math.abs(virtualizer.scrollOffset! - offsetBefore),
       ).toBeLessThanOrEqual(1)
     })
 
@@ -211,17 +244,21 @@ describe("useScaledScroll", () => {
         el.dispatchEvent(new Event("wheel"))
         act(() => scrollBy(800))
       }
-      const offsetBefore = hook.result.current.shift + virtualizer.scrollOffset!
+      const offsetBefore = virtualizer.scrollOffset!
       act(() => vi.advanceTimersByTime(150 + 50))
-      const drawnAt = hook.result.current.shift + virtualizer.scrollOffset!
-      expect(Math.abs(drawnAt - offsetBefore)).toBeLessThan(20 * ROW) // overscan
+      expect(virtualizer.scrollOffset).toBe(
+        el.scrollTop + hook.result.current.shift,
+      )
+      expect(Math.abs(virtualizer.scrollOffset! - offsetBefore)).toBeLessThan(
+        OPTIONS.overscan * ROW,
+      )
     })
 
     it("an app's scrollTop write then a far row scroll: the offset is where the browser is", () => {
       const { el, virtualizer, hook } = setup()
       const cache: { start: number; end: number; size: number }[] = []
       const index = 900_000
-      const start = index * ROW - hook.result.current.shift
+      const start = index * ROW
       cache[index] = { start, end: start + ROW, size: ROW }
       virtualizer.measurementsCache = cache
       act(() => {
@@ -229,7 +266,9 @@ describe("useScaledScroll", () => {
         el.scrollTop = Math.round(metrics.maxScroll * 0.6)
         hook.result.current.scrollToIndex(index, "start")
       })
-      expect(virtualizer.scrollOffset).toBe(el.scrollTop)
+      expect(virtualizer.scrollOffset).toBe(
+        el.scrollTop + hook.result.current.shift,
+      )
     })
 
     it.each([
@@ -245,6 +284,53 @@ describe("useScaledScroll", () => {
         expect(hook.result.current.shift).toBe(getScrollShift(to, metrics))
       },
     )
+
+    it("a scrollbar jump renders once, with the rows of the new place", () => {
+      const { el, hook, scrollBy, renders } = setup()
+      renders.length = 0
+      act(() => scrollBy(3_000_000))
+      expect(renders).toHaveLength(1)
+      const { shift, offset } = renders[0]!
+      expect(shift).toBe(getScrollShift(el.scrollTop, metrics))
+      expect(offset).toBe(el.scrollTop + shift)
+      expect(hook.result.current.shift).toBe(shift)
+    })
+
+    it("drops the extra rows while jumping, and gives them back after", () => {
+      const { hook, scrollBy, virtualizer } = setup()
+      expect(hook.result.current.overscan).toBe(10)
+      act(() => scrollBy(3_000_000))
+      expect(hook.result.current.overscan).toBe(0)
+      // It slows down to steps smaller than the view.
+      act(() => scrollBy(120))
+      expect(hook.result.current.overscan).toBe(10)
+      // Or it stops: the virtualizer renders again with `isScrolling` off.
+      act(() => scrollBy(3_000_000))
+      virtualizer.isScrolling = false
+      hook.rerender(OPTIONS)
+      expect(hook.result.current.overscan).toBe(10)
+    })
+
+    it("the virtualizer's own scroll writes take list offsets", () => {
+      const { el, hook } = setup()
+      const scrollTo = vi.fn()
+      el.scrollTo = scrollTo
+      const box = hook.result.current.options.getScrollElement()!
+      box.scrollTo({ top: 20_000_000, behavior: "auto" })
+      expect(scrollTo).toHaveBeenCalledWith({
+        top: 20_000_000 - hook.result.current.shift,
+        behavior: "auto",
+      })
+      expect(box.scrollHeight).toBe(MAX_SCROLL_HEIGHT + metrics.extra)
+    })
+
+    it("a list that gets short enough goes on from its scrollTop", () => {
+      const { el, hook, virtualizer } = setup()
+      hook.rerender({ ...OPTIONS, enabled: false, rowCount: 300_000 })
+      expect(hook.result.current.shift).toBe(0)
+      expect(virtualizer.scrollOffset).toBe(el.scrollTop)
+      expect(hook.result.current.options.getScrollElement()).toBe(el)
+    })
 
     it("a late scrollend during the next wheel step does not write", () => {
       // Browsers with `scrollend`: the one for the list's own write can
@@ -275,5 +361,39 @@ describe("useScaledScroll", () => {
       }
       expect(writes).toHaveLength(0)
     })
+  })
+
+  it("drops the extra rows in a short list too, with no shift", () => {
+    const el = document.createElement("div")
+    let top = 0
+    Object.defineProperty(el, "clientHeight", { value: VIEWPORT })
+    Object.defineProperty(el, "scrollTop", { get: () => top })
+    const { result, rerender } = renderHook(() => {
+      const scroll = useScaledScroll(el, {
+        ...OPTIONS,
+        enabled: false,
+        rowCount: 100_000,
+      })
+      scroll.virtualizerRef.current = {
+        getTotalSize: () => 100_000 * ROW,
+        measurementsCache: [],
+        scrollToIndex: () => {},
+        scrollOffset: top,
+        isScrolling: true,
+      }
+      return scroll
+    })
+    // As far as the view and the extra rows reach: they are still of use.
+    for (const [px, overscan] of [
+      [VIEWPORT + 10 * ROW, 10],
+      [VIEWPORT + 10 * ROW + 1, 0],
+      [33, 10],
+    ]) {
+      top += px!
+      el.dispatchEvent(new Event("scroll"))
+      rerender()
+      expect(result.current.overscan).toBe(overscan)
+    }
+    expect(result.current.shift).toBe(0)
   })
 })

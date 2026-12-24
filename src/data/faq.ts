@@ -52,7 +52,12 @@ export const faq = [
   {
     question: "Is it accessible?",
     answer:
-      "It uses the accessible primitives of your shadcn base, keyboard-friendly menus and ARIA labels, and the source is linted with jsx-a11y. There is no third-party WCAG certification, so test complex tables in your own app.",
+      'It uses the accessible primitives of your shadcn base, keyboard-friendly menus and ARIA labels, and a browser test uses them with the keyboard only on every base. There is no third-party WCAG certification, so test complex tables in your own app. See <a href="/getting-started/testing">How it is tested</a>.',
+  },
+  {
+    question: "How is Niko Table tested?",
+    answer:
+      'Every change runs type checks, unit tests and real browser tests on Base UI, Radix UI, React Aria and UI SDK. See <a href="/getting-started/testing">How it is tested</a> for each promise and the check behind it.',
   },
 ] as const
 

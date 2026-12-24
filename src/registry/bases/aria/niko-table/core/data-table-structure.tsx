@@ -190,8 +190,8 @@ DataTableHeader.displayName = "DataTableHeader"
  *
  * Default shallow equality is sufficient: all props are either primitive
  * (`isExpanded`, `isSelected`, `isClickable`, `expandColumnId`) or stable
- * by contract (`row` is a TanStack row instance, kept stable across
- * renders unless the source data array reference changes).
+ * by contract (`row` is a TanStack row instance, kept while its data object is
+ * the same one).
  */
 interface BodyRowProps {
   row: DataTableRow<RowData>
@@ -210,6 +210,8 @@ interface BodyRowProps {
   columnWidths: ReadonlyMap<string, number | string | undefined>
   /** Column layout signature — invalidates React.memo on visibility/order/pinning/resize change. */
   columnLayoutSignature: string
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -604,6 +606,7 @@ export function DataTableBody<TData extends RowData>({
                 isSelected={row.getIsSelected?.() ?? false}
                 columnWidths={columnWidths}
                 columnLayoutSignature={columnLayoutSignature}
+                data={table.options.data}
                 rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
                 isRowFlashing={flashingRowIds.has(row.id)}
                 flashingCellKeys={flashingCellKeys}

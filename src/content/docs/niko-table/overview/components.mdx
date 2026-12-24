@@ -127,14 +127,14 @@ const [search, setSearch] = useQueryState('search')
 
 #### Props
 
-| Name              | Type                      | Default       | Description                                                            |
-| ----------------- | ------------------------- | ------------- | ---------------------------------------------------------------------- |
-| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                                                |
-| `value`           | `string`                  | -             | Controlled value.                                                      |
-| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.                                    |
-| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value.                                |
-| `debounceMs`      | `number`                  | `0`           | Delay before the typed text filters the table. Uncontrolled mode only. |
-| `className`       | `string`                  | -             | Additional CSS classes.                                                |
+| Name              | Type                      | Default       | Description                                                                                           |
+| ----------------- | ------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                                                                               |
+| `value`           | `string`                  | -             | Controlled value.                                                                                     |
+| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.                                                                   |
+| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value.                                                               |
+| `debounceMs`      | `number`                  | `0`           | Wait after the last letter before searching, in ms. The letter shows at once. Uncontrolled mode only. |
+| `className`       | `string`                  | -             | Additional CSS classes.                                                                               |
 
 ### DataTableFilterMenu
 

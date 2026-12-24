@@ -369,6 +369,8 @@ interface VirtualizedBodyRowProps<TData extends RowData> {
   getCellClassName?: (row: TData, columnId: string) => string | undefined
   /** Column layout signature — invalidates React.memo on visibility/order/pinning change. */
   columnLayoutSignature: string
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -507,6 +509,11 @@ const VirtualizedBodyRow = React.memo(
 export interface DataTableVirtualizedBodyProps<TData extends RowData> {
   children?: React.ReactNode
   estimateSize?: number
+  /**
+   * Rows kept rendered past each edge of the view (none while the scrollbar
+   * is dragged fast). More rows cost speed on every scroll; fewer can show a
+   * blank edge on a slow device. Default 10.
+   */
   overscan?: number
   /**
    * All rows are EXACTLY `estimateSize` tall — skip per-row `ResizeObserver`
@@ -577,7 +584,7 @@ export interface DataTableVirtualizedBodyProps<TData extends RowData> {
 export function DataTableVirtualizedBody<TData extends RowData>({
   children,
   estimateSize = 34,
-  overscan = 20,
+  overscan = 10,
   fixedRowHeight = false,
   className,
   onScroll,
@@ -870,13 +877,18 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   // Past MAX_SCROLL_HEIGHT the browser clamps the spacer, so the list is
   // rendered capped and scrolled through a shift (see `useScaledScroll`).
   const scaled = rows.length * estimateSize > MAX_SCROLL_HEIGHT
-  const scaledScroll = useScaledScroll(scrollElement, scaled, rows.length)
+  const scaledScroll = useScaledScroll(scrollElement, {
+    enabled: scaled,
+    rowCount: rows.length,
+    overscan,
+    estimateSize,
+  })
+  const { shift } = scaledScroll
 
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
-    overscan,
+    overscan: scaledScroll.overscan,
     // Before the scroll box is known (server render, first client render),
     // lay out the first rows anyway, so the table doesn't paint empty and
     // then jump taller when the rows arrive.
@@ -884,7 +896,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     // Fixed-height mode: no measurement — every row is exactly `estimateSize`,
     // so the virtualizer never measures/corrects and scroll stays jitter-free.
     measureElement: fixedRowHeight ? undefined : measureRowWithExpansion,
-    ...(scaled && { scrollMargin: -scaledScroll.shift }),
+    ...scaledScroll.options,
   })
   scaledScroll.virtualizerRef.current = rowVirtualizer
 
@@ -929,18 +941,18 @@ export function DataTableVirtualizedBody<TData extends RowData>({
     scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
-        item => item.start >= 0 && item.end <= renderedHeight,
+        item => item.start >= shift && item.end - shift <= renderedHeight,
       )
     : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
   // Calculate spacer heights for virtual scrolling
-  const topSpacerHeight = hasVirtualItems ? virtualItems[0]!.start : 0
+  const topSpacerHeight = hasVirtualItems ? virtualItems[0]!.start - shift : 0
   const lastItem = hasVirtualItems
     ? virtualItems[virtualItems.length - 1]!
     : null
   const bottomSpacerHeight = lastItem
-    ? (scaled ? renderedHeight : totalSize) - lastItem.end
+    ? (scaled ? renderedHeight : totalSize) - (lastItem.end - shift)
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   // Virtualizer-index-driven prefetch: fires once on false→true transition,
@@ -1087,6 +1099,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             getRowClassName={getRowClassName}
             getCellClassName={getCellClassName}
             columnLayoutSignature={columnLayoutSignature}
+            data={table.options.data}
             rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}

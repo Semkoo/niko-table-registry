@@ -8,7 +8,7 @@ import { Steps } from "@astrojs/starlight/components"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import DocsLink from "@/components/markdown/docs-link.astro"
 
-Niko Table is a shadcn/ui data table built on TanStack Table v9. You build it by nesting small components: a root, a toolbar, a header, a body and a footer. Add only the pieces you need, such as search, faceted filters, sorting, pagination, row selection or virtual scrolling. It works with client-side data or a server API, and can keep its state in the URL with nuqs.
+Niko Table is a shadcn/ui data table built on TanStack Table v9. You build it by nesting small components: a root, a toolbar, a header, a body and a footer. Add only the pieces you need, such as search, faceted filters, sorting, pagination, row selection or virtual scrolling. It works with client-side data or a server API, and can keep its state in the URL with nuqs. With virtual scrolling it handles 1,000,000 rows in the browser ([measured numbers](/getting-started/performance)).
 
 Need people to type into cells like a spreadsheet? Use [Niko Grid](/data-grid/introduction) instead. See [Table or Grid?](/getting-started/table-or-grid).
 
@@ -99,6 +99,7 @@ Copied v8 code keeps working until you bump the dependency and re-add the compon
 | `VisibilityState`                        | `ColumnVisibilityState`                                                                      |
 | `columnPinning: { left, right }`         | `columnPinning: { start, end }`                                                              |
 | `createColumnHelper<TData>()`            | `createDataTableColumnHelper<TData>()` (or `createColumnHelper<DataTableFeatures, TData>()`) |
+| `sortingFn` on a column                  | `sortFn` (v9 ignores the old name, with no error)                                            |
 
 ## Anatomy
 

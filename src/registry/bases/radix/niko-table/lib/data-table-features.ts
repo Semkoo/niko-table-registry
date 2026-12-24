@@ -57,10 +57,8 @@ import {
   createFacetedMinMaxValues,
   createFacetedRowModel,
   createFacetedUniqueValues,
-  createFilteredRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
-  createSortedRowModel,
   globalFilteringFeature,
   rowAggregationFeature,
   rowExpandingFeature,
@@ -82,6 +80,11 @@ import {
   extendedFilter,
   numberRangeFilter,
 } from "./filter-functions"
+import {
+  createIncrementalCoreRowModel,
+  createLazyFilteredRowModel,
+  createRankedSortedRowModel,
+} from "./row-models"
 
 /**
  * Feature groups — the composable unit of the engine layer.
@@ -102,8 +105,8 @@ import {
  */
 
 /**
- * Column visibility, ordering, pinning, sizing and resizing. Always keep it:
- * every header and body lays its columns out with these.
+ * The rows, plus column visibility, ordering, pinning, sizing and resizing.
+ * Always keep it: every header and body lays its columns out with these.
  */
 export const coreFeatures = {
   columnOrderingFeature,
@@ -111,6 +114,7 @@ export const coreFeatures = {
   columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
+  coreRowModel: /* @__PURE__ */ createIncrementalCoreRowModel(),
 } as const
 
 /** Column + global filtering, faceting, and the row models they need. */
@@ -121,7 +125,7 @@ export const filteringFeatures = {
   facetedRowModel: /* @__PURE__ */ createFacetedRowModel(),
   facetedUniqueValues: /* @__PURE__ */ createFacetedUniqueValues(),
   facetedMinMaxValues: /* @__PURE__ */ createFacetedMinMaxValues(),
-  filteredRowModel: /* @__PURE__ */ createFilteredRowModel(),
+  filteredRowModel: /* @__PURE__ */ createLazyFilteredRowModel(),
   filterFns: {
     extended: extendedFilter,
     numberRange: numberRangeFilter,
@@ -137,7 +141,7 @@ export const filteringFeatures = {
  */
 export const sortingFeatures = {
   rowSortingFeature,
-  sortedRowModel: /* @__PURE__ */ createSortedRowModel(),
+  sortedRowModel: /* @__PURE__ */ createRankedSortedRowModel(),
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
     alphanumericCaseSensitive: sortFn_alphanumericCaseSensitive,

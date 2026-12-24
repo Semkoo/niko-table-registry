@@ -36,14 +36,13 @@ export interface FeatureRequirements {
   pageCount?: number
 }
 
-// Tree-walk detection is 50-150ms; cache by `children` identity. Client-only
+// Walks the whole element tree, so cache by `children` identity. Client-only
 // (SSR cache would mismatch) and skipped when `columns` provided (changes too
-// often). Map (not WeakMap) since ReactNode can be primitive.
+// often). Weak: children hold their props, and a grid's props hold all its rows.
 const detectionCache =
-  typeof window !== "undefined" ? new Map<unknown, FeatureRequirements>() : null
-
-// LRU cap so long-running apps don't leak.
-const MAX_CACHE_SIZE = 50
+  typeof window !== "undefined"
+    ? new WeakMap<object, FeatureRequirements>()
+    : null
 
 /**
  * Component feature registry - maps component displayNames to their requirements
@@ -284,15 +283,6 @@ export function detectFeaturesFromChildren(
 
   // Cache the result only when caching is appropriate (no columns provided)
   if (shouldCache && detectionCache) {
-    // Limit cache size to prevent memory leaks
-    if (detectionCache.size >= MAX_CACHE_SIZE) {
-      // Remove oldest entry (first in the map)
-      const firstKey = detectionCache.keys().next().value
-      if (firstKey !== undefined) {
-        detectionCache.delete(firstKey)
-      }
-    }
-
     detectionCache.set(children, requirements)
   }
 

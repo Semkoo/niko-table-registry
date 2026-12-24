@@ -318,7 +318,7 @@ Every Niko Table item pulls in `@niko-table/data-table-ui` (through `data-table-
 
 - Want to keep your own `table.tsx`? Answer No when the CLI asks to overwrite it. It must export `TableComponent`.
 
-> **Note:** Our `table.tsx` is **100% backward compatible** with existing Shadcn tables. If you already have a `table.tsx`, the CLI asks before overwriting it when you install any Niko Table item.
+> **Note:** Our `table.tsx` exports everything shadcn's does, plus `TableComponent`, so your existing tables keep working. If you already have a `table.tsx`, the CLI asks before overwriting it when you install any Niko Table item.
 
 ### Monorepo / Non-Standard Layouts
 

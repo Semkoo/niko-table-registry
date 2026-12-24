@@ -47,6 +47,8 @@ See [Installation](/getting-started/installation) to add it to an existing `comp
 - **[Introduction](/getting-started/introduction)** - How it is built and why
 - **[Installation](/getting-started/installation)** - Set up your project
 - **[Manual Installation](/getting-started/manual-installation)** - Copy the files by hand
+- **[Performance](/getting-started/performance)** - Our numbers, and a test for your own device
+- **[How It Is Tested](/getting-started/testing)** - The check behind each promise
 
 ### Examples
 
@@ -75,12 +77,12 @@ See [Installation](/getting-started/installation) to add it to an existing `comp
 ## Key Features
 
 - **Type-safe** - Full TypeScript support
-- **Accessible** - Built on shadcn/ui primitives (Base UI, Radix UI, React Aria or UI SDK). Filters and menus have ARIA labels and keyboard shortcuts. Code is linted with jsx-a11y.
-- **Responsive** - Full-width scroll container (`overflow-auto`) and touch-friendly controls. Stack toolbars on small screens as needed.
+- **Accessible** - Built on shadcn/ui primitives (Base UI, Radix UI, React Aria or UI SDK). Filters and menus have ARIA labels and keyboard shortcuts. Keyboard use is [tested in a browser](/getting-started/testing) on every base.
+- **Responsive** - Full-width scroll container (`overflow-auto`) and touch-friendly controls. Every docs page is [checked at phone width](/getting-started/testing).
 - **Customizable** - You own the source code
-- **Composable** - Mix and match `DataTable*` components. Install only the pieces you need. TanStack Table v9 works the same way: register only the features you use in `lib/data-table-features.ts`.
+- **Composable** - Mix and match `DataTable*` components. Install only the pieces you need. TanStack Table v9 works the same way: register only the features you use in [`lib/data-table-features.ts`](/niko-table/overview/lib#trimming-it-down).
 - **Built from shadcn/ui** - Every component reuses the shadcn/ui components already in your project (Button, Popover, Command, Dropdown Menu and more), so tables match your theme with no extra styling.
-- **Performance** - Virtual scrolling keeps hundreds of thousands of client-side rows smooth. The [Niko Grid stress test](/data-grid/introduction) loads 1,000,000 rows in the browser.
+- **Performance** - Virtual scrolling keeps hundreds of thousands of client-side rows smooth. The stress test at the top of this page loads 1,000,000 rows. See the [measured numbers](/getting-started/performance), or test your own device there.
 - **State Management** - `useDataTable()` reads state from context. State can be controlled, and can sync to the URL with nuqs.
 
 ## Built With

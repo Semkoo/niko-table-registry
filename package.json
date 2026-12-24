@@ -46,6 +46,7 @@
     "test:install:ui-sdk": "node scripts/test-install-local.mjs --base ui-sdk",
     "test:previews": "node scripts/test-previews.mjs",
     "test:a11y": "node scripts/test-a11y.mjs",
+    "test:benchmark": "node scripts/test-benchmark.mjs",
     "test:seo": "node scripts/test-seo.mjs",
     "test:grid-perf": "node scripts/test-grid-perf.mjs",
     "test:scaled-scroll": "node scripts/test-scaled-scroll.mjs"

@@ -4,7 +4,15 @@
  * Table's own interactions (search, row click, add customer).
  */
 import * as React from "react"
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { blocks } from "@/data/blocks"
 import registry from "../../../registry.json"
@@ -95,6 +103,40 @@ describe("blocks", () => {
       ).toEqual([...block.files].sort())
     },
   )
+})
+
+describe("sort orders of a block's own", () => {
+  it.each([
+    ["tickets-table", "Priority", ["urgent", "high", "normal", "low"]],
+    ["team-table", "Role", ["owner", "admin", "member", "viewer"]],
+  ])("%s sorts %s by rank, not A to Z", async (name, title, ranked) => {
+    const container = await mount(name)
+    const headers = [...container.querySelectorAll("th")]
+    const index = headers.findIndex(th => th.textContent!.startsWith(title))
+    fireEvent.click(
+      within(headers[index]!).getByRole("button", { name: /sort column/i }),
+    )
+    await act(async () => {
+      fireEvent.click(await screen.findByRole("menuitem", { name: "Asc" }))
+    })
+    const ranks = [...container.querySelectorAll("tbody tr")].map(row =>
+      ranked.indexOf(row.querySelectorAll("td")[index]!.textContent!),
+    )
+    expect(ranks[0]).toBe(0)
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b))
+  })
+
+  it("invoices-table groups by what needs attention first", async () => {
+    await mount("invoices-table")
+    const groups = screen
+      .getAllByRole("button", { name: /^(Collapse|Expand) the .* group$/ })
+      .map(button => button.getAttribute("aria-label")!.split(" ")[2])
+    expect(groups).toEqual(
+      ["overdue", "sent", "draft", "paid", "void"].filter(status =>
+        groups.includes(status),
+      ),
+    )
+  })
 })
 
 describe("customers-table", () => {
@@ -686,10 +728,9 @@ describe("shipments-table", () => {
 describe("transactions-table", () => {
   const loadedText = () =>
     screen.getByText(/^Loaded [\d,]+ of [\d,]+/).textContent ?? ""
-  const wait = (ms: number) =>
-    act(async () => {
-      await new Promise(resolve => setTimeout(resolve, ms))
-    })
+  // Waits for the answer, not a fixed time: a busy machine takes longer.
+  const waitForLoaded = (text: string) =>
+    waitFor(() => expect(loadedText()).toContain(text), { timeout: 4_000 })
 
   it("loads a page of 100, then 100 more", async () => {
     await mount("transactions-table")
@@ -709,8 +750,7 @@ describe("transactions-table", () => {
       fireEvent.click(screen.getByRole("button", { name: "Load more" }))
     })
     expect(screen.getByText("Loading more…")).toBeTruthy()
-    await wait(500)
-    expect(loadedText()).toContain("Loaded 200 of 20,000")
+    await waitForLoaded("Loaded 200 of 20,000")
     // jsdom has no layout, so only a window of the 200 rows is rendered.
     expect(
       document.querySelectorAll("tbody tr[data-row-id]").length,
@@ -731,10 +771,6 @@ describe("transactions-table", () => {
           document.body,
       )
     })
-    // React batches updates made inside an act scope until it exits, so wait
-    // in two steps: the search debounce (300ms), then the fake server (350ms).
-    await wait(400)
-    await wait(500)
     let rent = 0
     let rentIn = 0
     let rentOut = 0
@@ -746,14 +782,14 @@ describe("transactions-table", () => {
       else rentOut += t.amount
     }
     expect(rent).toBe(780)
+    await waitForLoaded(
+      `Loaded ${Math.min(rent, PAGE_SIZE)} of ${rent.toLocaleString("en-US")}`,
+    )
     // The stats follow the filter and cover all 780, not the 100 loaded.
     const stat = (label: string) =>
       screen.getByText(label).nextElementSibling?.textContent
     expect(stat("Money in")).toBe(formatSigned(rentIn))
     expect(stat("Money out")).toBe(formatSigned(rentOut))
-    expect(loadedText()).toContain(
-      `Loaded ${Math.min(rent, PAGE_SIZE)} of ${rent.toLocaleString("en-US")}`,
-    )
     // Paging is server-side, so the filters must still offer every option.
     const options = (name: RegExp) =>
       act(async () => {
@@ -806,15 +842,13 @@ describe("transactions-table", () => {
     await act(async () => {
       fireEvent.change(input, { target: { value: "larkfield" } })
     })
-    await wait(400)
-    await wait(500)
     let hits = 0
     for (let i = 0; i < TRANSACTION_COUNT; i++) {
       if (transactionAt(i).description.toLowerCase().includes("larkfield"))
         hits++
     }
     expect(hits).toBe(867)
-    expect(loadedText()).toContain("Loaded 100 of 867")
+    await waitForLoaded("Loaded 100 of 867")
   })
 
   it("is deterministic and keeps a correct running balance", () => {

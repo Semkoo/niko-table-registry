@@ -13,8 +13,10 @@ The short version of each release. For every technical detail, see the [full cha
 - **UI SDK support (experimental).** Niko Table installs on shadcn's new `ui-sdk` base.
 - **Pick your base in the docs.** Every [example](/examples/simple-table), [block](/blocks) and install step follows your choice of Base UI, Radix UI, React Aria or UI SDK.
 - **A million rows.** The [Niko Grid](/data-grid/introduction) and [virtualized tables](/examples/virtualization-table) scroll to the last of 1M rows. Try it on the [home page](/).
+- **Live benchmark.** [Test Niko Table and Niko Grid](/getting-started/performance#test-your-own-device) on your own device, with up to 1M rows, and see every slow frame.
 - **Smaller agent skills.** The [skill](/getting-started/skills) is split into setup, server-side data and the grid. Existing installs keep working.
 - **New docs pages.** [FAQ](/getting-started/faq), [Performance](/getting-started/performance) and [Table or Grid?](/getting-started/table-or-grid)
+- **Proof for our promises.** [How it is tested](/getting-started/testing) lists the check behind each one.
 - **Cookie choice.** Nothing is tracked until you accept. See the [privacy policy](/privacy-policy).
 
 ### Changed
@@ -47,6 +49,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Add a `timeZone` field to your request and your `ProductQuery` type.
   - Replace `nextDay` with the new `startOfDay` and `zoneOffset` helpers.
 - **Saved sub-row state resets once.** Sub-rows without an `id` have new ids, so saved selection and expansion for them no longer match.
+- **Give a changed row a new object, as React expects.** Rows whose object is the same are kept, so a row changed in place can show its old value. [How it works](/niko-table/overview/lib#faster-rows-on-big-tables)
 - **React Aria is no longer experimental.** The [known gaps](/getting-started/installation) are listed.
 - **Every item installs on its own.** Each one also adds the Niko Table `table.tsx` and the `success`, `warning` and `info` theme colors.
 
@@ -67,10 +70,17 @@ The short version of each release. For every technical detail, see the [full cha
   - Changing the operator keeps your value when it still fits.
   - Date filters compare whole days, in any time zone.
   - Blank cells are not 0, also in the match count, and "is not" works on true/false columns.
+- **[Search](/niko-table/overview/lib#globalfilter).**
+  - `enableGlobalFilter: false` leaves a column out.
+  - Dates match on their day, not on the name of the time zone.
+  - Filter counts are right with your own filter and search functions.
+  - With `debounceMs`, a letter typed at the wrong moment is no longer lost.
+- **[Blocks](/blocks).** Priority, role and status sort in their own order again, not by letter.
 - **[Niko Grid](/data-grid/introduction).**
   - Edits, deletes and undo made while a save runs are kept.
   - Big pastes no longer freeze the tab or drop rows.
   - Text you typed is saved when you scroll away.
+  - Old rows no longer stay in memory after you load new data.
   - Tab, Delete, copy and undo behave like a spreadsheet.
   - Japanese, Chinese, Korean and AltGr typing works.
 - **[Virtualized tables](/examples/virtualization-table).**
@@ -100,8 +110,16 @@ The short version of each release. For every technical detail, see the [full cha
 
 - **Smaller tables.** A basic table is 16 to 56 KB smaller (gzipped), because the row menu loads only when you use it.
 - **Trimming saves more.** A table with only sorting now ships about half of the table engine, in every bundler.
+- **Smoother scrolling.** Built for 120 Hz screens now.
+  - Dragging the scrollbar through 1,000,000 rows takes a quarter of the work per frame.
+  - On a slow device, Niko Grid scrolls about twice as fast with the wheel.
+  - Want more rows ready off screen? Set `overscan={20}`, the old default.
 - **Instant clicks in big grids.** Selecting a cell in 500,000 rows no longer takes half a second.
-- **Faster search and edits.** At 500,000 rows, search is about ten times faster and uses half the memory.
+- **Faster edits, sorts and filters.** Measured in Niko Grid with 1,000,000 rows. [All numbers](/getting-started/performance#how-we-measured)
+  - Saving a cell: 0.8 seconds before, 0.06 now.
+  - Sorting a column: 0.9 seconds before, 0.1 now.
+  - Filtering: 0.5 seconds before, 0.35 now.
+- **Search shows each letter first.** The rows follow, in about 0.6 seconds at 1,000,000 rows and 0.1 at 100,000.
 
 ## November 2026
 

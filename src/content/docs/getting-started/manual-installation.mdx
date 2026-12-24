@@ -44,7 +44,7 @@ Niko Table has two layers:
 
      <CliCommandCode action="install" command="@tanstack/react-table@^9" />
 
-     You also need `lib/data-table-features.ts` from the files below. It is the `tableFeatures()` list that `DataTableRoot` passes to `useTable`. See [Table Features](/niko-table/introduction#table-features-tanstack-table-v9).
+     You also need `lib/data-table-features.ts` from the files below, with the two files it imports: `lib/row-models.ts` and `lib/filter-functions.ts`. It is the `tableFeatures()` list that `DataTableRoot` passes to `useTable`. See [Table Features](/niko-table/introduction#table-features-tanstack-table-v9).
 
 2.  **Install the required Shadcn UI components**
 
@@ -227,6 +227,7 @@ your-project/
 │   │       │   ├── constants.ts
 │   │       │   ├── data-table.ts
 │   │       │   ├── data-table-features.ts                   # TanStack Table v9 tableFeatures() + createDataTableColumnHelper
+│   │       │   ├── row-models.ts                            # Faster rows on big tables
 │   │       │   ├── filter-functions.ts
 │   │       │   ├── filter-rows.ts
 │   │       │   ├── build-faceted-options.ts

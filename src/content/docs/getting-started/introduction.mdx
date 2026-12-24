@@ -146,7 +146,7 @@ TanStack Table v9 works the same way. v8 put every behavior in `useReactTable`. 
 | **Row actions**     | One `RowMenu*` component + `useDataTableRow` in kebab **and** `DataTableRowContextMenuSlot` | [Row context menu](/examples/row-context-menu-table)                                              |
 | **Escape hatch**    | `Table*` filters with your own `table` instance                                             | Custom layouts without context                                                                    |
 
-`DataTableRoot` **detects features** from its children (`detectFeaturesFromChildren`). Pagination, filtering and sorting turn on when you add the matching components. You rarely need a big config object.
+`DataTableRoot` **detects features** from its children (`detectFeaturesFromChildren`). Pagination, filtering and sorting turn on when you add the matching components. You rarely need a big config object. For a piece [inside a component of your own](/niko-table/overview/config#pieces-inside-your-own-component), turn its feature on in `config`.
 
 ## What's Included
 

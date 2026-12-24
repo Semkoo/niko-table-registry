@@ -11,7 +11,6 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
-import { buttonVariants } from "@/components/ui/button"
 import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 
 import { cn } from "@/lib/utils"
@@ -55,29 +54,37 @@ export function GridCellDisplay({
   error,
   children,
 }: GridCellDisplayProps) {
-  // A plain button styled as shadcn's ghost Button: React Aria's Button stops
-  // every left mousedown, and the grid selects cells on mousedown.
+  // A plain button, not shadcn's `Button`: a fast scroll draws hundreds of
+  // these, and the cell style replaces nearly all that `Button` adds. (React
+  // Aria's also stops every left mousedown, and the grid selects cells on
+  // mousedown.) Text, the common case, is cut off with "…" by the button itself.
+  const isText = typeof children === "string" || typeof children === "number"
   const button = (
     <button
       type="button"
       tabIndex={-1}
       aria-invalid={status === "invalid"}
       className={cn(
-        buttonVariants({ variant: "ghost" }),
         cellTriggerClass({
           status,
           isFocused,
           isSelected,
           isEmpty: status === "empty",
         }),
-        align === "right" && "justify-end",
+        "select-none",
+        isText && "block leading-9",
+        align === "right" && (isText ? "text-right" : "justify-end"),
       )}
     >
-      <span
-        className={cn("flex-1 truncate", align === "right" && "text-right")}
-      >
-        {children}
-      </span>
+      {isText ? (
+        children
+      ) : (
+        <span
+          className={cn("flex-1 truncate", align === "right" && "text-right")}
+        >
+          {children}
+        </span>
+      )}
     </button>
   )
 

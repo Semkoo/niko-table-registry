@@ -386,28 +386,47 @@ const columns: DataTableColumnDef<Item>[] = [
 ]
 ```
 
+#### Faster rows on big tables
+
+Three parts of this file are Niko Table's own, from `lib/row-models.ts`. They give the same rows in the same order as TanStack Table's, with less work:
+
+| After                                          | TanStack Table                 | Niko Table                                                     |
+| ---------------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| An edit, a paste or an undo                    | Makes every row again          | Makes only the changed rows again                              |
+| New data in a table with no filter set         | Notes its filters on every row | Skips that step                                                |
+| A sort                                         | Compares rows with each other  | Sorts the column's different values once, then places the rows |
+| Turning a sort around, or adding a second sort | Sorts every column again       | Keeps the order it knows, and sorts only a column that is new  |
+
+The bigger the table, the more it saves. See [how fast each step is](/getting-started/performance#where-the-speed-comes-from).
+
+- **Change data the React way:** a new object for each changed row, like `rows.map(row => (row.id === id ? { ...row, name } : row))`. A row is kept while its object is the same one.
+- **Your own sort function** gets the faster sort when you make it with TanStack's `constructSortFn` and it takes two values. Any other sort function still works, at TanStack's speed.
+- **To go back to TanStack's**, register `createCoreRowModel()` in `coreFeatures`, `createFilteredRowModel()` in `filteringFeatures` and `createSortedRowModel()` in `sortingFeatures`.
+
+```tsx showLineNumbers
+import { constructSortFn } from "@tanstack/react-table"
+
+const rank: Record<string, number> = { urgent: 0, high: 1, low: 2 }
+
+const columns: DataTableColumnDef<Ticket>[] = [
+  {
+    accessorKey: "priority",
+    // By urgency, not by letter.
+    sortFn: constructSortFn({
+      resolveDataValue: (value: string) => rank[value],
+      sort: (a: number, b: number) => a - b,
+    }),
+  },
+]
+```
+
 ## Filter Functions
 
-Fast custom filter functions for TanStack Table.
+The filter functions the table uses. Each one also works on a TanStack Table of your own.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/lib/filter-functions.ts`} external>Source Code ↗</DocsLink>
 </div>
-
-This module has optimized filter functions for TanStack Table:
-
-- **Regex caching**: caches compiled regex patterns for 70-90% faster filtering
-- **Operator support**: all filter operators (ilike, eq, neq, in, between, etc.)
-- **Performance**: LRU-style cache eviction prevents memory leaks
-
-### Performance Notes
-
-Regex caching speeds up filtering:
-
-- **Without caching**: 1,000 rows × 10 columns = 10,000 regex creations per search keystroke (~100-500ms)
-- **With caching**: First search creates regex once, subsequent searches reuse cached regex (~5-20ms)
-
-The cache holds at most 100 entries and evicts the oldest (LRU-like) to prevent memory leaks.
 
 ### extendedFilter
 
@@ -426,7 +445,11 @@ const columns = [
 
 ### globalFilter
 
-A global filter that searches all visible columns. Works with debounced search input.
+The search function. It keeps a row when any column that can be filtered contains the text, hidden columns too.
+
+- **Leave a column out:** set `enableGlobalFilter: false` on it. Columns with `enableColumnFilter: false` are left out too.
+- **Dates** are searched as their day, like `Mon Jan 05 2026`.
+- **Spaces** before and after the text are ignored.
 
 It also reads the `{ filters, joinOperator }` object that [`processFiltersForLogic`](#processfiltersforlogic) produces, with the same SQL rules: AND binds tighter than OR, and rules with no value are skipped.
 

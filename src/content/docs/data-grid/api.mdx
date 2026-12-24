@@ -40,7 +40,7 @@ const grid = useDataGrid<TRow extends GridRow>({
 | `focusedCell` / `editingCell` / `selectionAnchor`                                 | Cursor + range by `{ rowId, columnId }`                            |
 | `selectCell` / `deselect` / `extendSelectionTo`                                   | Move, clear, or extend selection (all leave edit mode)             |
 | `startEditing` / `stopEditing`                                                    | Open / close the editor                                            |
-| `setCell(rowId, colId, next)`                                                     | O(1) commit: one row identity changes                              |
+| `setCell(rowId, colId, next)`                                                     | Save one cell: only its row changes                                |
 | `updateRows` / `addRows` / `insertRows` / `removeRow` / `removeRows` / `clearAll` | Row mutations (undoable)                                           |
 | `undo` / `redo` / `canUndo` / `canRedo`                                           | History                                                            |
 | `editSeed`                                                                        | The character that started editing by typing, else `null`          |

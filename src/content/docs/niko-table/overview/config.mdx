@@ -97,13 +97,20 @@ interface FeatureRequirements {
 
 #### Performance
 
-Results are cached in a Map:
+The columns are read once, when the table mounts. The children are read again only when they change. The result is kept with the children, so it is freed with them.
 
-- **First detection**: 50-150ms (full tree walk)
-- **Cached detection**: ~0ms (instant lookup)
-- **Cache size**: Maximum 50 entries with LRU-style eviction
+#### Pieces inside your own component
 
-Caching runs only on the client. This avoids server/client hydration mismatches.
+Detection reads the elements you pass to `DataTableRoot`. It cannot see what your own components render. Turn the feature on yourself:
+
+```tsx showLineNumbers
+// MyToolbar renders a DataTableSearchFilter.
+<DataTableRoot data={data} columns={columns} config={{ enableFilters: true }}>
+  <MyToolbar />
+</DataTableRoot>
+```
+
+Or name your component once, with `registerComponentFeatures` below.
 
 ### registerComponentFeatures
 
@@ -112,7 +119,9 @@ Declares which features a component needs. Use it for your own components.
 ```tsx showLineNumbers
 import { registerComponentFeatures } from "@/components/niko-table/config/feature-detection"
 
-registerComponentFeatures("MyCustomFilter", {
+MyToolbar.displayName = "MyToolbar"
+
+registerComponentFeatures("MyToolbar", {
   enableFilters: true,
 })
 ```

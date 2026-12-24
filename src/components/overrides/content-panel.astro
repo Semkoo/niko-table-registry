@@ -1,0 +1,39 @@
+---
+/**
+ * Starlight's ContentPanel, with one rule written another way. Its
+ * `.sl-container > * + *` made the browser restyle every row and cell of a
+ * virtualized table on the page each time a row scrolled in (1,700 elements
+ * instead of 52): a `+` rule marks any list of siblings below `.sl-container`
+ * for a full restyle. `:not(:first-child)` picks the same elements.
+ */
+---
+
+<div class="content-panel">
+  <div class="sl-container">
+    <slot />
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .content-panel {
+      padding: 1.5rem var(--sl-content-pad-x);
+    }
+    .content-panel + .content-panel {
+      border-top: 1px solid var(--sl-color-hairline);
+    }
+    .sl-container {
+      max-width: var(--sl-content-width);
+    }
+
+    .sl-container > :global(:where(:not(:first-child))) {
+      margin-top: 1.5rem;
+    }
+
+    @media (min-width: 72rem) {
+      .sl-container {
+        margin-inline: var(--sl-content-margin-inline, auto);
+      }
+    }
+  }
+</style>

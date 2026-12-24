@@ -350,7 +350,9 @@ const DataGridCellInner = React.memo(function DataGridCellInner({
   return (
     <div
       ref={ref}
-      className="relative h-full w-full"
+      // Not `relative`: the overlays anchor to `contain: layout` just the same,
+      // and a positioned box in every cell slows each scrolled frame.
+      className="h-full w-full contain-layout"
       data-cell={dataCell}
       data-cell-column={columnId}
       onMouseDown={h.onMouseDown}

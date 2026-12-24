@@ -151,15 +151,9 @@ const crumbs = getBreadcrumbs(starlightRoute.sidebar, pathname, title)
     color: var(--foreground);
   }
 
-  /* A long one-word title and Copy Page do not fit side by side at 320px. */
-  @media (max-width: 359px) {
-    .page-title-wrapper {
-      flex-wrap: wrap;
-    }
-  }
-
   .page-title-wrapper {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
@@ -172,6 +166,8 @@ const crumbs = getBreadcrumbs(starlightRoute.sidebar, pathname, title)
     line-height: 2.25rem;
     scroll-margin: 5rem;
     margin: 0;
+    /* The button drops below only when the longest word does not fit. */
+    flex: 1 1 min-content;
   }
 
   .description {
