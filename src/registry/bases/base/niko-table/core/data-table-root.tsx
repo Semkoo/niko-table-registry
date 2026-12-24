@@ -754,7 +754,7 @@ function DataTableRootInternal<TData extends RowData>({
         continue
       }
       warnedLockedRef.current.add(key)
-      const handler = `on${key[0].toUpperCase()}${key.slice(1)}Change`
+      const handler = `on${key.charAt(0).toUpperCase()}${key.slice(1)}Change`
       console.warn(
         `DataTableRoot: state.${key} was passed without ${handler}, so it can never change. Pass ${handler} too, or use initialState.${key} to only set where it starts.`,
       )

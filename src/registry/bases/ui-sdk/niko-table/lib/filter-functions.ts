@@ -267,11 +267,11 @@ const matchesGlobalFilter: AnyFilterFn = (
       let currentAndGroup: typeof filters = []
 
       // Add first filter to the first AND group
-      currentAndGroup.push(filters[0])
+      currentAndGroup.push(filters[0]!)
 
       // Process remaining filters
       for (let i = 1; i < filters.length; i++) {
-        const filter = filters[i]
+        const filter = filters[i]!
 
         if (filter.joinOperator === JOIN_OPERATORS.OR) {
           // OR breaks the current AND group, start a new one

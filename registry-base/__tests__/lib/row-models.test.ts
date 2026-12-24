@@ -460,6 +460,36 @@ describe("filtered rows", () => {
     }
   })
 
+  it("counts only the matching rows when the same filter comes back", () => {
+    const data = [
+      { id: "soap", value: 1, team: "soap" },
+      { id: "book", value: 100, team: "book" },
+    ]
+    const base = { data, columns, globalFilterFn: "extended" as const }
+    const { result, rerender } = twoTables(base)
+    // The same array each time, as when the state is put back.
+    const byTeam = [{ id: "team", value: "soap" }]
+    const filters: Options["state"][] = [
+      { columnFilters: [], globalFilter: "soap" },
+      { columnFilters: byTeam, globalFilter: "" },
+    ]
+    for (const filter of filters) {
+      const none = { columnFilters: [], globalFilter: "" }
+      for (const state of [filter, none, filter]) {
+        rerender({ ...base, state })
+        const [ours, theirs] = [result.current.ours, result.current.theirs].map(
+          table => ({
+            rows: table.getFilteredRowModel().rows.length,
+            range: table.getColumn("value")!.getFacetedMinMaxValues(),
+            counts: table.getColumn("value")!.getFacetedUniqueValues(),
+          }),
+        )
+        expect(ours).toEqual(theirs)
+        expect(ours.range).toEqual(state === none ? [1, 100] : [1, 1])
+      }
+    }
+  })
+
   it("makes nothing per row while there is no filter", () => {
     const { result } = twoTables({ data: rowsOf(["a", "b"]), columns })
     const { ours } = result.current

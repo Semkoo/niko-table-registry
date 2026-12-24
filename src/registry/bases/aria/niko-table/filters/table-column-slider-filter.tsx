@@ -212,8 +212,8 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
       range,
       filtered,
       text: [
-        minChanged || !filtered ? String(range[0]) : inputs.text[0],
-        maxChanged || !filtered ? String(range[1]) : inputs.text[1],
+        minChanged || !filtered ? String(range[0]) : inputs.text[0]!,
+        maxChanged || !filtered ? String(range[1]) : inputs.text[1]!,
       ],
     })
   }
@@ -238,8 +238,8 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
       setInputs(prev => ({
         ...prev,
         text: isMin
-          ? [String(value), prev.text[1]]
-          : [prev.text[0], String(value)],
+          ? [String(value), prev.text[1]!]
+          : [prev.text[0]!, String(value)],
       }))
 
       if (value === "") {
