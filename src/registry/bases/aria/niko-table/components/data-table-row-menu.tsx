@@ -154,7 +154,7 @@ export function RowMenuSub({
   )
   return (
     <Sub {...props}>
-      {trigger}
+      {trigger!}
       <DataTableRowMenuScope row={row} surface={surface}>
         {content}
       </DataTableRowMenuScope>

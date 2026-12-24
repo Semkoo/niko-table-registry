@@ -108,9 +108,9 @@ function updateRows<TFeatures extends TableFeatures, TData extends RowData>(
   const changed: number[] = []
   for (let i = 0; i < data.length; i++) {
     const added = i >= rows.length
-    const same = !added && data[i] === rows[i].original
+    const same = !added && data[i] === rows[i]!.original
     if (same && getRowId === last.getRowId) continue
-    if (!added && table.getRowId(data[i], i) !== rows[i].id) return null
+    if (!added && table.getRowId(data[i]!, i) !== rows[i]!.id) return null
     if (!same) changed.push(i)
   }
   // A new array of the same objects asks for a refresh: some code changes a
@@ -119,7 +119,7 @@ function updateRows<TFeatures extends TableFeatures, TData extends RowData>(
 
   const next = rows.slice()
   for (const i of changed) {
-    const row = constructRow(table, table.getRowId(data[i], i), data[i], i, 0)
+    const row = constructRow(table, table.getRowId(data[i]!, i), data[i]!, i, 0)
     next[i] = row
     // In place: copying a million ids would take longer than the edit.
     rowsById[row.id] = row
@@ -289,7 +289,7 @@ function hasSameOrder<TFeatures extends TableFeatures, TData extends RowData>(
     known.rows.every(
       (row, i) =>
         row === rows[i] ||
-        Object.is(row.getValue(by.id), rows[i].getValue(by.id)),
+        Object.is(row.getValue(by.id), rows[i]!.getValue(by.id)),
     )
   )
 }
@@ -307,7 +307,7 @@ function rankColumn<TFeatures extends TableFeatures, TData extends RowData>(
   // Two equal dates are two objects: tell those apart by what they resolve to.
   const seenObjects = new Map<unknown, number>()
   for (let i = 0; i < rows.length; i++) {
-    const value = rows[i].getValue(id)
+    const value = rows[i]!.getValue(id)
     if (value === undefined && sortUndefined) continue
     const isObject = typeof value === "object"
     const known = isObject ? seenObjects : seen
@@ -327,10 +327,11 @@ function rankColumn<TFeatures extends TableFeatures, TData extends RowData>(
   const rankOf = new Uint32Array(values.length + 1)
   let highest = 0
   for (let i = 0; i < order.length; i++) {
-    if (i === 0 || sort(values[order[i - 1]], values[order[i]]) !== 0) highest++
-    rankOf[order[i] + 1] = highest
+    if (i === 0 || sort(values[order[i - 1]!], values[order[i]!]) !== 0)
+      highest++
+    rankOf[order[i]! + 1] = highest
   }
-  for (let i = 0; i < ranks.length; i++) ranks[i] = rankOf[ranks[i]]
+  for (let i = 0; i < ranks.length; i++) ranks[i] = rankOf[ranks[i]!]!
   return { rows, by, ranks, highest }
 }
 
@@ -357,17 +358,17 @@ function placeRows<TFeatures extends TableFeatures, TData extends RowData>(
 
     // Count the rows of each place: that is where the next place starts.
     const next = new Uint32Array(highest + 3)
-    for (const rank of ranks) next[placeOf(rank) + 1]++
-    for (let i = 1; i < next.length; i++) next[i] += next[i - 1]
+    for (const rank of ranks) next[placeOf(rank) + 1]!++
+    for (let i = 1; i < next.length; i++) next[i]! += next[i - 1]!
     const placed = new Uint32Array(rows.length)
     for (let i = 0; i < rows.length; i++) {
-      const row = order ? order[i] : i
-      placed[next[placeOf(ranks[row])]++] = row
+      const row = order ? order[i]! : i
+      placed[next[placeOf(ranks[row]!)]!++] = row
     }
     return placed
   }, null)!
 
   const sorted = rows.slice()
-  for (let i = 0; i < rows.length; i++) sorted[i] = rows[order[i]]
+  for (let i = 0; i < rows.length; i++) sorted[i] = rows[order[i]!]!
   return { rows: sorted, flatRows: sorted, rowsById }
 }
