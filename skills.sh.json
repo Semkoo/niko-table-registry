@@ -1,0 +1,7 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "redirects": {
+    "niko-grid-editor": "niko-data-grid",
+    "niko-table-setup": "niko-data-table"
+  }
+}
