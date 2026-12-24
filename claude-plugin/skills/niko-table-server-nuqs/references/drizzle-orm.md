@@ -1,6 +1,8 @@
 # Drizzle ORM: the server code
 
-## db/schema.ts
+## 1. Schema
+
+File `db/schema.ts`:
 
 ```ts
 import {
@@ -24,7 +26,7 @@ export const products = pgTable("products", {
 })
 ```
 
-## db/index.ts
+File `db/index.ts`:
 
 ```ts
 import { drizzle } from "drizzle-orm/node-postgres"
@@ -32,7 +34,11 @@ import { drizzle } from "drizzle-orm/node-postgres"
 export const db = drizzle(process.env.DATABASE_URL!)
 ```
 
-## server/column-map.ts
+## 2. Column mapping
+
+Map the table's column ids to Drizzle columns once. Everything else stays generic:
+
+File `server/column-map.ts`:
 
 ```ts
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
@@ -57,7 +63,9 @@ export const searchableColumns = [
 ]
 ```
 
-## server/types.ts
+## 3. The request: same wire contract as the examples
+
+File `server/types.ts`:
 
 ```ts
 import type { ColumnFiltersState, SortingState } from "@tanstack/react-table"
@@ -87,7 +95,11 @@ export type MenuFilter = {
 }
 ```
 
-## server/build-where.ts
+## 4. Filters → WHERE
+
+`columnFilters` carries two value shapes (see the value-shape table): plain widget values, and `ExtendedColumnFilter` objects from the advanced filter menu. One function handles both:
+
+File `server/build-where.ts`:
 
 ```ts
 import {
@@ -394,7 +406,13 @@ export function buildOrderBy(query: ProductQuery): SQL[] {
 }
 ```
 
-## server/facets.ts
+> **Serialization note:** date filters send **millisecond timestamps** (numbers), which survive JSON. For `timestamp` columns, convert them to `Date` at the boundary (`toColumnValue`).
+
+> **Time zones:** a picked day is a calendar day where the user is, and the server may run in another zone. The request carries the browser's zone (`timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone`), and `startOfDay` finds that zone's midnights, so "is Mar 8" covers the whole of Mar 8 even on a 23-hour or 25-hour day.
+
+## 5. Facets: grouped counts with the column's own filter excluded
+
+File `server/facets.ts`:
 
 ```ts
 import { count, max, min } from "drizzle-orm"
@@ -439,7 +457,9 @@ export async function computeFacets(query: ProductQuery) {
 }
 ```
 
-## app/api/products/route.ts (Next.js App Router)
+## 6. The API route
+
+File `app/api/products/route.ts (Next.js App Router)`:
 
 ```ts
 import { count } from "drizzle-orm"
@@ -468,3 +488,38 @@ export async function POST(request: Request) {
   return Response.json({ data, total: Number(total), facets })
 }
 ```
+
+In production, validate `query` before you trust it (zod works well):
+
+- Cap `pageSize`.
+- Allowlist the sortable and filterable column ids. The `columnMap` lookup already drops unknown ids.
+- Check `timeZone` is a real zone (`Intl.supportedValuesOf("timeZone")`); an unknown one makes `Intl.DateTimeFormat` throw.
+
+## 7. Point the example at it
+
+In the Server-Side Table example, delete the `MOCK SERVER` section. Replace `fetchProducts` with:
+
+```tsx
+async function fetchProducts(query: ProductQuery): Promise<ProductQueryResult> {
+  const res = await fetch("/api/products", {
+    method: "POST",
+    // date filters match calendar days in the user's time zone
+    body: JSON.stringify({
+      ...query,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+  })
+  if (!res.ok) throw new Error("Failed to fetch products")
+  const result = await res.json()
+  return {
+    ...result,
+    // timestamps come back as ISO strings: revive them for the Date cells
+    data: result.data.map((p: Product) => ({
+      ...p,
+      releaseDate: new Date(p.releaseDate),
+    })),
+  }
+}
+```
+
+Everything else (columns, toolbar, facets) already works with this response.

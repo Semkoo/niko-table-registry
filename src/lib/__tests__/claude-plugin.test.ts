@@ -40,7 +40,7 @@ it("lists its skills in the README and names no skill it does not have", () => {
 it("leaves installs to the user and brings its own examples", () => {
   for (const [path, text] of Object.entries(skills)) {
     if (!path.endsWith("/SKILL.md")) continue
-    if (text.includes("npx "))
+    if (/npx |npm install|package manager/.test(text))
       expect(text, path).toContain("The user runs the install commands")
     const skill = path.split("/")[0]
     for (const [, name] of text.matchAll(/`references\/([\w-]+\.md)`/g))
@@ -53,4 +53,7 @@ it("leaves installs to the user and brings its own examples", () => {
       path,
     ).toEqual([])
   }
+  expect(skills["niko-data-grid/references/validation-grid.md"]).toContain(
+    "It also needs `npm install zod`",
+  )
 })

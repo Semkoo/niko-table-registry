@@ -119,6 +119,10 @@ const CHANGES = {
       "use `startOfDay(time, timeZone)` from `references/drizzle-orm.md`",
     ],
     [
+      /(Table structure, install and imports are in the `niko-data-table` skill\.)/,
+      `$1\n\n${USER_RUNS}`,
+    ],
+    [
       /Install `nuqs` and wrap/,
       "Ask the user to install `nuqs` with their package manager, then wrap",
     ],
@@ -147,18 +151,20 @@ const example = name =>
   read(`src/registry/bases/base/examples/niko-table/${name}.tsx`)
 const page = path => read(`src/content/docs/${path}.mdx`)
 
-/** The part of a docs page under a heading, up to the next one as high. */
-function section(path, heading) {
+/** The part of a docs page from one line up to another, for a plain file. */
+function pagePart(path, from, to) {
   const text = page(path)
-  const start = text.indexOf(`\n${heading}\n`)
-  if (start < 0) throw new Error(`${path}.mdx no longer has "${heading}"`)
-  const level = heading.indexOf(" ")
-  const rest = text.slice(start + heading.length + 2)
-  const end = rest.search(new RegExp(`^#{1,${level}} `, "m"))
-  return (end < 0 ? rest : rest.slice(0, end))
+  const start = text.indexOf(`\n${from}\n`)
+  const end = text.indexOf(`\n${to}\n`, start)
+  if (start < 0 || end < 0)
+    throw new Error(`${path}.mdx no longer has "${from}" and then "${to}"`)
+  return text
+    .slice(start, end)
+    .replace(/^```(\w+).*?(?: title="(.*?)")?$/gm, (_, language, title) =>
+      title ? `File \`${title}\`:\n\n\`\`\`${language}` : `\`\`\`${language}`,
+    )
+    .replace(/\[([^\]\n]+)\]\(\/[^)\s]*\)/g, "$1")
     .trim()
-    .replace(/^```(\w+).*$/gm, "```$1")
-    .replaceAll("](/", "](https://niko-table.com/")
 }
 
 /** What a skill's `references/<name>.md` holds when it is not an example. */
@@ -169,26 +175,29 @@ const GUIDES = {
       .items.map(item => `- \`${item.name}\`: ${item.description}`)
       .join("\n"),
   "drizzle-orm": () =>
-    "# Drizzle ORM: the server code\n\n" +
-    [
-      ...page("examples/drizzle-orm").matchAll(
-        /^```(\w+) .*?title="(.*?)".*\n([^]*?)^```$/gm,
-      ),
-    ]
-      .map(([, language, title, code]) => {
-        return `## ${title}\n\n\`\`\`${language}\n${code}\`\`\``
-      })
-      .join("\n\n"),
+    `# Drizzle ORM: the server code\n\n${pagePart("examples/drizzle-orm", "## 1. Schema", "## Next")}`,
   trimming: () =>
-    `# Which piece needs which feature group\n\n${section("niko-table/overview/lib", "#### Trimming it down")}`,
+    `# Which piece needs which feature group\n\n${pagePart("niko-table/overview/lib", "#### Trimming it down", "#### Adding your own filter function")}`,
   upgrading: () =>
-    `# Names that changed in TanStack Table v9\n\n${section("niko-table/introduction", "### Upgrading an existing install")}`,
+    `# Names that changed in TanStack Table v9\n\n${pagePart("niko-table/introduction", "### Upgrading an existing install", "## Anatomy")}`,
 }
+
+/** Packages the Niko Table install does not bring. */
+const WITH_THE_TABLE = /^(react|lucide-react|@tanstack\/react-table)$/
 
 function exampleGuide(slug) {
   const demo = page(`examples/${slug}`).match(/demo="niko-table\/(.+?)"/)[1]
+  const code = example(demo).trim()
+  const packages = new Set(
+    [...code.matchAll(/^(?:import .*|\}) from "((?:@[\w-]+\/)?[\w-]+)/gm)]
+      .map(m => m[1])
+      .filter(name => !WITH_THE_TABLE.test(name)),
+  )
+  const install = packages.size
+    ? `It also needs \`npm install ${[...packages].join(" ")}\`. The user runs that, with their own package manager.\n\n`
+    : ""
   // Four backticks: an example's comments can hold a code block of their own.
-  return `# Example: ${slug}\n\nWritten for Base UI. On another base, keep the structure and use that base's props.\n\n\`\`\`\`tsx\n${example(demo).trim()}\n\`\`\`\``
+  return `# Example: ${slug}\n\nWritten for Base UI. On another base, keep the structure and use that base's props.\n\n${install}\`\`\`\`tsx\n${code}\n\`\`\`\``
 }
 
 /** { "<skill>/SKILL.md": text, "<skill>/references/<name>.md": text } */

@@ -2,6 +2,8 @@
 
 Written for Base UI. On another base, keep the structure and use that base's props.
 
+It also needs `npm install @tanstack/react-query`. The user runs that, with their own package manager.
+
 ````tsx
 "use client"
 

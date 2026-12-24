@@ -1,6 +1,10 @@
 # Which piece needs which feature group
 
+#### Trimming it down
+
 The shipped file registers every feature, so everything works on day one. You own the file. Delete the groups your tables never use, and they drop out of your bundle:
+
+File `components/niko-table/lib/data-table-features.ts`:
 
 ```tsx
 // A table that only sorts.

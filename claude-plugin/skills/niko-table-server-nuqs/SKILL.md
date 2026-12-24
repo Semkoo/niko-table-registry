@@ -14,6 +14,8 @@ description: >-
 
 Table structure, install and imports are in the `niko-data-table` skill.
 
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.
+
 ## Server-side
 
 - Set `config.manualPagination`, `manualSorting` and `manualFiltering` on `DataTableRoot`, plus `config.pageCount` (`Math.ceil(totalCount / pageSize)`).
