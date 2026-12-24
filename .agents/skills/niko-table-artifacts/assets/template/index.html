@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orders</title>
+    <script>
+      // The artifact viewer sets data-theme on <html>, or nothing: then follow the system.
+      {
+        const root = document.documentElement
+        const system = matchMedia("(prefers-color-scheme: dark)")
+        const apply = () =>
+          root.classList.toggle(
+            "dark",
+            root.dataset.theme ? root.dataset.theme === "dark" : system.matches,
+          )
+        apply()
+        system.addEventListener("change", apply)
+        new MutationObserver(apply).observe(root, {
+          attributeFilter: ["data-theme"],
+        })
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

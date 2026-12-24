@@ -28,6 +28,7 @@ describe("router: step A, skill selection", () => {
     ],
     ["Build a faceted filter table", "niko-table-setup"],
     ["row drag and drop", "niko-table-setup"],
+    ["use niko table in a claude artifact", "niko-table-artifacts"],
     ["how do I install it with radix", "niko-table-setup"],
     ["hello", "niko-table-setup"], // nothing matches: the default
   ])("%s -> %s", (q, skill) => {
