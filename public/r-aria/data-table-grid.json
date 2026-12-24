@@ -211,5 +211,6 @@
       "target": "components/niko-table/grid/components/grid-shortcuts-dialog.tsx"
     }
   ],
+  "docs": "The niko-data-grid skill teaches an AI assistant this grid: npx skills add Semkoo/niko-table-registry",
   "type": "registry:block"
 }
