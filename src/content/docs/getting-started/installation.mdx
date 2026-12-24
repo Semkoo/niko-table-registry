@@ -104,16 +104,17 @@ The files are your own copy, so they do not update by themselves. Install them a
 **Still on TanStack Table v8?** The update moves your whole project to v9, so your other v8 tables need [a small change](https://tanstack.com/table/latest/docs/framework/react/guide/use-legacy-table) to keep working.
 
 1. **Commit your work.** The update replaces files, including your own edits in them.
-2. **Install again.** List every Niko Table item you use, in one command:
+2. **See what will change.** List every Niko Table item you use, in one command. This writes nothing:
+
+   <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run" />
+
+3. **Install again.** The same command, with `--overwrite`:
 
    <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite" />
 
-3. **Bring back your own shadcn files,** because `--overwrite` replaces those too: `git checkout -- components/ui` (or `src/components/ui`). Then get the new `table.tsx` again, and put back any edits you had made to it:
-
-   <CliCommandCode action="run" command="shadcn@latest add @niko-table/data-table-ui --overwrite" />
-
-4. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
-5. **Check the [changelog](/changelog)** for renames, then try your tables.
+4. **Bring back your own shadcn files,** if step 2 listed any, such as `button.tsx`: `git restore components/ui/button.tsx`. Keep the new `table.tsx`, and put back any edits you had made to it.
+5. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
+6. **Check the [changelog](/changelog)** for renames, then try your tables.
 
 ## Pointer cursor on buttons
 

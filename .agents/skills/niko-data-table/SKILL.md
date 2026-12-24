@@ -69,7 +69,8 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
      "@niko-table": "https://niko-table.com/r/{style}/{name}.json"
    }
    ```
-3. Install the table: `npx shadcn@latest add @niko-table/data-table`. It asks before it overwrites a file. Say yes for `table.tsx`, unless the user edited theirs. Then say no, and add the `TableComponent` export to their file: https://niko-table.com/getting-started/installation. Without it the table does not build.
+   niko-table.com is Niko Table's own site. It serves the MIT-licensed source in https://github.com/Semkoo/niko-table-registry, and `--dry-run` on any install command below lists the files before anything is written.
+3. Install the table: `npx shadcn@latest add @niko-table/data-table`. It asks before it overwrites a file. Our `table.tsx` changes every table in the app a little (keyboard focus on the scroll area, checkboxes can move by 2px), so ask the user first. If they say no, or they edited theirs, keep it and add the `TableComponent` export to it: https://niko-table.com/getting-started/installation. Without it the table does not build.
 4. Add only the pieces you use, such as `@niko-table/data-table-pagination` or `@niko-table/data-table-search-filter`. All names: https://niko-table.com/getting-started/components
 5. Put `"use client"` at the top of files that render the table (Next.js App Router).
 
@@ -81,14 +82,15 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
 The files are the user's own copy, so they never update by themselves. Fixes and speed work reach them only when they install again.
 
 - **When to bring it up:** the table is slow, a fix or feature from https://niko-table.com/changelog is missing, or `components/niko-table/lib/row-models.ts` does not exist. That file came with the December 2026 speed work, which made edits and sorting in big tables many times faster.
-- **Suggest it once and let the user decide.** Do not update as a side effect of another task.
+- **Suggest it once and let the user decide.** Do not update as a side effect of another task, and do not start step 4 without their yes.
 
 1. Is the project still on TanStack Table v8? The update moves all of it to v9 and breaks other v8 tables. Follow "Keep the other v8 tables working" in `tanstack-table-to-niko-table`.
-2. Commit everything first. The update replaces files, with the user's own edits in them.
-3. Install every Niko Table item the project uses again, in one command: `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite`.
-4. That also replaced their shadcn files. Bring those back: `git checkout -- <their components/ui folder>`. Then get our new `table.tsx` again: `npx shadcn@latest add @niko-table/data-table-ui --overwrite`, and put back any edits they had made to it.
-5. Read `git diff` and put their edits to Niko Table back, such as a trimmed `lib/data-table-features.ts`. Changes to only the comment at the top of a file mean nothing.
-6. Check the changelog for renames, then type-check and try the table in a browser.
+2. Ask the user to commit their work, and check that `git status` is clean. If it is not, stop: the update would replace edits that git cannot bring back.
+3. Preview, with every Niko Table item the project uses in one command: `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run`. It writes nothing. Show the user the files marked `overwrite`, and ask if you may go on.
+4. After their yes, run the same command with `--overwrite` in place of `--dry-run`.
+5. The list can include shadcn files of theirs, such as `button.tsx`. Restore those by name, not the whole folder: `git restore src/components/ui/button.tsx`. Keep the new `table.tsx`, and put back any edits they had made to it.
+6. Read `git diff` and put their edits to Niko Table back, such as a trimmed `lib/data-table-features.ts`. Changes to only the comment at the top of a file mean nothing.
+7. Check the changelog for renames, then type-check and try the table in a browser.
 
 ## Bases
 
