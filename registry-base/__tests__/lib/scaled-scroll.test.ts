@@ -1,5 +1,5 @@
 import * as React from "react"
-import { act, renderHook } from "@testing-library/react"
+import { act, render, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
@@ -330,6 +330,33 @@ describe("useScaledScroll", () => {
       expect(hook.result.current.shift).toBe(0)
       expect(virtualizer.scrollOffset).toBe(el.scrollTop)
       expect(hook.result.current.options.getScrollElement()).toBe(el)
+    })
+
+    it("a render React throws away leaves the list on screen as it is", async () => {
+      const { el, virtualizer } = setup()
+      type Props = { enabled: boolean }
+      let shift = 0
+      const List = ({ enabled }: Props) => {
+        const scaled = useScaledScroll(el, { ...OPTIONS, enabled })
+        scaled.virtualizerRef.current = virtualizer
+        if (!enabled) React.use(new Promise(() => {})) // never commits
+        shift = scaled.shift
+        return null
+      }
+      const list = (props: Props) =>
+        React.createElement(
+          React.Suspense,
+          { fallback: null },
+          React.createElement(List, props),
+        )
+      const { rerender } = render(list({ enabled: true }))
+      const offset = virtualizer.scrollOffset
+      expect(offset).toBe(el.scrollTop + shift)
+      expect(shift).toBeGreaterThan(0)
+      await act(async () =>
+        React.startTransition(() => rerender(list({ enabled: false }))),
+      )
+      expect(virtualizer.scrollOffset).toBe(offset)
     })
 
     it("a late scrollend during the next wheel step does not write", () => {

@@ -156,8 +156,9 @@ export function useGeneratedOptions<TData extends RowData>(
       // `limitToFilteredRows` selects rows for option discovery; `dynamicCounts`
       // selects rows for count computation. Both exclude this column's own
       // filter. When both are true, compute once and reuse — was a double walk.
+      // Hidden counts are not computed: each count walks every source row.
       const filteredRowsExcl =
-        limitToFilteredRows || colDynamicCounts
+        limitToFilteredRows || (colShowCounts && colDynamicCounts)
           ? getFilteredRowsExcludingColumn(
               table,
               coreRows,
@@ -168,11 +169,11 @@ export function useGeneratedOptions<TData extends RowData>(
           : coreRows
       const optionSourceRows = limitToFilteredRows ? filteredRowsExcl : coreRows
       const countSourceRows = colDynamicCounts ? filteredRowsExcl : coreRows
-      const counts = countRowValues(countSourceRows, colId)
-      const available =
-        optionSourceRows === countSourceRows
-          ? counts
-          : countRowValues(optionSourceRows, colId)
+      const available = countRowValues(optionSourceRows, colId)
+      const counts =
+        !colShowCounts || optionSourceRows === countSourceRows
+          ? available
+          : countRowValues(countSourceRows, colId)
 
       // If we have static options with augment strategy, we use static options and only calculate counts
       if (meta.options && meta.options.length > 0 && colMerge === "augment") {

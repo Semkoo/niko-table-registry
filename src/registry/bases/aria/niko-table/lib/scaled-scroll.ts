@@ -155,13 +155,17 @@ export function useScaledScroll(
   // A ref, not state: a jump sets it right before the virtualizer's own scroll
   // listener renders, so that one render picks and places the rows.
   const shiftRef = React.useRef(0)
-  if (!enabled && shiftRef.current !== 0) {
-    // No longer scaled: list offsets are plain scrollTops again.
+  const shift = enabled ? shiftRef.current : 0
+  // No longer scaled: list offsets are plain scrollTops again. On commit, as
+  // React may throw a render away; before the virtualizer's own layout effect,
+  // which scrolls the new element to its offset.
+  React.useLayoutEffect(() => {
+    if (enabled || shiftRef.current === 0) return
     const virtualizer = virtualizerRef.current
     if (virtualizer?.scrollOffset) virtualizer.scrollOffset -= shiftRef.current
     shiftRef.current = 0
-  }
-  const shift = shiftRef.current
+    rerender()
+  }, [enabled])
   const renderedShiftRef = React.useRef(shift)
   React.useLayoutEffect(() => {
     renderedShiftRef.current = shift
