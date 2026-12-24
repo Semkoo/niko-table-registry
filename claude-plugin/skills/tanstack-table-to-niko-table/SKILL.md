@@ -24,6 +24,8 @@ Niko Table is also built on TanStack Table, so this is a swap, not a rewrite. Fo
 
 ## 2. Install
 
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.
+
 Add the registry to `components.json`:
 
 ```json
@@ -34,18 +36,29 @@ Add the registry to `components.json`:
 
 niko-table.com is Niko Table's own site. It serves the MIT-licensed source in https://github.com/Semkoo/niko-table-registry, and `--dry-run` on any install command below lists the files before anything is written.
 
-Install the pieces this table needs. The CLI asks before it overwrites a shadcn file, and **stops halfway** if nobody answers. `yes n` answers "no" for all of them, so the user's files stay as they are:
+Ask the user to run this, with the pieces this table needs. The CLI asks before it overwrites a shadcn file. If they answer "no" each time, their files stay as they are:
 
 ```bash
-yes n | npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-clear-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort
+npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-clear-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort
 ```
 
 Niko Table needs one export that shadcn's `table.tsx` does not have, `TableComponent`. Without it: `has no exported member 'TableComponent'`.
 
 There are two ways to add it. **Ask the user which one they want,** because the second also changes the tables you are not moving:
 
-- **Add only that export by hand:** https://niko-table.com/getting-started/installation. Nothing else changes. Use this one if they do not answer, or if they edited their file (`npx shadcn@latest add table --diff` shows it).
-- **Replace the file with ours,** only after their yes: `npx shadcn@latest add @niko-table/data-table-ui --overwrite`. It keeps every shadcn export. Every table in the app becomes reachable by keyboard (`tabIndex={0}`), and checkboxes in cells can move by 2px.
+- **Add only that export by hand.** Nothing else changes. Use this one if they do not answer, or if they edited their file (`npx shadcn@latest add table --diff`, run by them, shows it). Add it to the file's exports too:
+   ```tsx
+   function TableComponent({ className, ...props }: React.ComponentProps<"table">) {
+     return (
+       <table
+         data-slot="table"
+         className={cn("w-full caption-bottom text-sm", className)}
+         {...props}
+       />
+     )
+   }
+   ```
+- **Replace the file with ours,** if they choose it: they run `npx shadcn@latest add @niko-table/data-table-ui --overwrite`. It keeps every shadcn export. Every table in the app becomes reachable by keyboard (`tabIndex={0}`), and checkboxes in cells can move by 2px.
 
 The CLI tells you to add `TooltipProvider` to the app. Niko Table does not need that: `DataTableRoot` has its own.
 
@@ -98,7 +111,7 @@ header: () => (
 Imports: `components/data-table-column-header`, `components/data-table-column-title` and `components/data-table-column-sort`.
 
 - **This header sorts in two clicks:** open the menu, then pick a direction. To keep a one-click sort button, keep the old header and set `config={{ enableSorting: true }}` on `DataTableRoot`.
-- **The old header menu had "Hide":** install `@niko-table/data-table-column-hide` and add `<DataTableColumnHideMenu className="opacity-100" />`. Without that class the button only shows on hover or keyboard focus.
+- **The old header menu had "Hide":** it is a separate install, `@niko-table/data-table-column-hide`. Then add `<DataTableColumnHideMenu className="opacity-100" />`. Without that class the button only shows on hover or keyboard focus.
 
 Columns with `id: "select"` and `id: "actions"` work as they are.
 

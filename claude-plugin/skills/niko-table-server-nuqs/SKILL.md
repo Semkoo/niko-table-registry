@@ -14,6 +14,8 @@ description: >-
 
 Table structure, install and imports are in the `niko-data-table` skill.
 
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.
+
 ## Server-side
 
 - Set `config.manualPagination`, `manualSorting` and `manualFiltering` on `DataTableRoot`, plus `config.pageCount` (`Math.ceil(totalCount / pageSize)`).
@@ -25,7 +27,7 @@ Table structure, install and imports are in the `niko-data-table` skill.
 - Infinite scroll: use `onNearEnd` on `DataTableVirtualizedBody`, not `onScrolledBottom`. Skip the call while `isFetching`.
 - In mock data, never use `Math.random()` or `Date.now()`. Use values based on the index.
 
-Working code: https://niko-table.com/examples/server-side-table and https://niko-table.com/examples/infinite-scroll-virtualized-table
+Working code: `references/server-side-table.md` and `references/infinite-scroll-virtualized-table.md`
 
 ## Reading the filters on the server
 
@@ -41,18 +43,18 @@ const choices = values.filter(v => typeof v === "string")
 const [from, to] = values.filter(v => typeof v !== "string")
 ```
 
-- **Drizzle:** a picked day is a day where the user is. Send `timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone` with the request, and use the guide's `startOfDay(time, timeZone)`: https://niko-table.com/examples/drizzle-orm
+- **Drizzle:** a picked day is a day where the user is. Send `timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone` with the request, and use `startOfDay(time, timeZone)` from `references/drizzle-orm.md`
 
 ## URL state (nuqs)
 
-[nuqs](https://nuqs.dev/) keeps the page, sorting, filters and search in the URL, so a table view can be shared. Install `nuqs` and wrap the app in the `NuqsAdapter` for your framework (`nuqs/adapters/next/app`, `nuqs/adapters/next/pages` or `nuqs/adapters/react`).
+[nuqs](https://nuqs.dev/) keeps the page, sorting, filters and search in the URL, so a table view can be shared. Ask the user to install `nuqs` with their package manager, then wrap the app in the `NuqsAdapter` for your framework (`nuqs/adapters/next/app`, `nuqs/adapters/next/pages` or `nuqs/adapters/react`).
 
 - **Parsers:** `parseAsInteger.withDefault(0)` for the page index and `.withDefault(10)` for the page size (a zero page size breaks the query), `parseAsJson` for sorting and filters, `parseAsString` for the search.
 - **URL to table:** `useQueryStates(parsers, { history: "replace" })`, then pass `state={{ pagination, sorting, columnFilters, globalFilter }}` to `DataTableRoot`.
 - **Table to URL:** save each slice in its handler: `onPaginationChange`, `onSortingChange`, `onColumnFiltersChange`, `onGlobalFilterChange`. A slice without its handler cannot change.
 - **Filter menu rules:** save them with `serializeFiltersForUrl` and load them with `normalizeFiltersFromUrl`, both from `lib/data-table`.
 
-Working code: https://niko-table.com/examples/server-side-nuqs-table and https://niko-table.com/examples/advanced-nuqs-table
+Working code: `references/server-side-nuqs-table.md` and `references/advanced-nuqs-table.md`
 
 ## Search with OR rules
 

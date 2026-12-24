@@ -22,7 +22,9 @@ Five skills that teach Claude to build React data tables and editable data grids
 
 The plugin is text only: no scripts, no hooks, no MCP servers. It collects no data and sends none anywhere. The skills are instructions, and Claude asks for permission as usual before it runs a command.
 
-For your project, Claude runs the shadcn CLI (`npx shadcn`), which downloads the table's source code from niko-table.com, this project's own site. The same code is in the [GitHub repository](https://github.com/Semkoo/niko-table-registry). The skills tell Claude to ask you before it replaces a file you already have.
+**You install the table yourself.** Claude gives you the command and waits. It is the shadcn CLI (`npx shadcn`), which downloads the table's source code from niko-table.com, this project's own site. The same code is in the [GitHub repository](https://github.com/Semkoo/niko-table-registry). The CLI asks before it replaces a file you already have.
+
+The examples and guides Claude reads are in the plugin, in each skill's `references/` folder. Claude does not fetch them from the web.
 
 ## Tables in artifacts
 

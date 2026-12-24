@@ -15,8 +15,10 @@ This skill only routes. Read the one that matches the task:
 
 - **`niko-data-table`**: install, base choice (Base UI, Radix UI, React Aria, UI SDK), `DataTableRoot` structure, imports, columns, filters, row actions, drag-and-drop, grouping, virtualization, bundle size, updating an old copy (do this first when a table is slow).
 - **`niko-table-server-nuqs`**: server-side pagination, sorting and filtering, infinite scroll, Drizzle ORM, URL state with nuqs.
-- A table or grid in an artifact or a single-file HTML page needs a skill this plugin does not have: https://niko-table.com/getting-started/skills
+- This plugin does not cover tables in artifacts or single-file HTML pages. If the user wants one, tell them so.
 - **`niko-data-grid`**: `useDataGrid`, typed cell editors, validation, `useGridChanges`, server-backed grids.
 - **`tanstack-table-to-niko-table`**: moving an existing TanStack Table or shadcn data table to Niko Table.
 
-A task often needs two (for example a server-side table needs setup first). Docs: https://niko-table.com
+A task often needs two (for example a server-side table needs setup first). Docs, for the user: https://niko-table.com
+
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.

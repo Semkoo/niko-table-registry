@@ -14,7 +14,9 @@ description: >-
 
 A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports, base choice and updating an old copy are in the `niko-data-table` skill. Is a big grid slow? Check first that the copy is up to date.
 
-Install `@niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` to save edits.
+**The user runs the install commands, not you.** Installing downloads code into their project, so that step is theirs. Give them the command, say in one line what it does, and wait until they say it is done. This also holds for commands in the other Niko Table skills.
+
+Ask the user to run `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` to save edits. The registry has to be in `components.json` first: see "Installation" in `niko-data-table`.
 
 ```
 DataTableRoot data={grid.rows} getRowId={r => r.id}
@@ -27,7 +29,7 @@ DataTableRoot data={grid.rows} getRowId={r => r.id}
 
 - **Engine:** `useDataGrid({ columnIds, createEmptyRow, initialRows? })` holds the rows, focus, selection and undo. Cells are found by `{ rowId, columnId }`.
 - **Features:** nest them in `<DataGrid>`. A feature you do not nest stays out of the bundle.
-- **Start from:** https://niko-table.com/examples/basic-grid
+- **Start from:** `references/basic-grid.md`
 
 ## Cells and validation
 
@@ -60,7 +62,7 @@ cell: ctx => (
 ),
 ```
 
-More: https://niko-table.com/examples/validation-grid
+More: `references/validation-grid.md`
 
 ## Saving edits
 
@@ -69,7 +71,7 @@ More: https://niko-table.com/examples/validation-grid
 3. Call `changes.reconcile({ succeededIds, failedIds, sent })`. Passing `sent` keeps a cell that was edited during the save marked as unsaved.
 4. Failed rows stay unsaved. Highlight them with `changes.failedRowIds`.
 
-More: https://niko-table.com/examples/persistence-grid
+More: `references/persistence-grid.md`
 
 ## Server-side grid
 
@@ -77,4 +79,4 @@ More: https://niko-table.com/examples/persistence-grid
 - Raise `maxRows` in `useDataGrid` (default 200) above the number of rows you expect to load.
 - For each chunk, in this order: copy `changes.dirtyRowIds`, call `changes.reset(serverRows)`, then `grid.updateRows(prev => merged, { history: false })`.
 - `merged` keeps unsaved edits. For each id you copied, use the row from `prev` as a new object, `{ ...local }`. Leave out an id that is no longer in `prev`: it is an unsaved delete. Add unsaved new rows at the end.
-- Copy the merge code from https://niko-table.com/examples/server-side-grid
+- Copy the merge code from `references/server-side-grid.md`
