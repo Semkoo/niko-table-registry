@@ -12,5 +12,6 @@
   "keywords": ["data-table", "data-grid", "react", "shadcn", "tanstack-table"],
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://niko-table.com/getting-started/skills",
-  "supportUrl": "https://github.com/Semkoo/niko-table-registry/issues"
+  "supportUrl": "https://github.com/Semkoo/niko-table-registry/issues",
+  "privacyPolicyUrl": "https://niko-table.com/privacy-policy"
 }

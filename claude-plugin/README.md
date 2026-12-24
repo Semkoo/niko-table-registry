@@ -32,3 +32,4 @@ A sixth skill builds tables and grids in artifacts and single-file HTML pages. I
 
 - [Documentation and examples](https://niko-table.com)
 - [Report a problem](https://github.com/Semkoo/niko-table-registry/issues)
+- [Privacy policy](https://niko-table.com/privacy-policy#claude-plugin-and-agent-skills)
