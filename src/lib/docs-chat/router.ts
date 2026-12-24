@@ -66,8 +66,13 @@ const ARTIFACT_SKILL = "niko-table-artifacts"
 const ARTIFACT_WORDS = /\bartifacts?\b/i
 /** Its description also names every table part. */
 const MIGRATE_SKILL = "tanstack-table-to-niko-table"
-const MIGRATE_WORDS =
-  /\bmigrat(e|ing|ion)\b|\b(convert|move|switch|replace)\b.*\b(tanstack|react[- ]table|shadcn)\b/i
+const MIGRATE_VERBS = "(?:convert|move|port|replace|simplify|switch)"
+const OTHER_TABLE = "(?:tanstack|react[- ]table|shadcn)"
+/** The table itself must be what moves: "replace a cell in my shadcn grid" is an ordinary question. */
+const MIGRATE_WORDS = new RegExp(
+  `\\bmigrat(e|ing|ion)\\b|\\b${MIGRATE_VERBS} (?:(?:from|an?|the|this|my|our|existing|old|current) )*${OTHER_TABLE}\\b|\\b${MIGRATE_VERBS}\\b.*\\bfrom ${OTHER_TABLE}\\b`,
+  "i",
+)
 
 /** What the assistant says when a question is not about Niko Table. The model is not called. */
 export const REFUSAL =

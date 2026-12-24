@@ -31,6 +31,17 @@ describe("router: step A, skill selection", () => {
     ["use niko table in a claude artifact", "niko-table-artifacts"],
     ["migrate my tanstack table to niko table", "tanstack-table-to-niko-table"],
     ["replace my shadcn data table", "tanstack-table-to-niko-table"],
+    ["simplify my existing shadcn table", "tanstack-table-to-niko-table"],
+    ["port my TanStack table to Niko Table", "tanstack-table-to-niko-table"],
+    [
+      "move our orders table from TanStack Table to Niko Table",
+      "tanstack-table-to-niko-table",
+    ],
+    ["how do I replace a cell value in my shadcn grid?", "niko-data-grid"],
+    [
+      "how do I move a column in my shadcn table with nuqs?",
+      "niko-table-server-nuqs",
+    ],
     ["how do I move a column?", "niko-data-table"],
     ["how do I install it with radix", "niko-data-table"],
     ["hello", "niko-data-table"], // nothing matches: the default

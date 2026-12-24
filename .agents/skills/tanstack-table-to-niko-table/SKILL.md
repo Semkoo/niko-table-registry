@@ -18,7 +18,7 @@ Niko Table is also built on TanStack Table, so this is a swap, not a rewrite. Fo
 
 ## 1. Look before you change
 
-1. Find every table: `grep -rln "@tanstack/react-table" src`. Installing Niko Table upgrades TanStack Table to v9 for the **whole project**, so every v8 table in it is affected (step 3).
+1. Find every table, in the whole project: `git grep -l "@tanstack/react-table" -- "*.ts" "*.tsx" "*.js" "*.jsx"`. Installing Niko Table upgrades TanStack Table to v9 for the **whole project**, so every v8 table in it is affected (step 3).
 2. For the table you move, list what it does now: sorting, each filter, search and which columns it covers, page size, selection, hidden or pinned columns, row actions, extra text such as "2 of 5 rows selected". This list is your check in step 6.
 3. Start from a clean git state, so the user can go back.
 
@@ -62,7 +62,11 @@ import {
 ```
 
 - `useReactTable` becomes `useLegacyTable`, `ColumnDef<T>` becomes `LegacyColumnDef<T>`, `VisibilityState` becomes `ColumnVisibilityState`.
-- All `get*RowModel` functions come from `/legacy`.
+- `createColumnHelper<T>()` becomes `legacyCreateColumnHelper<T>()`. The types `Row<T>`, `Column<T, V>` and `Table<T>` become `LegacyRow<T>`, `LegacyColumn<T, V>` and `LegacyReactTable<T>` (the one that still has `getState()`). Look in the files next to the table too, such as its toolbar.
+- `sortingFn` on a column becomes `sortFn`. The old name is ignored, with no error.
+- Generic components need `<TData extends RowData>`. A generic table takes `columns: LegacyColumnDef<TData>[]`, without `TValue`.
+- `initialState.pagination` needs `pageIndex: 0` next to `pageSize`.
+- Names with "legacy" in them, and all `get*RowModel` functions, come from `@tanstack/react-table/legacy`. `RowData`, `flexRender` and the state types come from `@tanstack/react-table`.
 - Sorting changes here too: see "The sort order changed" in step 6.
 - TanStack calls this a temporary step, so tell the user which tables still use it.
 
