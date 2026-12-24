@@ -18,9 +18,9 @@ describe("router: step A, skill selection", () => {
   it.each([
     [
       "How do I make an editable spreadsheet grid with cell editors?",
-      "niko-grid-editor",
+      "niko-data-grid",
     ],
-    ["edit a cell and validate it in the grid", "niko-grid-editor"],
+    ["edit a cell and validate it in the grid", "niko-data-grid"],
     ["Set up server-side pagination with nuqs", "niko-table-server-nuqs"],
     [
       "sync filters to the URL so I can share the link",
@@ -51,7 +51,7 @@ describe("router: steps B and C, retrieval and prompt", () => {
   it("builds a prompt with the strict rules and the question last", () => {
     const { system, user } = router.route("Create an editable Niko Grid")
     expect(system).toContain(SYSTEM_RULES)
-    expect(system).toContain("RULES (niko-grid-editor)")
+    expect(system).toContain("RULES (niko-data-grid)")
     expect(user.endsWith("QUESTION: Create an editable Niko Grid")).toBe(true)
   })
 
@@ -287,10 +287,10 @@ it("reads the example's own page first, with its short snippet and install line"
 })
 
 it.each([
-  ["I need a spreadsheet", "niko-grid-editor"],
-  ["paste from excel", "niko-grid-editor"],
-  ["edit cell values", "niko-grid-editor"],
-  ["build a grid", "niko-grid-editor"],
+  ["I need a spreadsheet", "niko-data-grid"],
+  ["paste from excel", "niko-data-grid"],
+  ["edit cell values", "niko-data-grid"],
+  ["build a grid", "niko-data-grid"],
   ["Load the table data from a server", "niko-table-server-nuqs"],
   ["how do I pin a column?", "niko-table-setup"],
 ])("picks the skill: %s", (q, skill) => {

@@ -81,7 +81,7 @@ describe("ai-bundle", () => {
       expect.arrayContaining([
         "niko-table-setup",
         "niko-table-server-nuqs",
-        "niko-grid-editor",
+        "niko-data-grid",
       ]),
     )
     expect(bundle.docs.length).toBeGreaterThan(100)

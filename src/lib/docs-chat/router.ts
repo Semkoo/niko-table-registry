@@ -54,7 +54,7 @@ export const BUDGET = {
 const SUMMARY_CHARS = 700
 const MIN_EXAMPLE_SCORE = 15
 const DEFAULT_SKILL = "niko-table-setup"
-const GRID_SKILL = "niko-grid-editor"
+const GRID_SKILL = "niko-data-grid"
 /** Words that only fit the editable grid. Word search alone sends "I need a spreadsheet" to another skill. */
 const GRID_WORDS =
   /\b(spreadsheets?|excel|google sheets?|grids?|cells?|clipboard|paste|fill handle|undo|redo)\b/i

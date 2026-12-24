@@ -65,7 +65,7 @@ Everything is already in `src/components/niko-table/`: there is nothing to insta
 | Editable cells, like a sheet      | `useDataGrid`, `DataGrid`, `GridTextCell`                                                  | `examples/grid-basic.tsx`           |
 | Date, select, number cells        | `GridDateCell`, `GridSelectCell`, `GridNumberCell`                                         | `examples/grid-cell-types.tsx`      |
 
-Read the matching file in the project's `examples/` folder first and copy its shape. More guidance, if installed: `niko-table-setup` and `niko-grid-editor` (skip their install steps here).
+Read the matching file in the project's `examples/` folder first and copy its shape. More guidance, if installed: `niko-table-setup` and `niko-data-grid` (skip their install steps here).
 
 ## Export
 
