@@ -72,12 +72,14 @@ export function TableSearchFilter<TData extends RowData>({
   React.useEffect(() => stopWaiting, [])
 
   // The table has a new search: show it, also when it was set elsewhere (the
-  // URL, a reset button). Not when it is our last one and a letter came since.
+  // URL, a reset button). Not when it is our last one and a letter came since,
+  // unless the owner now controls the box: what waits is no longer ours to send.
   React.useEffect(() => {
-    if (timerRef.current && tableValue === sentRef.current) return
+    if (!isControlled && timerRef.current && tableValue === sentRef.current)
+      return
     stopWaiting()
     setTyped(null)
-  }, [tableValue])
+  }, [tableValue, isControlled])
 
   const search = (text: string) => {
     stopWaiting()

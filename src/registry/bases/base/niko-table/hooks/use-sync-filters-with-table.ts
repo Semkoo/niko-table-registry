@@ -51,6 +51,13 @@ const RANGE_VARIANTS: readonly string[] = [
 ]
 
 /**
+ * The `filterId` of a pick made outside the menu, such as in a column header:
+ * the next pick on that column replaces it, and never a rule from the menu.
+ * `TableFacetedFilter` stores its picks with it too.
+ */
+const pickId = (columnId: string) => `faceted-${columnId}`
+
+/**
  * One `columnFilters` entry as a filter row. Filter menu, inline and faceted
  * filters store a row already; the slider and date picker store a bare
  * `[min, max]`, `[from, to]` or timestamp, which becomes an "is between" or
@@ -83,14 +90,14 @@ function columnFilterToRow<TData extends RowData>(
   // No rule says "these dates or no date set".
   if (DATE_VARIANTS.includes(variant) && values.some(isDateChoice))
     return undefined
+  const pick = { id, variant, filterId: pickId(id) }
   return values.length === 2
     ? {
-        id,
-        variant,
+        ...pick,
         operator: FILTER_OPERATORS.BETWEEN,
         value: values.map(toText),
       }
-    : { id, variant, operator: FILTER_OPERATORS.EQ, value: toText(values[0]) }
+    : { ...pick, operator: FILTER_OPERATORS.EQ, value: toText(values[0]) }
 }
 
 /**
@@ -111,26 +118,34 @@ function addToEveryGroup<TData extends RowData>(
   const keyOf = ({ id, operator, value }: ExtendedColumnFilter<TData>) =>
     JSON.stringify([id, operator, value])
   const addedIds = new Set<string>(added.map(filter => filter.id))
-  // A row every group has is one filter on the whole table, such as an earlier
-  // pick in the same column header: the new pick takes its place.
+  // `startsWith`: rows split or repeated across groups get a longer id.
+  const isEarlierPick = (row: ExtendedColumnFilter<TData>) =>
+    addedIds.has(row.id) && row.filterId.startsWith(pickId(row.id))
+  // An earlier pick that is still in every group: the new one takes its place.
   const replaced = new Set(
     groups[0]!
-      .filter(row => addedIds.has(row.id))
+      .filter(isEarlierPick)
       .map(keyOf)
-      .filter(key => groups.every(group => group.some(r => keyOf(r) === key))),
+      .filter(key =>
+        groups.every(group =>
+          group.some(row => isEarlierPick(row) && keyOf(row) === key),
+        ),
+      ),
   )
+  const picks = added.map(row => ({ ...row, filterId: pickId(row.id) }))
   const seen = new Set<string>()
   return groups.flatMap((group, groupIndex) =>
-    [...group.filter(row => !replaced.has(keyOf(row))), ...added].map(
-      (row, index) => {
-        let { filterId } = row
-        while (seen.has(filterId)) filterId += "~"
-        seen.add(filterId)
-        const joinOperator =
-          index === 0 && groupIndex > 0 ? JOIN_OPERATORS.OR : JOIN_OPERATORS.AND
-        return { ...row, filterId, joinOperator }
-      },
-    ),
+    [
+      ...group.filter(row => !(isEarlierPick(row) && replaced.has(keyOf(row)))),
+      ...picks,
+    ].map((row, index) => {
+      let { filterId } = row
+      while (seen.has(filterId)) filterId += "~"
+      seen.add(filterId)
+      const joinOperator =
+        index === 0 && groupIndex > 0 ? JOIN_OPERATORS.OR : JOIN_OPERATORS.AND
+      return { ...row, filterId, joinOperator }
+    }),
   )
 }
 

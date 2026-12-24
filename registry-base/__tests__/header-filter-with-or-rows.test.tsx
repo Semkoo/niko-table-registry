@@ -2,7 +2,7 @@
  * A column header filter set while the filter menu holds OR rows applies on
  * top of them, and shows in the menu. It used to be dropped.
  */
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { act, cleanup, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it } from "vitest"
@@ -16,7 +16,10 @@ import { useDataTable } from "@/components/niko-table/core/data-table-context"
 import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
 import { DataTableColumnFacetedFilterMenu } from "@/components/niko-table/components/data-table-column-faceted-filter"
 import { DataTableFilterMenu } from "@/components/niko-table/components/data-table-filter-menu"
-import { filtersFromTable } from "@/components/niko-table/hooks/use-sync-filters-with-table"
+import {
+  filtersFromTable,
+  useSyncFiltersWithTable,
+} from "@/components/niko-table/hooks/use-sync-filters-with-table"
 import type {
   DataTableColumnDef,
   ExtendedColumnFilter,
@@ -143,5 +146,69 @@ describe("a column header filter on top of OR rows", () => {
     )
     expect(names()).toBe("c")
     expect(filters()).toHaveLength(4)
+  })
+})
+
+/** Two rules on one column share the place of OR rows: `globalFilter` (#534). */
+describe("a header range next to the menu's rules on the same column", () => {
+  let table!: Table
+  let setRules!: (rules: ExtendedColumnFilter<Row>[]) => void
+  let rules: ExtendedColumnFilter<Row>[]
+
+  function Menu() {
+    const context = useDataTable<Row>()
+    const [filters, setFilters] = useState<ExtendedColumnFilter<Row>[]>([])
+    useSyncFiltersWithTable(context.table, filters, false, setFilters)
+    useEffect(() => {
+      table = context.table
+      setRules = setFilters
+      rules = filters
+    }, [context.table, filters])
+    return null
+  }
+  const rule = (
+    operator: "gt" | "lt",
+    value: string,
+  ): ExtendedColumnFilter<Row> => ({
+    ...nIs(value, "and"),
+    operator,
+    filterId: `${operator}${value}`,
+  })
+  const setHeader = (range: [number, number]) =>
+    act(async () => table.getColumn("n")?.setFilterValue(range))
+
+  async function renderMenu() {
+    await act(async () => {
+      render(
+        <DataTableRoot data={data} columns={columns}>
+          <Menu />
+          <DataTable>
+            <DataTableHeader />
+            <DataTableBody />
+          </DataTable>
+        </DataTableRoot>,
+      )
+    })
+  }
+
+  it("keeps the rules, and replaces only its own last range", async () => {
+    await renderMenu()
+    await act(async () => setRules([rule("gt", "2"), rule("lt", "10")]))
+    expect(names()).toBe("bd")
+    await setHeader([0, 6])
+    expect(names()).toBe("d")
+    await setHeader([0, 9])
+    expect(names()).toBe("bd")
+    expect(rules).toHaveLength(3)
+  })
+
+  it("replaces a range that was there before the rules", async () => {
+    await renderMenu()
+    await setHeader([0, 6])
+    await act(async () => setRules([...rules, rule("gt", "2")]))
+    expect(names()).toBe("d")
+    await setHeader([0, 9])
+    expect(names()).toBe("bd")
+    expect(rules).toHaveLength(2)
   })
 })

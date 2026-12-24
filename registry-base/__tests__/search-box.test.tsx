@@ -121,3 +121,23 @@ test("does nothing after it is gone", () => {
   wait(300)
   expect(onChange).not.toHaveBeenCalled()
 })
+
+test("drops a waiting search when its owner takes over", () => {
+  const onChange = vi.fn()
+  const table = (value?: string) => (
+    <DataTableRoot data={data} columns={columns} getRowId={row => row.id}>
+      <DataTableSearchFilter
+        debounceMs={300}
+        onChange={onChange}
+        value={value}
+      />
+      <Rows />
+    </DataTableRoot>
+  )
+  const { rerender } = render(table())
+  type("a")
+  rerender(table("b"))
+  wait(300)
+  expect(onChange).not.toHaveBeenCalled()
+  expect(rows()).toBe("Ada,Abe,Bob")
+})
