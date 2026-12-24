@@ -6,217 +6,29 @@ description: >-
   choosing Base UI vs Radix UI vs React Aria vs UI SDK, DataTableRoot structure,
   direct file imports, column definitions and meta, search, faceted and advanced
   filters, column menus, row or column drag-and-drop, grouping, virtualization,
-  row expansion, tree tables, row selection, styling tokens. Not for server-side
+  row expansion, tree tables, row selection, row action menus, bundle size,
+  styling tokens. Not for server-side
   data, URL state or the editable grid; those have their own skills.
 ---
 
 # Niko Table Setup and Composition
 
-Related skills: `niko-table-server-nuqs` (server-side data, URL state) and `niko-grid-editor` (editable grid). Use them instead of guessing those parts.
+- Build tables from small nested pieces inside `DataTableRoot`. Each piece reads the table from context.
+- Import every piece from its own file. There are no barrel (`index.ts`) files.
+- Nest custom UI as children, such as your own filter button. Pieces have no `trigger` prop.
+- Most features turn on by themselves when you render their piece (`DataTablePagination` turns on paging).
+- For a vague request, start from the minimal table below. Copy more from https://niko-table.com/examples.
+- Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-grid-editor`.
+- If the project already uses another table library, stay with it.
 
-A skill for building and configuring data tables with Niko Table: structure, filters (search, faceted, advanced), column menus, DnD, server-side patterns, and the editable Data Grid.
-
-At a high level:
-
-- **New table**: DataTableRoot → ToolbarSection (optional) → DataTable → Header + Body (Skeleton, EmptyBody) → Pagination. Use direct file imports only (no barrel exports). Install `@niko-table/data-table` for the owner; à-la-carte controls depend on `@niko-table/data-table-core` (context + structure, no Root) when you own the TanStack instance.
-- **Adding filters**: Toolbar = DataTableSearchFilter, DataTableFacetedFilter, DataTableFilterMenu. Column headers = DataTableColumnFacetedFilterMenu, DataTableColumnSliderFilterMenu, DataTableColumnDateFilterMenu. Set column `meta` (variant, options, etc.). Columns with data are filterable; set `enableColumnFilter: false` to leave one out.
-- **Row/column DnD**: Row DnD needs `getRowId`, DataTableRowDndProvider outside DataTable; don’t combine row DnD with sorting/filtering. Column DnD is safe with everything.
-- **Grouping**: Mount `DataTableColumnGroupOptions` in `DataTableColumnActions` (or `config.enableGrouping`). Use `aggregationFn` / `aggregatedCell` for rollups and `getGroupingValue` for buckets (e.g. month). Don’t combine with row DnD or with tree `getSubRows` — tree = nested data; grouping = flat rows bucketed by column. See Grouping Table / Tree Table on niko-table.com.
-- **Large lists:** Use `DataTableVirtualizedBody` (from `core/data-table-virtualized-structure`) instead of `DataTableBody` for 10k+ rows; same children (Skeleton, EmptyBody). See Virtualization Table example.
-- **Sidebar:** Use `DataTableAside` (and trigger) for a detail panel next to the table. See Aside Table example.
-
-Your job when using this skill is to figure out where the user is — new table, adding filters/DnD/grouping, fixing imports, wiring server-side, URL state (nuqs), row expansion, tree table, row selection, or editable Data Grid — and give them the right structure, imports, and patterns. If they’re vague (“I want a table”), suggest the minimal template and point to niko-table.com for examples. If they already have a table and want faceted filters or the advanced filter menu, jump to the Filtering section. If they want spreadsheet editing, go to Data Grid. Stay flexible: some users want copy-paste snippets; others want to understand the two-layer (DataTable* vs Table*) pattern.
-
-Full docs and examples: **https://niko-table.com**. Registry: `https://niko-table.com/r/{style}/{name}.json` in `components.json` under `registries["@niko-table"]`.
-
-## Where to import shadcn components from
-
-- Import from `@/components/ui/<name>`, on every base. Niko Table's own source and its examples do the same.
-- Updating: Base UI and Radix can update one item at a time (except the filter menu and inline filter: update them together with `data-table`). React Aria and UI SDK must reinstall all Niko Table items together.
-
-## Quick Reference
-
-- **Docs and examples**: https://niko-table.com (installation, examples, API overview)
-- **Registry URL**: `https://niko-table.com/r/{style}/{name}.json` — add to `components.json` under `registries["@niko-table"]`
-- **Styles**: Base UI (`base-*`, the default), Radix UI (`new-york`, `radix-*`), React Aria (`aria-*`), UI SDK (`ui-sdk-*`, experimental). shadcn's old `default` style is not supported: set `"style": "new-york"` and run `npx shadcn@latest add button select dropdown-menu --overwrite`.
-
-## Communicating with the user
-
-Users may be new to Niko Table or to the shadcn/TanStack stack. When in doubt, briefly explain why direct imports matter (tree-shaking, no barrel files) and why `getRowId` is needed for row DnD. Mention that most DataTableRoot config is auto-detected from the components they use, so they only need to pass `config` when overriding or for manual/server-side. For deep reference (all add-ons, full API), point to niko-table.com.
-
-**When not to use:** If the project clearly uses another table library (e.g. AG Grid, MUI Data Grid, TanStack Table without this registry), don’t force Niko Table — suggest the appropriate pattern for their stack.
-
-## Table Structure
-
-All table UI must live inside `DataTableRoot`. Recommended composition:
-
-```
-DataTableRoot (required)
-  → DataTableToolbarSection (optional: search, filters, view menu)
-  → DataTable
-      → DataTableHeader
-      → DataTableBody
-          → DataTableSkeleton   (when loading)
-          → DataTableEmptyBody  (when no data)
-  → DataTablePagination (optional)
-```
-
-**Optional:** Wrap the table (or DataTableRoot) in `DataTableErrorBoundary` from `@/components/niko-table/core/data-table-error-boundary` so render errors show a fallback UI instead of breaking the page.
-
-## Imports — No Barrel Exports
-
-Use **direct file paths only**. Do not use `index.ts` re-exports for core, components, or filters.
-
-| Purpose           | Import path                                                                                                                |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Root & table      | `@/components/niko-table/core/data-table-root`, `@/components/niko-table/core/data-table`                                  |
-| Structure         | `@/components/niko-table/core/data-table-structure` (Header, Body, Skeleton, EmptyBody)                                    |
-| Toolbar / filters | `@/components/niko-table/components/data-table-toolbar-section`, `data-table-search-filter`, `data-table-pagination`, etc. |
-| Types             | `@/components/niko-table/types` (e.g. `DataTableColumnDef`)                                                                |
-
-Examples:
-
-```ts
-import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
-import { DataTable } from "@/components/niko-table/core/data-table"
-import {
-  DataTableHeader,
-  DataTableBody,
-  DataTableSkeleton,
-  DataTableEmptyBody,
-} from "@/components/niko-table/core/data-table-structure"
-import { DataTableToolbarSection } from "@/components/niko-table/components/data-table-toolbar-section"
-import { DataTableSearchFilter } from "@/components/niko-table/components/data-table-search-filter"
-import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
-import type { DataTableColumnDef } from "@/components/niko-table/types"
-```
-
-## Two-Layer Component Pattern
-
-- **Components** (`DataTable*`): Context-aware; use `useDataTable()` internally. Import from `components/`. Prefer these for normal usage (no `table` prop).
-- **Filters** (`Table*`): Accept `table` prop; import from `filters/`. Use when building custom components or managing the table instance yourself.
-
-Use `DataTable*` components from their direct paths (e.g. `data-table-pagination`) for context-based usage; use `Table*` from filters when you need the low-level API.
-
-## Column Definitions
-
-- Type: `DataTableColumnDef<TData>[]` from `@/components/niko-table/types`.
-- Use `accessorKey` and `header`. For sortable/filterable columns, use `DataTableColumnHeader`, `DataTableColumnTitle`, and `DataTableColumnSortMenu` (and column filter menus as needed).
-- **meta** for filter config: `label`, `placeholder`, `variant` (`text`, `number`, `range`, `date`, `dateRange`, `select`, `multiSelect`, `boolean`), `options` (static `{ label, value }[]`), `autoOptions` (generate from data), `unit` (e.g. `"$"` for range), `showCounts`, `dynamicCounts`, `mergeStrategy` (`"preserve"` | `"augment"` | `"replace"` for options). Set `enableColumnFilter: false` to leave a column out of the filters.
-
-## Filtering
-
-### Toolbar filters (inside DataTableToolbarSection)
-
-- **Global search**: `DataTableSearchFilter` — single search input; no column meta required.
-- **Advanced (rule-based)**: `DataTableFilterMenu` — command-palette style; add multiple filter rules with AND/OR. Column `meta.variant` (e.g. `text`, `select`, `range`, `date`) determines filter type. Install `@niko-table/data-table-filter-menu` and optionally `checkbox` from Shadcn for multi-select.
-- **Faceted (inline)**: `DataTableFacetedFilter` — one filter per column; shows options with counts. Use `accessorKey` to tie to a column; options come from column `meta.options` or `meta.autoOptions`. Use `multiple` for multi-select. `limitToFilteredRows` restricts options to current result set.
-- **Plain language (AI, experimental, installed separately; suggest it only when the user asks for it)**: `DataTableFilterPrompt` with `TableFilterPromptInput`, `TableFilterPromptSetup`, `TableFilterPromptStatus` inside. Pass `models`, created outside the component: `builtInModel()` (Chrome), `webLlmModel()` (opt-in download, separate item `data-table-filter-prompt-web-llm`) or `chatApiModel({ url })` (Ollama, or your own route that adds the API key; never put a key in the browser). It relies on column `meta.label`, `variant` and `options`.
-- **Other toolbar**: `DataTableSliderFilter`, `DataTableDateFilter` for range/date in toolbar; `DataTableClearFilter` to clear all filters.
-
-### Column-level filter menus (in header)
-
-Render inside the column `header` next to `DataTableColumnTitle` and `DataTableColumnSortMenu`:
-
-- **Faceted**: `DataTableColumnFacetedFilterMenu` — select/multi-select with counts. Column needs `meta.options` or `meta.autoOptions`; optional `meta.showCounts`, `meta.dynamicCounts`, `meta.mergeStrategy`. Use `FILTER_VARIANTS.TEXT` (or `.NUMBER`, `.DATE`) on `DataTableColumnSortMenu` when needed.
-- **Slider (range)**: `DataTableColumnSliderFilterMenu` — numeric range; column `meta.variant: "range"`, optional `meta.unit`.
-- **Date**: `DataTableColumnDateFilterMenu` — date or date-range; column `meta.variant: "date"` or `"dateRange"`.
-
-Example column with faceted + sort:
-
-```tsx
-import { DataTableColumnHeader } from "@/components/niko-table/components/data-table-column-header"
-import { DataTableColumnTitle } from "@/components/niko-table/components/data-table-column-title"
-import { DataTableColumnSortMenu } from "@/components/niko-table/components/data-table-column-sort"
-import { DataTableColumnFacetedFilterMenu } from "@/components/niko-table/components/data-table-column-faceted-filter"
-import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
-
-{
-  accessorKey: "category",
-  header: () => (
-    <DataTableColumnHeader>
-      <DataTableColumnTitle />
-      <DataTableColumnSortMenu variant={FILTER_VARIANTS.TEXT} />
-      <DataTableColumnFacetedFilterMenu multiple limitToFilteredRows={false} />
-    </DataTableColumnHeader>
-  ),
-  meta: {
-    label: "Category",
-    options: categoryOptions,
-    mergeStrategy: "augment",
-    dynamicCounts: true,
-    showCounts: true,
-  },
-  enableColumnFilter: true,
-}
-```
-
-Example toolbar with search + faceted + advanced + clear:
-
-```tsx
-<DataTableToolbarSection>
-  <DataTableSearchFilter placeholder="Search..." />
-  <DataTableFacetedFilter accessorKey="category" title="Category" options={categoryOptions} multiple />
-  <DataTableFacetedFilter accessorKey="brand" limitToFilteredRows />
-  <DataTableFilterMenu autoOptions dynamicCounts showCounts mergeStrategy="augment" />
-  <DataTableViewMenu />
-  <DataTableClearFilter />
-</DataTableToolbarSection>
-```
-
-Add-ons: `data-table-search-filter`, `data-table-filter-menu`, `data-table-faceted-filter`, `data-table-clear-filter`, `data-table-slider-filter`, `data-table-date-filter`, `data-table-column-faceted-filter`, `data-table-column-slider-filter`, `data-table-column-date-filter`. Full list at niko-table.com.
-
-## DataTableRoot Config and State
-
-**Most config is auto-detected** from the components you render: e.g. `DataTablePagination` enables pagination, `DataTableSearchFilter` / `DataTableFilterMenu` / `DataTableFacetedFilter` / column filter menus enable filtering, `DataTableColumnHeader` / `DataTableColumnSortMenu` enable sorting, `DataTableSelectionBar` enables row selection. You only need to pass `config` when overriding defaults or for features that aren’t declared by a child (e.g. server-side or manual modes).
-
-- **config** (override when needed): `manualPagination`, `manualSorting`, `manualFiltering`, `pageCount`, `initialPageSize`, `initialPageIndex`, `autoResetPageIndex`, `autoResetExpanded`, or to turn off a feature. Full list: `enablePagination`, `enableSorting`, `enableFilters`, `enableRowSelection`, `enableExpanding`, etc.
-- **state**: Optional controlled `state` plus `onPaginationChange`, `onSortingChange`, `onColumnFiltersChange`, `onColumnVisibilityChange`, `onRowSelectionChange`, `onExpandedChange`, `onRowSelection`.
-- **getRowId**: Optional `(row, index) => string`. Use stable unique IDs (e.g. `(row) => row.id`) when using row DnD, row selection, or expansion — default index-based IDs break after reorder.
-- **Loading**: Set `isLoading` on `DataTableRoot`; render `DataTableSkeleton` and `DataTableEmptyBody` inside `DataTableBody`.
-
-## Installation (for projects without Niko Table)
-
-1. **Prerequisites**: React project, Shadcn UI, TailwindCSS, TypeScript.
-2. **Client components**: Table components use React state and hooks; add `"use client"` at the top of any file that renders `DataTableRoot` or Niko Table components (required in Next.js App Router and similar).
-3. **Registry**: In `components.json`, add:
-   ```json
-   "registries": {
-     "@niko-table": "https://niko-table.com/r/{style}/{name}.json"
-   }
-   ```
-4. **Core**: `shadcn@latest add @niko-table/data-table` (pulls `data-table-core` + `data-table-ui` + Root/chrome; installs/updates `components/ui/table.tsx` with `TableComponent` and a keyboard-focusable scroll container). For controls-only / own TanStack instance: install the control items — they resolve `data-table-core` (which brings `data-table-ui` / `table.tsx`; the CLI asks before replacing yours) without `DataTableRoot`.
-5. **Add-ons** (examples): `@niko-table/data-table-pagination`, `@niko-table/data-table-search-filter`, `@niko-table/data-table-view-menu`, `@niko-table/data-table-sort-menu`, `@niko-table/data-table-filter-menu`, plus column-level filter/sort components as needed. Match names from the registry at niko-table.com.
-
-## Drag and Drop
-
-- **Row DnD**: Do **not** combine with sorting or filtering (data order conflicts). **Requires `getRowId={(row) => row.id}`** (or similar stable ID) — index-based IDs break after reorder. Wrap with `DataTableRowDndProvider` **outside** `<DataTable>` (DnD context uses divs that cannot live inside `<table>`). Use `DataTableDndBody` and `DataTableRowDragHandle` inside. Add a drag-handle column with `cell: ({ row }) => <DataTableRowDragHandle rowId={row.id} />`.
-- **Column DnD**: Safe to combine with other features. Use `DataTableColumnDndProvider`, `DataTableDraggableHeader`, `DataTableDragAlongCell`, and the corresponding core structure components (including virtualized variants when needed).
-
-## Styling
-
-Use semantic color tokens (e.g. `bg-success`, `text-destructive`) instead of hardcoded Tailwind colors.
-
-## Pitfalls to Avoid
-
-- **No barrel imports**: Do not import from `@/components/niko-table` or `.../core` or `.../components` without the full path to the file (e.g. `.../core/data-table-root`).
-- **Row DnD without getRowId**: Row drag-and-drop requires stable row IDs; pass `getRowId={(row) => row.id}` (or your ID field). Omitting it or using index causes wrong behavior after reorder.
-- **Row DnD with sorting/filtering**: Do not enable row reorder and sort/filter together; data order becomes ambiguous.
-- **DataTableRowDndProvider inside &lt;table&gt;**: The provider must wrap the whole `DataTable` from outside; its markup cannot go inside `<table>`.
-
-## Minimal Table Template
+## Minimal table
 
 ```tsx
 "use client"
 
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
 import { DataTable } from "@/components/niko-table/core/data-table"
-import {
-  DataTableHeader,
-  DataTableBody,
-  DataTableSkeleton,
-  DataTableEmptyBody,
-} from "@/components/niko-table/core/data-table-structure"
+import { DataTableHeader, DataTableBody, DataTableSkeleton, DataTableEmptyBody } from "@/components/niko-table/core/data-table-structure"
 import { DataTableToolbarSection } from "@/components/niko-table/components/data-table-toolbar-section"
 import { DataTableSearchFilter } from "@/components/niko-table/components/data-table-search-filter"
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
@@ -231,9 +43,9 @@ const columns: DataTableColumnDef<User>[] = [
 
 export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: boolean }) {
   return (
-    <DataTableRoot data={data} columns={columns} isLoading={isLoading}>
+    <DataTableRoot data={data} columns={columns} getRowId={row => row.id} isLoading={isLoading}>
       <DataTableToolbarSection>
-        <DataTableSearchFilter placeholder="Search..." />
+        <DataTableSearchFilter placeholder="Search users..." />
       </DataTableToolbarSection>
       <DataTable>
         <DataTableHeader />
@@ -248,9 +60,193 @@ export function UsersTable({ data, isLoading }: { data: User[]; isLoading?: bool
 }
 ```
 
-## Where to Learn More
+## Installation
 
-- **Online**: https://niko-table.com — installation, examples, component overview, API. Table examples: Simple / Basic / Faceted / Advanced / Nuqs / Server-Side / Server-Side Nuqs / Infinite Scroll / Row DnD / Column DnD / Virtualization / Aside; the Drizzle ORM guide (with a live mocked demo that shows the generated SQL) implements the server-side wire contract. Data Grid examples: Basic Grid, Cell Types, Validation, Dynamic Columns, Persistence, Server Side. For resilience: DataTableErrorBoundary (core/data-table-error-boundary).
-- **Skills (AI)**: https://niko-table.com/getting-started/skills — how to install and use this skill.
-- **Docs guidelines**: https://niko-table.com/contributing/documentation-guidelines
-- **In-repo** (when working in niko-table-registry): `src/content/docs/` — e.g. `getting-started/installation.mdx`, `niko-table/overview/`, `data-grid/overview/`, `examples/*-table.mdx`, `examples/*-grid.mdx`.
+1. Set up shadcn/ui with Tailwind and TypeScript.
+2. Add the registry to `components.json`. `{style}` picks the build for your base.
+   ```json
+   "registries": {
+     "@niko-table": "https://niko-table.com/r/{style}/{name}.json"
+   }
+   ```
+3. Install the table: `npx shadcn@latest add @niko-table/data-table`.
+4. Add only the pieces you use, such as `@niko-table/data-table-pagination` or `@niko-table/data-table-search-filter`. All names: https://niko-table.com/getting-started/components
+5. Put `"use client"` at the top of files that render the table (Next.js App Router).
+
+- **Updating on Base UI or Radix:** one item at a time. Update the filter menu or inline filter together with `data-table`.
+- **Updating on React Aria or UI SDK:** reinstall all Niko Table items in one command.
+- **You own the TanStack instance:** install the control items without `data-table`, and wrap them in `DataTableProvider`.
+- **shadcn's old `default` style** is not supported. Fix: https://niko-table.com/getting-started/installation#prerequisites
+
+## Bases
+
+The `style` in `components.json` tells you the base. On every base, import shadcn components from `@/components/ui/<name>`, and write your own code with that base's props:
+
+| Base                              | Menu trigger                         | Checkbox, some rows selected |
+| --------------------------------- | ------------------------------------ | ---------------------------- |
+| Base UI (`base-*`, default)       | `render={<Button />}`                | `indeterminate`              |
+| Radix (`new-york`, `radix-*`)     | `asChild`                            | `checked="indeterminate"`    |
+| React Aria (`aria-*`)             | `Button` and menu inside the trigger | `isIndeterminate`            |
+| UI SDK (`ui-sdk-*`, experimental) | `render={<Button />}`                | `checked="indeterminate"`    |
+
+React Aria also uses `isSelected` on checkboxes, `onPress` on buttons, `onAction` on menu items and `placement` on popups. The examples on niko-table.com show code for each base.
+
+## Imports and layers
+
+- `DataTable*` pieces (`components/`, `core/`) read the table from context. Use these.
+- `Table*` pieces (`filters/`) take a `table` prop. Use them to build your own controls.
+- Header, body, skeleton and empty body: `core/data-table-structure`. Types: `types`.
+- One piece per file: `DataTableFilterMenu` is in `components/data-table-filter-menu`.
+- Column menus: `components/data-table-column-sort`, `data-table-column-faceted-filter`, `data-table-column-slider-filter-options`, `data-table-column-date-filter-options`.
+
+## Columns
+
+- Use `DataTableColumnDef<T>[]` for plain or dynamic columns.
+- Use the helper for a typed `getValue()`. Pass its columns on as `DataTableColumns<T>`:
+
+```tsx
+import { createDataTableColumnHelper } from "@/components/niko-table/lib/data-table-features"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type Product = { id: string; name: string; price: number }
+
+const columnHelper = createDataTableColumnHelper<Product>()
+
+export const columns: DataTableColumns<Product> = [
+  columnHelper.accessor("name", { header: "Name" }),
+  columnHelper.accessor("price", {
+    header: "Price",
+    cell: ({ getValue }) => getValue().toFixed(2),
+  }),
+]
+```
+
+- **Types with the features filled in** (from `types`): `DataTableHeaderContext`, `DataTableCellContext`, `DataTableFilterFn`, `DataTableInitialState`.
+- **Custom sort:** `sortFn`. TanStack Table v9 ignores the old name `sortingFn` without an error. More renames: https://niko-table.com/niko-table/introduction#upgrading-an-existing-install
+- **Keep a column out of the search:** `enableGlobalFilter: false`.
+- **Keep a column out of filters and search:** `enableColumnFilter: false`.
+- **`meta` sets up the filters:**
+  - `label`, `placeholder`, `unit` (such as `"$"`), and `description` (help text inside the slider filter).
+  - `variant`: `text`, `number`, `range`, `date`, `dateRange`, `select`, `multiSelect` or `boolean`.
+  - `options`: your own `{ label, value }[]`. Without them, options come from the data.
+  - `mergeStrategy`: `preserve` keeps your options, `augment` adds counts to them, `replace` uses the data's.
+
+## Filtering
+
+Toolbar pieces, inside `DataTableToolbarSection`:
+
+- `DataTableSearchFilter`: one search box for all columns.
+- `<DataTableFacetedFilter accessorKey="brand" multiple />`: pick from a column's values. `multiple` means "is any of".
+- `DataTableSliderFilter` and `DataTableDateFilter`: a number range, and a day or date range.
+- `DataTableFilterMenu`: the user builds rules with AND and OR. `DataTableInlineFilter` shows the rules in the toolbar.
+- `DataTableClearFilter`: clears every filter.
+- `DataTableFilterPrompt` (AI, experimental, separate install): suggest it only when the user asks for filters in plain language. Never put an API key in the browser. https://niko-table.com/examples/filter-prompt-table
+
+In a column header:
+
+```tsx
+header: () => (
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnSortMenu />
+    <DataTableColumnFacetedFilterMenu multiple />
+  </DataTableColumnHeader>
+),
+```
+
+Use `DataTableColumnSliderFilterMenu` or `DataTableColumnDateFilterMenu` there for numbers and dates.
+
+### Filter rules: AND and OR
+
+- AND comes before OR, like SQL: "A AND B OR C" is "(A AND B) OR C".
+- "brand is Nike AND brand is Adidas" matches nothing. Use OR, or a multi-select "is any of".
+- OR rules and the search share one `globalFilter`. If you control it, see "Search with OR rules" in `niko-table-server-nuqs`.
+
+### Rows with no date
+
+```tsx
+<DataTableDateFilter
+  accessorKey="day"
+  multiple
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+- `"empty"` finds blank cells. Any other value finds cells with exactly that text, such as `"tba"`.
+- A value must not read as a date: `"2026"` does not work.
+
+## Row actions
+
+Write the actions once, as a component that reads its row. Put that same component in the dropdown and in the right-click menu.
+
+```tsx
+import { DataTableRowMenuScope, RowMenuItem, useDataTableRow } from "@/components/niko-table/components/data-table-row-menu"
+import { DataTableRowContextMenuSlot } from "@/components/niko-table/components/data-table-row-context-menu-slot"
+
+function UserRowMenu({ onEdit }: { onEdit: (user: User) => void }) {
+  const user = useDataTableRow<User>()
+  return <RowMenuItem onClick={() => onEdit(user)}>Edit</RowMenuItem>
+}
+
+// In the actions column's cell, inside your DropdownMenu:
+<DropdownMenuContent align="end">
+  <DataTableRowMenuScope row={row.original} surface="dropdown">
+    <UserRowMenu onEdit={onEdit} />
+  </DataTableRowMenuScope>
+</DropdownMenuContent>
+
+// In the table body, for right-click:
+<DataTableBody>
+  <DataTableRowContextMenuSlot>
+    <UserRowMenu onEdit={onEdit} />
+  </DataTableRowContextMenuSlot>
+</DataTableBody>
+```
+
+- `enabledFor` on the slot turns the right-click menu off for some rows.
+- `renderRowContextMenu` no longer exists. Use the slot.
+- Full example: https://niko-table.com/examples/row-context-menu-table
+
+## State and config
+
+- **Only set the start:** `initialState={{ sorting: [{ id: "name", desc: false }] }}`.
+- **Own the state:** pass both the slice and its handler, such as `state={{ sorting }}` with `onSortingChange`.
+- **Only listen:** pass the handler alone.
+- **`config`** overrides what the table detects: `initialPageSize`, `autoResetPageIndex`, `enableMultiSort` and the `manual*` server modes. All keys: https://niko-table.com/niko-table/overview/core#config-object
+
+## Large lists
+
+- Above about 10,000 rows, use `DataTableVirtualizedHeader` and `DataTableVirtualizedBody` from `core/data-table-virtualized-structure`. Install `@niko-table/data-table-virtualized`.
+- They have their own `DataTableVirtualizedSkeleton` and `DataTableVirtualizedEmptyBody`.
+- The `DataTable` around them must have a height: `<DataTable height={600}>`.
+- Load more rows with `onNearEnd`: see `niko-table-server-nuqs`.
+
+## Smaller bundle
+
+`lib/data-table-features.ts` registers every feature. Delete the groups your tables do not use from `features`, and the bundle gets smaller. Tables that only sort need `coreFeatures` and `sortingFeatures`.
+
+- Always keep `coreFeatures`.
+- A piece whose group is gone fails when it renders, and TypeScript does not warn you.
+- Which piece needs which group: https://niko-table.com/niko-table/overview/lib#trimming-it-down
+
+## Drag and drop
+
+- **Rows:** put `DataTableRowDndProvider` around `DataTable`, never inside it. Use `DataTableDndBody`, and a column with `<DataTableRowDragHandle rowId={row.id} />`. Do not combine it with sorting, filtering or grouping.
+- **Columns:** `DataTableColumnDndProvider` with `DataTableDndHeader` and `DataTableDndColumnBody`. Safe with every feature.
+- Guides: https://niko-table.com/examples/row-dnd-table and https://niko-table.com/examples/column-dnd-table
+
+## Grouping, trees and side panels
+
+- **Grouping** (flat rows, grouped by a column): nest `DataTableGroupedRows` in the body, or no groups show. Add `DataTableColumnGroupOptions` inside `DataTableColumnActions` in the header. Totals come from `aggregationFn`. https://niko-table.com/examples/grouping-table
+- **Tree** (rows with sub-rows): `getSubRows={row => row.subRows}` on `DataTableRoot`. Do not combine it with grouping. https://niko-table.com/examples/tree-table
+- **Expandable rows:** a column with `id: "expand"`, and `meta.expandedContent`. https://niko-table.com/examples/row-expansion-table
+- **Row selection:** a column with `id: "select"`, and `DataTableSelectionBar`. https://niko-table.com/examples/row-selection-table
+- **Side panel:** `DataTableAside`. https://niko-table.com/examples/aside-table
+
+## Pitfalls
+
+- **A render error breaks the page:** wrap the table in `DataTableErrorBoundary` (`core/data-table-error-boundary`).
+- **State that never changes:** `state.x` without its handler is read-only. Use `initialState`.
+- **An old value stays on screen:** give a changed row a new object, `{ ...row, name }`. Do not edit the row in place.
+- **Wrong rows selected, open or moved:** pass `getRowId={row => row.id}`. The default id is the row's position.
+- **Colours:** use theme tokens such as `text-success`, not fixed Tailwind colours.

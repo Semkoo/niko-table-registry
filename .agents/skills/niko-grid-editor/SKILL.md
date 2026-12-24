@@ -11,24 +11,69 @@ description: >-
 
 # Niko Grid: editable data grid
 
-Install, imports and base choice are in the `niko-table-setup` skill. Install `@niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` for persistence.
+A spreadsheet-style grid on top of `DataTableRoot` and the virtualized body. Imports and base choice are in the `niko-table-setup` skill.
 
-Editable spreadsheet-style grid built on the same `DataTableRoot` / virtualized body. Do **not** invent a separate widget API.
+Install `@niko-table/data-table @niko-table/data-table-grid`, plus `@niko-table/data-table-grid-changes` to save edits.
 
 ```
-DataTableRoot data={grid.rows} getRowId={(r) => r.id}
-  → DataGrid grid={grid}
-      → opt-in: DataGridClipboard, DataGridFillHandle, DataGridMove, …
-      → DataTable → VirtualizedHeader + VirtualizedBody (fixed height)
+DataTableRoot data={grid.rows} getRowId={r => r.id}
+  → DataGrid grid={grid} className="space-y-2 outline-none"
+      → DataTableColumnResize        (columns fill the width)
+      → DataGridClipboard, DataGridFillHandle, DataGridMove, …   (only what you use)
+      → DataTable maxHeight={360}    (a height is required)
+          → DataTableVirtualizedHeader + DataTableVirtualizedBody
 ```
 
-- **Engine:** `useDataGrid({ columnIds, createEmptyRow, initialRows? })` — uncontrolled rows, focus/selection by `{ rowId, columnId }`, undo/redo.
-- **Cells:** Wrap editors in `<DataGridCell row={…} columnId={…}>`. Use `GridTextCell`, `GridNumberCell`, `GridCheckboxCell`, `GridDateCell`, `GridSelectCell` / `GridComboboxCell`. Validity comes from your `resolve` → `CellState`.
-- **Opt-in features:** Mount as children of `<DataGrid>` only — unmounted = tree-shaken.
-- **Persistence:** Separate install `@niko-table/data-table-grid-changes` → `useGridChanges(grid, { initialRows })`.
-- **Server-side grid:** no pagination — stream rows on scroll via `DataTableVirtualizedBody`'s `onNearEnd` + `prefetchThreshold`. Load each chunk with `grid.updateRows(() => rows, { history: false })` + `changes.reset(rows)`, merging around `changes.dirtyRowIds` so unsaved edits survive (a dirty id missing from the grid is an unsaved delete: leave it out; spread kept dirty rows, `{ ...local }`, so the tracker recounts after `reset`). Save via `changes.getChangeSet()` → POST `{ created, updated, deleted }` → `changes.reconcile({ succeededIds, failedIds, sent })` (pass the change set you saved as `sent`, so a cell edited while the save was in flight stays dirty); failed rows stay dirty (highlight with `failedRowIds`). Raise `useDataGrid`'s `maxRows` (default 200) above the expected loaded count. See Server-Side Grid example.
-- **Docs:** https://niko-table.com/data-grid/introduction · https://niko-table.com/examples/basic-grid
+- **Engine:** `useDataGrid({ columnIds, createEmptyRow, initialRows? })` holds the rows, focus, selection and undo. Cells are found by `{ rowId, columnId }`.
+- **Features:** nest them in `<DataGrid>`. A feature you do not nest stays out of the bundle.
+- **Start from:** https://niko-table.com/examples/basic-grid
 
-- **Validation:** validity comes from your `resolve` returning a `CellState`.
-- **Layout:** mount `<DataTableColumnResize />` inside the grid so columns flex-fill, and pass `className="space-y-2 outline-none"` to `<DataGrid>`.
-- **Height:** the virtualized body needs a fixed height.
+## Cells and validation
+
+- Wrap each editor in `DataGridCell`. Editors: `GridTextCell`, `GridNumberCell`, `GridDateCell`, `GridSelectCell`, `GridComboboxCell`, `GridCheckboxCell`.
+- Write one `resolveCell(columnId, raw)` that returns a `CellState`: `{ raw, value, status, error? }`, with status `valid`, `invalid` or `empty`.
+- Pass it to text and number cells as `resolve`, and to `DataGridClipboard` as `resolveCell`. Pasting is off without it.
+- `required` on `DataGridCell` tells screen readers the cell needs a value. It does not validate: do that in `resolveCell`.
+- `isDateDisabled` on `GridDateCell` turns days off in the calendar only. Check pasted dates in `resolveCell`.
+
+```tsx
+const isOutOfSeason = (day: string) => day < "2026-06-01" || day > "2026-08-31"
+
+function resolveCell(columnId: string, raw: string): CellState<string> {
+  if (raw === "") return { raw, value: null, status: "empty" }
+  if (columnId === "day" && isOutOfSeason(raw))
+    return { raw, value: null, status: "invalid", error: "Pick a day from June to August" }
+  return { raw, value: raw, status: "valid" }
+}
+
+// The column's cell:
+cell: ctx => (
+  <DataGridCell row={ctx.row.original} columnId="day" required>
+    {(p: CellEditorProps) => (
+      <GridDateCell
+        {...p}
+        isDateDisabled={date => date < new Date(2026, 5, 1) || date > new Date(2026, 7, 31)}
+      />
+    )}
+  </DataGridCell>
+),
+```
+
+More: https://niko-table.com/examples/validation-grid
+
+## Saving edits
+
+1. `const changes = useGridChanges(grid, { initialRows })` tracks what changed.
+2. Send `const sent = changes.getChangeSet()` to your server: `{ created, updated, deleted }`.
+3. Call `changes.reconcile({ succeededIds, failedIds, sent })`. Passing `sent` keeps a cell that was edited during the save marked as unsaved.
+4. Failed rows stay unsaved. Highlight them with `changes.failedRowIds`.
+
+More: https://niko-table.com/examples/persistence-grid
+
+## Server-side grid
+
+- A grid does not paginate. Load rows on scroll with `onNearEnd` and `prefetchThreshold` on `DataTableVirtualizedBody`.
+- Raise `maxRows` in `useDataGrid` (default 200) above the number of rows you expect to load.
+- For each chunk, in this order: copy `changes.dirtyRowIds`, call `changes.reset(serverRows)`, then `grid.updateRows(prev => merged, { history: false })`.
+- `merged` keeps unsaved edits. For each id you copied, use the row from `prev` as a new object, `{ ...local }`. Leave out an id that is no longer in `prev`: it is an unsaved delete. Add unsaved new rows at the end.
+- Copy the merge code from https://niko-table.com/examples/server-side-grid

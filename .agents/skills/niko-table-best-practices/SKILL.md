@@ -12,7 +12,7 @@ description: >-
 
 This skill only routes. Read the one that matches the task:
 
-- **`niko-table-setup`**: install, base choice (Base UI, Radix UI, React Aria, UI SDK), `DataTableRoot` structure, imports, columns, filters, drag-and-drop, grouping, virtualization, styling.
+- **`niko-table-setup`**: install, base choice (Base UI, Radix UI, React Aria, UI SDK), `DataTableRoot` structure, imports, columns, filters, row actions, drag-and-drop, grouping, virtualization, bundle size.
 - **`niko-table-server-nuqs`**: server-side pagination, sorting and filtering, infinite scroll, Drizzle ORM, URL state with nuqs.
 - **`niko-grid-editor`**: `useDataGrid`, typed cell editors, validation, `useGridChanges`, server-backed grids.
 
