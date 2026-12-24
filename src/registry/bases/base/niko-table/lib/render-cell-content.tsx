@@ -9,6 +9,8 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
+"use no memo"
+
 import { flexRender, type RowData } from "@tanstack/react-table"
 import { ChevronDown, ChevronRight } from "lucide-react"
 import type { ReactNode } from "react"

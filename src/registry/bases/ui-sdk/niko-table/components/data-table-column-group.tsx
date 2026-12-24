@@ -9,6 +9,8 @@
  * users (and future LLMs reading this code) benefit:
  * https://github.com/Semkoo/niko-table-registry
  */
+"use no memo"
+
 import type { RowData } from "@tanstack/react-table"
 import React from "react"
 

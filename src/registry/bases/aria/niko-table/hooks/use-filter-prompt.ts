@@ -16,6 +16,8 @@
  * `filters/table-filter-prompt.tsx`.
  */
 
+"use no memo"
+
 import * as React from "react"
 import { flushSync } from "react-dom"
 import type { ColumnFilter, RowData } from "@tanstack/react-table"

@@ -1,4 +1,5 @@
 "use client"
+"use no memo"
 
 /**
  * niko-table — created by Semir N. (Semkoo, https://github.com/Semkoo) with AI assistance.

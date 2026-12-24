@@ -116,6 +116,19 @@ The files are your own copy, so they do not update by themselves. Install them a
 5. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
 6. **Check the [changelog](/changelog)** for renames, then try your tables.
 
+## React Compiler
+
+Niko Table works in apps that use the [React Compiler](https://react.dev/learn/react-compiler). There is nothing to set up. Its files start with `"use no memo"`, which tells the compiler to leave them alone, because they already avoid extra renders on their own. Keep that line when you edit them.
+
+Your own components need care when they read from `row`, `column` or `table`, such as a cell that calls `row.getIsSelected()`. TanStack Table changes those objects in place, so the compiler can keep showing an old value. Add the same line to that component:
+
+```tsx
+function SelectedBadge({ row }: { row: DataTableRow<Order> }) {
+  "use no memo"
+  return row.getIsSelected() ? <Badge>Selected</Badge> : null
+}
+```
+
 ## Pointer cursor on buttons
 
 Tailwind v4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:

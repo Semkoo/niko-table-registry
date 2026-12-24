@@ -10,6 +10,8 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
+"use no memo"
+
 import { useEffect, useCallback, useLayoutEffect, useRef } from "react"
 
 export interface UseKeyboardShortcutOptions {

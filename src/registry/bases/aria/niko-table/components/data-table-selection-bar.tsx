@@ -10,6 +10,8 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
+"use no memo"
+
 import * as React from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
