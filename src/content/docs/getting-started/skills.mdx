@@ -45,6 +45,12 @@ The CLI finds five skills in this repo and installs them into your agent’s ski
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
 
+**Two skills have new names.** `niko-table-setup` is now `niko-data-table`, and `niko-grid-editor` is now `niko-data-grid`. If you have the old ones, remove them, then install again with the command above. Add `-g` to both if you installed them for all projects.
+
+```bash
+npx skills remove niko-table-setup niko-grid-editor
+```
+
 Learn about the skills format at [skills.sh](https://skills.sh).
 
 ### Verify

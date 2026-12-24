@@ -18,4 +18,11 @@ This skill only routes. Read the one that matches the task:
 - **`niko-table-artifacts`**: a table or grid in an artifact or a single-file HTML page (claude.ai, Claude Code), with a starter project and a build to one file.
 - **`niko-data-grid`**: `useDataGrid`, typed cell editors, validation, `useGridChanges`, server-backed grids.
 
+Two skills were renamed: `niko-table-setup` is now `niko-data-table`, and `niko-grid-editor` is now `niko-data-grid`. If an old one is installed, or one from the list above is missing, tell the user. Do not run these yourself. Add `-g` to both if the skills are installed for all projects:
+
+```bash
+npx skills remove niko-table-setup niko-grid-editor
+npx skills add Semkoo/niko-table-registry
+```
+
 A task often needs two (for example a server-side table needs setup first). Docs: https://niko-table.com
