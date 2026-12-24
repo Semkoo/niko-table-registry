@@ -33,7 +33,7 @@ It covers both **tables** and the **Niko Grid**.
 
 <CliCommandCode action="run" command="skills add Semkoo/niko-table-registry" />
 
-The CLI finds four skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
+The CLI finds five skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
 
 | Skill                       | Use it for                                                  |
 | --------------------------- | ----------------------------------------------------------- |
@@ -41,6 +41,7 @@ The CLI finds four skills in this repo and installs them into your agent’s ski
 | `niko-table-setup`          | Install, bases, structure, imports, filters, drag and drop. |
 | `niko-table-server-nuqs`    | Server-side data and URL state with nuqs.                   |
 | `niko-grid-editor`          | The editable Niko Grid.                                     |
+| `niko-table-artifacts`      | Tables and grids in artifacts and single-file HTML pages.   |
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
 
@@ -56,7 +57,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
    npx skills list
    ```
 
-   You should see the four skills above.
+   You should see the five skills above.
 
 2. **Smoke-test in chat**
 
@@ -64,7 +65,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 3. **Optional: manual install**
 
-   Copy all four folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-table-setup`, `niko-table-server-nuqs` and `niko-grid-editor`) into your agent’s skills directory. Each folder must include `SKILL.md`.
+   Copy all five folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-table-setup`, `niko-table-server-nuqs`, `niko-grid-editor` and `niko-table-artifacts`) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
 
    | Agent              | Project path                          | Global (all projects) |
    | ------------------ | ------------------------------------- | --------------------- |
@@ -74,6 +75,32 @@ Learn about the skills format at [skills.sh](https://skills.sh).
    | **Other / agents** | `.agents/skills/` or `.agent/skills/` | per tool docs         |
 
 </Steps>
+
+## Tables in artifacts
+
+An artifact is a page your AI assistant builds and shows you, such as a dashboard or a report. With `niko-table-artifacts` installed, the assistant uses Niko Table when that page needs a table or an editable grid.
+
+- It starts from a working React project with Niko Table and shadcn/ui already in it.
+- It builds the page into one HTML file, ready to publish as an artifact.
+- Readers can export the rows: copy them as CSV, or download a `.csv` file where the viewer allows it.
+- It needs access to npm only, so it is made for sandboxes that block other sites. It needs Node 20.19 or newer.
+- It works alongside Anthropic’s [`web-artifacts-builder`](https://github.com/anthropics/skills/tree/main/skills/web-artifacts-builder). That skill builds pages with shadcn/ui; ours takes over when the page needs a table or a grid, and has the same shadcn/ui components for the rest of the page.
+- To install only this one:
+
+<CliCommandCode
+  action="run"
+  command="skills add Semkoo/niko-table-registry --skill niko-table-artifacts"
+/>
+
+Ask for something like _“Make an artifact with our orders in a table I can search and filter.”_
+
+Then ask for more when you need it:
+
+- **Find:** [filter rules with AND and OR](/examples/advanced-table), [filters with counts](/examples/faceted-filter-table), number and date ranges.
+- **Organize:** [groups with totals](/examples/grouping-table), [rows inside rows](/examples/tree-table), [details under a row](/examples/row-expansion-table), [a side panel](/examples/aside-table).
+- **Act:** [select rows](/examples/row-selection-table), [right-click menus](/examples/row-context-menu-table), [drag rows into order](/examples/row-dnd-table).
+- **Arrange:** [pin](/examples/column-pinning-table), [resize](/examples/column-resize-table) and [reorder](/examples/column-dnd-table) columns.
+- **Edit:** [cells like a spreadsheet](/examples/basic-grid), with [dates, numbers and dropdowns](/examples/cell-types-grid).
 
 ## What to ask
 

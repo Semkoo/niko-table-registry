@@ -18,7 +18,7 @@ description: >-
 - Nest custom UI as children, such as your own filter button. Pieces have no `trigger` prop.
 - Most features turn on by themselves when you render their piece (`DataTablePagination` turns on paging).
 - For a vague request, start from the minimal table below. Copy more from https://niko-table.com/examples.
-- Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-grid-editor`.
+- Server data and URL state: use `niko-table-server-nuqs`. Editable cells: use `niko-grid-editor`. An artifact or a single-file HTML page: start with `niko-table-artifacts`.
 - If the project already uses another table library, stay with it.
 
 ## Minimal table
