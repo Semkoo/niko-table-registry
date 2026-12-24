@@ -155,6 +155,11 @@
           "target": "components/niko-table/lib/data-table-features.ts"
         },
         {
+          "path": "src/registry/bases/base/niko-table/lib/row-models.ts",
+          "type": "registry:lib",
+          "target": "components/niko-table/lib/row-models.ts"
+        },
+        {
           "path": "src/registry/bases/base/niko-table/lib/slider-range.ts",
           "type": "registry:lib",
           "target": "components/niko-table/lib/slider-range.ts"

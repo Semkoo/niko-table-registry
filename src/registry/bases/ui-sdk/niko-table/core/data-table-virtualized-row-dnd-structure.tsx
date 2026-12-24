@@ -212,6 +212,8 @@ interface VirtualizedDndBodyRowProps<TData extends RowData> {
   columnLayoutSignature: string
   /** Column definitions reference — invalidates React.memo when same-id columns are rebuilt. */
   columns: unknown[]
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -329,6 +331,11 @@ const VirtualizedDndBodyRow = React.memo(
 export interface DataTableVirtualizedDndBodyProps<TData extends RowData> {
   children?: React.ReactNode
   estimateSize?: number
+  /**
+   * Rows kept rendered past each edge of the view (none while the scrollbar
+   * is dragged fast). More rows cost speed on every scroll; fewer can show a
+   * blank edge on a slow device. Default 10.
+   */
   overscan?: number
   className?: string
   onScroll?: (event: ScrollEvent) => void
@@ -388,7 +395,7 @@ export interface DataTableVirtualizedDndBodyProps<TData extends RowData> {
 export function DataTableVirtualizedDndBody<TData extends RowData>({
   children,
   estimateSize = 34,
-  overscan = 20,
+  overscan = 10,
   className,
   onScroll,
   onRowClick,
@@ -487,22 +494,27 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   // Past MAX_SCROLL_HEIGHT the browser clamps the spacer, so the list is
   // rendered capped and scrolled through a shift (see `useScaledScroll`).
   const scaled = rows.length * estimateSize > MAX_SCROLL_HEIGHT
-  const scaledScroll = useScaledScroll(scrollElement, scaled, rows.length)
+  const scaledScroll = useScaledScroll(scrollElement, {
+    enabled: scaled,
+    rowCount: rows.length,
+    overscan,
+    estimateSize,
+  })
+  const { shift } = scaledScroll
 
   // No `columnsLocked` gate — DnD bodies use flex layout (no auto-layout
   // pass to mismeasure during), so `ResizeObserver` can attach immediately.
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => scrollElement,
     estimateSize: () => estimateSize,
-    overscan,
+    overscan: scaledScroll.overscan,
     rangeExtractor,
     // Before the scroll box is known (server render, first client render),
     // lay out the first rows anyway, so the table doesn't paint empty and
     // then jump taller when the rows arrive.
     initialRect: { width: 0, height: estimateSize },
     measureElement: measureRowWithExpansion,
-    ...(scaled && { scrollMargin: -scaledScroll.shift }),
+    ...scaledScroll.options,
   })
   scaledScroll.virtualizerRef.current = rowVirtualizer
 
@@ -560,17 +572,17 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
     scaled && !isLoading ? Math.min(totalSize, MAX_SCROLL_HEIGHT) : 0
   const virtualItems = scaled
     ? allVirtualItems.filter(
-        item => item.start >= 0 && item.end <= renderedHeight,
+        item => item.start >= shift && item.end - shift <= renderedHeight,
       )
     : allVirtualItems
   const hasVirtualItems = virtualItems.length > 0
 
-  const topSpacerHeight = virtualItems[0]?.start ?? 0
+  const topSpacerHeight = virtualItems[0] ? virtualItems[0].start - shift : 0
   const lastItem = hasVirtualItems
     ? (virtualItems[virtualItems.length - 1] ?? null)
     : null
   const bottomSpacerHeight = lastItem
-    ? (scaled ? renderedHeight : totalSize) - lastItem.end
+    ? (scaled ? renderedHeight : totalSize) - (lastItem.end - shift)
     : renderedHeight // keep the scaled content tall, so scrollTop can't clamp
 
   // The dragged row kept mounted outside the window (see `rangeExtractor`) is
@@ -580,8 +592,8 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   const activeIsExtra =
     activeIndex !== -1 &&
     (range === null ||
-      activeIndex < range.startIndex - overscan ||
-      activeIndex > range.endIndex + overscan)
+      activeIndex < range.startIndex - scaledScroll.overscan ||
+      activeIndex > range.endIndex + scaledScroll.overscan)
   const windowItems = activeIsExtra
     ? virtualItems.filter(item => item.index !== activeIndex)
     : virtualItems
@@ -658,14 +670,15 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
                 isRowFlashing={flashingRowIds.has(row.id)}
                 flashingCellKeys={flashingCellKeys}
                 expandColumnId={expandColumnId}
-                isExpanded={row.getIsExpanded()}
-                isSelected={row.getIsSelected()}
+                isExpanded={row.getIsExpanded?.() ?? false}
+                isSelected={row.getIsSelected?.() ?? false}
                 isClickable={isClickable}
                 estimateSize={estimateSize}
                 measureRef={stableMeasureElement}
                 columnSizingEnabled={resizing}
                 columnLayoutSignature={columnLayoutSignature}
                 columns={columns}
+                data={table.options.data}
                 rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
                 rowContextMenu={rowContextMenu}
               />

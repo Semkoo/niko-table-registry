@@ -217,7 +217,7 @@ function useMemberColumns(rowMenu: React.ReactNode) {
         header: sortableHeader,
         enableColumnFilter: true,
         // Most powerful first, not alphabetical.
-        sortingFn: (a: { original: Member }, b: { original: Member }) =>
+        sortFn: (a: { original: Member }, b: { original: Member }) =>
           roleRank[a.original.role] - roleRank[b.original.role],
         cell: ({ row }) => (
           <Badge

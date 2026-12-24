@@ -43,7 +43,7 @@ Why it works well:
 
 - **Composable**: add only the features you need as children of `<DataGrid>`.
 - **Id-addressed**: focus and edits use the row id, so sort and filter stay correct.
-- **Fast**: cell commits are O(1), the body is virtualized, and unused features add no listeners.
+- **Fast**: only the rows in view are drawn, an edit rebuilds only the row it changed, and unused features add no listeners. See the [measured numbers](/getting-started/performance).
 - **Your code**: you copy it in through the registry. Nothing is hidden.
 
 ## Installation

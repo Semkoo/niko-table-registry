@@ -35,6 +35,7 @@ import {
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { useGeneratedOptionsForColumn } from "../hooks/use-generated-options"
 import { extractFilterSelectedValues } from "../lib/build-faceted-options"
+import { countRowValues } from "../lib/filter-rows"
 import { formatLabel } from "../lib/format"
 import type { DataTableColumn, DataTableInstance, Option } from "../types"
 
@@ -173,7 +174,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   ...props
 }: Omit<
   React.ComponentProps<typeof TableFacetedFilter>,
-  "column" | "trigger" | "options"
+  "column" | "children" | "options"
 > & {
   column: DataTableColumn<TData, TValue>
   table?: DataTableInstance<TData>
@@ -230,9 +231,11 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
    * The memos below key on these rows, never on `table`: `table` changes
    * identity on every state change (row selection, sizing, pinning), and
    * keying on it re-walked every row each time.
+   *
+   * Deferred, as in the toolbar filter: the rows paint before they are counted.
    */
-  const coreRows = table?.getCoreRowModel().rows
-  const filteredRows = table?.getFilteredRowModel().rows
+  const coreRows = React.useDeferredValue(table?.getCoreRowModel().rows)
+  const filteredRows = React.useDeferredValue(table?.getFilteredRowModel().rows)
 
   // Fallback: generate options from row data for any variant (text, boolean, etc.)
   // Faceted options are built in three places (#314): buildFacetedOptions
@@ -247,8 +250,9 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   // header fallback until #314. When you add or change a setting, change all three
   // and test each. Goal: one shared builder with these differences as settings;
   // pin each filter's current output with tests first, then swap it in.
+  const needsFallback = !options && generatedOptions.length === 0
   const fallbackOptions = React.useMemo((): Option[] => {
-    if (!coreRows || !column) return []
+    if (!needsFallback || !coreRows || !filteredRows) return []
 
     const meta = column.columnDef.meta
     const autoOptionsFormat =
@@ -257,43 +261,20 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     // Same label rule as the toolbar filter: a per-column formatter wins.
     const formatOptionLabel = meta?.formatOptionLabel
 
-    // optionRows used for the list of options
-    const optionRows = limitToFilteredRows ? filteredRows : coreRows
-
-    // countRows used for the counts
-    const countRows = dynamicCounts ? filteredRows : coreRows
-
-    if (!optionRows || !countRows) return []
-
-    const valueCounts = new Map<string, number>()
-
-    // Determine the set of available options
-    const availableOptions = new Set<string>()
-    optionRows.forEach(row => {
-      const raw = row.getValue(column.id) as unknown
-      const values: unknown[] = Array.isArray(raw) ? raw : [raw]
-      values.forEach(v => {
-        if (v != null) {
-          const s = String(v)
-          if (s) availableOptions.add(s)
-        }
-      })
-    })
-
-    // Calculate counts for available options
-    countRows.forEach(row => {
-      const raw = row.getValue(column.id) as unknown
-      // A Set: a row whose array repeats a value counts once for it (#409).
-      const values: unknown[] = Array.isArray(raw) ? [...new Set(raw)] : [raw]
-      values.forEach(v => {
-        if (v != null) {
-          const s = String(v)
-          if (availableOptions.has(s)) {
-            valueCounts.set(s, (valueCounts.get(s) || 0) + 1)
-          }
-        }
-      })
-    })
+    // An empty text is not an option.
+    const countValues = (rows: typeof coreRows) => {
+      const counts = countRowValues(rows, column.id)
+      counts.delete("")
+      return counts
+    }
+    // The values to offer, and how many rows have each.
+    const availableOptions = countValues(
+      limitToFilteredRows ? filteredRows : coreRows,
+    )
+    const valueCounts =
+      limitToFilteredRows === dynamicCounts
+        ? availableOptions
+        : countValues(dynamicCounts ? filteredRows : coreRows)
 
     // If static options exist in meta with augment strategy, use them with counts
     const metaOptions = (meta as Record<string, unknown>)?.options as
@@ -325,8 +306,8 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     }
 
     const fallbackValues = limitToFilteredRows
-      ? new Set([...availableOptions, ...selectedValues])
-      : availableOptions
+      ? new Set([...availableOptions.keys(), ...selectedValues])
+      : availableOptions.keys()
     return Array.from(fallbackValues)
       .map(value => ({
         label: formatOptionLabel
@@ -339,6 +320,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       }))
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [
+    needsFallback,
     column,
     limitToFilteredRows,
     dynamicCounts,
@@ -372,20 +354,9 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     }
 
     const countRows = dynamicCounts ? filteredRows : coreRows
-    const valueCounts = new Map<string, number>()
-    if (countRows) {
-      countRows.forEach(row => {
-        const raw = row.getValue(column.id) as unknown
-        // A Set: a row whose array repeats a value counts once for it (#409).
-        const values: unknown[] = Array.isArray(raw) ? [...new Set(raw)] : [raw]
-        values.forEach(v => {
-          if (v != null) {
-            const s = String(v)
-            valueCounts.set(s, (valueCounts.get(s) || 0) + 1)
-          }
-        })
-      })
-    }
+    const valueCounts = countRows
+      ? countRowValues(countRows, column.id)
+      : new Map<string, number>()
 
     /**
      * Cross-filter narrowing default — caller-supplied `count` wins (server-
@@ -417,9 +388,10 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       options={resolvedOptions}
       multiple={multiple}
       onValueChange={onValueChange}
-      trigger={<TableColumnFilterTrigger column={column} />}
       {...props}
-    />
+    >
+      <TableColumnFilterTrigger column={column} />
+    </TableFacetedFilter>
   )
 }
 

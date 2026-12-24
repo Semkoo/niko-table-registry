@@ -13,7 +13,7 @@
 import type { RowData } from "@tanstack/react-table"
 import type { DataTableInstance, DataTableRow } from "../types"
 
-import { getFilteredRowsExcludingColumn } from "./filter-rows"
+import { countRowValues, getFilteredRowsExcludingColumn } from "./filter-rows"
 import { formatLabel } from "./format"
 import type { Option } from "../types"
 
@@ -114,9 +114,19 @@ export function buildFacetedOptions<TData extends RowData>(
   const optionRows = limitToFilteredRows ? filteredRows : coreRows
   const countRows = dynamicCounts ? filteredRows : coreRows
 
-  // Collect the set of values present in `optionRows`. Used for narrowing
-  // static options and for producing the auto-derived option list.
-  const availableValues = collectRowValues(optionRows, accessorKey)
+  // An empty text is not an option.
+  const countValues = (rows: DataTableRow<TData>[]) => {
+    const counts = countRowValues(rows, accessorKey)
+    counts.delete("")
+    return counts
+  }
+  // The values present in `optionRows`, for narrowing static options and for
+  // producing the auto-derived option list, and how many `countRows` have each.
+  const availableValues = countValues(optionRows)
+  const valueCounts =
+    countRows === optionRows || !showCounts
+      ? availableValues
+      : countValues(countRows)
 
   // The column's own currently-selected values must never be narrowed away:
   // otherwise a selection that another filter excludes (e.g. Brand=Apple while
@@ -134,8 +144,8 @@ export function buildFacetedOptions<TData extends RowData>(
       : staticOptions
   } else {
     const optionValues = limitToFilteredRows
-      ? new Set([...availableValues, ...selectedValues])
-      : availableValues
+      ? new Set([...availableValues.keys(), ...selectedValues])
+      : availableValues.keys()
     baseOptions = Array.from(optionValues)
       .map(value => ({
         value,
@@ -150,24 +160,6 @@ export function buildFacetedOptions<TData extends RowData>(
 
   if (!showCounts) {
     return baseOptions.map(opt => ({ ...opt, count: undefined }))
-  }
-
-  // Scope counts to baseOptions values up-front so every returned option
-  // has a count and every count maps to a returned option.
-  const targetValues = new Set(baseOptions.map(opt => opt.value))
-  const valueCounts = new Map<string, number>()
-  for (const row of countRows) {
-    const raw = row.getValue(accessorKey) as unknown
-    // A Set: a row whose array repeats a value counts once for it (#409).
-    const values: Iterable<unknown> = Array.isArray(raw) ? new Set(raw) : [raw]
-    for (const v of values) {
-      if (v == null) continue
-      const str = String(v)
-      if (!str) continue
-      if (targetValues.has(str)) {
-        valueCounts.set(str, (valueCounts.get(str) ?? 0) + 1)
-      }
-    }
   }
 
   return baseOptions.map(opt => ({
@@ -203,21 +195,4 @@ function getSelectedValues(
 ): Set<string> {
   const entry = columnFilters.find(filter => filter.id === accessorKey)
   return entry ? extractFilterSelectedValues(entry.value) : new Set()
-}
-
-function collectRowValues<TData extends RowData>(
-  rows: DataTableRow<TData>[],
-  accessorKey: string,
-): Set<string> {
-  const set = new Set<string>()
-  for (const row of rows) {
-    const raw = row.getValue(accessorKey) as unknown
-    const values: unknown[] = Array.isArray(raw) ? raw : [raw]
-    for (const v of values) {
-      if (v == null) continue
-      const str = String(v)
-      if (str) set.add(str)
-    }
-  }
-  return set
 }

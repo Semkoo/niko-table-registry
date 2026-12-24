@@ -36,11 +36,6 @@ export interface TableColumnActionsProps {
    */
   isActive?: boolean
   /**
-   * Custom trigger element: a pressable component such as shadcn's Button.
-   * If not provided, uses a MoreVertical icon button.
-   */
-  trigger?: React.ReactNode
-  /**
    * Alignment of the dropdown content.
    * @default "end"
    */
@@ -61,6 +56,8 @@ export interface TableColumnActionsProps {
  * </TableColumnActions>
  * ```
  *
+ * For a trigger of your own, nest the same `*Options` in your own `DropdownMenu`.
+ *
  * For standalone dropdowns, use the `*Menu` variants instead:
  * ```tsx
  * <TableColumnSortMenu />
@@ -72,27 +69,22 @@ export function TableColumnActions({
   className,
   label = "Column Actions",
   isActive = false,
-  trigger,
   align = "end",
 }: TableColumnActionsProps) {
   return (
     <DropdownMenuTrigger>
-      {React.isValidElement(trigger) ? (
-        trigger
-      ) : (
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
-            isActive ? "text-primary opacity-100" : "opacity-0",
-            className,
-          )}
-        >
-          <MoreVertical className="size-4" />
-          <span className="sr-only">{label}</span>
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        className={cn(
+          "size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 dark:text-muted-foreground",
+          isActive ? "text-primary opacity-100" : "opacity-0",
+          className,
+        )}
+      >
+        <MoreVertical className="size-4" />
+        <span className="sr-only">{label}</span>
+      </Button>
       <DropdownMenu
         placement={align === "center" ? "bottom" : `bottom ${align}`}
         className="w-48"

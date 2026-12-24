@@ -236,7 +236,7 @@ function useTicketColumns(rowMenu: React.ReactNode) {
         header: sortableHeader,
         enableColumnFilter: true,
         // Sort by urgency, not alphabetically.
-        sortingFn: (a: { original: Ticket }, b: { original: Ticket }) =>
+        sortFn: (a: { original: Ticket }, b: { original: Ticket }) =>
           priorityRank[a.original.priority] - priorityRank[b.original.priority],
         cell: ({ row }) => {
           const Icon = priorityIcon[row.original.priority]

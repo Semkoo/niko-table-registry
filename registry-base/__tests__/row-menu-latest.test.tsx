@@ -1,5 +1,13 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import * as React from "react"
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTable } from "@/components/niko-table/core/data-table"
 import { DataTableRoot } from "@/components/niko-table/core/data-table-root"
@@ -29,15 +37,14 @@ async function openContextMenu(row: HTMLElement) {
 }
 
 async function closeContextMenu() {
-  fireEvent.keyDown(document.body, { key: "Escape" })
+  // React Aria listens on the focused menu, the others on the document.
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" })
   await waitFor(() => {
     expect(screen.queryByText("Context action")).toBeNull()
   })
 }
 
-afterEach(() => {
-  document.body.innerHTML = ""
-})
+afterEach(cleanup)
 
 describe("DataTableRowContextMenuSlot", () => {
   it("re-checks enabledFor when outside state changes", async () => {
@@ -118,5 +125,51 @@ describe("DataTableRowContextMenuSlot", () => {
       await openContextMenu(getDataRow())
     })
     expect(screen.queryByText("Context action")).toBeNull()
+  })
+
+  it("updates a menu that is already open, without re-rendering the rows", async () => {
+    const onCell = vi.fn()
+    const spyColumns: DataTableColumnDef<Row>[] = [
+      {
+        accessorKey: "name",
+        header: "Name",
+        cell: ({ row }) => {
+          onCell()
+          return row.original.name
+        },
+      },
+    ]
+    let setLabel: (label: string) => void = () => {}
+    // The state sits next to the body, so only the body re-renders.
+    function Body() {
+      const [label, set] = React.useState("First action")
+      setLabel = set
+      return (
+        <DataTableBody>
+          <DataTableRowContextMenuSlot>
+            <RowMenuItem>{label}</RowMenuItem>
+          </DataTableRowContextMenuSlot>
+        </DataTableBody>
+      )
+    }
+    render(
+      <DataTableRoot data={data} columns={spyColumns}>
+        <DataTable>
+          <DataTableHeader />
+          <Body />
+        </DataTable>
+      </DataTableRoot>,
+    )
+    await act(async () => {
+      await openContextMenu(getDataRow())
+    })
+    expect(await screen.findByText("First action")).not.toBeNull()
+
+    onCell.mockClear()
+    await act(async () => setLabel("Second action"))
+
+    expect(await screen.findByText("Second action")).not.toBeNull()
+    expect(screen.queryByText("First action")).toBeNull()
+    expect(onCell).not.toHaveBeenCalled()
   })
 })

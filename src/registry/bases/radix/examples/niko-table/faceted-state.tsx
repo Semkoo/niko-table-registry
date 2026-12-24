@@ -105,17 +105,16 @@ const columns: DataTableColumnDef<Product>[] = [
             <DataTableFacetedFilter
               accessorKey="category"
               options={categoryOptions}
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-full justify-start font-normal"
-                >
-                  <Filter className="mr-2 h-4 w-4" />
-                  Filter
-                </Button>
-              }
-            />
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-full justify-start font-normal"
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                Filter
+              </Button>
+            </DataTableFacetedFilter>
           </div>
           <DataTableColumnSortOptions variant={FILTER_VARIANTS.TEXT} />
         </DataTableColumnActions>
@@ -142,10 +141,9 @@ const columns: DataTableColumnDef<Product>[] = [
         <DataTableColumnTitle />
         <DataTableColumnActions>
           <DataTableColumnFilter>
-            <DataTableFacetedFilter
-              accessorKey="brand"
-              trigger={<DataTableColumnFilterTrigger />}
-            />
+            <DataTableFacetedFilter accessorKey="brand">
+              <DataTableColumnFilterTrigger />
+            </DataTableFacetedFilter>
           </DataTableColumnFilter>
           <DataTableColumnSortOptions variant={FILTER_VARIANTS.TEXT} />
         </DataTableColumnActions>

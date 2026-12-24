@@ -9,6 +9,7 @@ A cheat sheet of every item in the niko-table registry. Browse by category, or s
 
 - **Every add-on pulls in `data-table-core`.** That is context, structure, types, `lib/data-table-features.ts` and the table primitive (`data-table-ui`). Every import resolves. It does not include `DataTableRoot` or `DataTable`.
 - **Own the TanStack instance?** Install only the controls you need. Each one brings `data-table-core`.
+- **Smaller bundles.** After installing, drop the table features you do not use. See [how to trim](/niko-table/overview/lib#trimming-it-down).
 - **Want the usual setup?** Add `@niko-table/data-table`. It depends on `data-table-core` and `data-table-ui`.
 
 > First time using `@niko-table`? Set up the registry once. See the [Installation Guide](/getting-started/installation#configure-the-registry).

@@ -64,7 +64,6 @@ export function DataTableDateFilter<TData extends RowData>({
   accessorKey,
   title,
   multiple,
-  trigger,
   ...props
 }: DataTableDateFilterProps<TData>) {
   const { table } = useDataTable<TData>()
@@ -97,7 +96,6 @@ export function DataTableDateFilter<TData extends RowData>({
       column={column}
       title={derivedTitle}
       multiple={multiple}
-      trigger={trigger}
       {...props}
     />
   )

@@ -27,20 +27,11 @@ export interface TableSearchFilterProps<TData extends RowData> {
   onChange?: (value: string) => void
   value?: string
   /**
-   * Debounce ms before pushing the typed value into table state. The
-   * input reflects keystrokes immediately; only the call to
-   * `table.setGlobalFilter` (and the supplied `onChange`) is delayed.
-   * Useful for client-side filtering of larger fully-loaded datasets
-   * (e.g. 1k+ rows) where each keystroke would otherwise re-walk the
-   * row model synchronously.
+   * How long to wait after the last letter before searching, in ms. The letter
+   * itself always shows at once. `0` searches right after it is on screen; try
+   * 200 for a client-side table of more than about 200,000 rows.
    *
-   * Server-driven search (small `data` array, infinite-query-backed)
-   * usually wants this OFF because the network request is already
-   * the natural rate limiter — keep at the default.
-   *
-   * Only applies in uncontrolled mode (when neither `value` nor
-   * `onChange` is supplied). In controlled mode, debounce in the
-   * consumer's `onChange` instead.
+   * Uncontrolled mode only: with `value`, debounce in your own `onChange`.
    *
    * @default 0
    */
@@ -56,90 +47,50 @@ export function TableSearchFilter<TData extends RowData>({
   value,
   debounceMs = 0,
 }: TableSearchFilterProps<TData>) {
-  // Determine if we're in controlled mode
   const isControlled = value !== undefined
+  const { globalFilter } = table.state
+  const tableValue = typeof globalFilter === "string" ? globalFilter : ""
 
-  // Get current globalFilter from table state - this will trigger re-renders via context
-  const tableState = table.state
-  const tableGlobalFilter = tableState.globalFilter
-  const globalFilterValue =
-    typeof tableGlobalFilter === "string" ? tableGlobalFilter : ""
+  // What was typed, until the table has it: searching many rows takes a
+  // moment, and the letter should not wait for that.
+  const [typed, setTyped] = React.useState<string | null>(null)
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sentRef = React.useRef("")
+  const currentValue = isControlled ? value : (typed ?? tableValue)
 
-  // Debounce only kicks in for uncontrolled use; the consumer owns
-  // rate-limiting in controlled mode.
-  const debounceEnabled = !isControlled && debounceMs > 0
+  const stopWaiting = () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = null
+  }
+  React.useEffect(() => stopWaiting, [])
 
-  // Local input value lets keystrokes render at 60fps even when the
-  // expensive `setGlobalFilter` call is delayed. Seeded from table
-  // state on mount and re-synced whenever table state changes
-  // out-of-band (e.g. URL update, programmatic clear).
-  const [pendingValue, setPendingValue] =
-    React.useState<string>(globalFilterValue)
-
-  // Stable timeout ref — debounce state lives outside the React tree
-  // so input renders aren't gated on it.
-  const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  )
-
+  // The table has a new search: show it, also when it was set elsewhere (the
+  // URL, a reset button). Not when it is our last one and a letter came since.
   React.useEffect(() => {
-    // Cancel any pending debounce flush before checking mode — if debounceEnabled
-    // just switched to false, a stale timer from the previous mode must be cleared.
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current)
-      debounceTimerRef.current = null
-    }
-    if (!debounceEnabled) return
-    setPendingValue(globalFilterValue)
-  }, [globalFilterValue, debounceEnabled])
+    if (timerRef.current && tableValue === sentRef.current) return
+    stopWaiting()
+    setTyped(null)
+  }, [tableValue])
 
-  // Cancel any pending flush on unmount so we don't write to a torn-down table.
-  React.useEffect(() => {
-    return () => {
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
-    }
-  }, [])
+  const search = (text: string) => {
+    stopWaiting()
+    sentRef.current = text
+    table.setGlobalFilter(text)
+    onChange?.(text)
+  }
 
-  // Use controlled value if provided; otherwise the locally-tracked
-  // input value when debouncing, falling back to live table state.
-  const currentValue = isControlled
-    ? value
-    : debounceEnabled
-      ? pendingValue
-      : globalFilterValue
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const text = event.target.value
+    if (isControlled) return search(text)
+    setTyped(text)
+    stopWaiting()
+    timerRef.current = setTimeout(() => search(text), debounceMs)
+  }
 
-  const handleClear = React.useCallback(() => {
-    const emptyValue = ""
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current)
-      debounceTimerRef.current = null
-    }
-    if (debounceEnabled) setPendingValue(emptyValue)
-    table.setGlobalFilter(emptyValue)
-    onChange?.(emptyValue)
-  }, [table, onChange, debounceEnabled])
-
-  const handleChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const newValue = event.target.value
-
-      if (!debounceEnabled) {
-        table.setGlobalFilter(newValue)
-        onChange?.(newValue)
-        return
-      }
-
-      // Render the keystroke immediately, defer the table mutation.
-      setPendingValue(newValue)
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
-      debounceTimerRef.current = setTimeout(() => {
-        debounceTimerRef.current = null
-        table.setGlobalFilter(newValue)
-        onChange?.(newValue)
-      }, debounceMs)
-    },
-    [table, onChange, debounceEnabled, debounceMs],
-  )
+  const handleClear = () => {
+    setTyped("")
+    search("")
+  }
 
   const hasValue = currentValue.length > 0
 

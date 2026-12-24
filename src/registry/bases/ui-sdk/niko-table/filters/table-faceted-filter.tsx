@@ -56,9 +56,10 @@ export interface TableFacetedFilterProps<TData extends RowData, TValue> {
    */
   onValueChange?: (value: string[] | undefined) => void
   /**
-   * Optional custom trigger element
+   * Your own trigger element, in place of the default button. Nest it:
+   * `<DataTableFacetedFilter><Button size="icon">…</Button></DataTableFacetedFilter>`.
    */
-  trigger?: React.ReactNode
+  children?: React.ReactNode
 }
 
 export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
@@ -183,7 +184,7 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
   options = [],
   multiple,
   onValueChange,
-  trigger,
+  children,
 }: TableFacetedFilterProps<TData, TValue>) {
   const [open, setOpen] = React.useState(false)
 
@@ -215,8 +216,8 @@ export function TableFacetedFilter<TData extends RowData, TValue>({
     >
       <PopoverTrigger
         render={
-          React.isValidElement(trigger) ? (
-            trigger
+          React.isValidElement(children) ? (
+            children
           ) : (
             <Button variant="outline" size="sm" className="h-8 border-dashed">
               {hasFilter ? (

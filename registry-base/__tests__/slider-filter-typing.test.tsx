@@ -275,3 +275,23 @@ describe.each(variants)("%s range filter fields", variant => {
     expect(max().value).toBe("80")
   })
 })
+
+describe("TableSliderFilter match count", () => {
+  it("skips blank cells, as the filter does, and counts a real 0", async () => {
+    const user = userEvent.setup()
+    const prices = [0, "0", "  ", "", null, 5]
+    render(
+      <DataTableRoot
+        data={prices.map((price, i) => ({ id: String(i), price }) as Row)}
+        columns={columns}
+        getRowId={row => row.id}
+      >
+        <Filter variant="toolbar" />
+      </DataTableRoot>,
+    )
+    await user.click(screen.getByRole("button", { name: /price/i }))
+    expect(
+      screen.getByText("Price", { selector: "p" }).nextSibling,
+    ).toHaveProperty("textContent", "3")
+  })
+})

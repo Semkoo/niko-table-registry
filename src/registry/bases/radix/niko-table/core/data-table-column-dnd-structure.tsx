@@ -61,6 +61,8 @@ interface DndColumnBodyRowProps {
   columnLayoutSignature: string
   /** Column definitions reference — invalidates React.memo when same-id columns are rebuilt. */
   columns: unknown[]
+  /** The table's data. New data redraws every row: a cell may read other rows. */
+  data: unknown
   /**
    * Per-row memo key. Change this string to force React.memo to re-render a
    * specific row when row-level state changes outside of TanStack Table's
@@ -130,7 +132,7 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
             data-flash={flashing ? "true" : undefined}
             style={cellStyle}
             className={cn(
-              !cell.getIsGrouped() && "truncate",
+              !cell.getIsGrouped?.() && "truncate",
               cell.column.getIsPinned() &&
                 "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
             )}
@@ -430,11 +432,12 @@ export function DataTableDndColumnBody<TData extends RowData>({
               flashingCellKeys={flashingCellKeys}
               expandColumnId={expandColumnId}
               isClickable={isClickable}
-              isExpanded={row.getIsExpanded()}
-              isSelected={row.getIsSelected()}
+              isExpanded={row.getIsExpanded?.() ?? false}
+              isSelected={row.getIsSelected?.() ?? false}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
               columns={columns}
+              data={table.options.data}
               rowMemoKey={`${getRowMemoKey ? getRowMemoKey(row.original as TData) : ""}|menu:${rowContextMenu?.has(row.original as TData) ?? false}`}
               rowContextMenu={
                 rowContextMenu as RowContextMenu<RowData> | undefined

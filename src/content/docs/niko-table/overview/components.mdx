@@ -127,14 +127,14 @@ const [search, setSearch] = useQueryState('search')
 
 #### Props
 
-| Name              | Type                      | Default       | Description                                                            |
-| ----------------- | ------------------------- | ------------- | ---------------------------------------------------------------------- |
-| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                                                |
-| `value`           | `string`                  | -             | Controlled value.                                                      |
-| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.                                    |
-| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value.                                |
-| `debounceMs`      | `number`                  | `0`           | Delay before the typed text filters the table. Uncontrolled mode only. |
-| `className`       | `string`                  | -             | Additional CSS classes.                                                |
+| Name              | Type                      | Default       | Description                                                                                           |
+| ----------------- | ------------------------- | ------------- | ----------------------------------------------------------------------------------------------------- |
+| `placeholder`     | `string`                  | `"Search..."` | Input placeholder text.                                                                               |
+| `value`           | `string`                  | -             | Controlled value.                                                                                     |
+| `onChange`        | `(value: string) => void` | -             | Change handler for controlled mode.                                                                   |
+| `showClearButton` | `boolean`                 | `true`        | Show clear button when input has value.                                                               |
+| `debounceMs`      | `number`                  | `0`           | Wait after the last letter before searching, in ms. The letter shows at once. Uncontrolled mode only. |
+| `className`       | `string`                  | -             | Additional CSS classes.                                                                               |
 
 ### DataTableFilterMenu
 
@@ -225,21 +225,21 @@ import { DataTableFacetedFilter } from "@/components/niko-table/components/data-
 
 #### Props
 
-| Name                  | Type                                     | Default     | Description                                               |
-| --------------------- | ---------------------------------------- | ----------- | --------------------------------------------------------- |
-| `accessorKey`         | `keyof TData & string`                   | -           | Column accessor key (required).                           |
-| `title`               | `string`                                 | -           | Custom title (uses `column.meta.label` if not provided).  |
-| `options`             | `Option[]`                               | -           | Static options array.                                     |
-| `multiple`            | `boolean`                                | -           | Allow multiple selection.                                 |
-| `showCounts`          | `boolean`                                | `true`      | Show counts beside each option.                           |
-| `dynamicCounts`       | `boolean`                                | `true`      | Recompute counts based on filtered rows.                  |
-| `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows.                     |
-| `trigger`             | `React.ReactNode`                        | -           | Your own trigger element, in place of the default button. |
-| `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                            |
+| Name                  | Type                                     | Default     | Description                                                   |
+| --------------------- | ---------------------------------------- | ----------- | ------------------------------------------------------------- |
+| `accessorKey`         | `keyof TData & string`                   | -           | Column accessor key (required).                               |
+| `title`               | `string`                                 | -           | Custom title (uses `column.meta.label` if not provided).      |
+| `options`             | `Option[]`                               | -           | Static options array.                                         |
+| `multiple`            | `boolean`                                | -           | Allow multiple selection.                                     |
+| `showCounts`          | `boolean`                                | `true`      | Show counts beside each option.                               |
+| `dynamicCounts`       | `boolean`                                | `true`      | Recompute counts based on filtered rows.                      |
+| `limitToFilteredRows` | `boolean`                                | `!multiple` | Show only options from filtered rows.                         |
+| `children`            | `React.ReactNode`                        | -           | Your own trigger, nested inside. Replaces the default button. |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -           | Called with the picked values.                                |
 
 <div data-base-only="aria">
 
-On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+On React Aria, a trigger of your own must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
 
 </div>
 
@@ -256,7 +256,7 @@ Sets whether the filter lists options from all rows or only the filtered rows.
 
 ### DataTableFacetedFilterContent
 
-The list inside `DataTableFacetedFilter` (search box, options, counts and Clear) without the popover and trigger. Put it in your own popover, sheet or side panel. Takes the same props as `DataTableFacetedFilter` except `trigger`.
+The list inside `DataTableFacetedFilter` (search box, options, counts and Clear) without the popover and trigger. Put it in your own popover, sheet or side panel. Takes the same props as `DataTableFacetedFilter` except `children`.
 
 <div className="not-content mb-4 flex items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/bases/base/niko-table/components/data-table-faceted-filter.tsx`} external>Source Code ↗</DocsLink>
@@ -350,11 +350,11 @@ import { DataTableViewMenu } from "@/components/niko-table/components/data-table
 | `lockedColumnIds`          | `string[]`                                       | -                     | Columns shown in the menu but disabled. Good for required columns marked `enableHiding: false`. |
 | `onReset`                  | `() => void`                                     | -                     | Shows a Reset button at the bottom of the menu when set.                                        |
 | `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                                                     |
-| `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.                                       |
+| `children`                 | `React.ReactNode`                                | -                     | Your own trigger, nested inside. Replaces the default button.                                   |
 
 <div data-base-only="aria">
 
-On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+On React Aria, a trigger of your own must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
 
 </div>
 
@@ -388,20 +388,20 @@ const [columnOrder, setColumnOrder] = React.useState<string[]>([])
 
 #### Props
 
-| Name                       | Type                                             | Default               | Description                                                  |
-| -------------------------- | ------------------------------------------------ | --------------------- | ------------------------------------------------------------ |
-| `columnOrder`              | `string[]`                                       | -                     | Current column order array (required).                       |
-| `onColumnOrderChange`      | `(next: string[]) => void`                       | -                     | Callback when a row is dropped in a new position (required). |
-| `className`                | `string`                                         | -                     | Additional CSS classes.                                      |
-| `onColumnVisibilityChange` | `(columnId: string, isVisible: boolean) => void` | -                     | Callback when visibility changes.                            |
-| `lockedColumnIds`          | `string[]`                                       | -                     | Columns shown in the menu but rendered disabled.             |
-| `onReset`                  | `() => void`                                     | -                     | Shows a Reset button below a separator when set.             |
-| `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                  |
-| `trigger`                  | `React.ReactNode`                                | -                     | Your own trigger element, in place of the default button.    |
+| Name                       | Type                                             | Default               | Description                                                   |
+| -------------------------- | ------------------------------------------------ | --------------------- | ------------------------------------------------------------- |
+| `columnOrder`              | `string[]`                                       | -                     | Current column order array (required).                        |
+| `onColumnOrderChange`      | `(next: string[]) => void`                       | -                     | Callback when a row is dropped in a new position (required).  |
+| `className`                | `string`                                         | -                     | Additional CSS classes.                                       |
+| `onColumnVisibilityChange` | `(columnId: string, isVisible: boolean) => void` | -                     | Callback when visibility changes.                             |
+| `lockedColumnIds`          | `string[]`                                       | -                     | Columns shown in the menu but rendered disabled.              |
+| `onReset`                  | `() => void`                                     | -                     | Shows a Reset button below a separator when set.              |
+| `resetLabel`               | `string`                                         | `"Reset to defaults"` | Label for the reset button.                                   |
+| `children`                 | `React.ReactNode`                                | -                     | Your own trigger, nested inside. Replaces the default button. |
 
 <div data-base-only="aria">
 
-On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+On React Aria, a trigger of your own must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
 
 </div>
 
@@ -530,16 +530,16 @@ import { DataTableDateFilter } from "@/components/niko-table/components/data-tab
 
 #### Props
 
-| Name          | Type                   | Default | Description                                               |
-| ------------- | ---------------------- | ------- | --------------------------------------------------------- |
-| `accessorKey` | `keyof TData & string` | -       | Column accessor key (required).                           |
-| `title`       | `string`               | -       | Custom title.                                             |
-| `multiple`    | `boolean`              | `false` | Enable date range selection.                              |
-| `trigger`     | `React.ReactNode`      | -       | Your own trigger element, in place of the default button. |
+| Name          | Type                   | Default | Description                                                   |
+| ------------- | ---------------------- | ------- | ------------------------------------------------------------- |
+| `accessorKey` | `keyof TData & string` | -       | Column accessor key (required).                               |
+| `title`       | `string`               | -       | Custom title.                                                 |
+| `multiple`    | `boolean`              | `false` | Enable date range selection.                                  |
+| `children`    | `React.ReactNode`      | -       | Your own trigger, nested inside. Replaces the default button. |
 
 <div data-base-only="aria">
 
-On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
+On React Aria, a trigger of your own must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
 
 </div>
 
@@ -801,22 +801,15 @@ Shows the column title. Click it to toggle sort. Reads the column from context.
 
 ##### DataTableColumnActions
 
-Holds the action icons and the dropdown menu for column options. It detects the active state (sorted, pinned, filtered) itself.
+Holds the action icons and the dropdown menu for column options. It detects the active state (sorted, pinned, filtered) itself. For a trigger of your own, put the same option pieces in your own `DropdownMenu`.
 
 | Name        | Type                           | Default            | Description                                                              |
 | ----------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------ |
 | `children`  | `React.ReactNode`              | -                  | Action option components.                                                |
 | `label`     | `string`                       | `"Column Actions"` | Label at the top of the dropdown, also the trigger's screen reader text. |
-| `trigger`   | `React.ReactNode`              | -                  | Your own trigger element, in place of the default icon button.           |
 | `align`     | `"start" \| "center" \| "end"` | `"end"`            | Alignment of the dropdown.                                               |
 | `isActive`  | `boolean`                      | auto               | Override active state (auto-detected from context).                      |
 | `className` | `string`                       | -                  | Additional CSS classes.                                                  |
-
-<div data-base-only="aria">
-
-On React Aria, `trigger` must be a React Aria pressable component, such as your shadcn `Button`. A plain `<button>` does not open it.
-
-</div>
 
 ##### DataTableColumnFilter
 
@@ -1531,19 +1524,27 @@ Adds a right-click menu to one element. The bodies use it for each row. Use it y
 </div>
 
 ```tsx showLineNumbers
-import { DataTableRowContextMenu } from "@/components/niko-table/components/data-table-row-context-menu"
+import {
+  DataTableRowContextMenu,
+  DataTableRowContextMenuContent,
+  DataTableRowContextMenuTrigger,
+} from "@/components/niko-table/components/data-table-row-context-menu"
 
-<DataTableRowContextMenu row={player} trigger={<PlayerCard player={player} />}>
-  <PlayerRowMenu onView={onView} onRemove={onRemove} />
+<DataTableRowContextMenu row={player}>
+  <DataTableRowContextMenuTrigger>
+    <PlayerCard player={player} />
+  </DataTableRowContextMenuTrigger>
+  <DataTableRowContextMenuContent>
+    <PlayerRowMenu onView={onView} onRemove={onRemove} />
+  </DataTableRowContextMenuContent>
 </DataTableRowContextMenu>
 ```
 
-| Name        | Type                 | Default | Description                                                |
-| ----------- | -------------------- | ------- | ---------------------------------------------------------- |
-| `row`       | `unknown`            | -       | The row's data, read by `useDataTableRow()` (required).    |
-| `trigger`   | `React.ReactElement` | -       | The element that opens the menu on right-click (required). |
-| `children`  | `React.ReactNode`    | -       | The menu (required).                                       |
-| `className` | `string`             | -       | Extra classes for the menu popup.                          |
+| Piece                            | Props                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| `DataTableRowContextMenu`        | `row` (required): the row's data, read by `useDataTableRow()`                    |
+| `DataTableRowContextMenuTrigger` | `children` (required): one element that opens the menu and passes its props down |
+| `DataTableRowContextMenuContent` | `children` (required): the menu. `className`: extra classes for the popup        |
 
 ### Grouped Rows
 

@@ -17,6 +17,7 @@ export const sidebar = [
       { label: "Components", slug: "getting-started/components" },
       { label: "Table or Grid?", slug: "getting-started/table-or-grid" },
       { label: "Performance", slug: "getting-started/performance" },
+      { label: "How It Is Tested", slug: "getting-started/testing" },
       { label: "FAQ", slug: "getting-started/faq" },
       { label: "Skills", slug: "getting-started/skills" },
       { label: "Changelog", slug: "changelog" },

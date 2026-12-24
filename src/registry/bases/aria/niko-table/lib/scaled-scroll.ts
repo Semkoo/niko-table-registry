@@ -1,5 +1,10 @@
 import React from "react"
 import { flushSync } from "react-dom"
+import {
+  observeElementRect,
+  type Virtualizer,
+  type VirtualizerOptions,
+} from "@tanstack/react-virtual"
 
 /**
  * Tallest scroll content we ever render. Chrome caps an element at about
@@ -66,40 +71,109 @@ function getJumpThreshold(clientHeight: number) {
 
 type Align = "start" | "center" | "end" | "auto"
 
-/** The slice of a TanStack virtualizer this hook reads. */
+/** The slice of a TanStack virtualizer this hook uses. */
 interface ScaledVirtualizer {
   getTotalSize: () => number
   measurementsCache: ReadonlyArray<{ start: number; end: number; size: number }>
   scrollToIndex: (index: number, options: { align: Align }) => void
-  /** The scroll position the virtualizer last read from a scroll event. */
+  /** The list offset the virtualizer last read from a scroll event. */
   scrollOffset: number | null
+  isScrolling: boolean
+}
+
+type ScrollOptions = Pick<
+  VirtualizerOptions<HTMLElement, HTMLTableRowElement>,
+  "getScrollElement"
+> &
+  Partial<
+    Pick<
+      VirtualizerOptions<HTMLElement, HTMLTableRowElement>,
+      "observeElementRect"
+    >
+  >
+
+/**
+ * The scroll box with its positions as list offsets, for the virtualizer to
+ * read and write while the list is scaled. Its own positions stop at
+ * `MAX_SCROLL_HEIGHT`. Passing the shift as the virtualizer's `scrollMargin`
+ * instead makes it lay out every row again each time the shift moves.
+ */
+function toListElement(
+  element: HTMLElement,
+  getShift: () => number,
+  getExtra: () => number,
+) {
+  // Around an empty object: a proxy may not change a property that is fixed on
+  // its own target, and tests fix an element's sizes.
+  return new Proxy({} as HTMLElement, {
+    get(_target, key) {
+      if (key === "scrollTop") return element.scrollTop + getShift()
+      if (key === "scrollHeight") return element.scrollHeight + getExtra()
+      if (key === "scrollTo")
+        return ({ top = 0, ...options }: ScrollToOptions) =>
+          element.scrollTo({ ...options, top: top - getShift() })
+      const value: unknown = Reflect.get(element, key, element)
+      return typeof value === "function" ? value.bind(element) : value
+    },
+    has: (_target, key) => key in element,
+  })
 }
 
 /**
- * Scaled virtual scrolling for lists taller than `MAX_SCROLL_HEIGHT`.
+ * What the virtualized bodies add to their virtualizer's scrolling: spread
+ * `options` into it, and pass it `overscan`.
  *
- * The content is rendered `MAX_SCROLL_HEIGHT` tall and the list is moved up
- * by `shift` (pass `scrollMargin: -shift` to the virtualizer), so the
- * virtualizer keeps working in real DOM pixels. Wheel, keys and drags move
- * 1:1 with `shift` held still; a jump (scrollbar drag) re-anchors `shift` to
- * the thumb position, and the shift is re-synced when scrolling stops or near
- * either end so the first and last rows are always reachable.
+ * **Scaled scrolling**, for lists taller than `MAX_SCROLL_HEIGHT`. The content
+ * is rendered `MAX_SCROLL_HEIGHT` tall and the list is moved up by `shift`:
+ * a row is drawn at `start - shift`. Wheel, keys and drags move 1:1 with
+ * `shift` held still; a jump (scrollbar drag) re-anchors `shift` to the thumb
+ * position, and the shift is re-synced when scrolling stops or near either end
+ * so the first and last rows are always reachable. When `enabled` is false,
+ * `shift` is 0 and the virtualizer gets the scroll box itself.
  *
- * When `enabled` is false, `shift` is 0 and nothing is attached.
+ * **Overscan.** `overscan` rows past each edge, but none while each scroll
+ * event moves further than the view and those rows together: they would be
+ * replaced before they could be seen. They are back when scrolling slows down
+ * or stops (the virtualizer renders again when it does).
  */
 export function useScaledScroll(
   scrollElement: HTMLElement | null,
-  enabled: boolean,
-  rowCount: number,
+  {
+    enabled,
+    rowCount,
+    overscan,
+    estimateSize,
+  }: {
+    enabled: boolean
+    rowCount: number
+    overscan: number
+    estimateSize: number
+  },
 ) {
-  const [shiftState, setShiftState] = React.useState(0)
-  const shift = enabled ? shiftState : 0
-  const shiftRef = React.useRef(shift)
-  shiftRef.current = shift
+  const [, rerender] = React.useReducer((n: number) => n + 1, 0)
   const virtualizerRef = React.useRef<ScaledVirtualizer | null>(null)
+  // A ref, not state: a jump sets it right before the virtualizer's own scroll
+  // listener renders, so that one render picks and places the rows.
+  const shiftRef = React.useRef(0)
+  if (!enabled && shiftRef.current !== 0) {
+    // No longer scaled: list offsets are plain scrollTops again.
+    const virtualizer = virtualizerRef.current
+    if (virtualizer?.scrollOffset) virtualizer.scrollOffset -= shiftRef.current
+    shiftRef.current = 0
+  }
+  const shift = shiftRef.current
+  const renderedShiftRef = React.useRef(shift)
+  React.useLayoutEffect(() => {
+    renderedShiftRef.current = shift
+  })
   // Last scrollTop seen or written; a write of ours must not read as a jump.
   const prevTopRef = React.useRef(0)
   const pendingRef = React.useRef<{ index: number; align: Align } | null>(null)
+  // The list offset at the last scroll event, or the one we took since.
+  const prevOffsetRef = React.useRef(0)
+  const jumpingRef = React.useRef(false)
+  const jumpDistanceRef = React.useRef(0)
+  jumpDistanceRef.current = overscan * estimateSize
 
   const getMetrics = React.useCallback((): ScaledScrollMetrics | null => {
     const virtualizer = virtualizerRef.current
@@ -110,29 +184,50 @@ export function useScaledScroll(
     }
   }, [scrollElement])
 
+  const options = React.useMemo<ScrollOptions>(() => {
+    if (!enabled || !scrollElement)
+      return { getScrollElement: () => scrollElement }
+    const listElement = toListElement(
+      scrollElement,
+      () => shiftRef.current,
+      () => getMetrics()?.extra ?? 0,
+    )
+    return {
+      getScrollElement: () => listElement,
+      // A ResizeObserver takes only the element itself.
+      observeElementRect: (instance, cb) =>
+        observeElementRect(
+          Object.create(instance, {
+            scrollElement: { value: scrollElement },
+          }) as Virtualizer<HTMLElement, HTMLTableRowElement>,
+          cb,
+        ),
+    }
+  }, [enabled, scrollElement, getMetrics])
+
   // Move the real scrollTop so `offset` stays where it is on screen, and take
   // the shift that keeps it there.
   const anchorAt = React.useCallback(
-    (offset: number, metrics: ScaledScrollMetrics, sync: boolean) => {
+    (offset: number, metrics: ScaledScrollMetrics) => {
       if (!scrollElement) return
       scrollElement.scrollTop = getScrollTopForOffset(offset, metrics)
       const top = scrollElement.scrollTop // the browser may round it
       prevTopRef.current = top
-      // The virtualizer reads scrollTop only from the scroll event, a frame
-      // later. Rendering the new shift with its old offset placed the rows
-      // for one and picked them for the other: after a long scroll the body
-      // painted blank for a frame. Give it the position the browser took.
-      const virtualizer = virtualizerRef.current
-      if (virtualizer) virtualizer.scrollOffset = top
-      const next = Math.round(offset - top)
-      if (next === shiftRef.current) return false
-      shiftRef.current = next
-      if (sync) flushSync(() => setShiftState(next))
-      else setShiftState(next)
-      return true
+      shiftRef.current = Math.round(offset - top)
     },
     [scrollElement],
   )
+
+  // The virtualizer reads the position only from a scroll event, a frame
+  // later. Rendering a new shift with its old offset placed the rows for one
+  // and picked them for the other: after a long scroll the body painted blank
+  // for a frame. Outside a scroll event, give it the position we just took.
+  const tellVirtualizer = React.useCallback(() => {
+    if (!scrollElement) return
+    prevOffsetRef.current = scrollElement.scrollTop + shiftRef.current
+    if (virtualizerRef.current)
+      virtualizerRef.current.scrollOffset = prevOffsetRef.current
+  }, [scrollElement])
 
   // Data changed (or scaling just turned on): place the shift for the
   // current thumb position.
@@ -140,8 +235,12 @@ export function useScaledScroll(
     if (!enabled || !scrollElement) return
     const metrics = getMetrics()
     if (!metrics) return
-    setShiftState(getScrollShift(scrollElement.scrollTop, metrics))
-  }, [enabled, scrollElement, rowCount, getMetrics])
+    const next = getScrollShift(scrollElement.scrollTop, metrics)
+    if (next === shiftRef.current) return
+    shiftRef.current = next
+    tellVirtualizer()
+    rerender()
+  }, [enabled, scrollElement, rowCount, getMetrics, tellVirtualizer])
 
   // The list got shorter with the same row count (a row collapsed): at the
   // bottom the old shift would leave blank space under the last row. Only
@@ -151,49 +250,69 @@ export function useScaledScroll(
     const metrics = getMetrics()
     if (!metrics) return
     const maxOffset = metrics.maxScroll + metrics.extra
-    if (scrollElement.scrollTop + shiftRef.current > maxOffset)
-      anchorAt(maxOffset, metrics, false)
+    if (scrollElement.scrollTop + shiftRef.current > maxOffset) {
+      anchorAt(maxOffset, metrics)
+      tellVirtualizer()
+      rerender()
+    }
   })
 
   React.useEffect(() => {
-    if (!enabled || !scrollElement) return
+    if (!scrollElement) return
     prevTopRef.current = scrollElement.scrollTop
-    // A shift change moves every row inside the scroller. Browser scroll
-    // anchoring would "correct" scrollTop for that and undo wheel steps.
-    const prevAnchor = scrollElement.style.overflowAnchor
-    scrollElement.style.overflowAnchor = "none"
+    prevOffsetRef.current = scrollElement.scrollTop + shiftRef.current
 
     // Compare thumb positions, not shifts: a shift rounds to whole pixels of
     // list offset, which can be many pixels of shift per pixel of thumb.
-    const resyncIfDrifted = (top: number, metrics: ScaledScrollMetrics) => {
-      const offset = top + shiftRef.current
+    const hasDrifted = (top: number, metrics: ScaledScrollMetrics) =>
       // Firefox can land a written scrollTop 1px off: retrying that forever
       // would cancel every wheel step in between.
-      if (Math.abs(getScrollTopForOffset(offset, metrics) - top) <= 1) return
-      anchorAt(offset, metrics, true)
-    }
+      Math.abs(getScrollTopForOffset(top + shiftRef.current, metrics) - top) > 1
 
-    const onScroll = () => {
+    const moveShift = () => {
       const top = scrollElement.scrollTop
       const delta = top - prevTopRef.current
       prevTopRef.current = top
       const metrics = getMetrics()
       if (!metrics) return
       if (Math.abs(delta) > getJumpThreshold(scrollElement.clientHeight)) {
-        const next = getScrollShift(top, metrics)
-        if (next !== shiftRef.current) {
-          shiftRef.current = next
-          flushSync(() => setShiftState(next))
-        }
+        shiftRef.current = getScrollShift(top, metrics)
         return
       }
       // 1:1 step. Near either end the shift must be the canonical one, or
       // the first / last rows would be out of reach.
       const edge = getEdge(metrics.maxScroll)
-      if (top < edge || top > metrics.maxScroll - edge) {
-        resyncIfDrifted(top, metrics)
-      }
+      if (
+        (top < edge || top > metrics.maxScroll - edge) &&
+        hasDrifted(top, metrics)
+      )
+        anchorAt(top + shiftRef.current, metrics)
     }
+
+    // Runs before the virtualizer's own scroll listener (`capture`), which
+    // then reads the new position and renders once.
+    const beforeVirtualizer = () => {
+      if (enabled) moveShift()
+      const offset = scrollElement.scrollTop + shiftRef.current
+      jumpingRef.current =
+        Math.abs(offset - prevOffsetRef.current) >
+        scrollElement.clientHeight + jumpDistanceRef.current
+      prevOffsetRef.current = offset
+    }
+    scrollElement.addEventListener("scroll", beforeVirtualizer, {
+      passive: true,
+      capture: true,
+    })
+    const removeFirst = () =>
+      scrollElement.removeEventListener("scroll", beforeVirtualizer, {
+        capture: true,
+      })
+    if (!enabled) return removeFirst
+
+    // A shift change moves every row inside the scroller. Browser scroll
+    // anchoring would "correct" scrollTop for that and undo wheel steps.
+    const prevAnchor = scrollElement.style.overflowAnchor
+    scrollElement.style.overflowAnchor = "none"
 
     // When scrolling stops, line the thumb up with the content again.
     // Writing scrollTop cancels a smooth wheel scroll still in flight, and the
@@ -214,7 +333,10 @@ export function useScaledScroll(
       idleFrame = requestAnimationFrame(() => {
         if (scrollElement.scrollTop !== top) return
         const metrics = getMetrics()
-        if (metrics) resyncIfDrifted(top, metrics)
+        if (!metrics || !hasDrifted(top, metrics)) return
+        anchorAt(top + shiftRef.current, metrics)
+        tellVirtualizer()
+        flushSync(rerender)
       })
     }
     const armIdle = () => {
@@ -222,23 +344,28 @@ export function useScaledScroll(
       clearTimeout(idleTimer)
       idleTimer = setTimeout(onIdle, 150)
     }
-    const onScrollWithIdle = () => {
-      onScroll()
+    const afterVirtualizer = () => {
+      // The same rows, moved: the virtualizer had nothing to render.
+      if (shiftRef.current !== renderedShiftRef.current) {
+        tellVirtualizer()
+        flushSync(rerender)
+      }
       armIdle()
     }
 
-    scrollElement.addEventListener("scroll", onScrollWithIdle, {
+    scrollElement.addEventListener("scroll", afterVirtualizer, {
       passive: true,
     })
     scrollElement.addEventListener("wheel", armIdle, { passive: true })
     return () => {
+      removeFirst()
       scrollElement.style.overflowAnchor = prevAnchor
       clearTimeout(idleTimer)
       cancelAnimationFrame(idleFrame)
-      scrollElement.removeEventListener("scroll", onScrollWithIdle)
+      scrollElement.removeEventListener("scroll", afterVirtualizer)
       scrollElement.removeEventListener("wheel", armIdle)
     }
-  }, [enabled, scrollElement, getMetrics, anchorAt])
+  }, [enabled, scrollElement, getMetrics, anchorAt, tellVirtualizer])
 
   // A far row scroll waits for the new shift to render, then lands exactly.
   React.useLayoutEffect(() => {
@@ -262,43 +389,52 @@ export function useScaledScroll(
         virtualizer.scrollToIndex(index, { align })
         return
       }
-      const top = scrollElement.scrollTop
+      const prevShift = shiftRef.current
+      const listTop = scrollElement.scrollTop + prevShift
       const clientHeight = scrollElement.clientHeight
       const renderedHeight = Math.min(
         virtualizer.getTotalSize(),
         MAX_SCROLL_HEIGHT,
       )
       const near =
-        item.start >= 0 &&
-        item.end <= renderedHeight &&
-        Math.abs(item.start - top) < getJumpThreshold(clientHeight)
+        item.start >= prevShift &&
+        item.end - prevShift <= renderedHeight &&
+        Math.abs(item.start - listTop) < getJumpThreshold(clientHeight)
       if (near) {
         virtualizer.scrollToIndex(index, { align })
         return
       }
       // Far row: pick the list offset that shows it, re-anchor there.
-      const offset = item.start + shiftRef.current
-      const listTop = top + shiftRef.current
       const resolved: Exclude<Align, "auto"> =
-        align === "auto" ? (offset > listTop ? "end" : "start") : align
+        align === "auto" ? (item.start > listTop ? "end" : "start") : align
       const target =
         resolved === "start"
-          ? offset
+          ? item.start
           : resolved === "end"
-            ? offset + item.size - clientHeight
-            : offset + (item.size - clientHeight) / 2
+            ? item.end - clientHeight
+            : item.start + (item.size - clientHeight) / 2
       const clamped = Math.min(
         Math.max(0, target),
         metrics.maxScroll + metrics.extra,
       )
-      pendingRef.current = { index, align: resolved }
-      if (!anchorAt(clamped, metrics, false)) {
-        pendingRef.current = null
+      anchorAt(clamped, metrics)
+      tellVirtualizer()
+      if (shiftRef.current === prevShift) {
         virtualizer.scrollToIndex(index, { align: resolved })
+        return
       }
+      pendingRef.current = { index, align: resolved }
+      rerender()
     },
-    [enabled, getMetrics, scrollElement, anchorAt],
+    [enabled, getMetrics, scrollElement, anchorAt, tellVirtualizer],
   )
 
-  return { shift, virtualizerRef, scrollToIndex }
+  return {
+    shift,
+    options,
+    overscan:
+      jumpingRef.current && virtualizerRef.current?.isScrolling ? 0 : overscan,
+    virtualizerRef,
+    scrollToIndex,
+  }
 }

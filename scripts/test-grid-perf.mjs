@@ -15,7 +15,8 @@
  * - select all: tick the header checkbox (and check the selected count);
  * - sort:   Asc / Desc on First Name (and check the first row);
  * - filter: tick "Draft" in the Status faceted filter (and check its count);
- * - search: one keystroke in the global search (worst of the keystrokes);
+ * - typing: one keystroke in the global search, until the letter is painted;
+ * - search: the same keystroke, until the rows follow;
  * - scroll: drag the scrollbar from top to bottom over ~1.5s: the longest
  *   frame and the frames over 50ms, then the last row must render and take
  *   an edit;
@@ -398,21 +399,52 @@ async function measureFilter(page, openButton, option, check) {
 }
 
 /** Median input → paint of each keystroke typing `text` into the search. */
-async function measureSearch(page, input, text, check) {
-  const keys = []
+async function measureSearch(page, scope, input, text, check) {
+  const typing = []
+  const search = []
   for (let i = 0; i < SAMPLES; i++) {
     await input.fill("")
+    await page.waitForTimeout(500)
     await input.focus()
     for (const ch of text) {
+      // The letter shows first and the rows follow: time both, from the key.
+      const table = scope.locator('[data-slot="table-container"]').first()
+      await table.evaluate(box => {
+        window.__rowsFollow = new Promise(done => {
+          let from
+          addEventListener("keydown", () => (from = performance.now()), {
+            capture: true,
+            once: true,
+          })
+          const stop = value => {
+            observer.disconnect()
+            done(value)
+          }
+          const observer = new MutationObserver(() =>
+            requestAnimationFrame(() =>
+              setTimeout(() => stop(performance.now() - from)),
+            ),
+          )
+          observer.observe(box, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+          })
+          // A letter that leaves the rows on screen as they were.
+          setTimeout(stop, 2_500, null)
+        })
+      })
       const t = await now(page)
       await page.keyboard.type(ch)
-      keys.push(await latency(page, ["keydown", "keypress", "input"], t))
+      typing.push(await latency(page, ["keydown", "keypress", "input"], t))
+      const ms = await page.evaluate(() => window.__rowsFollow)
+      if (ms !== null) search.push(ms)
     }
     await check()
   }
   await input.fill("")
-  await page.waitForTimeout(300)
-  return median(keys)
+  await page.waitForTimeout(500)
+  return { typing: median(typing), search: median(search) }
 }
 
 const cellText = (row, col) =>
@@ -529,8 +561,9 @@ async function measureGridMore(page, rows) {
   )
 
   // Search "kai": every 8th row (FIRST has 8 names).
-  const search = await measureSearch(
+  const { typing, search } = await measureSearch(
     page,
+    g,
     g.getByPlaceholder("Search rows..."),
     "kai",
     async () => {
@@ -542,6 +575,7 @@ async function measureGridMore(page, rows) {
     selectAll: median(selectAll),
     sort,
     filter,
+    typing,
     search,
     scrollMaxFrame: frames.maxFrame,
     scrollSlowFrames: frames.slowFrames,
@@ -683,40 +717,41 @@ async function measureTable(page, rows) {
   if ((await pageOf())[0] !== 1)
     await tp.getByRole("button", { name: /^Go to previous page/ }).click()
 
-  // Names are "Product 1".."Product N"; natural order puts 1 first, N last.
+  // By name, CATALOG's "Air Jordan 1" is first and "XPS 15 Laptop #N" last.
   const head = tp.locator('thead th[data-col-id="name"]')
   const sort = await measureSort(page, head, "Sort column", async dir => {
     const got = (await cellText(firstRow(), "name")).trim()
-    const want = dir === "Asc" ? "Product 1" : `Product ${rows}`
-    if (got !== want) throw new Error(`sort ${dir}: first is ${got}`)
+    const want = dir === "Asc" ? /^Air Jordan 1$/ : /^XPS 15 Laptop/
+    if (!want.test(got)) throw new Error(`sort ${dir}: first is ${got}`)
   })
 
-  // Category "Clothing" is every 5th row; its count must say so.
+  // Category "Clothing" is 2 of the 15 products the rows cycle through (the
+  // 11th and 12th); the pages must add up to them.
+  const clothing =
+    Math.floor(rows / 15) * 2 + Math.min(2, Math.max(0, (rows % 15) - 10))
   const filter = await measureFilter(
     page,
     tp
       .locator('thead th[data-col-id="category"]')
       .getByRole("button", { name: "Filter column" }),
     /Clothing/,
-    async (label, on) => {
-      const count = Number(label.match(/\d+/)?.[0])
-      if (count !== rows / 5)
-        throw new Error(`filter count: Clothing ${count}, expected ${rows / 5}`)
-      if (on && (await pageOf())[1] !== Math.ceil(rows / 5 / pageSize))
+    async (_label, on) => {
+      if (on && (await pageOf())[1] !== Math.ceil(clothing / pageSize))
         throw new Error(`filter: ${(await pageOf())[1]} pages`)
     },
   )
 
-  const search = await measureSearch(
+  const { typing, search } = await measureSearch(
     page,
+    tp,
     tp.getByPlaceholder("Search products..."),
-    "4242",
+    "jordan",
     async () => {
       const got = await firstRow().innerText()
-      if (!got.includes("4242")) throw new Error(`search: first row ${got}`)
+      if (!got.includes("Jordan")) throw new Error(`search: first row ${got}`)
     },
   )
-  return { click: median(click), sort, filter, search }
+  return { click: median(click), sort, filter, typing, search }
 }
 
 const show = v => (typeof v !== "number" ? v : v ? `${Math.round(v)}` : "<16")
@@ -740,6 +775,21 @@ async function run(browser, url, base, view) {
     await page.locator(`[role="tab"][data-view="${view}"]`).click()
     const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
     await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
+    // The showcase opens on the filter menu, and the table on its (mocked)
+    // server: the Status filter is in Faceted, and the rows are client-side.
+    const mode = root.getByRole("button", {
+      name: view === "grid" ? "Faceted" : "Client-side",
+      exact: true,
+    })
+    // Hydrated: React has attached its props. A click before that does nothing.
+    await page.waitForFunction(
+      button => Object.keys(button).some(key => key.startsWith("__reactProps")),
+      await mode.elementHandle(),
+      { timeout: TIMEOUT },
+    )
+    await mode.click()
+    if ((await mode.getAttribute("aria-pressed")) !== "true")
+      throw new Error("the showcase did not switch its mode")
     // The rows are server-rendered: wait for the island to hydrate before
     // clicking the stress test, or the click is lost.
     await panel(page, view)

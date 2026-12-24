@@ -99,15 +99,10 @@ export interface TableViewDndMenuProps<TData extends RowData> {
   /** Label for the reset button. Defaults to "Reset to defaults". */
   resetLabel?: string
   /**
-   * Replaces the default toolbar button.
-   *
-   * Same `trigger` contract the sibling filters already expose
-   * (`TableColumnActions`, `TableDateFilter`, `TableFacetedFilter`), so a
-   * consumer that needs a different trigger shape — a header-sized bare icon
-   * beside a column title, for instance — composes one instead of waiting for
-   * a boolean per shape.
+   * Your own trigger element, in place of the default button. Nest it:
+   * `<DataTableViewDndMenu><Button size="icon">…</Button></DataTableViewDndMenu>`.
    */
-  trigger?: React.ReactNode
+  children?: React.ReactNode
 }
 
 function SortableMenuRow({
@@ -194,7 +189,7 @@ export function TableViewDndMenu<TData extends RowData>({
   lockedColumnIds,
   onReset,
 
-  trigger,
+  children,
   resetLabel,
 }: TableViewDndMenuProps<TData>) {
   // Stable across SSR + hydration — see TableColumnDndProvider.
@@ -323,8 +318,8 @@ export function TableViewDndMenu<TData extends RowData>({
     >
       <PopoverTrigger
         render={
-          React.isValidElement(trigger) ? (
-            trigger
+          React.isValidElement(children) ? (
+            children
           ) : (
             <Button
               aria-label="Toggle columns"

@@ -42,9 +42,9 @@ export function DataTableColumnActions<TData extends RowData, TValue>(
   // Auto-detect active state from column context
   const autoIsActive = context?.column
     ? !!(
-        context.column.getIsSorted() ||
+        context.column.getIsSorted?.() ||
         context.column.getIsPinned() ||
-        context.column.getIsFiltered()
+        context.column.getIsFiltered?.()
       )
     : false
 

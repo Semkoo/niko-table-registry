@@ -188,6 +188,14 @@ describe("base trees", () => {
     },
   )
 
+  it.each(BASES)("%s has no v8 `sortingFn`: v9 ignores it, silently", base => {
+    expect(
+      TREES[base]!.filter(({ text }) => /\bsortingFn\b/.test(text)).map(
+        ({ path }) => path,
+      ),
+    ).toEqual([])
+  })
+
   it("radix triggers take asChild, never render", () => {
     expect(
       RADIX.flatMap(({ path, text }) => renderOffenders(path, text)),

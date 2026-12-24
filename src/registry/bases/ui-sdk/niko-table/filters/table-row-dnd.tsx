@@ -221,7 +221,7 @@ export function TableDraggableRow<TData extends RowData>({
         style={{ ...styleProp, ...style }}
         data-row-index={displayIndex}
         data-row-id={row.id}
-        data-state={row.getIsSelected() && "selected"}
+        data-state={row.getIsSelected?.() && "selected"}
         className={cn(isDragging && "bg-muted/50", className)}
       >
         {children}

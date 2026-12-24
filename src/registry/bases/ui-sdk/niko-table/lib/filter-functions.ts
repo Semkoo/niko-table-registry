@@ -10,7 +10,13 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-import type { FilterFn, RowData, TableFeatures } from "@tanstack/react-table"
+import type {
+  CellData,
+  Column,
+  FilterFn,
+  RowData,
+  TableFeatures,
+} from "@tanstack/react-table"
 import type { ExtendedColumnFilter, FilterOperator } from "../types"
 import { JOIN_OPERATORS, FILTER_OPERATORS, FILTER_VARIANTS } from "./constants"
 import { cleanNumber } from "./slider-range"
@@ -28,52 +34,12 @@ type AnyFilterFn<TData extends RowData = RowData> = FilterFn<
   TData
 >
 
-// ============================================================================
-// Regex Cache for Performance
-// ============================================================================
-
-// LRU-style regex cache. At 1k rows × 10 cols, naive `new RegExp` per cell
-// burns 100-500ms per keystroke; reuse drops it to 5-20ms.
-const regexCache = new Map<string, RegExp>()
-const MAX_REGEX_CACHE_SIZE = 100
-
 // Module-scoped guard so the RELATIVE-not-implemented warning fires once,
 // not once per row × filter (would emit thousands of lines).
 let hasLoggedRelativeFilterWarning = false
 
-// LRU-evicted regex cache lookup.
-function getOrCreateRegex(pattern: string, flags: string): RegExp {
-  const key = `${pattern}:${flags}`
-
-  if (regexCache.has(key)) {
-    const cachedRegex = regexCache.get(key)
-    if (cachedRegex !== undefined) {
-      return cachedRegex
-    }
-  }
-
-  // Limit cache size to prevent memory leaks
-  if (regexCache.size >= MAX_REGEX_CACHE_SIZE) {
-    const firstKey = regexCache.keys().next().value
-    if (firstKey !== undefined) {
-      regexCache.delete(firstKey)
-    }
-  }
-
-  try {
-    const regex = new RegExp(pattern, flags)
-    regexCache.set(key, regex)
-    return regex
-  } catch {
-    // Return a regex that matches nothing if pattern is invalid
-    const fallbackRegex = /(?!)/
-    regexCache.set(key, fallbackRegex)
-    return fallbackRegex
-  }
-}
-
 /** `Number()`, but blank text is no number: `Number("  ")` is 0. */
-function toNumber(value: unknown): number {
+export function toNumber(value: unknown): number {
   return typeof value === "string" && !value.trim() ? NaN : Number(value)
 }
 
@@ -164,17 +130,9 @@ export const extendedFilter: AnyFilterFn = (
   const cellValue = row.getValue(columnId)
   if (cellValue == null) return false
 
-  try {
-    const cellStr = String(cellValue).toLowerCase()
-    const filterStr = String(filterValue).toLowerCase()
-    const escapedFilter = filterStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    const regex = getOrCreateRegex(escapedFilter, "i") // ✅ Use cached regex
-    return regex.test(cellStr)
-  } catch {
-    return String(cellValue)
-      .toLowerCase()
-      .includes(String(filterValue).toLowerCase())
-  }
+  return String(cellValue)
+    .toLowerCase()
+    .includes(String(filterValue).toLowerCase())
 }
 
 /**
@@ -196,6 +154,32 @@ export function isGlobalFilterActive(value: unknown): boolean {
 }
 
 /**
+ * Whether a search reads this column: TanStack's own rule, its first value is
+ * text or a number. TanStack looks for that value through cell objects, so for
+ * a column that has none (checkboxes, actions) it builds every cell of every
+ * row: 3s per keystroke at 1M rows.
+ */
+export function canSearchColumn<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValue extends CellData,
+>({
+  id,
+  accessorFn,
+  columnDef,
+  table,
+}: Column<TFeatures, TData, TValue>): boolean {
+  if (!accessorFn) return false
+  if ((columnDef as { enableGlobalFilter?: boolean }).enableGlobalFilter)
+    return true
+  const value = table
+    .getCoreRowModel()
+    .flatRows.find(row => row.getValue(id) != null)
+    ?.getValue(id)
+  return typeof value === "string" || typeof value === "number"
+}
+
+/**
  * TanStack calls the global filter once per globally filterable column of a
  * row, in column order, until one returns true. Ours checks the whole row on
  * every call, so a row that matches nothing was checked columns x cells times
@@ -209,6 +193,14 @@ let lastGlobalMatch: {
   filterValue: unknown
   firstColumnId: string
   result: boolean
+} | null = null
+
+/** This pass's text search: its text, and the ids of the columns it reads. */
+let textSearch: {
+  table: unknown
+  filterValue: unknown
+  text: string
+  columnIds: string[]
 } | null = null
 
 export const globalFilter: AnyFilterFn = (
@@ -226,7 +218,7 @@ export const globalFilter: AnyFilterFn = (
   )
     return last.result
   const result = matchesGlobalFilter(row, columnId, filterValue, addMeta)
-  if (!last) queueMicrotask(() => (lastGlobalMatch = null))
+  if (!last) queueMicrotask(() => (lastGlobalMatch = textSearch = null))
   lastGlobalMatch = { row, filterValue, firstColumnId: columnId, result }
   return result
 }
@@ -308,31 +300,43 @@ const matchesGlobalFilter: AnyFilterFn = (
   }
 
   // Regular global search (string search across all columns).
-  //
-  // Trimmed BEFORE the pattern is built, not merely to decide whether to
-  // search. A trailing space is invisible in the input, but the pattern would
-  // become /bob /i — matching only where a space actually follows — so the
-  // reader gets an empty table and nothing on screen explains why.
-  const searchValue = String(filterValue).trim().toLowerCase()
+  if (
+    textSearch?.table !== row.table ||
+    textSearch.filterValue !== filterValue
+  ) {
+    textSearch = {
+      table: row.table,
+      filterValue,
+      // Trimmed: a trailing space is invisible in the input, but "bob " would
+      // match only where a space follows, and nothing on screen explains why.
+      text: String(filterValue).trim().toLowerCase(),
+      columnIds: row.table
+        .getAllLeafColumns()
+        .filter(
+          column =>
+            column.getCanFilter() &&
+            (column.columnDef as { enableGlobalFilter?: boolean })
+              .enableGlobalFilter !== false,
+        )
+        .map(column => column.id),
+    }
+  }
+  const { text, columnIds } = textSearch
 
   // Whitespace-only: nothing was really searched for, so nothing is filtered.
-  if (searchValue === "") return true
+  if (text === "") return true
 
-  // Search across all columns that have filtering enabled. Read values by
-  // column, not through `row.getAllCells()`: that builds and keeps a cell
-  // object per column on every row searched (~500MB at 500k rows x 11).
-  return row.table.getAllLeafColumns().some(column => {
-    // Skip columns that have filtering disabled
-    if (column.getCanFilter() === false) return false
-
-    const cellValue = row.getValue(column.id)
-
+  // Read values by column, not through `row.getAllCells()`: that builds and
+  // keeps a cell object per column on every row searched (~500MB at 500k rows
+  // x 11).
+  return columnIds.some(id => {
+    const value = row.getValue(id)
     // Skip null/undefined values
-    if (cellValue == null) return false
-
-    // Both sides lowercased: a plain substring test (an escaped literal
-    // regex per cell did the same work far slower).
-    return String(cellValue).toLowerCase().includes(searchValue)
+    if (value == null) return false
+    // A date reads as its day ("Mon Jan 05 2026"). `String` adds its time zone
+    // ("Eastern Standard Time"), so "time" or "standard" matched every date.
+    const cell = value instanceof Date ? value.toDateString() : String(value)
+    return cell.toLowerCase().includes(text)
   })
 }
 
@@ -392,26 +396,10 @@ function applyFilterOperator(
   switch (operator) {
     // Text operators
     case FILTER_OPERATORS.ILIKE:
-      try {
-        // Escape special regex characters in the filter string
-        const escapedFilter = filterStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        const regex = getOrCreateRegex(escapedFilter, "i") // ✅ Use cached regex
-        return regex.test(cellStr)
-      } catch {
-        // Fallback to simple includes if regex fails
-        return cellStr.includes(filterStr)
-      }
+      return cellStr.includes(filterStr)
 
     case FILTER_OPERATORS.NOT_ILIKE:
-      try {
-        // Escape special regex characters in the filter string
-        const escapedFilter = filterStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        const regex = getOrCreateRegex(escapedFilter, "i") // ✅ Use cached regex
-        return !regex.test(cellStr)
-      } catch {
-        // Fallback to simple includes if regex fails
-        return !cellStr.includes(filterStr)
-      }
+      return !cellStr.includes(filterStr)
 
     case FILTER_OPERATORS.EQ:
       // Case-insensitive comparison for strings
@@ -549,14 +537,7 @@ function applyFilterOperator(
       return false
 
     default:
-      // Fallback to contains behavior using regex
-      try {
-        const escapedFilter = filterStr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        const regex = getOrCreateRegex(escapedFilter, "i") // ✅ Use cached regex
-        return regex.test(cellStr)
-      } catch {
-        return cellStr.includes(filterStr)
-      }
+      return cellStr.includes(filterStr)
   }
 }
 

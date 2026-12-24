@@ -1,4 +1,5 @@
-import { act, renderHook } from "@testing-library/react"
+import * as React from "react"
+import { act, render, renderHook } from "@testing-library/react"
 import { expect, test } from "vitest"
 
 import type {
@@ -8,6 +9,7 @@ import type {
 import { useDataGrid } from "@/components/niko-table/grid/hooks/use-data-grid"
 import {
   useGridChanges,
+  type GridChanges,
   type UseGridChangesOptions,
 } from "@/components/niko-table/grid/hooks/use-grid-changes"
 
@@ -278,4 +280,79 @@ test("reconcile sees what changed during the save, though the handler is older",
     "typed-during-save",
   ])
   expect([...result.current.changes.dirtyRowIds].sort()).toEqual(["r1", "r2"])
+})
+
+test("a render React throws away is not read by reconcile", async () => {
+  const initialRows = [row("r1", "a"), row("r2", "b")]
+  const never = new Promise<void>(() => {})
+  let changes!: GridChanges<GridRow>
+  let setDiscarded!: (value: boolean) => void
+  let discardedRenders = 0
+
+  function Probe() {
+    const [discarded, set] = React.useState(false)
+    setDiscarded = set
+    const grid = useDataGrid<GridRow>({
+      columnIds: ["a"],
+      createEmptyRow,
+      initialRows,
+    })
+    const current = useGridChanges(discarded ? { ...grid, rows: [] } : grid, {
+      initialRows,
+    })
+    if (discarded) {
+      discardedRenders++
+      React.use(never) // suspends the transition, so this never commits
+    }
+    React.useEffect(() => {
+      changes = current
+    })
+    return null
+  }
+
+  render(
+    <React.Suspense>
+      <Probe />
+    </React.Suspense>,
+  )
+  await act(async () => React.startTransition(() => setDiscarded(true)))
+  expect(discardedRenders).toBeGreaterThan(0)
+
+  act(() =>
+    changes.reconcile({
+      succeededIds: ["r1"],
+      sent: { created: [], updated: [initialRows[0]!] },
+    }),
+  )
+  expect(changes.getChangeSet().deleted).toEqual([])
+})
+
+test("reconcile uses the isEqual of the latest render", () => {
+  const initialRows = [row("r1", "a")]
+  const { result, rerender } = renderHook(
+    ({ byValue }: { byValue: boolean }) => {
+      const grid = useDataGrid<GridRow>({
+        columnIds: ["a"],
+        createEmptyRow,
+        initialRows,
+      })
+      const isEqual = (a: GridRow, b: GridRow) =>
+        byValue
+          ? (a.a as CellState<string>).raw === (b.a as CellState<string>).raw
+          : a === b
+      return { grid, changes: useGridChanges(grid, { initialRows, isEqual }) }
+    },
+    { initialProps: { byValue: false } },
+  )
+  act(() => result.current.grid.setCell("r1", "a", cell("x")))
+  const sent = result.current.changes.getChangeSet()
+  // Edited away and back while the save runs: a new row with the same value.
+  act(() => result.current.grid.setCell("r1", "a", cell("y")))
+  act(() => result.current.grid.setCell("r1", "a", cell("x")))
+  // The save handler holds the function of the render it started in.
+  const { reconcile } = result.current.changes
+  rerender({ byValue: true })
+
+  act(() => reconcile({ succeededIds: ["r1"], sent }))
+  expect(result.current.changes.isDirty).toBe(false)
 })

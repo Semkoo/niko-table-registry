@@ -45,7 +45,11 @@ import {
   SYSTEM_COLUMN_ID_LIST,
 } from "../lib/constants"
 import { features, type DataTableFeatures } from "../lib/data-table-features"
-import { globalFilter as globalFilterFn } from "../lib/filter-functions"
+import {
+  canSearchColumn,
+  globalFilter as globalFilterFn,
+  isGlobalFilterActive,
+} from "../lib/filter-functions"
 import {
   type DataTableColumnDef,
   type DataTableColumns,
@@ -390,8 +394,8 @@ function DataTableRootInternal<TData extends RowData>({
     ],
   )
 
-  // Cache once: `detectFeaturesFromChildren` recursively walks the React tree
-  // (50-150ms on deep trees). Children structure is stable post-mount.
+  // Cache once: `detectFeaturesFromChildren` recursively walks the React tree.
+  // Children structure is stable post-mount.
   const detectedFeaturesRef = React.useRef<ReturnType<
     typeof detectFeaturesFromChildren
   > | null>(null)
@@ -736,6 +740,21 @@ function DataTableRootInternal<TData extends RowData>({
     }
   })
 
+  // Detection reads the children passed in, not what your own components
+  // render: a filter inside one would do nothing, without a word.
+  const isFilterIgnored =
+    !detectFeatures.enableFilters &&
+    finalConfig.enableFilters === undefined &&
+    !detectFeatures.manualFiltering &&
+    (controlledColumnFilters.length > 0 ||
+      isGlobalFilterActive(controlledGlobalFilter))
+  React.useEffect(() => {
+    if (process.env.NODE_ENV === "production" || !isFilterIgnored) return
+    console.warn(
+      "DataTableRoot: a filter is set, but no rows are filtered, because the filter component sits inside a component of your own. Pass config={{ enableFilters: true }}, or config={{ manualFiltering: true }} if your server filters.",
+    )
+  }, [isFilterIgnored])
+
   // A handler without its `state` slice only listens: see `ownerOf`.
   const listenerFor = <T,>(slice: unknown, onChange: T | undefined) =>
     slice === undefined ? onChange : undefined
@@ -847,6 +866,7 @@ function DataTableRootInternal<TData extends RowData>({
   // the instance → state resets and sorting/filter/expand break.
   const tableOptions = React.useMemo<TableOptions<DataTableFeatures, TData>>(
     () => ({
+      getColumnCanGlobalFilter: canSearchColumn,
       ...passthroughTableOptions,
       features,
       data,

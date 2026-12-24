@@ -50,8 +50,10 @@ A shadcn-compatible React data table registry built on [TanStack Table](https://
 **Quality**
 
 - Full TypeScript
-- Accessible patterns via shadcn primitives (Base UI, Radix UI, React Aria or UI SDK), ARIA in filters/menus, keyboard shortcuts; jsx-a11y in this repo (verify complex tables in your app)
+- Accessible patterns via shadcn primitives (Base UI, Radix UI, React Aria or UI SDK), ARIA in filters/menus, keyboard shortcuts, keyboard-only browser tests on every base (verify complex tables in your app)
 - Responsive scroll container with touch-friendly controls
+- 1,000,000 rows in the browser: see the [measured numbers](https://niko-table.com/getting-started/performance)
+- Each promise has a check: see [how it is tested](https://niko-table.com/getting-started/testing)
 
 ## Quick Start
 

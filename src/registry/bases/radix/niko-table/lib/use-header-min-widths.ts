@@ -88,7 +88,7 @@ export function useHeaderMinWidths<TData extends RowData>(
   const leafColumns = table.getVisibleLeafColumns()
   // Signature: recompute when the visible set, a label, or sortability changes.
   const signature = leafColumns
-    .map(c => `${c.id}:${headerLabel(c) ?? ""}:${c.getCanSort() ? 1 : 0}`)
+    .map(c => `${c.id}:${headerLabel(c) ?? ""}:${c.getCanSort?.() ? 1 : 0}`)
     .join("|")
 
   // Measure-then-store is the canonical layout-measurement pattern (same as
@@ -133,7 +133,7 @@ export function useHeaderMinWidths<TData extends RowData>(
       if (!label) continue
       const textWidth = ctx.measureText(label).width
       const chrome =
-        BASE_HEADER_CHROME_PX + (column.getCanSort() ? SORT_AFFORDANCE_PX : 0)
+        BASE_HEADER_CHROME_PX + (column.getCanSort?.() ? SORT_AFFORDANCE_PX : 0)
       next.set(column.id, Math.ceil(textWidth) + chrome)
     }
     store(next)
