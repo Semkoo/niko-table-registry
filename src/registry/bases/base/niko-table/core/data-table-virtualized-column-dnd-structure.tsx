@@ -584,8 +584,8 @@ export function DataTableVirtualizedDndColumnBody<TData extends RowData>({
             isRowFlashing={flashingRowIds.has(row.id)}
             flashingCellKeys={flashingCellKeys}
             expandColumnId={expandColumnId}
-            isExpanded={row.getIsExpanded()}
-            isSelected={row.getIsSelected()}
+            isExpanded={row.getIsExpanded?.() ?? false}
+            isSelected={row.getIsSelected?.() ?? false}
             isClickable={isClickable}
             estimateSize={estimateSize}
             measureRef={stableMeasureElement}

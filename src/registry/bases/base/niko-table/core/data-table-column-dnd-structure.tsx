@@ -130,7 +130,7 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
             data-flash={flashing ? "true" : undefined}
             style={cellStyle}
             className={cn(
-              !cell.getIsGrouped() && "truncate",
+              !cell.getIsGrouped?.() && "truncate",
               cell.column.getIsPinned() &&
                 "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
             )}
@@ -430,8 +430,8 @@ export function DataTableDndColumnBody<TData extends RowData>({
               flashingCellKeys={flashingCellKeys}
               expandColumnId={expandColumnId}
               isClickable={isClickable}
-              isExpanded={row.getIsExpanded()}
-              isSelected={row.getIsSelected()}
+              isExpanded={row.getIsExpanded?.() ?? false}
+              isSelected={row.getIsSelected?.() ?? false}
               columnSizingEnabled={resizing}
               columnLayoutSignature={columnLayoutSignature}
               columns={columns}

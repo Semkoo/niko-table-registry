@@ -76,15 +76,10 @@ export interface TableViewMenuProps<TData extends RowData> {
   /** Label for the reset button. Defaults to "Reset to defaults". */
   resetLabel?: string
   /**
-   * Replaces the default toolbar button.
-   *
-   * Same `trigger` contract the sibling filters already expose
-   * (`TableColumnActions`, `TableDateFilter`, `TableFacetedFilter`), so a
-   * consumer that needs a different trigger shape — a header-sized bare icon
-   * beside a column title, for instance — composes one instead of waiting for
-   * a boolean per shape.
+   * Your own trigger element, in place of the default button. Nest it:
+   * `<DataTableViewMenu><Button size="icon">…</Button></DataTableViewMenu>`.
    */
-  trigger?: React.ReactNode
+  children?: React.ReactNode
 }
 
 interface MenuRowProps<TData extends RowData> {
@@ -128,7 +123,7 @@ export function TableViewMenu<TData extends RowData>({
   lockedColumnIds,
   onReset,
 
-  trigger,
+  children,
   resetLabel,
 }: TableViewMenuProps<TData>) {
   // Controlled search. cmdk's built-in filter hides non-matching `CommandItem`s
@@ -177,8 +172,8 @@ export function TableViewMenu<TData extends RowData>({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        {React.isValidElement(trigger) ? (
-          trigger
+        {React.isValidElement(children) ? (
+          children
         ) : (
           <Button
             aria-label="Toggle columns"

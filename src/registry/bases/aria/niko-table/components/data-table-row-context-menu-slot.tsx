@@ -3,7 +3,11 @@
 import * as React from "react"
 
 import type { RowData } from "@tanstack/react-table"
-import { DataTableRowContextMenu } from "./data-table-row-context-menu"
+import {
+  DataTableRowContextMenu,
+  DataTableRowContextMenuContent,
+  DataTableRowContextMenuTrigger,
+} from "./data-table-row-context-menu"
 
 export interface DataTableRowContextMenuSlotProps<TData extends RowData> {
   /**
@@ -48,5 +52,7 @@ export function DataTableRowContextMenuSlot<TData extends RowData>(
   return null
 }
 DataTableRowContextMenuSlot.displayName = "DataTableRowContextMenuSlot"
-/** The menu around each row. Bodies read it here, so only tables with a slot load it. */
-DataTableRowContextMenuSlot.Shell = DataTableRowContextMenu
+/** The menu pieces. Bodies read them here, so only tables with a slot load them. */
+DataTableRowContextMenuSlot.Menu = DataTableRowContextMenu
+DataTableRowContextMenuSlot.Trigger = DataTableRowContextMenuTrigger
+DataTableRowContextMenuSlot.Content = DataTableRowContextMenuContent

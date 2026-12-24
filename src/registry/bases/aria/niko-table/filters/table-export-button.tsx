@@ -206,7 +206,7 @@ export function exportTableToCSV<TData extends RowData>(
   const rows: DataTableRow<TData>[] = []
   const collect = (level: DataTableRow<TData>[]) => {
     for (const row of level) {
-      if (!row.getIsGrouped() && (!onlySelected || row.getIsSelected())) {
+      if (!row.getIsGrouped?.() && (!onlySelected || row.getIsSelected())) {
         rows.push(row)
       }
       collect(row.subRows)

@@ -740,6 +740,9 @@ async function run(browser, url, base, view) {
     await page.locator(`[role="tab"][data-view="${view}"]`).click()
     const root = panel(page, view).locator(`[data-preview-base="${base}"]`)
     await root.locator("tbody tr").first().waitFor({ timeout: TIMEOUT })
+    // The showcase opens on the filter menu; the Status filter is in Faceted.
+    if (view === "grid")
+      await root.getByRole("button", { name: "Faceted", exact: true }).click()
     // The rows are server-rendered: wait for the island to hydrate before
     // clicking the stress test, or the click is lost.
     await panel(page, view)

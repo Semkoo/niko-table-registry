@@ -31,7 +31,7 @@ import { Slider } from "@/components/ui/slider"
 import { cleanNumber, getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 
-import { rangeFilterValue } from "../lib/filter-functions"
+import { rangeFilterValue, toNumber } from "../lib/filter-functions"
 import type { DataTableColumn } from "../types"
 import type { RowData } from "@tanstack/react-table"
 
@@ -216,8 +216,8 @@ export function TableSliderFilter<TData extends RowData>({
     let count = 0
     for (const row of facetedRows) {
       const raw = row.getValue(column.id)
-      if (raw == null || raw === "") continue // blank is not 0
-      const value = cleanNumber(typeof raw === "number" ? raw : Number(raw))
+      if (raw == null) continue // blank is not 0
+      const value = cleanNumber(toNumber(raw))
       if (!Number.isFinite(value)) continue
       if (value >= filterMin && value <= filterMax) count += 1
     }

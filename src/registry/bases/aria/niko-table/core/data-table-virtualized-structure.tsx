@@ -466,7 +466,7 @@ const VirtualizedBodyRowInner = function VirtualizedBodyRow<
             data-col-id={cell.column.id}
             className={cn(
               // Ellipsis on shrink (same as regular body / grid display cells).
-              !cell.getIsGrouped() && "truncate",
+              !cell.getIsGrouped?.() && "truncate",
               cell.column.getIsPinned() &&
                 "bg-background group-hover:bg-muted/50 group-has-aria-expanded:bg-muted/50 group-data-[context-menu-open]:bg-muted/50 group-data-[state=selected]:bg-muted",
               getCellClassName?.(row.original as TData, cell.column.id),
@@ -1033,7 +1033,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
       {virtualItems.map(virtualRow => {
         const row = rows[virtualRow.index]
         if (!row) return null
-        const isExpanded = row.getIsExpanded()
+        const isExpanded = row.getIsExpanded?.() ?? false
 
         // Composite key forces a remount on expansion toggle so
         // `ResizeObserver` re-attaches and re-reads the combined height.
@@ -1045,7 +1045,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             ? stableMeasureElement
             : undefined
 
-        if (groupedRowsSlot && row.getIsGrouped()) {
+        if (groupedRowsSlot && row.getIsGrouped?.()) {
           return (
             <GroupedBodyRow
               key={`${row.id}-${isExpanded}`}
@@ -1068,7 +1068,7 @@ export function DataTableVirtualizedBody<TData extends RowData>({
             virtualIndex={virtualRow.index}
             expandColumnId={expandColumnId}
             isExpanded={isExpanded}
-            isSelected={row.getIsSelected()}
+            isSelected={row.getIsSelected?.() ?? false}
             isActiveRow={
               activeRowRange !== null &&
               virtualRow.index >= activeRowRange.min &&
