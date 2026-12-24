@@ -1,20 +1,25 @@
 /**
- * Writes .agents/skills/niko-table-artifacts/assets/components.json: Niko Table,
- * the shadcn (Base UI) components it uses and a package.json, as one
- * { path: content } map that the skill's init script unpacks.
+ * Writes .agents/skills/niko-table-artifacts/assets/components/<n>.json: Niko
+ * Table, the shadcn (Base UI) components it uses and a package.json, as
+ * { path: content } maps that the skill's init script unpacks.
  *
  * The skill ships the source because an AI sandbox (claude.ai's default, for
  * one) reaches npm but neither niko-table.com nor ui.shadcn.com.
  */
-import { globSync, readFileSync, writeFileSync } from "node:fs"
+import {
+  globSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(import.meta.dirname, "..")
-const OUT = join(
-  root,
-  ".agents/skills/niko-table-artifacts/assets/components.json",
-)
+const OUT = join(root, ".agents/skills/niko-table-artifacts/assets/components")
+/** Claude's plugin directory holds a plugin with a file over 256 KiB for review. */
+const MAX_BYTES = 200 * 1024
 const read = path => readFileSync(join(root, path), "utf8")
 
 /** Not imported by the components, but needed to build the page. */
@@ -48,6 +53,7 @@ const EXAMPLES = [
   "virtualization-table",
 ]
 
+/** The text of each file in assets/components, in order. */
 export function buildArtifactComponents() {
   const files = {}
   const add = (from, to) =>
@@ -109,10 +115,25 @@ export function buildArtifactComponents() {
       null,
       2,
     ) + "\n"
-  return JSON.stringify(files, null, 1) + "\n"
+
+  const parts = [{}]
+  let bytes = 0
+  for (const [path, content] of Object.entries(files)) {
+    const size = Buffer.byteLength(JSON.stringify({ [path]: content }))
+    if (bytes + size > MAX_BYTES) {
+      parts.push({})
+      bytes = 0
+    }
+    parts.at(-1)[path] = content
+    bytes += size
+  }
+  return parts.map(part => JSON.stringify(part, null, 1) + "\n")
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(OUT, buildArtifactComponents())
-  console.log(`Wrote ${OUT}`)
+  const parts = buildArtifactComponents()
+  rmSync(OUT, { recursive: true, force: true })
+  mkdirSync(OUT, { recursive: true })
+  parts.forEach((part, i) => writeFileSync(join(OUT, `${i + 1}.json`), part))
+  console.log(`Wrote ${parts.length} files to ${OUT}`)
 }

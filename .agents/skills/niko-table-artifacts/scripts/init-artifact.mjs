@@ -6,6 +6,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs"
@@ -31,10 +32,13 @@ if (existsSync(target)) {
 
 const assets = join(import.meta.dirname, "../assets")
 cpSync(join(assets, "template"), target, { recursive: true })
-const files = JSON.parse(readFileSync(join(assets, "components.json"), "utf8"))
-for (const [path, content] of Object.entries(files)) {
-  mkdirSync(dirname(join(target, path)), { recursive: true })
-  writeFileSync(join(target, path), content)
+const components = join(assets, "components")
+for (const part of readdirSync(components)) {
+  const files = JSON.parse(readFileSync(join(components, part), "utf8"))
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(target, path)), { recursive: true })
+    writeFileSync(join(target, path), content)
+  }
 }
 
 const install = spawnSync("npm install --no-audit --no-fund", {
