@@ -1,7 +1,8 @@
 ---
-name: niko-grid-editor
+name: niko-data-grid
 description: >-
-  Build an editable spreadsheet-style grid with Niko Grid. Use for useDataGrid,
+  Build an editable data grid, like a spreadsheet, for React and shadcn/ui with
+  Niko Grid. Use for useDataGrid,
   DataGrid, typed cell editors (GridTextCell, GridNumberCell, GridDateCell,
   GridSelectCell, GridComboboxCell, GridCheckboxCell), cell validation and
   CellState, clipboard, fill handle, undo and redo, saving edits with

@@ -85,6 +85,16 @@ The CLI does not support wildcards like `@niko-table/**`. List items explicitly 
 
 See [Installation](https://niko-table.com/getting-started/installation) and [Components](https://niko-table.com/getting-started/components) for the full catalog (pagination, filters, virtualization, DnD, Niko Grid, …).
 
+### Using an AI assistant?
+
+Install the [agent skills](https://niko-table.com/getting-started/skills), so Claude Code, Cursor, Codex and others build with Niko Table the right way:
+
+```bash
+npx skills add Semkoo/niko-table-registry
+```
+
+One of them, `niko-table-artifacts`, puts data tables and data grids into AI artifacts and single-file HTML pages.
+
 ### Manual installation
 
 Copy files from `src/registry/bases/<base>/niko-table/` (`base` for Base UI, or `radix`, `aria`, `ui-sdk`) into your app's `components/niko-table/`. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation).
