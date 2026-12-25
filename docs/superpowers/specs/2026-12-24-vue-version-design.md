@@ -33,8 +33,8 @@ A Vue developer should be able to open niko-table.com, switch to Vue, run one `s
 
 ## Facts this rests on (checked 2026-12-24)
 
-- `@tanstack/vue-table` and `@tanstack/react-table` are both 9.3.7 on the same `table-core`. Vue uses `useTable`, `tableFeatures` and `FlexRender`; `data` may be a ref or getter; read state with `table.atoms.<slice>.get()` inside `computed` or a template. `table.Subscribe` is deprecated.
-- `shadcn-vue` 2.9.0 installs items from a URL or a `components.json` namespace. Its base is Reka UI. It has every component the first release uses (button, table, checkbox, dropdown-menu, popover, command, input, badge, separator, tooltip, select, skeleton, kbd). It has no `sortable`.
+- `@tanstack/vue-table` and `@tanstack/react-table` are both 9.3.7 on the same `table-core`. The repo is locked at 9.3.1: use the same version for both packages. Vue uses `useTable`, `tableFeatures` and `FlexRender`; `data` may be a ref or getter; read state with `table.atoms.<slice>.get()` inside `computed` or a template. `table.Subscribe` is deprecated.
+- `shadcn-vue` 2.9.0 installs items from a URL or a `components.json` namespace. Its base is Reka UI. It has every component the first release uses (button, table, checkbox, dropdown-menu, popover, command, input, badge, separator, tooltip, select, skeleton, kbd, alert). It has no `sortable`.
 - shadcn-vue components are PascalCase `.vue` files in `ui/<name>/` with an `index.ts`, so `import { Button } from "@/components/ui/button"` works.
 - Icons come from `@lucide/vue` (`lucide-vue-next` is the old name).
 - `@astrojs/vue` 7.1.7 supports Astro 7, which the site runs, and can sit beside `@astrojs/react`.
@@ -60,15 +60,15 @@ tsconfig.vue.json
 ```
 
 - Vue is not under `src/registry/bases/`: those four trees share one file list, and Vue does not match it.
-- Inside the Vue tree, `@/components/niko-table/*` and `@/components/ui/*` point at the Vue tree and `src/previews/vue/ui`, through `tsconfig.vue.json`, the Vitest project and the preview build. The existing previews already remap paths per base (`scripts/vite-base-variants.mjs`); follow that.
+- Inside the Vue tree, `@/components/niko-table/*` and `@/components/ui/*` point at the Vue tree and `src/previews/vue/ui`, through `tsconfig.vue.json`, the Vitest project and the preview build. The existing previews already remap paths per base (`scripts/vite-base-variants.mjs`); follow that idea. It handles neither `.vue` files nor `ui/<name>/index.ts` folders today.
 - Vue files are `<script setup lang="ts">` single-file components, one component per file, PascalCase (`core/DataTableRoot.vue`). Plain TypeScript files keep their React names. No barrel files.
 - The root `tsconfig.json`, ESLint and Prettier must handle or exclude the Vue tree; `vue-tsc -p tsconfig.vue.json` joins `pnpm build`.
 
 ### Shared logic
 
-These files in `lib/` have no React in them: `constants`, `format`, `slider-range`, `create-scroll-handler`, `filter-functions`, `filter-rows`, `row-models`, `row-click`, `flex-columns`, `data-table`, `data-table-features`, `build-faceted-options`. The Vue tree holds copies of the ones it needs. The only allowed difference is the package name, `@tanstack/react-table` to `@tanstack/vue-table`.
+These files in `lib/` import no React: `constants`, `format`, `slider-range`, `create-scroll-handler`, `filter-functions`, `filter-rows`, `row-models`, `row-click`, `flex-columns`, `data-table`, `data-table-features`, `build-faceted-options`. The Vue tree holds copies of the ones it needs. The only allowed difference is the package name, `@tanstack/react-table` to `@tanstack/vue-table`, and comments that talk about React.
 
-A test compares each copy with the Base UI tree after that swap and fails on any other difference. So a fix to shared logic has to reach Vue at once; this is the one place a React change touches Vue.
+A test compares the code of each copy, comments ignored, with the Base UI tree after that swap and fails on any other difference. So a fix to shared logic has to reach Vue at once; this is the one place a React change touches Vue.
 
 `types.ts` and `config/data-table.ts` hold React types or icons, so Vue has its own versions. A feature group used only by left-out features may still be registered in `data-table-features`, to keep that file identical.
 
@@ -95,12 +95,21 @@ Same names, same nesting, same two layers (`components/` reads context, `filters
 
 - **Context:** `provide` / `inject`. `useDataTable()` throws a clear error outside `DataTableRoot`.
 - **State:** each slice is a `v-model`: `sorting`, `pagination`, `columnFilters`, `globalFilter`, `rowSelection`, `columnVisibility`, `columnOrder`. Unbound, the table keeps its own state. Bound, it follows the ref. `@update:sorting` alone only listens. Handlers get the new value, never TanStack's updater function. This replaces React's `state` plus `on…Change` pair.
+- **Changing data:** adding, removing or replacing rows in a reactive array (`push`, `splice`, `rows[0] = {...}`) updates the table, as does assigning a new array. Changing one field inside a row (`rows[0].price = 5`) does not reliably update sorting, filters or cells: replace the row object, or assign a copy of the array (`rows = [...rows]`) after the edit. The shared `row-models` caches each row's values, and watching every field would slow down big tables. Documented on the installation and introduction pages, with a test and an example. **[needs owner's OK]**
+- **Any other TanStack option** (`meta`, `getSubRows`, `enableMultiSort`...) goes in one `options` prop. React takes these as loose props, but Vue components must declare theirs. The named props and `v-model`s win over `options`. **[call]**
 - **Other root props** keep their React names and defaults: `config`, `getRowId`, `isLoading`, `enableRowSelection`, `initialState`, `globalFilterFn`, and a ready-made `table`. `autoResetPageIndex` stays `false` by default. `onRowSelection` becomes the `row-selection` event.
 - **Custom UI is slots,** never props. Column `header` and `cell` in column definitions are TanStack's own contract: they return a string, `h(...)` or a component, as shadcn-vue's docs do.
 - **Feature detection:** adding `<DataTablePagination />` turns pagination on, as in React. It must hold on the first render and in server output, so a paged table never flashes all rows. A feature mounted later (`v-if`) also turns on.
 - **Rendering:** a change to one row's selection must not re-render every row.
 - **shadcn-vue pieces only** for controls. Triggers use Reka's `as-child`.
 - **Table element:** `data-table-ui` ships only if stock shadcn-vue `table` cannot give a single keyboard-focusable scroll box owned by `DataTable`. If it ships, it must not break a user's other tables.
+
+### Smaller pieces in the mirrored items [call]
+
+- **In:** the error boundary, row click, scroll callbacks, multi-row column group headers, and the column actions menu that holds the sort and hide items.
+- **Later:** scroll-to-row and flash hooks.
+- **Dropped:** `getRowMemoKey`, which exists for React's re-rendering.
+- A feature piece hidden inside a user's own wrapper component follows React's detection rules, including its warning.
 
 ### Behaviour to match
 
@@ -119,14 +128,14 @@ Twelve items, same names as React, served from `https://niko-table.com/r-vue/{na
 
 ## Site
 
-- **Pages** (`src/content/docs/vue/`): introduction (at `/vue`), installation, components (API for all shipped pieces), and five examples: simple, basic, search, row selection, faceted filter. Slugs mirror React's, for example `/vue/examples/basic-table`.
+- **Pages** (`src/content/docs/vue/`): introduction (at `/vue`), installation, components (API for all shipped pieces), and five examples: simple, basic, search, row selection, faceted filter. Example slugs mirror React's (`/vue/examples/basic-table`). The other pages need a small page map: Vue introduction to `/getting-started/introduction`, installation to `/getting-started/installation`, components to `/niko-table/overview/components`. The row selection and faceted examples leave out the export button and the slider and date filters.
 - **Page titles** end in "for Vue", so search results and site search are clear.
 - **Switch:** React | Vue in the header, on desktop and phone. It goes to the matching page, or to that framework's introduction when there is none. The address decides the framework; nothing is saved.
 - **Sidebar:** Vue pages show Vue links only. React pages show today's sidebar.
 - **Previews:** live Vue tables with a Preview | Code toggle. No Base UI / Radix picker on Vue pages.
 - **Vue code loads only on Vue pages.**
 - **Header links** (Docs, Table Examples and so on) keep pointing at React.
-- **llms.txt** gets a separate Vue section. Ask AI leaves Vue pages out, so React answers do not mix in Vue code.
+- **llms.txt** and **llms-full.txt** get a separate Vue section. Ask AI leaves Vue pages out, so React answers do not mix in Vue code.
 - Both changelogs, README and AGENTS.md are updated. AGENTS.md says: Vue is outside the four-tree rule while Experimental, except for the shared logic files.
 
 ## Done means
