@@ -22,7 +22,7 @@ const Example = await load()
 <div
   class={whenVisible ? undefined : "contents"}
   data-svelte-demo={demo}
-  data-when-visible={whenVisible}
+  data-when-visible={whenVisible || undefined}
 >
   <Example />
 </div>
