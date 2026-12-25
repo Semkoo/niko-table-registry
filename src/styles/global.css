@@ -15,6 +15,9 @@
 /* @custom-variant dark (&:where(.dark *)); */
 @custom-variant dark (&:where([data-theme="dark"] *));
 
+/* shadcn's own asks for "true". Bits UI, under the Svelte previews, leaves it empty. */
+@custom-variant data-selected (&:where([data-selected]:not([data-selected="false"])));
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

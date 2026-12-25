@@ -42,7 +42,6 @@ import {
 
 const paths = [
   "/svelte",
-  "/svelte/data-grid/introduction",
   ...readdirSync("src/content/docs/svelte/examples").map(
     file => `/svelte/examples/${file.replace(".mdx", "")}`,
   ),
@@ -305,7 +304,7 @@ async function visitSwitch(browser, url, path, viewport) {
   }
 }
 
-/** A page with no preview: it fits a phone, and logs nothing. */
+/** A page with nothing new to try: it fits a phone, and logs nothing. */
 async function checkTextPage(browser, url, path) {
   const page = await browser.newPage({ viewport: PHONE })
   const errors = watch(page)
@@ -373,6 +372,7 @@ async function main() {
       ]),
       ...[
         "/svelte/installation",
+        "/svelte/data-grid/introduction",
         "/svelte/data-grid/components",
         "/svelte/data-grid/api",
       ].map(path => [
