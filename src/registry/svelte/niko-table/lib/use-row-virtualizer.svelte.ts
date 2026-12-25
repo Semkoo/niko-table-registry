@@ -45,6 +45,11 @@ export interface RowWindow {
 const WITHOUT_HOME_AND_END =
   "tr, a:not([role]), button:not([role], [aria-haspopup=listbox]), [role=checkbox]"
 
+/** Whether the keys scroll this element, and not one around it. */
+const isScroller = (element: Element) =>
+  element.scrollHeight > element.clientHeight &&
+  /auto|scroll/.test(getComputedStyle(element).overflowY)
+
 /** The header is above the rows in the same box, so they all end lower. */
 const headerHeight = (box: HTMLElement | null) =>
   box?.querySelector("thead")?.getBoundingClientRect().height ?? 0
@@ -163,19 +168,15 @@ export function useRowVirtualizer(
     untrack(() => virtualizer.setOptions(next))
   })
 
-  // Another estimate counts for every row nobody has measured. Those on the page
-  // are measured again: they did not change, so nothing else would do it.
+  // Another estimate counts for every row nobody has measured.
   const estimate = $derived(options().estimateSize)
   let lastEstimate = untrack(() => estimate)
   $effect(() => {
     if (estimate === lastEstimate) return
     lastEstimate = estimate
-    untrack(() => {
-      virtualizer.measure()
-      if (options().isFixedHeight) return
-      for (const row of virtualizer.elementsCache.values())
-        if (row.isConnected) resize(row)
-    })
+    untrack(() =>
+      virtualizer.measure({ keepMeasured: !options().isFixedHeight }),
+    )
   })
 
   const resize = (row: HTMLElement) =>
@@ -374,6 +375,11 @@ export function useRowVirtualizer(
         return
       const { count } = options()
       if (!isFree || !count) return
+      // All rows are in view, or a box in a row scrolls: the browser does it.
+      if (element.scrollHeight <= element.clientHeight) return
+      let at = target as Element | null
+      for (; at && at !== element; at = at.parentElement)
+        if (isScroller(at)) return
       event.preventDefault()
       if (key === "Home") scrollToIndex(0, { align: "start" })
       else scrollToIndex(count - 1, { align: "end" })

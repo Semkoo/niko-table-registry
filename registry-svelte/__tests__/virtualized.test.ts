@@ -382,6 +382,72 @@ describe("DataTableVirtualizedBody", () => {
     expect(ids()).not.toContain("p3")
   })
 
+  it("keeps the row while the focus moves in it, or the window loses it", async () => {
+    const { box, ids, scroll } = await mount({ data: people(1000) })
+    const cell = box.querySelector("tr[data-row-id=p3] td")!
+    cell.innerHTML = "<button></button><button></button>"
+    const [first, second] = cell.querySelectorAll("button")
+    first!.focus()
+    await scroll(5000)
+    // The focus is on its way: the browser's own Tab gives Svelte the time to
+    // draw between the two events, `focus()` does not.
+    const leave = async (relatedTarget: Element | null) => {
+      await fireEvent.focusOut(first!, { relatedTarget })
+      await tick()
+    }
+    await leave(second!)
+    expect(ids()).toContain("p3")
+    second!.focus()
+    first!.focus()
+    // Another window: the element stays the active one of this page.
+    await leave(null)
+    expect(ids()).toContain("p3")
+    await leave(document.body)
+    expect(ids()).not.toContain("p3")
+  })
+
+  it("keeps the row of a table that has the focus in open content", async () => {
+    const { box, ids, scroll } = await mount({
+      data: people(1000),
+      root: { getRowCanExpand: () => true },
+    })
+    captured.table.getRow("p3").toggleExpanded()
+    await tick()
+    const open = box.querySelector("[data-slot=datatable-expanded-row] td")!
+    open.innerHTML = `<table><tbody><tr></tr>
+      <tr data-row-id="p7"><td><button></button></td></tr></tbody></table>`
+    const button = open.querySelector("button")!
+    button.focus()
+    await scroll(5000)
+    expect(document.activeElement).toBe(button)
+    expect(ids()).toContain("p3")
+    // Only the one in the open content.
+    expect(ids().filter(id => id === "p7")).toHaveLength(1)
+  })
+
+  it("forgets the row with the focus once the data has it no more", async () => {
+    // Firefox and Safari say nothing when what has the focus is removed.
+    const stop = (event: Event) => event.stopImmediatePropagation()
+    window.addEventListener("focusout", stop, true)
+    try {
+      const all = people(1000)
+      const data = rawBox(all)
+      const { box, ids, scroll } = await mount({ data })
+      const row = box.querySelector<HTMLElement>("tr[data-row-id=p3]")!
+      row.tabIndex = -1
+      row.focus()
+      await scroll(5000)
+      data.value = all.slice(10)
+      await tick()
+      expect(ids()).not.toContain("p3")
+      data.value = all
+      await tick()
+      expect(ids()).not.toContain("p3")
+    } finally {
+      window.removeEventListener("focusout", stop, true)
+    }
+  })
+
   it("End and Home go to the last and the first row, but not from a field", async () => {
     const { box, ids, scroll } = await mount({ data: people(1000) })
     const press = async (target: Element, init: KeyboardEventInit) => {
@@ -426,7 +492,24 @@ describe("DataTableVirtualizedBody", () => {
     }
   })
 
-  it("follows another estimate, and keeps what it measured", async () => {
+  it("leaves End and Home alone when all rows are in view, or in a box of a row", async () => {
+    const few = await mount({ data: people(3) })
+    for (const key of ["End", "Home"])
+      expect(await fireEvent.keyDown(few.box, { key }), key).toBe(true)
+
+    const { box } = await mount({ data: people(1000) })
+    const cell = box.querySelector("tr[data-row-id=p2] td")!
+    cell.innerHTML = `<div style="overflow-y: auto"><button></button></div>`
+    const press = () =>
+      fireEvent.keyDown(cell.querySelector("button")!, { key: "End" })
+    expect(await press()).toBe(true)
+    expect(box.scrollTop).toBe(0)
+    // One that does not scroll changes nothing.
+    cell.querySelector("div")!.style.overflowY = "hidden"
+    expect(await press()).toBe(false)
+  })
+
+  it("follows another estimate, for the rows nobody measured", async () => {
     const data = people(1000)
     const props = (estimateSize: number, fixedRowHeight: boolean) => ({
       root: { columns, data },
@@ -444,6 +527,33 @@ describe("DataTableVirtualizedBody", () => {
     await tick()
     await tick()
     expect(box.scrollHeight - drawn()).toBe((1000 - drawn() / ROW) * 50)
+  })
+
+  it("keeps what it measured with another estimate, also off the page", async () => {
+    const data = people(1000)
+    const props = (estimateSize: number) => ({
+      root: { columns, data },
+      body: { estimateSize },
+    })
+    const { container, rerender } = render(Virtual, props(60))
+    await tick()
+    await tick()
+    const box = container.querySelector("[data-slot=table-container]")!
+    // Rows the estimate still counts for: the height past ROW for each.
+    const unmeasured = (estimate: number) =>
+      (box.scrollHeight - 1000 * ROW) / (estimate - ROW)
+    box.scrollTop = 20_000
+    box.dispatchEvent(new Event("scroll"))
+    await tick()
+    await tick()
+    const before = unmeasured(60)
+    expect(before).toBeLessThan(
+      1000 - box.querySelectorAll("tr[data-row-id]").length,
+    )
+    await rerender(props(50))
+    await tick()
+    // The list gets shorter, so one more can come into view.
+    expect(unmeasured(50)).toBeLessThanOrEqual(before)
   })
 
   it("shows all of a row further down, for the header takes room too", async () => {

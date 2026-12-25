@@ -86,11 +86,25 @@
   const focusedIndex = $derived(
     focusedId === undefined ? -1 : rows.findIndex(row => row.id === focusedId),
   )
-  function handleFocus({ target }: FocusEvent) {
-    const row = (target as HTMLElement).closest("tr")
-    // Or in what is open under a row.
-    const own = row?.dataset.rowId ? row : row?.previousElementSibling
+  // Firefox and Safari say nothing when the row itself is removed.
+  $effect(() => {
+    if (focusedIndex < 0) focusedId = undefined
+  })
+  /** The row of this body that a node is in, or in what is open under it. */
+  function keepRowOf(node: EventTarget | null, body: HTMLElement) {
+    const row = [...body.children].find(child => child.contains(node as Node))
+    const own = (row as HTMLElement | undefined)?.dataset.rowId
+      ? row
+      : row?.previousElementSibling
     focusedId = (own as HTMLElement | null | undefined)?.dataset.rowId
+  }
+  // With Tab, Svelte draws before the focus is at the next control: one in the
+  // same row must keep it now.
+  function handleBlur(event: FocusEvent & { currentTarget: HTMLElement }) {
+    const { relatedTarget, target, currentTarget } = event
+    // Only the window lost the focus, which comes back to the same place.
+    if (!relatedTarget && document.activeElement === target) return
+    keepRowOf(relatedTarget, currentTarget)
   }
 
   const virtual = useRowVirtualizer(
@@ -168,8 +182,8 @@
 <TableBody
   class={className}
   onclick={onRowClick && handleClick}
-  onfocusin={handleFocus}
-  onfocusout={() => (focusedId = undefined)}
+  onfocusin={event => keepRowOf(event.target, event.currentTarget)}
+  onfocusout={handleBlur}
 >
   {@render spacer(virtual.rows.before)}
   {#each drawnRows as row, i (row.id)}
