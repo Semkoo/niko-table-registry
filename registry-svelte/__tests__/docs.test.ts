@@ -255,7 +255,7 @@ describe("the Svelte docs", () => {
     const variants = [
       ...block.slice(0, block.indexOf("}")).matchAll(/: "(\w+)"/g),
     ].map(match => match[1]!)
-    const row = sections.join("\n").match(/^\| `variant` .*$/m)![0]
+    const row = sections.join("\n").match(/^\| `variant` .*`text`.*$/m)![0]
     expect(variants.filter(name => !row.includes(`\`${name}\``))).toEqual([])
   })
 
