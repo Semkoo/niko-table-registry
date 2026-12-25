@@ -259,6 +259,7 @@
   ): DataTableContext<TData> {
     return {
       ...flashAndScroll,
+      toggleRowSelection,
       table: from,
       get columns() {
         return (columns ?? from.options.columns) as DataTableColumns<TData>
@@ -292,6 +293,29 @@
         groupedRows = setup
       },
     }
+  }
+
+  /** Where a Shift-click range starts. */
+  let anchorId: string | undefined
+
+  function toggleRowSelection(id: string, shiftKey: boolean) {
+    const { rows, rowsById } = table.getRowModel()
+    const row = rowsById[id]
+    if (!row) return
+    if (!shiftKey || anchorId === undefined || !rowsById[anchorId]) {
+      row.toggleSelected()
+      anchorId = id
+      return
+    }
+    // Places in `rows`: `row.index` is the place in the source data.
+    const from = rows.findIndex(row => row.id === anchorId)
+    const to = rows.findIndex(row => row.id === id)
+    if (from === -1 || to === -1) return
+    const next = { ...table.atoms.rowSelection.get() }
+    for (const row of rows.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+      if (row.getCanSelect()) next[row.id] = true
+    }
+    table.setRowSelection(next)
   }
 
   function createOwnTable(): DataTableInstance<TData> {

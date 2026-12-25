@@ -54,6 +54,7 @@
         "lib/use-empty-state.svelte.ts",
         "lib/use-flash-and-scroll.svelte.ts",
         "lib/use-header-min-widths.svelte.ts",
+        "lib/use-keyboard-shortcuts.ts",
         "lib/use-table-feature.svelte.ts",
         "types.ts"
       ]

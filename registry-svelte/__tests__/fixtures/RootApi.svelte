@@ -4,11 +4,13 @@
     useDataTableFlash,
     useDataTableScroll,
   } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-  import { flashApi } from "../helpers"
+  import { rootApi } from "../helpers"
 
-  Object.assign(flashApi, {
+  const { registerRowScroller, toggleRowSelection } = useDataTable()
+  Object.assign(rootApi, {
     ...useDataTableFlash(),
     ...useDataTableScroll(),
-    registerRowScroller: useDataTable().registerRowScroller,
+    registerRowScroller,
+    toggleRowSelection,
   })
 </script>

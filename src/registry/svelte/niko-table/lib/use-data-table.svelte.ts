@@ -40,6 +40,11 @@ export interface DataTableContext<
    * table itself tracks the others, in `columnResizing`.
    */
   flexResize: { columnId: string; offset: number } | undefined
+  /**
+   * Toggle a row's selection. With `shiftKey`, selects every row between the
+   * last toggled one and this one, in the order shown.
+   */
+  readonly toggleRowSelection: (rowId: string, shiftKey: boolean) => void
   /** How to draw a group's row. The nested `DataTableGroupedRows` sets it. */
   groupedRows: GroupedRowsSetup<TData> | undefined
 }

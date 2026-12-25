@@ -3,7 +3,7 @@ import type { ExpandedState, GroupingState } from "@tanstack/svelte-table"
 import { tick } from "svelte"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import Expansion from "./fixtures/Expansion.svelte"
-import FlashApi from "./fixtures/FlashApi.svelte"
+import RootApi from "./fixtures/RootApi.svelte"
 import Groups from "./fixtures/Groups.svelte"
 import MyGroup from "./fixtures/MyGroup.svelte"
 import Openable from "./fixtures/Openable.svelte"
@@ -14,7 +14,7 @@ import {
   captured,
   columns,
   firstCells,
-  flashApi,
+  rootApi,
   people,
   rowOf,
   watchRows,
@@ -212,6 +212,41 @@ describe("selection", () => {
     expect(drawn).toEqual([])
     expect(updated()).toEqual(["p2"])
   })
+
+  it("follows a row rule that changes", async () => {
+    const { container, rerender } = render(Pick, { onDraw: () => {} })
+    const canPick = () =>
+      [...container.querySelectorAll("button")].map(button => !button.disabled)
+    expect(canPick()).toEqual([true, true, true, true, false])
+    await rerender({ locked: "p0" })
+    expect(canPick()).toEqual([false, true, true, true, true])
+  })
+
+  it("Shift selects a range in the order shown, without rows that cannot be", async () => {
+    const onRowSelection = vi.fn()
+    render(Table, {
+      root: {
+        data: people(5),
+        columns,
+        enableRowSelection: row => row.id !== "p2",
+        initialState: { sorting: [{ id: "name", desc: true }] },
+        onRowSelection,
+      },
+      Extra: RootApi,
+    })
+    const { toggleRowSelection } = rootApi
+    const selected = () =>
+      Object.keys(captured.table.atoms.rowSelection.get()).sort()
+    // 4 3 2 1 0
+    toggleRowSelection("p4", false)
+    toggleRowSelection("p1", true)
+    expect(selected()).toEqual(["p1", "p3", "p4"])
+    await tick()
+    expect(onRowSelection).toHaveBeenCalledTimes(1)
+    toggleRowSelection("p4", false)
+    toggleRowSelection("gone", true)
+    expect(selected()).toEqual(["p1", "p3"])
+  })
 })
 
 describe("flash and scroll", () => {
@@ -221,9 +256,9 @@ describe("flash and scroll", () => {
   const mountFlash = () => {
     const view = render(Table, {
       root: { data: people(3), columns },
-      Extra: FlashApi,
+      Extra: RootApi,
     })
-    return { ...view, ...flashApi }
+    return { ...view, ...rootApi }
   }
   const flashed = (container: Element) =>
     [...container.querySelectorAll<HTMLElement>("[data-flash]")].map(

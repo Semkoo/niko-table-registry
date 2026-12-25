@@ -23,10 +23,14 @@ export const captured: { table: DataTableInstance<Person> } = {
   table: undefined as never,
 }
 
-/** `FlashApi.svelte` puts what the last table's hooks give here. */
-export const flashApi = {} as Pick<
+/** `RootApi.svelte` puts what the last table's hooks give here. */
+export const rootApi = {} as Pick<
   DataTableContext<Person>,
-  "flashRows" | "flashCells" | "scrollRowIntoView" | "registerRowScroller"
+  | "flashRows"
+  | "flashCells"
+  | "scrollRowIntoView"
+  | "registerRowScroller"
+  | "toggleRowSelection"
 >
 
 export const rowOf = (container: Element, id: string) =>

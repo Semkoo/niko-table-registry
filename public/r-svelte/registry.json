@@ -210,6 +210,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/use-keyboard-shortcuts.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/use-table-feature.svelte.ts"
         },
         {
