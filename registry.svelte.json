@@ -121,6 +121,30 @@
       ]
     },
     {
+      "name": "data-table-faceted-filter",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "files": [
+        "components/DataTableFacetedFilter.svelte",
+        "filters/TableFacetedFilter.svelte",
+        "filters/TableFacetedFilterContent.svelte",
+        "lib/faceted-options.ts",
+        "lib/use-table-faceted-filter.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "files": [
+        "components/DataTableColumnFacetedFilterMenu.svelte",
+        "components/DataTableColumnFacetedFilterOptions.svelte",
+        "components/DataTableColumnFilterTrigger.svelte",
+        "filters/TableColumnFacetedFilterMenu.svelte",
+        "filters/TableColumnFacetedFilterOptions.svelte"
+      ]
+    },
+    {
       "name": "data-table-column-hide",
       "title": "Data Table Column Hide",
       "description": "Hide a column from its header.",
