@@ -1,0 +1,275 @@
+---
+title: AI Filter Prompt Table for Svelte
+description: "Type what you want in plain language and get real filters on a shadcn-svelte data table. Uses the browser's built-in AI, a downloaded model or your own."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Type "electronics under $1,500, in stock" and the table filters itself. An AI model turns the words into ordinary filters, so the column headers show them too. The Svelte version is **experimental**.
+
+<SveltePreview demo="filter-prompt" />
+
+- **Requests build on each other.** Follow up with "also clothing", and only that part changes. Filters set by hand stay on.
+- **The model never sees your rows.** It gets the column names, the choices of select columns, the filters that are on and what was typed.
+- **Nothing half-applies.** Each column, comparison and value of an answer is checked. One that does not fit, and the filters stay as they are.
+- **Models get things wrong.** Keep `TableFilterPromptStatus` on the page: it says what changed and offers Undo.
+
+## Which model runs
+
+You give a list of models. They are asked in turn, and the first one that is ready runs. If none is, the first one that can be downloaded is offered. **Nothing downloads until someone presses the button.** After that, also when they cancelled, a page that gets to `webLlmModel()` loads its code (about 2 MB) by itself, to see if the model is there.
+
+| Model            | Where it runs               | Download                       | Works in                                                                  |
+| ---------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
+| `builtInModel()` | The user's device           | None, or about 4 GB once       | Chrome 148 and later, on computers                                        |
+| `webLlmModel()`  | The user's device           | About 2.2 GB, once per website | Computers with WebGPU and 8 GB of memory or more; never phones or tablets |
+| `chatApiModel()` | Ollama, or a server you run | None                           | Every browser                                                             |
+
+See [how often each one was right](/examples/filter-prompt-table#accuracy). The Svelte and React versions ask the models the same way.
+
+## Installation
+
+This is an add-on. No other item brings it:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
+
+To let people download a model too, add this. It brings the `@mlc-ai/web-llm` package:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt-web-llm.json" />
+
+Everything the example uses:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-filter-prompt.json https://niko-table.com/r-svelte/data-table-filter-prompt-web-llm.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-clear-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json badge" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Add the prompt
+
+Put it anywhere inside `DataTableRoot`, with the pieces you want:
+
+```svelte
+<script lang="ts">
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
+  import { webLlmModel } from "#lib/components/niko-table/lib/filter-prompt-web-llm.js"
+
+  const models = [builtInModel(), webLlmModel()]
+</script>
+
+<DataTableFilterPrompt {models}>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+`TableFilterPromptSetup` shows only while no model is ready. What you put inside it shows with it, so it is the place to say what else works.
+
+Press <kbd>Enter</kbd> to ask. A second question replaces one that still waits for its answer.
+
+## Describe your columns
+
+The model knows a column by its `meta`:
+
+```ts
+{
+  accessorKey: "category",
+  meta: {
+    label: "Category",
+    variant: "select",
+    options: categoryOptions, // left out: read from the rows
+  },
+}
+```
+
+- **`label`** is the name people will type.
+- **`variant`** says what filters make sense: `text`, `number`, `date`, `boolean` or `select`.
+- **`options`** are the only values a select column takes.
+- **`enableColumnFilter: false`** on the column hides it from the model.
+
+## Use your own model
+
+A larger model understands more, and works in every browser. `chatApiModel` speaks the OpenAI chat format:
+
+```ts
+import { chatApiModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
+
+const models = [
+  chatApiModel({
+    url: "http://localhost:11434/v1/chat/completions",
+    model: "qwen3:8b", // any model you have in Ollama
+  }),
+]
+```
+
+This reaches Ollama on the computer of whoever opens the page, so it suits local tools.
+
+**For anything else,** a model is an object with a name and two functions:
+
+```ts
+import type { FilterPromptModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
+
+const myModel: FilterPromptModel = {
+  name: "My model",
+  availability: async () => "ready",
+  generate: async (messages, { signal }) => askMyModel(messages, signal),
+}
+```
+
+## Use a hosted AI
+
+Point `url` at a route of your own, and add the key there. A key in browser code is visible to every visitor.
+
+```ts
+const models = [chatApiModel({ url: "/api/filter-prompt", name: "AI" })]
+```
+
+In SvelteKit, name the settings first. Their values go in `.env`:
+
+```ts title="src/env.ts"
+import { defineEnvVars } from "@sveltejs/kit/env"
+
+export const variables = defineEnvVars({
+  AI_BASE_URL: {}, // ends before /chat/completions
+  AI_API_KEY: {},
+  AI_MODEL: {},
+})
+```
+
+Then add the route:
+
+```ts title="src/routes/api/filter-prompt/+server.ts"
+import { error, json } from "@sveltejs/kit"
+import { AI_API_KEY, AI_BASE_URL, AI_MODEL } from "$app/env/private"
+import type { RequestHandler } from "./$types"
+
+const ROLES = ["system", "user", "assistant"]
+
+/** The messages of a request, or `null` when they are not what the prompt sends. */
+function readMessages(text: string) {
+  if (text.length > 100_000) return null
+  try {
+    const { messages } = JSON.parse(text)
+    const isFine =
+      Array.isArray(messages) &&
+      messages.length > 0 &&
+      messages.every(
+        message =>
+          ROLES.includes(message?.role) && typeof message.content === "string",
+      )
+    // Only these two fields go on.
+    return isFine
+      ? messages.map(({ role, content }) => ({ role, content }))
+      : null
+  } catch {
+    return null
+  }
+}
+
+export const POST: RequestHandler = async ({ request, locals }) => {
+  if (!locals.user) error(401, "Sign in first.")
+  // Your rate limit goes here.
+
+  const messages = readMessages(await request.text())
+  if (!messages) error(400, "Not a filter prompt.")
+
+  try {
+    const response = await fetch(`${AI_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${AI_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: AI_MODEL,
+        messages,
+        temperature: 0,
+        // Filters are short. A model that thinks out loud needs more.
+        max_tokens: 1_000,
+      }),
+      // Ends when this server hears that the person left, or after half a minute.
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+    })
+    if (!response.ok) throw new Error(`The model answered ${response.status}.`)
+    const answer = await response.json()
+    const choice = answer?.choices?.[0]
+    const content = choice?.message?.content
+    if (typeof content !== "string") throw new Error("The model sent no text.")
+    // "price < 1500" cut short can read "price < 15".
+    if (choice.finish_reason === "length")
+      throw new Error("The answer was too long.")
+    return json({ choices: [{ message: { content } }] })
+  } catch (cause) {
+    // The reason stays on the server.
+    if (!request.signal.aborted) console.error(cause)
+    error(502, "The model did not answer.")
+  }
+}
+```
+
+`locals.user` is whatever your sign-in puts there, in `src/hooks.server.ts`. Some models want `max_completion_tokens` in place of `max_tokens`. With SvelteKit 2, leave out `src/env.ts` and import the settings from `$env/static/private`.
+
+**Stop may not reach the provider** behind a server that compresses its answers, such as `vite preview`: the page moves on, and the model finishes unheard.
+
+### Who checks what
+
+An answer from a model is text from a stranger, and so is anything a browser sends.
+
+- **The prompt checks the answer,** in the browser: the column is in your table, the comparison fits it, and the value is a number, a date or one of its choices.
+- **This route checks who asks,** and the size and shape of what they send. It also limits how long an answer can be. People can still send messages of their own through it, so add a rate limit per person, here or at your host, and a spending limit at your AI provider.
+- **The place that reads your data checks the filters again,** when your rows come from a server. Filters arrive from the browser, where anyone can change them. Accept only columns and comparisons on your own list, and only rows this person may see.
+
+## Hold the filters yourself
+
+Filters joined with "or" go to `globalFilter`, the others to `columnFilters`. To save them, bind both on the root:
+
+```svelte
+<DataTableRoot bind:columnFilters bind:globalFilter {data} {columns}>
+```
+
+To see or change what the prompt does before the table gets it, bind the prompt's own `filters`. It then changes only those, and the table is up to you:
+
+```svelte title="Prompt.svelte"
+<script lang="ts">
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
+  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import {
+    filtersFromTable,
+    setTableFilters,
+  } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+
+  type Product = { name: string; price: number }
+
+  const { table } = useDataTable<Product>()
+  const models = [builtInModel()]
+</script>
+
+<!-- Only the prompt calls the second one, never a column header. -->
+<DataTableFilterPrompt
+  {models}
+  bind:filters={
+    () => filtersFromTable(table),
+    next => setTableFilters(table, next ?? [])
+  }
+>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+Put it inside `DataTableRoot`. The message and Undo go by the filters your page has afterwards, so you can also leave some out, or refuse the change.
+
+With a variable of your own, start it with `[]`. While it is `undefined`, the prompt changes the table.
+
+## Next steps
+
+- [The prompt's pieces](/svelte/components#datatablefilterprompt)
+- [Faceted filters](/svelte/examples/faceted-filter-table), for picking from known values

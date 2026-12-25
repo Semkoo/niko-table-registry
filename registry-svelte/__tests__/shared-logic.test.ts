@@ -15,6 +15,10 @@ const SHARED = [
   "data-table",
   "data-table-features",
   "filter-functions",
+  "filter-prompt",
+  "filter-prompt-models",
+  "filter-prompt-web-llm",
+  "filter-prompt-web-llm.worker",
   "filter-rows",
   "flex-columns",
   "format",
@@ -27,10 +31,6 @@ const SHARED = [
 
 /** Still to be copied: a name moves up when its file arrives. */
 const TO_COME = [
-  "filter-prompt",
-  "filter-prompt-models",
-  "filter-prompt-web-llm",
-  "filter-prompt-web-llm.worker",
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",

@@ -348,6 +348,58 @@ The panel around a component of yours. It throws outside `DataTableAside`:
 
 It has `open`, which you can set, and `side`.
 
+## useFilterPromptContext
+
+The state of the [filter prompt](/svelte/components#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+
+```svelte title="PromptIdea.svelte"
+<script lang="ts">
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { useFilterPromptContext } from "#lib/components/niko-table/lib/use-filter-prompt.svelte.js"
+
+  let { text }: { text: string } = $props()
+
+  const prompt = useFilterPromptContext()
+</script>
+
+<Button
+  size="sm"
+  variant="outline"
+  disabled={prompt.setup !== "ready" || prompt.isAsking}
+  onclick={() => prompt.ask(text)}
+>
+  {text}
+</Button>
+```
+
+Read each one where you use it (`prompt.setup`, not `const { setup } = prompt`), so it follows the prompt:
+
+| Name                             | What it is                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `setup`                          | `"checking"`, `"unavailable"`, `"downloadable"`, `"loading"` or `"ready"`.                                         |
+| `model`                          | The model in use, or the one on offer.                                                                             |
+| `download()`, `cancelDownload()` | Start and stop the download. Call `download` only when someone asks for it.                                        |
+| `progress`                       | How far the download is, from 0 to 1.                                                                              |
+| `setupError`                     | Why the last download failed.                                                                                      |
+| `ask(text)`                      | Asks the model and changes the filters. Resolves to `true` when they changed. Replaces a request that still waits. |
+| `isAsking`, `stop()`             | Whether it is waiting for an answer, and how to end that.                                                          |
+| `outcome`                        | What the last request did: a `status`, the filters `added` and `removed` in words, and an `error`.                 |
+| `canUndo`, `undo()`              | Put the filters back. `canUndo` is `false` once they change again.                                                 |
+| `warmUp()`                       | Loads a model that is ready ahead of the first request. The text box does it on focus.                             |
+| `input`                          | The text box's element, to focus it.                                                                               |
+
+`useFilterPrompt` is what `TableFilterPrompt` calls to make this state. You need it only to replace `TableFilterPrompt` itself, together with `provideFilterPrompt`, which shares it with the pieces inside.
+
+## Filter prompt models
+
+Each makes a model for `models`. Nothing downloads until `download()` is called. See [which one runs where](/svelte/examples/filter-prompt-table#which-model-runs).
+
+- **`builtInModel()`** is the browser's own AI. Options: `name` and `downloadSize`, the texts people see.
+- **`chatApiModel({ url })`** is any OpenAI-style chat API. Options: `url`, `model`, `name`, `headers`, and `body` for extra request fields. Never put a secret key in `headers`: every visitor can read it.
+- **`webLlmModel()`** downloads a model to the browser. Options: `model`, `name` and `downloadSize`. It is in its own item, `data-table-filter-prompt-web-llm`, and in `lib/filter-prompt-web-llm.ts`.
+
+The first two are in `lib/filter-prompt-models.ts`, with the `FilterPromptModel` type for [a model of your own](/svelte/examples/filter-prompt-table#use-your-own-model).
+
 ## Used inside the pieces
 
 You rarely need these, but you will meet them in the source:

@@ -47,6 +47,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
 | `data-table-column-slider-filter`      | The slider filter, in a column's header.                              |
 | `data-table-column-date-filter`        | The date filter, in a column's header.                                |
+| `data-table-filter-prompt`             | Filters from plain language, by an AI model. An add-on.               |
+| `data-table-filter-prompt-web-llm`     | A model for it that people can download.                              |
 
 Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu, inline filter and dragging share.
 
@@ -719,6 +721,31 @@ A column's own `meta` wins over these.
 - **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/api#usefilterrules).
 - **Turn a column off** with `enableColumnFilter: false`.
 - **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
+
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/svelte/examples/filter-prompt-table).
+
+```svelte
+<DataTableFilterPrompt {models}>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/api#filter-prompt-models).
+- **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. Its message and Undo go by what your page keeps.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. What you put inside it shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/api#usefilterpromptcontext).
 
 ## DataTableClearFilter
 

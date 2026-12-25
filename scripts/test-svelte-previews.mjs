@@ -11,7 +11,8 @@
  * - each feature in `FEATURES` does what it says;
  * - popups pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the React | Vue | Svelte switch leads to the right pages;
- * - the page does not scroll sideways and logs no error or warning.
+ * - the page does not scroll sideways and logs no error or warning;
+ * - the filter prompt loads no AI code before someone asks for it.
  *
  * The header's controls lie apart at every width, and a tap opens the phone's
  * menu. And a page loads the code of its own framework only.
@@ -34,10 +35,12 @@ import {
   startPreview,
 } from "./test-previews.mjs"
 import {
+  MODEL_HOSTS,
   exerciseFeatures,
   exerciseFilters,
   exercisePopups,
   exerciseServer,
+  fakeModel,
   rowsOf,
 } from "./test-vue-previews.mjs"
 
@@ -57,6 +60,15 @@ const FEATURES = {
   faceted: ["paging", "sort", "search", "facet", "reset", "slider", "date"],
   advanced: ["paging", "sort", "search", "slider", "sort-menu", "filter-menu"],
   "advanced-inline": ["paging", "sort", "search", "slider", "inline"],
+  "filter-prompt": [
+    "prompt",
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+  ],
   aside: ["paging", "sort", "search", "aside"],
   "row-expansion": ["sort", "search", "expand"],
   "tree-table": ["sort", "search", "tree", "reset"],
@@ -90,10 +102,10 @@ const MARKS = {
 /**
  * What browsers say by themselves: the page draws only the rows in view
  * (Firefox); rows are measured a frame later, or the page took a few seconds to
- * load (WebKit). The Vue pages have the same.
+ * load (WebKit); there is no graphics card. The Vue pages have the same.
  */
 const BROWSER_NOTICE =
-  /scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
 
 /** Watches for errors and warnings, but for the browsers' own. */
 function watch(page) {
@@ -155,6 +167,7 @@ async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
   const errors = watch(page)
+  if (path.includes("filter-prompt")) await page.addInitScript(fakeModel)
   try {
     const response = await page.goto(url + path, {
       waitUntil: "load",
@@ -329,6 +342,88 @@ async function checkTextPage(browser, url, path) {
   }
 }
 
+/** The browser's own AI and WebGPU, which some of these browsers have. */
+function takeAiAway() {
+  delete window.LanguageModel
+  Object.defineProperty(Navigator.prototype, "gpu", {
+    configurable: true,
+    get: () => undefined,
+  })
+}
+
+/** Enough of WebGPU to be offered a model. */
+function fakeGpu() {
+  const adapter = {
+    features: { has: () => true },
+    limits: { maxBufferSize: 2 ** 32, maxStorageBufferBindingSize: 2 ** 32 },
+  }
+  Object.defineProperty(Navigator.prototype, "gpu", {
+    configurable: true,
+    get: () => ({ requestAdapter: async () => adapter }),
+  })
+}
+
+/**
+ * The model that runs in the browser: not a byte of it, no worker and no file
+ * of its own before the button is pressed. A failed download says so, and can
+ * be tried again. Its hosts are never asked here.
+ */
+async function checkOptIn(browser, url, path) {
+  const page = await browser.newPage({ viewport: PHONE })
+  const files = []
+  const workers = []
+  const asked = []
+  page.on("worker", worker => workers.push(worker.url()))
+  page.on("response", async response => {
+    if (/\.m?js$/.test(new URL(response.url()).pathname))
+      files.push(response.text().catch(() => ""))
+  })
+  await page.context().route(
+    to => MODEL_HOSTS.test(to.host),
+    route => {
+      asked.push(route.request().url())
+      return route.abort()
+    },
+  )
+  // A name of the package's own files, so in its code and in no other.
+  const hasPackage = async () =>
+    (await Promise.all(files)).some(code =>
+      code.includes("binary-mlc-llm-libs"),
+    )
+  try {
+    await page.addInitScript(takeAiAway)
+    await page.goto(url + path, { waitUntil: "load", timeout: TIMEOUT })
+    const root = page.locator("[data-svelte-preview]").first()
+    await root.scrollIntoViewIfNeeded()
+    await root.getByText("this browser or device cannot run one").waitFor()
+    assert.equal(
+      await root.getByRole("textbox", { name: /filters/ }).count(),
+      0,
+    )
+
+    await page.addInitScript(fakeGpu)
+    await page.reload({ waitUntil: "load" })
+    await root.scrollIntoViewIfNeeded()
+    const button = root.getByRole("button", { name: "Download the model" })
+    await button.waitFor()
+    await page.waitForLoadState("networkidle")
+    assert.deepEqual([workers, asked], [[], []], "before the button")
+    assert.equal(await hasPackage(), false, "the package before the button")
+
+    await button.press("Enter")
+    await root.getByRole("alert").waitFor({ timeout: TIMEOUT })
+    assert.match(await root.getByRole("alert").innerText(), /did not start: ./)
+    assert.equal(await hasPackage(), true, "the package after the button")
+    assert.equal(workers.length, 1, "one worker")
+    await button.waitFor()
+    assert.ok(await button.evaluate(el => el === document.activeElement))
+    await checkPhoneWidth(page)
+    return `${asked.length} blocked requests`
+  } finally {
+    await page.close()
+  }
+}
+
 /** Which frameworks' code a page loads. */
 async function checkCode(browser, url, path, own) {
   const page = await browser.newPage()
@@ -384,6 +479,15 @@ async function main() {
       [
         "/svelte/installation at 390px",
         () => checkTextPage(browser, server.url, "/svelte/installation"),
+      ],
+      [
+        "opt-in of /svelte/examples/filter-prompt-table",
+        () =>
+          checkOptIn(
+            browser,
+            server.url,
+            "/svelte/examples/filter-prompt-table",
+          ),
       ],
       ...[DESKTOP, PHONE].flatMap(viewport =>
         paths.flatMap(path => [

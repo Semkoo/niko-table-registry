@@ -59,12 +59,22 @@ export async function startServer({ async = false } = {}) {
       vite.ssrLoadModule("svelte/server"),
       vite.ssrLoadModule(resolve(import.meta.dirname, path)),
     ])
-    for (const name of IN_BROWSER) vi.stubGlobal(name, undefined)
+    // Put back by hand: `unstubAllGlobals` would take a test's own stubs too.
+    const browser = IN_BROWSER.map(
+      name =>
+        [name, Object.getOwnPropertyDescriptor(globalThis, name)!] as const,
+    )
+    for (const [name] of browser)
+      Object.defineProperty(globalThis, name, {
+        value: undefined,
+        configurable: true,
+      })
     try {
       const { body } = await render(module.default, { props })
       return body as string
     } finally {
-      vi.unstubAllGlobals()
+      for (const [name, had] of browser)
+        Object.defineProperty(globalThis, name, had)
     }
   }
 

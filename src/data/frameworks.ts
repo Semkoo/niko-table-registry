@@ -62,6 +62,7 @@ export const sveltePages: Record<string, string> = {
   "/examples/faceted-filter-table": "/svelte/examples/faceted-filter-table",
   "/examples/advanced-table": "/svelte/examples/advanced-table",
   "/examples/advanced-inline-table": "/svelte/examples/advanced-inline-table",
+  "/examples/filter-prompt-table": "/svelte/examples/filter-prompt-table",
   "/examples/aside-table": "/svelte/examples/aside-table",
   "/examples/row-expansion-table": "/svelte/examples/row-expansion-table",
   "/examples/tree-table": "/svelte/examples/tree-table",

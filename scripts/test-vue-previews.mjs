@@ -160,8 +160,8 @@ const FEATURES = {
  * A stand-in for the browser's own AI, which needs a download first. The real
  * ones are gigabytes: `MODEL_HOSTS` must never be asked for one.
  */
-const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
-function fakeModel() {
+export const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
+export function fakeModel() {
   window.__modelStarts = 0
   const session = {
     clone: async () => session,

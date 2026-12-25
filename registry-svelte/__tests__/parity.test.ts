@@ -17,8 +17,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-filter-prompt",
-    "data-table-filter-prompt-web-llm",
     "data-table-grid",
     "data-table-grid-changes",
     "inventory-grid",
@@ -42,7 +40,6 @@ const NOT_YET = {
     "/examples/drizzle-orm",
     "/examples/drizzle-orm-nuqs",
     "/examples/dynamic-columns-grid",
-    "/examples/filter-prompt-table",
     "/examples/persistence-grid",
     "/examples/server-side-grid",
     "/examples/server-side-nuqs-table",
