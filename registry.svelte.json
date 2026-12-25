@@ -440,6 +440,166 @@
         "components/DataTableViewDndMenu.svelte",
         "filters/TableViewDndMenu.svelte"
       ]
+    },
+    {
+      "name": "customers-table",
+      "title": "Customers Table for Svelte",
+      "description": "A customers screen for shadcn-svelte: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "files": [
+        "blocks/customers-table/CustomersTable.svelte",
+        "blocks/customers-table/CustomersHeader.svelte",
+        "blocks/customers-table/CustomersSelectionBar.svelte",
+        "blocks/customers-table/row-actions/CancelSubscriptionItem.svelte",
+        "blocks/customers-table/row-actions/CopyEmailItem.svelte",
+        "blocks/customers-table/row-actions/ViewCustomerItem.svelte",
+        "blocks/customers-table/CustomerSheet.svelte",
+        "blocks/customers-table/CustomerDetail.svelte",
+        "blocks/customers-table/AddCustomerSheet.svelte",
+        "blocks/customers-table/customers-columns.ts",
+        "blocks/customers-table/customers-data.ts",
+        "blocks/customers-table/customers-format.ts"
+      ]
+    },
+    {
+      "name": "orders-table",
+      "title": "Orders Table for Svelte",
+      "description": "An orders screen for shadcn-svelte: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "files": [
+        "blocks/orders-table/OrdersTable.svelte",
+        "blocks/orders-table/OrdersSummary.svelte",
+        "blocks/orders-table/OrdersSelectionBar.svelte",
+        "blocks/orders-table/row-actions/CopyOrderIdItem.svelte",
+        "blocks/orders-table/row-actions/RefundOrderItem.svelte",
+        "blocks/orders-table/row-actions/ShipOrderItem.svelte",
+        "blocks/orders-table/OrderDetails.svelte",
+        "blocks/orders-table/orders-columns.ts",
+        "blocks/orders-table/orders-data.ts",
+        "blocks/orders-table/orders-format.ts"
+      ]
+    },
+    {
+      "name": "invoices-table",
+      "title": "Invoices Table for Svelte",
+      "description": "An invoices screen for shadcn-svelte: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "files": [
+        "blocks/invoices-table/InvoicesTable.svelte",
+        "blocks/invoices-table/InvoicesSummary.svelte",
+        "blocks/invoices-table/InvoicesGroupToggle.svelte",
+        "blocks/invoices-table/InvoicesSelectionBar.svelte",
+        "blocks/invoices-table/InvoiceGroupRow.svelte",
+        "blocks/invoices-table/row-actions/CopyInvoiceLinkItem.svelte",
+        "blocks/invoices-table/row-actions/MarkInvoicePaidItem.svelte",
+        "blocks/invoices-table/row-actions/SendReminderItem.svelte",
+        "blocks/invoices-table/row-actions/VoidInvoiceItem.svelte",
+        "blocks/invoices-table/invoices-columns.ts",
+        "blocks/invoices-table/invoices-data.ts",
+        "blocks/invoices-table/invoices-format.ts"
+      ]
+    },
+    {
+      "name": "shipments-table",
+      "title": "Shipments Table for Svelte",
+      "description": "A shipments screen for shadcn-svelte whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "files": [
+        "blocks/shipments-table/ShipmentsTable.svelte",
+        "blocks/shipments-table/ShipmentsHeader.svelte",
+        "blocks/shipments-table/row-actions/CopyTrackingIdItem.svelte",
+        "blocks/shipments-table/row-actions/FlagExceptionItem.svelte",
+        "blocks/shipments-table/row-actions/MarkDeliveredItem.svelte",
+        "blocks/shipments-table/shipments-columns.ts",
+        "blocks/shipments-table/use-shipments-layout.svelte.ts",
+        "blocks/shipments-table/shipments-data.ts",
+        "blocks/shipments-table/shipments-format.ts"
+      ]
+    },
+    {
+      "name": "team-table",
+      "title": "Team Table for Svelte",
+      "description": "A team members screen for shadcn-svelte: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "files": [
+        "blocks/team-table/TeamTable.svelte",
+        "blocks/team-table/TeamHeader.svelte",
+        "blocks/team-table/TeamSelectionBar.svelte",
+        "blocks/team-table/row-actions/MemberRoleSub.svelte",
+        "blocks/team-table/row-actions/RemoveMemberItem.svelte",
+        "blocks/team-table/row-actions/ResendInviteItem.svelte",
+        "blocks/team-table/row-actions/ToggleSuspendedItem.svelte",
+        "blocks/team-table/InviteMemberDialog.svelte",
+        "blocks/team-table/team-columns.ts",
+        "blocks/team-table/team-data.ts",
+        "blocks/team-table/team-format.ts"
+      ]
+    },
+    {
+      "name": "tickets-table",
+      "title": "Tickets Table for Svelte",
+      "description": "A support inbox for shadcn-svelte: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "files": [
+        "blocks/tickets-table/TicketsTable.svelte",
+        "blocks/tickets-table/TicketsHeader.svelte",
+        "blocks/tickets-table/TicketViews.svelte",
+        "blocks/tickets-table/TicketsSelectionBar.svelte",
+        "blocks/tickets-table/row-actions/AssignToMeItem.svelte",
+        "blocks/tickets-table/row-actions/SolveTicketItem.svelte",
+        "blocks/tickets-table/row-actions/TicketPrioritySub.svelte",
+        "blocks/tickets-table/TicketPerson.svelte",
+        "blocks/tickets-table/tickets-columns.ts",
+        "blocks/tickets-table/tickets-data.ts",
+        "blocks/tickets-table/tickets-format.ts"
+      ]
+    },
+    {
+      "name": "request-logs-table",
+      "title": "Request Logs Table for Svelte",
+      "description": "An API request log for shadcn-svelte: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
+      "files": [
+        "blocks/request-logs-table/RequestLogsTable.svelte",
+        "blocks/request-logs-table/LogsSummary.svelte",
+        "blocks/request-logs-table/row-actions/CopyRequestIdItem.svelte",
+        "blocks/request-logs-table/row-actions/FilterByPathItem.svelte",
+        "blocks/request-logs-table/row-actions/ViewLogItem.svelte",
+        "blocks/request-logs-table/LogSheet.svelte",
+        "blocks/request-logs-table/LogDetail.svelte",
+        "blocks/request-logs-table/logs-columns.ts",
+        "blocks/request-logs-table/logs-data.ts",
+        "blocks/request-logs-table/logs-format.ts"
+      ]
+    },
+    {
+      "name": "transactions-table",
+      "title": "Transactions Table for Svelte",
+      "description": "A bank ledger for shadcn-svelte: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
+      "files": [
+        "blocks/transactions-table/TransactionsTable.svelte",
+        "blocks/transactions-table/TransactionsSummary.svelte",
+        "blocks/transactions-table/row-actions/CopyTransactionIdItem.svelte",
+        "blocks/transactions-table/row-actions/ShowOnlyCategoryItem.svelte",
+        "blocks/transactions-table/row-actions/ViewTransactionItem.svelte",
+        "blocks/transactions-table/TransactionSheet.svelte",
+        "blocks/transactions-table/TransactionDetail.svelte",
+        "blocks/transactions-table/transactions-columns.ts",
+        "blocks/transactions-table/use-transactions.svelte.ts",
+        "blocks/transactions-table/transactions-filters.ts",
+        "blocks/transactions-table/transactions-data.ts",
+        "blocks/transactions-table/transactions-format.ts"
+      ]
+    },
+    {
+      "name": "backlog-table",
+      "title": "Backlog Table for Svelte",
+      "description": "A sprint backlog for shadcn-svelte: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "files": [
+        "blocks/backlog-table/BacklogTable.svelte",
+        "blocks/backlog-table/BacklogHeader.svelte",
+        "blocks/backlog-table/IssueDragHandle.svelte",
+        "blocks/backlog-table/row-actions/IssueStatusSub.svelte",
+        "blocks/backlog-table/row-actions/MoveToBottomItem.svelte",
+        "blocks/backlog-table/row-actions/MoveToTopItem.svelte",
+        "blocks/backlog-table/row-actions/RemoveIssueItem.svelte",
+        "blocks/backlog-table/backlog-columns.ts",
+        "blocks/backlog-table/backlog-data.ts",
+        "blocks/backlog-table/backlog-format.ts"
+      ]
     }
   ]
 }

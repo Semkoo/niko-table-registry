@@ -1,27 +1,47 @@
-import { readdirSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
 import { posix, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { buildItems } from "../../scripts/build-svelte-registry.mjs"
 
-const tree = resolve(
-  import.meta.dirname,
-  "../../src/registry/svelte/niko-table",
-)
+const root = resolve(import.meta.dirname, "../..")
+const tree = resolve(root, "src/registry/svelte/niko-table")
+const blocksTree = resolve(root, "src/registry/svelte/blocks")
 const items = buildItems()
 const files = items.flatMap(item => item.files)
 const byName = new Map(items.map(item => [item.name, item]))
 const LIVE = "https://niko-table.com/r-svelte/"
 
 describe("the r-svelte registry", () => {
-  it("ships every file of the tree, once, in niko-table/", () => {
-    const expected = readdirSync(tree, { recursive: true, withFileTypes: true })
-      .filter(entry => entry.isFile())
-      .map(
-        entry =>
-          "niko-table" +
-          resolve(entry.parentPath, entry.name).slice(tree.length),
-      )
-    expect(files.map(file => file.target).sort()).toEqual(expected.sort())
+  it("ships every file of the trees, once, from the components folder", () => {
+    const filesIn = (dir: string, folder: string) =>
+      readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(
+          entry =>
+            folder + resolve(entry.parentPath, entry.name).slice(dir.length),
+        )
+    expect(files.map(file => file.target).sort()).toEqual(
+      [
+        ...filesIn(tree, "niko-table"),
+        ...filesIn(blocksTree, "").map(file => file.slice(1)),
+      ].sort(),
+    )
+  })
+
+  it("puts a block in a folder of its name, with React's colours", () => {
+    const react: { name: string; cssVars?: object }[] = JSON.parse(
+      readFileSync(resolve(root, "registry.json"), "utf8"),
+    ).items
+    const blocks = items.filter(
+      item => item.files.length && !item.files[0]!.target.startsWith("niko-"),
+    )
+    expect(blocks.map(({ name }) => name)).toContain("customers-table")
+    for (const block of blocks) {
+      for (const { target } of block.files)
+        expect(target.startsWith(`${block.name}/`), target).toBe(true)
+      const twin = react.find(({ name }) => name === block.name)
+      expect(block.cssVars, block.name).toEqual(twin?.cssVars)
+    }
   })
 
   it("leaves the app's own aliases to the CLI", () => {
@@ -46,8 +66,12 @@ describe("the r-svelte registry", () => {
     for (const item of items) {
       const installed = new Set(needs(item.name))
       for (const { target, content } of item.files) {
-        for (const [, from] of content.matchAll(/ from "(\.[^"]+)"/g)) {
-          const path = posix.join(posix.dirname(target), from!)
+        for (const [, from] of content.matchAll(
+          / from "((?:\.|\$COMPONENTS\$\/)[^"]+)"/g,
+        )) {
+          const path = from!.startsWith(".")
+            ? posix.join(posix.dirname(target), from!)
+            : from!.slice("$COMPONENTS$/".length)
           const ships = owner.get(path) ?? owner.get(path.replace(/js$/, "ts"))
           expect(installed.has(ships!), `${target}: ${from}`).toBe(true)
         }
@@ -58,7 +82,8 @@ describe("the r-svelte registry", () => {
   it("says the type of every button", () => {
     for (const { target, content } of files)
       for (const [tag] of content.matchAll(/<[Bb]utton\s(?:=>|[^>])*>/g))
-        expect(tag, target).toMatch(/\stype="/)
+        // With an `href` it is a link.
+        expect(tag, target).toMatch(/\s(type="|href=)/)
   })
 
   it("lists what the files import, and nothing from React or Vue", () => {

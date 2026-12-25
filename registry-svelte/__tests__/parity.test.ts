@@ -14,20 +14,7 @@ const itemsOf = (file: string): string[] =>
   )
 
 const NOT_YET = {
-  items: [
-    "backlog-table",
-    "customers-table",
-    "data-table-grid",
-    "data-table-grid-changes",
-    "inventory-grid",
-    "invoices-table",
-    "orders-table",
-    "request-logs-table",
-    "shipments-table",
-    "team-table",
-    "tickets-table",
-    "transactions-table",
-  ],
+  items: ["data-table-grid", "data-table-grid-changes", "inventory-grid"],
   /** React's page, as in `vuePages`. */
   pages: [
     "/data-grid/api",
