@@ -235,6 +235,7 @@ export const sidebar = [
       { label: "Introduction", slug: "vue" },
       { label: "Installation", slug: "vue/installation" },
       { label: "Components", slug: "vue/components" },
+      { label: "Functions and Types", slug: "vue/api" },
     ],
   },
   {
