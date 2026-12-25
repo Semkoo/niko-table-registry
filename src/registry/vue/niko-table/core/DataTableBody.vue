@@ -8,7 +8,7 @@ import {
 } from "vue"
 import type { RowData } from "@tanstack/vue-table"
 import { TableBody } from "@/components/ui/table"
-import { useDataTable } from "../composables/use-data-table"
+import { useDataTable } from "../lib/use-data-table"
 import {
   createScrollHandler,
   type ScrollEvent,
@@ -25,8 +25,12 @@ const props = withDefaults(
     // Listen with `@row-click`, `@scroll`, `@scrolled-top` and
     // `@scrolled-bottom`. Props and not emits, so the body knows whether
     // anyone listens: only then do rows look clickable.
-    /** A click on a row, not on a button, link or field in it. */
-    onRowClick?: (row: TData, event: MouseEvent) => void
+    /**
+     * A click on a row, not on a button, link or field in it. Written as a
+     * method, so `@row-click="(row: Person) => …"` type-checks: a template
+     * cannot tell this component the row type any other way.
+     */
+    onRowClick?(row: TData, event: MouseEvent): void
     onScroll?: (event: ScrollEvent) => void
     onScrolledTop?: () => void
     onScrolledBottom?: () => void

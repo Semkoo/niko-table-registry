@@ -270,6 +270,34 @@ export interface DataTableConfig {
 }
 
 // ============================================================================
+// PIECES
+// ============================================================================
+
+/** `DataTablePagination`'s props. Listen with `@page-change` and so on. */
+export interface TablePaginationProps {
+  pageSizeOptions?: number[]
+  /**
+   * Page size to switch to on mount. Leave it out when the size comes from the
+   * URL or a `v-model` (set `config.initialPageSize` on the root instead).
+   */
+  defaultPageSize?: number
+  /** Shows a skeleton. Defaults to the root's `is-loading`. */
+  isLoading?: boolean
+  /** A page is on its way: no moving until it is here. */
+  isFetching?: boolean
+  disableNextPage?: boolean
+  disablePreviousPage?: boolean
+  /** All items on the server. Without it, the filtered rows are counted. */
+  totalCount?: number
+  onPageSizeChange?: (pageSize: number, pageIndex: number) => void
+  onPageChange?: (pageIndex: number) => void
+  onNextPage?: (pageIndex: number) => void
+  onPreviousPage?: (pageIndex: number) => void
+  /** The starting page size is set. */
+  onPaginationReady?: () => void
+}
+
+// ============================================================================
 // CONVENIENCE TYPE HELPERS
 // ============================================================================
 

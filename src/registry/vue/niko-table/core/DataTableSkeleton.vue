@@ -4,7 +4,7 @@ import { computed, type HTMLAttributes } from "vue"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { useDataTable } from "../composables/use-data-table"
+import { useDataTable } from "../lib/use-data-table"
 
 const props = withDefaults(
   defineProps<{

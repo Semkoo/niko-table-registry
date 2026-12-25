@@ -4,7 +4,7 @@ import { FlexRender } from "@tanstack/vue-table"
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.vue"
-import { useDataTable } from "../composables/use-data-table"
+import { useDataTable } from "../lib/use-data-table"
 
 const props = withDefaults(
   defineProps<{

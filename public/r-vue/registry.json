@@ -1,0 +1,228 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry.json",
+  "name": "niko-table-vue",
+  "homepage": "https://niko-table.com/vue",
+  "items": [
+    {
+      "name": "data-table-core",
+      "type": "registry:block",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Vue piece shares: context, header, body, empty and loading states, types and table logic.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "skeleton",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnHeaderRoot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyActions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyDescription.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyFilteredMessage.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyIcon.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyMessage.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyState.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-header.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-empty-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-feature.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/config/data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/config/feature-detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableBodyRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableEmptyBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableLoading.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableLoadingMore.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableSkeleton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/data-table-cell.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/build-faceted-options.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/constants.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/create-scroll-handler.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/data-table-features.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-functions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-rows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-click.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-models.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/slider-range.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/types.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "alert",
+        "button",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/core/DataTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableRoot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableErrorBoundary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableToolbarSection.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-state.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "type": "registry:block",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "select",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTablePagination.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TablePagination.vue",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

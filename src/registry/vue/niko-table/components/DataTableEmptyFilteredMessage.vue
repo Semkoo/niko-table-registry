@@ -2,7 +2,7 @@
 /** Shown when a search or filter left no rows. */
 import type { HTMLAttributes } from "vue"
 import { cn } from "@/lib/utils"
-import { useEmptyState } from "../composables/use-empty-state"
+import { useEmptyState } from "../lib/use-empty-state"
 
 const props = defineProps<{ class?: HTMLAttributes["class"] }>()
 

@@ -15,7 +15,7 @@
 import { computed, type HTMLAttributes } from "vue"
 import { TableCell, TableRow } from "@/components/ui/table"
 import DataTableEmptyState from "../components/DataTableEmptyState.vue"
-import { useDataTable } from "../composables/use-data-table"
+import { useDataTable } from "../lib/use-data-table"
 import { isGlobalFilterActive } from "../lib/filter-functions"
 
 const props = defineProps<{

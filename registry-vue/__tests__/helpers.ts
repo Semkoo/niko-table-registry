@@ -4,8 +4,8 @@ import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import { useDataTable } from "@/components/niko-table/composables/use-data-table"
-import { useTableFeature } from "@/components/niko-table/composables/use-table-feature"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
 import type { FeatureRequirements } from "@/components/niko-table/config/feature-detection"
 import type {
   DataTableColumns,

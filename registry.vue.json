@@ -1,0 +1,69 @@
+{
+  "name": "niko-table-vue",
+  "homepage": "https://niko-table.com/vue",
+  "items": [
+    {
+      "name": "data-table-core",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Vue piece shares: context, header, body, empty and loading states, types and table logic.",
+      "files": [
+        "components/DataTableColumnHeader.vue",
+        "components/DataTableColumnHeaderRoot.vue",
+        "components/DataTableEmptyActions.vue",
+        "components/DataTableEmptyDescription.vue",
+        "components/DataTableEmptyFilteredMessage.vue",
+        "components/DataTableEmptyIcon.vue",
+        "components/DataTableEmptyMessage.vue",
+        "components/DataTableEmptyState.vue",
+        "components/DataTableEmptyTitle.vue",
+        "lib/use-column-header.ts",
+        "lib/use-data-table.ts",
+        "lib/use-empty-state.ts",
+        "lib/use-table-feature.ts",
+        "config/data-table.ts",
+        "config/feature-detection.ts",
+        "core/DataTableBody.vue",
+        "core/DataTableBodyRow.vue",
+        "core/DataTableEmptyBody.vue",
+        "core/DataTableHeader.vue",
+        "core/DataTableLoading.vue",
+        "core/DataTableLoadingMore.vue",
+        "core/DataTableSkeleton.vue",
+        "core/data-table-cell.ts",
+        "lib/build-faceted-options.ts",
+        "lib/constants.ts",
+        "lib/create-scroll-handler.ts",
+        "lib/data-table-features.ts",
+        "lib/data-table.ts",
+        "lib/filter-functions.ts",
+        "lib/filter-rows.ts",
+        "lib/format.ts",
+        "lib/row-click.ts",
+        "lib/row-models.ts",
+        "lib/slider-range.ts",
+        "types.ts"
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "files": [
+        "core/DataTable.vue",
+        "core/DataTableRoot.vue",
+        "core/DataTableErrorBoundary.vue",
+        "components/DataTableToolbarSection.vue",
+        "lib/use-table-state.ts"
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "files": [
+        "components/DataTablePagination.vue",
+        "filters/TablePagination.vue"
+      ]
+    }
+  ]
+}

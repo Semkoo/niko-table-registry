@@ -123,6 +123,7 @@ Twelve items, same names as React, served from `https://niko-table.com/r-vue/{na
 
 - `data-table-core` ships only what this release uses.
 - Users set `"@niko-table": "https://niko-table.com/r-vue/{name}.json"` in `components.json`, then run `npx shadcn-vue@latest add @niko-table/data-table`.
+- Files ship without a `target`, so they land in the app's own components folder (Nuxt 4, Laravel). Composables sit in `lib/`: the CLI would take a `composables` folder for the app's.
 - Every item lists all files it imports; a test checks it, as for React.
 - Built in `pnpm registry:build`. The same source gives the same bytes.
 

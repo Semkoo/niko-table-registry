@@ -2,7 +2,7 @@
 /** Lays out a column's title and actions. */
 import type { HTMLAttributes } from "vue"
 import { cn } from "@/lib/utils"
-import { useTableFeature } from "../composables/use-table-feature"
+import { useTableFeature } from "../lib/use-table-feature"
 
 defineOptions({ tableFeatures: { enableSorting: true } })
 

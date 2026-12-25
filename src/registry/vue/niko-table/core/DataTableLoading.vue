@@ -2,7 +2,7 @@
 /** One "Loading..." row, shown while the root's `is-loading` is on. */
 import type { HTMLAttributes } from "vue"
 import { TableCell, TableRow } from "@/components/ui/table"
-import { useDataTable } from "../composables/use-data-table"
+import { useDataTable } from "../lib/use-data-table"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]

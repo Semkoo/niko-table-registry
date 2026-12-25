@@ -27,12 +27,9 @@ import {
 } from "@tanstack/vue-table"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
-import {
-  dataTableKey,
-  type DataTableContext,
-} from "../composables/use-data-table"
-import { requireFeaturesKey } from "../composables/use-table-feature"
-import { useTableState } from "../composables/use-table-state"
+import { dataTableKey, type DataTableContext } from "../lib/use-data-table"
+import { requireFeaturesKey } from "../lib/use-table-feature"
+import { useTableState } from "../lib/use-table-state"
 import {
   detectFeatures,
   type FeatureRequirements,

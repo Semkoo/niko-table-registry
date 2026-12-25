@@ -2,7 +2,7 @@
 /** Holds the empty state pieces. `DataTableEmptyBody` puts it in a row. */
 import { provide, type HTMLAttributes } from "vue"
 import { cn } from "@/lib/utils"
-import { emptyStateKey } from "../composables/use-empty-state"
+import { emptyStateKey } from "../lib/use-empty-state"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
