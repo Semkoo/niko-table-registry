@@ -9,7 +9,7 @@ import { Aside } from "@astrojs/starlight/components"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-What you use in a script: settings, functions and types. For what you put in the markup, see [Components](/svelte/components).
+What you use in a script: settings, functions and types. For what you put in the markup, see [Components](/svelte/niko-table/overview/components).
 
 ## Column settings
 
@@ -38,7 +38,7 @@ const columns: DataTableColumns<Product> = [
 | `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                     |
 | `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                        |
 | `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                                                     |
-| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/components#faceted-filters).                                    |
+| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/niko-table/overview/components#faceted-filters).                |
 | `showCounts`        | Counts beside each value. On by default.                                                                                                                                                     |
 | `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                              |
 | `flex`              | With [column resizing](/svelte/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
@@ -160,7 +160,7 @@ The row a row menu is for, as you gave it to the table:
 - **It throws** outside a row menu.
 - **`useRowMenuSurface()`**, from the same file, says which menu you are in: its `current` is `"dropdown"` or `"context"`.
 
-See [Row menus](/svelte/components#row-menus).
+See [Row menus](/svelte/niko-table/overview/components#row-menus).
 
 ## useDataTableGroupRow
 
@@ -312,7 +312,7 @@ const roles = useTableFacetedFilter({
 
 ## exportTableToCSV
 
-Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/svelte/components#datatableexportbutton):
+Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/svelte/niko-table/overview/components#datatableexportbutton):
 
 ```ts
 import { exportTableToCSV } from "#lib/components/niko-table/lib/export-csv.js"
@@ -350,7 +350,7 @@ It has `open`, which you can set, and `side`.
 
 ## useFilterPromptContext
 
-The state of the [filter prompt](/svelte/components#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+The state of the [filter prompt](/svelte/niko-table/overview/components#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
 
 ```svelte title="PromptIdea.svelte"
 <script lang="ts">

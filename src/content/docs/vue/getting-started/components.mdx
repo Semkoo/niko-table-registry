@@ -1,0 +1,70 @@
+---
+title: "Registry Components for Vue"
+description: "Every Niko Table registry item for shadcn-vue: what each table and grid component does, and the shadcn-vue command that installs it."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+A list of everything you can install. First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry) once.
+
+## All items
+
+Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item that needs `data-table-core` brings it.
+
+| Name                                   | What it does                                                          |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `data-table`                           | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
+| `data-table-core`                      | Header, body, empty and loading states, types. Comes with the tables. |
+| `data-table-pagination`                | Page size, page number, next and previous.                            |
+| `data-table-search-filter`             | A search box over every column.                                       |
+| `data-table-view-menu`                 | A menu to show and hide columns.                                      |
+| `data-table-faceted-filter`            | Filter a column by picking from its values.                           |
+| `data-table-slider-filter`             | Filter a column of numbers with a slider.                             |
+| `data-table-date-filter`               | Filter a column of dates with a calendar.                             |
+| `data-table-sort-menu`                 | A toolbar menu to sort by several columns.                            |
+| `data-table-filter-menu`               | A toolbar menu of rules, joined by "and" and "or".                    |
+| `data-table-inline-filter`             | The same rules, as chips in the toolbar.                              |
+| `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
+| `data-table-selection-bar`             | Says how many rows are selected.                                      |
+| `data-table-export-button`             | Download the rows as a CSV file.                                      |
+| `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
+| `data-table-row-dnd`                   | Drag rows into another order.                                         |
+| `data-table-column-dnd`                | Drag headers to put the columns in another order.                     |
+| `data-table-view-dnd-menu`             | The view menu, with a grip to reorder the columns.                    |
+| `data-table-virtualized-row-dnd`       | `data-table-virtualized` and `data-table-row-dnd` in one.             |
+| `data-table-virtualized-column-dnd`    | `data-table-virtualized` and `data-table-column-dnd` in one.          |
+| `data-table-aside`                     | A panel beside the table.                                             |
+| `data-table-column-sort`               | Sort from a column's header.                                          |
+| `data-table-column-hide`               | Hide a column from its header.                                        |
+| `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
+| `data-table-column-slider-filter`      | The slider filter, in a column's header.                              |
+| `data-table-column-date-filter`        | The date filter, in a column's header.                                |
+| `data-table-column-pin`                | Pin a column to the left or right from its header.                    |
+| `data-table-column-group`              | Group the rows by a column from its header.                           |
+| `data-table-column-resize`             | Change column widths by dragging or with the keyboard.                |
+| `data-table-column-auto-fit`           | Shares the width left over between the columns.                       |
+| `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
+| `data-table-filter-prompt`             | Filters from plain language, by an AI model. An add-on.               |
+| `data-table-filter-prompt-web-llm`     | A model for it that people can download.                              |
+| `data-table-grid`                      | [Niko Grid](/vue/data-grid/introduction): edit like a spreadsheet.    |
+| `data-table-grid-changes`              | Finds the rows of a grid to save.                                     |
+
+Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
+
+[Blocks](/vue/blocks) install the same way: `@niko-table/customers-table` adds a full screen, and every item it needs.
+
+## Where to start
+
+Pick the example closest to what you are building, and copy its install line:
+
+- [Basic Table](/vue/examples/basic-table): search, pages and a view menu
+- [Faceted Filter Table](/vue/examples/faceted-filter-table): faceted, slider and date filters
+- [Advanced Table](/vue/examples/advanced-table): filter rules, sort menu and export
+- [Virtualization Table](/vue/examples/virtualization-table): 100,000 rows
+- [Basic Grid](/vue/examples/basic-grid): cells to type in
+
+Row dragging does not go with sorting or filters, because both set the order of the rows. Column dragging goes with everything.

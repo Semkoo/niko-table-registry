@@ -92,9 +92,20 @@ describe("getBreadcrumbs", () => {
     expect(trail("/vue/installation", "Installation for Vue")).toEqual([
       "Vue /vue",
     ])
-    expect(trail("/svelte/installation", "Installation for Svelte")).toEqual([
-      "Svelte /svelte",
-    ])
+    expect(
+      trail("/svelte/getting-started/installation", "Installation for Svelte"),
+    ).toEqual(["Svelte /svelte"])
+  })
+
+  it("keeps a reader's framework in the gallery and blocks steps", () => {
+    const entries = [
+      group("Examples", [
+        link("Gallery", "/svelte/examples"),
+        link("Basic Table", "/svelte/examples/basic-table", true),
+      ]),
+    ] as Parameters<typeof getBreadcrumbs>[0]
+    const crumbs = getBreadcrumbs(entries, "/svelte/examples/basic-table", "x")
+    expect(crumbs.at(-1)?.href).toBe("/svelte/examples")
   })
 })
 

@@ -1,0 +1,55 @@
+---
+title: "Niko Grid Types for Vue"
+description: "The TypeScript types of Niko Grid for Vue: a cell and its status, a row, a position, the selection, columns, and the changes to save."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Import each from the file named beside it, in `@/components/niko-table/grid/`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/types`} external>Source Code ↗</DocsLink>
+</div>
+
+## Types
+
+| Type                                   | What it is                                                        |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| `CellState<string>`                    | `{ raw, value, status, error }`. In `types/grid-cell`.            |
+| `CellStatus`                           | `"valid"`, `"invalid"` or `"empty"`.                              |
+| `GridRow`                              | `{ id }` and a `CellState` for each column.                       |
+| `CellPosition`                         | `{ rowId, columnId }`.                                            |
+| `SelectionBounds`                      | `minRow`, `maxRow`, `minColIndex` and `maxColIndex`, as shown.    |
+| `ResolveCell`                          | `(columnId, raw) => CellState<string>`. In `lib/use-grid-cell`.   |
+| `GridOption`                           | `{ label, value }`. In `cells/grid-option`.                       |
+| `GridColumnSpec`                       | `{ id, label, type, width, options }`. In `lib/use-grid-columns`. |
+| `GridColumnTypeOption`                 | `{ value, label, options }`. In `lib/use-data-grid-columns`.      |
+| `GridChangeSet`, `GridReconcileResult` | What to save, and how it went. In `lib/use-grid-changes`.         |
+
+## The shape of a cell
+
+A cell keeps the text and its value apart. A pasted text that does not fit stays in the cell, in red, so people can fix it.
+
+```ts
+interface CellState<T> {
+  raw: string // the text people typed or pasted
+  value: T | null // what it means, or null when it does not fit
+  status: "valid" | "invalid" | "empty"
+  error?: string // why it is wrong, shown in a tooltip
+}
+
+interface GridRow {
+  id: string
+  [columnId: string]: CellState<string> | string
+}
+```
+
+`CopiedRange`, in the same file, is the copied rectangle, kept by row and column ids.
+
+For the types of the table, see [Niko Table Types](/vue/niko-table/overview/types).

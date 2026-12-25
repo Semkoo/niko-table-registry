@@ -1,8 +1,18 @@
 import { existsSync } from "node:fs"
 import { expect, it } from "vitest"
-import { counterpart, isSveltePage, isVuePage } from "@/data/framework-switch"
-import { sveltePages, vuePages } from "@/data/frameworks"
-import { sidebar } from "@/data/sidebar"
+import {
+  counterpart,
+  isSveltePage,
+  isVuePage,
+  pageFor,
+} from "@/data/framework-switch"
+import { svelteNotYet, sveltePages, vuePages } from "@/data/frameworks"
+import {
+  reactSidebar,
+  sidebar,
+  svelteSidebar,
+  vueSidebar,
+} from "@/data/sidebar"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"
 
@@ -30,7 +40,7 @@ it("goes to a framework's home when there is no such page", () => {
   for (const home of Object.values(homes))
     expect(counterpart(home)).toEqual(homes)
   for (const [name, path] of [
-    ["react", "/getting-started/skills"],
+    ["react", "/changelog"],
     ["vue", "/vue/nope"],
     ["svelte", "/svelte/nope"],
   ] as const)
@@ -66,10 +76,58 @@ it.each([
   },
 )
 
+it("groups the Vue and Svelte pages as the React ones", () => {
+  type Entry = { label: string; slug?: string; items?: Entry[] }
+  /** Each page with the groups it is in, in menu order. */
+  const pagesIn = (entries: Entry[], groups = ""): [string, string][] =>
+    entries.flatMap(({ label, slug, items }) =>
+      items ? pagesIn(items, `${groups}/${label}`) : [[groups, `/${slug}`]],
+    )
+  const placesOf = (pages: [string, string][]) => pages.map(([place]) => place)
+
+  const react = pagesIn(reactSidebar).filter(
+    ([group]) => group !== "/Contributing",
+  )
+  expect(placesOf(pagesIn(vueSidebar))).toEqual(placesOf(react))
+  expect(placesOf(pagesIn(svelteSidebar))).toEqual(
+    placesOf(react.filter(([, page]) => !svelteNotYet.includes(page))),
+  )
+})
+
+/** React's docs pages, but for those that are for every framework. */
+const reactPages = [
+  ...JSON.stringify(reactSidebar).matchAll(/"slug":"([^"]+)"/g),
+]
+  .map(match => `/${match[1]}`)
+  .filter(path => !/^\/(changelog|contributing)/.test(path))
+
+it("has a Vue page for every React docs page", () => {
+  expect(reactPages.filter(path => !vuePages[path])).toEqual([])
+})
+
+it("has a Svelte page for every React docs page, but those named", () => {
+  expect(reactPages.filter(path => !sveltePages[path]).sort()).toEqual(
+    [...svelteNotYet].sort(),
+  )
+})
+
+it("keeps a reader in the docs of their framework", () => {
+  expect(pageFor("vue", "/examples")).toBe("/vue/examples")
+  expect(pageFor("vue", "/blocks")).toBe("/vue/blocks")
+  expect(pageFor("vue", "/contributing")).toBe("/contributing")
+  expect(pageFor("svelte", "/examples/basic-table")).toBe(
+    "/svelte/examples/basic-table",
+  )
+  expect(pageFor("svelte", "/contributing")).toBe("/contributing")
+  expect(pageFor("react", "/examples")).toBe("/examples")
+})
+
 it("knows a page's framework by its address", () => {
   expect(["/vue", "/vue/installation"].every(isVuePage)).toBe(true)
   expect(["/", "/vuex", "/examples/vue", "/svelte"].some(isVuePage)).toBe(false)
-  expect(["/svelte", "/svelte/installation"].every(isSveltePage)).toBe(true)
+  expect(
+    ["/svelte", "/svelte/getting-started/installation"].every(isSveltePage),
+  ).toBe(true)
   expect(
     ["/", "/sveltekit", "/examples/svelte", "/vue"].some(isSveltePage),
   ).toBe(false)

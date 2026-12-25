@@ -1,0 +1,237 @@
+---
+title: "Niko Table for Vue: Introduction"
+description: "How a Niko Table for Vue is put together: its parts, your first table step by step, state with v-model, server data, column settings and the folders."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import { Steps } from "@astrojs/starlight/components"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Niko Table is a shadcn-vue data table built on TanStack Table v9. You build it by nesting small components: a root, a toolbar, a header, a body and a footer. Add only the pieces you need, such as search, faceted filters, sorting, pagination, row selection or virtual scrolling. It works with rows in the browser or from your server.
+
+Need people to type into cells like a spreadsheet? Use [Niko Grid](/vue/data-grid/introduction) instead. See [Table or Grid?](/vue/getting-started/table-or-grid)
+
+<VuePreview demo="advanced" />
+
+## Installation
+
+[Set up the registry](/vue/getting-started/installation#configure-the-registry) first. Then install a good first set:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-column-sort" />
+
+Need more? See [all components](/vue/getting-started/components).
+
+## Table features (TanStack Table v9)
+
+TanStack Table v9 has each feature on its own, and `lib/data-table-features.ts` says which ones your tables use. `DataTableRoot` passes that file on for you. It starts with all of them, so everything works at once. [Take out what you never use](/vue/niko-table/overview/config#make-your-bundle-smaller) for a smaller bundle.
+
+## Anatomy
+
+- `DataTableRoot` holds the table and its state.
+- `DataTableToolbarSection` is a row for search, filters and buttons.
+- `DataTable` is the scroll box and the `<table>`.
+- `DataTableHeader` draws the titles.
+- `DataTableBody` draws the rows.
+- `DataTablePagination` moves between pages.
+
+```
+DataTableRoot
+├─ DataTableToolbarSection
+│  ├─ DataTableSearchFilter
+│  ├─ DataTableFilterMenu
+│  └─ DataTableSortMenu, DataTableViewMenu
+├─ DataTable
+│  ├─ DataTableHeader (stays in view)
+│  └─ DataTableBody (scrolls)
+│     ├─ DataTableSkeleton (while loading)
+│     └─ DataTableEmptyBody (without rows)
+└─ DataTablePagination
+```
+
+## Your first table
+
+<Steps>
+
+1. **Write the columns and the table**
+
+   ```vue title="UsersTable.vue"
+   <script setup lang="ts">
+   import DataTable from "@/components/niko-table/core/DataTable.vue"
+   import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+   import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+   import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+   import type { DataTableColumns } from "@/components/niko-table/types"
+
+   type User = { id: string; name: string; email: string }
+
+   defineProps<{ users: User[]; isLoading?: boolean }>()
+
+   const columns: DataTableColumns<User> = [
+     { accessorKey: "name", header: "Name" },
+     { accessorKey: "email", header: "Email" },
+   ]
+   </script>
+
+   <template>
+     <DataTableRoot :data="users" :columns="columns">
+       <DataTable>
+         <DataTableHeader />
+         <DataTableBody />
+       </DataTable>
+     </DataTableRoot>
+   </template>
+   ```
+
+2. **Add a loading and an empty state**
+
+   Import the two pieces from `core/`, and nest them in the body:
+
+   ```vue
+   <DataTableRoot :data="users" :columns="columns" :is-loading="isLoading">
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody>
+         <DataTableSkeleton />
+         <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+       </DataTableBody>
+     </DataTable>
+   </DataTableRoot>
+   ```
+
+3. **Add search and pages**
+
+   These come from `components/`. Adding them turns the features on:
+
+   ```vue
+   <DataTableRoot :data="users" :columns="columns" :is-loading="isLoading">
+     <DataTableToolbarSection>
+       <DataTableSearchFilter placeholder="Search users..." />
+     </DataTableToolbarSection>
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody>
+         <DataTableSkeleton />
+         <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+       </DataTableBody>
+     </DataTable>
+     <DataTablePagination />
+   </DataTableRoot>
+   ```
+
+</Steps>
+
+That is a table with search and pages. The [examples](/vue/examples) go on from here.
+
+## DataTableRoot
+
+Everything goes inside it. Give it `data` and `columns`. See [every prop](/vue/niko-table/overview/core#datatableroot) and [every `config` option](/vue/niko-table/overview/config#table-config).
+
+## useDataTable
+
+The table, in any component of yours inside the root:
+
+```vue title="RowCount.vue"
+<script setup lang="ts">
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+
+const { table, isLoading } = useDataTable()
+</script>
+
+<template>
+  <p v-if="!isLoading">{{ table.getRowModel().rows.length }} rows on this page</p>
+</template>
+```
+
+See [all it gives you](/vue/niko-table/overview/composables#usedatatable).
+
+## Your own state
+
+Bind a part of the state to hold it yourself. Leave it out, and the table keeps it:
+
+```vue
+<script setup lang="ts">
+import type { PaginationState, SortingState } from "@tanstack/vue-table"
+
+const sorting = ref<SortingState>([])
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:sorting="sorting"
+    v-model:pagination="pagination"
+    :data="users"
+    :columns="columns"
+  >
+    …
+  </DataTableRoot>
+</template>
+```
+
+See [the other ones](/vue/niko-table/overview/core#datatableroot).
+
+## Rows from your server
+
+Say what the server does with `manualPagination`, `manualSorting` or `manualFiltering`, and fetch when the state changes. [Core shows how](/vue/niko-table/overview/core#leave-the-work-to-your-server), with Nuxt's `useFetch` and with a plain `watch`. The [server-side example](/vue/examples/server-side-table) has all of it.
+
+## Column settings
+
+A column's `meta` tells filters and menus about it:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: [
+        { label: "Electronics", value: "electronics" },
+        { label: "Clothing", value: "clothing" },
+      ],
+    },
+  },
+  { accessorKey: "price", meta: { label: "Price", variant: "range", unit: "$" } },
+]
+```
+
+Draw the titles and their sort buttons once for every column, in the root's [`#header` slot](/vue/niko-table/overview/core#cells-and-headers).
+
+| `meta.variant` | For                          |
+| -------------- | ---------------------------- |
+| `text`         | Text                         |
+| `number`       | A number                     |
+| `range`        | A number, filtered from – to |
+| `date`         | A day                        |
+| `dateRange`    | A day, filtered from – to    |
+| `select`       | One value of a list          |
+| `multiSelect`  | Several values of a list     |
+| `boolean`      | Yes or no                    |
+
+See [every column setting](/vue/niko-table/overview/config#column-settings).
+
+## Directory structure
+
+The files go to `components/niko-table`:
+
+- **`core/`**: the root, the table, its header and bodies ([Core](/vue/niko-table/overview/core))
+- **`components/`**: pieces that find the table by themselves ([Components](/vue/niko-table/overview/components))
+- **`filters/`**: the same controls with a `table` prop ([Filters](/vue/niko-table/overview/filters))
+- **`lib/`**: [composables](/vue/niko-table/overview/composables) and [helper functions](/vue/niko-table/overview/lib)
+- **`config/`**: words, icons and feature detection ([Config](/vue/niko-table/overview/config))
+- **`types.ts`**: the [types](/vue/niko-table/overview/types)
+- **`grid/`**: [Niko Grid](/vue/data-grid/introduction), if you install it
+
+## Credits
+
+- **[TanStack Table](https://tanstack.com/table)** does the sorting, filtering and paging.
+- **[shadcn-vue](https://www.shadcn-vue.com)** and [Reka UI](https://reka-ui.com) are the components it is made of.
+- **[TableCN](https://github.com/sadmann7/tablecn)** and [Dice UI](https://www.diceui.com) inspired the filters and the sort menu.
+
+MIT License. Use it freely in your projects.

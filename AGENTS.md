@@ -66,14 +66,14 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
 - **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
-- A new Vue page goes in `src/data/sidebar.ts` and, when React has the same page, in `src/data/frameworks.ts`.
+- **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `SAME` in `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue and Svelte menus from React's). `src/data/__tests__/frameworks.test.ts` guards it.
 
 ## Svelte (Experimental)
 
 `src/registry/svelte/` holds a Svelte 5 version for shadcn-svelte, laid out as the Vue one: items in `registry.svelte.json`, tests in `registry-svelte/__tests__/`, output in `public/r-svelte`, docs in `src/content/docs/svelte/`. It is outside the four-tree rule too, and `src/previews/svelte/ui/**` is read-only.
 
-- **What it still lacks** is in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts`. The list only shrinks.
-- **A new Svelte page** goes in `src/data/sidebar.ts` and in `sveltePages` in `src/data/frameworks.ts`, and its demo in `FEATURES` in `scripts/test-svelte-previews.mjs`.
+- **What it still lacks** is in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts` (install items) and in `svelteNotYet` in `src/data/frameworks.ts` (pages). The lists only shrink.
+- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A new page leaves `svelteNotYet`, which puts it in the menu, the switch and llms.txt; its demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`.
 - **Check** with `pnpm test:previews:svelte` (built site) and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
 
 ## Design Rules

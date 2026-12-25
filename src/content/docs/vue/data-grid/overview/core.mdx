@@ -1,0 +1,67 @@
+---
+title: "Niko Grid Core for Vue"
+description: "The core of Niko Grid for Vue: DataGrid makes a table editable, DataGridCell is one cell, and DataGridColumns lets people change the columns."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The three pieces in `grid/core/`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/core`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataGrid
+
+Makes the table inside it editable: the active cell, the selection and the keyboard. Put it in `DataTableRoot`, around `DataTable`.
+
+```vue
+<DataTableRoot :data="grid.rows" :columns="columns">
+  <DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
+    <DataTable :max-height="360">…</DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+| Prop or event        | Type            | What it does                                                           |
+| -------------------- | --------------- | ---------------------------------------------------------------------- |
+| `grid`               | `DataGridState` | What `useDataGrid()` gave you. For another grid, change the `key` too. |
+| `@request-shortcuts` |                 | Someone pressed `?`. Without a listener, `?` is typed into the cell.   |
+
+## DataGridCell
+
+One editable cell. Put it in the cell's slot, and the kind of cell inside it.
+
+```vue
+<template #name-cell="{ row }">
+  <DataGridCell :row="row.original" column-id="name">
+    <GridTextCell :resolve-cell="resolveCell" />
+  </DataGridCell>
+</template>
+```
+
+| Prop        | Type      | What it does                                                       |
+| ----------- | --------- | ------------------------------------------------------------------ |
+| `row`       | `GridRow` | The row: `row.original`.                                           |
+| `column-id` | `string`  | The column. It must be in the grid's `columnIds`.                  |
+| `required`  | `boolean` | Tells screen readers the cell needs a value. It does not check it. |
+
+The cell fills its box. Give the body, `DataTableBody` or `DataTableVirtualizedBody`, `:cell-class="() => 'p-0'"`.
+
+## DataGridColumns
+
+Columns people can change. Put it in `DataGrid`, around the toolbar and the table. See the [example](/vue/examples/dynamic-columns-grid).
+
+| Prop           | Type                     | What it does                                                                          |
+| -------------- | ------------------------ | ------------------------------------------------------------------------------------- |
+| `columns`      | `GridColumns`            | What `useGridColumns()` gave you.                                                     |
+| `column-types` | `GridColumnTypeOption[]` | The types to pick from. Left out, the menu has no "Column type".                      |
+| `resolve-cell` | `ResolveCell`            | Checks the cells again when a column's type changes. Left out, they stay as they are. |
+
+`GridColumnMenuOptions` goes in `DataTableColumnActions`: rename, column type, insert, move and delete. `:with-separator="false"` takes the line above it away.

@@ -2,7 +2,7 @@ import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
 import { vueBlocks } from "@/data/vue-blocks"
-import { sidebar } from "@/data/sidebar"
+import { reactSidebar, svelteSidebar, vueSidebar } from "@/data/sidebar"
 import { type LlmsPage, pageLines, sidebarSections, slugPath } from "@/lib/llms"
 
 export const GET: APIRoute = async ({ site }) => {
@@ -15,7 +15,13 @@ export const GET: APIRoute = async ({ site }) => {
     ]),
   )
   const listed = new Set<string>()
-  const sections = sidebarSections(sidebar, pages, origin, listed)
+  const sections = [
+    ...sidebarSections(reactSidebar, pages, origin, listed),
+    "## Vue",
+    ...sidebarSections(vueSidebar, pages, origin, listed, 3),
+    "## Svelte",
+    ...sidebarSections(svelteSidebar, pages, origin, listed, 3),
+  ]
   const blockPages: LlmsPage[] = [
     {
       path: "/blocks",
@@ -71,7 +77,7 @@ The CLI reads \`style\` in \`components.json\` and installs the matching build: 
 
 Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base.
 
-Using Vue? The same table, with fewer features, is available for shadcn-vue (experimental): start at ${origin}/vue. Using Svelte? The core table is available for shadcn-svelte (experimental): start at ${origin}/svelte. Every page here is for React, unless its address starts with /vue or /svelte.
+Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Using Svelte? The same table is available for shadcn-svelte (experimental): start at ${origin}/svelte. Every page here is for React, unless its address starts with /vue or /svelte.
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 

@@ -1,0 +1,347 @@
+---
+title: "Core Components for Vue"
+description: "The core of every Niko Table for Vue: DataTableRoot, DataTable, header, body, long tables, drag and drop, row menus, and loading and empty states."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The building blocks: they hold the state and draw the table. Import each from its own file in `core/` or `components/`.
+
+Props are written as in a template: `is-loading`. All pieces take `class` where it makes sense.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/core`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataTableRoot
+
+Holds the table. Everything else goes inside it.
+
+| Prop                   | Type                                               | What it does                                                                                                        |
+| ---------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `data`                 | `TData[]`                                          | The rows. See [Change your data](/vue#change-your-data).                                                            |
+| `columns`              | `DataTableColumns<TData>`                          | TanStack column definitions.                                                                                        |
+| `is-loading`           | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                   |
+| `get-row-id`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                                                             |
+| `get-sub-rows`         | `(row: TData) => TData[]`                          | The rows inside a row. Makes a [tree](/vue/examples/tree-table).                                                    |
+| `get-row-can-expand`   | `(row: DataTableRow<TData>) => boolean`            | Which rows can open. Left out, every row with something to show.                                                    |
+| `enable-row-selection` | `boolean \| (row: DataTableRow<TData>) => boolean` | `false` turns selection off. A function decides per row.                                                            |
+| `initial-state`        | `DataTableInitialState`                            | Where sorting, filters, pages and so on start.                                                                      |
+| `config`               | `DataTableConfig`                                  | Turn features on or off, or leave sorting, filters or pages to your server.                                         |
+| `global-filter-fn`     | `DataTableFilterFn`                                | Your own search function.                                                                                           |
+| `options`              | `TableOptions`                                     | Any other TanStack Table option.                                                                                    |
+| `table`                | `DataTableInstance`                                | A table you made yourself, in place of `data` and `columns`. To switch to another one, also give the root a `:key`. |
+
+In `get-row-can-expand` and `enable-row-selection`, `row` is TanStack's row: your data is `row.original`.
+
+**State.** Each part can be a `v-model`. Leave it out, and the table keeps it.
+
+```vue
+<DataTableRoot
+  v-model:sorting="sorting"
+  v-model:pagination="pagination"
+  v-model:column-filters="columnFilters"
+  v-model:global-filter="search"
+  v-model:row-selection="rowSelection"
+  v-model:column-visibility="columnVisibility"
+  v-model:column-order="columnOrder"
+  v-model:column-pinning="columnPinning"
+  v-model:column-sizing="columnSizing"
+  v-model:expanded="expanded"
+  v-model:grouping="grouping"
+  :data="data"
+  :columns="columns"
+>
+```
+
+Type them with TanStack's own types:
+
+```ts
+import type { RowSelectionState, SortingState } from "@tanstack/vue-table"
+
+const sorting = ref<SortingState>([{ id: "name", desc: false }])
+const rowSelection = ref<RowSelectionState>({})
+```
+
+The others are `PaginationState`, `ColumnFiltersState`, `ColumnVisibilityState`, `ColumnOrderState`, `ColumnPinningState`, `ColumnSizingState`, `ExpandedState` and `GroupingState`.
+
+The last four hold:
+
+- **`columnPinning`**: the ids on each side, `{ start: ["id"], end: ["actions"] }`.
+- **`columnSizing`**: widths in pixels, `{ name: 240 }`. Only the columns someone resized.
+- **`expanded`**: the open rows, `{ "42": true }`, or `true` for all.
+- **`grouping`**: column ids, `["region", "status"]` for groups in groups.
+
+**Your own controls.** A `v-model` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `:config="{ enableFilters: true }"`. The others are `enableSorting`, `enablePagination`, `enableRowSelection`, `enableExpanding`, `enableGrouping` and `enableColumnResizing`.
+
+**Event.** `@row-selection` gives the selected rows each time the selection changes.
+
+### Leave the work to your server
+
+Tell the root what the server does ([every `config` option](/vue/niko-table/overview/config#table-config)), and fetch when the state changes. `useFetch` here is Nuxt's:
+
+```vue
+<script setup lang="ts">
+const pagination = ref({ pageIndex: 0, pageSize: 10 })
+const { data, status } = await useFetch("/api/users", { query: pagination })
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:pagination="pagination"
+    :data="data?.rows ?? []"
+    :columns="columns"
+    :is-loading="status === 'pending'"
+    :config="{ manualPagination: true, pageCount: data?.pageCount }"
+  >
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody><DataTableSkeleton :rows="10" /></DataTableBody>
+    </DataTable>
+    <DataTablePagination :total-count="data?.total" />
+  </DataTableRoot>
+</template>
+```
+
+`manualSorting` and `manualFiltering` work the same way. The [server-side table](/vue/examples/server-side-table) shows all of it: filters, counts, errors, and answers that come late.
+
+Without Nuxt, load the rows in a `watch`:
+
+```ts
+const pagination = ref({ pageIndex: 0, pageSize: 10 })
+const page = ref<{ rows: User[]; total: number; pageCount: number }>()
+const isLoading = ref(false)
+const failed = ref(false)
+
+async function load() {
+  // Stops this request when a newer one starts.
+  const request = new AbortController()
+  onWatcherCleanup(() => request.abort())
+  const { pageIndex, pageSize } = pagination.value
+  isLoading.value = true
+  failed.value = false
+  try {
+    const response = await fetch(
+      `/api/users?pageIndex=${pageIndex}&pageSize=${pageSize}`,
+      { signal: request.signal },
+    )
+    if (!response.ok) throw new Error(response.statusText)
+    page.value = await response.json()
+  } catch {
+    if (request.signal.aborted) return
+    failed.value = true
+  }
+  isLoading.value = false
+}
+watch(pagination, load, { immediate: true })
+```
+
+To say that it failed, see [loading and empty states](#loading-and-empty-states).
+
+## Table
+
+- **`DataTable`** is the scroll box and the `<table>`. Give it a `height` or `max-height` to scroll the rows.
+- **`DataTableHeader`** stays in view while the rows scroll. Turn that off with `:sticky="false"`.
+- **`DataTableBody`** draws the rows.
+- **`DataTableErrorBoundary`** goes around a table, and shows a message if the table cannot be drawn. Your own message goes in the `fallback` slot, which gets `error` and `reset`. Hide the button of the default one with `:show-reset-button="false"`, or word it with `reset-button-text`. `@error` gives you the error, to log it. An error in a click or another event, such as a request that failed, goes to your app as usual.
+
+`DataTableBody` has these events:
+
+| Event              | When                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `@row-click`       | A click on a row, not on a button, link or field in it. Gives the row and the event. |
+| `@scroll`          | The rows scroll.                                                                     |
+| `@scrolled-top`    | The top is reached.                                                                  |
+| `@scrolled-bottom` | The bottom is near. `scroll-threshold` says how near, in pixels (50).                |
+
+`row-class` and `cell-class` give a row or a cell a class: `(row) => string` and `(row, columnId) => string`.
+
+The bodies cannot know your row type, so write it in the function: `@row-click="(user: User) => open(user)"`. The same goes for `row-class`, `cell-class` and `enabled-for`.
+
+### Long tables
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized" />
+
+**`DataTableVirtualizedBody`** draws only the rows in view, so a table with 100,000 rows scrolls like a short one. Put it where `DataTableBody` was, and give `DataTable` a `height`:
+
+```vue
+<DataTable :height="600">
+  <DataTableHeader />
+  <DataTableVirtualizedBody @near-end="loadMore">
+    <DataTableSkeleton />
+    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+The header, and everything you nest in a `DataTableBody`, stays the same. It has the events above, and these:
+
+| Prop or event        | What it does                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimate-size`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                 |
+| `fixed-row-height`   | Every row is exactly `estimate-size` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.  |
+| `overscan`           | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                 |
+| `@near-end`          | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/vue/examples/infinite-scroll-virtualized-table). |
+| `prefetch-threshold` | How many rows before the last one `@near-end` comes (10).                                                                                         |
+| `row-class`          | `(row) => string`: a class for one row.                                                                                                           |
+| `cell-class`         | `(row, columnId) => string`: a class for one cell.                                                                                                |
+
+See the [example with 100,000 rows](/vue/examples/virtualization-table).
+
+### Dragging rows
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-row-dnd" />
+
+- **`DataTableRowDndProvider`** goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
+- **`DataTableRowDragHandle`** goes in a cell. Its slot takes your own icon.
+
+```vue
+<DataTableRoot :data="tasks" :columns="columns">
+  <template #drag-cell><DataTableRowDragHandle /></template>
+  <DataTableRowDndProvider v-model="tasks">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRowDndProvider>
+</DataTableRoot>
+```
+
+- **`@reorder`** comes after a drop, with the new array and `{ activeId, overId }`.
+- **`modifiers`** are the dnd-kit modifiers. Left out, a row moves up and down only.
+
+See the [example](/vue/examples/row-dnd-table).
+
+### Dragging columns
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-dnd" />
+
+**`DataTableColumnDndProvider`** goes around `DataTable`, and people drag its headers. The order is the root's `v-model:column-order`. `modifiers` are the dnd-kit modifiers. Left out, a header moves sideways only.
+
+See the [example](/vue/examples/column-dnd-table).
+
+Use one of the two around a table. With both, the inner one takes every drag. To move columns in a table with draggable rows, add the [drag menu](/vue/niko-table/overview/components#datatableviewdndmenu).
+
+### Rows that open
+
+The root's `#expanded="{ row }"` slot lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`. See the [row expansion example](/vue/examples/row-expansion-table).
+
+For rows inside rows, such as files in folders, give the root `get-sub-rows`. See the [tree example](/vue/examples/tree-table).
+
+### Groups
+
+- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `#[id]-aggregated` slot.
+- **Your own group row** goes in its slot: `v-slot="{ row, groupValue, groupLabel, count, isExpanded, displayIndex, toggle }"`. A component inside can read the same with [`useDataTableGroupRow`](/vue/niko-table/overview/composables#usedatatablegrouprow). `:enabled-for="row => …"` picks which groups get yours; the others keep the built-in one.
+- **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
+
+See the [grouping example](/vue/examples/grouping-table).
+
+### Row menus
+
+Write each action as a small component made of these pieces, and [put them together once](/vue/examples/row-context-menu-table#put-them-together-once). The same menu then works behind a "…" button and on right-click:
+
+`RowMenuItem`, `RowMenuSeparator`, `RowMenuGroup`, `RowMenuLabel`, `RowMenuSub`, `RowMenuSubTrigger` and `RowMenuSubContent`. They take what shadcn-vue's menu pieces take: `@select`, `variant`, `disabled`, `inset`.
+
+- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `:enabled-for="(order: Order) => !order.isLocked"` leaves the other rows without one.
+- **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.
+- **`DataTableRowContextMenu`** is for one record outside a table, such as a card. Give it the `row`, and nest shadcn-vue's own `ContextMenuTrigger` and `ContextMenuContent`.
+
+See the [row menu example](/vue/examples/row-context-menu-table).
+
+### Loading and empty states
+
+These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn:
+
+- **`DataTableSkeleton`** and **`DataTableLoading`** show while the root has `is-loading`. Set `:rows` on the skeleton to your page size.
+- **`DataTableLoadingMore`** is a row at the end, for infinite scroll. Set `:is-fetching`.
+- **`DataTableEmptyBody`** shows when there are no rows. Fill it with these:
+
+```vue
+<DataTableEmptyBody>
+  <DataTableEmptyMessage>
+    <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
+    <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
+    <DataTableEmptyDescription>Add your first one.</DataTableEmptyDescription>
+  </DataTableEmptyMessage>
+  <DataTableEmptyFilteredMessage>
+    <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+  </DataTableEmptyFilteredMessage>
+</DataTableEmptyBody>
+```
+
+`DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty. Put buttons under the message in `DataTableEmptyActions`.
+
+**When a request fails,** say so in the same place:
+
+```vue
+<DataTableEmptyBody>
+  <DataTableEmptyMessage v-if="failed">
+    <DataTableEmptyTitle>Could not load the users</DataTableEmptyTitle>
+    <DataTableEmptyActions>
+      <Button @click="tryAgain">Try again</Button>
+    </DataTableEmptyActions>
+  </DataTableEmptyMessage>
+  <DataTableEmptyMessage v-else>
+    <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
+  </DataTableEmptyMessage>
+</DataTableEmptyBody>
+```
+
+It shows when there are no rows, so empty `data` when a request fails.
+
+All of these take `:col-span`, the number of columns to cover. Left out, it is every visible one. The skeleton also takes `cell-class` and `skeleton-class`.
+
+To show an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `:is-filtered` whether a filter is on.
+
+## Cells and headers
+
+Draw them in slots of `DataTableRoot`, named after the column's id:
+
+```vue
+<script setup lang="ts">
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", meta: { label: "Full name" } },
+  { accessorKey: "status" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge>{{ row.original.status }}</Badge>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+| Slot               | What it draws                                                                      | What it gets                                 |
+| ------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `#[id]-cell`       | The cells of one column, such as `#status-cell`                                    | `row`, `getValue`, `column`, `table`, `cell` |
+| `#[id]-header`     | The header of one column, such as `#status-header`                                 | `column`, `header`, `table`                  |
+| `#header`          | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
+| `#[id]-aggregated` | The column's cell in a group's row, such as a sum. See [groups](#groups)           | `getValue`, `row`, `column`, `table`         |
+| `#expanded`        | What an open row shows under itself. See [rows that open](#rows-that-open)         | `row`                                        |
+
+- **`row` has your own type.** A wrong field name is a type error.
+- **For `accessorKey: "user.city"`** the id is `user_city`, so the slot is `#user_city-cell`.
+- **To show a slot only sometimes,** put the `v-if` inside it, not on the `<template>`.
+- **`header` and `cell` functions** in a column work too, as in TanStack's docs. A slot wins over them.
+- **With your own `table`** on the root, use those functions. The slots need `columns`.

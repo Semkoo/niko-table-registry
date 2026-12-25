@@ -245,7 +245,7 @@ describe("the Svelte docs", () => {
     const { items } = JSON.parse(
       read(resolve(root, "public/r-svelte/registry.json")),
     ) as { items: { name: string }[] }
-    const page = read(resolve(docs, "components.mdx"))
+    const page = read(resolve(docs, "niko-table/overview/components.mdx"))
     expect(items.filter(({ name }) => !named(page, name))).toEqual([])
   })
 
@@ -274,24 +274,21 @@ describe("the Svelte docs", () => {
   })
 
   // Task 11 writes the page.
-  it.runIf(existsSync(resolve(docs, "manual-installation.mdx")))(
-    "name every package and shadcn-svelte piece a copy by hand needs",
-    () => {
-      const { items } = JSON.parse(
-        read(resolve(root, "public/r-svelte/registry.json")),
-      ) as {
-        items: { dependencies?: string[]; registryDependencies?: string[] }[]
-      }
-      const needed = items.flatMap(item => [
-        ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
-        ...(item.registryDependencies ?? []).filter(
-          name => !name.startsWith("http"),
-        ),
-      ])
-      const page = read(resolve(docs, "manual-installation.mdx"))
-      expect([...new Set(needed)].filter(name => !named(page, name))).toEqual(
-        [],
-      )
-    },
-  )
+  it.runIf(
+    existsSync(resolve(docs, "getting-started/manual-installation.mdx")),
+  )("name every package and shadcn-svelte piece a copy by hand needs", () => {
+    const { items } = JSON.parse(
+      read(resolve(root, "public/r-svelte/registry.json")),
+    ) as {
+      items: { dependencies?: string[]; registryDependencies?: string[] }[]
+    }
+    const needed = items.flatMap(item => [
+      ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
+      ...(item.registryDependencies ?? []).filter(
+        name => !name.startsWith("http"),
+      ),
+    ])
+    const page = read(resolve(docs, "getting-started/manual-installation.mdx"))
+    expect([...new Set(needed)].filter(name => !named(page, name))).toEqual([])
+  })
 })

@@ -1,8 +1,8 @@
 ---
 title: Shadcn-Compatible React Data Table
-description: Composable, accessible React data tables for shadcn/ui on TanStack Table. Base UI, Radix UI, React Aria and UI SDK. 1,000,000 rows, in code you own.
+description: Accessible data tables for React, Vue and Svelte (shadcn/ui, shadcn-vue, shadcn-svelte), on TanStack Table. 1,000,000 rows, in code you own.
 hero:
-  tagline: Composable, accessible data tables with thoughtful defaults. Sorting, filters, virtualization and more, in code you copy, customize and own.
+  tagline: Composable, accessible data tables for React, Vue and Svelte, with thoughtful defaults. Sorting, filters, virtualization and more, in code you copy, customize and own.
   actions:
     - text: Get Started
       link: /getting-started/installation
@@ -39,6 +39,30 @@ Add the registry once under `registries` in `components.json`, then install:
 Works with Base UI, Radix UI and React Aria, plus UI SDK (experimental). Like shadcn/ui, the CLI installs the version that matches your project.
 
 See [Installation](/getting-started/installation) to add it to an existing `components.json`.
+
+### Vue
+
+In a Vue or Nuxt project with [shadcn-vue](https://www.shadcn-vue.com), use this address (it has `r-vue` in it) and the shadcn-vue CLI:
+
+```json title="components.json"
+{
+  "registries": {
+    "@niko-table": "https://niko-table.com/r-vue/{name}.json"
+  }
+}
+```
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
+
+The Vue version is experimental. See [Installation for Vue](/vue/getting-started/installation).
+
+### Svelte
+
+In a SvelteKit or Vite project with [shadcn-svelte](https://www.shadcn-svelte.com), there is no registry to add. Give the shadcn-svelte CLI the address of a piece:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+The Svelte version is experimental. See [Installation for Svelte](/svelte/getting-started/installation).
 
 ### Using an AI assistant?
 
@@ -82,6 +106,26 @@ They also put [tables and grids in AI artifacts](/getting-started/skills#tables-
 - **[Persistence](/examples/persistence-grid)** - Track creates, updates and deletes with `useGridChanges`
 - **[API Reference](/data-grid/api)** - Every hook, component and type
 
+### Vue
+
+- **[Introduction](/vue)** - What the Vue version has, and how it works
+- **[Installation](/vue/getting-started/installation)** - Set up a Vite or Nuxt project
+- **[Table Examples](/vue/examples)** and **[Grid Examples](/vue/data-grid/examples)** - Every example, running live
+- **[Components](/vue/niko-table/overview/components)** - Every piece, with its props, events and slots
+- **[Faceted Filter Table](/vue/examples/faceted-filter-table)** - Pick values with live counts
+- **[Server-Side Table](/vue/examples/server-side-table)** - Pagination, sorting and filters on the server
+- **[Niko Grid](/vue/data-grid/introduction)** - The editable spreadsheet grid
+- **[Blocks](/vue/blocks)** - Ten full screens to install
+
+### Svelte
+
+- **[Introduction](/svelte)** - What the Svelte version has, and how it works
+- **[Installation](/svelte/getting-started/installation)** - Set up a SvelteKit or Vite project
+- **[Table Examples](/svelte/examples)** - Every example, running live
+- **[Components](/svelte/niko-table/overview/components)** - Every piece, with its props, callbacks and snippets
+- **[Faceted Filter Table](/svelte/examples/faceted-filter-table)** - Pick values with live counts
+- **[Virtualization Table](/svelte/examples/virtualization-table)** - Long tables, drawing only the rows in view
+
 ## Key Features
 
 - **Type-safe** - Full TypeScript support
@@ -96,7 +140,7 @@ They also put [tables and grids in AI artifacts](/getting-started/skills#tables-
 ## Built With
 
 - [TanStack Table](https://tanstack.com/table/latest) - Headless table logic
-- [Shadcn UI](https://ui.shadcn.com) - UI components
+- [Shadcn UI](https://ui.shadcn.com) / [shadcn-vue](https://www.shadcn-vue.com) / [shadcn-svelte](https://www.shadcn-svelte.com) - UI components
 - [Tailwind CSS](https://tailwindcss.com) - Utility CSS
 - [Base UI](https://base-ui.com) / [Radix UI](https://www.radix-ui.com) / [React Aria](https://react-spectrum.adobe.com/react-aria/) / [UI SDK](https://ui-sdk.dev) - Accessible primitives (the one your shadcn style uses)
 - [dnd-kit](https://dndkit.com) - Drag and drop for rows and columns

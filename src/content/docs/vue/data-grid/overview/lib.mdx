@@ -1,0 +1,34 @@
+---
+title: "Niko Grid Library for Vue"
+description: "The small helper functions of Niko Grid for Vue: blank cells, reading and writing spreadsheet text, and the look of a cell for your own editor."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Plain functions for cells of your own. Import each from the file named beside it, in `@/components/niko-table/grid/`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid`} external>Source Code ↗</DocsLink>
+</div>
+
+## Helpers
+
+- **`emptyCell()`** gives a blank cell. From `types/grid-cell`.
+- **`parseTsv(text)`** reads text copied from a spreadsheet. From `lib/grid-clipboard`.
+- **`cellTriggerClass()`** and **`CELL_HEIGHT`** make the button in your own editor look like the other cells. From `cells/cell-styles`.
+
+## More helpers
+
+| Name                                      | File                 | What it does                                               |
+| ----------------------------------------- | -------------------- | ---------------------------------------------------------- |
+| `serializeSelection(getRow, ids, bounds)` | `lib/grid-clipboard` | Writes the selected cells as text a spreadsheet can read.  |
+| `isCellInBounds(bounds, row, column)`     | `types/grid-cell`    | Whether a cell is in the selection.                        |
+| `applyRowPatches(rows, patches)`          | `types/grid-cell`    | Changes some rows by id, and keeps the others as they are. |
+
+For the helpers of the table, see [Niko Table Library](/vue/niko-table/overview/lib).

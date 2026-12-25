@@ -136,7 +136,7 @@ A callback cannot refuse a change. For that, bind a getter and a setter: `bind:s
 
 ### Leave the work to your server
 
-Tell the root what the server does ([every `config` option](/svelte/api#table-config)), and fetch when the state changes:
+Tell the root what the server does ([every `config` option](/svelte/niko-table/overview/functions#table-config)), and fetch when the state changes:
 
 ```svelte
 <script lang="ts">
@@ -292,7 +292,7 @@ For rows inside rows, such as files in folders, give the root `getSubRows`. See 
 ### Groups
 
 - **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `[id]Aggregated` snippet.
-- **Your own group row** goes in its `children` snippet, which gets `row`, `groupValue`, `groupLabel`, `count`, `isExpanded`, `displayIndex` and `toggle`. A component inside can read the same with [`useDataTableGroupRow`](/svelte/api#usedatatablegrouprow). `enabledFor={row => …}` picks which groups get yours; the others keep the built-in one.
+- **Your own group row** goes in its `children` snippet, which gets `row`, `groupValue`, `groupLabel`, `count`, `isExpanded`, `displayIndex` and `toggle`. A component inside can read the same with [`useDataTableGroupRow`](/svelte/niko-table/overview/functions#usedatatablegrouprow). `enabledFor={row => …}` picks which groups get yours; the others keep the built-in one.
 - **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
 
 See the [grouping example](/svelte/examples/grouping-table).
@@ -457,9 +457,9 @@ For a filter of your own in a header:
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
 
 - **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
-- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/api#column-settings). With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/niko-table/overview/functions#column-settings). With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
 - **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
-- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/api#usecolumnsizingpersistence).
+- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/niko-table/overview/functions#usecolumnsizingpersistence).
 
 See the [resizing example](/svelte/examples/column-resize-table).
 
@@ -718,7 +718,7 @@ A column's own `meta` wins over these.
 - **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
 - **Filters set elsewhere show up here,** such as a pick in a column's header.
 - **"And" goes before "or",** as in SQL.
-- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/api#usefilterrules).
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules).
 - **Turn a column off** with `enableColumnFilter: false`.
 - **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
 
@@ -736,7 +736,7 @@ An add-on that turns "under $100, in stock" into filters, with an AI model. See 
 </DataTableFilterPrompt>
 ```
 
-- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/api#filter-prompt-models).
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/niko-table/overview/functions#filter-prompt-models).
 - **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. Its message and Undo go by what your page keeps.
 
 These go inside it:
@@ -745,7 +745,7 @@ These go inside it:
 - **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. What you put inside it shows with it.
 - **`TableFilterPromptStatus`** says what changed, with an Undo button.
 
-Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/api#usefilterpromptcontext).
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext).
 
 ## DataTableClearFilter
 
@@ -795,7 +795,7 @@ Downloads a CSV file with every row that passes the filters, on all pages, in so
 | `variant`, `size` | As on a `Button`. `"outline"` and `"sm"`, if you leave them.              |
 | `showIcon`        | On by default.                                                            |
 
-To export from your own code, call [`exportTableToCSV`](/svelte/api#exporttabletocsv).
+To export from your own code, call [`exportTableToCSV`](/svelte/niko-table/overview/functions#exporttabletocsv).
 
 A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
 
@@ -827,8 +827,8 @@ A panel beside the table, for filters or a row's details. See the [aside example
 - **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
 - **`DataTableAsideClose`** closes it. Your own text goes inside. Turn the icon off with `showIcon={false}`.
 
-For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/api#usedatatableaside).
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/niko-table/overview/functions#usedatatableaside).
 
 ## In your own components
 
-Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions and types](/svelte/api#usedatatable).
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions and types](/svelte/niko-table/overview/functions#usedatatable).
