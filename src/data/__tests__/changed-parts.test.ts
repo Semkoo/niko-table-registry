@@ -6,31 +6,70 @@ const files = execFileSync("git", ["ls-files"], { encoding: "utf8" })
   .split("\n")
   .filter(Boolean)
 
-it("runs only the tests of the framework that changed", () => {
-  const vue = files.filter(file =>
-    /(^|\/)(registry-vue|r-vue|vue)\//.test(file),
-  )
-  expect(vue.length).toBeGreaterThan(300)
-  expect(vue.filter(file => changedParts([file]).react)).toEqual([])
+const none = { react: false, vue: false, svelte: false }
+const all = { react: true, vue: true, svelte: true }
 
-  const react = files.filter(file => file.startsWith("src/registry/bases/"))
-  expect(react.length).toBeGreaterThan(300)
-  expect(react.filter(file => changedParts([file]).vue)).toEqual([])
+it.each([
+  ["react", /^src\/registry\/bases\//, 300],
+  ["vue", /(^|\/)(registry-vue|r-vue|vue)\//, 300],
+  ["svelte", /(^|\/)(registry-svelte|r-svelte|svelte)\//, 200],
+])("runs only %s's tests for its own files", (name, pattern, count) => {
+  const own = files.filter(file => pattern.test(file))
+  expect(own.length).toBeGreaterThan(count)
+  for (const file of own)
+    expect(changedParts([file]), file).toEqual({ ...none, [name]: true })
 })
 
-it("counts a new Vue page, with its sidebar and changelog lines, as Vue", () => {
-  expect(
-    changedParts([
-      "src/content/docs/vue/examples/new-table.mdx",
-      "src/data/sidebar.ts",
-      "src/data/frameworks.ts",
-      "src/content/docs/changelog.mdx",
-      "CHANGELOG.md",
-    ]),
-  ).toEqual({ react: false, vue: true })
+it("knows each framework's own scripts and settings", () => {
+  for (const [name, own] of [
+    ["react", ["registry.json", "tsconfig.radix.json"]],
+    ["vue", ["registry.vue.json", "scripts/vite-vue-tree.mjs"]],
+    [
+      "svelte",
+      [
+        "registry.svelte.json",
+        "tsconfig.svelte.json",
+        "scripts/build-svelte-registry.mjs",
+        "scripts/test-install-svelte.mjs",
+        "scripts/test-svelte-previews.mjs",
+        "scripts/vite-svelte-tree.mjs",
+        "src/components/markdown/svelte-preview/svelte-preview.astro",
+      ],
+    ],
+  ] as const)
+    for (const file of own)
+      expect(changedParts([file]), file).toEqual({ ...none, [name]: true })
 })
 
-it("runs both for a shared or an unknown file, and none for text", () => {
+it.each(["vue", "svelte"])(
+  "counts a new %s page, with its sidebar and changelog lines, as its own",
+  name => {
+    expect(
+      changedParts([
+        `src/content/docs/${name}/examples/new-table.mdx`,
+        "src/data/sidebar.ts",
+        "src/data/frameworks.ts",
+        "src/content/docs/changelog.mdx",
+        "CHANGELOG.md",
+      ]),
+    ).toEqual({ ...none, [name]: true })
+  },
+)
+
+it("runs two for a change to two of them", () => {
+  expect(changedParts(["registry.vue.json", "registry.svelte.json"])).toEqual({
+    react: false,
+    vue: true,
+    svelte: true,
+  })
+  expect(changedParts(["registry.json", "registry.svelte.json"])).toEqual({
+    react: true,
+    vue: false,
+    svelte: true,
+  })
+})
+
+it("runs all for a shared or an unknown file, and none for text", () => {
   for (const file of [
     "package.json",
     "pnpm-lock.yaml",
@@ -39,12 +78,18 @@ it("runs both for a shared or an unknown file, and none for text", () => {
     ".github/workflows/ci.yml",
     "some/new/file.ts",
   ])
-    expect(changedParts([file]), file).toEqual({ react: true, vue: true })
-  expect(changedParts(["README.md"])).toEqual({ react: false, vue: false })
+    expect(changedParts([file]), file).toEqual(all)
+  expect(changedParts(["README.md"])).toEqual(none)
 })
 
-it("runs both when it cannot tell what changed", () => {
-  const both = { react: true, vue: true }
-  expect(partsSince(undefined)).toEqual(both)
-  expect(partsSince("0000000000000000000000000000000000000000")).toEqual(both)
+it("runs all when it cannot tell what changed", () => {
+  expect(partsSince(undefined)).toEqual(all)
+  expect(partsSince("0000000000000000000000000000000000000000")).toEqual(all)
+})
+
+it("prints a line for each, for CI to read", () => {
+  const out = execFileSync("node", ["scripts/changed-parts.mjs"], {
+    encoding: "utf8",
+  })
+  expect(out).toBe("react=true\nvue=true\nsvelte=true\n")
 })

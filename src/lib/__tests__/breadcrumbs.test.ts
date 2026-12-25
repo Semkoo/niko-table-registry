@@ -87,6 +87,15 @@ describe("getBreadcrumbs", () => {
       trail("/vue/blocks/customers-table", "Customers Table for Vue").at(-1),
     ).toBe("Blocks /vue/blocks")
   })
+
+  it("starts a Vue or Svelte page at that framework's introduction", () => {
+    expect(trail("/vue/installation", "Installation for Vue")).toEqual([
+      "Vue /vue",
+    ])
+    expect(trail("/svelte/installation", "Installation for Svelte")).toEqual([
+      "Svelte /svelte",
+    ])
+  })
 })
 
 const structured = (path: string, title: string) =>

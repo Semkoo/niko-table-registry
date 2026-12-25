@@ -1,13 +1,14 @@
 /**
- * Which browser tests a pull request needs: React's, Vue's or both. CI's browser
- * steps read the answer, so a change to one framework does not wait for the
- * other's tests.
+ * Which browser tests a pull request needs: React's, Vue's, Svelte's or more
+ * than one. CI's browser steps read the answer, so a change to one framework
+ * does not wait for the others' tests.
  *
- * A file that belongs to no list counts for both, so a new shared file is never
+ * A file that belongs to no list counts for all, so a new shared file is never
  * skipped by mistake. Unit tests, lint, the build and the link check always run.
  *
  * Usage: node scripts/changed-parts.mjs <base commit>
- * Without a base commit, or with one git does not know, it is both. Prints `react=true|false` and `vue=true|false`, for $GITHUB_OUTPUT.
+ * Without a base commit, or with one git does not know, it is all. Prints
+ * `react=true|false`, and the same for `vue` and `svelte`, for $GITHUB_OUTPUT.
  */
 import { execFileSync } from "node:child_process"
 import { pathToFileURL } from "node:url"
@@ -20,35 +21,48 @@ const NO_BROWSER = [
   /^src\/data\/(sidebar|frameworks)\.ts$/,
 ]
 
-const VUE = [
-  /^(registry-vue|public\/r-vue)\//,
-  /^src\/(registry|previews|content\/docs|pages|pages\/view)\/vue\//,
-  /^src\/components\/markdown\/vue-preview\//,
-  /^src\/components\/blocks\/VueBlockView\.vue$/,
-  /^src\/data\/vue-blocks\.ts$/,
-  /^(registry\.vue|tsconfig\.vue)\.json$/,
-  /^scripts\/(build-vue-registry|test-install-vue|test-vue-blocks|test-vue-previews|vite-vue-tree)\.mjs$/,
-]
-
-const REACT = [
-  /^registry-(base|radix|aria|ui-sdk)\//,
-  /^public\/r(-radix|-aria|-ui-sdk)?\//,
-  /^src\/registry\/(bases|__tests__)\//,
-  /^src\/previews\/(radix|aria|ui-sdk)\//,
-  /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
-  /^src\/components\/benchmark\//,
-  /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
-  /^scripts\/(build-registry-variants|test-previews|test-a11y|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
-]
-
+/** The files of one framework only. */
+const OWN = {
+  react: [
+    /^registry-(base|radix|aria|ui-sdk)\//,
+    /^public\/r(-radix|-aria|-ui-sdk)?\//,
+    /^src\/registry\/(bases|__tests__)\//,
+    /^src\/previews\/(radix|aria|ui-sdk)\//,
+    /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
+    /^src\/components\/benchmark\//,
+    /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
+    /^scripts\/(build-registry-variants|test-previews|test-a11y|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
+  ],
+  vue: [
+    /^(registry-vue|public\/r-vue)\//,
+    /^src\/(registry|previews|content\/docs|pages|pages\/view)\/vue\//,
+    /^src\/components\/markdown\/vue-preview\//,
+    /^src\/components\/blocks\/VueBlockView\.vue$/,
+    /^src\/data\/vue-blocks\.ts$/,
+    /^(registry\.vue|tsconfig\.vue)\.json$/,
+    /^scripts\/(build-vue-registry|test-install-vue|test-vue-blocks|test-vue-previews|vite-vue-tree)\.mjs$/,
+  ],
+  svelte: [
+    /^(registry-svelte|public\/r-svelte)\//,
+    /^src\/(registry|previews|content\/docs)\/svelte\//,
+    /^src\/components\/markdown\/svelte-preview\//,
+    /^(registry\.svelte|tsconfig\.svelte)\.json$/,
+    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|vite-svelte-tree)\.mjs$/,
+  ],
+}
+const PARTS = /** @type {const} */ (["react", "vue", "svelte"])
 const isIn = (list, file) => list.some(pattern => pattern.test(file))
 
 /** @param {string[]} files */
 export function changedParts(files) {
-  const rest = files.filter(file => !isIn(NO_BROWSER, file))
+  const owners = files
+    .filter(file => !isIn(NO_BROWSER, file))
+    .map(file => PARTS.find(part => isIn(OWN[part], file)))
+  const isNeeded = part => owners.some(owner => !owner || owner === part)
   return {
-    react: rest.some(file => !isIn(VUE, file)),
-    vue: rest.some(file => !isIn(REACT, file)),
+    react: isNeeded("react"),
+    vue: isNeeded("vue"),
+    svelte: isNeeded("svelte"),
   }
 }
 
@@ -64,7 +78,7 @@ export function partsSince(base) {
     )
     return changedParts(files.split("\n").filter(Boolean))
   } catch {
-    return { react: true, vue: true }
+    return { react: true, vue: true, svelte: true }
   }
 }
 

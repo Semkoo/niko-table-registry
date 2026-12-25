@@ -1,20 +1,24 @@
 ---
-/** React | Vue, in the header: links to the same page for the other one. */
-import { counterpart, isVuePage } from "@/data/frameworks"
+/** React | Vue | Svelte, in the header: the same page for each. */
+import { counterpart, frameworkOf } from "@/data/frameworks"
 import { pagePath } from "@/lib/page-path"
 
 const path = pagePath(Astro.url.pathname)
-const isVue = isVuePage(path)
-const { react, vue } = counterpart(path)
+const current = frameworkOf(path)
+const { react, vue, svelte } = counterpart(path)
+const links = [
+  { name: "react", label: "React", href: react },
+  { name: "vue", label: "Vue", href: vue },
+  { name: "svelte", label: "Svelte", href: svelte },
+]
 ---
 
 <nav class="framework-switch" aria-label="Framework">
-  <a href={react} aria-current={isVue ? undefined : "true"}>
-    React
-  </a>
-  <a href={vue} aria-current={isVue ? "true" : undefined}>
-    Vue
-  </a>
+  {links.map(({ name, label, href }) => (
+    <a href={href} aria-current={name === current ? "true" : undefined}>
+      {label}
+    </a>
+  ))}
 </nav>
 
 <style>

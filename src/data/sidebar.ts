@@ -296,4 +296,18 @@ export const sidebar = [
       { label: "Validation Grid", slug: "vue/examples/validation-grid" },
     ],
   },
+  {
+    label: "Svelte",
+    items: [
+      { label: "Introduction", slug: "svelte" },
+      { label: "Installation", slug: "svelte/installation" },
+    ],
+  },
+  {
+    label: "Svelte Examples",
+    items: [
+      { label: "Simple Table", slug: "svelte/examples/simple-table" },
+      { label: "Basic Table", slug: "svelte/examples/basic-table" },
+    ],
+  },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>
