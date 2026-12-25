@@ -273,7 +273,7 @@ const columns = $derived(serverColumns(answer.data?.facets))
 ## Loading, errors and no rows
 
 - **First load:** `isLoading` on the root shows `DataTableSkeleton`.
-- **Next loads:** the old rows stay. `isSearching` on the search box and `isFetching` on the pages show that something is on its way.
+- **Next loads:** the old rows stay. `isSearching` on the search box shows that something is on its way. `isFetching` turns the page buttons off meanwhile. Leave it out to keep the keyboard focus on the button someone just pressed.
 - **An error:** the rows stay, and a message offers "Retry". Hide the "no products" text after an error: nobody knows if there are none.
 - **No rows:** `DataTableEmptyMessage`, or `DataTableEmptyFilteredMessage` when a filter or search is on.
 

@@ -457,6 +457,10 @@ The CLI installs the shadcn-svelte components and packages each item needs, so y
 
 Some features need more:
 
+### URL State Management
+
+nuqs, which the React version uses, is for React. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` from the [URL example](/svelte/examples/advanced-url-table) instead. They keep filters, pages and sorting in the address, with no package. The page also has a version for SvelteKit.
+
 ### Sortable/Draggable Rows
 
 To let people drag rows into order, install the item. It brings its `@dnd-kit` packages:
@@ -480,6 +484,7 @@ src/
 │   │       ├── filters/
 │   │       ├── lib/        # functions for your own pieces
 │   │       ├── config/
+│   │       ├── grid/       # only with data-table-grid
 │   │       └── types.ts
 │   └── utils.ts
 └── routes/              # SvelteKit's pages

@@ -182,11 +182,18 @@ const reactOnly: Record<string, Record<string, string>> = {
  * section, or add it here.
  */
 const notInSvelte: Record<string, Record<string, string>> = {
-  "/examples": {
-    "Server-Side & URL State": "there are no Svelte examples of it yet",
+  "/examples/advanced-nuqs-table": {
+    "With a router, or Nuxt": "With SvelteKit",
+  },
+  "/examples/drizzle-orm": {
+    "6. The route": "7. The rows",
+    "7. Connect the table": "8. Connect the table",
   },
   "/examples/inline-edit-table": {
     "Keep the edit in refs": "Keep the edit in state",
+  },
+  "/examples/server-side-nuqs-table": {
+    "With server rendering": "With SvelteKit",
   },
   "/examples/virtualization-table": {
     "Keep the data out of deep refs": "Keep the data in raw state",
@@ -194,24 +201,13 @@ const notInSvelte: Record<string, Record<string, string>> = {
   "/getting-started/installation": {
     Nuxt: "SvelteKit",
     "Install everything (via URLs)": "every Svelte install is by URL",
-    "URL State Management": "there is no Svelte example of it yet",
-  },
-  "/getting-started/manual-installation": {
-    "URL State Management": "there is no Svelte example of it yet",
-  },
-  "/getting-started/components": {
-    "Niko Grid": "not in Svelte yet",
   },
   "/getting-started/performance": {
     "How we measured": "Svelte has no measured numbers yet",
-    "Niko Grid, from 500 to 1,000,000 rows": "not in Svelte yet",
+    "Niko Grid, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
     "Niko Table, from 500 to 1,000,000 rows":
       "Svelte has no measured numbers yet",
-    "How Niko Grid scrolls past 1,000,000 rows":
-      "How it scrolls to the last of 1,000,000 rows",
-  },
-  "/getting-started/skills": {
-    "Niko Grid": "not in Svelte yet",
   },
   "/niko-table/introduction": {
     "Nuxt's useFetch": "SvelteKit's load",

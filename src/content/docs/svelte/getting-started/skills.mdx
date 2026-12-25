@@ -17,7 +17,7 @@ import DocsLink from "@/components/markdown/docs-link.astro"
 
 An **agent skill** is a small package of instructions that your AI assistant loads when you work on Niko Table. The [skills we have](/getting-started/skills) are for React. **There is none for Svelte yet,** and installing those in a Svelte project makes an assistant write React code.
 
-Until then, a few lines in your project do the job.
+Until then, a few lines in your project do the job, for both **tables** and the **Niko Grid**.
 
 ## Install
 
@@ -77,22 +77,32 @@ Ask for something like _“Move our orders table from TanStack Table to Niko Tab
 - _“Let people drag rows into order.”_
 - _“Give every row a menu with Edit and Delete.”_
 - _“Load the rows from our API, page by page.”_
+- _“Keep the filters, sorting and page in the address.”_
+
+### Niko Grid
+
+- _“Turn this table into a Niko Grid with text cells people can edit.”_
+- _“Add copy and paste, and the fill handle.”_
+- _“Use `useGridChanges` for a save button.”_
+- _“Add date and select cells, and check them in `resolveCell`.”_
 
 ## What the rules teach
 
-| Topic                    | What to do                                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| **Composition**          | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. `DataTableVirtualizedBody` for long lists. |
-| **Imports**              | One file for each component (`#lib/components/niko-table/core/DataTable.svelte`). No index files.                   |
-| **Layers**               | `DataTable*` finds the table by itself, `Table*` takes a `table` prop.                                              |
-| **Filters and dragging** | In the toolbar or in the headers. Dragging rows does not go with sorting or filters.                                |
-| **Server**               | `manualPagination`, `pageCount` and `totalCount`.                                                                   |
+| Topic                    | What to do                                                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Composition**          | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. `DataTableVirtualizedBody` for long lists.                               |
+| **Imports**              | One file for each component (`#lib/components/niko-table/core/DataTable.svelte`). No index files.                                                 |
+| **Layers**               | `DataTable*` finds the table by itself, `Table*` takes a `table` prop.                                                                            |
+| **Filters and dragging** | In the toolbar or in the headers. Dragging rows does not go with sorting or filters.                                                              |
+| **Server and address**   | `manualPagination`, `pageCount` and `totalCount`. Two files from [an example](/svelte/examples/advanced-url-table) keep the state in the address. |
+| **Niko Grid**            | `useDataGrid`, `DataGrid`, and a `DataGridCell` in each snippet. Cells are found by row id. See the [Basic Grid](/svelte/examples/basic-grid).    |
 
 `DataTableRoot` turns features on from the pieces you nest. Pass `config` only to change that, or when your server does the work.
 
 <Aside type="tip">
   An assistant should look props up on this site and not guess them. See the
-  [Examples](/svelte/examples).
+  [Examples](/svelte/examples) and the [Niko Grid
+  Examples](/svelte/data-grid/examples).
 </Aside>
 
 ## How it works
@@ -105,5 +115,5 @@ Ask for something like _“Move our orders table from TanStack Table to Niko Tab
 
 - [Installation](/svelte/getting-started/installation): install the table
 - [Components](/svelte/getting-started/components): everything you can install
-- [Simple Table](/svelte/examples/simple-table) and [Basic Table](/svelte/examples/basic-table): examples to copy
+- [Simple Table](/svelte/examples/simple-table), [Basic Table](/svelte/examples/basic-table) and [Basic Grid](/svelte/examples/basic-grid): examples to copy
 - [Documentation Guidelines](/contributing/documentation-guidelines): how we write docs and examples

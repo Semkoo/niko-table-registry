@@ -17,11 +17,11 @@ import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.a
 
 ## What is Niko Table?
 
-Niko Table for Svelte is a free, MIT-licensed set of data table components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line. It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
+Niko Table for Svelte is a free, MIT-licensed set of data table and data grid components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line. It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
 
 _Nobody's table, everyone's solution._
 
-Like shadcn-svelte, this is **not a component library**. It is a registry of **`DataTable*` components** that you copy and own.
+Like shadcn-svelte, this is **not a component library**. It is a registry of **`DataTable*` components** that you copy and own, plus [Niko Grid](/svelte/data-grid/introduction) for spreadsheet-style editing. Not sure which one you need? See [Table or Grid?](/svelte/getting-started/table-or-grid)
 
 - **Built with:** Svelte 5, TanStack Table and shadcn-svelte, on Bits UI. Every component uses the shadcn-svelte components in your project, so it matches your theme.
 - **Where it is:** `https://niko-table.com/r-svelte/<name>.json`. You give this address to the shadcn-svelte CLI.
@@ -291,8 +291,8 @@ Give the columns your row type, and the snippets know it too:
 | What does it depend on?      | `@tanstack/svelte-table` v9, `@lucide/svelte`, `esm-env` and your shadcn-svelte components. With some items: `@tanstack/svelte-virtual`, `@dnd-kit/svelte`, `@internationalized/date` |
 | Which frameworks?            | Svelte 5 in Vite, and SvelteKit with server rendering                                                                                                                                 |
 | License                      | MIT                                                                                                                                                                                   |
-| Server-side data?            | Yes: your server can sort, filter and make the pages ([how](/svelte/niko-table/overview/core#leave-the-work-to-your-server))                                                          |
-| How many rows?               | Up to 1,000,000 in the browser, with a body that draws only the rows in view ([Performance](/svelte/getting-started/performance))                                                     |
+| Server-side data?            | Yes: pages, sorting and filters through one request to your API ([Server-Side Table](/svelte/examples/server-side-table))                                                             |
+| How many rows?               | The [Composed Grid](/svelte/examples/composed-grid) loads up to 1,000,000 rows in the browser ([Performance](/svelte/getting-started/performance))                                    |
 | Who decides when it updates? | You. The code in your project only changes when you change it                                                                                                                         |
 
 ## If you know the React version
