@@ -213,6 +213,76 @@ describe("sort menu", () => {
     document.documentElement.scrollTop = 0
   })
 
+  it("shows a column that is twice in the sort once", async () => {
+    const { user, model } = setup([NAME, CITY, { ...NAME, desc: true }])
+    await user.click(trigger())
+    expect(items()).toHaveLength(2)
+    expect(textOf(trigger())).toBe("Sort 2")
+    await user.click(button("Add sort"))
+    expect(model.value).toEqual([NAME, CITY, { id: "age", desc: false }])
+  })
+
+  describe("a drag by key", () => {
+    const AGE = { id: "age", desc: false }
+    async function pickUp(start = [NAME, CITY, AGE]) {
+      // jsdom has none.
+      document.getAnimations = Element.prototype.getAnimations = () => []
+      const menu = setup(start)
+      await menu.user.click(trigger())
+      button("Reorder Name sort").focus()
+      await menu.user.keyboard(" ")
+      await screen.findByText("Picked up the item at position 1.")
+      return menu
+    }
+    const ended = () =>
+      waitFor(() => {
+        expect(document.querySelector("[data-dnd-dragging]")).toBeNull()
+        expect(isHeld()).toBe(false)
+      })
+
+    /** Set by the list, for as long as a row is dragged by key. */
+    const isHeld = () => Object.hasOwn(document.documentElement, "scrollTop")
+
+    it("holds the page for a key on a handle, and for no other", async () => {
+      const { user } = setup()
+      await user.click(trigger())
+      const keys: boolean[] = []
+      const note = () => keys.push(isHeld())
+      document.addEventListener("keydown", note)
+      button("Name").focus()
+      await user.keyboard("x")
+      button("Reorder Name sort").focus()
+      await user.keyboard("x")
+      document.removeEventListener("keydown", note)
+      expect(keys).toEqual([false, true])
+      await waitFor(() => expect(isHeld()).toBe(false))
+    })
+
+    it("ends when a sort is removed from inside", async () => {
+      const { user, model } = await pickUp()
+      await user.keyboard("{Delete}")
+      expect(model.value).toEqual([CITY, AGE])
+      await ended()
+      await user.keyboard("{ArrowDown}{ArrowDown}{Enter}")
+      // Enter is for "Add sort", which has the focus now.
+      expect(model.value).toEqual([CITY, AGE, NAME])
+    })
+
+    it.each([
+      ["without the dragged one", [CITY, AGE]],
+      ["with it at another place", [CITY, NAME]],
+    ])("ends when the page sets a sort %s", async (_, next) => {
+      const { user, model } = await pickUp()
+      expect(isHeld()).toBe(true)
+      model.value = next
+      await tick()
+      await ended()
+      await user.keyboard("{ArrowDown}{ArrowDown} ")
+      expect(model.value).toEqual(next)
+      expect(items().map(item => item.textContent)).toHaveLength(2)
+    })
+  })
+
   it("does not make the page jump, and takes the focus on press", async () => {
     const { user } = setup()
     await expectFocusOnPress(trigger())
