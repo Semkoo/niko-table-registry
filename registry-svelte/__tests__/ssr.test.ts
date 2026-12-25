@@ -127,3 +127,12 @@ it("logs a piece that fails only while features are looked for", async () => {
   expect(warn.mock.calls[0]![0]).toMatch(/DataTableRoot.*features/s)
   expect(String(warn.mock.calls[0]![1])).toContain("not ready")
 })
+
+it("draws the rows of a search the page starts with, in a box above the table", async () => {
+  const { html, after } = await server.hydrated(
+    "./fixtures/SearchAbove.svelte",
+    {},
+  )
+  expect(rowsIn(html)).toBe(1)
+  expect(rowsIn(after)).toBe(1)
+})

@@ -376,6 +376,8 @@ Callbacks:
 
 It works without `bind:value` too. With it, your variable and the table's search are always the same. Clear it with `""`.
 
+**Starting with a search?** Keep the box above the table, so the server's HTML has the right rows. For a box below it, also set `initialState={{ globalFilter: search }}` on the root.
+
 | Prop              | What it does                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------- |
 | `debounceMs`      | How long to wait after the last letter, in milliseconds (0). Letters show at once. |
