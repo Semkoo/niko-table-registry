@@ -1,6 +1,9 @@
 /** The server draws the rows, and the browser takes them over as they are. */
-import { afterAll, beforeAll, expect, it } from "vitest"
+import { afterAll, beforeAll, expect, it, vi } from "vitest"
 import { startServer } from "../server"
+
+// The first render compiles every component the grid uses.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
 let server: Awaited<ReturnType<typeof startServer>>
 beforeAll(async () => {

@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte"
 import { tick } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import GridGrip from "../fixtures/GridGrip.svelte"
@@ -24,6 +30,7 @@ import DataGridRowReorder from "#lib/components/niko-table/grid/components/DataG
 import DataGridShortcutsButton from "#lib/components/niko-table/grid/components/DataGridShortcutsButton.svelte"
 import DataGridStatusBar from "#lib/components/niko-table/grid/components/DataGridStatusBar.svelte"
 import DataGridUndo from "#lib/components/niko-table/grid/components/DataGridUndo.svelte"
+import GridShortcutsList from "#lib/components/niko-table/grid/components/GridShortcutsList.svelte"
 
 const mount = (
   pieces: NonNullable<MountGridOptions["pieces"]> = [],
@@ -319,6 +326,14 @@ describe("the buttons", () => {
     expect(table(grid)).toEqual([" ", " ", " "])
     grid.undo()
     expect(rawOf(grid.rows[0], "a")).toBe("a0")
+  })
+
+  it("list a shortcut that takes the same key twice", () => {
+    const shortcut = { keys: ["G", "G"], description: "Go to the top" }
+    render(GridShortcutsList, {
+      groups: [{ category: "Mine", shortcuts: [shortcut] }],
+    })
+    expect(screen.getAllByText("G")).toHaveLength(2)
   })
 
   it("show the shortcuts", async () => {

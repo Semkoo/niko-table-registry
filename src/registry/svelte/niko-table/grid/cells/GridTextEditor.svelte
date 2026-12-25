@@ -4,6 +4,7 @@
   import type { HTMLInputAttributes } from "svelte/elements"
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
+  import { useDataGridContext } from "../lib/use-data-grid-context.js"
   import { useGridCell, type ResolveCell } from "../lib/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
@@ -20,12 +21,12 @@
   } = $props()
 
   const grid = useGridCell()
+  const context = useDataGridContext()
 
   // What it starts with. A value that arrives meanwhile leaves the text alone.
   const before = untrack(() => grid.cell.raw)
   let text = $state(untrack(() => grid.editSeed) ?? before)
   let isDone = false
-  let isRemoved = false
 
   const resolved = () => resolveCell(grid.columnId, text)
 
@@ -34,20 +35,37 @@
     if (isDone) return
     isDone = true
     if (text !== before) grid.commit(resolved())
-    // Later: while Svelte removes this input, state still reads as it was, and
-    // the editor could by now be the one of another cell.
-    if (isRemoved) queueMicrotask(grid.stopEditing)
-    else grid.stopEditing()
+    grid.stopEditing()
+  }
+
+  /**
+   * Saves after what is going on now. While Svelte removes this input, state
+   * still reads as it was: a save then would put the old rows back. Chromium
+   * also sends a `blur` for an input that is being removed.
+   */
+  function saveLater() {
+    if (isDone) return
+    isDone = true
+    const { rowId, columnId, row } = grid
+    const next = text === before ? undefined : resolved()
+    const { root, grid: state } = context
+    queueMicrotask(() => {
+      // Gone with its grid: the rows may be those of another record by now.
+      const isSameRecord =
+        root?.isConnected || state.rows.some(now => now === row)
+      if (next && isSameRecord) state.setCell(rowId, columnId, next)
+      const open = state.editingCell
+      if (open?.rowId === rowId && open.columnId === columnId) {
+        state.stopEditing()
+      }
+    })
   }
 
   let input = $state<HTMLInputElement | null>(null)
   onMount(() => {
     input?.focus({ preventScroll: true })
     // Closed from outside: another cell became active, or the row scrolled away.
-    return () => {
-      isRemoved = true
-      save()
-    }
+    return saveLater
   })
 
   function handleKeydown(event: KeyboardEvent) {
@@ -98,6 +116,6 @@
     }),
     align === "right" && "text-right",
   )}
-  onblur={save}
+  onblur={saveLater}
   onkeydown={handleKeydown}
 />

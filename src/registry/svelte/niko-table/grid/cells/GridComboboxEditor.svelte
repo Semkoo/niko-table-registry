@@ -34,7 +34,12 @@
   /** The key that opened the editor is the start of the search. */
   let search = $state(untrack(() => (searchable && grid.editSeed) || ""))
   const found = $derived(
-    options.filter(({ label }) => matchesSearch(label, search)),
+    // Two options with the same value are one choice: the first.
+    options.filter(
+      ({ label, value }, index) =>
+        matchesSearch(label, search) &&
+        options.findIndex(option => option.value === value) === index,
+    ),
   )
   /** The option the keys are on. */
   let highlighted = $state(

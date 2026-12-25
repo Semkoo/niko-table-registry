@@ -4,6 +4,7 @@
  * that saves nothing does not need this file.
  */
 import { untrack } from "svelte"
+import { isSame } from "../../lib/use-table-state.svelte.js"
 import type { CellState, GridRow } from "../types/grid-cell.js"
 import type { DataGridState } from "./use-data-grid.svelte.js"
 
@@ -75,8 +76,20 @@ export function useGridChanges<TRow extends GridRow>(
   const byId = (rows: readonly TRow[]) =>
     new Map(rows.map(row => [getRowId(row), row]))
 
+  /** By id, as the grid's own objects where they hold the same. */
+  function savedRows(rows: readonly TRow[]) {
+    const shown = untrack(() => byId(grid.rows))
+    return byId(
+      rows.map(row => {
+        const own = shown.get(getRowId(row))
+        // A deep `$state` list hands the grid a copy of each row.
+        return own && own !== row && isSame(own, row) ? own : row
+      }),
+    )
+  }
+
   /** The rows as the server has them. */
-  let saved = $state.raw(byId(initialRows))
+  let saved = $state.raw(savedRows(initialRows))
   // What a new grid starts with is nothing to save until someone types.
   // Not the server's own rows: a deleted one that Undo brings back is new.
   const untouched = untrack(
@@ -150,7 +163,7 @@ export function useGridChanges<TRow extends GridRow>(
     reset: rows =>
       untrack(() => {
         untouched.clear()
-        saved = byId(rows ?? grid.rows)
+        saved = savedRows(rows ?? grid.rows)
         failedRowIds = new Set()
       }),
   }

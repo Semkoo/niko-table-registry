@@ -125,6 +125,9 @@
     get columnId() {
       return columnId
     },
+    get row() {
+      return row
+    },
     get cell() {
       return cell
     },
@@ -207,10 +210,11 @@
     if (isEditing) return
     context.onCellMouseDown(position(), event)
     // Beside the control the browser would give the focus to the scroll box.
-    if (!findControl()?.contains(event.target as Node)) {
-      event.preventDefault()
-      takeFocus()
-    }
+    const control = findControl()
+    if (control?.contains(event.target as Node)) return
+    event.preventDefault()
+    if (control) takeFocus()
+    else context.root?.focus({ preventScroll: true })
   }
 </script>
 

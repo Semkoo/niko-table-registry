@@ -31,6 +31,19 @@ const mountOne = (
   extra: MountGridOptions = {},
 ) =>
   mountGrid({ ids: ["a"], rows: [{ id: "r0", a: valid(raw) }], cell, ...extra })
+
+it("opens a list where two options have the same value", async () => {
+  const { edit } = mountOne(
+    piece(GridSelectCell, {
+      options: [...options, options[0]!],
+      placeholder: "Pick",
+    }),
+    "",
+  )
+  await edit("r0:a")
+  await vi.waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(2))
+})
+
 const textCell = piece(GridTextCell, { resolveCell })
 
 describe("text", () => {

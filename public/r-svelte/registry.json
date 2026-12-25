@@ -1452,6 +1452,7 @@
       "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
       "dependencies": [],
       "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
         "https://niko-table.com/r-svelte/data-table-grid.json"
       ],
       "files": [

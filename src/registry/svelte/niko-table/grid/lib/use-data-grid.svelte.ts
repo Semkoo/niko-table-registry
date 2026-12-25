@@ -3,7 +3,8 @@
  * the selection and the open editor. Cells are named by row id and column id,
  * never by place, so they stay right when the table sorts or filters.
  */
-import { untrack } from "svelte"
+import { onDestroy, untrack } from "svelte"
+import { isSame } from "../../lib/use-table-state.svelte.js"
 import type { CellPosition, CellState, GridRow } from "../types/grid-cell.js"
 
 const MAX_HISTORY = 100
@@ -171,16 +172,83 @@ function takeOver<TRow extends GridRow>(
   })
 }
 
+/** Whether this is a deep `$state` list: `$state` leaves only that as it is. */
+function isDeepState(rows: unknown[]): boolean {
+  const proxied = $state(rows)
+  // Not `===`: Svelte warns about it, as it is wrong most of the time.
+  return Object.is(proxied, rows)
+}
+
+/**
+ * The page's own rows. A deep `$state` list changes in place, and its rows are
+ * no plain objects: this gives copies, where a row that holds the same stays the
+ * same object. That is how the table and `useGridChanges` see what changed.
+ */
+function usePageRows<TRow extends GridRow>(readRows?: () => TRow[]) {
+  // One per row, so an edit does not read all the other rows again.
+  const copies = new WeakMap<TRow, () => TRow>()
+  const originals = new WeakMap<TRow, TRow>()
+  /** Rows on their way to the page. */
+  let handed: TRow[] = []
+
+  function follow(original: TRow, start?: TRow) {
+    let last = start
+    const copy = $derived.by(() => {
+      const now = $state.snapshot(original) as TRow
+      if (!last || !isSame(last, now)) last = now
+      originals.set(last, original)
+      return last
+    })
+    const read = () => copy
+    copies.set(original, read)
+    return read
+  }
+
+  const list = $derived(readRows?.())
+  // On its own: Svelte does not track a `$derived` where it is made.
+  const readers = $derived(
+    list && isDeepState(list)
+      ? list.map((row, i) => copies.get(row) ?? follow(row, handed[i]))
+      : undefined,
+  )
+  const current = $derived(readers?.map(read => read()) ?? list)
+
+  return {
+    get current() {
+      return current
+    },
+    /** Hands an edit to the page, and gives back what the page has then. */
+    write(rows: TRow[], onRowsChange: (rows: TRow[]) => void) {
+      handed = rows
+      onRowsChange(
+        readers
+          ? rows.map(row => {
+              const original = originals.get(row)
+              // An undo step can hold what the page's object no longer does.
+              return original && copies.get(original)?.() === row
+                ? original
+                : row
+            })
+          : rows,
+      )
+      const now = current
+      handed = []
+      return now
+    },
+  }
+}
+
 export interface UseDataGridOptions<TRow extends GridRow> {
   /** The ids of the columns that can be edited, in order. A function: read again. */
   columnIds: readonly string[] | (() => readonly string[])
   /** A new row with this id. Leave its cells out: a missing cell is empty. */
   createEmptyRow: (id: string) => NoInfer<TRow>
   /**
-   * Your own rows, best in a `$state.raw`. The grid takes over what you put in
-   * it, and hands each edit to `onRowsChange`.
+   * Your own rows. The grid takes over what you put in them, and hands each edit
+   * to `onRowsChange`. `$state.raw` is faster than `$state` for a long list.
    */
   rows?: () => TRow[]
+  /** Your rows have the last word: what you leave as it was is no edit. */
   onRowsChange?: (rows: TRow[]) => void
   /** The rows to start with, when the grid holds them itself. */
   initialRows?: TRow[]
@@ -268,8 +336,16 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     makeId = () => crypto.randomUUID(),
   } = options
 
+  const page = usePageRows(readRows)
+  /** The component that made this grid is gone. */
+  let isGone = false
+  try {
+    onDestroy(() => void (isGone = true))
+  } catch {
+    // Made outside of a component: it stays.
+  }
   /** The page's own rows, as they were last. */
-  let given = untrack(() => readRows?.())
+  let given = untrack(() => page.current)
   const start =
     given ??
     initialRows ??
@@ -290,10 +366,12 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
   let version = $state(0)
   function read() {
     void version
-    const now = readRows?.()
+    const now = isGone ? given : page.current
     if (now && now !== given) {
       given = now
       latest = takeOver(latest, now)
+      // Later: a read must not write state.
+      queueMicrotask(releaseGoneRows)
     }
     return latest
   }
@@ -304,20 +382,29 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
   let editSeed = $state.raw<string | null>(null)
 
   function apply(next: History<TRow>) {
-    if (next === latest) return
+    // `rows` could by now be those of another record.
+    if (next === latest || (isGone && readRows)) return
+    const before = latest
     latest = next
     if (onRowsChange) {
-      onRowsChange(next.rows)
-      // Read back: a deep `$state` holds a proxy of what it was given.
-      given = readRows?.()
+      given = page.write(next.rows, onRowsChange)
+      // The page may have made something else of them, or left its own.
+      if (given && !isSameRowList(next.rows, given)) {
+        latest = isSameRowList(before.rows, given)
+          ? before
+          : takeOver(next, given)
+      }
     }
     version++
     // Only these can take away a row without saying which: skip the search on
     // every edit.
-    const kind = next.lastCommit?.kind
-    if (kind === "bulk" || kind === "reset") {
-      releaseRows(id => !next.rows.some(row => row.id === id))
-    }
+    const kind = latest.lastCommit?.kind
+    if (kind === "bulk" || kind === "reset") releaseGoneRows()
+  }
+
+  const releaseGoneRows = () => {
+    const { rows } = untrack(read)
+    releaseRows(id => !rows.some(row => row.id === id))
   }
 
   /** Rows that are gone cannot stay active, selected or open. */

@@ -1,11 +1,13 @@
 import { fireEvent, render } from "@testing-library/svelte"
 import { flushSync, tick } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import GridPlain from "../fixtures/GridPlain.svelte"
 import GridProbe from "../fixtures/GridProbe.svelte"
 import { box } from "../state.svelte"
 import {
   gridRows,
   mountGrid,
+  piece,
   probe,
   rawOf,
   resolveCell,
@@ -434,6 +436,14 @@ describe("the focus", () => {
     }
     const button = cell("r2:a").querySelector("button")!
     expect(await fireEvent.mouseDown(button, { button: 0 })).toBe(true)
+  })
+
+  it("is on the grid after a click in a cell without a control", async () => {
+    const { click, press, root, active } = mountGrid({ cell: piece(GridPlain) })
+    await click("r1:a")
+    expect(document.activeElement).toBe(root())
+    await press("ArrowDown")
+    expect(active()).toBe("r2:a")
   })
 
   it("goes where a click takes it out of the editor", async () => {

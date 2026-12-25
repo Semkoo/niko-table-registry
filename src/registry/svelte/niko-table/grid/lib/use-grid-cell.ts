@@ -1,5 +1,5 @@
 import { getContext } from "svelte"
-import type { CellState } from "../types/grid-cell.js"
+import type { CellState, GridRow } from "../types/grid-cell.js"
 
 /**
  * Turns what was typed or pasted into a cell. One function for the whole grid:
@@ -15,6 +15,8 @@ export type ResolveCell = (columnId: string, raw: string) => CellState<string>
 export interface GridCellContext {
   readonly rowId: string
   readonly columnId: string
+  /** The row as you gave it to `DataGridCell`. */
+  readonly row: GridRow
   readonly cell: CellState<string>
   /** The active cell. */
   readonly isFocused: boolean

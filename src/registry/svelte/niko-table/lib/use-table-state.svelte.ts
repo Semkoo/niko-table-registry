@@ -61,7 +61,7 @@ export function useTableState<T>(
 }
 
 /** The same content: a bound `$state` hands back a proxy, not what was set. */
-function isSame(a: unknown, b: unknown): boolean {
+export function isSame(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false
   if (a instanceof Date && b instanceof Date) return +a === +b

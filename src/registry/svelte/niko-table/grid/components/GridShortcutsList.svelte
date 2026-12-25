@@ -19,16 +19,16 @@
 </script>
 
 <div class="space-y-4">
-  {#each groups as group (group.category)}
+  {#each groups as group, index (index)}
     <div class="space-y-1.5">
       <div class="text-xs font-medium text-muted-foreground">
         {group.category}
       </div>
-      {#each group.shortcuts as shortcut (shortcut)}
+      {#each group.shortcuts as shortcut, index (index)}
         <div class="flex items-center justify-between gap-4 text-sm">
           <span>{shortcut.description}</span>
           <KbdGroup>
-            {#each shortcut.keys as key (key)}
+            {#each shortcut.keys as key, index (index)}
               <Kbd>{formatShortcutKey(key, isMac.current)}</Kbd>
             {/each}
           </KbdGroup>
