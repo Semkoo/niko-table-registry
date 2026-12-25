@@ -16,7 +16,9 @@ const SHARED = [
   "data-table-features",
   "filter-functions",
   "filter-rows",
+  "flex-columns",
   "format",
+  "measure-row-with-expansion",
   "row-click",
   "row-models",
   "slider-range",
@@ -47,6 +49,7 @@ const asVue = (source: string) =>
   source
     .replaceAll("@tanstack/react-table", "@tanstack/vue-table")
     .replace(REACT_STATE, VUE_STATE)
+    .replaceAll("table.state.columnSizing", "table.atoms.columnSizing.get()")
 
 describe("logic shared with the React trees", () => {
   it.each(SHARED)("%s is the same code in both trees", name => {

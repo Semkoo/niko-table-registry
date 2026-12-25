@@ -35,14 +35,19 @@
         "lib/data-table.ts",
         "lib/filter-functions.ts",
         "lib/filter-rows.ts",
+        "lib/flex-columns.ts",
         "lib/format.ts",
+        "lib/measure-row-with-expansion.ts",
         "lib/row-click.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
         "lib/use-column-header.ts",
         "lib/use-data-table.ts",
         "lib/use-empty-state.ts",
+        "lib/use-filter-rules.ts",
+        "lib/use-keyboard-shortcuts.ts",
         "lib/use-table-feature.ts",
+        "lib/use-table-state.ts",
         "types.ts"
       ]
     },
@@ -59,8 +64,7 @@
         "core/DataTableErrorBoundary.vue",
         "core/DataTableRoot.vue",
         "filters/TableColumnActions.vue",
-        "filters/TableColumnTitle.vue",
-        "lib/use-table-state.ts"
+        "filters/TableColumnTitle.vue"
       ]
     },
     {

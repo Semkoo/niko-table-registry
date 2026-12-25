@@ -10,7 +10,8 @@
       "description": "What every Niko Table for Vue piece shares: context, header, body, empty and loading states, types and table logic.",
       "dependencies": [
         "@lucide/vue",
-        "@tanstack/vue-table@^9"
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
       ],
       "registryDependencies": [
         "dropdown-menu",
@@ -132,7 +133,15 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/lib/flex-columns.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/lib/format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/measure-row-with-expansion.ts",
           "type": "registry:component"
         },
         {
@@ -160,7 +169,19 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/lib/use-filter-rules.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-keyboard-shortcuts.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/lib/use-table-feature.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-state.ts",
           "type": "registry:component"
         },
         {
@@ -220,10 +241,6 @@
         },
         {
           "path": "components/niko-table/filters/TableColumnTitle.vue",
-          "type": "registry:component"
-        },
-        {
-          "path": "components/niko-table/lib/use-table-state.ts",
           "type": "registry:component"
         }
       ]
