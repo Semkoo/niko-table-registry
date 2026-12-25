@@ -66,7 +66,7 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
 - **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
-- **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `SAME` in `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue and Svelte menus from React's). Each page also explains the same sections in the same words for titles; one Vue does another way goes in that test's `reactOnly`, with the reason. `src/data/__tests__/frameworks.test.ts` guards it.
+- **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `SAME` in `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue and Svelte menus from React's). Each page also explains the same sections, under the same titles; one that Vue does another way goes in that test's `reactOnly`, with the reason. `src/data/__tests__/frameworks.test.ts` guards it.
 
 ## Svelte (Experimental)
 
