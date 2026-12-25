@@ -3,6 +3,7 @@
    * A menu of the table's columns, to show and hide them. Put your own button
    * in the `trigger` snippet to replace the default one.
    */
+  import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down"
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw"
@@ -25,7 +26,11 @@
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { columnTitle } from "../lib/column-title.js"
   import { matchesSearch } from "../lib/matches-search.js"
-  import type { DataTableInstance, TableViewMenuProps } from "../types.js"
+  import type {
+    DataTableColumn,
+    DataTableInstance,
+    TableViewMenuProps,
+  } from "../types.js"
   import TableViewMenuItem from "./TableViewMenuItem.svelte"
 
   let {
@@ -36,9 +41,20 @@
     onReset,
     onColumnVisibilityChange,
     trigger,
+    list,
   }: TableViewMenuProps & {
     class?: ClassValue
     table: DataTableInstance<TData>
+    /** Your own list of the columns that the search leaves. */
+    list?: Snippet<
+      [
+        {
+          columns: DataTableColumn<TData>[]
+          isLocked: (id: string) => boolean
+          toggle: (id: string) => void
+        },
+      ]
+    >
   } = $props()
 
   const uid = $props.id()
@@ -51,10 +67,12 @@
       .filter(
         column =>
           column.accessorFn !== undefined &&
-          (column.getCanHide() || lockedColumnIds.includes(column.id)) &&
+          (column.getCanHide() || isLocked(column.id)) &&
           matchesSearch(columnTitle(column, column.id), search),
       ),
   )
+
+  const isLocked = (id: string) => lockedColumnIds.includes(id)
 
   function toggle(id: string) {
     const column = table.getColumn(id)
@@ -108,13 +126,17 @@
       <CommandList id={listId} aria-label="Columns">
         {#if columns.length}
           <CommandGroup>
-            {#each columns as column (column.id)}
-              <TableViewMenuItem
-                {column}
-                isLocked={lockedColumnIds.includes(column.id)}
-                onToggle={() => toggle(column.id)}
-              />
-            {/each}
+            {#if list}
+              {@render list({ columns, isLocked, toggle })}
+            {:else}
+              {#each columns as column (column.id)}
+                <TableViewMenuItem
+                  {column}
+                  isLocked={isLocked(column.id)}
+                  onToggle={() => toggle(column.id)}
+                />
+              {/each}
+            {/if}
           </CommandGroup>
         {:else}
           <CommandEmpty forceMount>No columns found.</CommandEmpty>

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/svelte"
 import type { Component } from "svelte"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { firstCells, textOf } from "./helpers"
+import { fakeLayout, firstCells, textOf } from "./helpers"
 
 const examples = import.meta.glob<Component>(
   "../../src/registry/svelte/examples/niko-table/*.svelte",
@@ -28,10 +28,21 @@ const FIRST_ROW: Record<string, string> = {
   "column-resize-persisted": "ORD-001",
   "infinite-scroll-virtualized-table": "Product 1",
   "virtualization-table": "Product 1",
+  "row-dnd": "TASK-001",
+  "column-dnd": "EMP-001",
+  "virtualized-row-dnd": "TASK-0001",
+  "virtualized-column-dnd": "EMP-0001",
 }
 
-beforeEach(() => void vi.useFakeTimers())
-afterEach(() => void vi.useRealTimers())
+beforeEach(() => {
+  vi.useFakeTimers()
+  // With every row 0 high, a long table draws hundreds of them.
+  fakeLayout()
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 it.each(Object.entries(FIRST_ROW))("%s shows its rows", async (name, first) => {
   const warn = vi.spyOn(console, "warn")

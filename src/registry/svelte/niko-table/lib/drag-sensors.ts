@@ -1,0 +1,141 @@
+import {
+  KeyboardSensor,
+  PointerSensor,
+  type DragDropManager,
+  type DragEndEvent,
+  type Draggable,
+} from "@dnd-kit/dom"
+
+type Direction = "up" | "down" | "left" | "right"
+
+/**
+ * dnd-kit's sensors, but an arrow key moves the dragged row or column one place
+ * in the list. dnd-kit's own way takes the neighbour it finds on screen, and
+ * scrolls to it by itself: in a table that scrolls it goes sideways, puts rows
+ * under the header, and skips keys that come fast.
+ */
+export function sensorsWithKeys({
+  steps,
+  onStep,
+  getMargins,
+}: {
+  steps: Partial<Record<Direction, 1 | -1>>
+  /** Move the thing with this id one place on, or back. */
+  onStep: (id: string, by: 1 | -1) => void
+  /** What covers the edges of the table's box, as `scroll-margin`. */
+  getMargins: () => string
+}) {
+  class KeySensor extends KeyboardSensor {
+    private frame = 0
+    private isMoved = false
+
+    protected override handleStart(
+      event: KeyboardEvent,
+      source: Draggable,
+      options: Parameters<KeyboardSensor["bind"]>[1],
+    ) {
+      // It scrolls to the element and takes its middle. For the handle, which
+      // has the focus and so is in view, that does nothing.
+      const { id, element, handle = element } = source
+      const from = element?.getBoundingClientRect()
+      super.handleStart(event, { id, element: handle } as Draggable, options)
+      if (!from || this.manager.dragOperation.status.idle) return
+      // The order comes from the keys, not from what the element is over.
+      this.manager.collisionObserver.disable()
+      this.isMoved = false
+      this.follow(from)
+    }
+
+    protected override handleMove(direction: Direction, event: KeyboardEvent) {
+      event.preventDefault()
+      const { source } = this.manager.dragOperation
+      const by = steps[direction]
+      if (!source || !by) return
+      onStep(String(source.id), by)
+      this.isMoved = true
+    }
+
+    protected override cleanup() {
+      cancelAnimationFrame(this.frame)
+      this.manager.collisionObserver.enable()
+      super.cleanup()
+    }
+
+    /** Brings the new place into view, and says it. */
+    private show(place: HTMLElement) {
+      const { dragOperation, monitor } = this.manager
+      place.style.scrollMargin = getMargins()
+      place.scrollIntoView({ block: "nearest", inline: "nearest" })
+      // The browser takes the focus off an element that moves in the page.
+      const { handle } = dragOperation.source ?? {}
+      if (handle instanceof HTMLElement) handle.focus({ preventScroll: true })
+      monitor.dispatch("dragover", {
+        operation: dragOperation.snapshot(),
+        cancelable: false,
+        defaultPrevented: false,
+        preventDefault() {},
+      })
+    }
+
+    /** Keeps the dragged element over its place, also while things scroll. */
+    private follow(from: DOMRect) {
+      const { dragOperation, actions } = this.manager
+      let last = ""
+      const step = () => {
+        this.frame = requestAnimationFrame(step)
+        const place = placeholderOf(dragOperation.source)
+        if (!place || !dragOperation.status.dragging) return
+        // Where it is, not where it slides from: people would see it go twice.
+        place.getAnimations().forEach(animation => animation.finish())
+        if (this.isMoved) this.show(place)
+        this.isMoved = false
+        const { x, y } = place.getBoundingClientRect()
+        if (`${x} ${y}` === last) return
+        last = `${x} ${y}`
+        const { initial } = dragOperation.position
+        actions.move({
+          to: { x: initial.x + x - from.x, y: initial.y + y - from.y },
+        })
+      }
+      step()
+    }
+  }
+  return [PointerSensor, KeySensor]
+}
+
+/**
+ * For Escape in the middle of a drag: it puts the row or column back, and must
+ * not close a dialog around the table.
+ */
+export function cancelDrag(event: KeyboardEvent, manager: DragDropManager) {
+  if (event.key !== "Escape" || manager.dragOperation.status.idle) return
+  event.stopPropagation()
+  void manager.actions.stop({ event, canceled: true })
+}
+
+/**
+ * After a drag by mouse or touch: back to the handle, for the browser takes the
+ * focus off an element that moves in the page. After one by keyboard dnd-kit
+ * does it.
+ */
+export function focusHandle({ operation: { source } }: DragEndEvent) {
+  // The page, or what a dialog around the table gave it to.
+  const atDrop = document.activeElement
+  const step = () => {
+    // It slides to its place first, and then moves in the page once more.
+    if (source?.status === "dropping") return requestAnimationFrame(step)
+    if (
+      source?.handle instanceof HTMLElement &&
+      [atDrop, document.body].includes(document.activeElement)
+    )
+      source.handle.focus({ preventScroll: true })
+  }
+  // After the drop has begun.
+  requestAnimationFrame(() => requestAnimationFrame(step))
+}
+
+/** What dnd-kit puts in the place of the dragged element, right after it. */
+const placeholderOf = (source: DragDropManager["dragOperation"]["source"]) =>
+  (
+    source?.element?.getRootNode() as ParentNode | undefined
+  )?.querySelector<HTMLElement>("[data-dnd-placeholder]")

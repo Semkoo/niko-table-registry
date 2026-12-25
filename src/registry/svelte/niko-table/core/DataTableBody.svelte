@@ -1,8 +1,9 @@
 <script lang="ts" generics="TData extends RowData">
-  import type { Snippet } from "svelte"
+  import { getContext, type Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import { TableBody } from "#lib/components/ui/table/index.js"
+  import { rowDragKey, withDragged, type RowDrag } from "../lib/drag.js"
   import { resolveRowFromClick } from "../lib/row-click.js"
   import {
     useBodyScroll,
@@ -35,6 +36,8 @@
 
   const context = useDataTable<TData>()
   const { table } = context
+  const drag = getContext<RowDrag<TData> | undefined>(rowDragKey)
+  const BodyRow = drag?.Row ?? DataTableBodyRow
   useBodyScroll(() => ({
     scrollThreshold,
     onScroll,
@@ -43,7 +46,9 @@
   }))
 
   const rows = $derived(
-    context.isReady && !context.isLoading ? table.getRowModel().rows : [],
+    context.isReady && !context.isLoading
+      ? withDragged(table.getRowModel().rows, drag?.dragged)
+      : [],
   )
 
   function handleClick(event: MouseEvent) {
@@ -57,7 +62,7 @@
     {#if context.groupedRows && row.getIsGrouped?.()}
       <DataTableGroupedRow {row} displayIndex={index} />
     {:else}
-      <DataTableBodyRow
+      <BodyRow
         {row}
         displayIndex={index}
         isClickable={!!onRowClick}
