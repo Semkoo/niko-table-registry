@@ -151,7 +151,7 @@ export const columns: DataTableColumns<Product> = [
 - **Types with the features filled in** (from `types`): `DataTableHeaderContext`, `DataTableCellContext`, `DataTableFilterFn`, `DataTableInitialState`.
 - **Custom sort:** `sortFn`. TanStack Table v9 ignores the old name `sortingFn` without an error. More renames: `references/upgrading.md`
 - **Keep a column out of the search:** `enableGlobalFilter: false`.
-- **Keep a column out of filters and search:** `enableColumnFilter: false`.
+- **Keep a column out of filters and search:** `enableColumnFilter: false`. Add `enableGlobalFilter: true` to keep it in the search.
 - **`meta` sets up the filters:**
   - `label`, `placeholder`, `unit` (such as `"$"`), and `description` (help text inside the slider filter).
   - `variant`: `text`, `number`, `range`, `date`, `dateRange`, `select`, `multiSelect` or `boolean`.
