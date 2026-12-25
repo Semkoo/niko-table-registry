@@ -20,7 +20,10 @@ beforeAll(async () => {
 })
 afterAll(() => server.close())
 beforeEach(fakeLayout)
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 const rowsIn = (html: string) => html.match(/data-row-id=/g)?.length ?? 0
 
@@ -186,6 +189,8 @@ const examples = import.meta.glob(
 it.each(Object.keys(examples).map(path => [path.split("/").at(-1), path]))(
   "%s hydrates without a mismatch",
   async (_, path) => {
+    // The browser's own AI: without one, the filter prompt takes its box away.
+    vi.stubGlobal("LanguageModel", { availability: async () => "available" })
     expect((await server.hydrated(path!)).html).toContain("<table")
   },
 )
@@ -250,6 +255,32 @@ it("draws the rows of a search the page starts with, in a box above the table", 
   expect(rowsIn(after)).toBe(1)
 })
 
+it("server output has the filter prompt, off until a model is known, and asks none", async () => {
+  const availability = vi.fn(async () => "ready" as const)
+  const { html, after } = await server.hydrated(
+    "./fixtures/FilterPrompt.svelte",
+    {
+      data: people(2),
+      columns,
+      models: [{ name: "Fake", availability, generate: vi.fn() }],
+    },
+  )
+  // Once, by the browser. The server ran the same code before it.
+  expect(availability).toHaveBeenCalledTimes(1)
+  const input = (text: string) =>
+    /<input[^>]*Describe the filters[^>]*>/.exec(text)![0]
+  expect(input(html)).toMatch(/ disabled/)
+  expect(input(after)).not.toMatch(/ disabled=/)
+
+  // And with both real models.
+  const example = await server.html(
+    "../../src/registry/svelte/examples/niko-table/filter-prompt.svelte",
+  )
+  expect(input(example)).toMatch(/ disabled/)
+  expect(example).not.toContain("Download the model")
+  expect(rowsIn(example)).toBe(10)
+})
+
 it.each(["menu", "inline"])(
   "filters by the rules the page starts with, in the %s filter",
   async piece => {
@@ -277,3 +308,28 @@ it.each(["menu", "inline"])(
     expect(rowsIn(after)).toBe(2)
   },
 )
+
+it.each([
+  ["rows", {}],
+  ["rows of a long table", { isLong: true, start: people(300) }],
+])("server output has %s to drag, with their handles", async (_, props) => {
+  const { html, focused } = await server.hydrated(
+    "./fixtures/RowDrag.svelte",
+    props,
+    "[aria-label='Drag to reorder']",
+  )
+  expect(html).toContain("Person 00")
+  expect(html.match(/Drag to reorder/g)).toHaveLength(rowsIn(html))
+  // The same button, not one drawn again in its place.
+  expect(focused?.closest("tr")?.dataset.rowId).toBe("p0")
+})
+
+it("server output has headers to drag, by keyboard too", async () => {
+  const { html, focused } = await server.hydrated(
+    "./fixtures/ColumnDrag.svelte",
+    { start: ["b", "a"] },
+    "th[tabindex]",
+  )
+  expect(html.match(/<th[^>]*aria-roledescription/g)).toHaveLength(4)
+  expect(focused?.getAttribute("data-col-id")).toBe("b")
+})

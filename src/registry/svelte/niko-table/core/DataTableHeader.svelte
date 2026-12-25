@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getContext } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import { FlexRender } from "@tanstack/svelte-table"
   import {
@@ -8,6 +9,7 @@
   } from "#lib/components/ui/table/index.js"
   import { cn } from "#lib/utils.js"
   import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.svelte"
+  import { dragHeadKey, type DragHead } from "../lib/drag.js"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
   import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.svelte"
 
@@ -21,6 +23,7 @@
   } = $props()
 
   const context = useDataTable()
+  const DraggableHead = getContext<DragHead | undefined>(dragHeadKey)
   const headerGroups = $derived(context.table.getHeaderGroups())
 
   // With group headers on top, the widths come from the row of real columns.
@@ -52,7 +55,13 @@
     {#each headerGroups as group (group.id)}
       <TableRow>
         {#each group.headers as header (header.id)}
-          <TableHead
+          <!-- A group's header stays above its columns. -->
+          {const Head = $derived(
+            DraggableHead && !header.subHeaders.length
+              ? DraggableHead
+              : TableHead,
+          )}
+          <Head
             colspan={header.colSpan > 1 ? header.colSpan : undefined}
             data-col-id={header.column.id}
             data-active-column={isActive(header.column.id) ? "true" : undefined}
@@ -74,7 +83,7 @@
                 />
               {/if}
             {/if}
-          </TableHead>
+          </Head>
         {/each}
       </TableRow>
     {/each}

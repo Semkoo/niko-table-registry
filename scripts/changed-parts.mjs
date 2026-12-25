@@ -39,7 +39,7 @@ const OWN = {
   vue: [
     /^(registry-vue|public\/r-vue)\//,
     /^src\/(registry|previews|content\/docs|pages|pages\/view)\/vue\//,
-    /^src\/components\/markdown\/vue-preview\//,
+    /^src\/components\/markdown\/vue-(preview\/|example-gallery\.)/,
     /^src\/components\/blocks\/VueBlockView\.vue$/,
     /^src\/data\/vue-blocks\.ts$/,
     /^(registry\.vue|tsconfig\.vue)\.json$/,
@@ -48,9 +48,9 @@ const OWN = {
   svelte: [
     /^(registry-svelte|public\/r-svelte)\//,
     /^src\/(registry|previews|content\/docs)\/svelte\//,
-    /^src\/components\/markdown\/svelte-preview\//,
+    /^src\/components\/markdown\/svelte-(preview\/|example-gallery\.)/,
     /^(registry\.svelte|tsconfig\.svelte)\.json$/,
-    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|test-svelte-scaled-scroll|vite-svelte-tree)\.mjs$/,
+    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|test-svelte-drag|test-svelte-scaled-scroll|vite-svelte-tree)\.mjs$/,
   ],
 }
 const PARTS = /** @type {const} */ (["react", "vue", "svelte"])

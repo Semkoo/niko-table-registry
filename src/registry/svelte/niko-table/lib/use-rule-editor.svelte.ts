@@ -1,5 +1,5 @@
 /** What the filter menu and the inline filter share: their rules, and edits. */
-import { getContext, setContext, tick } from "svelte"
+import { getContext, setContext, tick, untrack } from "svelte"
 import type { RowData } from "@tanstack/svelte-table"
 import type {
   DataTableColumn,
@@ -141,6 +141,8 @@ export function provideRuleEditor<TData extends RowData>(
   },
 ) {
   const props = $derived(from())
+  // At the start only: without a `bind:`, the prop keeps what the menu sets.
+  const isGiven = untrack(() => props.filters !== undefined)
   const stored = useFilterRules(
     () => props.table,
     () => props.filters,
@@ -167,8 +169,9 @@ export function provideRuleEditor<TData extends RowData>(
   }
   function reset() {
     stored.current = []
-    // Every filter, also one no rule can show.
-    props.table.setColumnFilters([])
+    // Every filter, also one no rule can show. An app that binds the rules
+    // decides about those itself.
+    if (!isGiven) props.table.setColumnFilters([])
   }
 
   function optionsFor(columnId: string) {

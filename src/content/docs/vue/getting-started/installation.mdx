@@ -1,0 +1,599 @@
+---
+title: Installation for Vue
+description: "Install Niko Table in a Vue or Nuxt project with the shadcn-vue CLI: add the registry to components.json, then add the table and the pieces you need."
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+export const ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd", "data-table-grid", "data-table-grid-changes"]
+
+export const allByUrl = `shadcn-vue@latest add ${ITEMS.map(name => `"https://niko-table.com/r-vue/${name}.json"`).join(" ")}`
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+**Using an AI assistant?** The agent skills are for React only, for now. See [what to tell your assistant](/vue/getting-started/skills) in a Vue project.
+
+## Prerequisites
+
+You need:
+
+1. **A Vue 3 project,** such as Vite or Nuxt
+2. **shadcn-vue** set up in it ([installation guide](https://www.shadcn-vue.com/docs/installation)), on Reka UI
+3. **Tailwind CSS 4**
+4. **TypeScript**
+5. **TanStack Table v9** (`@tanstack/vue-table@^9`). The CLI adds this version when you install an item. To add it by hand, run:
+
+   <CliCommandCode action="install" command="@tanstack/vue-table@^9" />
+
+**There is one version of the files,** for Reka UI. They use your own `components/ui`, whatever its style.
+
+**Type errors after install?** Use the latest shadcn-vue CLI, and add the shadcn-vue component the error names again with `--overwrite`.
+
+## Configure the registry
+
+Tell the CLI where `@niko-table/` is. Find `registries` in your `components.json`, or add it as the last entry, and put this in it:
+
+```json title="components.json"
+"registries": {
+  "@niko-table": "https://niko-table.com/r-vue/{name}.json"
+}
+```
+
+The address has `r-vue` in it. The one in the React docs installs React files.
+
+> **Tip:** Don't want to edit `components.json`? Install by address instead: `https://niko-table.com/r-vue/data-table.json`. See [all items by address](#install-everything-via-urls).
+
+## Which `Button` do I import?
+
+Yours: `@/components/ui/button`. The same goes for every shadcn-vue component.
+
+- **Niko Table's own files do the same.** Code copied from an example does too.
+- **Your theme, sizes and variants apply,** because there is no second button.
+
+## Update to the latest version
+
+The files are your own copy, so they do not update by themselves. Install them again to get the latest [fixes](/changelog).
+
+1. **Commit your work.** The update replaces files, including your own edits in them.
+2. **See what will change.** List every Niko Table item you use, in one command. This writes nothing:
+
+   <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run" />
+
+3. **Install again.** The same command, with `--overwrite`:
+
+   <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite" />
+
+4. **Bring back your own shadcn-vue files,** if step 2 listed any that you had changed, such as `button`: `git restore src/components/ui/button`.
+5. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
+6. **Check the [changelog](/changelog)** for renames, then try your tables.
+
+Update all your Niko Table items together. They share files, so a mix of old and new ones may not fit.
+
+## Nuxt
+
+It works with server rendering, with nothing to set up. Two things to know:
+
+- **Nuxt can find components by itself.** The explicit imports above always work, whatever your auto-import settings are.
+- **A piece inside your own component** turns its feature on only when it mounts. The server cannot see it. Say so on the root, so the first HTML is right:
+
+  ```vue
+  <DataTableRoot
+    :data="users"
+    :columns="columns"
+    :config="{ enablePagination: true }"
+  >
+    <MyTableFooter />
+  </DataTableRoot>
+  ```
+
+## Pointer cursor on buttons
+
+Tailwind CSS 4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:
+
+```css title="main.css"
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+On a new project, `npx shadcn-vue@latest init --pointer` sets it up for you.
+
+## Installation
+
+Install in two steps, or all at once:
+
+1. **Install the table once.** `@niko-table/data-table` copies `DataTableRoot`, `DataTable`, the toolbar and `data-table-core` into your project.
+2. **Add features one by one.** Run the CLI for each one you need, such as pages, search or dragging. Each brings every file it imports.
+
+Install the table now:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
+
+- **The files go to `components/niko-table/`.** They import each other from `@/components/niko-table`, so the `components` alias in your `components.json` must end in `components`, as it does by default.
+- **It includes `lib/data-table-features.ts`,** the list of TanStack Table features. `DataTableRoot` passes it on.
+- **Trim it after you install.** Take out the features you never use. See [Make your bundle smaller](/vue/niko-table/overview/config#make-your-bundle-smaller).
+- **Need more?** Add the pieces below one by one, or use [Install Everything](#install-everything).
+- **Have your own TanStack table?** Skip `data-table` and install only the controls. See [Components](/vue/getting-started/components#core).
+
+## Install Everything
+
+Want every item at once? List them all. The one exception is the experimental [AI filter prompt](/vue/examples/filter-prompt-table), which you always install by itself. The CLI does not take a wildcard such as `@niko-table/**`. Installing only what you need is better (see [Components](/vue/getting-started/components)).
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-sort-menu @niko-table/data-table-view-menu @niko-table/data-table-view-dnd-menu @niko-table/data-table-clear-filter @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-inline-filter @niko-table/data-table-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-export-button @niko-table/data-table-aside @niko-table/data-table-selection-bar @niko-table/data-table-column-sort @niko-table/data-table-column-hide @niko-table/data-table-column-pin @niko-table/data-table-column-group @niko-table/data-table-column-resize @niko-table/data-table-column-auto-fit @niko-table/data-table-column-sizing-persistence @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter @niko-table/data-table-row-dnd @niko-table/data-table-column-dnd @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-virtualized-column-dnd @niko-table/data-table-grid @niko-table/data-table-grid-changes" />
+
+To see what is in the registry, run:
+
+<CliCommandCode action="run" command="shadcn-vue@latest search @niko-table" />
+
+### Install everything (via URLs)
+
+Skip the registry setup by giving full addresses:
+
+<CliCommandCode action="run" command={allByUrl} />
+
+## Optional Components
+
+Add only what you need. Each one installs by itself:
+
+### Table Controls
+
+**DataTablePagination:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-pagination" />
+
+**DataTableSearchFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-search-filter" />
+
+**DataTableSortMenu:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-sort-menu" />
+
+**DataTableViewMenu:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-view-menu" />
+
+**DataTableViewDndMenu** (show, hide and drag columns into order):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-view-dnd-menu" />
+
+**DataTableClearFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-clear-filter" />
+
+**DataTableExportButton:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-export-button" />
+
+### Filter Components
+
+**DataTableFilterMenu:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-menu" />
+
+**DataTableFacetedFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-faceted-filter" />
+
+**DataTableInlineFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-inline-filter" />
+
+**DataTableSliderFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-slider-filter" />
+
+**DataTableDateFilter:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-date-filter" />
+
+### Column Header Components
+
+A `*Menu` piece is a button of its own in the header. An `*Options` piece goes in the menu of `DataTableColumnActions`. One item has both.
+
+**DataTableColumnSortMenu and DataTableColumnSortOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sort" />
+
+**DataTableColumnHideMenu and DataTableColumnHideOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-hide" />
+
+**DataTableColumnPinMenu and DataTableColumnPinOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-pin" />
+
+**DataTableColumnGroupMenu and DataTableColumnGroupOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-group" />
+
+**DataTableColumnResize:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-resize" />
+
+**DataTableColumnAutoFit:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-auto-fit" />
+
+**useColumnSizingPersistence (remembers column widths):**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sizing-persistence" />
+
+**DataTableColumnFacetedFilterMenu and DataTableColumnFacetedFilterOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-faceted-filter" />
+
+**DataTableColumnSliderFilterMenu and DataTableColumnSliderFilterOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-slider-filter" />
+
+**DataTableColumnDateFilterMenu and DataTableColumnDateFilterOptions:**
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-date-filter" />
+
+### Layout Components
+
+**DataTableVirtualizedBody** (long tables):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized" />
+
+**DataGrid** (edit like a spreadsheet):
+
+Makes the table editable, with the keyboard, copy and paste. It does not bring the body for long tables, so add that too. See the [Niko Grid docs](/vue/data-grid/introduction).
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-grid @niko-table/data-table-virtualized" />
+
+To know which rows to save, add `useGridChanges`:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-grid-changes" />
+
+**DataTableAside** (a panel beside the table):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-aside" />
+
+**DataTableSelectionBar** (says how many rows are selected):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-selection-bar" />
+
+### Drag and Drop
+
+**DataTableRowDndProvider** (drag rows):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-row-dnd" />
+
+**DataTableColumnDndProvider** (drag columns):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-dnd" />
+
+**Drag rows in a long table** (brings `data-table-virtualized` and `data-table-row-dnd`):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized-row-dnd" />
+
+**Drag columns in a long table** (brings `data-table-virtualized` and `data-table-column-dnd`):
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized-column-dnd" />
+
+> - Do not combine dragging rows with sorting or filters. Both set the order of the rows.
+> - Dragging columns goes with everything.
+> - The two are separate. Installing one does not copy the other.
+
+## Architecture Note
+
+Niko Table has two layers:
+
+- **Components** (`DataTable*.vue` in `components/`) find the table of the `DataTableRoot` around them with `useDataTable()`. You do not pass props down. This is the recommended layer.
+  - Examples: `DataTableSearchFilter`, `DataTableFilterMenu`, `DataTableSortMenu`, `DataTablePagination`.
+- **Filters** (`Table*.vue` in `filters/`) are the core pieces. They take a `table` prop, so you can use them by themselves.
+  - Examples: `TableSearchFilter`, `TableFilterMenu`, `TableSortMenu`.
+
+**Why two layers?**
+
+- **`DataTable*` components:** import each from its own file, such as `@/components/niko-table/components/DataTablePagination.vue`. They work with no setup.
+- **`Table*` filters:** import from filters, such as `@/components/niko-table/filters/TablePagination.vue`. Use them with a TanStack table of your own.
+
+Learn more in the [Introduction](/vue#how-it-works).
+
+## Custom Table Component
+
+There is none to install. Niko Table for Vue uses shadcn-vue's own `components/ui/table` as it is, and never replaces it. `DataTable` draws its own scroll box and `<table>`:
+
+- **The scroll box takes focus,** so people can scroll with the arrow keys (WCAG 2.1.1).
+- **It has the same `data-slot` names** as shadcn-vue's table, so your styles for those still apply.
+
+### Monorepo / Non-Standard Layouts
+
+shadcn-vue has no monorepo setup of its own yet. Niko Table's files import from three places: `@/components/ui/…`, `@/components/niko-table/…` and `@/lib/utils`. When your `ui` folder is in another package, point the first one at it:
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "paths": {
+      "@/components/ui/*": ["../../packages/ui/src/components/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+```ts title="vite.config.ts"
+resolve: {
+  alias: {
+    // First: the longer one has to win.
+    "@/components/ui": fileURLToPath(
+      new URL("../../packages/ui/src/components", import.meta.url),
+    ),
+    "@": fileURLToPath(new URL("./src", import.meta.url)),
+  },
+}
+```
+
+1. **Run the CLI in the app,** where its `components.json` is.
+2. **Look where the files landed.** Niko Table goes to the app's `components/niko-table/`.
+3. **Tell Tailwind CSS about the other package** with an `@source` line in your CSS file, or its classes are missing.
+
+We test Vite and Nuxt apps in one package, not this layout.
+
+## Manual Installation
+
+Prefer to copy the files by hand? See the [Manual Installation Guide](/vue/getting-started/manual-installation). It has every file in one place.
+
+## Your First Table
+
+Build a simple table first. Add features later.
+
+<Steps>
+
+1. **Start by defining your data**
+
+   This is a list of users:
+
+   ```vue title="UsersTable.vue"
+   <script setup lang="ts">
+   type User = {
+     id: string
+     name: string
+     email: string
+     status: "active" | "inactive"
+   }
+
+   const users: User[] = [
+     { id: "1", name: "John Doe", email: "john@example.com", status: "active" },
+     { id: "2", name: "Jane Smith", email: "jane@example.com", status: "active" },
+     { id: "3", name: "Bob Johnson", email: "bob@example.com", status: "inactive" },
+   ]
+   </script>
+   ```
+
+2. **Define your columns**
+
+   A column says which field it shows, and what its title is. Add this to the same script:
+
+   ```ts title="UsersTable.vue"
+   import type { DataTableColumns } from "@/components/niko-table/types"
+
+   const columns: DataTableColumns<User> = [
+     { accessorKey: "name", header: "Name" },
+     { accessorKey: "email", header: "Email" },
+     { accessorKey: "status", header: "Status" },
+   ]
+   ```
+
+3. **Build your table**
+
+   Import each piece from its own file, and nest them. How a cell looks goes in a slot named after its column:
+
+   ```vue title="UsersTable.vue"
+   <script setup lang="ts">
+   import DataTable from "@/components/niko-table/core/DataTable.vue"
+   import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+   import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+   import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+
+   // the data and the columns from above
+   </script>
+
+   <template>
+     <DataTableRoot :data="users" :columns="columns">
+       <template #status-cell="{ row }">
+         <span
+           :class="
+             row.original.status === 'active'
+               ? 'text-success'
+               : 'text-muted-foreground'
+           "
+         >
+           {{ row.original.status }}
+         </span>
+       </template>
+
+       <DataTable>
+         <DataTableHeader />
+         <DataTableBody />
+       </DataTable>
+     </DataTableRoot>
+   </template>
+   ```
+
+</Steps>
+
+Before you change rows in your own code, read [Change your data](/vue#change-your-data).
+
+## Add search, sorting and pages
+
+Nest the pieces you installed. Each one turns its own feature on:
+
+```vue title="UsersTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type User = { id: string; name: string; email: string }
+
+defineProps<{ users: User[] }>()
+
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+]
+</script>
+
+<template>
+  <DataTableRoot
+    :data="users"
+    :columns="columns"
+    :config="{ autoResetPageIndex: true }"
+  >
+    <!-- Draws every header. -->
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search users" />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No users found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+`autoResetPageIndex` goes back to page 1 when someone searches or sorts. For filters and row selection too, copy the [advanced example](/vue/examples/advanced-table) and the [row selection example](/vue/examples/row-selection-table).
+
+Before you change rows in your own code, read [Change your data](/vue#change-your-data).
+
+## Colours in the examples
+
+Some examples use `text-success` and `text-warning`. shadcn-vue does not have them. Add them to your CSS file if you want the same colours:
+
+```css
+:root {
+  --success: oklch(0.596 0.145 163.225);
+  --warning: oklch(0.666 0.179 58.318);
+}
+.dark {
+  --success: oklch(0.696 0.17 162.48);
+  --warning: oklch(0.769 0.188 70.08);
+}
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+```
+
+## Dependencies by Example
+
+The CLI installs the shadcn-vue components and packages each item needs, so you do not add them by hand. Each example page has its own full command. Beyond `@niko-table/data-table`, the examples need:
+
+- **[Simple](/vue/examples/simple-table):** nothing more.
+- **[Basic](/vue/examples/basic-table) and [Search](/vue/examples/search-table):** pages, view menu and column sort. Search also has the search filter.
+- **[Faceted Filter](/vue/examples/faceted-filter-table):** the faceted, slider and date filters, in the toolbar and in headers. The date filter brings `@internationalized/date`.
+- **[Row Selection](/vue/examples/row-selection-table) and [Tree](/vue/examples/tree-table):** also `@niko-table/data-table-selection-bar` and shadcn-vue's `checkbox`.
+- **[Grouping](/vue/examples/grouping-table):** also `@niko-table/data-table-column-group`.
+- **[Virtualization](/vue/examples/virtualization-table):** also `@niko-table/data-table-virtualized`, which brings `@tanstack/vue-virtual`.
+- **[Advanced](/vue/examples/advanced-table):** the filter menu and the sort menu. Both bring `@dnd-kit/vue`, to drag their rows.
+- **[Advanced with the state in the address](/vue/examples/advanced-url-table):** the same, plus two files from the example. No package.
+
+## Optional Dependencies
+
+Some features need more:
+
+### URL State Management
+
+nuqs, which the React version uses, has no Vue version. Copy `use-url-query.ts` and `use-url-table-state.ts` from the [URL example](/vue/examples/advanced-url-table) instead. They keep filters, pages and sorting in the address, with no package. The page also has a version for Nuxt and Vue Router.
+
+### Sortable/Draggable Rows
+
+To let people drag rows into order, install the item. It brings its `@dnd-kit` packages:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-row-dnd" />
+
+See the [Row DnD Table example](/vue/examples/row-dnd-table).
+
+## Project Structure
+
+After you install, your project looks like this. In Nuxt 4, `app/` takes the place of `src/`:
+
+```
+src/
+├── components/
+│   ├── ui/          # your shadcn-vue components
+│   └── niko-table/  # Niko Table
+│       ├── core/
+│       ├── components/
+│       ├── filters/
+│       ├── lib/        # composables and functions
+│       ├── config/
+│       ├── grid/       # only with data-table-grid
+│       └── types.ts
+└── lib/
+    └── utils.ts
+```
+
+## Verify Installation
+
+Show a small table to check that it works:
+
+```vue title="TestTable.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+
+const columns = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+]
+const users = [
+  { id: "1", name: "John Doe", email: "john@example.com" },
+  { id: "2", name: "Jane Smith", email: "jane@example.com" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+You see a table with two titles and two rows.
+
+## Next Steps
+
+Niko Table is installed. Try the examples:
+
+- [Simple Table](/vue/examples/simple-table): a small table, without pages
+- [Basic Table](/vue/examples/basic-table): add pages and sorting
+- [Search Table](/vue/examples/search-table): add search
+- [Faceted Filter Table](/vue/examples/faceted-filter-table): add column filters
+- [Advanced Table](/vue/examples/advanced-table): filter rules, sort menu and more

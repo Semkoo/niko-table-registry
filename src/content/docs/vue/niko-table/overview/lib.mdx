@@ -1,0 +1,1041 @@
+---
+title: "Library Utilities for Vue"
+description: "The helper functions and constants of Niko Table for Vue: filter functions, dates and labels, CSV export, filter rules, options and column widths."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The `lib/` folder holds the constants and helper functions the data table uses. Most tables never import one. They are here for pieces of your own. The composables in the same folder have [their own page](/vue/niko-table/overview/composables).
+
+## Constants
+
+Shared constants for join operators, filter operators, filter variants, and UI settings.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/constants.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### JOIN_OPERATORS
+
+How several filters combine.
+
+| Constant | Value     | Description                          |
+| -------- | --------- | ------------------------------------ |
+| `AND`    | `"and"`   | Logical AND (all filters must match) |
+| `OR`     | `"or"`    | Logical OR (any filter can match)    |
+| `MIXED`  | `"mixed"` | Mixed logic (combination of AND/OR)  |
+
+### FILTER_OPERATORS
+
+How a filter compares values. Names follow SQL and PostgREST.
+
+| Constant    | Value         | Description                                                            |
+| ----------- | ------------- | ---------------------------------------------------------------------- |
+| `ILIKE`     | `"ilike"`     | SQL ILIKE (Case-insensitive search)                                    |
+| `NOT_ILIKE` | `"not.ilike"` | SQL NOT ILIKE                                                          |
+| `EQ`        | `"eq"`        | SQL EQUAL (=)                                                          |
+| `NEQ`       | `"neq"`       | SQL NOT EQUAL (!=)                                                     |
+| `IN`        | `"in"`        | SQL IN (one of)                                                        |
+| `NOT_IN`    | `"not.in"`    | SQL NOT IN (none of)                                                   |
+| `EMPTY`     | `"empty"`     | Value is null or empty string                                          |
+| `NOT_EMPTY` | `"not.empty"` | Value is not null and not empty string                                 |
+| `LT`        | `"lt"`        | SQL LESS THAN (&lt;)                                                   |
+| `LTE`       | `"lte"`       | SQL LESS THAN OR EQUAL (&lt;=)                                         |
+| `GT`        | `"gt"`        | SQL GREATER THAN (&gt;)                                                |
+| `GTE`       | `"gte"`       | SQL GREATER THAN OR EQUAL (&gt;=)                                      |
+| `BETWEEN`   | `"between"`   | SQL BETWEEN (range)                                                    |
+| `RELATIVE`  | `"relative"`  | For your server only (e.g., "today"): the table itself does not run it |
+
+### FILTER_VARIANTS
+
+Which UI control a filter uses. A column names its own in `meta.variant`.
+
+| Constant       | Value           | Description            |
+| -------------- | --------------- | ---------------------- |
+| `TEXT`         | `"text"`        | Standard text input    |
+| `NUMBER`       | `"number"`      | Numeric input          |
+| `RANGE`        | `"range"`       | Two-value range input  |
+| `DATE`         | `"date"`        | Single date picker     |
+| `DATE_RANGE`   | `"dateRange"`   | Date range picker      |
+| `SELECT`       | `"select"`      | Single select dropdown |
+| `MULTI_SELECT` | `"multiSelect"` | Multi-select dropdown  |
+| `BOOLEAN`      | `"boolean"`     | Checkbox or toggle     |
+
+### DEFAULT_VALUES
+
+Global default values.
+
+| Property        | Value                | Description           |
+| --------------- | -------------------- | --------------------- |
+| `JOIN_OPERATOR` | `JOIN_OPERATORS.AND` | Default join operator |
+| `PAGE_SIZE`     | `10`                 | Default page size     |
+| `PAGE_INDEX`    | `0`                  | Default page index    |
+
+### UI_CONSTANTS
+
+UI limits and settings.
+
+| Property                    | Value | Description                                                                                                                   |
+| --------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `FILTER_ID_MAX_LENGTH`      | `100` | Max characters allowed for a filter ID                                                                                        |
+| `MAX_FILTER_DISPLAY_HEIGHT` | `300` | Default max height for scrollable filter popovers                                                                             |
+| `DEBOUNCE_DELAY`            | `300` | A debounce delay in milliseconds, for a search box of your own. `DataTableSearchFilter` waits 0 unless you set `debounce-ms`. |
+
+### KEYBOARD_SHORTCUTS
+
+Default shortcut keys.
+
+| Property        | Value         | Description                       |
+| --------------- | ------------- | --------------------------------- |
+| `FILTER_TOGGLE` | `"f"`         | Open/Toggle filter menu           |
+| `FILTER_REMOVE` | `"f"`         | Remove active filter (with Shift) |
+| `ESCAPE`        | `"escape"`    | Close active UI elements          |
+| `ENTER`         | `"enter"`     | Confirm or submit active action   |
+| `BACKSPACE`     | `"backspace"` | Remove character or navigate back |
+| `DELETE`        | `"delete"`    | Item deletion                     |
+
+## Data Table Utilities
+
+Helpers for filter operators and validation.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### getFilterOperators
+
+Returns the operators a filter variant allows.
+
+```ts
+import { getFilterOperators } from "@/components/niko-table/lib/data-table"
+import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
+
+const textOperators = getFilterOperators(FILTER_VARIANTS.TEXT)
+// Returns: [{ label: "Contains", value: "ilike" }, ...]
+```
+
+#### Parameters
+
+| Name            | Type            | Description             |
+| --------------- | --------------- | ----------------------- |
+| `filterVariant` | `FilterVariant` | The filter variant type |
+
+#### Returns
+
+Array of operator objects with `label` and `value` properties.
+
+**Type:** `Array<{ label: string; value: FilterOperator }>`
+
+### getDefaultFilterOperator
+
+Returns the default operator for a filter variant.
+
+```ts
+import { getDefaultFilterOperator } from "@/components/niko-table/lib/data-table"
+import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
+
+const defaultOp = getDefaultFilterOperator(FILTER_VARIANTS.TEXT)
+// Returns: "ilike"
+```
+
+#### Parameters
+
+| Name            | Type            | Description             |
+| --------------- | --------------- | ----------------------- |
+| `filterVariant` | `FilterVariant` | The filter variant type |
+
+#### Returns
+
+`FilterOperator` - The default operator for the variant.
+
+### getValidFilters
+
+Removes rules that have no value yet from an array. `is empty` and `is not empty` need no value, so they stay. `isValidFilter(filter)` checks one rule. The filter functions ignore rules with no value the same way.
+
+```ts
+import {
+  getValidFilters,
+  isValidFilter,
+} from "@/components/niko-table/lib/data-table"
+
+const validFilters = getValidFilters(filters)
+// Returns: ExtendedColumnFilter<TData>[] with only valid filters
+isValidFilter(filters[0]) // false while the rule has no value
+```
+
+#### Parameters
+
+| Name      | Type                            | Description                  |
+| --------- | ------------------------------- | ---------------------------- |
+| `filters` | `ExtendedColumnFilter<TData>[]` | Array of filters to validate |
+
+#### Returns
+
+`ExtendedColumnFilter<TData>[]` - Array containing only valid filters.
+
+### More filter rule helpers
+
+In the same file, for the address bar and for a menu of your own:
+
+- **`serializeFiltersForUrl(filters)`** makes rules short for the address bar, and **`normalizeFiltersFromUrl(value)`** reads them back. An address someone changed by hand cannot break the page.
+- **`createFilterId(filter, index)`** gives a rule the same id each time.
+- **`getCompatibleFilterValueForOperator(operator, value)`** keeps what fits of a value when the comparison of a rule changes.
+
+## Format Utilities
+
+Functions that format dates, labels, and query strings.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/format.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### formatDate
+
+Turns a date into readable text.
+
+```ts
+import { formatDate } from "@/components/niko-table/lib/format"
+
+formatDate(order.date)
+// Returns: "January 1, 2026"
+
+formatDate(order.date, { month: "short" })
+// Returns: "Jan 1, 2026"
+```
+
+#### Parameters
+
+| Name   | Type                                    | Default | Description          |
+| ------ | --------------------------------------- | ------- | -------------------- |
+| `date` | `Date \| string \| number \| undefined` | -       | Date value to format |
+| `opts` | `Intl.DateTimeFormatOptions`            | `{}`    | Formatting options   |
+
+#### Returns
+
+`string` - Formatted date string, or empty string if date is invalid.
+
+### formatLabel
+
+Turns a value into a readable label. It capitalizes each word and swaps hyphens and underscores for spaces.
+
+```ts
+import { formatLabel } from "@/components/niko-table/lib/format"
+
+formatLabel("firstName") // "FirstName"
+formatLabel("first-name") // "First Name"
+formatLabel("first_name") // "First Name"
+formatLabel("true") // "Yes"
+formatLabel("false") // "No"
+```
+
+#### Parameters
+
+| Name    | Type     | Description     |
+| ------- | -------- | --------------- |
+| `value` | `string` | Value to format |
+
+#### Returns
+
+`string` - Formatted label string.
+
+### daysAgo
+
+Returns the date N days before a fixed day, July 15, 2026. It is for sample data only: it does not count from today, so the server and the browser show the same dates.
+
+```ts
+import { daysAgo } from "@/components/niko-table/lib/format"
+
+daysAgo(7) // July 8, 2026
+daysAgo(30) // June 15, 2026
+```
+
+#### Parameters
+
+| Name   | Type     | Description                |
+| ------ | -------- | -------------------------- |
+| `days` | `number` | Number of days to subtract |
+
+#### Returns
+
+`Date` - Noon of that day, in the time zone of whoever runs it.
+
+### formatQueryString
+
+Turns URL query parameters into a readable query string, for a demo or a log.
+
+```ts
+import { formatQueryString } from "@/components/niko-table/lib/format"
+
+const params = { search: "i", sort: [{ id: "price", desc: true }] }
+const keys = { search: "search", sort: "sort" }
+
+formatQueryString(params, keys)
+// '?sort=[{"id":"price","desc":true}]&search=i'
+```
+
+#### Parameters
+
+| Name        | Type                      | Description                                 |
+| ----------- | ------------------------- | ------------------------------------------- |
+| `urlParams` | `Record<string, unknown>` | The parsed URL parameters object            |
+| `urlKeys`   | `Record<string, string>`  | Mapping of parameter keys to URL query keys |
+
+#### Returns
+
+`string` - Formatted query string (e.g., `?search=i&global={"filters":[...]}`).
+
+## Table Features
+
+In TanStack Table v8, one call bundled every feature. In v9 you import only what you need.
+
+- **Same idea as the registry:** mix and match `DataTable*` components and install only the pieces you use.
+- **Two layers:** registry items do this for the UI. This file does it for the table engine.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/data-table-features.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+A feature's API exists on the table instance only once you register it.
+
+- **Passed for you:** `DataTableRoot` hands this object to `useTable`.
+- **Registration:** decides _whether the API exists_.
+- **Feature detection and `enable*` flags:** decide _when_ the behavior runs.
+
+### features
+
+```ts
+import { useTable } from "@tanstack/vue-table"
+import { features } from "@/components/niko-table/lib/data-table-features"
+
+// DataTableRoot does this for you. You need it only for a table of your own.
+const table = useTable({ features, data, columns })
+```
+
+`DataTableFeatures` is the type of every group together. Every `DataTable*` type alias is bound to it, so you rarely name it yourself.
+
+### createDataTableColumnHelper
+
+A TanStack Table v9 column helper with features already bound.
+
+- **Why:** each column's value has the right type, also when it comes from a function.
+- **Problem:** the raw v9 helper needs the features type passed by hand (`createColumnHelper<DataTableFeatures, TData>()`).
+- **Fix:** this wraps it, the same way `DataTableColumnDef<TData>` binds features.
+
+```ts
+import { createDataTableColumnHelper } from "@/components/niko-table/lib/data-table-features"
+
+const columnHelper = createDataTableColumnHelper<Product>()
+
+const columns = [
+  columnHelper.accessor("name", { header: "Name" }),
+  columnHelper.accessor(product => product.price * product.stock, {
+    id: "value",
+    header: "Stock value",
+  }),
+  // Drawn by the root's #actions-cell slot
+  columnHelper.display({ id: "actions" }),
+]
+```
+
+- **Use the helper** for columns that are worked out. Its results fit a `DataTableColumns<TData>` array (what `DataTableRoot` accepts).
+- **Use a plain `DataTableColumns<TData>` array** for dynamic columns and easy copy-paste. The examples do.
+
+#### Trimming it down
+
+The shipped file registers every feature, so everything works on day one. You own the file. Delete the groups your tables never use, and they drop out of your bundle:
+
+```ts title="components/niko-table/lib/data-table-features.ts"
+// A table that only sorts.
+export const features = tableFeatures({
+  ...coreFeatures,
+  ...sortingFeatures,
+}) as DataTableFeatures
+```
+
+| Group                | Keep it when you use                                         |
+| -------------------- | ------------------------------------------------------------ |
+| `coreFeatures`       | Always. Headers and bodies need it for column layout.        |
+| `filteringFeatures`  | Search, any filter, filter menus                             |
+| `sortingFeatures`    | Sort menus and sort buttons                                  |
+| `expandingFeatures`  | Expandable rows, tree tables                                 |
+| `groupingFeatures`   | `DataTableGroupedRows`, column grouping (includes expanding) |
+| `paginationFeatures` | `DataTablePagination`                                        |
+| `selectionFeatures`  | Row checkboxes, `DataTableSelectionBar`, "export selected"   |
+
+You can also delete single `sortFns` and `aggregationFns` inside a group.
+
+Headers, bodies and cells work without the groups you delete. A piece you nest needs its own group: `DataTablePagination` needs `paginationFeatures`.
+
+**Watch out:** the types still list every feature, so TypeScript does not warn you. Try your tables afterwards.
+
+#### Adding your own filter function
+
+Add it to `filterFns` in the `filteringFeatures` group and name it in a column:
+
+```ts title="components/niko-table/lib/data-table-features.ts"
+export const filteringFeatures = {
+  // …
+  filterFns: {
+    extended: extendedFilter,
+    numberRange: numberRangeFilter,
+    dateRange: dateRangeFilter,
+    startsWith: (
+      row: { getValue: (columnId: string) => unknown },
+      columnId: string,
+      value: string,
+    ) =>
+      String(row.getValue(columnId))
+        .toLowerCase()
+        .startsWith(value.toLowerCase()),
+  },
+} as const
+```
+
+```ts
+const columns: DataTableColumns<Item> = [
+  { accessorKey: "name", filterFn: "startsWith" },
+]
+```
+
+#### Faster rows on big tables
+
+Three parts of this file are Niko Table's own, from `lib/row-models.ts`. They give the same rows in the same order as TanStack Table's, with less work:
+
+| After                                          | TanStack Table                 | Niko Table                                                     |
+| ---------------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| An edit, a paste or an undo                    | Makes every row again          | Makes only the changed rows again                              |
+| New data in a table with no filter set         | Notes its filters on every row | Skips that step                                                |
+| A sort                                         | Compares rows with each other  | Sorts the column's different values once, then places the rows |
+| Turning a sort around, or adding a second sort | Sorts every column again       | Keeps the order it knows, and sorts only a column that is new  |
+
+The bigger the table, the more it saves. See [Performance](/vue/getting-started/performance).
+
+- **Give each changed row a new object,** like `rows.map(row => (row.id === id ? { ...row, name } : row))`. A row is kept while its object is the same one.
+- **Your own sort function** gets the faster sort when you make it with TanStack's `constructSortFn` and it takes two values. Any other sort function still works, at TanStack's speed.
+- **To go back to TanStack's**, register `createCoreRowModel()` in `coreFeatures`, `createFilteredRowModel()` in `filteringFeatures` and `createSortedRowModel()` in `sortingFeatures`.
+
+```ts
+import { constructSortFn } from "@tanstack/vue-table"
+
+const rank: Record<string, number> = { urgent: 0, high: 1, low: 2 }
+
+const columns: DataTableColumns<Ticket> = [
+  {
+    accessorKey: "priority",
+    // By urgency, not by letter.
+    sortFn: constructSortFn({
+      resolveDataValue: (value: string) => rank[value],
+      sort: (a: number, b: number) => a - b,
+    }),
+  },
+]
+```
+
+## Filter Functions
+
+The filter functions the table uses. Each one also works on a TanStack Table of your own. All but the search have a name in `lib/data-table-features.ts`, so a column can say `"extended"`, `"numberRange"` or `"dateRange"`. That needs no import.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/filter-functions.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### extendedFilter
+
+A filter function that supports every operator but `relative`. It is the default `filterFn` of every column in a `DataTableRoot`. A rule with no value yet (an empty text box, no date) matches every row. "Is empty" and "is not empty" need no value and always apply. Date rules compare whole days, and "is between" includes the last day.
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", filterFn: "extended" },
+]
+```
+
+### globalFilter
+
+The search function. It keeps a row when any column with data contains the text, hidden columns too.
+
+- **Leave a column out:** set `enableGlobalFilter: false` on it. Columns with `enableColumnFilter: false` are left out too, unless you set `enableGlobalFilter: true` on them.
+- **Dates** are searched as their day, like `Mon Jan 05 2026`.
+- **Spaces** before and after the text are ignored.
+
+It also reads the `{ filters, joinOperator }` object that [`processFiltersForLogic`](#processfiltersforlogic) produces, with the same SQL rules: AND binds tighter than OR, and rules with no value are skipped. With a `search` text in that object, a row must match the rules and the text.
+
+```ts
+import { useTable } from "@tanstack/vue-table"
+import { features } from "@/components/niko-table/lib/data-table-features"
+import { globalFilter } from "@/components/niko-table/lib/filter-functions"
+import type { DataTableFilterFn } from "@/components/niko-table/types"
+
+const table = useTable({
+  features,
+  data,
+  columns,
+  // The cast is for TypeScript only: this function fits any table.
+  globalFilterFn: globalFilter as unknown as DataTableFilterFn<Product>,
+})
+```
+
+### numberRangeFilter
+
+Filter for numeric range columns. Keeps rows whose value is between `[min, max]`, both included. An empty cell is in no range. `DataTableRoot` gives it to columns with `meta.variant` `"number"` or `"range"`.
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "price", filterFn: "numberRange" },
+]
+```
+
+### dateRangeFilter
+
+Filter for date columns. Keeps rows on one day, or from a first to a last day, both included. `DataTableRoot` gives it to columns with `meta.variant` `"date"` or `"dateRange"`.
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "createdAt", filterFn: "dateRange" },
+]
+```
+
+### createFilterValue
+
+Builds a filter rule from an operator and a value. It is for a text column: set the `id`, the `filterId` and, for another kind of column, the `variant` yourself.
+
+```ts
+import { createFilterValue } from "@/components/niko-table/lib/filter-functions"
+
+const rule = {
+  ...createFilterValue<Product>("ilike", "shoe"),
+  id: "name" as const,
+  filterId: "name-search",
+}
+```
+
+### processFiltersForLogic
+
+Decides where an array of `ExtendedColumnFilter` objects goes:
+
+- **Pure AND:** goes to TanStack's `columnFilters`.
+- **Any OR or mixed logic:** goes in `globalFilter`, because TanStack combines column filters with AND only.
+- **Two rules on one column:** also goes in `globalFilter`, because `columnFilters` holds one value per column.
+
+Rules read like SQL. AND binds tighter than OR, so `A AND B OR C` means `(A AND B) OR C`. The first rule's join is ignored, and rules with no value are skipped. Joins are never rewritten: `brand is Nike AND brand is Adidas` matches nothing. Your server should read the rules the same way: split them at each OR and AND each group.
+
+`brand is A OR brand is B` becomes one `brand is any of A, B` rule, so the faceted filter shows both picks. This only happens on select columns and when it cannot change the result: never across an AND, and never next to an AND rule that has no value yet.
+
+```ts
+import { processFiltersForLogic } from "@/components/niko-table/lib/data-table"
+
+const {
+  processedFilters, // the rules, with OR-joined "is" rules on one column merged
+  hasOrFilters, // any rule joined with OR
+  hasSameColumnFilters, // several rules on one column
+  shouldUseGlobalFilter, // true: put them in globalFilter, not columnFilters
+  joinOperator, // "and" | "mixed"
+} = processFiltersForLogic(filters)
+```
+
+To write rules to a table in one go, use `setTableFilters(table, filters)` from `lib/use-filter-rules`. It calls this for you.
+
+### getSearchText and withSearchText
+
+The search text and the OR rules share TanStack's one `globalFilter`. Use these two when you hold `globalFilter` yourself, so a search never removes the rules and new rules never remove the search. The search box and the filter menu already do.
+
+```ts
+import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
+
+const globalFilter = ref<GlobalFilter>("")
+
+// the search text, with or without rules next to it
+const text = getSearchText(globalFilter.value)
+
+// new OR rules: keep the search
+globalFilter.value = withSearchText({ filters, joinOperator }, text)
+
+// no OR rules left: only the search stays
+globalFilter.value = text
+```
+
+## Style Utilities
+
+Helpers for styling table parts, mainly column pinning.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/styles.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### getCommonPinningStyles
+
+Returns CSS styles for pinned columns (sticky position, z-index, shadows). For a cell in a table inside `DataTableRoot`, read `layout` from [`useDataTable()`](/vue/niko-table/overview/composables#usedatatable) instead: it holds these styles for every column, worked out once.
+
+```vue
+<script setup lang="ts">
+import { getCommonPinningStyles } from "@/components/niko-table/lib/styles"
+</script>
+
+<template>
+  <!-- In a custom header cell -->
+  <TableHead :style="getCommonPinningStyles(header.column, true)" />
+
+  <!-- In a custom body cell -->
+  <TableCell :style="getCommonPinningStyles(cell.column)" />
+</template>
+```
+
+#### Parameters
+
+| Name       | Type                             | Default | Description                                                                          |
+| ---------- | -------------------------------- | ------- | ------------------------------------------------------------------------------------ |
+| `column`   | `DataTableColumn<TData, TValue>` | -       | TanStack Table column instance                                                       |
+| `isHeader` | `boolean`                        | `false` | Whether this is a header cell (sets `top: 0` for vertical stickiness and z-index 20) |
+
+#### Returns
+
+`CSSProperties` - The styles below for a pinned column, and an empty object for any other.
+
+**Style Properties Applied:**
+
+- `position: sticky`: keeps the column fixed during horizontal scroll
+- `top`: `0` for header cells, so they stick when the table scrolls vertically
+- `left` or `right`: position based on the pinning side
+- `width`, `minWidth`, `maxWidth`: the column's size, so the pinned columns line up
+- `zIndex`: 20 for headers, 10 for body cells
+- `backgroundColor`: `var(--background)`, so the cell is opaque
+- `boxShadow`: a line and a soft shadow on the edge of the column, made from `var(--foreground)`
+
+## Scroll Handler Factory
+
+The scroll listener shared by `DataTableBody` and `DataTableVirtualizedBody`. One copy means a scroll fix reaches both, and custom bodies can reuse it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/create-scroll-handler.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### createScrollHandler
+
+Builds a scroll handler that reads container metrics on each `scroll` event and calls:
+
+- `onScroll` with a `ScrollEvent` snapshot (`scrollTop`, `scrollHeight`, `clientHeight`, `isTop`, `isBottom`, `percentage`)
+- `onScrolledTop` when the scroll reaches the top
+- `onScrolledBottom` when it comes within `scrollThreshold` pixels of the end
+
+The last two run once on arrival, not again while the scroll stays there. Attach the listener as `passive`. The browser can then keep scrolling smoothly.
+
+```ts
+import { useEventListener } from "@vueuse/core"
+import { createScrollHandler } from "@/components/niko-table/lib/create-scroll-handler"
+
+const { scrollContainer } = useDataTable()
+
+useEventListener(
+  scrollContainer,
+  "scroll",
+  createScrollHandler({
+    onScrolledBottom: loadMore,
+    scrollThreshold: 50,
+  }),
+  { passive: true },
+)
+```
+
+In a body component of your own, `useBodyScroll(props)` from `lib/use-body-scroll` does all of this.
+
+#### Parameters
+
+Single options object:
+
+| Name               | Type                                      | Default | Description                                                                                          |
+| ------------------ | ----------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `onScroll`         | `(event: ScrollEvent) => void` (optional) | -       | Called on every scroll event with a snapshot of container metrics                                    |
+| `onScrolledTop`    | `() => void` (optional)                   | -       | Called when `scrollTop` becomes 0                                                                    |
+| `onScrolledBottom` | `() => void` (optional)                   | -       | Called when the bottom comes within `scrollThreshold`                                                |
+| `scrollThreshold`  | `number`                                  | `50`    | Pixel distance from the bottom that triggers `onScrolledBottom` (use a higher value to load earlier) |
+
+#### Returns
+
+`(event: Event) => void`: the listener to attach. Make it once and not in a template, for it remembers where the scroll was.
+
+#### Notes
+
+- For _virtualized_ infinite scroll, use `DataTableVirtualizedBody`'s `@near-end` and `prefetch-threshold` instead of `onScrolledBottom`. It follows the rows in view, so it also catches:
+  - fast scrolls and scrollbar drags
+  - jumps to a row
+  - first renders where the data does not fill the view
+- The handler reads `event.currentTarget`. Attach it directly to the scroll container, not a parent.
+
+## Row Click Guard
+
+The row-click guard shared by `DataTableBody` and `DataTableVirtualizedBody`. The list of interactive elements (buttons, checkboxes, links, fields, and so on) lives in one place. To ignore something new, edit one file.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/row-click.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### isInteractiveClickTarget
+
+Returns `true` when the click hit (or is inside) an interactive element, or when it ended a text selection. A row click should not run then.
+
+```ts
+import { isInteractiveClickTarget } from "@/components/niko-table/lib/row-click"
+
+function onClick(event: MouseEvent) {
+  if (isInteractiveClickTarget(event.target as HTMLElement)) return
+  openGroup()
+}
+```
+
+### resolveRowFromClick
+
+For one click listener on the whole `<tbody>`, as the bodies have. Returns the row that was clicked, or `null` if the click should be ignored. That happens when the click hit an interactive child, or when it was not in a `tr[data-row-id]`.
+
+```ts
+import { resolveRowFromClick } from "@/components/niko-table/lib/row-click"
+
+function onClick(event: MouseEvent) {
+  const row = resolveRowFromClick(event.target as HTMLElement, table)
+  if (row) openOrder(row.original)
+}
+```
+
+#### Notes
+
+- The interactive-element list lives in `isInteractiveClickTarget`. Add new ignored elements there.
+- Rows need `:data-row-id="row.id"`. The built-in bodies set it. Custom bodies should too.
+
+## Additional Constants
+
+### SYSTEM_COLUMN_IDS
+
+IDs of system columns (such as row selection and row expansion). Used for smart pinning and feature detection.
+
+```ts
+import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
+
+// Available IDs:
+SYSTEM_COLUMN_IDS.SELECT // "select" - Row selection checkbox column
+SYSTEM_COLUMN_IDS.EXPAND // "expand" - Row expansion toggle column
+SYSTEM_COLUMN_IDS.ACTIONS // "actions" - Row actions menu column
+```
+
+### SYSTEM_COLUMN_ID_LIST
+
+The ids of the select and expand columns, as an array. `ACTIONS` is not in it.
+
+```ts
+import { SYSTEM_COLUMN_ID_LIST } from "@/components/niko-table/lib/constants"
+
+// ["select", "expand"]
+const isSystemColumn = SYSTEM_COLUMN_ID_LIST.includes(columnId)
+```
+
+### DEFAULT_MIN_COLUMN_SIZE and DEFAULT_MAX_COLUMN_SIZE
+
+How narrow (`40`) and how wide (`1000`) a column can be resized, in pixels, when it has no `minSize` or `maxSize`.
+
+### ERROR_MESSAGES
+
+Standard error messages.
+
+```ts
+import { ERROR_MESSAGES } from "@/components/niko-table/lib/constants"
+
+// Available messages:
+ERROR_MESSAGES.DEPRECATED_GLOBAL_JOIN_OPERATOR
+ERROR_MESSAGES.INVALID_FILTER_CONFIGURATION
+ERROR_MESSAGES.MISSING_COLUMN_META
+```
+
+## Faceted Options Builder
+
+Faceted-filter components use it inside to turn raw column data into the `{ label, value, count }` shape the filter UI needs. Most people never import it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/build-faceted-options.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### buildFacetedOptions
+
+Builds unique `{ label, value, count }` entries for a column from its rows. With `dynamicCounts`, counts follow the other filters.
+
+```ts
+import { buildFacetedOptions } from "@/components/niko-table/lib/build-faceted-options"
+
+const options = computed(() =>
+  buildFacetedOptions(
+    table,
+    table.getCoreRowModel().rows,
+    "category", // the column's id
+    table.atoms.columnFilters.get(),
+    table.atoms.globalFilter.get(),
+    {
+      limitToFilteredRows: true,
+      dynamicCounts: true,
+      showCounts: true,
+      autoOptionsFormat: true,
+    },
+  ),
+)
+// → [{ label: "Electronics", value: "electronics", count: 12 }, …]
+```
+
+#### Notes
+
+- For a faceted filter of your own, [`facetedOptions`](/vue/niko-table/overview/composables#usegeneratedoptions) is shorter: it reads the column's `meta` and the table's filters for you.
+- `staticOptions` gives it your own options, and `formatOptionLabel` words a value from the rows.
+- It walks the column's values once or twice. Keep it in a `computed`, so it runs only when the rows or filters change.
+
+## Row Filtering Helpers
+
+A helper for the counts of faceted options.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/filter-rows.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### getFilteredRowsExcludingColumn
+
+Returns the rows that pass every filter except the given column's own. Faceted counts use it, so a column's options still show while that column is filtered.
+
+```ts
+import { getFilteredRowsExcludingColumn } from "@/components/niko-table/lib/filter-rows"
+
+const rows = getFilteredRowsExcludingColumn(
+  table,
+  table.getCoreRowModel().rows,
+  "category",
+  table.atoms.columnFilters.get(),
+  table.atoms.globalFilter.get(),
+)
+```
+
+`countRowValues(rows, columnId)`, in the same file, gives a `Map` with how many rows have each value of a column.
+
+## Column Sizing Layout
+
+Helpers that make a resizable table fill its container and keep header labels readable. Flex fill and header-fit turn on automatically with column resizing. Auto-fit and persistence are opt-in.
+
+### resolveFlexColumnIds
+
+Picks which column(s) render widthless so they take the leftover row width (flex fill).
+
+- **On by default** for resizable tables. The first non-pinned, resizable data column takes the extra space, so the table fills its container with no gap on the right.
+- **Pure layout:** it never writes `columnSizing`, so nothing gets saved.
+
+Overrides via column or table `meta`:
+
+- `meta.flex === true`: that column flexes.
+- `meta.flex === false`: that column is skipped.
+- `TableMeta.disableFlexFill === true`: fill is off for the whole table.
+- A column the user resized keeps their width. The fill moves to the next eligible column.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { resolveFlexColumnIds } from "@/components/niko-table/lib/flex-columns"
+
+const flexIds = computed(() => resolveFlexColumnIds(table))
+// → Set { "name" }: the first data column fills the leftover width
+```
+
+#### Parameters
+
+| Name    | Type                       | Description             |
+| ------- | -------------------------- | ----------------------- |
+| `table` | `DataTableInstance<TData>` | TanStack Table instance |
+
+#### Returns
+
+`ReadonlySet<string>` - Column ids to render widthless. Empty when fill is off (`disableFlexFill`, resizing disabled) or no column is eligible.
+
+### resolveColumnWidth
+
+The width to render for one column. It keeps the flex and header-fit rules in one place, so the header and body cells agree.
+
+- **Resizing off:** the declared `size`.
+- **Flex column:** `undefined`.
+- **User-resized column:** exactly `getSize()`.
+- **Otherwise:** at least the header's natural width, so the label is never cut off on load.
+- **Pure layout:** `headerMinWidths` is measured and never written to `columnSizing`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { resolveColumnWidth } from "@/components/niko-table/lib/flex-columns"
+
+const width = computed(() =>
+  resolveColumnWidth(column, {
+    resizing: true,
+    isFlex: flexIds.value.has(column.id),
+    columnSizing: table.atoms.columnSizing.get(),
+    headerMinWidths: headerMinWidths.value,
+  }),
+)
+```
+
+#### Parameters
+
+| Name                     | Type                          | Description                                        |
+| ------------------------ | ----------------------------- | -------------------------------------------------- |
+| `column`                 | `DataTableColumn<TData>`      | TanStack Table column instance                     |
+| `params.resizing`        | `boolean`                     | Whether column resizing is enabled                 |
+| `params.isFlex`          | `boolean`                     | Whether this column is a flex (fill) column        |
+| `params.columnSizing`    | `ColumnSizingState`           | Current column sizing state                        |
+| `params.headerMinWidths` | `ReadonlyMap<string, number>` | Measured header widths (from `useHeaderMinWidths`) |
+
+#### Returns
+
+`number | string | undefined` - The width to render (`undefined` for the flex column or an unsized column with resizing off).
+
+`DataTableRoot` calls all of this for you. The result is `layout` from [`useDataTable()`](/vue/niko-table/overview/composables#usedatatable).
+
+### useHeaderMinWidths
+
+Measures each header's natural width on a canvas, which costs no page layout. Columns the user has not resized get at least that width (header-fit), so labels are not cut off on load.
+
+- **Returns:** a map from column id to its least width.
+- **Resized columns:** left alone.
+- **Pure measurement:** nothing is written to `columnSizing`.
+- **Only while resizing is on,** and only for columns that can be resized. Otherwise the map is empty.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-header-min-widths.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { useHeaderMinWidths } from "@/components/niko-table/lib/use-header-min-widths"
+
+const { table, scrollContainer } = useDataTable()
+const headerMinWidths = useHeaderMinWidths(table, scrollContainer)
+```
+
+#### Parameters
+
+| Name              | Type                       | Description                                      |
+| ----------------- | -------------------------- | ------------------------------------------------ |
+| `table`           | `DataTableInstance<TData>` | TanStack Table instance                          |
+| `scrollContainer` | `Ref<HTMLElement \| null>` | The table's scroll container (for reading fonts) |
+
+#### Returns
+
+`ComputedRef<ReadonlyMap<string, number>>` - Minimum width in px per column id (label width plus room for the header's buttons).
+
+### useColumnAutoFit
+
+An even-split alternative to single-column flex fill.
+
+- **What it does:** on load (and when the container grows or columns toggle), it gives each resizable column an equal share of the leftover space. It writes `columnSizing`.
+- **When it stops:** once the user resizes a column or saved widths are restored. It starts again when the table is mounted again.
+- **How to use it:** most people add the opt-in [`<DataTableColumnAutoFit />`](/vue/niko-table/overview/components) component instead of calling this composable.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-column-auto-fit.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { useColumnAutoFit } from "@/components/niko-table/lib/use-column-auto-fit"
+
+const { table, scrollContainer } = useDataTable()
+useColumnAutoFit(table, scrollContainer)
+```
+
+#### Parameters
+
+| Name              | Type                       | Description                                                  |
+| ----------------- | -------------------------- | ------------------------------------------------------------ |
+| `table`           | `DataTableInstance<TData>` | TanStack Table instance. Does nothing while resizing is off. |
+| `scrollContainer` | `Ref<HTMLElement \| null>` | The table's scroll container (measured for width)            |
+
+#### Returns
+
+`void` - Writes `columnSizing` via `table.setColumnSizing`.
+
+### useColumnSizingPersistence
+
+Opt-in `localStorage` saving for resized column widths. Bind the ref it returns on the root, and widths survive reloads.
+
+- **Writes at once:** widths change when a drag ends, so it saves once per drag.
+- **Syncs across tabs:** other tabs with the same key follow.
+- **Safe on a server:** the widths are read once the page is mounted, so the server's HTML and the browser agree.
+- **Cleans bad data:** broken or hand-edited storage never reaches the table.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-column-sizing-persistence.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
+
+const { columnSizing, resetColumnSizing } = useColumnSizingPersistence(
+  () => `orders-table:${orgId.value}`,
+)
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-sizing="columnSizing"
+    :data="rows"
+    :columns="columns"
+  >
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+    <DataTableColumnResize />
+  </DataTableRoot>
+</template>
+```
+
+#### Parameters
+
+| Name         | Type                       | Description                                                                                |
+| ------------ | -------------------------- | ------------------------------------------------------------------------------------------ |
+| `storageKey` | `MaybeRefOrGetter<string>` | `localStorage` key: a text, a ref or a getter. Use one per table (and per tenant or user). |
+
+#### Returns
+
+| Property            | Type                     | Description                                                       |
+| ------------------- | ------------------------ | ----------------------------------------------------------------- |
+| `columnSizing`      | `Ref<ColumnSizingState>` | Bind it with `v-model:column-sizing` on `DataTableRoot`           |
+| `resetColumnSizing` | `() => void`             | Clears stored widths and resets every column to its declared size |
+
+## exportTableToCSV
+
+Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/vue/niko-table/overview/components#datatableexportbutton):
+
+```ts
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+
+const { table } = useDataTable<User>()
+const exportSelected = () =>
+  exportTableToCSV(table, { filename: "users", onlySelected: true })
+```
+
+| Option            | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `filename`        | The file's name, without `.csv` (`"table"`).                     |
+| `onlySelected`    | Only the selected rows (`false`).                                |
+| `excludeColumns`  | Ids of columns to leave out (none).                              |
+| `useHeaderLabels` | Names the columns by `meta.label`, where there is one (`false`). |
+
+It works in the browser only. To write a CSV file yourself, `escapeCsvValue(value)` turns one value into safe CSV text.
+
+## Filter prompt models
+
+Each makes a model for `models`. Nothing downloads until `download()` is called. See [which one runs where](/vue/examples/filter-prompt-table#which-model-runs).
+
+- **`builtInModel()`** is the browser's own AI. Options: `name` and `downloadSize`, the texts people see.
+- **`chatApiModel({ url })`** is any OpenAI-style chat API. Options: `url`, `model`, `name`, `headers`, and `body` for extra request fields. Never put a secret key in `headers`: every visitor can read it.
+- **`webLlmModel()`** downloads a model to the browser. Options: `model`, `name` and `downloadSize`. It is in its own item, `data-table-filter-prompt-web-llm`, and in `lib/filter-prompt-web-llm`.
+
+The first two are in `lib/filter-prompt-models`, with the `FilterPromptModel` type for [a model of your own](/vue/examples/filter-prompt-table#use-your-own-model).

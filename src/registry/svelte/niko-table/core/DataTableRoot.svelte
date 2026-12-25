@@ -244,6 +244,9 @@
   )
   let activeCell = $state.raw<ActiveCell>(null)
   let flexResize = $state.raw<DataTableContext<TData>["flexResize"]>()
+  let columnDrag = $state.raw<ColumnOrderState>()
+  /** The order that a table of the page's own had before the drag. */
+  let givenOrder: ColumnOrderState | undefined
   const flashAndScroll = useFlashAndScroll(
     () => table,
     () => scrollContainer,
@@ -306,6 +309,18 @@
       },
       set flexResize(drag) {
         flexResize = drag
+      },
+      get columnDrag() {
+        return columnDrag
+      },
+      set columnDrag(order) {
+        columnDrag = order
+        // Our own table gets it in `sync`.
+        const atom = given && from.baseAtoms.columnOrder
+        if (!atom) return
+        const before = (givenOrder ??= atom.get())
+        if (!order) givenOrder = undefined
+        atom.set(() => order ?? before)
       },
       get groupedRows() {
         return groupedRows
@@ -681,7 +696,10 @@
     /** Gives the table the state, one part at a time. */
     function sync() {
       for (const name of names) {
-        const value = name === "columnPinning" ? pinned : slices[name].current
+        const value =
+          name === "columnPinning"
+            ? pinned
+            : (name === "columnOrder" && columnDrag) || slices[name].current
         untrack(() => {
           const atom = atoms[name]
           const before = atom?.get()

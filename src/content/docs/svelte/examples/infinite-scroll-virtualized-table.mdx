@@ -14,7 +14,7 @@ More rows load as you near the end, and only the ones in view are on the page. T
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
 
-> First time? [See what you need](/svelte/installation#prerequisites).
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
 ## Load more near the end
 
@@ -67,9 +67,9 @@ onMount(() => void loadMore())
 ## Good to know
 
 - **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
-- **Sorting, search and filters see loaded rows only.** To search all of them, [leave it to your server](/svelte/components#leave-the-work-to-your-server).
+- **Sorting, search and filters see loaded rows only.** To search all of them, [leave it to your server](/svelte/niko-table/overview/core#leave-the-work-to-your-server).
 
 ## Next steps
 
-- [Every prop of the body](/svelte/components#long-tables)
+- [Every prop of the body](/svelte/niko-table/overview/core#long-tables)
 - [100,000 rows, all loaded](/svelte/examples/virtualization-table)

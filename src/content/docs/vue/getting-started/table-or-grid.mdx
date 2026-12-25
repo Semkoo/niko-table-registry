@@ -1,0 +1,49 @@
+---
+title: "Table or Grid? Niko Table vs Niko Grid for Vue"
+description: "When to use Niko Table for Vue and when Niko Grid: read, filter and act on rows, or type into cells like a spreadsheet. A side-by-side list."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Use **Niko Table** when people read, filter and act on rows. Use **Niko Grid** when people type into cells like a spreadsheet. Both install from the same registry and use your shadcn-vue components, and Niko Grid is built on top of Niko Table.
+
+## Side by side
+
+| Feature             | Niko Table                                                         | Niko Grid                                                                    |
+| ------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Main job            | Show, search, filter and act on rows                               | Enter and fix data cell by cell                                              |
+| Editing             | Optional, per row ([Inline Edit](/vue/examples/inline-edit-table)) | Every cell, with typed editors ([Cell Types](/vue/examples/cell-types-grid)) |
+| Keyboard            | Menus, filters and toolbar controls                                | Arrow keys between cells, Enter to edit, Tab to the next cell                |
+| Copy and paste      | No                                                                 | Copy, cut and paste ranges of cells                                          |
+| Fill handle         | No                                                                 | Drag to fill down or across                                                  |
+| Undo and redo       | No                                                                 | Yes                                                                          |
+| Validation          | Your own                                                           | Per cell, with Zod or any code ([Validation](/vue/examples/validation-grid)) |
+| Sorting and filters | Yes                                                                | Yes, the same ones                                                           |
+| Virtual scrolling   | Optional ([Virtualization](/vue/examples/virtualization-table))    | Optional, with the same body                                                 |
+| Rows tested         | 100,000 ([example](/vue/examples/virtualization-table))            | 1,000,000 ([numbers](/vue/getting-started/performance))                      |
+| Server-side data    | [Server-Side Table](/vue/examples/server-side-table)               | [Server-Side Grid](/vue/examples/server-side-grid)                           |
+| Typical screen      | Admin lists, orders, users, logs                                   | Inventory, price lists, bulk data entry                                      |
+
+## Pick Niko Table when
+
+- People mostly look at rows, search them and open one.
+- Actions run on a row or a selection: edit in a panel, delete, export to CSV.
+- You want the smallest install. Add pages or filters only when you need them.
+
+Start with the [Niko Table introduction](/vue/niko-table/introduction) or the [Simple Table](/vue/examples/simple-table).
+
+## Pick Niko Grid when
+
+- People change many values in a row, or the same value in many rows.
+- They paste data in from a spreadsheet, or copy it out.
+- Mistakes must be caught per cell as people type, and saved together ([Persistence](/vue/examples/persistence-grid)).
+
+Start with the [Niko Grid introduction](/vue/data-grid/introduction) or the [Basic Grid](/vue/examples/basic-grid).
+
+## Can I switch later?
+
+Mostly. Niko Grid uses the same columns, filters and `DataTableRoot`, so the filters and toolbar you built carry over. A cell people type in gets a `DataGridCell` in its slot, and the rows come from `useDataGrid`. See [Niko Grid Filters](/vue/data-grid/overview/filters).

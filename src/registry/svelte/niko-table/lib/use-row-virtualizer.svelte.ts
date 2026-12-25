@@ -4,6 +4,7 @@ import { fromStore, get } from "svelte/store"
 import {
   createVirtualizer,
   defaultRangeExtractor,
+  elementScroll,
   observeElementOffset,
   observeElementRect,
 } from "@tanstack/svelte-virtual"
@@ -85,6 +86,8 @@ export function useRowVirtualizer(
   let lastDrawn = -1
   let lastTop = 0
   let lastOffset = 0
+  /** Where the virtualizer itself scrolled to since the last scroll event. */
+  let ownTop: number | undefined
 
   // Its positions are those in the list: the virtualizer knows of no shift.
   const listElement = $derived.by(() => {
@@ -139,6 +142,10 @@ export function useRowVirtualizer(
         }) as typeof instance,
         notify,
       ),
+    scrollToFn: (...args) => {
+      elementScroll(...args)
+      ownTop = box()?.scrollTop
+    },
     // The shift first, then the virtualizer, so both show in one draw.
     observeElementOffset: (instance, notify) =>
       observeElementOffset(instance, (_, isScrolling) =>
@@ -150,15 +157,21 @@ export function useRowVirtualizer(
   // A row that is not as tall as thought moves the ones below it, and the
   // virtualizer then scrolls along. Not on the way down, or past all that is
   // drawn: nobody sees those pixels there, and any write stops the scroll that
-  // Safari does itself for the End key.
+  // Safari does itself for the End key. And not when the page has scrolled and
+  // its event is still to come: that would go back to the old place.
   Object.defineProperty(
     virtualizer,
     "shouldAdjustScrollPositionOnItemSizeChange",
     {
-      get: () =>
-        isJumping || virtualizer.scrollDirection === "forward"
+      get: () => {
+        const top = box()?.scrollTop
+        const hasMoved = top !== lastTop && top !== ownTop
+        return hasMoved ||
+          isJumping ||
+          virtualizer.scrollDirection === "forward"
           ? () => false
-          : undefined,
+          : undefined
+      },
     },
   )
   const current = fromStore(store)
@@ -202,6 +215,7 @@ export function useRowVirtualizer(
     const top = element.scrollTop
     const step = Math.abs(top - lastTop)
     lastTop = top
+    ownTop = undefined
     if (isScaled || shift) {
       const metrics = metricsOf(element)
       const edge = getEdge(metrics.maxScroll)

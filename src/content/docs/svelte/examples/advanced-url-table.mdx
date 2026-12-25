@@ -16,7 +16,7 @@ Filter something, then copy the address into a new tab.
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-inline-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card collapsible" />
 
-> First time? [See what you need](/svelte/installation#prerequisites).
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
 The demo's own files are in its Code tab. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` with it. In SvelteKit, take the first one [from below](#with-sveltekit).
 
@@ -130,7 +130,10 @@ export function useUrlQuery(): { current: string } {
     writing = url.href
     // Runs `load` again. SvelteKit drops an answer that a newer one overtakes.
     const state = { ...page.state, tableWrite: ++writes }
-    void goto(url, { replace: true, reset: false, state })
+    void goto(url, { replace: true, reset: false, state }).then(() => {
+      // Stopped by a link that leaves the app. This page stays for a download.
+      if (navigating.willUnload) writeSoon()
+    })
   }
 
   afterNavigate(({ type, from, to }) => {
