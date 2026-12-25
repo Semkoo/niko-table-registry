@@ -29,7 +29,8 @@
   {variant}
   {size}
   class={cn(
-    "size-7 transition-opacity dark:text-muted-foreground",
+    size === "icon" && "size-7",
+    "transition-opacity dark:text-muted-foreground",
     isFiltered && "text-primary",
     className,
   )}

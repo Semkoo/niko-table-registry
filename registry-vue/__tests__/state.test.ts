@@ -70,6 +70,26 @@ describe("state", () => {
     )
   })
 
+  it("follows a rule added in place to a bound global filter", async () => {
+    const rule = (value: string) => ({
+      id: "name",
+      value,
+      operator: "ilike",
+      variant: "text",
+      filterId: value,
+      joinOperator: "or",
+    })
+    const globalFilter = ref({ filters: [rule("01")], joinOperator: "or" })
+    const { container } = mountTemplate(
+      table(`v-model:global-filter="globalFilter"`),
+      () => ({ ...base, globalFilter }),
+    )
+    expect(firstCells(container)).toEqual(["Person 01"])
+    globalFilter.value.filters.push(rule("02"))
+    await tick()
+    expect(firstCells(container)).toEqual(["Person 01", "Person 02"])
+  })
+
   it("tells a listener the new value and still works alone", async () => {
     const onSorting = vi.fn()
     const { container } = mountTemplate(

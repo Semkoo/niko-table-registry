@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Shows a message instead of a broken page when something in the table throws.
+ * Shows a message instead of a broken page when the table cannot be drawn.
  * Put your own in the `fallback` slot.
  */
 import { onErrorCaptured, shallowRef } from "vue"
@@ -23,7 +23,13 @@ const reset = () => {
   error.value = undefined
 }
 
+// A click, an event or a watcher, such as a request that failed: the table itself
+// is fine. A production build names them by number.
+const isFromHandler = (info: string) =>
+  /event handler|watcher callback|#runtime-[356]$/.test(info)
+
 onErrorCaptured((caught: unknown, _, info) => {
+  if (isFromHandler(info)) return
   const found = caught instanceof Error ? caught : new Error(String(caught))
   console.error("DataTable Error Boundary caught an error:", found, info)
   error.value = found

@@ -60,6 +60,8 @@ export const sveltePages: Record<string, string> = {
   "/examples/search-table": "/svelte/examples/search-table",
   "/examples/row-selection-table": "/svelte/examples/row-selection-table",
   "/examples/faceted-filter-table": "/svelte/examples/faceted-filter-table",
+  "/examples/advanced-table": "/svelte/examples/advanced-table",
+  "/examples/advanced-inline-table": "/svelte/examples/advanced-inline-table",
   "/examples/aside-table": "/svelte/examples/aside-table",
   "/examples/row-expansion-table": "/svelte/examples/row-expansion-table",
   "/examples/tree-table": "/svelte/examples/tree-table",

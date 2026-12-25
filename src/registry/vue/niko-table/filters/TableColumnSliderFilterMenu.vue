@@ -12,10 +12,12 @@ import type {
   SliderFilterEmits,
   SliderFilterProps,
 } from "../types"
+import { useTableFeature } from "../lib/use-table-feature"
 import TableColumnFilterTrigger from "./TableColumnFilterTrigger.vue"
 import TableColumnSliderFilterOptions from "./TableColumnSliderFilterOptions.vue"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
+useTableFeature()
 
 const props = defineProps<
   SliderFilterProps & { column: DataTableColumn<TData, TValue> }

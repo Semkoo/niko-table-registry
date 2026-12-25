@@ -10,8 +10,10 @@
   import DataTableColumnSortOptions from "#lib/components/niko-table/components/DataTableColumnSortOptions.svelte"
   import DataTableExportButton from "#lib/components/niko-table/components/DataTableExportButton.svelte"
   import DataTableFacetedFilter from "#lib/components/niko-table/components/DataTableFacetedFilter.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/DataTableFilterMenu.svelte"
   import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
   import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/DataTableSortMenu.svelte"
   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
   import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
@@ -404,6 +406,8 @@
             options={toOptions(STATUSES)}
             multiple
           />
+          <DataTableSortMenu />
+          <DataTableFilterMenu />
           <DataTableClearFilter />
         </DataTableToolbarSection>
         <DataGridToolbar class="justify-between gap-y-3">

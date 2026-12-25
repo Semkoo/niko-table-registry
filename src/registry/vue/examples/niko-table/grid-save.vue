@@ -68,8 +68,18 @@ const result = ref<{ message: string; hasFailed: boolean }>()
 async function save() {
   const sent = changes.getChangeSet()
   isSaving.value = true
-  // Your request goes here. This server refuses new rows without name or email.
-  await new Promise(resolve => setTimeout(resolve, 700))
+  try {
+    // Your request goes here. This server refuses new rows without name or email.
+    await new Promise(resolve => setTimeout(resolve, 700))
+  } catch {
+    result.value = {
+      hasFailed: true,
+      message: "Save failed. Your changes are still here.",
+    }
+    return
+  } finally {
+    isSaving.value = false
+  }
   const failedIds = sent.created
     .filter(row => !rawOf(row, "name").trim() || !rawOf(row, "email").trim())
     .map(row => row.id)
@@ -79,7 +89,6 @@ async function save() {
   ].filter(id => !failedIds.includes(id))
 
   changes.reconcile({ succeededIds, failedIds, sent })
-  isSaving.value = false
 
   const failed = failedIds.length
   result.value = {

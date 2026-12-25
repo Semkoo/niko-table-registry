@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  waitFor,
+} from "@testing-library/svelte"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -367,6 +373,8 @@ it("unpins a column from outside its header", async () => {
     await screen.findByRole("menuitem", { name: "Pin to Left" }),
   )
   expect(pinned()).toEqual(["id", "customer", "actions"])
+  // The closing menu lets go of the page a moment later.
+  await waitFor(() => expect(document.body.style.pointerEvents).toBe(""))
   await click("Reset pinning")
   expect(pinned()).toEqual(["id", "actions"])
 })

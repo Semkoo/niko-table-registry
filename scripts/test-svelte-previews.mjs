@@ -35,6 +35,7 @@ import {
 } from "./test-previews.mjs"
 import {
   exerciseFeatures,
+  exerciseFilters,
   exercisePopups,
   exerciseServer,
   rowsOf,
@@ -53,7 +54,9 @@ const FEATURES = {
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection", "export"],
-  faceted: ["paging", "sort", "search", "facet", "reset"],
+  faceted: ["paging", "sort", "search", "facet", "reset", "slider", "date"],
+  advanced: ["paging", "sort", "search", "slider", "sort-menu", "filter-menu"],
+  "advanced-inline": ["paging", "sort", "search", "slider", "inline"],
   aside: ["paging", "sort", "search", "aside"],
   "row-expansion": ["sort", "search", "expand"],
   "tree-table": ["sort", "search", "tree", "reset"],
@@ -193,6 +196,7 @@ async function visit(browser, url, path, viewport, script) {
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     await exerciseFeatures(page, stage, FEATURES[demo], script)
+    await exerciseFilters(page, stage, FEATURES[demo])
     await exerciseServer(page, stage, FEATURES[demo])
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)

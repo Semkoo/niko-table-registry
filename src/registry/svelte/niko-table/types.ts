@@ -407,6 +407,58 @@ export interface FacetedFilterProps extends FacetedOptionsProps {
   onValueChange?: (value: string[] | undefined) => void
 }
 
+export interface SliderFilterProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /**
+   * The slider's ends. Left out: `min` and `max`, then the column's
+   * `meta.range`, then the smallest and largest value in the rows.
+   */
+  range?: [number, number]
+  /** Only together with `max`. */
+  min?: number
+  /** Only together with `min`. */
+  max?: number
+  /** Left out: picked from the size of the range. */
+  step?: number
+  /** Such as "$" or "km". Left out: the column's `meta.unit`. */
+  unit?: string
+  /** The new range, or `undefined` when the filter is cleared. */
+  onValueChange?: (value: [number, number] | undefined) => void
+}
+
+export interface DateFilterProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /** Pick a first and a last day, in place of one day. */
+  multiple?: boolean
+}
+
+/** What the filter menu and the inline filter take. */
+export interface RuleEditorProps<TData> {
+  /** The rules, as `bind:filters`. Left out: read from the table. */
+  filters?: ExtendedColumnFilter<TData>[]
+  /** Off: offer only a column's `meta.options`, never values from the rows. */
+  autoOptions?: boolean
+  /** A column's `meta.showCounts` wins. Left out: on. */
+  showCounts?: boolean
+  /** Counts follow the other filters. `meta.dynamicCounts` wins. Left out: on. */
+  dynamicCounts?: boolean
+  /** Only offer values that rows passing the other filters have. Left out: on. */
+  limitToFilteredRows?: boolean
+  /** The only columns to take options from the rows for. */
+  includeColumns?: string[]
+  /** Columns not to take options from the rows for. */
+  excludeColumns?: string[]
+  /** At most this many options for a column. */
+  limitPerColumn?: number
+  /**
+   * For columns with `meta.options`: "preserve" (as they are), "augment" (add
+   * counts) or "replace" (values from the rows). `meta.mergeStrategy` wins.
+   */
+  mergeStrategy?: "preserve" | "augment" | "replace"
+}
+
 // ============================================================================
 // CONVENIENCE TYPE HELPERS
 // ============================================================================

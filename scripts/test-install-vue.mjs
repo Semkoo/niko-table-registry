@@ -123,6 +123,17 @@ function serveRegistry() {
   return new Promise(done => server.listen(0, "127.0.0.1", () => done(server)))
 }
 
+/** A port nothing uses, so the test never opens another project's server. */
+function freePort() {
+  const server = createServer()
+  return new Promise(done =>
+    server.listen(0, "localhost", () => {
+      const { port } = server.address()
+      server.close(() => done(port))
+    }),
+  )
+}
+
 async function waitFor(url) {
   for (let i = 0; i < 100; i++) {
     const page = await fetch(url).catch(() => undefined)
@@ -136,7 +147,7 @@ function expect(what, got, wanted) {
   if (got !== wanted) throw new Error(`${what}: got ${got}, wanted ${wanted}`)
 }
 
-async function testApp(name, dir, registry, port) {
+async function testApp(name, dir, registry) {
   const app = APPS[name]
   const say = text => console.log(`${name}: ${text}`)
   mkdirSync(join(dir, name))
@@ -182,6 +193,7 @@ async function testApp(name, dir, registry, port) {
     say(`${check.join(" ")} passed`)
   }
 
+  const port = await freePort()
   const [command, ...args] = app.serve(String(port))
   const server = spawn(command, args, {
     cwd,
@@ -234,7 +246,7 @@ async function main() {
   const registry = await serveRegistry()
   const url = `http://127.0.0.1:${registry.address().port}`
   const results = await Promise.allSettled(
-    names.map((name, i) => testApp(name, dir, url, 4391 + i)),
+    names.map(name => testApp(name, dir, url)),
   )
   registry.close()
   if (process.argv.includes("--keep")) console.log(`Apps are in ${dir}`)

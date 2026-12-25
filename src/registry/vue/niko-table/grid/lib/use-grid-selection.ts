@@ -106,16 +106,17 @@ export function useGridSelection<TRow extends GridRow>({
     })
   }
 
-  const selectedRowIds = () => {
-    const bounds = selectionBounds.value
+  const selectedRowIds = (bounds = selectionBounds.value) => {
     if (!bounds) return []
     return rows.value.slice(bounds.minRow, bounds.maxRow + 1).map(row => row.id)
   }
 
-  function fillSelectionWith(next: CellState<string>) {
-    const bounds = selectionBounds.value
+  function fillSelectionWith(
+    next: CellState<string>,
+    bounds = selectionBounds.value,
+  ) {
     if (!bounds) return
-    const rowIds = new Set(selectedRowIds())
+    const rowIds = new Set(selectedRowIds(bounds))
     const columns = columnIds.value.slice(
       bounds.minColIndex,
       bounds.maxColIndex + 1,
@@ -148,7 +149,8 @@ export function useGridSelection<TRow extends GridRow>({
     selectColumn,
     selectRow,
     fillSelectionWith,
-    clearSelection: () => fillSelectionWith(emptyCell()),
+    clearSelection: (bounds?: SelectionBounds) =>
+      fillSelectionWith(emptyCell(), bounds),
     deleteSelectedRows: () => grid.removeRows(selectedRowIds()),
     insertRowsAbove: () => insertRows("above"),
     insertRowsBelow: () => insertRows("below"),

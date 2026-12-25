@@ -414,3 +414,18 @@ it("warns about a column that is not there", async () => {
   expect(captured.table.getColumn("price")).toBeTruthy()
   warn.mockRestore()
 })
+
+it.each([
+  ["price", DataTableColumnSliderFilterMenu, [40, 60]],
+  ["day", DataTableColumnDateFilterMenu, [day + 4 * DAY, day + 6 * DAY]],
+])(
+  "%s filters before its menu opens, also in a header of your own",
+  async (id, menu, value) => {
+    const Mine = { render: () => h(menu) }
+    const { shown } = setup("", [{ id, value }], {
+      headers: { [id]: () => h(Mine) },
+    })
+    await nextTick()
+    expect(shown()).toBe("later")
+  },
+)

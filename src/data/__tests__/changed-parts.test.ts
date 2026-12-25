@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { changedParts, partsSince } from "../../../scripts/changed-parts.mjs"
 
@@ -40,6 +41,20 @@ it("knows each framework's own scripts and settings", () => {
     for (const file of own)
       expect(changedParts([file]), file).toEqual({ ...none, [name]: true })
 })
+
+it.each(["vue", "svelte"] as const)(
+  "runs the %s tests when a script they import changes",
+  name => {
+    const imported = files
+      .filter(file => new RegExp(`^scripts/test-(install-)?${name}`).test(file))
+      .flatMap(file => [
+        ...readFileSync(file, "utf8").matchAll(/from "\.\/([^"]+)"/g),
+      ])
+      .map(match => `scripts/${match[1]}`)
+    expect(imported).toContain("scripts/test-previews.mjs")
+    expect(imported.filter(file => !changedParts([file])[name])).toEqual([])
+  },
+)
 
 it.each(["vue", "svelte"])(
   "counts a new %s page, with its sidebar and changelog lines, as its own",

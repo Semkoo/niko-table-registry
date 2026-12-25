@@ -28,12 +28,12 @@ const columns: DataTableColumns<Product> = [
 | Setting             | What it does                                                                                                                                                                                 |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                     |
-| `placeholder`       | Placeholder text for the column's filter input. Coming: nothing reads it yet.                                                                                                                |
-| `description`       | Help text inside the column's slider filter. Coming: nothing reads it yet.                                                                                                                   |
-| `icon`              | An icon component for the column, in lists of columns. Coming: nothing reads it yet.                                                                                                         |
-| `unit`              | Shown with numbers in filters, such as `"$"`. Coming: nothing reads it yet.                                                                                                                  |
+| `placeholder`       | Placeholder text for the column's filter input.                                                                                                                                              |
+| `description`       | Help text inside the column's slider filter.                                                                                                                                                 |
+| `icon`              | An icon component for the column, in lists of columns.                                                                                                                                       |
+| `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                                                |
 | `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                               |
-| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows. Coming: nothing reads it yet.                                                                               |
+| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                                                             |
 | `options`           | The values to pick from in a filter, as [`Option`](#types)s.                                                                                                                                 |
 | `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                     |
 | `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                        |
@@ -227,6 +227,30 @@ Column widths that this browser remembers, also for other tabs with the same tab
 
 It comes with `data-table-column-sizing-persistence`.
 
+## useFilterRules
+
+The rules of a filter menu, for a menu with your own look. Set `current`, and the table is filtered at once. Rules that have no value yet are skipped.
+
+```svelte
+<script lang="ts">
+  import { useFilterRules } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+
+  let { filters = $bindable() }: { filters?: ExtendedColumnFilter<User>[] } =
+    $props()
+
+  const { table } = useDataTable<User>()
+  const rules = useFilterRules<User>(
+    () => table,
+    () => filters,
+    next => (filters = next),
+  )
+
+  const removeLast = () => (rules.current = rules.current.slice(0, -1))
+</script>
+```
+
+To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.svelte.ts`.
+
 ## useKeyboardShortcuts
 
 Keys for the whole page. They do nothing while someone types in a field or is in a menu.
@@ -329,6 +353,8 @@ You rarely need these, but you will meet them in the source:
 
 - **`useTableState`** keeps one part of the table's state, bound or not.
 - **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
+- **`useSliderFilter`** works out a slider filter's ends and its range, and sets it.
+- **`useRuleEditor`** reaches the rules of the filter menu or inline filter around a piece. It throws outside one.
 - **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
 - **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
 - **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
@@ -370,7 +396,7 @@ const columns = [
 
 It is in `lib/data-table-features.ts`.
 
-For props of a wrapper of your own, `types.js` has `TablePaginationProps`, `TableSearchFilterProps`, `TableClearFilterProps`, `TableViewMenuProps`, `FacetedFilterProps` and `TriggerSnippet`, the type of a `trigger` snippet.
+For props of a wrapper of your own, `types.js` has `TablePaginationProps`, `TableSearchFilterProps`, `TableClearFilterProps`, `TableViewMenuProps`, `FacetedFilterProps`, `SliderFilterProps`, `DateFilterProps`, `RuleEditorProps` and `TriggerSnippet`, the type of a `trigger` snippet.
 
 ## Make your bundle smaller
 
