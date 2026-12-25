@@ -1,0 +1,115 @@
+---
+title: Row Menu Table for Svelte
+description: "One row menu for a shadcn-svelte data table, for both the button in the row and right-click. Write the actions once. Live Svelte 5 example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Write the actions of a row once. The same menu opens from the "…" button and on right-click. The Svelte version is **experimental**.
+
+<SveltePreview demo="row-context-menu" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json button" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## One piece per action
+
+`useDataTableRow()` gives the row, and the `RowMenu*` pieces become whichever menu they are in:
+
+```svelte title="ViewProfileItem.svelte"
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import type { Player } from "./players.js"
+
+  let { onSelect }: { onSelect?: (player: Player) => void } = $props()
+
+  const player = useDataTableRow<Player>()
+</script>
+
+<RowMenuItem onSelect={() => onSelect?.(player.current)}>View profile</RowMenuItem>
+```
+
+Read `player.current` where you use it: it follows new data. `RemovePlayerItem.svelte` is the same, with `variant="destructive"`.
+
+## Put them together once
+
+In a snippet, before the table:
+
+```svelte
+{#snippet rowMenu()}
+  <ViewProfileItem onSelect={view} />
+  <RowMenuSeparator />
+  {#if canRemove}<RemovePlayerItem onSelect={remove} />{/if}
+{/snippet}
+```
+
+Leave out an action that the person may not take, with `{#if}`. It is then gone from every menu.
+
+## On right-click
+
+```svelte
+<DataTableBody>
+  <DataTableRowContextMenuSlot>
+    {@render rowMenu()}
+  </DataTableRowContextMenuSlot>
+</DataTableBody>
+```
+
+On a phone, hold a finger on the row.
+
+## Behind a button
+
+```svelte
+{#snippet actionsCell({ row })}
+  <DropdownMenu>
+    <DropdownMenuTrigger>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          variant="ghost"
+          size="icon"
+          aria-label={`Open actions for ${row.original.name}`}
+        >
+          <Ellipsis />
+        </Button>
+      {/snippet}
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      <DataTableRowMenuScope row={row.original} surface="dropdown">
+        {@render rowMenu()}
+      </DataTableRowMenuScope>
+    </DropdownMenuContent>
+  </DropdownMenu>
+{/snippet}
+```
+
+Keep this button. A right-click menu alone cannot be reached with a keyboard on every system, and people do not see that it is there.
+
+## Rows without a menu
+
+```svelte
+<DataTableRowContextMenuSlot enabledFor={(player: Player) => !player.isLocked}>
+```
+
+The other rows get the browser's own menu.
+
+## On a card
+
+The same menu works outside a table:
+
+```svelte
+<DataTableRowContextMenu row={player}>
+  <ContextMenuTrigger><PlayerCard {player} /></ContextMenuTrigger>
+  <ContextMenuContent>{@render rowMenu()}</ContextMenuContent>
+</DataTableRowContextMenu>
+```
+
+## Next steps
+
+- [Edit a row in place](/svelte/examples/inline-edit-table)
+- [Rows that open to show more](/svelte/examples/row-expansion-table)

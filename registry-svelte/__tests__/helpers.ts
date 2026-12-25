@@ -1,5 +1,6 @@
 import { fireEvent } from "@testing-library/svelte"
 import { expect, vi } from "vitest"
+import type { DataTableContext } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
 import type {
   DataTableColumns,
   DataTableInstance,
@@ -23,6 +24,23 @@ export const columns: DataTableColumns<Person> = [
 export const captured: { table: DataTableInstance<Person> } = {
   table: undefined as never,
 }
+
+/** `RootApi.svelte` puts what the last table's hooks give here. */
+export const rootApi = {} as Pick<
+  DataTableContext<Person>,
+  | "flashRows"
+  | "flashCells"
+  | "scrollRowIntoView"
+  | "registerRowScroller"
+  | "toggleRowSelection"
+>
+
+export const rowOf = (container: Element, id: string) =>
+  container.querySelector<HTMLElement>(`tr[data-row-id="${id}"]`)!
+
+/** With one space where the source has a line break. */
+export const textOf = (element: Element) =>
+  element.textContent!.replace(/\s+/g, " ").trim()
 
 /** The text of each body row's first cell. */
 export const firstCells = (container: Element) =>
@@ -72,4 +90,26 @@ export async function expectFocusOnPress(button: HTMLElement) {
   expect(document.activeElement).toBe(button)
   // Safari would take the focus away again.
   expect(wentOn).toBe(false)
+}
+
+/** The rows whose `<tr>` changes from now on. */
+export function watchRows() {
+  const seen = new Set<string>()
+  const note = (records: MutationRecord[]) => {
+    for (const { target } of records) {
+      const row = (target as Element).closest?.<HTMLElement>("tr[data-row-id]")
+      if (row) seen.add(row.dataset.rowId!)
+    }
+  }
+  const observer = new MutationObserver(note)
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+  })
+  return () => {
+    note(observer.takeRecords())
+    return [...seen]
+  }
 }

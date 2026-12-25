@@ -1,9 +1,7 @@
-import { vueBlocks } from "./vue-blocks"
-
-/** The docs' three frameworks. The address decides which one a page is for. */
-const REACT_HOME = "/getting-started/introduction"
-const VUE_HOME = "/vue"
-const SVELTE_HOME = "/svelte"
+/** Which pages are about the same thing. `framework-switch.ts` reads the lists. */
+export const REACT_HOME = "/getting-started/introduction"
+export const VUE_HOME = "/vue"
+export const SVELTE_HOME = "/svelte"
 
 /** React page to the Vue page about the same thing. */
 export const vuePages: Record<string, string> = {
@@ -63,39 +61,10 @@ export const sveltePages: Record<string, string> = {
   "/examples/row-selection-table": "/svelte/examples/row-selection-table",
   "/examples/faceted-filter-table": "/svelte/examples/faceted-filter-table",
   "/examples/aside-table": "/svelte/examples/aside-table",
-}
-
-/** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */
-const VUE_BLOCKS = "/vue/blocks"
-const vueTwins: Record<string, string> = {
-  ...vuePages,
-  "/blocks": VUE_BLOCKS,
-  ...Object.fromEntries(
-    vueBlocks.map(({ name }) => [`/blocks/${name}`, `${VUE_BLOCKS}/${name}`]),
-  ),
-}
-
-export type Framework = "react" | "vue" | "svelte"
-
-export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
-export const isSveltePage = (path: string) => /^\/svelte(\/|$)/.test(path)
-export const frameworkOf = (path: string): Framework =>
-  isVuePage(path) ? "vue" : isSveltePage(path) ? "svelte" : "react"
-
-/** Where the React | Vue | Svelte switch goes from a page. */
-export function counterpart(path: string): Record<Framework, string> {
-  const own = frameworkOf(path)
-  const maps = { vue: vueTwins, svelte: sveltePages }
-  const react =
-    own === "react"
-      ? path
-      : Object.keys(maps[own]).find(key => maps[own][key] === path)
-  // A block Vue does not have yet leads to the ones it has.
-  const vueHome = react?.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
-  return {
-    react: react ?? REACT_HOME,
-    vue: (react && vueTwins[react]) ?? vueHome,
-    svelte: (react && sveltePages[react]) ?? SVELTE_HOME,
-    [own]: path,
-  }
+  "/examples/row-expansion-table": "/svelte/examples/row-expansion-table",
+  "/examples/tree-table": "/svelte/examples/tree-table",
+  "/examples/grouping-table": "/svelte/examples/grouping-table",
+  "/examples/row-context-menu-table": "/svelte/examples/row-context-menu-table",
+  "/examples/inline-edit-table": "/svelte/examples/inline-edit-table",
+  "/examples/infinite-scroll-table": "/svelte/examples/infinite-scroll-table",
 }

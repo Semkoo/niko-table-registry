@@ -10,6 +10,8 @@
   } from "../lib/use-body-scroll.svelte.js"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
   import DataTableBodyRow from "./DataTableBodyRow.svelte"
+  import DataTableExpandedRow from "./DataTableExpandedRow.svelte"
+  import DataTableGroupedRow from "./DataTableGroupedRow.svelte"
 
   let {
     class: className,
@@ -27,7 +29,7 @@
     cellClass?: (row: TData, columnId: string) => string | undefined
     /** A click on a row, not on a button, link or field in it. */
     onRowClick?: (row: TData, event: MouseEvent) => void
-    /** The other rows: empty, loading. */
+    /** The other rows (empty, loading), grouped rows and the row menu. */
     children?: Snippet
   } = $props()
 
@@ -52,13 +54,18 @@
 
 <TableBody class={className} onclick={onRowClick && handleClick}>
   {#each rows as row, index (row.id)}
-    <DataTableBodyRow
-      {row}
-      displayIndex={index}
-      isClickable={!!onRowClick}
-      class={rowClass?.(row.original)}
-      {cellClass}
-    />
+    {#if context.groupedRows && row.getIsGrouped?.()}
+      <DataTableGroupedRow {row} displayIndex={index} />
+    {:else}
+      <DataTableBodyRow
+        {row}
+        displayIndex={index}
+        isClickable={!!onRowClick}
+        class={rowClass?.(row.original)}
+        {cellClass}
+      />
+      {#if row.getIsExpanded?.()}<DataTableExpandedRow {row} />{/if}
+    {/if}
   {/each}
   {@render children?.()}
 </TableBody>

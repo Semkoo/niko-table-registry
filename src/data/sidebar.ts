@@ -314,6 +314,15 @@ export const sidebar = [
       { label: "Row Selection", slug: "svelte/examples/row-selection-table" },
       { label: "Faceted Filter", slug: "svelte/examples/faceted-filter-table" },
       { label: "Aside Table", slug: "svelte/examples/aside-table" },
+      { label: "Row Expansion", slug: "svelte/examples/row-expansion-table" },
+      { label: "Tree Table", slug: "svelte/examples/tree-table" },
+      { label: "Grouping", slug: "svelte/examples/grouping-table" },
+      { label: "Row Menu", slug: "svelte/examples/row-context-menu-table" },
+      { label: "Inline Edit", slug: "svelte/examples/inline-edit-table" },
+      {
+        label: "Infinite Scroll",
+        slug: "svelte/examples/infinite-scroll-table",
+      },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

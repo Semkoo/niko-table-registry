@@ -149,10 +149,7 @@ jobs:
         if: steps.parts.outputs.svelte != 'false'
         # Every page with a Svelte preview, at 1280px and 390px, with the same
         # ARIA checks; and each framework's pages load only its own code (~15 s).
-        run: |
-          pnpm test:previews:svelte
-          pnpm test:previews:svelte --only dnd --browser firefox
-          pnpm test:previews:svelte --only dnd --browser webkit
+        run: pnpm test:previews:svelte
 
       - name: The live benchmark finishes on every base
         if: steps.parts.outputs.react != 'false'

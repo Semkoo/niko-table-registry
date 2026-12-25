@@ -1,6 +1,6 @@
 ---
 title: Niko Table for Svelte
-description: "Data table components for Svelte 5 and shadcn-svelte, built on TanStack Table: sorting, search, filters, pages and row selection, as code you own."
+description: "Data table components for Svelte 5 and shadcn-svelte, built on TanStack Table: search, filters, groups, trees and row menus, as code you own."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -24,13 +24,16 @@ Niko Table for Svelte is a set of data table components for [shadcn-svelte](http
 - [Row selection](/svelte/examples/row-selection-table), with a bar for actions and CSV export
 - [A panel beside the table](/svelte/examples/aside-table)
 - [Your own cells and headers](/svelte/examples/simple-table#format-a-cell), as snippets
+- Rows that [open to show more](/svelte/examples/row-expansion-table), [a tree](/svelte/examples/tree-table) and [groups with totals](/svelte/examples/grouping-table)
+- [One menu for each row](/svelte/examples/row-context-menu-table), behind a button and on right-click
+- [Editing in place](/svelte/examples/inline-edit-table) and [loading more on scroll](/svelte/examples/infinite-scroll-table)
 - [Loading and empty states](/svelte/examples/simple-table#loading-and-empty-states)
 
 It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
 
 ## What is missing
 
-- Number, date and rule filters, row menus, drag and drop, very long tables, Niko Grid and blocks are not here yet.
+- Number, date and rule filters, drag and drop, very long tables, Niko Grid and blocks are not here yet.
 - The [agent skills](/getting-started/skills) and [Ask AI](/ask) know the React version only.
 
 ## How it works

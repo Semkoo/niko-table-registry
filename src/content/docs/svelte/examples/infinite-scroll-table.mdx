@@ -1,0 +1,73 @@
+---
+title: Infinite Scroll Table for Svelte
+description: "Load more rows while people scroll a shadcn-svelte data table, with a loading row and one request at a time. Live Svelte example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+More rows load when you scroll near the end. The Svelte version is **experimental**.
+
+<SveltePreview demo="infinite-scroll-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Load more at the end
+
+```svelte
+<DataTable height={500}>
+  <DataTableHeader />
+  <DataTableBody scrollThreshold={200} onScrolledBottom={loadMore}>
+    <DataTableSkeleton rows={10} />
+    <DataTableLoadingMore {isFetching} />
+  </DataTableBody>
+</DataTable>
+```
+
+- **`height`** is needed. Without it, there is nothing to scroll and nothing loads.
+- **`scrollThreshold`** is how near the end it starts, in pixels.
+- **`DataTableSkeleton`** shows while the root has `isLoading`, so for the first page only.
+
+## One request at a time
+
+`onScrolledBottom` can come many times. Ignore it while a page is on its way:
+
+```ts
+let products = $state.raw<Product[]>([])
+let isFetching = $state(false)
+let hasMore = $state(true)
+
+async function loadMore() {
+  if (isFetching || !hasMore) return
+  isFetching = true
+  try {
+    const response = await fetch(`/api/products?offset=${products.length}`)
+    if (!response.ok) throw new Error(`Products: ${response.status}`)
+    const page: Product[] = await response.json()
+    products = [...products, ...page]
+    hasMore = page.length > 0
+  } finally {
+    isFetching = false
+  }
+}
+onMount(() => void loadMore())
+```
+
+## Open a row
+
+An `expand` column and the `expandedRow` snippet, as in [row expansion](/svelte/examples/row-expansion-table). Open rows stay open while more load.
+
+## Good to know
+
+- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
+- **Sorting sees loaded rows only.**
+- **Every loaded row is in the page.** After some thousands, scrolling gets slower.
+
+## Next steps
+
+- [Loading and empty states](/svelte/examples/simple-table#loading-and-empty-states)
+- [Rows that open to show more](/svelte/examples/row-expansion-table)
