@@ -122,6 +122,38 @@ it("server output has pinned columns", async () => {
   expect(html).toContain("width:80px")
 })
 
+it("server output knows no saved widths, and the browser puts them in", async () => {
+  localStorage.setItem("ssr", JSON.stringify({ age: 200 }))
+  const { html, after } = await server.hydrated(
+    "./fixtures/SavedSizes.svelte",
+    {
+      storageKey: "ssr",
+      withAutoFit: true,
+    },
+  )
+  localStorage.clear()
+  const ages = (text: string) =>
+    [...text.matchAll(/<td[^>]*data-col-id="age"[^>]*>/g)].map(
+      ([td]) => /(?<![-\w])width: ?(\w+)/.exec(td)?.[1],
+    )
+  expect(ages(html)).toEqual(["80px", "80px", "80px"])
+  expect(ages(after)).toEqual(["200px", "200px", "200px"])
+})
+
+it.each(["buttons", "actions"])(
+  "server output has the header %s that pin and group",
+  async draw => {
+    const { html } = await server.hydrated("./fixtures/HeaderMenus.svelte", {
+      draw,
+      data: people(2),
+      columns,
+    })
+    expect(html).toContain(
+      draw === "buttons" ? "Group column" : "Column Actions",
+    )
+  },
+)
+
 const examples = import.meta.glob(
   "../../src/registry/svelte/examples/niko-table/*.svelte",
 )

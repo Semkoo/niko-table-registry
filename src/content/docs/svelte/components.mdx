@@ -14,21 +14,26 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 
 Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/<name>.json`. Every item brings `data-table-core`.
 
-| Name                               | What it does                                                          |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `data-table`                       | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
-| `data-table-core`                  | Header, body, empty and loading states, types. Comes with every item. |
-| `data-table-pagination`            | Page size, page number, next and previous.                            |
-| `data-table-search-filter`         | A search box over every column.                                       |
-| `data-table-view-menu`             | A menu to show and hide columns.                                      |
-| `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
-| `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
-| `data-table-selection-bar`         | Says how many rows are selected.                                      |
-| `data-table-export-button`         | Download the rows as a CSV file.                                      |
-| `data-table-aside`                 | A panel beside the table.                                             |
-| `data-table-column-sort`           | Sort from a column's header.                                          |
-| `data-table-column-hide`           | Hide a column from its header.                                        |
-| `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
+| Name                                   | What it does                                                          |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `data-table`                           | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
+| `data-table-core`                      | Header, body, empty and loading states, types. Comes with every item. |
+| `data-table-pagination`                | Page size, page number, next and previous.                            |
+| `data-table-search-filter`             | A search box over every column.                                       |
+| `data-table-view-menu`                 | A menu to show and hide columns.                                      |
+| `data-table-faceted-filter`            | Filter a column by picking from its values.                           |
+| `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
+| `data-table-selection-bar`             | Says how many rows are selected.                                      |
+| `data-table-export-button`             | Download the rows as a CSV file.                                      |
+| `data-table-aside`                     | A panel beside the table.                                             |
+| `data-table-column-sort`               | Sort from a column's header.                                          |
+| `data-table-column-hide`               | Hide a column from its header.                                        |
+| `data-table-column-pin`                | Pin a column to the left or right from its header.                    |
+| `data-table-column-group`              | Group the rows by a column, from its header.                          |
+| `data-table-column-resize`             | Change column widths by dragging or with the keyboard.                |
+| `data-table-column-auto-fit`           | Shares the width left over between the columns.                       |
+| `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
+| `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -318,7 +323,7 @@ Draw them in snippets of `DataTableRoot`, named after the column's id:
 ### Pieces for a header
 
 - **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
-- **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted or filtered, or when you say so with `isActive`. Put the `*Options` pieces in it:
+- **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted, pinned or filtered, or when you say so with `isActive`. Put the `*Options` pieces in it:
 
 ```svelte
 {#snippet header()}
@@ -333,7 +338,7 @@ Draw them in snippets of `DataTableRoot`, named after the column's id:
 {/snippet}
 ```
 
-Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `withSeparator={false}`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `withSeparator={false}`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions` and `DataTableColumnFacetedFilterOptions`.
 
 For a filter of your own in a header:
 
@@ -356,13 +361,28 @@ For a filter of your own in a header:
 
 `DataTableColumnHideMenu` and `DataTableColumnHideOptions` hide their column. Neither shows on a column with `enableHiding: false`. Add a [view menu](#datatableviewmenu), so people can bring the column back.
 
+### Pinning
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-pin.json" />
+
+`DataTableColumnPinMenu` is a button that pins its column to the left or right. `DataTableColumnPinOptions` are the same choices for `DataTableColumnActions`. Neither shows on a column with `enablePinning: false`. Give pinned columns a `size`. See the [pinning example](/svelte/examples/column-pinning-table).
+
+### Grouping
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-group.json" />
+
+`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](#groups) in the body, so each group gets a row.
+
 ### Resizing
 
-`config={{ enableColumnResizing: true }}` on the root lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
 
-- **One column fills** the space the others leave. Choose it with [`meta.flex`](/svelte/api#column-settings).
+- **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/api#column-settings).
 - **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
-- **The widths** are in `bind:columnSizing`.
+- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/api#usecolumnsizingpersistence).
+
+See the [resizing example](/svelte/examples/column-resize-table).
 
 ## Toolbar
 

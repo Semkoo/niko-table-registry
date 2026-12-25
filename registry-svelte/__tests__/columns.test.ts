@@ -1,12 +1,19 @@
-import { fireEvent, render } from "@testing-library/svelte"
-import type { ColumnSizingState } from "@tanstack/svelte-table"
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte"
+import userEvent from "@testing-library/user-event"
+import type {
+  ColumnPinningState,
+  ColumnSizingState,
+  GroupingState,
+} from "@tanstack/svelte-table"
 import { tick } from "svelte"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+import HeaderMenus from "./fixtures/HeaderMenus.svelte"
+import SavedSizes from "./fixtures/SavedSizes.svelte"
 import Sized from "./fixtures/Sized.svelte"
 import Table from "./fixtures/Table.svelte"
-import { columns, people, type Person } from "./helpers"
-import { box } from "./state.svelte"
+import { captured, columns, people, type Person } from "./helpers"
+import { box, rawBox } from "./state.svelte"
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -19,6 +26,23 @@ const cellOf = (container: Element, id: string) =>
   container.querySelector<HTMLElement>(`tbody [data-col-id="${id}"]`)!
 const tableStyle = (container: Element) =>
   container.querySelector("table")!.style
+const idsOf = (container: Element) =>
+  [...container.querySelectorAll("tbody tr:first-child td")].map(cell =>
+    cell.getAttribute("data-col-id"),
+  )
+const items = () =>
+  screen.queryAllByRole("menuitem").map(item => item.textContent!.trim())
+/** Opens a menu by keyboard and says what is in it. */
+async function open(name: string, column = 0) {
+  screen.getAllByRole("button", { name })[column]!.focus()
+  await userEvent.keyboard("{Enter}")
+  await screen.findByRole("menu")
+  return items()
+}
+async function choose(name: string) {
+  await userEvent.click(screen.getByRole("menuitem", { name }))
+  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+}
 
 it("leaves a column's width to its content, unless it sets a size", () => {
   const { getAllByRole } = render(Table, {
@@ -33,6 +57,136 @@ it("leaves a column's width to its content, unless it sets a size", () => {
   ])
 })
 
+describe("pinning", () => {
+  const sized: DataTableColumns<Person> = [
+    { id: "select", size: 40, cell: () => "" },
+    { accessorKey: "name", header: "Name", size: 100 },
+    { accessorKey: "age", header: "Age", size: 80 },
+    { id: "actions", size: 60, cell: () => "" },
+  ]
+  const mountPinned = (start: ColumnPinningState, from = sized) => {
+    const pinning = rawBox(start)
+    const view = render(HeaderMenus, {
+      data: people(2),
+      columns: from,
+      pinning,
+    })
+    return { ...view, pinning }
+  }
+
+  it("moves a pinned column to its side and keeps it there", async () => {
+    const { container, pinning } = mountPinned({ start: ["age"], end: [] })
+    expect(idsOf(container)).toEqual(["age", "select", "name", "actions"])
+    const age = cellOf(container, "age")
+    expect(age.style.position).toBe("sticky")
+    expect(age.style.left).toBe("0px")
+    expect(age.style.width).toBe("80px")
+    expect(headerOf(container, "age").style.zIndex).toBe("20")
+    expect(cellOf(container, "actions").style.position).toBe("")
+
+    captured.table.getColumn("actions")!.pin("end")
+    captured.table.getColumn("age")!.pin(false)
+    await tick()
+    expect(pinning.value).toEqual({ start: [], end: ["actions"] })
+    expect(cellOf(container, "age").style.position).toBe("")
+    expect(cellOf(container, "actions").style.right).toBe("0px")
+  })
+
+  it("takes the checkbox column along with the first column", async () => {
+    const { container, pinning } = mountPinned({ start: ["name"], end: [] })
+    expect(idsOf(container)).toEqual(["select", "name", "age", "actions"])
+    expect(cellOf(container, "name").style.left).toBe("40px")
+    expect(pinning.value.start).toEqual(["name"])
+    pinning.value = { start: [], end: ["name"] }
+    await tick()
+    expect(idsOf(container)).toEqual(["age", "actions", "select", "name"])
+  })
+
+  it("does not stick a header over several columns", () => {
+    const { container } = mountPinned({ start: ["name"], end: [] }, [
+      { id: "who", header: "Who", columns },
+    ])
+    expect(headerOf(container, "who").style.position).toBe("")
+    expect(headerOf(container, "name").style.position).toBe("sticky")
+  })
+
+  it("is chosen in the header, and the button shows it", async () => {
+    const pinning = rawBox<ColumnPinningState>({ start: [], end: [] })
+    const { container } = render(HeaderMenus, {
+      data: people(1),
+      draw: "buttons",
+      pinning,
+      columns: [
+        // Its id is `name_length`.
+        { accessorKey: "name.length", enableGrouping: false },
+        { accessorKey: "age", enablePinning: false, enableGrouping: false },
+      ],
+    })
+    expect(headerOf(container, "age").querySelector("button")).toBeNull()
+    const button = screen.getByRole("button", { name: "Pin column" })
+    expect(button.className).toContain("opacity-0")
+    expect(await open("Pin column")).toEqual(["Pin to Left", "Pin to Right"])
+    await choose("Pin to Right")
+    expect(pinning.value).toEqual({ start: [], end: ["name_length"] })
+    expect(button.className).toContain("text-primary")
+    // For whoever goes on with the keyboard.
+    expect(document.activeElement).toBe(button)
+
+    expect(await open("Pin column")).toEqual([
+      "Pin to Left",
+      "Pin to Right",
+      "Unpin",
+    ])
+    const isOn = (name: string) =>
+      !!screen.getByRole("menuitem", { name }).querySelector("svg.lucide-check")
+    expect([isOn("Pin to Left"), isOn("Pin to Right")]).toEqual([false, true])
+    await choose("Unpin")
+    expect(pinning.value.end).toEqual([])
+    expect(button.className).not.toContain("text-primary")
+  })
+})
+
+describe("grouping from a header", () => {
+  const four = people(4).map((person, i) => ({ ...person, name: `N${i % 2}` }))
+  const mountGroups = (draw: "buttons" | "actions") => {
+    const grouping = rawBox<GroupingState>([])
+    const view = render(HeaderMenus, {
+      data: four,
+      draw,
+      grouping,
+      columns: [
+        { accessorKey: "name", enablePinning: false },
+        { accessorKey: "age", enablePinning: false, enableGrouping: false },
+      ],
+    })
+    return { ...view, grouping }
+  }
+
+  it("groups by a column, and stops", async () => {
+    const { container, grouping } = mountGroups("buttons")
+    expect(headerOf(container, "age").querySelector("button")).toBeNull()
+    expect(await open("Group column")).toEqual(["Group by"])
+    await choose("Group by")
+    expect(grouping.value).toEqual(["name"])
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(2)
+    const button = screen.getByRole("button", { name: "Group column" })
+    expect(button.className).toContain("text-primary")
+
+    expect(await open("Group column")).toEqual(["Stop grouping by"])
+    await choose("Stop grouping by")
+    expect(grouping.value).toEqual([])
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(4)
+  })
+
+  it("turns grouping on from a menu nobody has opened yet", async () => {
+    const { container, grouping } = mountGroups("actions")
+    expect(await open("Column Actions")).toEqual(["Group by"])
+    await choose("Group by")
+    expect(grouping.value).toEqual(["name"])
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(2)
+  })
+})
+
 describe("resizing", () => {
   const sized: DataTableColumns<Person> = [
     { accessorKey: "name", header: "Name", size: 100 },
@@ -42,12 +196,14 @@ describe("resizing", () => {
   const mountSized = (
     from: DataTableColumns<Person> = sized,
     start: ColumnSizingState = {},
-    withTitles = false,
+    props: { withTitles?: boolean; withAutoFit?: boolean } = {},
   ) => {
     const sizing = box(start)
+    const onSizes = vi.fn()
     return {
-      ...render(Sized, { columns: from, sizing, withTitles }),
+      ...render(Sized, { columns: from, sizing, onSizes, ...props }),
       sizing,
+      onSizes,
     }
   }
   const handleOf = (container: Element, id: string) =>
@@ -260,11 +416,213 @@ describe("resizing", () => {
         { accessorKey: "age", size: 50, meta: { label: "Years" } },
       ],
       {},
-      true,
+      { withTitles: true },
     )
     await tick()
     // 5 letters of 20px, 28px around them and 24px for the sort button.
     expect(headerOf(container, "age").style.width).toBe("152px")
     expect(headerOf(container, "age").className).toContain("truncate")
+  })
+
+  describe("auto-fit", () => {
+    let resize: (width: number) => Promise<void>
+    beforeEach(() => {
+      const callbacks = new Set<() => void>()
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          callback: () => void
+          constructor(callback: () => void) {
+            this.callback = callback
+          }
+          observe() {
+            callbacks.add(this.callback)
+          }
+          unobserve() {}
+          disconnect() {
+            callbacks.delete(this.callback)
+          }
+        },
+      )
+      resize = async width => {
+        vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+          width,
+        )
+        callbacks.forEach(callback => callback())
+        await tick()
+      }
+    })
+
+    it("shares the width that is left, until someone resizes", async () => {
+      const { container, sizing, onSizes } = mountSized(
+        sized,
+        {},
+        { withAutoFit: true },
+      )
+      expect(sizing.value).toEqual({})
+      // `age` stops at its most, so `name` gets the rest.
+      await resize(800)
+      expect(sizing.value).toEqual({ name: 539, age: 200 })
+      // At once, not in steps that each draw the table.
+      expect(onSizes).toHaveBeenCalledTimes(1)
+      await resize(900)
+      expect(sizing.value).toEqual({ name: 639, age: 200 })
+      await fireEvent.keyDown(handleOf(container, "name"), {
+        key: "ArrowLeft",
+        shiftKey: true,
+      })
+      await resize(1000)
+      expect(sizing.value).toEqual({ name: 599, age: 200 })
+    })
+
+    it("never makes the table wider than its box", async () => {
+      const many = Array.from({ length: 7 }, (_, i) => ({
+        id: `c${i}`,
+        size: 100,
+        cell: () => i,
+      }))
+      const { sizing } = mountSized(many, {}, { withAutoFit: true })
+      await resize(704)
+      const widths = Object.values(sizing.value)
+      const total = widths.reduce((sum, width) => sum + width, 0)
+      expect(total).toBeGreaterThanOrEqual(703)
+      expect(total).toBeLessThanOrEqual(704)
+    })
+
+    it("leaves widths that are already there", async () => {
+      const { sizing } = mountSized(sized, { name: 120 }, { withAutoFit: true })
+      await resize(800)
+      expect(sizing.value).toEqual({ name: 120 })
+    })
+
+    it("shares again when a column is hidden", async () => {
+      const { sizing } = mountSized(sized, {}, { withAutoFit: true })
+      await resize(800)
+      captured.table.getColumn("age")!.toggleVisibility(false)
+      await tick()
+      expect(sizing.value.name).toBe(740)
+    })
+
+    it("leaves widths that this browser has saved", async () => {
+      localStorage.setItem("fit", JSON.stringify({ name: 120 }))
+      const { container } = render(SavedSizes, {
+        storageKey: "fit",
+        withAutoFit: true,
+      })
+      await resize(800)
+      expect(cellOf(container, "name").style.width).toBe("120px")
+      expect(localStorage.getItem("fit")).toBe(JSON.stringify({ name: 120 }))
+      localStorage.clear()
+    })
+  })
+
+  describe("saved widths", () => {
+    const KEY = "test-widths"
+    afterEach(() => {
+      vi.restoreAllMocks()
+      localStorage.clear()
+    })
+    const mountSaved = async (storageKey = KEY) => {
+      const view = render(SavedSizes, { storageKey })
+      await tick()
+      return view
+    }
+    const stored = (key = KEY) =>
+      JSON.parse(localStorage.getItem(key) ?? "null")
+    const press = (container: Element, key = "ArrowRight") =>
+      fireEvent.keyDown(handleOf(container, "age"), { key })
+    const widthOf = (container: Element, id = "age") =>
+      cellOf(container, id).style.width
+    /** What another tab did, as the browser tells it. */
+    const fromOtherTab = async (
+      key: string | null,
+      newValue: string | null,
+    ) => {
+      if (key && newValue !== null) localStorage.setItem(key, newValue)
+      else localStorage.clear()
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key,
+          newValue,
+          storageArea: localStorage,
+        }),
+      )
+      await tick()
+    }
+
+    it("come back, are saved at once, and can be reset", async () => {
+      localStorage.setItem(KEY, JSON.stringify({ age: 150, name_length: 90 }))
+      const { container } = await mountSaved()
+      expect(widthOf(container)).toBe("150px")
+      expect(widthOf(container, "name_length")).toBe("90px")
+      void press(container)
+      expect(stored()).toEqual({ age: 158, name_length: 90 })
+      await tick()
+      await fireEvent.click(screen.getByText("Reset widths"))
+      expect(stored()).toEqual({})
+      expect(widthOf(container)).toBe("80px")
+    })
+
+    it("save nothing until someone resizes", async () => {
+      await mountSaved()
+      expect(localStorage.length).toBe(0)
+    })
+
+    it("follow another tab, and ignore what is not a width", async () => {
+      localStorage.setItem(KEY, "{not json")
+      const { container } = await mountSaved()
+      expect(widthOf(container)).toBe("80px")
+      await fromOtherTab("something-else", JSON.stringify({ age: 111 }))
+      expect(widthOf(container)).toBe("80px")
+      await fromOtherTab(
+        KEY,
+        JSON.stringify({ age: 130, name: "wide", name_length: -4 }),
+      )
+      expect(widthOf(container)).toBe("130px")
+      expect(widthOf(container, "name_length")).toBe("60px")
+      expect(widthOf(container, "name")).toBe("")
+      // It cleared everything: the key is `null` then.
+      await fromOtherTab(null, null)
+      expect(widthOf(container)).toBe("80px")
+    })
+
+    it.each(["null", "[150]", "7", '"wide"'])("ignore %s", async raw => {
+      localStorage.setItem(KEY, raw)
+      const { container } = await mountSaved()
+      expect(widthOf(container)).toBe("80px")
+    })
+
+    it("belong to their key, also when it changes", async () => {
+      localStorage.setItem("b", JSON.stringify({ age: 170 }))
+      const { container, rerender } = await mountSaved("a")
+      await press(container)
+      await rerender({ storageKey: "b" })
+      expect(widthOf(container)).toBe("170px")
+      await press(container)
+      expect([stored("a"), stored("b")]).toEqual([{ age: 88 }, { age: 178 }])
+      await rerender({ storageKey: "c" })
+      expect(widthOf(container)).toBe("80px")
+      expect(stored("c")).toBeNull()
+    })
+
+    it("last until the page closes when the browser blocks storage", async () => {
+      vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+        throw new DOMException("Access is denied", "SecurityError")
+      })
+      const { container } = await mountSaved()
+      await press(container)
+      expect(widthOf(container)).toBe("88px")
+      await press(container)
+      expect(widthOf(container)).toBe("96px")
+    })
+
+    it("last until the page closes when there is no room left", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("Full", "QuotaExceededError")
+      })
+      const { container } = await mountSaved()
+      await press(container)
+      expect(widthOf(container)).toBe("88px")
+    })
   })
 })

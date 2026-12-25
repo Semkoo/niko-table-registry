@@ -182,6 +182,49 @@
       ]
     },
     {
+      "name": "data-table-column-pin",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "files": [
+        "components/DataTableColumnPinMenu.svelte",
+        "components/DataTableColumnPinOptions.svelte",
+        "filters/TableColumnPinMenu.svelte",
+        "filters/TableColumnPinOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "files": [
+        "components/DataTableColumnGroupMenu.svelte",
+        "components/DataTableColumnGroupOptions.svelte",
+        "filters/TableColumnGroupMenu.svelte",
+        "filters/TableColumnGroupOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "files": ["components/DataTableColumnResize.svelte"]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "files": [
+        "components/DataTableColumnAutoFit.svelte",
+        "lib/use-column-auto-fit.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "files": ["lib/use-column-sizing-persistence.svelte.ts"]
+    },
+    {
       "name": "data-table-selection-bar",
       "title": "Data Table Selection Bar",
       "description": "Says how many rows are selected, with a Clear button and room for your actions.",

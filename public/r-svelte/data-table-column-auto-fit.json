@@ -1,0 +1,25 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "data-table-column-auto-fit",
+  "type": "registry:block",
+  "title": "Data Table Column Auto-fit",
+  "description": "Shares the width that is left over between the columns that can be resized.",
+  "dependencies": [
+    "@tanstack/svelte-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-svelte/data-table-core.json"
+  ],
+  "files": [
+    {
+      "content": "<script lang=\"ts\">\n  /**\n   * Shares the width that is left over between all columns that can be resized,\n   * instead of giving it to one. Put it next to `DataTableColumnResize`; it draws\n   * nothing itself. It stops once someone resizes a column, and leaves saved\n   * widths alone.\n   */\n  import { useColumnAutoFit } from \"../lib/use-column-auto-fit.svelte.js\"\n  import { useDataTable } from \"../lib/use-data-table.svelte.js\"\n\n  const context = useDataTable()\n  useColumnAutoFit(context.table, () => context.scrollContainer)\n</script>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/DataTableColumnAutoFit.svelte"
+    },
+    {
+      "content": "import type { ColumnSizingState, RowData } from \"@tanstack/svelte-table\"\nimport type { DataTableInstance } from \"../types.js\"\nimport {\n  DEFAULT_MAX_COLUMN_SIZE,\n  DEFAULT_MIN_COLUMN_SIZE,\n} from \"./constants.js\"\n\n/**\n * Grows the columns that can be resized by an equal share of the width that is\n * left, so they fill the table: when it mounts, gets wider, or shows other\n * columns. Widths that someone else set always win: from then on it does\n * nothing until the table is mounted again.\n */\nexport function useColumnAutoFit<TData extends RowData>(\n  table: DataTableInstance<TData>,\n  scrollContainer: () => HTMLElement | null,\n) {\n  // From the observer only, and not on mount: its first call comes after\n  // widths saved in this browser are read, so those are not overwritten.\n  let available = $state(0)\n  $effect(() => {\n    const box = scrollContainer()\n    if (!box) return\n    const observer = new ResizeObserver(() => (available = box.clientWidth))\n    observer.observe(box)\n    return () => observer.disconnect()\n  })\n\n  let fitted: ColumnSizingState = {}\n  let isDone = false\n  $effect(() => {\n    const sizes = table.atoms.columnSizing?.get() ?? {}\n    const columns = table.getVisibleLeafColumns()\n    if (isDone || !table.options.enableColumnResizing || available <= 0) return\n    const ids = Object.keys(sizes)\n    if (\n      ids.length !== Object.keys(fitted).length ||\n      ids.some(id => sizes[id] !== fitted[id])\n    ) {\n      isDone = true\n      return\n    }\n\n    const resizable = columns.filter(column => column.getCanResize())\n    let left =\n      available - columns.reduce((sum, column) => sum + column.getSize(), 0)\n    // Too wide already: the table scrolls. 1px is only rounding.\n    if (left <= 1) return\n\n    const next: ColumnSizingState = {}\n    for (const column of resizable) next[column.id] = column.getSize()\n    // Again while a column that stops at its most leaves some for the others.\n    for (let before = Infinity; left > 1 && left < before;) {\n      before = left\n      for (const [i, { id, columnDef }] of resizable.entries()) {\n        const { minSize, maxSize } = columnDef\n        const old = next[id]!\n        // Of what is left by now, so rounding never makes the table too wide.\n        next[id] = Math.min(\n          Math.max(\n            old + Math.round(left / (resizable.length - i)),\n            minSize ?? DEFAULT_MIN_COLUMN_SIZE,\n          ),\n          maxSize ?? DEFAULT_MAX_COLUMN_SIZE,\n        )\n        left -= next[id] - old\n      }\n    }\n    if (resizable.every(({ id }) => next[id] === sizes[id])) return\n    fitted = { ...sizes, ...next }\n    table.setColumnSizing(fitted)\n  })\n}\n",
+      "type": "registry:component",
+      "target": "niko-table/lib/use-column-auto-fit.svelte.ts"
+    }
+  ]
+}

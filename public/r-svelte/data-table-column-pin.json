@@ -1,0 +1,38 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "data-table-column-pin",
+  "type": "registry:block",
+  "title": "Data Table Column Pin",
+  "description": "Pin a column to the left or right from its header.",
+  "dependencies": [
+    "@lucide/svelte",
+    "@tanstack/svelte-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-svelte/data-table-core.json",
+    "button",
+    "dropdown-menu"
+  ],
+  "files": [
+    {
+      "content": "<script lang=\"ts\">\n  /** A button in the header that pins its column. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnPinMenu from \"../filters/TableColumnPinMenu.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinMenu {...props} column={header.column} />\n",
+      "type": "registry:component",
+      "target": "niko-table/components/DataTableColumnPinMenu.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** The pin choices, for `DataTableColumnActions`. */\n  import TableColumnPinOptions from \"../filters/TableColumnPinOptions.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { withSeparator?: boolean } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinOptions {...props} column={header.column} />\n",
+      "type": "registry:component",
+      "target": "niko-table/components/DataTableColumnPinOptions.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\" generics=\"TData extends RowData, TValue\">\n  /** A button that pins its column to a side. Shows on hover, focus and while pinned. */\n  import type { ClassValue } from \"svelte/elements\"\n  import Pin from \"@lucide/svelte/icons/pin\"\n  import type { RowData } from \"@tanstack/svelte-table\"\n  import { Button } from \"$UI$/button/index.js\"\n  import {\n    DropdownMenu,\n    DropdownMenuContent,\n    DropdownMenuTrigger,\n  } from \"$UI$/dropdown-menu/index.js\"\n  import { cn } from \"$UTILS$.js\"\n  import type { DataTableColumn } from \"../types.js\"\n  import TableColumnPinOptions from \"./TableColumnPinOptions.svelte\"\n\n  let {\n    class: className,\n    column,\n  }: { class?: ClassValue; column: DataTableColumn<TData, TValue> } = $props()\n</script>\n\n{#if column.getCanPin()}\n  <DropdownMenu>\n    <DropdownMenuTrigger>\n      {#snippet child({ props })}\n        <Button\n          {...props}\n          type=\"button\"\n          variant=\"ghost\"\n          size=\"icon\"\n          class={cn(\n            \"size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100\",\n            column.getIsPinned()\n              ? \"text-primary opacity-100\"\n              : \"opacity-0 dark:text-muted-foreground\",\n            className,\n          )}\n        >\n          <Pin class=\"size-4\" />\n          <span class=\"sr-only\">Pin column</span>\n        </Button>\n      {/snippet}\n    </DropdownMenuTrigger>\n    <DropdownMenuContent align=\"end\" class=\"w-48\">\n      <TableColumnPinOptions {column} withSeparator={false} />\n    </DropdownMenuContent>\n  </DropdownMenu>\n{/if}\n",
+      "type": "registry:component",
+      "target": "niko-table/filters/TableColumnPinMenu.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\" generics=\"TData extends RowData, TValue\">\n  /** The pin choices for a column's menu. */\n  import Check from \"@lucide/svelte/icons/check\"\n  import Pin from \"@lucide/svelte/icons/pin\"\n  import PinOff from \"@lucide/svelte/icons/pin-off\"\n  import type { RowData } from \"@tanstack/svelte-table\"\n  import {\n    DropdownMenuGroup,\n    DropdownMenuItem,\n    DropdownMenuSeparator,\n  } from \"$UI$/dropdown-menu/index.js\"\n  import { cn } from \"$UTILS$.js\"\n  import type { DataTableColumn } from \"../types.js\"\n  import TableColumnOptionsLabel from \"./TableColumnOptionsLabel.svelte\"\n\n  let {\n    column,\n    withSeparator = true,\n  }: { column: DataTableColumn<TData, TValue>; withSeparator?: boolean } =\n    $props()\n\n  const sides = [\n    { side: \"start\", label: \"Pin to Left\", tilt: \"-rotate-45\" },\n    { side: \"end\", label: \"Pin to Right\", tilt: \"rotate-45\" },\n  ] as const\n  const pinned = $derived(column.getIsPinned())\n</script>\n\n{#if column.getCanPin()}\n  {#if withSeparator}<DropdownMenuSeparator />{/if}\n  <DropdownMenuGroup>\n    <TableColumnOptionsLabel>\n      <span>Column Pin</span>\n      {#snippet help()}Pin column to left or right side{/snippet}\n    </TableColumnOptionsLabel>\n    {#each sides as { side, label, tilt } (side)}\n      <DropdownMenuItem\n        class={cn(pinned === side && \"bg-accent text-accent-foreground\")}\n        onSelect={() => column.pin(side)}\n      >\n        <Pin class={cn(\"mr-2 size-4 text-muted-foreground/70\", tilt)} />\n        <span class=\"flex-1\">{label}</span>\n        {#if pinned === side}<Check class=\"ml-2 size-4\" />{/if}\n      </DropdownMenuItem>\n    {/each}\n    {#if pinned}\n      <DropdownMenuItem onSelect={() => column.pin(false)}>\n        <PinOff class=\"mr-2 size-4 text-muted-foreground/70\" />\n        Unpin\n      </DropdownMenuItem>\n    {/if}\n  </DropdownMenuGroup>\n{/if}\n",
+      "type": "registry:component",
+      "target": "niko-table/filters/TableColumnPinOptions.svelte"
+    }
+  ]
+}

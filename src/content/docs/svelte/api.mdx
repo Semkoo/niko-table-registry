@@ -25,23 +25,23 @@ const columns: DataTableColumns<Product> = [
 ]
 ```
 
-| Setting             | What it does                                                                                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                       |
-| `placeholder`       | Placeholder text for the column's filter input. Coming: nothing reads it yet.                                                                                  |
-| `description`       | Help text inside the column's slider filter. Coming: nothing reads it yet.                                                                                     |
-| `icon`              | An icon component for the column, in lists of columns. Coming: nothing reads it yet.                                                                           |
-| `unit`              | Shown with numbers in filters, such as `"$"`. Coming: nothing reads it yet.                                                                                    |
-| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits. |
-| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows. Coming: nothing reads it yet.                                                 |
-| `options`           | The values to pick from in a filter, as [`Option`](#types)s.                                                                                                   |
-| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                       |
-| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                          |
-| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                       |
-| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/components#faceted-filters).      |
-| `showCounts`        | Counts beside each value. On by default.                                                                                                                       |
-| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                |
-| `flex`              | With column resizing: `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it.           |
+| Setting             | What it does                                                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                     |
+| `placeholder`       | Placeholder text for the column's filter input. Coming: nothing reads it yet.                                                                                                                |
+| `description`       | Help text inside the column's slider filter. Coming: nothing reads it yet.                                                                                                                   |
+| `icon`              | An icon component for the column, in lists of columns. Coming: nothing reads it yet.                                                                                                         |
+| `unit`              | Shown with numbers in filters, such as `"$"`. Coming: nothing reads it yet.                                                                                                                  |
+| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                               |
+| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows. Coming: nothing reads it yet.                                                                               |
+| `options`           | The values to pick from in a filter, as [`Option`](#types)s.                                                                                                                                 |
+| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                     |
+| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                        |
+| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                                                     |
+| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/components#faceted-filters).                                    |
+| `showCounts`        | Counts beside each value. On by default.                                                                                                                                                     |
+| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                              |
+| `flex`              | With [column resizing](/svelte/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
 
 Turn off that filling for the whole table with `options={{ meta: { disableFlexFill: true } }}` on the root.
 
@@ -52,7 +52,7 @@ The root's `config`. Pieces turn their feature on by themselves, so you need the
 | Option                                                                     | What it does                                                                                                                                                                |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                                     |
-| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for rows that open, groups and column widths.                                                                                                                     |
+| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/svelte/examples/row-expansion-table), [groups](/svelte/examples/grouping-table) and [column widths](/svelte/examples/column-resize-table).  |
 | `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                               |
 | `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                                       |
 | `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                                     |
@@ -202,6 +202,31 @@ scrollRowIntoView(42, { align: "center" })
 
 `align` is `"auto"` (the default: only as far as needed), `"start"`, `"center"` or `"end"`. Call this and `useDataTableFlash` in a component inside `DataTableRoot`.
 
+## useColumnSizingPersistence
+
+Column widths that this browser remembers, also for other tabs with the same table:
+
+```svelte
+<script lang="ts">
+  import { useColumnSizingPersistence } from "#lib/components/niko-table/lib/use-column-sizing-persistence.svelte.js"
+
+  const saved = useColumnSizingPersistence("orders-table")
+</script>
+
+<Button type="button" onclick={saved.resetColumnSizing}>Reset widths</Button>
+<DataTableRoot bind:columnSizing={saved.columnSizing} {data} {columns}>
+  <DataTableColumnResize />
+  …
+</DataTableRoot>
+```
+
+- **Give each table its own key.** For a key that changes, such as one for each person, give a function: `useColumnSizingPersistence(() => key)`.
+- **Read `saved.columnSizing` where you use it.** Taken off `saved`, it stays what it was.
+- **The widths are read once the page is mounted,** so the server's HTML and the browser agree.
+- **When the browser blocks storage,** the widths last until the page closes.
+
+It comes with `data-table-column-sizing-persistence`.
+
 ## useKeyboardShortcuts
 
 Keys for the whole page. They do nothing while someone types in a field or is in a menu.
@@ -306,6 +331,7 @@ You rarely need these, but you will meet them in the source:
 - **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
 - **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
 - **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
+- **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
 - **`useFlashAndScroll`** is behind `useDataTableFlash` and `useDataTableScroll`.
 - **`useBodyScroll`** gives a table body `onScroll`, `onScrolledTop` and `onScrolledBottom`.
 
