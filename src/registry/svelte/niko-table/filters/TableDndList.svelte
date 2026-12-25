@@ -24,7 +24,8 @@
   import { isSortable } from "@dnd-kit/svelte/sortable"
   import { onDestroy, untrack, type Snippet } from "svelte"
   import type { HTMLAttributes } from "svelte/elements"
-  import { dndListPlugins } from "../lib/dnd-list.js"
+  import { dndListPlugins, showPlace } from "../lib/dnd-list.js"
+  import { moveItem } from "../lib/drag.js"
 
   let {
     items = $bindable(),
@@ -38,14 +39,13 @@
     children: Snippet<[{ items: TItem[] }]>
   } = $props()
 
-  /** The dragged row: where it was, and where it is over. */
-  let dragged = $state.raw<{ from: number; to: number }>()
-  const shown = $derived.by(() => {
-    if (!dragged || dragged.from === dragged.to) return items
-    const next = [...items]
-    next.splice(dragged.to, 0, ...next.splice(dragged.from, 1))
-    return next
-  })
+  /** The dragged row: where it was among which, and where it is over. */
+  let dragged = $state.raw<{ ids: string; from: number; to: number }>()
+  const shown = $derived(
+    !dragged || dragged.from === dragged.to
+      ? items
+      : moveItem(items, dragged.from, dragged.to),
+  )
 
   // Made here and not by the provider, which gives the plugins their options
   // when it is too late for what they read out.
@@ -55,11 +55,29 @@
     releasePage()
   })
 
-  // The rows changed: one was removed, or the page set them. The places of a
-  // drag are no longer true. After a drop there is none left to stop.
-  $effect.pre(() => {
+  /** The ids of the rows as drawn, with the dragged one back where it was. */
+  function idsNow({ from, to } = { from: 0, to: 0 }) {
+    const rows = [...manager.registry.draggables].flatMap(row =>
+      isSortable(row) ? [row] : [],
+    )
+    rows.sort((a, b) => a.index - b.index)
+    return JSON.stringify(
+      moveItem(
+        rows.map(row => row.id),
+        to,
+        from,
+      ),
+    )
+  }
+  // Other rows: one was removed, or the page set them. The places of a drag are
+  // no longer true. The same rows in a new array, as when a page loads its data
+  // again, are no reason: the next arrow key would scroll the page.
+  $effect(() => {
     void items
-    untrack(() => void manager.actions.stop({ canceled: true }))
+    untrack(() => {
+      if (dragged && dragged.ids === idsNow(dragged)) return
+      void manager.actions.stop({ canceled: true })
+    })
   })
 
   // By key, dnd-kit scrolls the page to the row and then measures it. In a
@@ -69,10 +87,10 @@
     Object.defineProperty(document.documentElement, "scrollTop", {
       configurable: true,
       get: () => window.scrollY,
-      set: () =>
-        ref
-          ?.querySelector("[data-dnd-placeholder]")
-          ?.scrollIntoView({ block: "nearest" }),
+      set() {
+        const place = ref?.querySelector("[data-dnd-placeholder]")
+        if (place) showPlace(place)
+      },
     })
   }
   function releasePage() {
@@ -96,7 +114,8 @@
   }
 
   function onDragStart({ operation: { source } }: DragStartEvent) {
-    if (isSortable(source)) dragged = { from: source.index, to: source.index }
+    if (isSortable(source))
+      dragged = { ids: idsNow(), from: source.index, to: source.index }
   }
   function onDragOver({ operation: { target } }: DragOverEvent) {
     if (dragged && isSortable(target))
