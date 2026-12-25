@@ -1,9 +1,6 @@
 import type { ColumnSizingState, RowData } from "@tanstack/svelte-table"
 import type { DataTableInstance } from "../types.js"
-import {
-  DEFAULT_MAX_COLUMN_SIZE,
-  DEFAULT_MIN_COLUMN_SIZE,
-} from "./constants.js"
+import { DEFAULT_MAX_COLUMN_SIZE } from "./constants.js"
 
 /**
  * Grows the columns that can be resized by an equal share of the width that is
@@ -32,39 +29,33 @@ export function useColumnAutoFit<TData extends RowData>(
     const sizes = table.atoms.columnSizing?.get() ?? {}
     const columns = table.getVisibleLeafColumns()
     if (isDone || !table.options.enableColumnResizing || available <= 0) return
-    const ids = Object.keys(sizes)
-    if (
-      ids.length !== Object.keys(fitted).length ||
-      ids.some(id => sizes[id] !== fitted[id])
-    ) {
+    // Only of columns the table has: a saved width may outlive its column.
+    if (table.getAllLeafColumns().some(({ id }) => sizes[id] !== fitted[id])) {
       isDone = true
       return
     }
 
-    const resizable = columns.filter(column => column.getCanResize())
     let left =
       available - columns.reduce((sum, column) => sum + column.getSize(), 0)
     // Too wide already: the table scrolls. 1px is only rounding.
     if (left <= 1) return
 
+    // The column with the least room first: what it cannot take is shared by the
+    // others.
+    const resizable = columns
+      .filter(column => column.getCanResize())
+      .map(column => {
+        const size = column.getSize()
+        const most = column.columnDef.maxSize ?? DEFAULT_MAX_COLUMN_SIZE
+        return { id: column.id, size, room: Math.max(most - size, 0) }
+      })
+      .sort((a, b) => a.room - b.room)
     const next: ColumnSizingState = {}
-    for (const column of resizable) next[column.id] = column.getSize()
-    // Again while a column that stops at its most leaves some for the others.
-    for (let before = Infinity; left > 1 && left < before;) {
-      before = left
-      for (const [i, { id, columnDef }] of resizable.entries()) {
-        const { minSize, maxSize } = columnDef
-        const old = next[id]!
-        // Of what is left by now, so rounding never makes the table too wide.
-        next[id] = Math.min(
-          Math.max(
-            old + Math.round(left / (resizable.length - i)),
-            minSize ?? DEFAULT_MIN_COLUMN_SIZE,
-          ),
-          maxSize ?? DEFAULT_MAX_COLUMN_SIZE,
-        )
-        left -= next[id] - old
-      }
+    for (const [i, { id, size, room }] of resizable.entries()) {
+      // Of what is left by now, so rounding never makes the table too wide.
+      const share = Math.min(Math.round(left / (resizable.length - i)), room)
+      next[id] = size + share
+      left -= share
     }
     if (resizable.every(({ id }) => next[id] === sizes[id])) return
     fitted = { ...sizes, ...next }
