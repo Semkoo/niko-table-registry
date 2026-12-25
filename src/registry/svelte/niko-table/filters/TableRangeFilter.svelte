@@ -26,7 +26,7 @@
   const limits = $derived.by(() => {
     const column = editor.table.getColumn(rule.id)
     const [min, max] =
-      column?.columnDef.meta?.range ?? column?.getFacetedMinMaxValues() ?? []
+      column?.columnDef.meta?.range ?? column?.getFacetedMinMaxValues?.() ?? []
     return min == null || max == null ? [0, 100] : [Number(min), Number(max)]
   })
   const stored = $derived.by(() => {

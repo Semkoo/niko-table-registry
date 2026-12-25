@@ -64,8 +64,13 @@ describe.each([
   ["header menu", "menu"],
   ["actions menu", "actions"],
 ] as const)("slider filter in the %s", (_, inHeader) => {
-  async function open(start: Filters = [], onValueChange = vi.fn()) {
-    const table = setup({ slider: { onValueChange }, inHeader }, start)
+  async function open(
+    start: Filters = [],
+    onValueChange = vi.fn(),
+    range?: [number, number],
+  ) {
+    const slider = { onValueChange, range }
+    const table = setup({ slider, inHeader }, start)
     await table.user.click(opener())
     const field = (end: string) =>
       screen.getByLabelText<HTMLInputElement>(`Price ${end} value`)
@@ -118,6 +123,15 @@ describe.each([
     filters.value = []
     await waitFor(() => expect(min().value).toBe("0"))
     expect(max().value).toBe("100")
+  })
+
+  it("turns a reversed range around, and writes nothing by itself", async () => {
+    const { user, filters, min, max } = await open([], undefined, [100, 0])
+    expect([min().value, max().value]).toEqual(["0", "100"])
+    expect(filters.value).toEqual([])
+    await user.tripleClick(min())
+    await user.keyboard("50")
+    expect(filters.value).toEqual([{ id: "price", value: [50, 100] }])
   })
 
   it("only shows a range that is out of bounds: it changes nothing", async () => {
@@ -317,6 +331,13 @@ describe("date filter", () => {
     await user.click(await dayButton(9))
     expect(filters.value).toEqual([{ id: "day", value: [at(9), at(20)] }])
     expect(selected()).toHaveLength(12)
+  })
+
+  it("draws a choice that is given twice once", async () => {
+    const { user } = setup({ date: { options: [...choices, choices[0]!] } })
+    await user.click(opener())
+    const group = await screen.findByRole("group", { name: "Day choices" })
+    expect(within(group).getAllByRole("button")).toHaveLength(2)
   })
 
   it("the open calendar follows a filter set and cleared elsewhere", async () => {
