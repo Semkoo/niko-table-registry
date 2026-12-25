@@ -182,6 +182,7 @@ export function useUrlQuery(): { current: string } {
 - **`goto` runs `load` again** when it reads `url`, so [the server can make the rows](/svelte/examples/server-side-url-table#with-sveltekit). `replaceState` from `$app/navigation` would not: it leaves `page.url` as it was.
 - **It writes only what changed here,** on top of the address of that moment. Your own `goto("?tab=2")` keeps its param, also when it runs while someone types.
 - **A link or the back button wins** over a letter that is not in the address yet.
+- **Give a link to a file the `download` attribute.** SvelteKit then leaves it to the browser. With `data-sveltekit-reload`, a click while rows load can show the error page in Firefox and Safari.
 - **`reset: false`** keeps the focus in the search box and the page where it is.
 - **In SvelteKit 2,** the options have other names: `goto(url, { replaceState: true, keepFocus: true, noScroll: true, state })`. Keep `state`: without it, the table does not know its own writes and repeats them.
 - **Does your app cancel navigations,** such as for a form that is not saved? In that `beforeNavigate`, let go when `to?.url.pathname === from?.url.pathname`. If not, the table shows a filter that the address and the rows do not have.
