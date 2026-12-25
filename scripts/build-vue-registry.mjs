@@ -15,7 +15,12 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const TREE = "src/registry/vue/niko-table"
 const LIVE = "https://niko-table.com/r-vue"
 /** Packages that need a version, and `vue`, which every app has. */
-const VERSIONS = { "@tanstack/vue-table": "@tanstack/vue-table@^9", vue: null }
+const VERSIONS = {
+  "@dnd-kit/dom": "@dnd-kit/dom@^0.5",
+  "@dnd-kit/vue": "@dnd-kit/vue@^0.5",
+  "@tanstack/vue-table": "@tanstack/vue-table@^9",
+  vue: null,
+}
 
 /** Everything a source imports, type-only imports too. */
 const importsOf = source => [

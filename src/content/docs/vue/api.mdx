@@ -30,7 +30,7 @@ const columns: DataTableColumns<Product> = [
 | `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                  |
 | `placeholder`       | Placeholder text for the column's filter input.                                                                                                                                           |
 | `description`       | Help text inside the column's slider filter.                                                                                                                                              |
-| `icon`              | An icon component for the column.                                                                                                                                                         |
+| `icon`              | An icon component for the column, in lists of columns and in the inline filter.                                                                                                           |
 | `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                                             |
 | `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                            |
 | `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                                                          |
@@ -72,6 +72,7 @@ const { table, columns, isLoading, toggleRowSelection } = useDataTable<User>()
 - **`table`** is the TanStack table. Read state with `table.atoms.sorting.get()`, and change it with `table.setSorting(…)`.
 - **`columns`** and **`isLoading`** are refs of what the root got.
 - **`layout`** is a ref with each column's width and pinned place, for a row you draw yourself: `layout.value.columns.get("price")?.cellStyle`.
+- **`activeCell`** is a ref you can set to mark a selection of cells: `{ columnIds: new Set(["price"]), rowRange: { min: 2, max: 5 } }`, or `null`. It gives those headers `data-active-column` and, in a [long table](/vue/components#long-tables), those rows `data-active-row`.
 - **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
 
 Call a column's methods on the column: `column.setFilterValue("x")`. Taken off it (`const { setFilterValue } = column`), they stop working.
@@ -346,6 +347,9 @@ The first two are in `lib/filter-prompt-models`, with the `FilterPromptModel` ty
 You rarely need these, but you will meet them in the source:
 
 - **`useTableState`** keeps one part of the table's state, bound to a `v-model` or not.
+- **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
+- **`useSliderFilter`** works out a slider filter's ends and its range, and sets it.
+- **`useRuleEditor`** reaches the rules of the filter menu or inline filter around a piece. It throws outside one.
 - **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
 - **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
 - **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
@@ -355,7 +359,9 @@ For a table body of your own:
 
 - **`useBodyScroll`** gives it `@scroll`, `@scrolled-top` and `@scrolled-bottom`.
 - **`useGroupedRows`** finds the `DataTableGroupedRows` nested in it.
+- **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
 - **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.
+- **`fixColumns`**, from `useDataTable()`, is for the same body: it keeps the columns as wide as they are now, or they would change with the rows.
 
 ## Types
 

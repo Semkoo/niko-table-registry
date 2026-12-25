@@ -78,6 +78,25 @@ describe("logic shared with the React trees", () => {
     },
   )
 
+  // React's file has a hook too. The maths is the same.
+  it("scaled-scroll has the same maths", () => {
+    const declarations = (source: string) => {
+      const file = ts.createSourceFile("x.ts", source, ts.ScriptTarget.Latest)
+      const printer = ts.createPrinter({ removeComments: true })
+      return file.statements
+        .filter(node => !ts.isImportDeclaration(node))
+        .map(node =>
+          printer
+            .printNode(ts.EmitHint.Unspecified, node, file)
+            .replace(/^export /, ""),
+        )
+    }
+    const react = declarations(read("bases/base", "scaled-scroll"))
+    const vue = declarations(read("vue", "scaled-scroll"))
+    expect(vue.length).toBeGreaterThan(8)
+    expect(vue.filter(code => !react.includes(code))).toEqual([])
+  })
+
   it("ignores comments but not code", () => {
     expect(codeOf("// a\nconst x = 1")).toBe(codeOf("const x = 1 // b"))
     expect(codeOf("const x = 1")).not.toBe(codeOf("const x = 2"))

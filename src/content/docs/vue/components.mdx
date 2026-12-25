@@ -14,29 +14,38 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 
 Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item brings `data-table-core`.
 
-| Name                               | What it does                                                          |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `data-table`                       | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
-| `data-table-core`                  | Header, body, empty and loading states, types. Comes with every item. |
-| `data-table-pagination`            | Page size, page number, next and previous.                            |
-| `data-table-search-filter`         | A search box over every column.                                       |
-| `data-table-view-menu`             | A menu to show and hide columns.                                      |
-| `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
-| `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
-| `data-table-selection-bar`         | Says how many rows are selected.                                      |
-| `data-table-export-button`         | Download the rows as a CSV file.                                      |
-| `data-table-aside`                 | A panel beside the table.                                             |
-| `data-table-column-sort`           | Sort from a column's header.                                          |
-| `data-table-column-hide`           | Hide a column from its header.                                        |
-| `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
-| `data-table-filter-prompt`         | Filters from plain language, by an AI model. An add-on.               |
-| `data-table-filter-prompt-web-llm` | A model for it that people can download.                              |
+| Name                                   | What it does                                                          |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `data-table`                           | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
+| `data-table-core`                      | Header, body, empty and loading states, types. Comes with every item. |
+| `data-table-pagination`                | Page size, page number, next and previous.                            |
+| `data-table-search-filter`             | A search box over every column.                                       |
+| `data-table-view-menu`                 | A menu to show and hide columns.                                      |
+| `data-table-faceted-filter`            | Filter a column by picking from its values.                           |
+| `data-table-slider-filter`             | Filter a column of numbers with a slider.                             |
+| `data-table-date-filter`               | Filter a column of dates with a calendar.                             |
+| `data-table-sort-menu`                 | A toolbar menu to sort by several columns.                            |
+| `data-table-filter-menu`               | A toolbar menu of rules, joined by "and" and "or".                    |
+| `data-table-inline-filter`             | The same rules, as chips in the toolbar.                              |
+| `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
+| `data-table-selection-bar`             | Says how many rows are selected.                                      |
+| `data-table-export-button`             | Download the rows as a CSV file.                                      |
+| `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
+| `data-table-aside`                     | A panel beside the table.                                             |
+| `data-table-column-sort`               | Sort from a column's header.                                          |
+| `data-table-column-hide`               | Hide a column from its header.                                        |
+| `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
+| `data-table-column-slider-filter`      | The slider filter, in a column's header.                              |
+| `data-table-column-date-filter`        | The date filter, in a column's header.                                |
+| `data-table-column-pin`                | Pin a column to the left or right from its header.                    |
+| `data-table-column-group`              | Group the rows by a column from its header.                           |
+| `data-table-column-resize`             | Change column widths by dragging or with the keyboard.                |
+| `data-table-column-auto-fit`           | Shares the width left over between the columns.                       |
+| `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
+| `data-table-filter-prompt`             | Filters from plain language, by an AI model. An add-on.               |
+| `data-table-filter-prompt-web-llm`     | A model for it that people can download.                              |
 
-| `data-table-column-pin` | Pin a column to the left or right from its header. |
-| `data-table-column-group` | Group the rows by a column from its header. |
-| `data-table-column-resize` | Change column widths by dragging or with the keyboard. |
-| `data-table-column-auto-fit` | Shares the width left over between the columns. |
-| `data-table-column-sizing-persistence` | Remembers column widths in the browser. |
+Three more come along by themselves: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
 
 Props below are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
 
@@ -135,6 +144,36 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 | `@scrolled-top`    | The top is reached.                                                                  |
 | `@scrolled-bottom` | The bottom is near. `scroll-threshold` says how near, in pixels (50).                |
 
+### Long tables
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized" />
+
+**`DataTableVirtualizedBody`** draws only the rows in view, so a table with 100,000 rows scrolls like a short one. Put it where `DataTableBody` was, and give `DataTable` a `height`:
+
+```vue
+<DataTable :height="600">
+  <DataTableHeader />
+  <DataTableVirtualizedBody @near-end="loadMore">
+    <DataTableSkeleton />
+    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+The header, and everything you nest in a `DataTableBody`, stays the same. It has the events above, and these:
+
+| Prop or event        | What it does                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimate-size`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                 |
+| `fixed-row-height`   | Every row is exactly `estimate-size` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.  |
+| `overscan`           | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                 |
+| `@near-end`          | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/vue/examples/infinite-scroll-virtualized-table). |
+| `prefetch-threshold` | How many rows before the last one `@near-end` comes (10).                                                                                         |
+| `row-class`          | `(row) => string`: a class for one row.                                                                                                           |
+| `cell-class`         | `(row, columnId) => string`: a class for one cell.                                                                                                |
+
+See the [example with 100,000 rows](/vue/examples/virtualization-table).
+
 ### Rows that open
 
 The root's `#expanded="{ row }"` slot lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`. See the [row expansion example](/vue/examples/row-expansion-table).
@@ -163,7 +202,7 @@ See the [row menu example](/vue/examples/row-context-menu-table).
 
 ### Loading and empty states
 
-These go inside `DataTableBody`, and show only when it is their turn:
+These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn:
 
 - **`DataTableSkeleton`** and **`DataTableLoading`** show while the root has `is-loading`. Set `:rows` on the skeleton to your page size.
 - **`DataTableLoadingMore`** is a row at the end, for infinite scroll. Set `:is-fetching`.
@@ -252,7 +291,7 @@ const columns: DataTableColumns<User> = [
 </template>
 ```
 
-Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions` and `DataTableColumnFacetedFilterOptions`.
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions`, `DataTableColumnFacetedFilterOptions`, `DataTableColumnSliderFilterOptions` and `DataTableColumnDateFilterOptions`.
 
 For a filter of your own in a header:
 
@@ -377,6 +416,31 @@ All three take:
 - `mergeStrategy`: `"preserve"` shows your options as they are, `"augment"` adds counts to them, `"replace"` takes the values from the rows.
 - `formatOptionLabel` words a value from the rows.
 
+## TableDndList
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-dnd-list" />
+
+A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
+
+```vue
+<TableDndList v-model="tasks">
+  <TableDndListItem
+    v-for="(task, index) in tasks"
+    :key="task.id"
+    :row-id="task.id"
+    :index="index"
+  >
+    {{ task.name }}
+    <TableDndListHandle :aria-label="`Reorder ${task.name}`" />
+  </TableDndListItem>
+</TableDndList>
+```
+
+- **`TableDndList`** holds the array in `v-model`, and sets it to the new order.
+- **`TableDndListItem`** is one row. It needs `row-id`, the same as its `key`, and `index`.
+- **`TableDndListHandle`** is the button to drag by. Its slot takes your own icon.
+- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
+
 ## DataTableFilterPrompt
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
@@ -401,6 +465,119 @@ These go inside it:
 - **`TableFilterPromptStatus`** says what changed, with an Undo button.
 
 Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/vue/api#usefilterpromptcontext).
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```vue
+<DataTableSliderFilter accessor-key="price" unit="$" />
+<DataTableSliderFilter accessor-key="rating" :min="1" :max="5" :step="0.5" />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessor-key`, shows how many rows match, and takes your own button in its `trigger` slot.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`@value-change`** gives `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```vue
+<DataTableDateFilter
+  accessor-key="releaseDate"
+  multiple
+  :options="[{ label: 'No date set', value: 'empty' }]"
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `:multiple="false"` there for one day. |
+| `title`    | Defaults to the column's title.                                                                               |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                             |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## DataTableSortMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-sort-menu" />
+
+A toolbar menu with every sort in it. People add one, change its column or direction, and drag to set which comes first.
+
+```vue
+<DataTableSortMenu class="ml-auto" />
+```
+
+- **Keys:** <kbd>S</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>S</kbd> resets the sort. <kbd>Delete</kbd> on a sort removes it.
+- **To drag by keyboard,** press <kbd>Space</kbd> on the handle, use the arrow keys, and press <kbd>Space</kbd> again.
+- **`@sorting-change`** gives the new sort after a change in this menu. To follow every change, use `v-model:sorting` on the root.
+- **Reset** goes back to the root's `initial-state`.
+- **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. Its slot puts your own pieces at the right end.
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-menu" />
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-inline-filter" />
+
+```vue
+<DataTableFilterMenu merge-strategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                                 | What it does                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v-model:filters`                    | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `auto-options`                       | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `include-columns`, `exclude-columns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limit-per-column`                   | At most this many values to pick from.                                                                                                     |
+| `limit-to-filtered-rows`             | Only offer values that are left after the other filters. On by default.                                                                    |
+| `show-counts`                        | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamic-counts`                     | Counts follow the other filters. On by default.                                                                                            |
+| `merge-strategy`                     | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/vue/api#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
 
 ## DataTableClearFilter
 

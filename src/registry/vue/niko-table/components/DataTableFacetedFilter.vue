@@ -7,9 +7,9 @@
  * <DataTableFacetedFilter accessor-key="category" />
  * <DataTableFacetedFilter accessor-key="brand" title="Brand" multiple />
  */
-import { computed, watchEffect } from "vue"
+import { computed } from "vue"
 import TableFacetedFilter from "../filters/TableFacetedFilter.vue"
-import { useDataTable } from "../lib/use-data-table"
+import { useTableColumn } from "../lib/use-table-column"
 import type { FacetedFilterProps } from "../types"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
@@ -28,17 +28,7 @@ const props = withDefaults(
   },
 )
 
-const { table } = useDataTable()
-const column = computed(() =>
-  table.getAllLeafColumns().find(({ id }) => id === props.accessorKey),
-)
-watchEffect(() => {
-  if (!column.value) {
-    console.warn(
-      `Column with accessorKey "${props.accessorKey}" not found in table columns`,
-    )
-  }
-})
+const { table, column } = useTableColumn(() => props.accessorKey)
 const filterProps = computed(() => {
   const rest: FacetedFilterProps & { accessorKey?: string } = { ...props }
   delete rest.accessorKey

@@ -16,7 +16,7 @@ const props = withDefaults(
   { sticky: true },
 )
 
-const { table, layout } = useDataTable()
+const { table, layout, activeCell } = useDataTable()
 
 const headerGroups = computed(() => table.getHeaderGroups())
 
@@ -30,6 +30,7 @@ const leafHeaders = computed(() =>
 // A group header has no box of its own: it is as wide as the columns under it,
 // and never sticks, for some of them may be pinned and some not.
 const boxOf = (id: string) => layout.value.columns.get(id)
+const isActive = (id: string) => activeCell.value?.columnIds.has(id)
 </script>
 
 <template>
@@ -56,8 +57,14 @@ const boxOf = (id: string) => layout.value.columns.get(id)
           :key="header.id"
           :colspan="header.colSpan > 1 ? header.colSpan : undefined"
           :data-col-id="header.column.id"
+          :data-active-column="isActive(header.column.id) ? 'true' : undefined"
           :style="boxOf(header.column.id)?.headerStyle"
-          :class="layout.isResizable ? 'relative truncate' : undefined"
+          :class="[
+            layout.isResizable ? 'relative truncate' : '',
+            isActive(header.column.id)
+              ? 'bg-primary/15! font-semibold! text-foreground!'
+              : '',
+          ]"
         >
           <template v-if="!header.isPlaceholder">
             <DataTableColumnHeaderRoot :column="header.column">

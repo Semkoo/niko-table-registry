@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { SearchX, UserSearch } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
+import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
 import DataTableColumnFacetedFilterMenu from "@/components/niko-table/components/DataTableColumnFacetedFilterMenu.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSliderFilterMenu from "@/components/niko-table/components/DataTableColumnSliderFilterMenu.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableDateFilter from "@/components/niko-table/components/DataTableDateFilter.vue"
 import DataTableEmptyDescription from "@/components/niko-table/components/DataTableEmptyDescription.vue"
 import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
 import DataTableEmptyIcon from "@/components/niko-table/components/DataTableEmptyIcon.vue"
@@ -13,6 +16,7 @@ import DataTableEmptyTitle from "@/components/niko-table/components/DataTableEmp
 import DataTableFacetedFilter from "@/components/niko-table/components/DataTableFacetedFilter.vue"
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSliderFilter from "@/components/niko-table/components/DataTableSliderFilter.vue"
 import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
 import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
@@ -21,6 +25,7 @@ import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
+import { daysAgo } from "@/components/niko-table/lib/format"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 
@@ -33,6 +38,8 @@ type Product = {
   stock: number
   rating: number
   inStock: boolean
+  /** `null`: no date set yet. */
+  releaseDate: Date | null
 }
 
 const categoryOptions = [
@@ -54,7 +61,7 @@ const columns: DataTableColumns<Product> = [
   { accessorKey: "brand" },
   {
     accessorKey: "price",
-    meta: { variant: FILTER_VARIANTS.NUMBER },
+    meta: { unit: "$", variant: FILTER_VARIANTS.RANGE },
   },
   {
     accessorKey: "stock",
@@ -74,6 +81,10 @@ const columns: DataTableColumns<Product> = [
       ],
     },
   },
+  {
+    accessorKey: "releaseDate",
+    meta: { label: "Release Date", variant: FILTER_VARIANTS.DATE_RANGE },
+  },
 ]
 
 const data: Product[] = [
@@ -86,6 +97,7 @@ const data: Product[] = [
     stock: 45,
     rating: 5,
     inStock: true,
+    releaseDate: daysAgo(5),
   },
   {
     id: "2",
@@ -96,6 +108,7 @@ const data: Product[] = [
     stock: 32,
     rating: 5,
     inStock: true,
+    releaseDate: daysAgo(10),
   },
   {
     id: "3",
@@ -106,6 +119,7 @@ const data: Product[] = [
     stock: 8,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(25),
   },
   {
     id: "4",
@@ -116,6 +130,7 @@ const data: Product[] = [
     stock: 15,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(50),
   },
   {
     id: "5",
@@ -126,6 +141,7 @@ const data: Product[] = [
     stock: 0,
     rating: 5,
     inStock: false,
+    releaseDate: daysAgo(365),
   },
   {
     id: "6",
@@ -136,6 +152,7 @@ const data: Product[] = [
     stock: 12,
     rating: 5,
     inStock: true,
+    releaseDate: daysAgo(90),
   },
   {
     id: "7",
@@ -146,6 +163,7 @@ const data: Product[] = [
     stock: 20,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(120),
   },
   {
     id: "8",
@@ -156,6 +174,7 @@ const data: Product[] = [
     stock: 18,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(15),
   },
   {
     id: "9",
@@ -166,6 +185,7 @@ const data: Product[] = [
     stock: 25,
     rating: 5,
     inStock: true,
+    releaseDate: daysAgo(30),
   },
   {
     id: "10",
@@ -176,6 +196,7 @@ const data: Product[] = [
     stock: 14,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(180),
   },
   {
     id: "11",
@@ -186,6 +207,7 @@ const data: Product[] = [
     stock: 120,
     rating: 3,
     inStock: true,
+    releaseDate: daysAgo(60),
   },
   {
     id: "12",
@@ -196,6 +218,7 @@ const data: Product[] = [
     stock: 65,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(45),
   },
   {
     id: "13",
@@ -206,6 +229,7 @@ const data: Product[] = [
     stock: 30,
     rating: 4,
     inStock: true,
+    releaseDate: daysAgo(75),
   },
   {
     id: "14",
@@ -216,6 +240,7 @@ const data: Product[] = [
     stock: 50,
     rating: 5,
     inStock: true,
+    releaseDate: daysAgo(200),
   },
   {
     id: "15",
@@ -226,6 +251,7 @@ const data: Product[] = [
     stock: 200,
     rating: 3,
     inStock: true,
+    releaseDate: null,
   },
 ]
 </script>
@@ -238,6 +264,10 @@ const data: Product[] = [
         <DataTableColumnSortMenu />
         <DataTableColumnFacetedFilterMenu
           v-if="['category', 'brand', 'inStock'].includes(column.id)"
+        />
+        <DataTableColumnSliderFilterMenu v-else-if="column.id === 'price'" />
+        <DataTableColumnDateFilterMenu
+          v-else-if="column.id === 'releaseDate'"
         />
       </DataTableColumnHeader>
     </template>
@@ -258,6 +288,9 @@ const data: Product[] = [
         {{ row.original.inStock ? "Yes" : "No" }}
       </Badge>
     </template>
+    <template #releaseDate-cell="{ row }">{{
+      row.original.releaseDate?.toLocaleDateString("en-US") ?? "No date set"
+    }}</template>
     <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
       <DataTableToolbarSection class="px-0">
         <DataTableSearchFilter placeholder="Search products..." />
@@ -268,6 +301,12 @@ const data: Product[] = [
         <DataTableFacetedFilter accessor-key="brand" />
         <DataTableFacetedFilter accessor-key="rating" />
         <DataTableFacetedFilter accessor-key="inStock" />
+        <DataTableSliderFilter accessor-key="price" />
+        <DataTableDateFilter
+          accessor-key="releaseDate"
+          multiple
+          :options="[{ label: 'No date set', value: 'empty' }]"
+        />
         <DataTableClearFilter />
       </DataTableToolbarSection>
     </DataTableToolbarSection>

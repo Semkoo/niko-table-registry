@@ -1,0 +1,75 @@
+---
+title: Virtualized Infinite Scroll for Vue
+description: "Load pages of rows while people scroll a shadcn-vue data table that draws only the rows in view, however many are loaded. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+More rows load as you near the end, and only the ones in view are on the page. The Vue version is **experimental**.
+
+<VuePreview demo="infinite-scroll-virtualized-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Load more near the end
+
+```vue
+<DataTable :height="600">
+  <DataTableHeader />
+  <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
+    <DataTableSkeleton :rows="15" />
+    <DataTableLoadingMore :is-fetching="isFetching" />
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+- **`@near-end`** goes by rows, not pixels. It comes when the last rows are near, also when the first page is too short to scroll.
+- **`prefetch-threshold`** is how many rows before the last one it comes. Set it higher for a slow server.
+- **`height`** is needed. Without it every row is in view.
+
+## One request at a time
+
+A filter can bring the end near while a page is on its way. Ignore that one:
+
+```ts
+const products = shallowRef<Product[]>([])
+const isFetching = ref(false)
+const hasMore = ref(true)
+
+async function loadMore() {
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
+  try {
+    const page = await $fetch<Product[]>("/api/products", {
+      query: { offset: products.value.length },
+    })
+    products.value = [...products.value, ...page]
+    hasMore.value = page.length > 0
+  } finally {
+    isFetching.value = false
+  }
+}
+onMounted(loadMore)
+```
+
+`$fetch` comes with Nuxt. In a Vite app, use `fetch`. `shallowRef` keeps Vue from following every field of thousands of rows.
+
+## Which infinite scroll?
+
+- **This one** for thousands of rows. It stays fast however many are loaded.
+- **[The plain one](/vue/examples/infinite-scroll-table)** for some hundred. It needs one package less.
+
+## Good to know
+
+- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
+- **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/components#leave-the-work-to-your-server).
+
+## Next steps
+
+- [Every prop and event of the body](/vue/components#long-tables)
+- [100,000 rows, all loaded](/vue/examples/virtualization-table)

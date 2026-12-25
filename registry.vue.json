@@ -42,7 +42,9 @@
         "core/DataTableLoadingMore.vue",
         "core/DataTableSkeleton.vue",
         "core/data-table-cell.ts",
+        "filters/TableColumnFilterTrigger.vue",
         "filters/TableColumnOptionsLabel.vue",
+        "filters/TableFilterButton.vue",
         "lib/autosize-column.ts",
         "lib/body-cell.ts",
         "lib/build-faceted-options.ts",
@@ -71,6 +73,7 @@
         "lib/use-flash-and-scroll.ts",
         "lib/use-header-min-widths.ts",
         "lib/use-keyboard-shortcuts.ts",
+        "lib/use-table-column.ts",
         "lib/use-table-feature.ts",
         "lib/use-table-state.ts",
         "types.ts"
@@ -171,8 +174,7 @@
         "components/DataTableColumnFacetedFilterOptions.vue",
         "components/DataTableColumnFilterTrigger.vue",
         "filters/TableColumnFacetedFilterMenu.vue",
-        "filters/TableColumnFacetedFilterOptions.vue",
-        "filters/TableColumnFilterTrigger.vue"
+        "filters/TableColumnFacetedFilterOptions.vue"
       ]
     },
     {
@@ -272,6 +274,121 @@
       "title": "Data Table Column Sizing Persistence",
       "description": "Remembers column widths in the browser, in step with other tabs.",
       "files": ["lib/use-column-sizing-persistence.ts"]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "files": [
+        "components/DataTableSliderFilter.vue",
+        "filters/TableSliderFilter.vue",
+        "filters/TableSliderFilterFields.vue",
+        "lib/use-slider-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnSliderFilterMenu.vue",
+        "components/DataTableColumnSliderFilterOptions.vue",
+        "filters/TableColumnSliderFilterMenu.vue",
+        "filters/TableColumnSliderFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "files": [
+        "components/DataTableDateFilter.vue",
+        "filters/TableDateCalendar.vue",
+        "filters/TableDateFilter.vue",
+        "lib/date-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnDateFilterMenu.vue",
+        "components/DataTableColumnDateFilterOptions.vue",
+        "filters/TableColumnDateFilterMenu.vue",
+        "filters/TableColumnDateFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "files": [
+        "core/DataTableVirtualizedBody.vue",
+        "lib/scaled-scroll.ts",
+        "lib/use-row-virtualizer.ts"
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "files": [
+        "filters/TableDndList.vue",
+        "filters/TableDndListHandle.vue",
+        "filters/TableDndListItem.vue",
+        "lib/dnd-list.ts"
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "files": ["filters/TableFieldList.vue"]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "files": [
+        "components/DataTableSortMenu.vue",
+        "filters/TableSortMenu.vue",
+        "filters/TableSortMenuItem.vue"
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "files": [
+        "filters/TableRangeFilter.vue",
+        "filters/TableRuleDate.vue",
+        "filters/TableRuleField.vue",
+        "filters/TableRuleJoin.vue",
+        "filters/TableRuleOperator.vue",
+        "filters/TableRuleOptions.vue",
+        "filters/TableRuleValue.vue",
+        "lib/use-rule-editor.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "files": [
+        "components/DataTableFilterMenu.vue",
+        "filters/TableFilterMenu.vue"
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "files": [
+        "components/DataTableInlineFilter.vue",
+        "filters/TableInlineFilter.vue",
+        "filters/TableInlineFilterAdd.vue"
+      ]
     }
   ]
 }
