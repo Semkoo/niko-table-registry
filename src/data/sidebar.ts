@@ -323,6 +323,11 @@ export const sidebar = [
         label: "Infinite Scroll",
         slug: "svelte/examples/infinite-scroll-table",
       },
+      {
+        label: "Column Pinning",
+        slug: "svelte/examples/column-pinning-table",
+      },
+      { label: "Column Resize", slug: "svelte/examples/column-resize-table" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

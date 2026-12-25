@@ -898,7 +898,8 @@ async function exerciseResize(page, root) {
   await handleOf(root, "customer").dblclick()
   await expect.poll(() => widthOf(root, "customer")).not.toBe(before + 28)
 
-  const demo = name => page.locator(`[data-vue-preview=${name}]`)
+  const demo = name =>
+    page.locator(`[data-vue-preview=${name}], [data-svelte-preview=${name}]`)
   const fitted = demo("column-resize-autofit")
   await fitted.scrollIntoViewIfNeeded()
   if (page.viewportSize().width === DESKTOP.width) {

@@ -5,6 +5,7 @@
   import PackageSearch from "@lucide/svelte/icons/package-search"
   import SearchX from "@lucide/svelte/icons/search-x"
   import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
+  import DataTableColumnGroupOptions from "#lib/components/niko-table/components/DataTableColumnGroupOptions.svelte"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
   import DataTableColumnSortOptions from "#lib/components/niko-table/components/DataTableColumnSortOptions.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
@@ -201,6 +202,7 @@
       <DataTableColumnTitle />
       <DataTableColumnActions>
         <DataTableColumnSortOptions />
+        <DataTableColumnGroupOptions />
       </DataTableColumnActions>
     </DataTableColumnHeader>
   {/snippet}

@@ -67,4 +67,6 @@ export const sveltePages: Record<string, string> = {
   "/examples/row-context-menu-table": "/svelte/examples/row-context-menu-table",
   "/examples/inline-edit-table": "/svelte/examples/inline-edit-table",
   "/examples/infinite-scroll-table": "/svelte/examples/infinite-scroll-table",
+  "/examples/column-pinning-table": "/svelte/examples/column-pinning-table",
+  "/examples/column-resize-table": "/svelte/examples/column-resize-table",
 }

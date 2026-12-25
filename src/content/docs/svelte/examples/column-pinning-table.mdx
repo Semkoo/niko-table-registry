@@ -1,0 +1,60 @@
+---
+title: Column Pinning Table for Svelte
+description: "Keep columns in view at the left or right while a shadcn-svelte data table scrolls sideways, and let people choose. Live Svelte 5 example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Pinned columns stay in view while the others scroll sideways. The Svelte version is **experimental**.
+
+<SveltePreview demo="column-pinning" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-pin.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible dropdown-menu" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Pin columns
+
+Name them by id. `start` is the left side, `end` the right:
+
+```svelte
+<script lang="ts">
+  let columnPinning = $state<ColumnPinningState>({
+    start: ["id"],
+    end: ["actions"],
+  })
+</script>
+
+<DataTableRoot bind:columnPinning {data} {columns}>…</DataTableRoot>
+```
+
+If you do not need to follow it, `initialState={{ columnPinning: { start: ["id"], end: [] } }}` is enough.
+
+**Give your columns a `size`.** Each pinned column stands at the sum of the widths before it.
+
+## Let people choose
+
+Put `DataTableColumnPinOptions` in the menu of each header, or `DataTableColumnPinMenu` for a button of its own:
+
+```svelte
+{#snippet header()}
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions><DataTableColumnPinOptions /></DataTableColumnActions>
+  </DataTableColumnHeader>
+{/snippet}
+```
+
+Both hide themselves on a column with `enablePinning: false`.
+
+## The checkbox column
+
+The `select` and `expand` columns follow the first column with data. Pin that one, and they go along.
+
+## Next steps
+
+- [Let people resize columns](/svelte/examples/column-resize-table)
+- [A menu for each row](/svelte/examples/row-context-menu-table)

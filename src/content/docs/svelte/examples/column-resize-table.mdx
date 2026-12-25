@@ -1,0 +1,72 @@
+---
+title: Column Resize Table for Svelte
+description: "Resize columns in a shadcn-svelte data table by dragging, with the keyboard or with a double-click, and save the widths. Live Svelte 5 example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Drag the edge of a header to change its width. Double-click it to fit the text. The Svelte version is **experimental**.
+
+<SveltePreview demo="column-resize" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible dropdown-menu" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Turn it on
+
+Put `DataTableColumnResize` anywhere in the root:
+
+```svelte
+<DataTableRoot {data} {columns}>
+  <DataTableColumnResize />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+Set where each column starts, and its limits:
+
+```ts
+{ accessorKey: "customer", size: 160, minSize: 80, maxSize: 400 },
+{ id: "actions", size: 70, enableResizing: false },
+```
+
+A column never starts narrower than its title.
+
+## With the keyboard
+
+Tab to the edge of a header, then:
+
+- **Left and Right** change the width by 8 pixels, with **Shift** by 40.
+- **Enter** fits the column to its text.
+
+## Who gets the space left over
+
+The first column that can be resized fills the table. To pick another one, set `meta: { flex: true }` on it. Once someone resizes it, the next column fills.
+
+To share the space between all of them, add `DataTableColumnAutoFit`:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
+
+<SveltePreview demo="column-resize-autofit" />
+
+## Save the widths
+
+`useColumnSizingPersistence` keeps them in this browser:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sizing-persistence.json" />
+
+<SveltePreview demo="column-resize-persisted" />
+
+Give each table its own key. To keep the widths on your server, use `bind:columnSizing` with state of your own.
+
+## Next steps
+
+- [Pin columns](/svelte/examples/column-pinning-table)
+- [The resizing pieces](/svelte/components#resizing)

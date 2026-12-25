@@ -61,6 +61,8 @@ const FEATURES = {
   "row-context-menu": ["row-menu"],
   "inline-edit": ["sort", "search", "edit"],
   "infinite-scroll-table": ["search", "load-more", "expand", "product"],
+  "column-pinning": ["search", "pin"],
+  "column-resize": ["search", "resize"],
 }
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */

@@ -20,6 +20,10 @@ const FIRST_ROW: Record<string, string> = {
   "row-context-menu": "Alex Morgan",
   "inline-edit": "Wireless Headphones",
   "infinite-scroll-table": "Product 1",
+  "column-pinning": "ORD-001",
+  "column-resize": "ORD-001",
+  "column-resize-autofit": "Fountain Valley Hornets",
+  "column-resize-persisted": "ORD-001",
 }
 
 beforeEach(() => void vi.useFakeTimers())
