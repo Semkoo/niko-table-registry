@@ -1,0 +1,90 @@
+{
+  "name": "niko-table-svelte",
+  "homepage": "https://niko-table.com/svelte",
+  "items": [
+    {
+      "name": "data-table-core",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Svelte piece shares: context, header, body, empty and loading states, types and table logic.",
+      "files": [
+        "components/DataTableColumnHeader.svelte",
+        "components/DataTableColumnHeaderRoot.svelte",
+        "components/DataTableEmptyActions.svelte",
+        "components/DataTableEmptyDescription.svelte",
+        "components/DataTableEmptyFilteredMessage.svelte",
+        "components/DataTableEmptyIcon.svelte",
+        "components/DataTableEmptyMessage.svelte",
+        "components/DataTableEmptyState.svelte",
+        "components/DataTableEmptyTitle.svelte",
+        "config/data-table.ts",
+        "config/feature-detection.ts",
+        "core/DataTableBody.svelte",
+        "core/DataTableBodyRow.svelte",
+        "core/DataTableEmptyBody.svelte",
+        "core/DataTableHeader.svelte",
+        "core/DataTableLoading.svelte",
+        "core/DataTableLoadingMore.svelte",
+        "core/DataTableSkeleton.svelte",
+        "filters/TableColumnOptionsLabel.svelte",
+        "lib/column-title.ts",
+        "lib/constants.ts",
+        "lib/create-scroll-handler.ts",
+        "lib/data-table-features.ts",
+        "lib/data-table.ts",
+        "lib/filter-functions.ts",
+        "lib/format.ts",
+        "lib/row-click.ts",
+        "lib/row-models.ts",
+        "lib/slider-range.ts",
+        "lib/styles.ts",
+        "lib/use-body-scroll.svelte.ts",
+        "lib/use-column-header.svelte.ts",
+        "lib/use-column-layout.svelte.ts",
+        "lib/use-data-table.svelte.ts",
+        "lib/use-empty-state.svelte.ts",
+        "lib/use-table-feature.svelte.ts",
+        "types.ts"
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "files": [
+        "components/DataTableColumnActions.svelte",
+        "components/DataTableColumnFilter.svelte",
+        "components/DataTableColumnTitle.svelte",
+        "components/DataTableToolbarSection.svelte",
+        "core/DataTable.svelte",
+        "core/DataTableErrorBoundary.svelte",
+        "core/DataTableReady.svelte",
+        "core/DataTableRoot.svelte",
+        "filters/TableColumnActions.svelte",
+        "filters/TableColumnTitle.svelte",
+        "lib/column-snippets.ts",
+        "lib/use-table-state.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "files": [
+        "components/DataTablePagination.svelte",
+        "filters/TablePagination.svelte"
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "files": [
+        "components/DataTableColumnSortMenu.svelte",
+        "components/DataTableColumnSortOptions.svelte",
+        "components/DataTableSortHint.svelte",
+        "filters/TableColumnSortMenu.svelte",
+        "filters/TableColumnSortOptions.svelte"
+      ]
+    }
+  ]
+}
