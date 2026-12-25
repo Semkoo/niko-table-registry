@@ -1,0 +1,13 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-virtualized-row-dnd",
+  "type": "registry:block",
+  "title": "Data Table Virtualized Row Drag and Drop",
+  "description": "The virtualized body and the pieces to drag its rows.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-row-dnd.json",
+    "https://niko-table.com/r-vue/data-table-virtualized.json"
+  ],
+  "files": []
+}

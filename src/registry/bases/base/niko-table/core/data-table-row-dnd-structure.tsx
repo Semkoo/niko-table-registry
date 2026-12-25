@@ -89,6 +89,8 @@ const DndBodyRow = React.memo(function DndBodyRow({
   flashingCellKeys,
   rowContextMenu,
 }: DndBodyRowProps) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const expandCell =
     isExpanded && expandColumnId
       ? row.getAllCells().find(c => c.column.id === expandColumnId)

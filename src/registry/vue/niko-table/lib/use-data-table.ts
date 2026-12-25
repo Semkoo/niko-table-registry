@@ -13,6 +13,12 @@ import type {
 import type { ColumnLayout } from "./use-column-layout"
 import type { FlashAndScroll } from "./use-flash-and-scroll"
 
+/** A grid's selection: the ids of its columns, and its places among the rows. */
+export type ActiveCell = {
+  columnIds: ReadonlySet<string>
+  rowRange: { min: number; max: number }
+} | null
+
 export interface DataTableContext<
   TData extends RowData,
 > extends FlashAndScroll {
@@ -29,11 +35,17 @@ export interface DataTableContext<
   }>
   /** Each column's width and pin offset, the same in every row. */
   layout: ComputedRef<ColumnLayout>
+  /** For a body that draws only the rows in view: keep the widths they have. */
+  fixColumns: () => void
   /**
    * How far the edge of a column without a width of its own is dragged. The
    * table itself tracks the others, in `columnResizing`.
    */
   flexResize: ShallowRef<{ columnId: string; offset: number } | undefined>
+  /** What a grid has selected, to mark its headers and rows. */
+  activeCell: ShallowRef<ActiveCell>
+  /** The column order while a header is dragged, in place of the real one. */
+  columnDrag: ShallowRef<string[] | undefined>
   /**
    * Toggle a row's selection. With `shiftKey`, selects every row between the
    * last toggled one and this one, in the order shown.

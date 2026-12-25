@@ -4,11 +4,10 @@ import type { RowData } from "@tanstack/vue-table"
 import { TableBody } from "@/components/ui/table"
 import { useGroupedRows } from "../lib/grouped-rows"
 import { resolveRowFromClick } from "../lib/row-click"
+import { useBodyRows } from "../lib/use-body-rows"
 import { useBodyScroll } from "../lib/use-body-scroll"
 import { useDataTable } from "../lib/use-data-table"
 import type { ScrollEvent } from "../lib/create-scroll-handler"
-import type { DataTableRow } from "../types"
-import DataTableBodyRow from "./DataTableBodyRow.vue"
 import DataTableExpandedRow from "./DataTableExpandedRow.vue"
 import DataTableGroupedRow from "./DataTableGroupedRow.vue"
 
@@ -33,12 +32,10 @@ const props = withDefaults(
   { scrollThreshold: 50 },
 )
 
-const { table, isLoading } = useDataTable<TData>()
+const { table } = useDataTable<TData>()
 useBodyScroll(props)
 
-const rows = computed(() =>
-  isLoading.value ? [] : (table.getRowModel().rows as DataTableRow<RowData>[]),
-)
+const { rows, BodyRow } = useBodyRows()
 const data = computed(() => table.options.data)
 const groupedRows = useGroupedRows()
 
@@ -62,7 +59,7 @@ function handleClick(event: MouseEvent) {
         :setup="groupedRows"
       />
       <template v-else>
-        <DataTableBodyRow
+        <BodyRow
           :row="row"
           :display-index="index"
           :data="data as readonly RowData[]"

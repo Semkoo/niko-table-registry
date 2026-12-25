@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from "vue"
+import { computed, inject, type HTMLAttributes } from "vue"
 import { FlexRender } from "@tanstack/vue-table"
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.vue"
 import { useDataTable } from "../lib/use-data-table"
+import { dragHeadKey } from "../lib/drag"
 import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.vue"
 
 const props = withDefaults(
@@ -16,7 +17,10 @@ const props = withDefaults(
   { sticky: true },
 )
 
-const { table, layout } = useDataTable()
+const { table, layout, activeCell } = useDataTable()
+
+// Only the real columns move, not the group headers above them.
+const DragHead = inject(dragHeadKey, undefined)
 
 const headerGroups = computed(() => table.getHeaderGroups())
 
@@ -30,6 +34,7 @@ const leafHeaders = computed(() =>
 // A group header has no box of its own: it is as wide as the columns under it,
 // and never sticks, for some of them may be pinned and some not.
 const boxOf = (id: string) => layout.value.columns.get(id)
+const isActive = (id: string) => activeCell.value?.columnIds.has(id)
 </script>
 
 <template>
@@ -51,13 +56,20 @@ const boxOf = (id: string) => layout.value.columns.get(id)
       "
     >
       <TableRow v-for="group in headerGroups" :key="group.id">
-        <TableHead
+        <component
+          :is="DragHead && !header.subHeaders.length ? DragHead : TableHead"
           v-for="header in group.headers"
           :key="header.id"
           :colspan="header.colSpan > 1 ? header.colSpan : undefined"
           :data-col-id="header.column.id"
+          :data-active-column="isActive(header.column.id) ? 'true' : undefined"
           :style="boxOf(header.column.id)?.headerStyle"
-          :class="layout.isResizable ? 'relative truncate' : undefined"
+          :class="[
+            layout.isResizable ? 'relative truncate' : '',
+            isActive(header.column.id)
+              ? 'bg-primary/15! font-semibold! text-foreground!'
+              : '',
+          ]"
         >
           <template v-if="!header.isPlaceholder">
             <DataTableColumnHeaderRoot :column="header.column">
@@ -69,7 +81,7 @@ const boxOf = (id: string) => layout.value.columns.get(id)
               :is-flex="boxOf(header.column.id)?.isFlex"
             />
           </template>
-        </TableHead>
+        </component>
       </TableRow>
     </TableHeader>
   </template>

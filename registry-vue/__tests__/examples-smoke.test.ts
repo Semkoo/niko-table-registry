@@ -19,6 +19,13 @@ const FIRST_ROW: Record<string, string> = {
   "row-context-menu": "Alex Morgan",
   "inline-edit": "Wireless Headphones",
   "infinite-scroll-table": "Product 1",
+  "infinite-scroll-virtualized-table": "Product 1",
+  "virtualization-table": "Product 1",
+  "row-dnd": "TASK-001",
+  // With no layout, every row is 0 high and the window is somewhere in between.
+  "virtualized-row-dnd": "Set up project repository",
+  "column-dnd": "EMP-001",
+  "virtualized-column-dnd": "Alice Johnson",
   "column-pinning": "ORD-001",
   "column-resize": "ORD-001",
   "column-resize-autofit": "Fountain Valley Hornets",
@@ -36,7 +43,9 @@ it.each(Object.entries(FIRST_ROW))("%s shows its rows", async (name, first) => {
   const warn = vi.spyOn(console, "warn")
   const path = Object.keys(examples).find(key => key.endsWith(`/${name}.vue`))!
   const { container } = render(examples[path]!)
-  await vi.runAllTimersAsync()
+  // Not `runAll`: with no layout every row is in view, so the next page loads
+  // again and again.
+  await vi.advanceTimersByTimeAsync(1500)
   expect(firstCells(container).length).toBeGreaterThan(0)
   expect(container.querySelector("tbody")!.textContent).toContain(first)
   expect(warn).not.toHaveBeenCalled()

@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import { formatDate } from "../lib/format"
 
 import { isDateChoice, rangeFilterValue } from "../lib/filter-functions"
@@ -102,7 +103,9 @@ export function TableDateFilter<TData extends RowData>({
   options,
   children,
 }: TableDateFilterProps<TData>) {
-  const columnFilterValue = rangeFilterValue(column.getFilterValue())
+  const columnFilterValue = rangeFilterValue(
+    useTableValue(column, c => c.getFilterValue()),
+  )
   const picked = parseColumnFilterValue(columnFilterValue).filter(isDateChoice)
   const pickedOptions = options?.filter(o => picked.includes(o.value)) ?? []
 

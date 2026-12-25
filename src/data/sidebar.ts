@@ -259,6 +259,13 @@ export const sidebar = [
       { label: "Row Menu", slug: "vue/examples/row-context-menu-table" },
       { label: "Inline Edit", slug: "vue/examples/inline-edit-table" },
       { label: "Infinite Scroll", slug: "vue/examples/infinite-scroll-table" },
+      { label: "Virtualization", slug: "vue/examples/virtualization-table" },
+      {
+        label: "Infinite Scroll (Virtualized)",
+        slug: "vue/examples/infinite-scroll-virtualized-table",
+      },
+      { label: "Row DnD", slug: "vue/examples/row-dnd-table" },
+      { label: "Column DnD", slug: "vue/examples/column-dnd-table" },
       { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
       { label: "Column Resize", slug: "vue/examples/column-resize-table" },
       { label: "Aside Table", slug: "vue/examples/aside-table" },

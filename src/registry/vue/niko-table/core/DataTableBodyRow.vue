@@ -6,21 +6,12 @@
  */
 import { computed } from "vue"
 import { TableCell, TableRow } from "@/components/ui/table"
-import type { RowData } from "@tanstack/vue-table"
 import { bodyCellAttrs } from "../lib/body-cell"
+import type { BodyRowProps } from "../lib/drag"
 import { useDataTable } from "../lib/use-data-table"
-import type { DataTableRow } from "../types"
 import { DataTableCell } from "./data-table-cell"
 
-const props = defineProps<{
-  row: DataTableRow<RowData>
-  /** Place among the rows shown, after sorting and filtering. */
-  displayIndex: number
-  data: readonly RowData[]
-  isSelected: boolean
-  isExpanded: boolean
-  isClickable: boolean
-}>()
+const props = defineProps<BodyRowProps>()
 
 const { layout, flashing } = useDataTable()
 const flashingCells = computed(() => flashing.get(props.row.id))
@@ -43,6 +34,7 @@ const flashingCells = computed(() => flashing.get(props.row.id))
       v-for="cell in row.getVisibleCells()"
       :key="cell.id"
       v-bind="bodyCellAttrs(cell, layout, flashingCells)"
+      :class="cellClass?.(row.original, cell.column.id)"
     >
       <DataTableCell :cell="cell" :data="data" />
     </TableCell>

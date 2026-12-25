@@ -5,6 +5,7 @@
   "title": "Data Table Drag List",
   "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
   "dependencies": [
+    "@dnd-kit/abstract@^0.5",
     "@dnd-kit/dom@^0.5",
     "@dnd-kit/vue@^0.5",
     "@lucide/vue"
@@ -27,6 +28,11 @@
       "path": "components/niko-table/filters/TableDndListItem.vue",
       "type": "registry:component",
       "content": "<script setup lang=\"ts\">\n/** A row of `TableDndList`. Put a `TableDndListHandle` in it to drag it by. */\nimport { provide, shallowRef, type ComponentPublicInstance } from \"vue\"\nimport { useSortable } from \"@dnd-kit/vue/sortable\"\nimport { dndHandleKey } from \"../lib/dnd-list\"\n\nconst props = defineProps<{\n  /** Names the row in its list. It has to be the row's `key` too. */\n  rowId: string\n  /** Its place in the list, from 0. */\n  index: number\n}>()\n\nconst row = shallowRef<HTMLElement | null>(null)\nconst handle = shallowRef<HTMLElement | null>(null)\nprovide(dndHandleKey, el => {\n  handle.value = ((el as ComponentPublicInstance | null)?.$el ??\n    el) as HTMLElement | null\n})\nuseSortable({\n  id: () => props.rowId,\n  index: () => props.index,\n  element: row,\n  handle,\n})\n</script>\n\n<template>\n  <div ref=\"row\" role=\"listitem\" tabindex=\"-1\"><slot /></div>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/lib/dnd-collision.ts",
+      "type": "registry:component",
+      "content": "import {\n  CollisionPriority,\n  CollisionType,\n  type CollisionDetector,\n} from \"@dnd-kit/abstract\"\nimport type { Draggable, Droppable } from \"@dnd-kit/dom\"\nimport { isSortable } from \"@dnd-kit/dom/sortable\"\n\n/**\n * A row or column takes a place once its front edge is past the middle of the\n * one there. With dnd-kit's own rule, a narrow column over a wide one would jump\n * back and forth: after the swap, the pointer is still over the wide one.\n */\nexport const pastTheMiddle =\n  (axis: \"x\" | \"y\"): CollisionDetector =>\n  ({ dragOperation: { shape, source }, droppable }) => {\n    const [dragged, other] = [\n      source as unknown as Draggable | null,\n      droppable as unknown as Droppable,\n    ]\n    if (!shape || !droppable.shape) return null\n    if (!isSortable(dragged) || !isSortable(other)) return null\n    // By place and not by pixels: the place it left may be out of view.\n    const distance = other.index - dragged.index\n    if (!distance) return null\n    const middle = droppable.shape.center[axis]\n    const { left, right, top, bottom } = shape.current.boundingRectangle\n    const [start, end] = axis === \"x\" ? [left, right] : [top, bottom]\n    if (distance > 0 ? end <= middle : start >= middle) return null\n    return {\n      id: droppable.id,\n      type: CollisionType.Collision,\n      priority: CollisionPriority.Normal,\n      // The furthest one it is past.\n      value: Math.abs(distance),\n    }\n  }\n"
     },
     {
       "path": "components/niko-table/lib/dnd-list.ts",

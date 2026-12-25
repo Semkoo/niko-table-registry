@@ -53,6 +53,7 @@
         "lib/create-scroll-handler.ts",
         "lib/data-table-features.ts",
         "lib/data-table.ts",
+        "lib/drag.ts",
         "lib/filter-functions.ts",
         "lib/filter-rows.ts",
         "lib/flex-columns.ts",
@@ -64,6 +65,7 @@
         "lib/row-models.ts",
         "lib/slider-range.ts",
         "lib/styles.ts",
+        "lib/use-body-rows.ts",
         "lib/use-body-scroll.ts",
         "lib/use-column-header.ts",
         "lib/use-column-layout.ts",
@@ -151,7 +153,11 @@
       "name": "data-table-view-menu",
       "title": "Data Table View Menu",
       "description": "A searchable menu to show and hide columns.",
-      "files": ["components/DataTableViewMenu.vue", "filters/TableViewMenu.vue"]
+      "files": [
+        "components/DataTableViewMenu.vue",
+        "filters/TableViewMenu.vue",
+        "filters/TableViewMenuItem.vue"
+      ]
     },
     {
       "name": "data-table-faceted-filter",
@@ -320,6 +326,16 @@
       ]
     },
     {
+      "name": "data-table-virtualized",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "files": [
+        "core/DataTableVirtualizedBody.vue",
+        "lib/scaled-scroll.ts",
+        "lib/use-row-virtualizer.ts"
+      ]
+    },
+    {
       "name": "data-table-dnd-list",
       "title": "Data Table Drag List",
       "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
@@ -327,6 +343,7 @@
         "filters/TableDndList.vue",
         "filters/TableDndListHandle.vue",
         "filters/TableDndListItem.vue",
+        "lib/dnd-collision.ts",
         "lib/dnd-list.ts"
       ]
     },
@@ -378,6 +395,46 @@
         "components/DataTableInlineFilter.vue",
         "filters/TableInlineFilter.vue",
         "filters/TableInlineFilterAdd.vue"
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "files": [
+        "components/DataTableRowDndProvider.vue",
+        "components/DataTableRowDragHandle.vue",
+        "core/DataTableDraggableRow.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "files": [
+        "components/DataTableColumnDndProvider.vue",
+        "core/DataTableDraggableHead.vue"
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "needs": ["data-table-row-dnd", "data-table-virtualized"]
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "needs": ["data-table-column-dnd", "data-table-virtualized"]
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "files": [
+        "components/DataTableViewDndMenu.vue",
+        "filters/TableViewDndMenu.vue"
       ]
     },
     {

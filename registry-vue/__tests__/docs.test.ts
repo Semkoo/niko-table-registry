@@ -56,6 +56,8 @@ const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
   DataTableColumnResizeHandle: "DataTableHeader",
   DataTableColumnResizeLine: "DataTable",
+  DataTableDraggableHead: "DataTableColumnDndProvider",
+  DataTableDraggableRow: "DataTableRowDndProvider",
   DataTableExpandedRow: "DataTableBody",
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",
@@ -75,6 +77,7 @@ const INTERNAL: Record<string, string> = {
   TableRuleValue: "DataTableFilterMenu, DataTableInlineFilter",
   TableSliderFilterFields: "the slider filters",
   TableSortMenuItem: "DataTableSortMenu",
+  TableViewMenuItem: "DataTableViewMenu, DataTableViewDndMenu",
 }
 /** True of every piece, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class"])

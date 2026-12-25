@@ -1,0 +1,95 @@
+---
+title: Row DnD Table for Vue
+description: "Let people drag the rows of a shadcn-vue data table into their own order, by mouse, touch or keyboard. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+People drag rows into the order they want. Use it for task lists, playlists and priorities. The Vue version is **experimental**.
+
+<VuePreview demo="row-dnd" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-row-dnd @niko-table/data-table-column-resize badge button card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Add dragging
+
+Two pieces do it:
+
+1. **`DataTableRowDndProvider`** goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
+2. **`DataTableRowDragHandle`** goes in a cell. It is the button to drag by.
+
+```vue
+<script setup lang="ts">
+const tasks = ref<Task[]>([/* … */])
+
+const columns: DataTableColumns<Task> = [
+  { id: "drag", size: 40, enableHiding: false, enableResizing: false },
+  { accessorKey: "title", header: "Title" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="tasks" :columns="columns">
+    <template #drag-header><span class="sr-only">Reorder</span></template>
+    <template #drag-cell><DataTableRowDragHandle /></template>
+
+    <DataTableRowDndProvider v-model="tasks">
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody />
+      </DataTable>
+    </DataTableRowDndProvider>
+  </DataTableRoot>
+</template>
+```
+
+The header and the body are the ones every table has.
+
+## Save the order
+
+`@reorder` comes once, after a drop that changed something:
+
+```vue
+<DataTableRowDndProvider
+  v-model="tasks"
+  @reorder="(tasks, { activeId, overId }) => save(activeId, overId)"
+/>
+```
+
+- **The first argument** is the new array.
+- **`activeId`** is the row that moved. **`overId`** is the row whose place it took.
+
+## Long tables
+
+The same two pieces work with `DataTableVirtualizedBody`, which draws only the rows in view. Hold a row near the edge, and the table scrolls:
+
+<VuePreview demo="virtualized-row-dnd" />
+
+One command installs both parts:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-column-resize badge" />
+
+## By keyboard
+
+1. Move focus to a handle and press <kbd>Space</kbd>.
+2. Move the row with the arrow keys.
+3. Press <kbd>Space</kbd> to drop it, or <kbd>Escape</kbd> to put it back.
+
+Screen readers hear each step.
+
+## Good to know
+
+- **Do not sort such a table.** The sort would put the rows back. Leave out the sort menus.
+- **Give each row an `id`,** or pass `get-row-id`. A place in the array will not do, since it changes with each drop.
+- **Filter with care.** A row takes the place of the one it is dropped on, also when hidden rows are between them.
+
+## Next steps
+
+- [Every prop and event](/vue/components#dragging-rows)
+- [Let people drag columns](/vue/examples/column-dnd-table)
+- [Scroll long tables](/vue/examples/virtualization-table)

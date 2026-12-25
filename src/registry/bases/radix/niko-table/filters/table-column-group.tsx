@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
+import { useTableValue } from "../core/data-table-context"
 import type { DataTableColumn } from "../types"
 /**
  * Dropdown menu items for grouping rows by a column.
@@ -49,8 +50,8 @@ export function TableColumnGroupOptions<TData extends RowData, TValue>({
   /** Whether to render a separator before the options. Defaults to true. */
   withSeparator?: boolean
 }) {
-  const canGroup = column.getCanGroup()
-  const isGrouped = column.getIsGrouped()
+  const canGroup = useTableValue(column, c => c.getCanGroup())
+  const isGrouped = useTableValue(column, c => c.getIsGrouped())
 
   if (!canGroup) return null
 
@@ -107,8 +108,8 @@ export function TableColumnGroupMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
-  const canGroup = column.getCanGroup()
-  const isGrouped = column.getIsGrouped()
+  const canGroup = useTableValue(column, c => c.getCanGroup())
+  const isGrouped = useTableValue(column, c => c.getIsGrouped())
 
   if (!canGroup) return null
 

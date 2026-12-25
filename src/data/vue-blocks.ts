@@ -7,7 +7,7 @@ import { blocks } from "./blocks"
  */
 export const vueBlocks = blocks.flatMap(({ name, title, category }) => {
   const item = registry.items.find(item => item.name === name)
-  if (!item) return []
+  if (!item?.files) return []
   const files = item.files.map(file => file.replace(/^.*\//, ""))
   return [
     {

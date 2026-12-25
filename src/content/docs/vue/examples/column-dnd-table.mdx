@@ -1,0 +1,83 @@
+---
+title: Column DnD Table for Vue
+description: "Let people drag the headers of a shadcn-vue data table to reorder its columns, or do it in the view menu. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+People drag a header to move its column, or reorder the columns in the view menu. It works with sorting, filters and pinned columns. The Vue version is **experimental**.
+
+<VuePreview demo="column-dnd" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-dnd @niko-table/data-table-view-dnd-menu @niko-table/data-table-search-filter @niko-table/data-table-column-resize badge button card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Drag the headers
+
+Put `DataTableColumnDndProvider` around `DataTable`. The order is the root's `v-model:column-order`:
+
+```vue
+<script setup lang="ts">
+const columnOrder = ref<string[]>([])
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-order="columnOrder"
+    :data="employees"
+    :columns="columns"
+  >
+    <DataTableColumnDndProvider>
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody />
+      </DataTable>
+    </DataTableColumnDndProvider>
+  </DataTableRoot>
+</template>
+```
+
+- **`columnOrder`** is a list of column ids. Empty means the order of `columns`. Columns it leaves out come last.
+- **You do not have to bind it.** Without the `v-model`, the table keeps the order itself.
+
+## Reorder in the view menu
+
+`DataTableViewDndMenu` is the [view menu](/vue/components#datatableviewmenu) with a grip on each column. It changes the same order:
+
+```vue
+<DataTableViewDndMenu @reset="columnOrder = []" />
+```
+
+It works with or without `DataTableColumnDndProvider`.
+
+## Long tables
+
+The same pieces work with `DataTableVirtualizedBody`, which draws only the rows in view:
+
+<VuePreview demo="virtualized-column-dnd" />
+
+One command installs both parts:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized-column-dnd @niko-table/data-table-view-dnd-menu @niko-table/data-table-search-filter @niko-table/data-table-column-resize badge" />
+
+## By keyboard
+
+1. Move focus to a header and press <kbd>Space</kbd>.
+2. Move the column with the left and right arrow keys.
+3. Press <kbd>Space</kbd> to drop it, or <kbd>Escape</kbd> to put it back.
+
+## Good to know
+
+- **Pinned columns stay put.** The others move between them.
+- **Buttons in a header still work.** Sorting and resizing do not start a drag.
+- **Group headers do not move,** only the columns under them.
+
+## Next steps
+
+- [Every prop](/vue/components#dragging-columns)
+- [Let people drag rows](/vue/examples/row-dnd-table)
+- [Pin columns](/vue/examples/column-pinning-table)
