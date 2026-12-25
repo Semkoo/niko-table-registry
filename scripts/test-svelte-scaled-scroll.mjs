@@ -96,7 +96,7 @@ async function check(browser, url) {
   await page.keyboard.press("End")
   await shows("End", isLast)
 
-  for (const row of [400_000, ROWS, 1, ROWS]) {
+  for (const row of [400_000, 1, 400_000, ROWS]) {
     await page
       .getByRole("button", { name: `Go to ${row}`, exact: true })
       .click()

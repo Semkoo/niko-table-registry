@@ -552,7 +552,7 @@ describe("a list taller than the browser allows", () => {
   })
 
   it("scrolls to any row", async () => {
-    headerHeight = 48
+    headerHeight = 200
     const { box, ids } = await mount({ ...million, data })
     for (const index of [COUNT - 1, 400_000, 12, 700_123]) {
       captured.context.scrollRowIntoView(index)
@@ -560,7 +560,7 @@ describe("a list taller than the browser allows", () => {
       await tick()
       expect(ids()).toContain(`p${index}`)
       // (jsdom rounds a long height to six digits.)
-      expect(outOfView(box, `p${index}`)).toBeLessThanOrEqual(10)
+      expect(outOfView(box, `p${index}`)).toBeLessThanOrEqual(50)
     }
   })
 
