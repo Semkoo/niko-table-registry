@@ -5,7 +5,6 @@ import {
   nextTick,
   provide,
   ref,
-  shallowRef,
   type InjectionKey,
   type Ref,
   type WritableComputedRef,
@@ -127,8 +126,14 @@ export function provideRuleEditor<TData extends RowData>(
   props: RuleEditorProps<TData> & { table: DataTableInstance<TData> },
   emit: (filters: Rule<TData>[]) => void,
   {
+    addButton,
     splitPicks = false,
-  }: { /** One rule per picked value. */ splitPicks?: boolean } = {},
+  }: {
+    /** Gets the focus when a rule goes away. */
+    addButton: Readonly<Ref<{ $el: HTMLElement } | null>>
+    /** One rule per picked value. */
+    splitPicks?: boolean
+  },
 ) {
   const [stored, setRules] = useFilterRules(
     () => props.table,
@@ -144,8 +149,6 @@ export function provideRuleEditor<TData extends RowData>(
     props.table.getAllLeafColumns().filter(column => column.getCanFilter()),
   )
   const open = ref(false)
-  /** Gets the focus when a rule goes away. */
-  const addButton = shallowRef<{ $el: HTMLElement } | null>(null)
 
   function update(rule: Rule<TData>, change: Partial<Rule<TData>>) {
     rules.value = rules.value.map(other =>
@@ -219,5 +222,5 @@ export function provideRuleEditor<TData extends RowData>(
     optionOf,
   }
   provide(ruleEditorKey, editor as unknown as RuleEditor<RowData>)
-  return { rules, columns, open, addButton, remove, reset }
+  return { rules, columns, open, remove, reset }
 }

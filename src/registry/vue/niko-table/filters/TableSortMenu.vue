@@ -125,6 +125,7 @@ useKeyboardShortcuts(() => [
     </PopoverTrigger>
     <PopoverContent
       :aria-describedby="`${id}-description`"
+      :collision-padding="5"
       class="flex w-fit max-w-(--reka-popover-content-available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]"
     >
       <div class="flex flex-col gap-1">

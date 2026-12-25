@@ -3,7 +3,7 @@
  * A menu of filter rules ("Name contains a, or Price is over 10"): add,
  * change, remove, and drag to reorder. F opens it, Shift+F removes the last.
  */
-import { computed, useId, type HTMLAttributes } from "vue"
+import { computed, useId, useTemplateRef, type HTMLAttributes } from "vue"
 import { ChevronsUpDown, ListFilter, Trash2 } from "@lucide/vue"
 import type { RowData } from "@tanstack/vue-table"
 import { Badge } from "@/components/ui/badge"
@@ -56,10 +56,12 @@ const emit = defineEmits<{
 useTableFeature()
 
 const id = useId()
-const { rules, columns, open, addButton, remove, reset } = provideRuleEditor(
+const addButton = useTemplateRef<{ $el: HTMLElement }>("addButton")
+const { rules, columns, open, remove, reset } = provideRuleEditor(
   props,
   filters => emit("update:filters", filters),
   {
+    addButton,
     splitPicks: true,
   },
 )
@@ -105,6 +107,7 @@ function removeByKey(event: KeyboardEvent, rule: ExtendedColumnFilter<TData>) {
     </PopoverTrigger>
     <PopoverContent
       :aria-describedby="`${id}-description`"
+      :collision-padding="5"
       class="flex w-fit max-w-(--reka-popover-content-available-width) flex-col gap-3.5 p-4 sm:min-w-[380px]"
     >
       <div class="flex flex-col gap-1">

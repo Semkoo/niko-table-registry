@@ -3,7 +3,7 @@
  * The filter rules as chips in the toolbar, each one edited in place. F opens
  * "Add filter", Shift+F removes the last. The default slot is the right end.
  */
-import type { HTMLAttributes } from "vue"
+import { useTemplateRef, type HTMLAttributes } from "vue"
 import { ListFilter, X } from "@lucide/vue"
 import type { RowData } from "@tanstack/vue-table"
 import { Button } from "@/components/ui/button"
@@ -49,9 +49,11 @@ const emit = defineEmits<{
 
 useTableFeature()
 
-const { rules, open, addButton, remove, reset } = provideRuleEditor(
+const addButton = useTemplateRef<{ $el: HTMLElement }>("addButton")
+const { rules, open, remove, reset } = provideRuleEditor(
   props,
   filters => emit("update:filters", filters),
+  { addButton },
 )
 const titleOf = (columnId: string) =>
   columnTitle(props.table.getColumn(columnId), columnId)
