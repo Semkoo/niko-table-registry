@@ -9,9 +9,12 @@
  *   the header itself still drags;
  * - a row or column that goes away while it is dragged ends the drag: nothing
  *   stays behind, no order is saved, and the page gets its keys back;
+ * - what is dropped after a wheel scroll lands under the mouse, also when that has
+ *   not moved since;
  * - the same in the view menu, and the page scrolls after it.
  *
  * Usage: pnpm test:drag:svelte [--browsers chromium,firefox,webkit]
+ *   [--only <text>]
  */
 import assert from "node:assert/strict"
 import { mkdtempSync, rmSync } from "node:fs"
@@ -29,6 +32,9 @@ const at = process.argv.indexOf("--browsers")
 const names = (
   at === -1 ? "chromium,firefox,webkit" : process.argv[at + 1]
 ).split(",")
+
+const onlyAt = process.argv.indexOf("--only")
+const only = onlyAt !== -1 && process.argv[onlyAt + 1]
 
 const head = (page, id) => page.locator(`thead th[data-col-id=${id}]`)
 const heads = page =>
@@ -155,6 +161,7 @@ const checks = {
       await page
         .locator("[data-slot=table-container]")
         .evaluate(el => (el.scrollTop = 0))
+      await page.locator("tr[data-row-id='1']").waitFor()
       await page.evaluate(() => window.reset())
       await expect
         .poll(() =>
@@ -167,6 +174,55 @@ const checks = {
         .toEqual(["1", "2", "3", "4"])
       await page.getByLabel("Outside").fill("")
     }
+  },
+
+  async "a drop after the wheel"(page, query) {
+    const isWide = query === "?wide"
+    const [axis, size] = isWide ? ["x", "width"] : ["y", "height"]
+    const target = isWide
+      ? head(page, "city")
+      : page.locator("tr[data-row-id='2']")
+    await press(
+      page,
+      isWide ? target : target.getByRole("button", { name: /^Drag/ }),
+      isWide ? 60 : 100,
+      axis,
+    )
+    await expect(dragged(page)).toHaveCount(1)
+    const pointer = await dragged(page).evaluate((el, axis) => {
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return axis === "x" ? x + width / 2 : y + height / 2
+    }, axis)
+    const box = page.locator("[data-slot=table-container]")
+    // Fast: there and still before anything else can happen.
+    for (let i = 0; i < 10; i++)
+      await page.mouse.wheel(...(isWide ? [180, 0] : [0, 700]))
+    await expect
+      .poll(() => box.evaluate(el => el.scrollLeft + el.scrollTop))
+      .toBeGreaterThan(1000)
+    await page.waitForTimeout(700)
+    await page.mouse.up()
+    await expect(dragged(page)).toHaveCount(0)
+    const place = await target.boundingBox()
+    assert.ok(place, "it is where the mouse is")
+    const distance = Math.abs(place[axis] + place[size] / 2 - pointer)
+    assert.ok(distance <= place[size], `${distance}px from the mouse`)
+  },
+
+  async "a drop outside"(page) {
+    const row = page.locator("tr[data-row-id='2']")
+    const box = page.locator("[data-slot=table-container]")
+    await press(page, row.getByRole("button", { name: /^Drag/ }), 400, "y")
+    // The table scrolls by itself, also with the mouse past its edge.
+    await expect
+      .poll(() => box.evaluate(el => el.scrollTop))
+      .toBeGreaterThan(300)
+    await page.mouse.up()
+    await expect(dragged(page)).toHaveCount(0)
+    await page.waitForTimeout(100)
+    const [place, view] = [await row.boundingBox(), await box.boundingBox()]
+    assert.ok(place && place.y > view.y, "it is in view")
+    assert.ok(place.y < view.y + view.height, "it is in view")
   },
 
   async "a column goes away in the view menu"(page) {
@@ -226,8 +282,14 @@ try {
         ["a column goes away", ""],
         ["a row goes away", "?rows"],
         ["a row goes away", "?long"],
+        ["a drop after the wheel", "?long"],
+        ["a drop after the wheel", "?box"],
+        ["a drop after the wheel", "?wide"],
+        ["a drop outside", "?long"],
+        ["a drop outside", "?box"],
         ["a column goes away in the view menu", ""],
       ]) {
+        if (only && !what.includes(only)) continue
         const page = await browser.newPage()
         const errors = []
         page.on("pageerror", error => {

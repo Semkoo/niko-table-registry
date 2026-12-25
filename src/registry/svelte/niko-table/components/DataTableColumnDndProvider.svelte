@@ -26,6 +26,7 @@
   import {
     cancelDrag,
     focusHandle,
+    lookAgain,
     sensorsWithKeys,
   } from "../lib/drag-sensors.js"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
@@ -105,7 +106,10 @@
   })
 </script>
 
-<svelte:document onkeydowncapture={event => cancelDrag(event, manager)} />
+<svelte:document
+  onkeydowncapture={event => cancelDrag(event, manager)}
+  onscrollcapture={() => lookAgain(manager, context.scrollContainer)}
+/>
 
 <DragDropProvider
   {manager}

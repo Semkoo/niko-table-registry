@@ -5,6 +5,7 @@ import {
   type DragDropManager,
   type DragEndEvent,
   type Draggable,
+  type Droppable,
 } from "@dnd-kit/dom"
 
 const { Delay, Distance } = PointerActivationConstraints
@@ -130,6 +131,48 @@ export function cancelDrag(event: KeyboardEvent, manager: DragDropManager) {
   if (event.key !== "Escape" || manager.dragOperation.status.idle) return
   event.stopPropagation()
   void manager.actions.stop({ event, canceled: true })
+}
+
+/**
+ * For a scroll in the middle of a drag by mouse or touch: other rows or columns
+ * are under the dragged one now. dnd-kit looks once, before it knows where they
+ * are, and then not until the pointer moves.
+ */
+export function lookAgain(
+  manager: DragDropManager,
+  box: HTMLElement | null | undefined,
+  times = 5,
+) {
+  const { actions, collisionObserver, dragOperation, registry } = manager
+  if (!box || !dragOperation.status.dragging) return
+  if (dragOperation.activatorEvent instanceof KeyboardEvent) return
+  // Later in this frame, when a virtual table has drawn its rows.
+  requestAnimationFrame(() => {
+    if (!dragOperation.status.dragging) return
+    const view = box.getBoundingClientRect()
+    // As dnd-kit has it: what is out of view has no shape.
+    for (const droppable of registry.droppables as Iterable<Droppable>)
+      if (isInView(droppable.element, view)) droppable.refreshShape()
+      else if (droppable.shape) droppable.shape = undefined
+    const [over] = collisionObserver.computeCollisions()
+    if (!over) return
+    // Off it first: dnd-kit does not say the same one twice.
+    void actions.setDropTarget(null)
+    void actions.setDropTarget(over.id)
+    // The order is another now, and so may be what it is over.
+    if (times > 1) lookAgain(manager, box, times - 1)
+  })
+}
+
+function isInView(element: Element | undefined, view: DOMRect) {
+  if (!element) return false
+  const { top, bottom, left, right } = element.getBoundingClientRect()
+  return (
+    bottom > Math.max(view.top, 0) &&
+    top < Math.min(view.bottom, innerHeight) &&
+    right > Math.max(view.left, 0) &&
+    left < Math.min(view.right, innerWidth)
+  )
 }
 
 /**
