@@ -64,6 +64,7 @@
         "lib/row-menu.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
+        "lib/stable-list.ts",
         "lib/styles.ts",
         "lib/use-body-rows.ts",
         "lib/use-body-scroll.ts",

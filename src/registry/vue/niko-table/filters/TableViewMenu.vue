@@ -25,6 +25,7 @@ import type {
   TableViewMenuEmits,
   TableViewMenuProps,
 } from "../types"
+import { useStableList } from "../lib/stable-list"
 import TableViewMenuItem from "./TableViewMenuItem.vue"
 
 const props = defineProps<
@@ -48,7 +49,7 @@ const columns = computed(() =>
         (column.getCanHide() || isLocked(column.id)),
     ),
 )
-const visibleIds = computed(() =>
+const visibleIds = useStableList(() =>
   columns.value.filter(column => column.getIsVisible()).map(({ id }) => id),
 )
 

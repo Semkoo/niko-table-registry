@@ -1373,7 +1373,9 @@ async function checkBlockPage(browser, url, name) {
     await page.locator("[data-block-stage][data-ready]").waitFor()
     await checkPhoneWidth(page)
     const files = page.locator(".block-code-panel figure")
-    const { length } = readdirSync(`src/registry/vue/blocks/${name}`)
+    const { length } = readdirSync(`src/registry/vue/blocks/${name}`, {
+      recursive: true,
+    }).filter(file => /\.\w+$/.test(file))
     await expect(files).toHaveCount(length)
     // Again until it works: the toolbar is not interactive at once.
     await expect(async () => {
