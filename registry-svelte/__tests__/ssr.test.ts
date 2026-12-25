@@ -191,3 +191,31 @@ it("draws the rows of a search the page starts with, in a box above the table", 
   expect(rowsIn(html)).toBe(1)
   expect(rowsIn(after)).toBe(1)
 })
+
+it.each(["menu", "inline"])(
+  "filters by the rules the page starts with, in the %s filter",
+  async piece => {
+    const { html, after } = await server.hydrated(
+      "./fixtures/FilterMenus.svelte",
+      {
+        root: {
+          data: people(12),
+          columns: [{ accessorKey: "name" }, { id: "city" }],
+        },
+        piece,
+        filters: [
+          {
+            id: "name",
+            value: "Person 1",
+            operator: "ilike",
+            variant: "text",
+            filterId: "one",
+            joinOperator: "and",
+          },
+        ],
+      },
+    )
+    expect(rowsIn(html)).toBe(2)
+    expect(rowsIn(after)).toBe(2)
+  },
+)

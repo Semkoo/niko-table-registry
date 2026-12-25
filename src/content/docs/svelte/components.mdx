@@ -25,6 +25,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-slider-filter`         | Filter a column of numbers with a slider.                             |
 | `data-table-date-filter`           | Filter a column of dates with a calendar.                             |
 | `data-table-sort-menu`             | A toolbar menu to sort by several columns.                            |
+| `data-table-filter-menu`           | A toolbar menu of rules, joined by "and" and "or".                    |
+| `data-table-inline-filter`         | The same rules, as chips in the toolbar.                              |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
 | `data-table-export-button`         | Download the rows as a CSV file.                                      |
@@ -35,7 +37,7 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-slider-filter`  | The slider filter, in a column's header.                              |
 | `data-table-column-date-filter`    | The date filter, in a column's header.                                |
 
-Two more are installed automatically: `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu needs.
+Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -484,7 +486,7 @@ See the [faceted filter example](/svelte/examples/faceted-filter-table).
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-dnd-list.json" />
 
-A list whose rows people drag into another order. The sort menu uses it. It needs no table, so you can use it anywhere:
+A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
 
 ```svelte
 <TableDndList bind:items={tasks}>
@@ -532,7 +534,7 @@ All three take:
 - **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
 - **`onValueChange`** gets `[lowest, highest]`, or `undefined` when the filter is cleared.
 - **`meta.description`** puts a line of help above the fields.
-- **`meta.variant`** should be `"number"` or `"range"`, so filter rules understand the filter too.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
 
 ## Date filter
 
@@ -578,6 +580,44 @@ A toolbar menu with every sort in it. People add one, change its column or direc
 - **`onSortingChange`** gets the new sort after a change in this menu. To follow every change, use `bind:sorting` on the root.
 - **Reset** goes back to the root's `initialState`.
 - **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. What you put inside it goes to the right end.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-menu.json" />
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-inline-filter.json" />
+
+```svelte
+<DataTableFilterMenu mergeStrategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                               | What it does                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bind:filters`                     | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `autoOptions`                      | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `includeColumns`, `excludeColumns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limitPerColumn`                   | At most this many values to pick from.                                                                                                     |
+| `limitToFilteredRows`              | Only offer values that are left after the other filters. On by default.                                                                    |
+| `showCounts`                       | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamicCounts`                    | Counts follow the other filters. On by default.                                                                                            |
+| `mergeStrategy`                    | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/api#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
 
 ## DataTableClearFilter
 

@@ -434,6 +434,31 @@ export interface DateFilterProps {
   multiple?: boolean
 }
 
+/** What the filter menu and the inline filter take. */
+export interface RuleEditorProps<TData> {
+  /** The rules, as `bind:filters`. Left out: read from the table. */
+  filters?: ExtendedColumnFilter<TData>[]
+  /** Off: offer only a column's `meta.options`, never values from the rows. */
+  autoOptions?: boolean
+  /** A column's `meta.showCounts` wins. Left out: on. */
+  showCounts?: boolean
+  /** Counts follow the other filters. `meta.dynamicCounts` wins. Left out: on. */
+  dynamicCounts?: boolean
+  /** Only offer values that rows passing the other filters have. Left out: on. */
+  limitToFilteredRows?: boolean
+  /** The only columns to take options from the rows for. */
+  includeColumns?: string[]
+  /** Columns not to take options from the rows for. */
+  excludeColumns?: string[]
+  /** At most this many options for a column. */
+  limitPerColumn?: number
+  /**
+   * For columns with `meta.options`: "preserve" (as they are), "augment" (add
+   * counts) or "replace" (values from the rows). `meta.mergeStrategy` wins.
+   */
+  mergeStrategy?: "preserve" | "augment" | "replace"
+}
+
 // ============================================================================
 // CONVENIENCE TYPE HELPERS
 // ============================================================================

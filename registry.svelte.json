@@ -69,11 +69,13 @@
         "lib/use-column-layout.svelte.ts",
         "lib/use-data-table.svelte.ts",
         "lib/use-empty-state.svelte.ts",
+        "lib/use-filter-rules.svelte.ts",
         "lib/use-table-column.svelte.ts",
         "lib/use-flash-and-scroll.svelte.ts",
         "lib/use-header-min-widths.svelte.ts",
         "lib/use-keyboard-shortcuts.ts",
         "lib/use-table-feature.svelte.ts",
+        "lib/use-table-state.svelte.ts",
         "types.ts"
       ]
     },
@@ -93,8 +95,7 @@
         "core/DataTableRoot.svelte",
         "filters/TableColumnActions.svelte",
         "filters/TableColumnTitle.svelte",
-        "lib/column-snippets.ts",
-        "lib/use-table-state.svelte.ts"
+        "lib/column-snippets.ts"
       ]
     },
     {
@@ -283,6 +284,40 @@
         "components/DataTableSortMenu.svelte",
         "filters/TableSortMenu.svelte",
         "filters/TableSortMenuItem.svelte"
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "files": [
+        "filters/TableRangeFilter.svelte",
+        "filters/TableRuleDate.svelte",
+        "filters/TableRuleField.svelte",
+        "filters/TableRuleJoin.svelte",
+        "filters/TableRuleOperator.svelte",
+        "filters/TableRuleOptions.svelte",
+        "filters/TableRuleValue.svelte",
+        "lib/use-rule-editor.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "files": [
+        "components/DataTableFilterMenu.svelte",
+        "filters/TableFilterMenu.svelte"
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "files": [
+        "components/DataTableInlineFilter.svelte",
+        "filters/TableInlineFilter.svelte",
+        "filters/TableInlineFilterAdd.svelte"
       ]
     }
   ]
