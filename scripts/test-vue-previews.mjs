@@ -973,6 +973,7 @@ async function exerciseDrag(page, handles, order, axis = "y") {
       await page.mouse.up()
     },
     async touch() {
+      if (!canTouch) return drags.mouse()
       await finger("touchStart", await centre(0))
       // A finger has to rest first, or it scrolls.
       await page.waitForTimeout(400)
@@ -985,7 +986,6 @@ async function exerciseDrag(page, handles, order, axis = "y") {
     },
   }
   for (const [how, drag] of Object.entries(drags)) {
-    if (how === "touch" && !canTouch) continue
     const [first, second, ...rest] = await order()
     await drag()
     await isDragging(false)
@@ -1298,8 +1298,14 @@ async function visit(browser, url, path, viewport, script) {
   page.on("console", message => {
     // Chromium's own, when a page asks for a GPU where there is none.
     if (message.text() === "No available adapters.") return
-    // Firefox's own, on every page that draws only the rows in view.
-    if (message.text().includes("scroll-linked positioning effect")) return
+    // Firefox's own, on every page that draws only the rows in view, and
+    // WebKit's, for a page that takes a few seconds to load.
+    if (
+      /scroll-linked positioning effect|was preloaded using link preload/.test(
+        message.text(),
+      )
+    )
+      return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })

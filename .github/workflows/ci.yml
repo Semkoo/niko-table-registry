@@ -140,7 +140,10 @@ jobs:
         if: steps.parts.outputs.vue != 'false'
         # Every page with a Vue preview, at 1280px and 390px, with the same
         # ARIA checks; and React pages load no Vue code (~20 s).
-        run: pnpm test:previews:vue
+        run: |
+          pnpm test:previews:vue
+          pnpm test:previews:vue --only dnd --browser firefox
+          pnpm test:previews:vue --only dnd --browser webkit
 
       - name: The live benchmark finishes on every base
         if: steps.parts.outputs.react != 'false'
