@@ -7,6 +7,7 @@ import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js
 import GridChecked from "../fixtures/GridChecked.svelte"
 import GridOfPage from "../fixtures/GridOfPage.svelte"
 import GridPerRecord from "../fixtures/GridPerRecord.svelte"
+import GridWithPanel from "../fixtures/GridWithPanel.svelte"
 import { box, rawBox } from "../state.svelte"
 import { gridRows, mountGrid, rawOf, resolveCell, type } from "./grid-helpers"
 
@@ -86,6 +87,25 @@ describe.each([
         "r2=fresh",
       ])
       expect(raws(grid.rows)).toEqual(raws(rows.value))
+    })
+
+    it("keeps the rows of an update that also moves the focus", async () => {
+      const page = hold({ id: "A", rows: gridRows(2) })
+      const panel = box(true)
+      const { container } = render(GridWithPanel, { page, panel, to: outside })
+      const cell = container.querySelector<HTMLElement>("[data-cell='r0:a']")!
+      await fireEvent.dblClick(cell)
+      await type(cell.querySelector("input")!, "typed")
+      const refreshed = page.value.rows.map(row => ({
+        ...row,
+        b: resolveCell("b", "fresh"),
+      }))
+      page.value = { id: "A", rows: [...refreshed, gridRows(3)[2]!] }
+      panel.value = false
+      await settled()
+      const { rows } = page.value
+      expect(raws(rows)).toEqual(["r0=typed", "r1=a1", "r2=a2"])
+      expect(raws(rows, "b")).toEqual(["r0=fresh", "r1=fresh", "r2=b2"])
     })
 
     it("does not undo clearAll", async () => {
@@ -212,6 +232,12 @@ describe.each(HOLDERS)("rows in %s", (_, hold) => {
       (rows: { value: GridRow[] }) => (rows.value = [...rows.value]),
     ],
     [
+      "makes new rows without the check",
+      0,
+      (rows: { value: GridRow[] }) =>
+        (rows.value = rows.value.map(row => ({ ...row }))),
+    ],
+    [
       "sets the rows later",
       1,
       (rows: { value: GridRow[] }, next: GridRow[]) =>
@@ -243,6 +269,8 @@ describe.each(HOLDERS)("rows in %s", (_, hold) => {
     const { grid, typeIn, input } = mountPage(rows)
     await typeIn("r0:a", "typed")
     leave(input("r0:a")!)
+    // Before anything the person does next, such as the click on a button.
+    await Promise.resolve()
     expect(raws(rows.value)).toEqual(["r0=typed", "r1=a1"])
     expect(grid.editingCell).toBeNull()
   })

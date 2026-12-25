@@ -43,15 +43,11 @@
     grid.stopEditing()
   }
 
-  /** The focus moves on: code that runs next can count on the text. */
-  function leave() {
-    if (isCurrent()) save()
-    else saveLater()
-  }
-
   /**
-   * Saves after what is going on now. While Svelte removes this input, state
-   * still reads as it was: a save then would put the old rows back.
+   * Saves after what is going on now. While Svelte removes something, state
+   * still reads as it was: a save then would put the old rows back. A `blur`
+   * can come from that: Chromium sends one for an input that is being removed,
+   * and a component that goes can move the focus.
    */
   function saveLater() {
     if (isDone) return
@@ -73,11 +69,10 @@
   let input = $state<HTMLInputElement | null>(null)
   onMount(() => {
     input?.focus({ preventScroll: true })
-    // Chromium also sends a `blur` for an input that is being removed, which
-    // looks the same as one from code. But a removal does not call this.
+    // Code that takes the focus away can count on the text right after.
     if (input) {
       input.blur = function () {
-        leave()
+        if (isCurrent()) save()
         HTMLElement.prototype.blur.call(this)
       }
     }
@@ -133,6 +128,6 @@
     }),
     align === "right" && "text-right",
   )}
-  onblur={event => (event.relatedTarget ? leave() : saveLater())}
+  onblur={saveLater}
   onkeydown={handleKeydown}
 />

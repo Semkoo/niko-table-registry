@@ -295,7 +295,7 @@ export interface DataGridState<TRow extends GridRow> {
     updater: (rows: TRow[]) => TRow[],
     options?: { history?: boolean; reconcileRetypeHistory?: boolean },
   ) => void
-  /** Add empty rows at the end. Returns the new rows. */
+  /** Add empty rows at the end. Returns those that your page kept. */
   addRows: (count: number) => TRow[]
   insertRows: (
     anchorRowId: string,
@@ -393,7 +393,8 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
       given = page.write(next.rows, onRowsChange)
       // The page may have made something else of them, or left its own.
       if (given && !isSameRowList(next.rows, given)) {
-        if (isSameRowList(before.rows, given)) {
+        // By what they hold: the page can make new objects of its old rows.
+        if (isSame(before.rows, given)) {
           // As if nothing happened. An effect that checks the rows after each
           // edit would else run again, and be refused again, without end.
           latest = before
