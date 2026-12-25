@@ -27,6 +27,11 @@ const FIRST_ROW: Record<string, string> = {
   "advanced-inline": "iPhone 15 Pro",
   aside: "John Doe",
   "filter-prompt": "iPhone 15 Pro",
+  "server-side-table": "iPhone 15 Pro",
+  "advanced-url-table": "iPhone 15 Pro",
+  "server-side-url-table": "iPhone 15 Pro",
+  "drizzle-orm": "iPhone 15 Pro",
+  "drizzle-orm-url": "iPhone 15 Pro",
 }
 
 beforeEach(() => void vi.useFakeTimers())

@@ -12,7 +12,7 @@ More rows load when you scroll near the end. The Vue version is **experimental**
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge" />
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/installation#configure-the-registry).
 
@@ -59,10 +59,14 @@ onMounted(loadMore)
 
 `$fetch` comes with Nuxt. In a Vite app, use `fetch`.
 
+## Open a row
+
+An `expand` column and the `#expanded` slot, as in [row expansion](/vue/examples/row-expansion-table). Open rows stay open while more load.
+
 ## Good to know
 
 - **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
-- **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/components#leave-the-work-to-your-server).
+- **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/examples/server-side-table).
 - **Every loaded row is in the page.** After some thousands, scrolling gets slower.
 
 ## Next steps

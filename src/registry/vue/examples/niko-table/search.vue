@@ -21,6 +21,7 @@ import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Button } from "@/components/ui/button"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Customer = {
   id: string
@@ -179,6 +180,7 @@ onMounted(load)
         </DataTableBody>
       </DataTable>
       <DataTablePagination :page-size-options="[5, 10, 20]" />
+      <TableStateCard />
     </DataTableRoot>
   </div>
 </template>

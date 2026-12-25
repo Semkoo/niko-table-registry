@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { SearchX, UserSearch } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
+import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
 import DataTableColumnFacetedFilterMenu from "@/components/niko-table/components/DataTableColumnFacetedFilterMenu.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSliderFilterMenu from "@/components/niko-table/components/DataTableColumnSliderFilterMenu.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
 import DataTableEmptyDescription from "@/components/niko-table/components/DataTableEmptyDescription.vue"
@@ -10,9 +12,11 @@ import DataTableEmptyFilteredMessage from "@/components/niko-table/components/Da
 import DataTableEmptyIcon from "@/components/niko-table/components/DataTableEmptyIcon.vue"
 import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
 import DataTableEmptyTitle from "@/components/niko-table/components/DataTableEmptyTitle.vue"
+import DataTableFilterMenu from "@/components/niko-table/components/DataTableFilterMenu.vue"
 import DataTableFilterPrompt from "@/components/niko-table/components/DataTableFilterPrompt.vue"
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSortMenu from "@/components/niko-table/components/DataTableSortMenu.vue"
 import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
 import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
@@ -273,6 +277,10 @@ const data: Product[] = [
         <DataTableColumnFacetedFilterMenu
           v-if="['category', 'brand', 'inStock'].includes(column.id)"
         />
+        <DataTableColumnSliderFilterMenu v-else-if="column.id === 'price'" />
+        <DataTableColumnDateFilterMenu
+          v-else-if="column.id === 'releaseDate'"
+        />
       </DataTableColumnHeader>
     </template>
     <template #category-cell="{ row }">{{
@@ -324,6 +332,8 @@ const data: Product[] = [
       />
       <DataTableClearFilter />
       <DataTableViewMenu />
+      <DataTableSortMenu />
+      <DataTableFilterMenu />
     </DataTableToolbarSection>
     <DataTable>
       <DataTableHeader />

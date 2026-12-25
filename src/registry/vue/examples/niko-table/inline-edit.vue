@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue"
-import { Check, PackageSearch, Pencil, SearchX, X } from "@lucide/vue"
+import {
+  AlertCircle,
+  Check,
+  PackageSearch,
+  Pencil,
+  SearchX,
+  X,
+} from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
@@ -12,6 +19,7 @@ import DataTableEmptyTitle from "@/components/niko-table/components/DataTableEmp
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
 import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
@@ -21,6 +29,7 @@ import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Product = {
   id: string
@@ -144,8 +153,9 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
         <p
           v-if="errors.name"
           role="alert"
-          class="mt-1 text-xs text-destructive"
+          class="mt-1 flex items-center gap-1 text-xs text-destructive"
         >
+          <AlertCircle class="size-3" />
           {{ errors.name }}
         </p>
       </template>
@@ -170,8 +180,9 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
         <p
           v-if="errors.price"
           role="alert"
-          class="mt-1 text-xs text-destructive"
+          class="mt-1 flex items-center gap-1 text-xs text-destructive"
         >
+          <AlertCircle class="size-3" />
           {{ errors.price }}
         </p>
       </template>
@@ -207,6 +218,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
 
     <DataTableToolbarSection>
       <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
     </DataTableToolbarSection>
     <DataTable>
       <DataTableHeader />
@@ -234,5 +246,9 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
+    <TableStateCard @reset="cancel">
+      <dt>Editing row:</dt>
+      <dd>{{ editingId ?? "None" }}</dd>
+    </TableStateCard>
   </DataTableRoot>
 </template>

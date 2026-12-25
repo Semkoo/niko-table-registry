@@ -6,6 +6,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   SearchX,
+  Trash2,
   UserSearch,
 } from "@lucide/vue"
 import type { ExpandedState, RowSelectionState } from "@tanstack/vue-table"
@@ -35,6 +36,7 @@ import type {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Project = {
   id: string
@@ -44,7 +46,7 @@ type Project = {
   subRows?: Project[]
 }
 
-const data: Project[] = [
+const data = ref<Project[]>([
   {
     id: "1",
     name: "Website Redesign",
@@ -131,7 +133,7 @@ const data: Project[] = [
       },
     ],
   },
-]
+])
 
 const rowSelection = ref<RowSelectionState>({})
 const expanded = ref<ExpandedState>({})
@@ -144,7 +146,7 @@ const allOf = (project: Project): Project[] => [
   project,
   ...childrenOf(project).flatMap(allOf),
 ]
-const allProjects = computed(() => data.flatMap(allOf))
+const allProjects = computed(() => data.value.flatMap(allOf))
 const selected = computed(() =>
   allProjects.value.filter(({ id }) => rowSelection.value[id]),
 )
@@ -170,6 +172,18 @@ function select(projects: Project[], isSelected: boolean) {
     else ids.delete(project.id)
   }
   rowSelection.value = Object.fromEntries([...ids].map(id => [id, true]))
+}
+
+function deleteSelected() {
+  const remaining = (projects: Project[]): Project[] =>
+    projects
+      .filter(({ id }) => !rowSelection.value[id])
+      .map(project => ({
+        ...project,
+        subRows: project.subRows && remaining(project.subRows),
+      }))
+  data.value = remaining(data.value)
+  rowSelection.value = {}
 }
 
 // ---- Search: a project stays while something under it matches ----
@@ -244,11 +258,29 @@ const columns: DataTableColumns<Project> = [
       </div>
     </template>
     <template #name-cell="{ row }">
-      <!-- One step to the right for each level. -->
-      <div
-        class="flex items-center gap-2"
-        :style="{ paddingLeft: `${row.depth * 24}px` }"
-      >
+      <div class="flex items-center gap-2">
+        <!-- One step for each level, with a line to the row it is in. -->
+        <div v-if="row.depth" class="flex" aria-hidden="true">
+          <span
+            v-for="level in row.depth"
+            :key="level"
+            class="relative h-5 w-6"
+          >
+            <template v-if="level === row.depth">
+              <span
+                :class="[
+                  'absolute top-0 left-2.5 w-px bg-border',
+                  row.getIsExpanded() ? 'h-5' : 'h-2.5',
+                ]"
+              />
+              <span class="absolute top-2.5 left-2.5 h-px w-3 bg-border" />
+            </template>
+            <span
+              v-else
+              class="absolute top-0 left-2.5 h-full w-px bg-border"
+            />
+          </span>
+        </div>
         <Button
           v-if="row.getCanExpand()"
           variant="ghost"
@@ -297,7 +329,12 @@ const columns: DataTableColumns<Project> = [
     <DataTableSelectionBar
       :selected-count="selected.length"
       @clear="rowSelection = {}"
-    />
+    >
+      <Button size="sm" variant="destructive" @click="deleteSelected">
+        <Trash2 class="mr-2 h-4 w-4" />
+        Delete Selected
+      </Button>
+    </DataTableSelectionBar>
     <DataTable>
       <DataTableHeader />
       <DataTableBody>
@@ -324,5 +361,6 @@ const columns: DataTableColumns<Project> = [
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
+    <TableStateCard />
   </DataTableRoot>
 </template>

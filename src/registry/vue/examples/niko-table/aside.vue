@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Customer = {
   id: string
@@ -37,6 +38,9 @@ type Customer = {
   email: string
   company: string
   phone: string
+  status: "active" | "pending" | "inactive"
+  orders: number
+  revenue: number
 }
 
 const data: Customer[] = [
@@ -46,6 +50,9 @@ const data: Customer[] = [
     email: "john@example.com",
     company: "Acme Corp",
     phone: "555-0100",
+    status: "active",
+    orders: 42,
+    revenue: 15600,
   },
   {
     id: "2",
@@ -53,6 +60,9 @@ const data: Customer[] = [
     email: "jane@techco.com",
     company: "TechCo",
     phone: "555-0101",
+    status: "active",
+    orders: 28,
+    revenue: 12300,
   },
   {
     id: "3",
@@ -60,6 +70,9 @@ const data: Customer[] = [
     email: "bob@startup.io",
     company: "StartUp Inc",
     phone: "555-0102",
+    status: "pending",
+    orders: 15,
+    revenue: 8900,
   },
   {
     id: "4",
@@ -67,6 +80,9 @@ const data: Customer[] = [
     email: "alice@designco.com",
     company: "DesignCo",
     phone: "555-0103",
+    status: "active",
+    orders: 67,
+    revenue: 23400,
   },
   {
     id: "5",
@@ -74,6 +90,9 @@ const data: Customer[] = [
     email: "charlie@consulting.com",
     company: "Consulting LLC",
     phone: "555-0104",
+    status: "inactive",
+    orders: 3,
+    revenue: 1200,
   },
   {
     id: "6",
@@ -81,6 +100,9 @@ const data: Customer[] = [
     email: "diana@enterprise.com",
     company: "Enterprise Inc",
     phone: "555-0105",
+    status: "active",
+    orders: 89,
+    revenue: 34500,
   },
   {
     id: "7",
@@ -88,6 +110,9 @@ const data: Customer[] = [
     email: "ethan@mission.io",
     company: "Mission Impossible",
     phone: "555-0106",
+    status: "pending",
+    orders: 12,
+    revenue: 5600,
   },
   {
     id: "8",
@@ -95,6 +120,9 @@ const data: Customer[] = [
     email: "fiona@greentech.com",
     company: "GreenTech",
     phone: "555-0107",
+    status: "active",
+    orders: 55,
+    revenue: 19800,
   },
   {
     id: "9",
@@ -102,6 +130,9 @@ const data: Customer[] = [
     email: "george@media.com",
     company: "Media Corp",
     phone: "555-0108",
+    status: "active",
+    orders: 31,
+    revenue: 14200,
   },
   {
     id: "10",
@@ -109,6 +140,9 @@ const data: Customer[] = [
     email: "hannah@innovation.io",
     company: "Innovation Labs",
     phone: "555-0109",
+    status: "inactive",
+    orders: 7,
+    revenue: 2800,
   },
 ]
 
@@ -133,11 +167,21 @@ function toggleCompany(company: string, isOn: boolean) {
   columnFilters.value = value.length ? [{ id: "company", value }] : []
 }
 
+const STATUS_VARIANT = {
+  active: "default",
+  pending: "secondary",
+  inactive: "outline",
+} as const
+const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`
+
 const columns: DataTableColumns<Customer> = [
   { accessorKey: "name" },
   { accessorKey: "email" },
   { accessorKey: "company" },
   { accessorKey: "phone" },
+  { accessorKey: "status" },
+  { accessorKey: "orders", meta: { variant: "number" } },
+  { accessorKey: "revenue", meta: { variant: "number" } },
   { id: "actions" },
 ]
 </script>
@@ -154,6 +198,14 @@ const columns: DataTableColumns<Customer> = [
         <DataTableColumnTitle />
         <DataTableColumnSortMenu />
       </DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS_VARIANT[row.original.status]">{{
+        row.original.status
+      }}</Badge>
+    </template>
+    <template #revenue-cell="{ row }">
+      <span class="font-medium">{{ usd(row.original.revenue) }}</span>
     </template>
     <template #actions-header>
       <div class="text-right">Actions</div>
@@ -254,7 +306,12 @@ const columns: DataTableColumns<Customer> = [
               <DataTableAsideTitle>{{ customer.name }}</DataTableAsideTitle>
               <DataTableAsideClose />
             </div>
-            <Badge class="mt-2 w-fit">Customer ID: {{ customer.id }}</Badge>
+            <div class="mt-2 flex gap-2">
+              <Badge>Customer ID: {{ customer.id }}</Badge>
+              <Badge :variant="STATUS_VARIANT[customer.status]">{{
+                customer.status
+              }}</Badge>
+            </div>
           </DataTableAsideHeader>
           <dl class="mt-4 space-y-3 text-sm">
             <div>
@@ -269,10 +326,28 @@ const columns: DataTableColumns<Customer> = [
               <dt class="font-medium text-muted-foreground">Phone</dt>
               <dd>{{ customer.phone }}</dd>
             </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Orders</dt>
+              <dd>{{ customer.orders }}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Revenue</dt>
+              <dd>{{ usd(customer.revenue) }}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">
+                Average order value
+              </dt>
+              <dd>{{ usd(Math.round(customer.revenue / customer.orders)) }}</dd>
+            </div>
           </dl>
         </DataTableAsideContent>
       </DataTableAside>
     </div>
     <DataTablePagination :page-size-options="[5, 10, 20]" />
+    <TableStateCard @reset="panel = undefined">
+      <dt>Open customer:</dt>
+      <dd>{{ customer?.name ?? "None" }}</dd>
+    </TableStateCard>
   </DataTableRoot>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue"
-import { PackageSearch, SearchX } from "@lucide/vue"
+import { ChevronDown, ChevronRight, PackageSearch, SearchX } from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
@@ -22,6 +22,8 @@ import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Product = {
   id: string
@@ -31,6 +33,7 @@ type Product = {
   price: number
   stock: number
   rating: number
+  revenue: number
   status: "in-stock" | "low-stock" | "out-of-stock"
   released: string
 }
@@ -63,14 +66,16 @@ const TOTAL = 500
 const PAGE_SIZE = 20
 const SERVER_ROWS = Array.from({ length: TOTAL }, (_, i): Product => {
   const stock = (i * 37) % 150
+  const price = ((i * 13) % 490) + 10
   return {
     id: `product-${i + 1}`,
     name: `Product ${i + 1}`,
     category: pick(CATEGORIES, i),
     brand: pick(BRANDS, i),
-    price: ((i * 13) % 490) + 10,
+    price,
     stock,
     rating: ((i * 7) % 5) + 1,
+    revenue: price * stock,
     status:
       stock === 0 ? "out-of-stock" : stock < 20 ? "low-stock" : "in-stock",
     released: new Date(
@@ -118,6 +123,7 @@ const day = (date: string) =>
   new Date(date).toLocaleDateString("en-US", { timeZone: "UTC" })
 
 const columns: DataTableColumns<Product> = [
+  { id: "expand", size: 48, enableSorting: false, enableHiding: false },
   { accessorKey: "name" },
   { accessorKey: "category" },
   { accessorKey: "price", meta: { variant: "number" } },
@@ -125,17 +131,37 @@ const columns: DataTableColumns<Product> = [
   { accessorKey: "status" },
   { accessorKey: "brand" },
   { accessorKey: "rating", meta: { variant: "number" } },
+  { accessorKey: "revenue", meta: { variant: "number" } },
   { accessorKey: "released", meta: { label: "Release Date", variant: "date" } },
 ]
 </script>
 
 <template>
-  <DataTableRoot :data="products" :columns="columns" :is-loading="isFirstLoad">
+  <DataTableRoot
+    :data="products"
+    :columns="columns"
+    :is-loading="isFirstLoad"
+    :get-row-can-expand="row => row.original.stock > 0"
+  >
     <template #header>
       <DataTableColumnHeader>
         <DataTableColumnTitle />
         <DataTableColumnSortMenu />
       </DataTableColumnHeader>
+    </template>
+    <template #expand-header><span class="sr-only">Details</span></template>
+    <template #expand-cell="{ row }">
+      <Button
+        v-if="row.getCanExpand()"
+        variant="ghost"
+        size="icon-sm"
+        :aria-expanded="row.getIsExpanded()"
+        :aria-label="`Details of ${row.original.name}`"
+        @click="row.toggleExpanded()"
+      >
+        <ChevronDown v-if="row.getIsExpanded()" />
+        <ChevronRight v-else />
+      </Button>
     </template>
     <template #name-cell="{ row }"
       ><span class="font-medium">{{ row.original.name }}</span></template
@@ -151,9 +177,32 @@ const columns: DataTableColumns<Product> = [
       }}</Badge>
     </template>
     <template #rating-cell="{ row }">{{ row.original.rating }} ★</template>
+    <template #revenue-cell="{ row }"
+      ><span class="font-mono"
+        >${{ row.original.revenue.toLocaleString("en-US") }}</span
+      ></template
+    >
     <template #released-cell="{ row }">{{
       day(row.original.released)
     }}</template>
+
+    <template #expanded="{ row }">
+      <div class="bg-muted/30 p-4">
+        <h3 class="font-semibold">Product Details</h3>
+        <dl
+          class="mt-1 grid grid-cols-[auto_1fr] gap-x-2 text-sm [&>dt]:text-muted-foreground"
+        >
+          <dt>ID:</dt>
+          <dd>{{ row.original.id }}</dd>
+          <dt>Category:</dt>
+          <dd>{{ row.original.category }}</dd>
+          <dt>Price:</dt>
+          <dd>${{ row.original.price.toFixed(2) }}</dd>
+          <dt>Stock:</dt>
+          <dd>{{ row.original.stock }}</dd>
+        </dl>
+      </div>
+    </template>
 
     <DataTableToolbarSection>
       <DataTableSearchFilter placeholder="Search products..." />
@@ -196,7 +245,10 @@ const columns: DataTableColumns<Product> = [
       </DataTableBody>
     </DataTable>
     <p class="text-right text-xs text-muted-foreground">
-      Loaded {{ products.length }} of {{ TOTAL }} products
+      Loaded {{ products.length }} of {{ TOTAL }} products{{
+        hasMore ? "" : ", end of results"
+      }}
     </p>
+    <TableStateCard />
   </DataTableRoot>
 </template>
