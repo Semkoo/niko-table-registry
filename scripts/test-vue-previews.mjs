@@ -392,15 +392,18 @@ async function exerciseFeatures(page, root, features, script) {
         .evaluateAll(all => all.map(el => el.getBoundingClientRect().width))
     const before = await widths()
     assert.ok((await rows.count()) < 60, "too many rows on the page")
-    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
-    const last = root.getByText("Product 100", { exact: true })
+    // Twice: the rows it finds there may be taller than it thought.
+    for (let i = 0; i < 2; i++) {
+      await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+      await page.waitForTimeout(300)
+    }
+    const last = root.locator("[data-row-index='99']")
     await last.waitFor({ timeout: WAIT })
     const [edge, row] = [await box.boundingBox(), await last.boundingBox()]
     assert.ok(row.y + row.height <= edge.y + edge.height, "the last row is cut")
     assert.deepEqual(await widths(), before, "the columns moved")
-    // From here to the row after a jump back: no row is out of place.
     await box.evaluate(el => el.scrollTo(0, 0))
-    await root.getByText("Product 1", { exact: true }).waitFor()
+    await root.locator("[data-row-index='0']").waitFor({ timeout: WAIT })
   }
 
   if (features.includes("pin")) {

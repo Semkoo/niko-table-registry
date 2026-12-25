@@ -149,156 +149,162 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <DataTableRoot
-    v-model:global-filter="state.globalFilter"
-    v-model:sorting="state.sorting"
-    v-model:column-visibility="state.columnVisibility"
-    v-model:column-pinning="state.columnPinning"
-    v-model:pagination="state.pagination"
-    v-model:expanded="state.expanded"
-    :data="products"
-    :columns="columns"
-    :config="{ autoResetPageIndex: true }"
-    :get-row-can-expand="row => row.original.stock > 0"
-  >
-    <template #header>
-      <DataTableColumnHeader>
-        <DataTableColumnTitle />
-        <DataTableColumnSortMenu />
-      </DataTableColumnHeader>
-    </template>
-    <template #category-header>
-      <DataTableColumnHeader>
-        <DataTableColumnTitle />
-        <DataTableColumnSortMenu />
-        <DataTableColumnActions>
-          <DataTableColumnSortOptions />
-        </DataTableColumnActions>
-      </DataTableColumnHeader>
-    </template>
-    <template #expand-header><span class="sr-only">Details</span></template>
-    <template #expand-cell="{ row }">
-      <Button
-        v-if="row.getCanExpand()"
-        variant="ghost"
-        size="icon-sm"
-        class="size-6"
-        :aria-expanded="row.getIsExpanded()"
-        :aria-label="`Details of ${row.original.name}`"
-        @click="row.toggleExpanded()"
-      >
-        <ChevronDown v-if="row.getIsExpanded()" />
-        <ChevronRight v-else />
-      </Button>
-    </template>
-    <template #name-cell="{ row }"
-      ><span class="font-medium">{{ row.original.name }}</span></template
+  <div class="w-full space-y-4">
+    <DataTableRoot
+      v-model:global-filter="state.globalFilter"
+      v-model:sorting="state.sorting"
+      v-model:column-visibility="state.columnVisibility"
+      v-model:column-pinning="state.columnPinning"
+      v-model:pagination="state.pagination"
+      v-model:expanded="state.expanded"
+      :data="products"
+      :columns="columns"
+      :config="{ autoResetPageIndex: true }"
+      :get-row-can-expand="row => row.original.stock > 0"
     >
-    <template #price-cell="{ row }"
-      ><span class="font-mono"
-        >${{ row.original.price.toFixed(2) }}</span
-      ></template
-    >
-    <template #status-cell="{ row }">
-      <Badge :variant="STATUS[row.original.status].variant">{{
-        STATUS[row.original.status].label
-      }}</Badge>
-    </template>
-    <template #rating-cell="{ row }">{{ row.original.rating }} ★</template>
-    <template #revenue-cell="{ row }"
-      ><span class="font-mono"
-        >${{ row.original.revenue.toLocaleString("en-US") }}</span
-      ></template
-    >
-    <template #released-cell="{ row }">{{
-      day(row.original.released)
-    }}</template>
-
-    <!-- What an open row shows. It can be of any height. -->
-    <template #expanded="{ row }">
-      <div class="bg-muted/30 p-4">
-        <h3 class="font-semibold">Product Details</h3>
-        <dl
-          class="grid grid-cols-[auto_1fr] gap-x-2 text-sm [&_dt]:text-muted-foreground"
+      <template #header>
+        <DataTableColumnHeader>
+          <DataTableColumnTitle />
+          <DataTableColumnSortMenu />
+        </DataTableColumnHeader>
+      </template>
+      <template #category-header>
+        <DataTableColumnHeader>
+          <DataTableColumnTitle />
+          <DataTableColumnSortMenu />
+          <DataTableColumnActions>
+            <DataTableColumnSortOptions />
+          </DataTableColumnActions>
+        </DataTableColumnHeader>
+      </template>
+      <template #expand-header><span class="sr-only">Details</span></template>
+      <template #expand-cell="{ row }">
+        <Button
+          v-if="row.getCanExpand()"
+          variant="ghost"
+          size="icon-sm"
+          class="size-6"
+          :aria-expanded="row.getIsExpanded()"
+          :aria-label="`Details of ${row.original.name}`"
+          @click="row.toggleExpanded()"
         >
-          <dt>ID:</dt>
-          <dd>{{ row.original.id }}</dd>
-          <dt>Category:</dt>
-          <dd>{{ row.original.category }}</dd>
-          <dt>Price:</dt>
-          <dd>${{ row.original.price.toFixed(2) }}</dd>
-          <dt>Stock:</dt>
-          <dd>{{ row.original.stock }}</dd>
-        </dl>
-      </div>
-    </template>
-
-    <DataTableToolbarSection>
-      <DataTableSearchFilter placeholder="Search products..." />
-      <DataTableViewMenu />
-    </DataTableToolbarSection>
-    <!-- It needs a height: without one every row is in view. -->
-    <DataTable :height="600">
-      <DataTableHeader />
-      <DataTableVirtualizedBody>
-        <DataTableEmptyBody>
-          <DataTableEmptyMessage>
-            <DataTableEmptyIcon
-              ><UserSearch class="size-12"
-            /></DataTableEmptyIcon>
-            <DataTableEmptyTitle>No products found</DataTableEmptyTitle>
-            <DataTableEmptyDescription
-              >There are no products to display at this
-              time.</DataTableEmptyDescription
-            >
-          </DataTableEmptyMessage>
-          <DataTableEmptyFilteredMessage>
-            <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
-            <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
-            <DataTableEmptyDescription
-              >Try adjusting your search to find what you're looking
-              for.</DataTableEmptyDescription
-            >
-          </DataTableEmptyFilteredMessage>
-        </DataTableEmptyBody>
-      </DataTableVirtualizedBody>
-    </DataTable>
-    <DataTablePagination :page-size-options="[50, 100, 200, 500]" />
-  </DataTableRoot>
-
-  <Card class="mt-4">
-    <CardHeader>
-      <CardTitle>Virtualized Table State</CardTitle>
-      <CardDescription>
-        The state of a table with
-        {{ products.length.toLocaleString("en-US") }} rows
-      </CardDescription>
-      <CardAction>
-        <Button variant="outline" size="sm" @click="state = { ...START }">
-          Reset all state
+          <ChevronDown v-if="row.getIsExpanded()" />
+          <ChevronRight v-else />
         </Button>
-      </CardAction>
-    </CardHeader>
-    <CardContent class="space-y-4 text-xs">
-      <dl
-        class="grid grid-cols-[1fr_auto] gap-2 [&_dt]:font-medium [&_dt]:text-muted-foreground"
+      </template>
+      <template #name-cell="{ row }"
+        ><span class="font-medium">{{ row.original.name }}</span></template
       >
-        <template v-for="(value, name) in summary" :key="name">
-          <dt>{{ name }}:</dt>
-          <dd class="text-right">{{ value }}</dd>
-        </template>
-      </dl>
-      <Collapsible class="border-t pt-4">
-        <CollapsibleTrigger
-          class="flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90"
+      <template #price-cell="{ row }"
+        ><span class="font-mono"
+          >${{ row.original.price.toFixed(2) }}</span
+        ></template
+      >
+      <template #status-cell="{ row }">
+        <Badge :variant="STATUS[row.original.status].variant">{{
+          STATUS[row.original.status].label
+        }}</Badge>
+      </template>
+      <template #rating-cell="{ row }">{{ row.original.rating }} ★</template>
+      <template #revenue-cell="{ row }"
+        ><span class="font-mono"
+          >${{ row.original.revenue.toLocaleString("en-US") }}</span
+        ></template
+      >
+      <template #released-cell="{ row }">{{
+        day(row.original.released)
+      }}</template>
+
+      <!-- What an open row shows. It can be of any height. -->
+      <template #expanded="{ row }">
+        <div class="bg-muted/30 p-4">
+          <h3 class="font-semibold">Product Details</h3>
+          <dl
+            class="grid grid-cols-[auto_1fr] gap-x-2 text-sm [&_dt]:text-muted-foreground"
+          >
+            <dt>ID:</dt>
+            <dd>{{ row.original.id }}</dd>
+            <dt>Category:</dt>
+            <dd>{{ row.original.category }}</dd>
+            <dt>Price:</dt>
+            <dd>${{ row.original.price.toFixed(2) }}</dd>
+            <dt>Stock:</dt>
+            <dd>{{ row.original.stock }}</dd>
+          </dl>
+        </div>
+      </template>
+
+      <DataTableToolbarSection>
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <!-- It needs a height: without one every row is in view. -->
+      <DataTable :height="600">
+        <DataTableHeader />
+        <DataTableVirtualizedBody :estimate-size="42">
+          <DataTableEmptyBody>
+            <DataTableEmptyMessage>
+              <DataTableEmptyIcon
+                ><UserSearch class="size-12"
+              /></DataTableEmptyIcon>
+              <DataTableEmptyTitle>No products found</DataTableEmptyTitle>
+              <DataTableEmptyDescription
+                >There are no products to display at this
+                time.</DataTableEmptyDescription
+              >
+            </DataTableEmptyMessage>
+            <DataTableEmptyFilteredMessage>
+              <DataTableEmptyIcon
+                ><SearchX class="size-12"
+              /></DataTableEmptyIcon>
+              <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+              <DataTableEmptyDescription
+                >Try adjusting your search to find what you're looking
+                for.</DataTableEmptyDescription
+              >
+            </DataTableEmptyFilteredMessage>
+          </DataTableEmptyBody>
+        </DataTableVirtualizedBody>
+      </DataTable>
+      <DataTablePagination :page-size-options="[50, 100, 200, 500]" />
+    </DataTableRoot>
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Virtualized Table State</CardTitle>
+        <CardDescription>
+          The state of a table with
+          {{ products.length.toLocaleString("en-US") }} rows
+        </CardDescription>
+        <CardAction>
+          <Button variant="outline" size="sm" @click="state = { ...START }">
+            Reset all state
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent class="space-y-4 text-xs">
+        <dl
+          class="grid grid-cols-[1fr_auto] gap-2 [&_dt]:font-medium [&_dt]:text-muted-foreground"
         >
-          <ChevronRight class="size-3.5 transition-transform" />
-          View full state object
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <pre class="mt-4 overflow-auto rounded bg-muted p-2">{{ state }}</pre>
-        </CollapsibleContent>
-      </Collapsible>
-    </CardContent>
-  </Card>
+          <template v-for="(value, name) in summary" :key="name">
+            <dt>{{ name }}:</dt>
+            <dd class="text-right">{{ value }}</dd>
+          </template>
+        </dl>
+        <Collapsible class="border-t pt-4">
+          <CollapsibleTrigger
+            class="flex items-center gap-1 font-medium text-muted-foreground hover:text-foreground aria-expanded:[&>svg]:rotate-90"
+          >
+            <ChevronRight class="size-3.5 transition-transform" />
+            View full state object
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <pre class="mt-4 overflow-auto rounded bg-muted p-2">{{
+              state
+            }}</pre>
+          </CollapsibleContent>
+        </Collapsible>
+      </CardContent>
+    </Card>
+  </div>
 </template>
