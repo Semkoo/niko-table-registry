@@ -23,6 +23,9 @@ const SHARED = [
   "row-models",
   "scaled-scroll",
   "slider-range",
+  "../grid/types/grid-cell",
+  "../grid/lib/grid-clipboard",
+  "../grid/cells/cell-styles",
 ]
 
 /** Still to be copied: a name moves up when its file arrives. */
@@ -31,9 +34,6 @@ const TO_COME = [
   "filter-prompt-models",
   "filter-prompt-web-llm",
   "filter-prompt-web-llm.worker",
-  "../grid/types/grid-cell",
-  "../grid/lib/grid-clipboard",
-  "../grid/cells/cell-styles",
 ]
 
 const root = resolve(import.meta.dirname, "../..")
@@ -57,6 +57,7 @@ function codeOf(source: string) {
 const asSvelte = (source: string) =>
   source
     .replaceAll("@tanstack/vue-table", "@tanstack/svelte-table")
+    .replaceAll("@/lib/utils", "#lib/utils.js")
     .replace(/(from "\.[^"]+)"/g, '$1.js"')
 
 describe("logic shared with the Vue tree", () => {
