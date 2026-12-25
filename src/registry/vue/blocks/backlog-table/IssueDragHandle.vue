@@ -24,6 +24,7 @@ const isFiltered = computed(
 <template>
   <span v-if="isFiltered" :title="REASON">
     <Button
+      type="button"
       variant="ghost"
       size="icon"
       class="size-8"

@@ -8,7 +8,7 @@ const { grid } = useDataGridContext()
 </script>
 
 <template>
-  <Button variant="outline" @click="grid.clearAll()">
+  <Button type="button" variant="outline" @click="grid.clearAll()">
     <X />
     Clear all
   </Button>

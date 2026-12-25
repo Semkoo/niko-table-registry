@@ -184,6 +184,7 @@ function isFirstOfDay(index: number) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-6"
@@ -289,6 +290,7 @@ function isFirstOfDay(index: number) {
           <p aria-live="polite">{{ progress }}</p>
           <Button
             v-if="!isAtEnd && !loading"
+            type="button"
             variant="ghost"
             size="sm"
             @click="loadMore"

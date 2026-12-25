@@ -109,6 +109,7 @@ function focusRow(event: Event) {
                 <span class="flex items-center gap-1 font-mono text-xs">
                   {{ customer.id }}
                   <Button
+                    type="button"
                     variant="ghost"
                     size="icon"
                     class="size-6"
@@ -132,6 +133,7 @@ function focusRow(event: Event) {
 
         <SheetFooter class="flex-row justify-between border-t">
           <Button
+            type="button"
             variant="outline"
             size="sm"
             :disabled="customer.status === 'churned'"

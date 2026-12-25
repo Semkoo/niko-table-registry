@@ -18,13 +18,7 @@ const NEVER: Record<string, string> = {
 }
 const NOT_YET = {
   items: [],
-  examples: [
-    "advanced-nuqs-table",
-    "drizzle-orm",
-    "drizzle-orm-nuqs",
-    "server-side-nuqs-table",
-    "server-side-table",
-  ],
+  examples: [],
 }
 
 it("has every install item React has", () => {

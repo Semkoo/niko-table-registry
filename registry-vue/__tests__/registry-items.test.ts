@@ -73,6 +73,12 @@ describe("the r-vue registry", () => {
     }
   })
 
+  it("says the type of every button: one without submits the form around it", () => {
+    for (const { path, content } of items.flatMap(item => item.files))
+      for (const [tag] of content.matchAll(/<Button\s(?:"[^"]*"|[^">])*>/g))
+        expect(tag, path).toMatch(/\s:?type="|\sas="a"/)
+  })
+
   it("has no folder the CLI would take for one of the app's own", () => {
     const files = items.flatMap(item => item.files.map(file => file.path))
     expect(files.filter(path => path.includes("/composables/"))).toEqual([])

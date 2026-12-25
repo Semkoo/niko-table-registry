@@ -46,6 +46,7 @@ onErrorCaptured((caught: unknown, _, info) => {
         </p>
         <Button
           v-if="showResetButton"
+          type="button"
           variant="outline"
           size="sm"
           class="mt-2 w-fit"

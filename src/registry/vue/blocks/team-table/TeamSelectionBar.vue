@@ -29,6 +29,7 @@ function remove() {
     @clear="table.resetRowSelection()"
   >
     <Button
+      type="button"
       size="sm"
       variant="outline"
       :disabled="removable.length === 0"

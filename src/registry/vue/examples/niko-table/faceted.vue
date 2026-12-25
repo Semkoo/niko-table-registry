@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { SearchX, UserSearch } from "@lucide/vue"
+import { Filter, SearchX, UserSearch } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
 import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
 import DataTableColumnFacetedFilterMenu from "@/components/niko-table/components/DataTableColumnFacetedFilterMenu.vue"
+import DataTableColumnFilter from "@/components/niko-table/components/DataTableColumnFilter.vue"
+import DataTableColumnFilterTrigger from "@/components/niko-table/components/DataTableColumnFilterTrigger.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSliderFilterMenu from "@/components/niko-table/components/DataTableColumnSliderFilterMenu.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnSortOptions from "@/components/niko-table/components/DataTableColumnSortOptions.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
 import DataTableDateFilter from "@/components/niko-table/components/DataTableDateFilter.vue"
 import DataTableEmptyDescription from "@/components/niko-table/components/DataTableEmptyDescription.vue"
@@ -28,6 +32,7 @@ import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import { daysAgo } from "@/components/niko-table/lib/format"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Product = {
   id: string
@@ -259,11 +264,30 @@ const data: Product[] = [
 <template>
   <DataTableRoot :data="data" :columns="columns">
     <template #header="{ column }">
-      <DataTableColumnHeader>
+      <DataTableColumnHeader v-if="column.id === 'brand'">
+        <DataTableColumnTitle />
+        <!-- The filter and the sort in one menu. -->
+        <DataTableColumnActions>
+          <DataTableColumnFilter class="border-b p-1">
+            <DataTableFacetedFilter accessor-key="brand">
+              <template #trigger>
+                <DataTableColumnFilterTrigger
+                  class="w-full justify-start gap-2"
+                >
+                  <Filter class="size-3.5" />
+                  Filter by brand
+                </DataTableColumnFilterTrigger>
+              </template>
+            </DataTableFacetedFilter>
+          </DataTableColumnFilter>
+          <DataTableColumnSortOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+      <DataTableColumnHeader v-else>
         <DataTableColumnTitle />
         <DataTableColumnSortMenu />
         <DataTableColumnFacetedFilterMenu
-          v-if="['category', 'brand', 'inStock'].includes(column.id)"
+          v-if="['category', 'inStock'].includes(column.id)"
         />
         <DataTableColumnSliderFilterMenu v-else-if="column.id === 'price'" />
         <DataTableColumnDateFilterMenu
@@ -336,5 +360,6 @@ const data: Product[] = [
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
+    <TableStateCard />
   </DataTableRoot>
 </template>

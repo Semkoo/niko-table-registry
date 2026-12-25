@@ -28,6 +28,7 @@ const after = computed(() => columnIds.value.length - amountAt.value - 1)
   <TableCell :colspan="amountAt === -1 ? columnIds.length : amountAt">
     <div class="flex items-center gap-2">
       <Button
+        type="button"
         variant="ghost"
         size="icon-sm"
         :aria-expanded="group.isExpanded"

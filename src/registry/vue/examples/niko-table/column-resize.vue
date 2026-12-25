@@ -28,6 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Order = {
   id: string
@@ -294,5 +295,6 @@ const data: Order[] = [
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
+    <TableStateCard />
   </DataTableRoot>
 </template>

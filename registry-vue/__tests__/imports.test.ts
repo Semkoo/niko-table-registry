@@ -1,5 +1,5 @@
 /** A table without a row menu must not load the menu code. */
-import { readFileSync } from "node:fs"
+import { globSync, readFileSync } from "node:fs"
 import { posix, resolve } from "node:path"
 import { expect, it } from "vitest"
 
@@ -35,4 +35,17 @@ it("finds the menu from the slot", () => {
   expect(menus("components/DataTableRowContextMenuSlot.vue")).toContain(
     "@/components/ui/context-menu",
   )
+})
+
+it("every button says whether it submits a form around the table", () => {
+  const files = globSync(`${tree}/**/*.vue`)
+  expect(files.length).toBeGreaterThan(50)
+  const untyped = files.filter(file =>
+    [
+      ...readFileSync(file, "utf8").matchAll(
+        /<(?:Button|button)\b(?:"[^"]*"|[^>"])*>/g,
+      ),
+    ].some(([tag]) => !/\btype="/.test(tag)),
+  )
+  expect(untyped).toEqual([])
 })

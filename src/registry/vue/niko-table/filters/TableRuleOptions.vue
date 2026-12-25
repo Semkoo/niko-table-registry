@@ -60,6 +60,7 @@ function pick(value: string) {
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
+        type="button"
         :aria-label="`${title} filter value${multiple ? 's' : ''}`"
         variant="outline"
         size="sm"

@@ -11,6 +11,7 @@ const isGrouped = computed(() => table.atoms.grouping.get().length > 0)
 
 <template>
   <Button
+    type="button"
     variant="outline"
     size="sm"
     class="h-8"

@@ -200,6 +200,7 @@ function remove({ key }: Issue) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"

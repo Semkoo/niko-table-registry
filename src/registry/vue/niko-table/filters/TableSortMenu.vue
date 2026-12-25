@@ -107,6 +107,7 @@ useKeyboardShortcuts(() => [
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
+        type="button"
         variant="outline"
         size="sm"
         :class="props.class"
@@ -184,6 +185,7 @@ useKeyboardShortcuts(() => [
         <Button
           v-if="canAdd"
           ref="addButton"
+          type="button"
           size="sm"
           class="rounded"
           :disabled="columns.length === 0"
@@ -193,6 +195,7 @@ useKeyboardShortcuts(() => [
         </Button>
         <Button
           v-if="sorting.length > 0"
+          type="button"
           variant="outline"
           size="sm"
           class="rounded"

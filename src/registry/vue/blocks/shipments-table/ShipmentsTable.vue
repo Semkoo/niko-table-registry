@@ -185,6 +185,7 @@ function reset() {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"
@@ -218,7 +219,7 @@ function reset() {
           <DataTableFacetedFilter accessor-key="carrier" multiple />
           <DataTableClearFilter />
           <div class="ml-auto flex items-center gap-2">
-            <Button variant="outline" size="sm" @click="reset"
+            <Button type="button" variant="outline" size="sm" @click="reset"
               >Reset layout</Button
             >
             <DataTableViewMenu />

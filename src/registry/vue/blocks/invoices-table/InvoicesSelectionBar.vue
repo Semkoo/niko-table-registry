@@ -27,6 +27,7 @@ function markPaid() {
     @clear="table.resetRowSelection()"
   >
     <Button
+      type="button"
       size="sm"
       variant="outline"
       :disabled="payable.length === 0"

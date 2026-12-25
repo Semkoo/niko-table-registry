@@ -146,7 +146,7 @@ function submit() {
       </form>
       <SheetFooter class="flex-row justify-end border-t">
         <SheetClose as-child>
-          <Button variant="outline" size="sm">Cancel</Button>
+          <Button type="button" variant="outline" size="sm">Cancel</Button>
         </SheetClose>
         <Button type="submit" form="add-customer" size="sm">
           <UserPlus class="size-4" aria-hidden="true" />

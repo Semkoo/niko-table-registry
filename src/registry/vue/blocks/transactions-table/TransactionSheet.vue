@@ -80,7 +80,11 @@ function focusRow(event: Event) {
               }}</span>
             </TransactionDetail>
           </dl>
-          <Button variant="outline" @click="emit('copyId', transaction)">
+          <Button
+            type="button"
+            variant="outline"
+            @click="emit('copyId', transaction)"
+          >
             <Check v-if="isCopied" />
             <Copy v-else />
             Copy transaction ID

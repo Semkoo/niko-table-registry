@@ -1,4 +1,4 @@
-import { defineComponent, h, nextTick, ref } from "vue"
+import { defineComponent, h, nextTick, ref, shallowRef } from "vue"
 import { describe, expect, it, vi } from "vitest"
 import { fireEvent } from "@testing-library/vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
@@ -267,4 +267,38 @@ describe("DataTableToolbarSection", () => {
     expect(bar.className).toContain("justify-between")
     expect(bar.getAttribute("aria-orientation")).toBe("horizontal")
   })
+})
+
+it("reports scrolling from a body that came after its table", async () => {
+  const isReady = ref(false)
+  const onScroll = vi.fn()
+  const { container } = mountTemplate(
+    `<DataTableRoot :data="data" :columns="columns">
+       <DataTable><DataTableBody v-if="isReady" @scroll="onScroll" /></DataTable>
+     </DataTableRoot>`,
+    () => ({ ...base, isReady, onScroll }),
+  )
+  isReady.value = true
+  await nextTick()
+  await fireEvent.scroll(
+    container.querySelector('[data-slot="table-container"]')!,
+  )
+  expect(onScroll).toHaveBeenCalledOnce()
+})
+
+it("says that another table needs a key", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const table = shallowRef()
+  mountTemplate(
+    `<DataTableRoot :data="data" :columns="columns"><Capture /></DataTableRoot>
+     <DataTableRoot v-if="table" :table="table"><DataTable /></DataTableRoot>`,
+    () => ({ ...base, table }),
+  )
+  table.value = captured.table
+  await nextTick()
+  expect(warn).not.toHaveBeenCalled()
+  table.value = { ...captured.table }
+  await nextTick()
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining(":key"))
+  warn.mockRestore()
 })

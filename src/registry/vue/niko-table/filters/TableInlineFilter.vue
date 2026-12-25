@@ -111,6 +111,7 @@ function removeByKey(event: KeyboardEvent, rule: ExtendedColumnFilter<TData>) {
               class="min-w-16 shrink px-1.5 data-[slot=input]:w-24 data-[slot=range]:w-32 data-[slot=range]:gap-0 data-[slot=range]:px-0"
             />
             <Button
+              type="button"
               :aria-label="`Remove ${titleOf(rule.id)} filter`"
               :title="`Remove ${titleOf(rule.id)} filter`"
               variant="outline"
@@ -125,6 +126,7 @@ function removeByKey(event: KeyboardEvent, rule: ExtendedColumnFilter<TData>) {
       </div>
       <Button
         v-if="rules.length > 0"
+        type="button"
         aria-label="Clear all filters"
         title="Clear all filters"
         variant="outline"
@@ -138,6 +140,7 @@ function removeByKey(event: KeyboardEvent, rule: ExtendedColumnFilter<TData>) {
         <PopoverTrigger as-child>
           <Button
             ref="addButton"
+            type="button"
             aria-label="Open filter command menu"
             title="Add filter (Press F)"
             variant="outline"

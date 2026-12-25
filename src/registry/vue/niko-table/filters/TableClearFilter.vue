@@ -70,6 +70,7 @@ function reset() {
 <template>
   <Button
     v-if="hasAnythingToReset"
+    type="button"
     :variant="variant"
     :size="size"
     :class="cn('h-8', props.class)"

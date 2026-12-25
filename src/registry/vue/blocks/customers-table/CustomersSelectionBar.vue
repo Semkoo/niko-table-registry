@@ -25,7 +25,7 @@ function email() {
     :selected-count="selected.length"
     @clear="table.resetRowSelection()"
   >
-    <Button size="sm" variant="outline" @click="email">
+    <Button type="button" size="sm" variant="outline" @click="email">
       <Mail class="size-4" aria-hidden="true" />
       Email selected
     </Button>

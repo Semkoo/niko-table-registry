@@ -44,6 +44,7 @@ const labels = computed(
   <Popover v-model:open="isPicking">
     <PopoverTrigger as-child>
       <Button
+        type="button"
         data-slot="sort-field"
         title="Select field to sort"
         variant="outline"
@@ -78,6 +79,7 @@ const labels = computed(
     </SelectContent>
   </Select>
   <Button
+    type="button"
     :aria-label="`Remove ${title} sort`"
     variant="outline"
     size="icon"

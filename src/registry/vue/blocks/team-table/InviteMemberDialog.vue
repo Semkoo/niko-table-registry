@@ -47,7 +47,7 @@ function submit() {
 <template>
   <Dialog v-model:open="open">
     <DialogTrigger as-child>
-      <Button size="sm">
+      <Button type="button" size="sm">
         <UserPlus class="size-4" aria-hidden="true" />
         Invite member
       </Button>
@@ -103,7 +103,7 @@ function submit() {
       </form>
       <DialogFooter>
         <DialogClose as-child>
-          <Button variant="outline" size="sm">Cancel</Button>
+          <Button type="button" variant="outline" size="sm">Cancel</Button>
         </DialogClose>
         <Button type="submit" form="invite-member" size="sm">
           Send invite

@@ -41,6 +41,7 @@ function pick(date: DateValue | undefined) {
   <Popover default-open @update:open="open => open || stopEditing()">
     <PopoverTrigger as-child>
       <Button
+        type="button"
         variant="ghost"
         :aria-invalid="cell.status === 'invalid'"
         :class="

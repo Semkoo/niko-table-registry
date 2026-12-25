@@ -30,7 +30,12 @@ const open = defineModel<boolean>("open", { default: false })
     <Tooltip>
       <TooltipTrigger as-child>
         <DialogTrigger as-child>
-          <Button variant="outline" size="icon" aria-label="Keyboard shortcuts">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Keyboard shortcuts"
+          >
             <Keyboard />
           </Button>
         </DialogTrigger>

@@ -206,6 +206,7 @@ function addCustomer(customer: NewCustomer) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"
@@ -230,7 +231,7 @@ function addCustomer(customer: NewCustomer) {
       <div class="flex flex-col gap-4">
         <CustomersHeader>
           <DataTableExportButton filename="customers" use-header-labels />
-          <Button size="sm" @click="adding = true">
+          <Button type="button" size="sm" @click="adding = true">
             <UserPlus class="size-4" aria-hidden="true" />
             Add customer
           </Button>

@@ -48,6 +48,7 @@ const place = computed(() =>
   <DropdownMenu v-if="column.getCanSort()">
     <DropdownMenuTrigger as-child>
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         :class="

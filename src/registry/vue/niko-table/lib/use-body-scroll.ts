@@ -28,6 +28,7 @@ export function useBodyScroll(props: BodyScrollProps) {
       box.addEventListener("scroll", handler, { passive: true })
       onStop(() => box.removeEventListener("scroll", handler))
     },
-    { flush: "post" },
+    // At once too: a body behind a `v-if` comes after its box.
+    { flush: "post", immediate: true },
   )
 }

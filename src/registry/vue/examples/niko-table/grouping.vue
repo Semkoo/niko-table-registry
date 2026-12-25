@@ -30,6 +30,7 @@ import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Order = {
   id: string
@@ -289,5 +290,6 @@ const expanded = ref<ExpandedState>(true)
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
+    <TableStateCard />
   </DataTableRoot>
 </template>

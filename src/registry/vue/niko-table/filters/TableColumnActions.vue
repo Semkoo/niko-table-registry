@@ -31,6 +31,7 @@ const props = withDefaults(
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         :class="

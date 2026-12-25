@@ -23,6 +23,7 @@ const props = defineProps<{
   <DropdownMenu v-if="column.getCanHide()">
     <DropdownMenuTrigger as-child>
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         :class="

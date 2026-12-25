@@ -107,6 +107,7 @@ function toggleChoice(value: string) {
         <Button
           v-for="option in options"
           :key="option.value"
+          type="button"
           variant="ghost"
           size="sm"
           :aria-pressed="choices.includes(option.value)"

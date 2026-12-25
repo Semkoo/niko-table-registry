@@ -63,6 +63,7 @@ function focusRow(event: Event) {
               >
                 {{ log.id }}
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
                   class="size-6"

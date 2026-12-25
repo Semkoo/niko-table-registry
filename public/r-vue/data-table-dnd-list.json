@@ -22,7 +22,7 @@
     {
       "path": "components/niko-table/filters/TableDndListHandle.vue",
       "type": "registry:component",
-      "content": "<script setup lang=\"ts\">\n/** The button a row of `TableDndList` is dragged by. */\nimport { inject } from \"vue\"\nimport { Grip } from \"@lucide/vue\"\nimport { Button } from \"@/components/ui/button\"\nimport { dndHandleKey } from \"../lib/dnd-list\"\n\nconst setHandle = inject(dndHandleKey)\n</script>\n\n<template>\n  <!-- `touch-none`: a finger on the handle drags the row, not the page. -->\n  <Button\n    :ref=\"setHandle\"\n    aria-label=\"Reorder\"\n    variant=\"outline\"\n    size=\"icon\"\n    class=\"size-8 shrink-0 cursor-grab touch-none rounded\"\n  >\n    <slot><Grip /></slot>\n  </Button>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\n/** The button a row of `TableDndList` is dragged by. */\nimport { inject } from \"vue\"\nimport { Grip } from \"@lucide/vue\"\nimport { Button } from \"@/components/ui/button\"\nimport { dndHandleKey } from \"../lib/dnd-list\"\n\nconst setHandle = inject(dndHandleKey)\n</script>\n\n<template>\n  <!-- `touch-none`: a finger on the handle drags the row, not the page. -->\n  <Button\n    :ref=\"setHandle\"\n    type=\"button\"\n    aria-label=\"Reorder\"\n    variant=\"outline\"\n    size=\"icon\"\n    class=\"size-8 shrink-0 cursor-grab touch-none rounded\"\n  >\n    <slot><Grip /></slot>\n  </Button>\n</template>\n"
     },
     {
       "path": "components/niko-table/filters/TableDndListItem.vue",

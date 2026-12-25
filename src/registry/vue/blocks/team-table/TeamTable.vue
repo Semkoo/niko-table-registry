@@ -210,6 +210,7 @@ function invite(member: NewMember) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"

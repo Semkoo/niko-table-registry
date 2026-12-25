@@ -196,6 +196,7 @@ function solve(list: Ticket[]) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"

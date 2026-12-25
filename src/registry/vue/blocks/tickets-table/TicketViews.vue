@@ -66,6 +66,7 @@ const active = computed(() => {
     <Button
       v-for="view in views"
       :key="view.label"
+      type="button"
       size="sm"
       :variant="view === active ? 'secondary' : 'outline'"
       :aria-pressed="view === active"

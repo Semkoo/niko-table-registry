@@ -15,6 +15,7 @@ const props = defineProps<{
 
 <template>
   <Button
+    type="button"
     variant="ghost"
     size="icon"
     :class="

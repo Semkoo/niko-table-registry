@@ -125,6 +125,7 @@ function refund({ id, total }: Order) {
       <template #expand-cell="{ row }">
         <Button
           v-if="row.getCanExpand()"
+          type="button"
           variant="ghost"
           size="icon"
           class="size-7"
@@ -200,6 +201,7 @@ function refund({ id, total }: Order) {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
                 class="size-8"

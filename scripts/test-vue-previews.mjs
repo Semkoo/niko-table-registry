@@ -67,22 +67,75 @@ const FEATURES = {
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection", "export"],
   "row-expansion": ["sort", "search", "expand"],
-  "tree-table": ["sort", "search", "tree"],
+  "tree-table": ["sort", "search", "tree", "reset"],
   grouping: ["search", "group"],
   "row-context-menu": ["row-menu"],
   "inline-edit": ["sort", "edit"],
-  "infinite-scroll-table": ["search", "load-more"],
+  "infinite-scroll-table": ["search", "load-more", "product"],
   "infinite-scroll-virtualized-table": ["search", "expand", "near-end"],
   "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "row-dnd": ["row-drag"],
   "column-dnd": ["search", "column-drag"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
-  faceted: ["paging", "sort", "search", "facet", "slider", "date"],
+  faceted: ["paging", "sort", "search", "facet", "slider", "date", "reset"],
   advanced: ["paging", "sort", "search", "slider", "sort-menu", "filter-menu"],
   "advanced-inline": ["paging", "sort", "search", "slider", "inline"],
+  "server-side-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+  ],
+  "advanced-url-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "mode",
+    "url",
+  ],
+  "server-side-url-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "url",
+    "error",
+  ],
+  "drizzle-orm": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "server-facet",
+    "sql",
+  ],
+  "drizzle-orm-url": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "server-facet",
+    "sql",
+    "url",
+  ],
   aside: ["paging", "sort", "search", "aside"],
-  "filter-prompt": ["prompt", "paging", "sort", "search"],
   "grid-basic": ["grid"],
   "grid-cell-types": ["grid-cells"],
   "grid-all-features": ["grid-all"],
@@ -90,6 +143,15 @@ const FEATURES = {
   "grid-save": ["grid-save"],
   "grid-server-side-state": ["grid-server"],
   "grid-validation": ["grid-validation"],
+  "filter-prompt": [
+    "prompt",
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+  ],
 }
 
 /**
@@ -111,6 +173,12 @@ function fakeModel() {
       return session
     },
   }
+}
+
+/** A server's table is not waiting for an answer. */
+async function isLoaded(root) {
+  await root.page().waitForTimeout(50)
+  await expect(root.getByText(/^(Fetching|Executing)\.\.\.$/)).toHaveCount(0)
 }
 
 /** Every button that opens something. */
@@ -215,6 +283,17 @@ async function checkAria(page, name) {
   }, POPUP)
   const problems = problem?.split("\n").filter(line => line.startsWith("- "))
   const { expect: allowed } = commandInPopover
+  // A filter in a column's one menu, as in React: a list inside a menu.
+  if (
+    name === "Column Actions" &&
+    problem?.startsWith("menu") &&
+    problems.every(
+      line =>
+        line.includes("inside a menu, which owns only") ||
+        line.includes("focus went to input[role=combobox]"),
+    )
+  )
+    return
   const isByDesign =
     problem?.startsWith("combobox") &&
     problems.length === allowed.length &&
@@ -232,6 +311,7 @@ async function checkAria(page, name) {
 async function exerciseFeatures(page, root, features, script) {
   const rows = rowsOf(root)
   const first = () => rows.first().innerText()
+  const box = () => root.locator("[data-slot=table-container]")
 
   // First: the box starts off, and its focus is part of the check.
   if (features.includes("prompt")) {
@@ -291,13 +371,19 @@ async function exerciseFeatures(page, root, features, script) {
         .nth(item)
         .click()
       await popupOf(page).first().waitFor({ state: "detached", timeout: WAIT })
-      const values = await shown()
-      assert.deepEqual(
-        values,
-        values.toSorted(
-          (a, b) => sign * a.localeCompare(b, "en", { numeric: true }),
-        ),
-      )
+      // Again and again: a server may take a moment.
+      await expect(async () => {
+        const values = await shown()
+        assert.ok(new Set(values).size > 1 || values.length < 2)
+        // Databases put "(33)" before "(4)", TanStack Table after it.
+        const isSorted = numeric =>
+          values.every(
+            (value, i) =>
+              !i ||
+              sign * values[i - 1].localeCompare(value, "en", { numeric }) <= 0,
+          )
+        assert.ok(isSorted(true) || isSorted(false), values.join())
+      }).toPass({ timeout: WAIT })
     }
   }
 
@@ -330,7 +416,7 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("facet")) {
-    const reset = root.getByRole("button", { name: /^reset/i })
+    const reset = root.getByRole("button", { name: "Reset", exact: true })
     // The sort above can be reset too.
     if (await reset.count()) await reset.click()
     const total = await root.getByText(/ of \d+ items/).innerText()
@@ -367,6 +453,10 @@ async function exerciseFeatures(page, root, features, script) {
     await expect(rows.nth(1).getByRole("checkbox")).toBeChecked()
     await rows.nth(1).getByRole("checkbox").click()
     await expect(rows.first().getByRole("checkbox")).not.toBeChecked()
+    const name = await first()
+    await rows.first().getByRole("checkbox").click()
+    await root.getByRole("button", { name: "Delete Selected" }).click()
+    await expect.poll(first).not.toBe(name)
   }
 
   if (features.includes("group")) {
@@ -409,9 +499,8 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("load-more")) {
-    const box = root.locator("[data-slot=table-container]")
     await root.getByText("Loaded 20 of 500").waitFor({ timeout: WAIT })
-    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await box().evaluate(el => el.scrollTo(0, el.scrollHeight))
     await root.getByText("Loading more products").waitFor({ timeout: WAIT })
     await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
     await expect(rows).toHaveCount(40)
@@ -446,6 +535,14 @@ async function exerciseFeatures(page, root, features, script) {
     assert.deepEqual(await widths(), before, "the columns moved")
     await box.evaluate(el => el.scrollTo(0, 0))
     await root.locator("[data-row-index='0']").waitFor({ timeout: WAIT })
+  }
+
+  if (features.includes("product")) {
+    await box().evaluate(el => el.scrollTo(0, 0))
+    const open = root.getByRole("button", { name: /^Details of/ }).first()
+    await open.press("Enter")
+    await root.getByText("Product Details").waitFor({ timeout: WAIT })
+    await open.press("Enter")
   }
 
   if (features.includes("pin")) {
@@ -913,6 +1010,11 @@ async function typeNumber(field, text) {
 /** The sort and filter menus, the slider, the calendar and the inline filter. */
 async function exerciseFilters(page, root, features) {
   const body = () => root.locator("tbody").innerText()
+  /** The rows, once a server's table is done. */
+  const settledBody = async () => {
+    await isLoaded(root)
+    return body()
+  }
   /** Closed, and focus back on its button, before the next key. */
   const close = async () => {
     await page.keyboard.press("Escape")
@@ -927,7 +1029,7 @@ async function exerciseFilters(page, root, features) {
   }
 
   if (features.includes("slider")) {
-    const all = await body()
+    const all = await settledBody()
     const toolbar = root.getByRole("button", { name: "Price", exact: true })
     await (
       features.includes("date")
@@ -943,11 +1045,11 @@ async function exerciseFilters(page, root, features) {
     assert.notEqual(await min.inputValue(), "499.5")
     await popup.getByRole("button", { name: "Clear Price filter" }).click()
     await close()
-    assert.equal(await body(), all)
+    await expect.poll(body, { timeout: WAIT }).toBe(all)
   }
 
   if (features.includes("date")) {
-    const all = await body()
+    const all = await settledBody()
     await root
       .getByRole("button", { name: "Release Date", exact: true })
       .click()
@@ -973,11 +1075,11 @@ async function exerciseFilters(page, root, features) {
     await root
       .getByRole("button", { name: "Clear Release Date filter", exact: true })
       .click()
-    assert.equal(await body(), all)
+    await expect.poll(body, { timeout: WAIT }).toBe(all)
   }
 
   if (features.includes("sort-menu")) {
-    const before = await body()
+    const before = await settledBody()
     await page.keyboard.press("s")
     const add = page.getByRole("button", { name: "Add sort" })
     await add.click()
@@ -997,7 +1099,7 @@ async function exerciseFilters(page, root, features) {
   }
 
   if (features.includes("filter-menu")) {
-    const all = await body()
+    const all = await settledBody()
     await page.keyboard.press("f")
     const add = page.getByRole("button", { name: "Add filter" })
     for (const field of ["Price", "Brand", "Release Date"]) {
@@ -1025,11 +1127,11 @@ async function exerciseFilters(page, root, features) {
     )
     await page.getByRole("button", { name: "Reset filters" }).click()
     await close()
-    assert.equal(await body(), all)
+    await expect.poll(body, { timeout: WAIT }).toBe(all)
   }
 
   if (features.includes("inline")) {
-    const all = await body()
+    const all = await settledBody()
     for (const [field, value] of [
       ["Price", "499"],
       ["Brand", null],
@@ -1052,7 +1154,113 @@ async function exerciseFilters(page, root, features) {
     }
     await isChanged(all, "the inline filter")
     await root.getByRole("button", { name: "Clear all filters" }).click()
-    assert.equal(await body(), all)
+    await expect.poll(body, { timeout: WAIT }).toBe(all)
+  }
+}
+
+/** The state in the address bar, and what a server's table shows. */
+async function exerciseServer(page, root, features) {
+  const body = () => root.locator("tbody").innerText()
+  const query = () => new URL(page.url()).searchParams
+  const reset = async () => {
+    await root.getByRole("button", { name: "Reset All State" }).click()
+    await isLoaded(root)
+  }
+  if (features.includes("reset")) {
+    await reset()
+    const all = await body()
+    await root.getByPlaceholder(/^search/i).fill("macbook")
+    await expect.poll(body, { timeout: WAIT }).not.toBe(all)
+    await reset()
+    await expect.poll(body, { timeout: WAIT }).toBe(all)
+  }
+
+  if (features.includes("server-facet")) {
+    const button = root.getByRole("button", { name: "Category" }).first()
+    const books = page.getByRole("option", { name: /^Books/ })
+    const total = root.getByText(/^\d+ matching rows/)
+    const all = await total.innerText()
+    await button.click()
+    // The count of the server is the count of the rows.
+    const count = (await books.innerText()).match(/\d+/)[0]
+    await books.click()
+    await expect(total).toContainText(`${count} matching`, { timeout: WAIT })
+    await books.click()
+    await expect(total).toHaveText(all, { timeout: WAIT })
+    await page.keyboard.press("Escape")
+    await popupOf(page).first().waitFor({ state: "detached", timeout: WAIT })
+  }
+
+  if (features.includes("sql")) {
+    const sql = root.locator("pre").first()
+    await root.getByPlaceholder(/^search/i).fill("macbook")
+    await expect(sql).toContainText("ILIKE $1", { timeout: WAIT })
+    await root.getByText("%macbook%").first().waitFor({ timeout: WAIT })
+    await reset()
+    await expect(sql).not.toContainText("WHERE", { timeout: WAIT })
+  }
+
+  if (features.includes("mode")) {
+    const inline = root.getByRole("button", { name: "Inline Filters" })
+    await inline.press("Enter")
+    await expect(inline).toHaveAttribute("aria-pressed", "true")
+    await page.keyboard.press("f")
+    await popupOf(page).first().waitFor({ timeout: WAIT })
+    await page.keyboard.press("Escape")
+    await popupOf(page).first().waitFor({ state: "detached", timeout: WAIT })
+    await expect.poll(() => query().get("mode")).toBe("inline")
+    await root.getByRole("button", { name: "Standard Filters" }).click()
+    await expect.poll(() => query().get("mode")).toBe(null)
+  }
+
+  if (features.includes("url")) {
+    // A rule typed in the menu keeps the focus while the address follows.
+    // Its button in view first: the menu opens next to it.
+    await root
+      .getByPlaceholder(/^search/i)
+      .evaluate(el => el.scrollIntoView({ block: "center" }))
+    await page.keyboard.press("f")
+    await page.getByRole("button", { name: "Add filter" }).click()
+    const value = page.getByLabel("Product Name filter value")
+    await value.click()
+    await page.keyboard.type("macbook", { delay: 120 })
+    await expect(value).toHaveValue("macbook")
+    await expect(value).toBeFocused()
+    await expect.poll(() => query().get("filters")).toContain("macbook")
+    await page.keyboard.press("Escape")
+    await popupOf(page).first().waitFor({ state: "detached", timeout: WAIT })
+    await isLoaded(root)
+    const shown = await body()
+
+    // The same address in a new tab, and the way back.
+    const tab = await page.context().newPage()
+    await tab.goto(page.url())
+    await expect
+      .poll(() => tab.locator("[data-vue-preview] tbody").first().innerText(), {
+        timeout: TIMEOUT,
+      })
+      .toBe(shown)
+    await tab.close()
+    await page.evaluate(() => history.pushState(null, "", "?search=ipad"))
+    await page.goBack()
+    await page.goForward()
+    await expect(root.getByPlaceholder(/^search/i)).toHaveValue("ipad")
+    await expect.poll(body, { timeout: WAIT }).not.toBe(shown)
+    await page.goBack()
+    await expect.poll(body, { timeout: WAIT }).toBe(shown)
+    await reset()
+    await expect.poll(() => new URL(page.url()).search).toBe("")
+  }
+
+  if (features.includes("error")) {
+    const tab = await page.context().newPage()
+    await tab.goto(`${page.url()}?page=20`)
+    const alert = tab.getByRole("alert")
+    await alert.getByText(/Failed to fetch/).waitFor({ timeout: TIMEOUT })
+    await tab.getByRole("button", { name: "Retry" }).press("Enter")
+    await alert.waitFor({ state: "detached", timeout: WAIT })
+    await expect(rowsOf(tab.locator("[data-vue-preview]"))).toHaveCount(10)
+    await tab.close()
   }
 }
 
@@ -1100,8 +1308,8 @@ async function visit(browser, url, path, viewport, script) {
       waitUntil: "load",
       timeout: TIMEOUT,
     })
-    // The search example loads its rows in the browser.
-    if (!path.includes("search"))
+    // These load their rows in the browser.
+    if (!/search|server-side|drizzle/.test(path))
       assert.match(await response.text(), /<td[^>]*data-slot="table-cell"/)
     const block = path.startsWith(VIEW) && path.slice(VIEW.length)
     if (!block) await checkSidebar(page)
@@ -1130,7 +1338,10 @@ async function visit(browser, url, path, viewport, script) {
     } else {
       const demo = await root.getAttribute("data-vue-preview")
       await exerciseFeatures(page, stage, FEATURES[demo], script)
+      if (FEATURES[demo].includes("reset"))
+        await stage.getByRole("button", { name: "Reset All State" }).click()
       await exerciseFilters(page, stage, FEATURES[demo])
+      await exerciseServer(page, stage, FEATURES[demo])
     }
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)

@@ -20,6 +20,7 @@ const emit = defineEmits<{ save: []; discard: [] }>()
     </span>
     <div class="ml-auto flex gap-2">
       <Button
+        type="button"
         size="sm"
         variant="outline"
         :disabled="isSaving"
@@ -28,6 +29,7 @@ const emit = defineEmits<{ save: []; discard: [] }>()
         Discard
       </Button>
       <Button
+        type="button"
         size="sm"
         :disabled="isSaving || invalid > 0"
         @click="emit('save')"

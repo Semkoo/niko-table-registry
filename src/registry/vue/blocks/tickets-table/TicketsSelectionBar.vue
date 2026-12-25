@@ -36,6 +36,7 @@ function solve() {
     @clear="table.resetRowSelection()"
   >
     <Button
+      type="button"
       size="sm"
       variant="outline"
       :disabled="open.length === 0"
@@ -44,6 +45,7 @@ function solve() {
       Assign to me
     </Button>
     <Button
+      type="button"
       size="sm"
       variant="outline"
       :disabled="open.length === 0"

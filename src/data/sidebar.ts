@@ -272,6 +272,17 @@ export const sidebar = [
       { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
       { label: "Column Resize", slug: "vue/examples/column-resize-table" },
       { label: "Aside Table", slug: "vue/examples/aside-table" },
+      { label: "Server-Side", slug: "vue/examples/server-side-table" },
+      { label: "URL State", slug: "vue/examples/advanced-url-table" },
+      {
+        label: "Server-Side and URL",
+        slug: "vue/examples/server-side-url-table",
+      },
+      { label: "Drizzle ORM", slug: "vue/examples/drizzle-orm" },
+      {
+        label: "Drizzle ORM and URL",
+        slug: "vue/examples/drizzle-orm-url",
+      },
       {
         label: "AI Filter Prompt",
         slug: "vue/examples/filter-prompt-table",

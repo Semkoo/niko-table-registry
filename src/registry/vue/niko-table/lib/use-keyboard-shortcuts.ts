@@ -1,3 +1,4 @@
+import { onActivated, onDeactivated } from "vue"
 import { useEventListener } from "@vueuse/core"
 
 export interface KeyboardShortcut {
@@ -24,8 +25,13 @@ const isTyping = (target: EventTarget | null) =>
  * in a menu.
  */
 export function useKeyboardShortcuts(shortcuts: () => KeyboardShortcut[]) {
+  // `<KeepAlive>` keeps a page that is out of view, and its listeners.
+  let isInView = true
+  onActivated(() => (isInView = true))
+  onDeactivated(() => (isInView = false))
+
   useEventListener("keydown", event => {
-    if (event.defaultPrevented || isTyping(event.target)) return
+    if (!isInView || event.defaultPrevented || isTyping(event.target)) return
     const match = shortcuts().find(
       shortcut =>
         event.key.toLowerCase() === shortcut.key.toLowerCase() &&
