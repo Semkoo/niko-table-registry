@@ -25,20 +25,22 @@ export function ManualInstallationCodeInternal({
   )
 }
 
-/** The Vue version has one tree, whatever base a React reader picked. */
-export function VueManualInstallationCode({
+/** Vue and Svelte have one tree, whatever base a React reader picked. */
+export function FrameworkManualInstallationCode({
+  framework,
   files,
 }: {
+  framework: "vue" | "svelte"
   files: FilesByDirectory
 }) {
-  return <FileBrowser base="vue" filesByDirectory={files} />
+  return <FileBrowser base={framework} filesByDirectory={files} />
 }
 
 function FileBrowser({
   base,
   filesByDirectory,
 }: {
-  base: Base | "vue"
+  base: Base | "vue" | "svelte"
   filesByDirectory: FilesByDirectory
 }) {
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set())
