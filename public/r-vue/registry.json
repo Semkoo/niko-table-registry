@@ -326,6 +326,81 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "type": "registry:block",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSearchFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSearchFilter.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "type": "registry:block",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableClearFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableClearFilter.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "command",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableViewMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewMenu.vue",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

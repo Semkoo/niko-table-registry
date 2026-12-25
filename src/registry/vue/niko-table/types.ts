@@ -312,3 +312,43 @@ export type FilterVariantValues = typeof FILTER_VARIANTS
  * Utility type to get the literal values from constant objects
  */
 export type ValueOf<T> = T[keyof T]
+
+export interface TableSearchFilterProps {
+  /** `v-model`: the search text, kept equal to the table's. */
+  modelValue?: string
+  placeholder?: string
+  showClearButton?: boolean
+  /**
+   * How long to wait after the last letter before searching, in ms. The letter
+   * itself always shows at once. Try 200 for a client-side table of more than
+   * about 200,000 rows, or for a search your server does.
+   * @default 0
+   */
+  debounceMs?: number
+  /** Shows a spinner in place of the magnifier while results load. */
+  isSearching?: boolean
+}
+
+export interface TableClearFilterProps {
+  variant?: "default" | "outline" | "ghost"
+  size?: "default" | "sm" | "lg"
+  showIcon?: boolean
+  enableResetColumnFilters?: boolean
+  enableResetGlobalFilter?: boolean
+  enableResetSorting?: boolean
+  /**
+   * Columns whose filter is not the user's, like a tab kept in the column
+   * filters. They neither show the button nor get cleared by it.
+   */
+  excludeColumnIds?: readonly string[]
+}
+
+export interface TableViewMenuProps {
+  /** Columns to list but keep on, such as ones with `enableHiding: false`. */
+  lockedColumnIds?: string[]
+  resetLabel?: string
+  /** Use as `@column-visibility-change`. */
+  onColumnVisibilityChange?(columnId: string, isVisible: boolean): void
+  /** Use as `@reset`. Shows a reset button under the list. */
+  onReset?(): void
+}

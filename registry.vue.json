@@ -94,6 +94,30 @@
         "filters/TableColumnHideMenu.vue",
         "filters/TableColumnHideOptions.vue"
       ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "files": [
+        "components/DataTableSearchFilter.vue",
+        "filters/TableSearchFilter.vue"
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "files": [
+        "components/DataTableClearFilter.vue",
+        "filters/TableClearFilter.vue"
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "files": ["components/DataTableViewMenu.vue", "filters/TableViewMenu.vue"]
     }
   ]
 }
