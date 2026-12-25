@@ -122,6 +122,32 @@ it.each(Object.keys(plain))("%s holds what React's does", path => {
   }
 })
 
+// VueUse's `useClipboard` copies through a hidden textarea when the browser says
+// no. That takes the focus from the menu's button and does not give it back.
+it.each([
+  "customers-table",
+  "invoices-table",
+  "orders-table",
+  "request-logs-table",
+  "shipments-table",
+  "transactions-table",
+])("%s copies without taking the focus", async name => {
+  const writeText = vi.fn(() => Promise.reject(new Error("No")))
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  })
+  Object.assign(document, { execCommand: () => false })
+  await mount(name)
+  const create = vi.spyOn(document, "createElement")
+  await fireEvent.contextMenu(rows().at(-1)!)
+  await fireEvent.click(await screen.findByRole("menuitem", { name: /^copy/i }))
+  await settle()
+  expect(writeText).toHaveBeenCalledTimes(1)
+  expect(create.mock.calls.map(([tag]) => tag)).not.toContain("textarea")
+  create.mockRestore()
+})
+
 describe("customers-table", () => {
   it("counts what the search leaves", async () => {
     await mount("customers-table")

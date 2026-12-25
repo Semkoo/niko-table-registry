@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate } from "@vueuse/core"
 import {
   ChevronRight,
   MoreHorizontal,
@@ -61,7 +61,6 @@ import {
 
 const orders = ref([...sampleOrders])
 const lastAction = ref("")
-const { copy } = useClipboard()
 
 /** Change some orders, by id. */
 function update(ids: string[], change: Partial<Order>) {
@@ -82,7 +81,8 @@ function ship(list: Order[]) {
 }
 
 function copyId({ id }: Order) {
-  copy(id)
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(id).catch(() => {})
   lastAction.value = `Copied ${id}`
 }
 
