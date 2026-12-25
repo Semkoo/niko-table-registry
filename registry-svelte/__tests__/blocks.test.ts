@@ -82,6 +82,8 @@ describe("the server's HTML", () => {
       const { html } = await server.hydrated(path, {}, undefined, redraws)
       expect(html).toContain("data-row-id=")
     },
+    // The first one compiles every piece for the server.
+    30_000,
   )
 })
 
@@ -219,6 +221,19 @@ describe("customers-table", () => {
     await click(/add customer/i)
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("")
   })
+})
+
+it("keeps the focus at the table when a button goes away with its work", async () => {
+  const container = await mount("customers-table")
+  const box = container.querySelector("[data-slot=table-container]")
+  await userEvent.click(
+    screen.getByRole("checkbox", { name: /select all customers/i }),
+  )
+  await click("Email selected")
+  expect(document.activeElement).toBe(box)
+  await search("quist")
+  await click("Reset")
+  expect(document.activeElement).toBe(box)
 })
 
 describe("orders-table", () => {

@@ -25,6 +25,7 @@
     getAllContexts,
     onMount,
     setContext,
+    tick,
     untrack,
     type Snippet,
   } from "svelte"
@@ -263,6 +264,34 @@
         "DataTableRoot: to show another table, put it in a `{#key table}` block.",
       )
     })
+  }
+
+  /** What has the focus, or the button of the open menu that has it. */
+  function focusedControl() {
+    let element = document.activeElement
+    for (let menu; (menu = element?.closest("[role=menu]"));)
+      element = document.querySelector(`[aria-controls="${menu.id}"]`)
+    return element
+  }
+
+  // A change can take away the control that made it: a row's button, "Reset",
+  // the actions for the selected rows. The focus would go to the top of the
+  // page: keep it at the table. A row that only moves loses it too: give it back.
+  // Here, and not in a piece: it must run before any of them redraws.
+  $effect.pre(() => {
+    const { rowSelection, columnFilters, globalFilter, sorting } = table.atoms
+    for (const atom of [rowSelection, columnFilters, globalFilter, sorting])
+      atom?.get()
+    void table.getRowModel().rows
+    void keepFocus(focusedControl())
+  })
+  async function keepFocus(element: Element | null) {
+    if (!element || element === document.body) return
+    await tick()
+    if (document.activeElement !== document.body) return
+    if (!element.isConnected) scrollContainer?.focus({ preventScroll: true })
+    else if (scrollContainer?.contains(element))
+      (element as HTMLElement).focus({ preventScroll: true })
   }
 
   setContext(requireFeaturesKey, turnOn)
