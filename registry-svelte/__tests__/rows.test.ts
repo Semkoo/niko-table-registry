@@ -17,6 +17,7 @@ import {
   rootApi,
   people,
   rowOf,
+  textOf,
   watchRows,
 } from "./helpers"
 import { box, rawBox } from "./state.svelte"
@@ -24,8 +25,6 @@ import { box, rawBox } from "./state.svelte"
 const rowsIn = (container: Element) => [
   ...container.querySelectorAll<HTMLElement>("tbody tr"),
 ]
-const textOf = (element: Element) =>
-  element.textContent!.replace(/\s+/g, " ").trim()
 
 describe("row expansion", () => {
   it("shows the content under an open row, across every column", async () => {

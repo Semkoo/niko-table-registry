@@ -36,6 +36,10 @@ export const rootApi = {} as Pick<
 export const rowOf = (container: Element, id: string) =>
   container.querySelector<HTMLElement>(`tr[data-row-id="${id}"]`)!
 
+/** With one space where the source has a line break. */
+export const textOf = (element: Element) =>
+  element.textContent!.replace(/\s+/g, " ").trim()
+
 /** The text of each body row's first cell. */
 export const firstCells = (container: Element) =>
   [...container.querySelectorAll("tbody tr[data-row-id]")].map(row =>
