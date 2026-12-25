@@ -207,7 +207,7 @@
   {/snippet}
 
   <DataTableToolbarSection>
-    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTableSearchFilter class="min-w-48" placeholder="Search products..." />
     <DataTableFacetedFilter
       accessorKey="status"
       title="Status"
