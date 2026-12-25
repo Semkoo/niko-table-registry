@@ -192,9 +192,13 @@ async function loadNext(root, size) {
   // A search before this makes the list short, and that can load a page too.
   await expect(loading).toHaveCount(0)
   const before = await loaded()
-  await root
-    .locator("[data-slot=table-container]")
-    .evaluate(el => el.scrollTo(0, el.scrollHeight))
+  // Through the rows, as a person does: a jump from a list that was short a
+  // moment ago is no arrival at the end.
+  await root.locator("[data-slot=table-container]").evaluate(async el => {
+    el.scrollTo(0, 1)
+    await new Promise(done => setTimeout(done, 100))
+    el.scrollTo(0, el.scrollHeight)
+  })
   await loading.waitFor({ timeout: WAIT })
   await expect(loading).toHaveCount(0)
   assert.equal(await loaded(), before + size)
