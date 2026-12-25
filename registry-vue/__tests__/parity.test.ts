@@ -21,8 +21,6 @@ const NOT_YET = {
     "backlog-table",
     "customers-table",
     "data-table-column-dnd",
-    "data-table-grid",
-    "data-table-grid-changes",
     "data-table-row-dnd",
     "data-table-view-dnd-menu",
     "data-table-virtualized-column-dnd",
@@ -38,19 +36,12 @@ const NOT_YET = {
   ],
   examples: [
     "advanced-nuqs-table",
-    "basic-grid",
-    "cell-types-grid",
     "column-dnd-table",
-    "composed-grid",
     "drizzle-orm",
     "drizzle-orm-nuqs",
-    "dynamic-columns-grid",
-    "persistence-grid",
     "row-dnd-table",
-    "server-side-grid",
     "server-side-nuqs-table",
     "server-side-table",
-    "validation-grid",
   ],
 }
 

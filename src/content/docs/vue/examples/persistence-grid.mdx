@@ -1,0 +1,107 @@
+---
+title: Persistence for Vue
+description: "Save an editable shadcn-vue grid: get the rows to create, update and delete, with a Save button or on each edit. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+Know which rows changed, and send only those to your server. The Vue version is **experimental**.
+
+<VuePreview demo="grid-save" />
+
+<CollapsiblePreview>
+  <VuePreview demo="grid-save-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid-changes badge card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Follow the changes
+
+Give `useGridChanges()` the same rows you gave the grid. Those are the ones your server has. A row with another id is new:
+
+```ts
+const grid = useDataGrid({ columnIds, createEmptyRow, initialRows })
+const changes = useGridChanges(grid, { initialRows })
+```
+
+Show it in your template:
+
+```vue
+<Badge v-if="changes.isDirty">{{ changes.dirtyRowIds.size }} unsaved</Badge>
+```
+
+Blank rows do not count, so an empty line is never sent.
+
+## Save with a button
+
+```ts
+async function save() {
+  const sent = changes.getChangeSet()
+  const { savedIds, failedIds } = await api.save(sent)
+  changes.reconcile({ succeededIds: savedIds, failedIds, sent })
+}
+```
+
+- **`getChangeSet()`** gives `created`, `updated` and `deleted`.
+- **`reconcile()`** says how it went. Rows that failed stay unsaved.
+- **`sent`** matters: what people type while the save runs stays unsaved.
+
+## Save on each edit
+
+`dirtyRowIds` is a new set after each edit. Watch it, and wait for a pause with VueUse's `watchDebounced`:
+
+```ts
+import { watchDebounced } from "@vueuse/core"
+
+watchDebounced(
+  () => changes.dirtyRowIds,
+  () => {
+    if (changes.isDirty) void save()
+  },
+  { debounce: 800 },
+)
+```
+
+A save that fails does not start another one. The next edit does.
+
+## Mark the rows that failed
+
+```vue
+<DataTableVirtualizedBody
+  :row-class="
+    row => (changes.failedRowIds.has(row.id) ? 'bg-destructive/10' : undefined)
+  "
+/>
+```
+
+## Type the old value back
+
+By default, an edited row counts as changed. With `isEqual` it does not when its values are the saved ones again:
+
+```ts
+const changes = useGridChanges(grid, {
+  initialRows,
+  isEqual: (now, saved) => rawOf(now, "name") === rawOf(saved, "name"),
+})
+```
+
+## Keep the rows yourself
+
+To save all rows at once, bind your own list. The grid writes every edit to it:
+
+```ts
+const rows = defineModel<GridRow[]>({ required: true })
+const grid = useDataGrid({ columnIds, createEmptyRow, rows })
+```
+
+## Next steps
+
+- [Load rows from a server too](/vue/examples/server-side-grid)
+- [Check cells before you save](/vue/examples/validation-grid)
+- [Everything `useGridChanges` gives you](/vue/data-grid/api#usegridchanges)

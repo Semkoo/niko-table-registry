@@ -237,6 +237,9 @@ export const sidebar = [
       { label: "Manual Installation", slug: "vue/manual-installation" },
       { label: "Components", slug: "vue/components" },
       { label: "Functions and Types", slug: "vue/api" },
+      { label: "Niko Grid", slug: "vue/data-grid/introduction" },
+      { label: "Grid Components", slug: "vue/data-grid/components" },
+      { label: "Grid Functions and Types", slug: "vue/data-grid/api" },
     ],
   },
   {
@@ -270,6 +273,13 @@ export const sidebar = [
         label: "AI Filter Prompt",
         slug: "vue/examples/filter-prompt-table",
       },
+      { label: "Basic Grid", slug: "vue/examples/basic-grid" },
+      { label: "Cell Types", slug: "vue/examples/cell-types-grid" },
+      { label: "Composed Grid", slug: "vue/examples/composed-grid" },
+      { label: "Dynamic Columns", slug: "vue/examples/dynamic-columns-grid" },
+      { label: "Persistence", slug: "vue/examples/persistence-grid" },
+      { label: "Server-Side Grid", slug: "vue/examples/server-side-grid" },
+      { label: "Validation Grid", slug: "vue/examples/validation-grid" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>
