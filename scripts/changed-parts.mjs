@@ -47,10 +47,12 @@ const OWN = {
   ],
   svelte: [
     /^(registry-svelte|public\/r-svelte)\//,
-    /^src\/(registry|previews|content\/docs)\/svelte\//,
+    /^src\/(registry|previews|content\/docs|pages|pages\/view)\/svelte\//,
     /^src\/components\/markdown\/svelte-preview\//,
+    /^src\/components\/blocks\/svelte-block-view\.astro$/,
+    /^src\/data\/svelte-blocks\.ts$/,
     /^(registry\.svelte|tsconfig\.svelte)\.json$/,
-    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|test-svelte-drag|test-svelte-scaled-scroll|vite-svelte-tree)\.mjs$/,
+    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|test-svelte-blocks|test-svelte-drag|test-svelte-scaled-scroll|vite-svelte-tree)\.mjs$/,
   ],
 }
 const PARTS = /** @type {const} */ (["react", "vue", "svelte"])

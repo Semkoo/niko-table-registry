@@ -14,6 +14,8 @@
  * - the page does not scroll sideways and logs no error or warning;
  * - the filter prompt loads no AI code before someone asks for it.
  *
+ * Every block gets the same by itself, see test-svelte-blocks.mjs.
+ *
  * The header's controls lie apart at every width, and a tap opens the phone's
  * menu. And a page loads the code of its own framework only.
  *
@@ -34,6 +36,7 @@ import {
   checkSidebar,
   startPreview,
 } from "./test-previews.mjs"
+import { blocks, checkBlock } from "./test-svelte-blocks.mjs"
 import {
   MODEL_HOSTS,
   exerciseFeatures,
@@ -222,6 +225,20 @@ async function visit(browser, url, path, viewport, script) {
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])
     return `${popups} popups`
+  } finally {
+    await context.close()
+  }
+}
+
+async function visitBlock(browser, url, name, viewport, script) {
+  const context = await browser.newContext({ viewport })
+  const page = await context.newPage()
+  const errors = watch(page)
+  try {
+    const result = await checkBlock(page, url, name, viewport, script)
+    await page.waitForTimeout(300)
+    assert.deepEqual(errors, [])
+    return result
   } finally {
     await context.close()
   }
@@ -506,6 +523,19 @@ async function main() {
             `switch on ${path} at ${viewport.width}px`,
             () => visitSwitch(browser, server.url, path, viewport),
           ],
+        ]),
+      ),
+      ...[DESKTOP, PHONE].flatMap(viewport =>
+        blocks.map(name => [
+          `/view/svelte/${name} at ${viewport.width}px`,
+          () =>
+            visitBlock(
+              browser,
+              server.url,
+              name,
+              viewport,
+              viewport === DESKTOP && script,
+            ),
         ]),
       ),
     ].filter(([name]) => !only || name.includes(only))
