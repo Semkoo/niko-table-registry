@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { counterpart, isVuePage, pageFor, vuePages } from "@/data/frameworks"
 import { reactSidebar, sidebar, vueSidebar } from "@/data/sidebar"
@@ -62,6 +62,98 @@ it("has a Vue page for every React docs page", () => {
     .map(match => match[1]!)
     .filter(slug => !shared.test(slug))
   expect(slugs.filter(slug => !vuePages[`/${slug}`])).toEqual([])
+})
+
+/**
+ * React sections whose title is not on the Vue page, with the reason: the
+ * title Vue has in its place, or why there is nothing to explain.
+ */
+const headerHelpers = Object.fromEntries(
+  [
+    "actions",
+    "title",
+    "sort",
+    "hide",
+    "pin",
+    "group",
+    "filter",
+    "filter-trigger",
+    "faceted-filter",
+    "date-filter-options",
+    "slider-filter-options",
+  ].map(name => [
+    `data-table-column-${name}`,
+    "a React file; one table under Column Header Internal Helpers",
+  ]),
+)
+const reactOnly: Record<string, Record<string, string>> = {
+  "/getting-started/installation": {
+    "Base UI, Radix UI, React Aria and UI SDK": "Vue has one base: Reka UI",
+    "React Compiler": "React only",
+    "URL State Management (nuqs)": "URL State Management",
+  },
+  "/getting-started/manual-installation": {
+    "URL State Management (nuqs)": "URL State Management",
+  },
+  "/getting-started/skills": {
+    "Tables in artifacts": "there is no Vue skill yet",
+    "What the skill teaches": "What the rules teach",
+  },
+  "/niko-table/introduction": {
+    "Upgrading an existing install": "Vue has no older version",
+    "React Query": "TanStack Query",
+    SWR: "Nuxt's useFetch",
+  },
+  "/niko-table/overview/components": {
+    DataTableFacetedFilterContent: "TableFacetedFilterContent",
+    ...headerHelpers,
+  },
+  "/niko-table/overview/core": {
+    DataTableProvider: "Your own table",
+    useTableValue: "Read values that change",
+  },
+  "/niko-table/overview/filters": {
+    TableInline: "TableInlineFilter",
+    TableDraggableRow: "DataTableDraggableRow, on Components",
+    TableDraggableHeader: "DataTableHeader does it",
+    TableDragAlongCell: "the body does it",
+  },
+  "/niko-table/overview/config": {
+    detectFeaturesFromChildren: "detectFeatures",
+    getRegisteredComponents: "a Vue piece names its features itself",
+  },
+  "/data-grid/overview/core": {
+    "DataGridFeaturesProvider / useDataGridFeatures":
+      "provideGridFeature / features",
+  },
+  "/niko-table/overview/hooks": { Changelog: "changes to the React hooks" },
+}
+
+/** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */
+const sections = (path: string) => {
+  const file = ["", "/index"]
+    .map(end => `src/content/docs${path}${end}.mdx`)
+    .find(name => existsSync(name))!
+  const text = readFileSync(file, "utf8").replace(
+    /^\s*```[\s\S]*?^\s*```/gm,
+    "",
+  )
+  return [...text.matchAll(/^#{2,3} (.+)$/gm)].map(([, title]) => title!)
+}
+const plain = (title: string) =>
+  title
+    .replace(/\]\([^)]*\)/g, "")
+    .replace(/\bhooks?\b/gi, "composables")
+    .replace(/\W/g, "")
+    .toLowerCase()
+
+// The examples are guarded by their demos: registry-vue/__tests__/parity.test.ts.
+it.each(
+  Object.entries(vuePages).filter(([react]) => !/\/examples/.test(react)),
+)("explains every section of %s for Vue too", (react, vue) => {
+  const has = new Set(sections(vue).map(plain))
+  const missing = sections(react).filter(title => !has.has(plain(title)))
+  expect(missing).toEqual(Object.keys(reactOnly[react] ?? {}))
 })
 
 it("keeps a Vue reader in the Vue docs", () => {

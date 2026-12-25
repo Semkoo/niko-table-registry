@@ -19,12 +19,13 @@ Use **Niko Table** when people read, filter and act on rows. Use **Niko Grid** w
 | Editing             | Optional, per row ([Inline Edit](/vue/examples/inline-edit-table)) | Every cell, with typed editors ([Cell Types](/vue/examples/cell-types-grid)) |
 | Keyboard            | Menus, filters and toolbar controls                                | Arrow keys between cells, Enter to edit, Tab to the next cell                |
 | Copy and paste      | No                                                                 | Copy, cut and paste ranges of cells                                          |
-| Fill                | No                                                                 | Drag to fill down or across                                                  |
+| Fill handle         | No                                                                 | Drag to fill down or across                                                  |
 | Undo and redo       | No                                                                 | Yes                                                                          |
-| Checks              | Your own                                                           | Per cell ([Validation](/vue/examples/validation-grid))                       |
+| Validation          | Your own                                                           | Per cell, with Zod or any code ([Validation](/vue/examples/validation-grid)) |
 | Sorting and filters | Yes                                                                | Yes, the same ones                                                           |
 | Virtual scrolling   | Optional ([Virtualization](/vue/examples/virtualization-table))    | Optional, with the same body                                                 |
-| Rows from a server  | [Server-Side Table](/vue/examples/server-side-table)               | [Server-Side Grid](/vue/examples/server-side-grid)                           |
+| Rows tested         | 100,000 ([example](/vue/examples/virtualization-table))            | 1,000,000 ([numbers](/vue/getting-started/performance))                      |
+| Server-side data    | [Server-Side Table](/vue/examples/server-side-table)               | [Server-Side Grid](/vue/examples/server-side-grid)                           |
 | Typical screen      | Admin lists, orders, users, logs                                   | Inventory, price lists, bulk data entry                                      |
 
 ## Pick Niko Table when
@@ -45,4 +46,4 @@ Start with the [Niko Grid introduction](/vue/data-grid/introduction) or the [Bas
 
 ## Can I switch later?
 
-Mostly. Niko Grid uses the same columns, filters and `DataTableRoot`, so the toolbar you built carries over. See [Niko Grid Filters](/vue/data-grid/overview/filters).
+Mostly. Niko Grid uses the same columns, filters and `DataTableRoot`, so the filters and toolbar you built carry over. A cell people type in gets a `DataGridCell` in its slot, and the rows come from `useDataGrid`. See [Niko Grid Filters](/vue/data-grid/overview/filters).

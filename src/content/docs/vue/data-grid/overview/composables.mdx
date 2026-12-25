@@ -11,23 +11,35 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Vue version is new, and its parts may still change.
 </Aside>
 
-What the React version calls hooks. Import each from its own file in `@/components/niko-table/grid/`.
+What the React version calls hooks. Use `useDataGrid` for the state of the grid, and `useGridChanges` to know what to save. Import each from its own file in `@/components/niko-table/grid/`.
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/lib`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/vue/data-grid/overview/core">Core ↗</DocsLink>
 </div>
 
 ## useDataGrid
 
-The state of one grid: rows, active cell, selection, editor and undo. From `lib/use-data-grid`.
+The state of one grid: rows, active cell, selection, editor and undo. It knows nothing about your data. From `lib/use-data-grid`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-data-grid.ts`} external>Source Code ↗</DocsLink>
+</div>
 
 ```ts
+import { useDataGrid } from "@/components/niko-table/grid/lib/use-data-grid"
+
 const grid = useDataGrid<GridRow>({
   columnIds: ["name", "email"],
   createEmptyRow: id => ({ id }),
   initialRows,
 })
 ```
+
+- **Blank rows at the start** get fixed ids, such as `row-0`, so the server and the browser agree.
+- **Rows added later** by `addRows`, `insertRows` and `clearAll` get their id from `makeId`.
+
+### Config
 
 | Option            | What it is                                                                                            |
 | ----------------- | ----------------------------------------------------------------------------------------------------- |
@@ -38,6 +50,8 @@ const grid = useDataGrid<GridRow>({
 | `initialRowCount` | Blank rows to start with, without the two above. 5 by default.                                        |
 | `maxRows`         | The grid does not grow past this. 200 by default. Rows already there stay.                            |
 | `makeId`          | The id of a new row. `crypto.randomUUID()` by default.                                                |
+
+### Return values
 
 What you get (`DataGridState`). Read it in a template or a `computed`. Do not take the values out: `grid.rows`, not `const { rows } = grid`.
 
@@ -65,14 +79,58 @@ What you get (`DataGridState`). Read it in a template or a `computed`. Do not ta
 | `clearAll()`                             | Remove every row and start with blank ones. With `useGridChanges`, the next save then deletes them on your server. |
 | `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                                         |
 
+`updateRows(fn, { history: false })` is for values that follow from others, such as [checks across cells](/vue/examples/validation-grid). It adds no undo step. Rows it adds, like a loaded page, stay when you undo: `fn` also runs on the undo history. So the same rows in must give the same rows out, with no side effects.
+
 A cell is named by its row and column: `{ rowId, columnId }`. So sorting and filtering do not matter.
+
+## useGridColumns
+
+Columns people can change. From `lib/use-grid-columns`. See [Dynamic Columns](/vue/examples/dynamic-columns-grid).
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-grid-columns.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { useGridColumns } from "@/components/niko-table/grid/lib/use-grid-columns"
+
+const columns = useGridColumns({ initialColumns })
+```
+
+| Option           | Type               | What it is                                                          |
+| ---------------- | ------------------ | ------------------------------------------------------------------- |
+| `initialColumns` | `GridColumnSpec[]` | The columns to start with.                                          |
+| `makeColumnId`   | `() => string`     | The id of a new column. Left out: `newcol_0`, `newcol_1` and so on. |
+
+Give the result to [`DataGridColumns`](/vue/data-grid/overview/core#datagridcolumns).
+
+| What you get                       | What it does                                |
+| ---------------------------------- | ------------------------------------------- |
+| `columns`, `columnIds`             | The columns in order, and their ids.        |
+| `addColumn(spec, index)`           | Add one, at the end by default. Returns it. |
+| `removeColumn(id)`                 | Remove one. The last column stays.          |
+| `renameColumn(id, label)`          | Change its name.                            |
+| `setColumnType(id, type, options)` | Change its type, and its choices.           |
+| `moveColumn(id, 1)`                | One place to the right. `-1` is left.       |
+| `reorderColumns(ids)`              | Put all of them in this order.              |
+
+`useDataGridColumns()`, from `lib/use-data-grid-columns`, gives a component inside `DataGridColumns` the same `columns`. It also has `columnTypes`, `changeColumnType(id, type)` and `renameTarget`: set that to a column's id to open the "Rename column" dialog.
 
 ## useGridChanges
 
 Which rows still have to go to your server. From `lib/use-grid-changes`, in the item `data-table-grid-changes`. See [Persistence](/vue/examples/persistence-grid).
 
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-grid-changes.ts`} external>Source Code ↗</DocsLink>
+</div>
+
 ```ts
+import { useGridChanges } from "@/components/niko-table/grid/lib/use-grid-changes"
+
 const changes = useGridChanges(grid, { initialRows })
+changes.isDirty
+const sent = changes.getChangeSet() // { created, updated, deleted }
+changes.reconcile({ succeededIds, failedIds, sent }) // after your server answered
 ```
 
 | Option        | What it is                                                                                        |
@@ -88,24 +146,6 @@ const changes = useGridChanges(grid, { initialRows })
 | `getChangeSet()`                               | `{ created, updated, deleted }` to send.                                       |
 | `reconcile({ succeededIds, failedIds, sent })` | Tell the grid which rows were saved.                                           |
 | `reset(rows)`                                  | These rows are what the server has now.                                        |
-
-## useGridColumns
-
-Columns people can change. From `lib/use-grid-columns`. See [Dynamic Columns](/vue/examples/dynamic-columns-grid).
-
-| What you get                       | What it does                                |
-| ---------------------------------- | ------------------------------------------- |
-| `columns`, `columnIds`             | The columns in order, and their ids.        |
-| `addColumn(spec, index)`           | Add one, at the end by default. Returns it. |
-| `removeColumn(id)`                 | Remove one. The last column stays.          |
-| `renameColumn(id, label)`          | Change its name.                            |
-| `setColumnType(id, type, options)` | Change its type, and its choices.           |
-| `moveColumn(id, 1)`                | One place to the right. `-1` is left.       |
-| `reorderColumns(ids)`              | Put all of them in this order.              |
-
-It takes `initialColumns`, and `makeColumnId` for the ids of new ones.
-
-`useDataGridColumns()`, from `lib/use-data-grid-columns`, gives a component inside `DataGridColumns` the same `columns`. It also has `columnTypes`, `changeColumnType(id, type)` and `renameTarget`: set that to a column's id to open the "Rename column" dialog.
 
 ## useGridCell
 
@@ -143,6 +183,17 @@ const { grid, selectRow, selectColumn, fillSelectionWith } = useDataGridContext(
 
 `useDataGridRowReorder()` gives a grip the drag of [`DataGridRowReorder`](/vue/data-grid/overview/components#datagridrowreorder), or `undefined` without that piece. `provideGridFeature(name, feature)` is what these pieces call to add theirs.
 
-## Used inside the pieces
+## Internal composables
 
-You only need these to change how the grid works: `useGridNavigation`, `useGridSelection`, `useGridKeyboard`, `useGridScroll` and `useGridDrag`.
+<span id="used-inside-the-pieces"></span>
+
+`DataGrid` and its pieces use these. You only need them to change how the grid works.
+
+| Name                             | What it does                                                             |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `useGridKeyboard`                | What each key does                                                       |
+| `useGridNavigation`              | Arrows, Tab, Home, End and the page keys                                 |
+| `useGridSelection`               | The selected rectangle, and what is done to it                           |
+| `useGridScroll`                  | Keeps the active cell in view                                            |
+| `useGridDrag`                    | A drag with the mouse, which scrolls the table near its edge             |
+| `parseTsv`, `serializeSelection` | Plain functions that read and write copied text. In `lib/grid-clipboard` |

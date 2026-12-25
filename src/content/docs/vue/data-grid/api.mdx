@@ -9,29 +9,85 @@ import { Aside } from "@astrojs/starlight/components"
   The Vue version is new, and its parts may still change.
 </Aside>
 
-Everything in one place, with a link to the details. For a walkthrough, start with the [Introduction](/vue/data-grid/introduction).
+Everything in one place. For a walkthrough, start with the [Introduction](/vue/data-grid/introduction). These pages follow the folders, and have every prop:
 
-## Composables
+| Layer       | Page                                                          |
+| ----------- | ------------------------------------------------------------- |
+| Components  | [Overview](/vue/data-grid/overview/components)                |
+| Core        | [Overview](/vue/data-grid/overview/core)                      |
+| Filters     | [Overview](/vue/data-grid/overview/filters) (from Niko Table) |
+| Composables | [Overview](/vue/data-grid/overview/composables)               |
+| Library     | [Overview](/vue/data-grid/overview/lib)                       |
+| Types       | [Overview](/vue/data-grid/overview/types)                     |
+| Config      | [Overview](/vue/data-grid/overview/config)                    |
 
-| Name                                                                           | What it is for                                    |
-| ------------------------------------------------------------------------------ | ------------------------------------------------- |
-| [`useDataGrid`](/vue/data-grid/overview/composables#usedatagrid)               | The rows, the active cell, the selection and undo |
-| [`useGridChanges`](/vue/data-grid/overview/composables#usegridchanges)         | Which rows to save                                |
-| [`useGridColumns`](/vue/data-grid/overview/composables#usegridcolumns)         | Columns people can change                         |
-| [`useGridCell`](/vue/data-grid/overview/composables#usegridcell)               | The cell, in an editor of your own                |
-| [`useDataGridContext`](/vue/data-grid/overview/composables#usedatagridcontext) | The grid, in a piece of your own                  |
+## `useDataGrid`
 
-## Core
+The state of the grid: rows, active cell, selection, editor and undo. It knows nothing about your data.
 
-| Name                                                              | What it is for                                    |
-| ----------------------------------------------------------------- | ------------------------------------------------- |
-| [`DataGrid`](/vue/data-grid/overview/core#datagrid)               | Makes the table inside it editable                |
-| [`DataGridCell`](/vue/data-grid/overview/core#datagridcell)       | One cell people can edit                          |
-| [`DataGridColumns`](/vue/data-grid/overview/core#datagridcolumns) | Goes around a grid with columns people can change |
+```ts
+const grid = useDataGrid<GridRow>({
+  columnIds, // the columns people can edit, in order: a list, a ref or a function
+  createEmptyRow, // (id) => a blank row
+  initialRows, // the rows to start with
+  rows, // or your own: a shallowRef or a defineModel
+  initialRowCount, // blank rows to start with, without the two above (5)
+  maxRows, // the grid does not grow past this (200)
+  makeId, // the id of a row added later (crypto.randomUUID)
+})
+```
 
-## Cells
+- Blank rows at the start get fixed ids, such as `row-0`, so the server and the browser agree.
+- `addRows`, `insertRows` and `clearAll` use `makeId`.
+- Do not take the values out of it: `grid.rows`, not `const { rows } = grid`.
 
-See them in [Components](/vue/data-grid/overview/components#cells), and live in [Cell Types](/vue/examples/cell-types-grid).
+| Name                                                                         | What it is                                                                               |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `rows`                                                                       | Give it to `DataTableRoot` as `data`                                                     |
+| `lastCommit`                                                                 | What the last change did. See [Persistence](#persistence-usegridchanges)                 |
+| `focusedCell`, `editingCell`, `selectionAnchor`                              | The active cell, the open one, and the corner of the selection, as `{ rowId, columnId }` |
+| `selectCell`, `deselect`, `extendSelectionTo`                                | Move, clear or stretch the selection. All close the editor                               |
+| `startEditing`, `stopEditing`                                                | Open and close the editor                                                                |
+| `setCell(rowId, columnId, cell)`                                             | Change one cell. Only its row changes                                                    |
+| `updateRows`, `addRows`, `insertRows`, `removeRow`, `removeRows`, `clearAll` | Change rows. Each is one undo step                                                       |
+| `undo`, `redo`, `canUndo`, `canRedo`                                         | Undo and redo                                                                            |
+| `editSeed`                                                                   | The key that opened the editor by typing, else `null`                                    |
+| `columnIds`, `maxRows`                                                       | Your options, as they are now                                                            |
+
+- `updateRows(fn, { history: false })` adds no undo step. Use it for [checks across cells](/vue/examples/validation-grid) and rows from a server. Rows it adds stay when you undo: `fn` also runs on the undo history, so it must have no side effects.
+- `clearAll` puts blank rows in place of all rows, as many as the grid started with.
+- Selecting a whole row or column, and filling the selection, are on [`useDataGridContext()`](/vue/data-grid/overview/composables#usedatagridcontext), not here.
+
+See [every option and function](/vue/data-grid/overview/composables#usedatagrid).
+
+## `DataGrid` / `DataGridCell`
+
+- **[`DataGrid`](/vue/data-grid/overview/core#datagrid)** goes in `DataTableRoot`, around `DataTable`.
+  - It handles the keyboard, the selection, dragging over cells, and scrolling to the active cell.
+  - Listen to `@request-shortcuts` to open the list of keys with `?`.
+- **[`DataGridCell`](/vue/data-grid/overview/core#datagridcell)** goes in each column's slot.
+  - It finds its place from the row's id, after sorting and filtering.
+  - It takes `row.original`, never an index.
+  - Add `required` to tell screen readers the cell needs a value.
+
+```vue
+<template #name-cell="{ row }">
+  <DataGridCell :row="row.original" column-id="name" required>
+    <GridTextCell :resolve-cell="resolveCell" />
+  </DataGridCell>
+</template>
+```
+
+In a component of your own, two composables give you what is around it:
+
+| Name                                                                           | What it is for                                                                        |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| [`useGridCell`](/vue/data-grid/overview/composables#usegridcell)               | The cell, in an editor of your own                                                    |
+| [`useDataGridContext`](/vue/data-grid/overview/composables#usedatagridcontext) | The grid: `selectRow`, `selectColumn`, `fillSelectionWith`, `displayIndexOf` and more |
+
+## Cell editors
+
+A cell shows light text until you edit it. Only then does its editor mount. See their [props](/vue/data-grid/overview/components#cell-editors).
 
 | Name               | What it is for                          |
 | ------------------ | --------------------------------------- |
@@ -43,29 +99,49 @@ See them in [Components](/vue/data-grid/overview/components#cells), and live in 
 | `GridComboboxCell` | One of a long list, with a search box   |
 | `GridCellDisplay`  | The look of a cell, for one of your own |
 
-## Pieces to add
+## Features
 
-Put them in `DataGrid`, and leave out what you do not need. See their [props](/vue/data-grid/overview/components#features).
+Put these in `DataGrid`. What you leave out is not in your bundle. See their [props](/vue/data-grid/overview/components#feature-children).
 
-| Name                                                                                                          | What it does                                  |
-| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `DataGridClipboard`                                                                                           | Copy, cut and paste                           |
-| `DataGridFillHandle`                                                                                          | Drag a corner to repeat cells                 |
-| `DataGridMove`                                                                                                | Drag the border to move cells                 |
-| `DataGridRowReorder`                                                                                          | Drag rows to another place                    |
-| `DataGridCrossHighlight`                                                                                      | Marks the header and the row of the selection |
-| `DataGridStatusBar`                                                                                           | Sum, average and count of the selection       |
-| `DataGridToolbar`, `DataGridUndo`, `DataGridRedo`, `DataGridAddRows`, `DataGridClearAll`, `DataGridPasteHint` | A toolbar and its buttons                     |
-| `DataGridAddColumnButton`, `GridColumnMenuOptions`                                                            | Add, rename, move and delete columns          |
-| `DataGridShortcutsButton`, `GridShortcutsList`                                                                | The list of keys                              |
-| `GridRowMenu`                                                                                                 | The right-click menu                          |
+| Component                | What it does                                               |
+| ------------------------ | ---------------------------------------------------------- |
+| `DataGridClipboard`      | Copy, cut and paste. Only pasting needs `resolve-cell`     |
+| `DataGridFillHandle`     | Drag a corner to repeat cells. Double-click fills down     |
+| `DataGridMove`           | Drag the border to move cells. With Ctrl or Cmd, copy them |
+| `DataGridRowReorder`     | Drag rows. Not while the table is sorted                   |
+| `DataGridCrossHighlight` | Marks the header and the rows of the selection             |
+| `DataGridStatusBar`      | Count, sum, average, minimum and maximum of the selection  |
 
-## Items to install
+## Dynamic columns
 
-- **`@niko-table/data-table-grid`** is the grid. Install it with `@niko-table/data-table`, which has `DataTableRoot`.
-- **`@niko-table/data-table-grid-changes`** has `useGridChanges`.
+[`useGridColumns({ initialColumns })`](/vue/data-grid/overview/composables#usegridcolumns), [`DataGridColumns`](/vue/data-grid/overview/core#datagridcolumns) with its result as `columns`, `GridColumnMenuOptions` and `DataGridAddColumnButton`. See [Dynamic Columns](/vue/examples/dynamic-columns-grid).
 
-## The rest
+## Toolbar
 
-- [Filters](/vue/data-grid/overview/filters): they come from Niko Table
-- [Types](/vue/data-grid/overview/types), [Library](/vue/data-grid/overview/lib) and [Config](/vue/data-grid/overview/config)
+`DataGridToolbar`, `DataGridUndo`, `DataGridRedo`, `DataGridAddRows`, `DataGridClearAll` and `DataGridPasteHint`. For the list of keys: `DataGridShortcutsButton`, or `GridShortcutsList` in a dialog of your own.
+
+```vue
+<DataGridAddRows :count="5" />
+<DataGridAddRows :count="1" class="w-full justify-center border-dashed" />
+```
+
+## Row menu
+
+Put `GridRowMenu` in `DataTableRowContextMenuSlot`. It has Cut, Copy, Paste, Clear contents, Insert rows above and below, and Delete rows. Cut and Copy show with `DataGridClipboard`, and Paste only when that has `resolve-cell`.
+
+## Persistence: `useGridChanges`
+
+In an item of its own: `@niko-table/data-table-grid-changes`.
+
+```ts
+const changes = useGridChanges(grid, { initialRows })
+changes.isDirty
+const sent = changes.getChangeSet() // { created, updated, deleted }
+changes.reconcile({ succeededIds, failedIds, sent }) // after your server answered
+```
+
+It reads `grid.lastCommit`, whose `seq` goes up with each real change. See [all of it](/vue/data-grid/overview/composables#usegridchanges), and [Persistence](/vue/examples/persistence-grid).
+
+## Core deps
+
+`data-table-grid` also installs `data-table-core`. It does not bring `DataTableRoot`, the body for long lists or column widths. Install those with it: `@niko-table/data-table`, `@niko-table/data-table-virtualized` and `@niko-table/data-table-column-resize`.

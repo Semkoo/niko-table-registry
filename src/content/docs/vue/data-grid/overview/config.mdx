@@ -4,14 +4,37 @@ description: "The keyboard shortcuts of Niko Grid for Vue: the full list of keys
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
 
 <Aside type="caution" title="Experimental">
   The Vue version is new, and its parts may still change.
 </Aside>
 
-`grid/config/grid-shortcuts.ts` holds the list of keys that the help dialog shows. Change the words there. The keys themselves are handled by `DataGrid`.
+Use this to show people the keys of the grid. `grid/config/grid-shortcuts.ts` holds the list that the help dialog shows. Change the words there. The keys themselves are handled by `DataGrid`, so a new line in the list does not add a key.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/config/grid-shortcuts.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+## Types
+
+```ts
+interface GridShortcut {
+  /** "Mod" shows as ⌘ on a Mac, and as Ctrl elsewhere. */
+  keys: string[]
+  description: string
+}
+
+interface GridShortcutGroup {
+  category: string
+  shortcuts: GridShortcut[]
+}
+```
 
 ## GRID_SHORTCUTS
+
+The list, in groups: Navigation, Editing, Selection, Clipboard and History.
 
 | Keys                             | What they do                                      |
 | -------------------------------- | ------------------------------------------------- |
@@ -31,26 +54,47 @@ import { Aside } from "@astrojs/starlight/components"
 
 Copy, cut and paste need [`DataGridClipboard`](/vue/data-grid/overview/components#datagridclipboard).
 
-## Show the keys
-
-[`DataGridShortcutsButton`](/vue/data-grid/overview/components#datagridshortcutsbutton) has a dialog with the list. To let `?` open it too:
+In a dialog of your own, show it with `GridShortcutsList`:
 
 ```vue
-<DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
-  <DataGridShortcutsButton v-model:open="isHelpOpen" />
-</DataGrid>
-```
+<script setup lang="ts">
+import GridShortcutsList from "@/components/niko-table/grid/components/GridShortcutsList.vue"
+import { GRID_SHORTCUTS } from "@/components/niko-table/grid/config/grid-shortcuts"
+</script>
 
-Without the listener, `?` is typed into the cell. In a dialog of your own, use the list by itself:
-
-```vue
-<GridShortcutsList :groups="GRID_SHORTCUTS" />
+<template>
+  <GridShortcutsList :groups="GRID_SHORTCUTS" />
+</template>
 ```
 
 ## Helpers
 
-- **`useIsMac()`** is a ref that says whether to show Mac keys.
-- **`formatShortcutKey(token, isMac)`** turns `"Mod"` into `⌘` or `Ctrl`.
-- **`GridShortcut`** is `{ keys, description }`, and **`GridShortcutGroup`** is `{ category, shortcuts }`.
+| Export                            | What it does                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------- |
+| `useIsMac()`                      | A ref that says whether to show Mac keys. `false` until the page is in the browser |
+| `formatShortcutKey(token, isMac)` | Turns `"Mod"` into `⌘` or `Ctrl`                                                   |
 
-For the words of filters and sorting, see [Niko Table Config](/vue/niko-table/overview/config).
+## Wiring shortcuts UI
+
+[`DataGridShortcutsButton`](/vue/data-grid/overview/components#datagridshortcutsbutton) has a dialog with the list. To let `?` open it too:
+
+```vue
+<script setup lang="ts">
+const isHelpOpen = ref(false)
+</script>
+
+<template>
+  <DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
+    <DataGridShortcutsButton v-model:open="isHelpOpen" />
+    …
+  </DataGrid>
+</template>
+```
+
+Without the listener, `?` is typed into the cell.
+
+## Related table config
+
+The words of filters, the sort icons and how features turn on are part of Niko Table:
+
+- [Niko Table Config](/vue/niko-table/overview/config)

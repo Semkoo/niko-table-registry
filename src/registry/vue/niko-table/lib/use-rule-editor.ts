@@ -165,8 +165,9 @@ export function provideRuleEditor<TData extends RowData>(
   }
   function reset() {
     rules.value = []
-    // Every filter, also one no rule can show.
-    props.table.setColumnFilters([])
+    // Every filter, also one no rule can show. An app that binds the rules
+    // decides about those itself.
+    if (!props.filters) props.table.setColumnFilters([])
   }
 
   function optionsFor(columnId: string) {
