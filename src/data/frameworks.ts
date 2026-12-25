@@ -11,6 +11,8 @@ export const vuePages: Record<string, string> = {
   "/getting-started/manual-installation": "/vue/manual-installation",
   "/niko-table/overview/components": "/vue/components",
   "/niko-table/overview/hooks": "/vue/api",
+  "/examples": "/vue/examples",
+  "/data-grid/examples": "/vue/data-grid/examples",
   "/examples/simple-table": "/vue/examples/simple-table",
   "/examples/basic-table": "/vue/examples/basic-table",
   "/examples/search-table": "/vue/examples/search-table",
@@ -61,6 +63,10 @@ const pages: Record<string, string> = {
 }
 
 export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
+
+/** A React page's address, or its Vue twin's for a reader of the Vue docs. */
+export const pageFor = (isVue: boolean, path: string) =>
+  (isVue && pages[path]) || path
 
 /** Where the React | Vue switch goes from a page. */
 export function counterpart(path: string): { react: string; vue: string } {

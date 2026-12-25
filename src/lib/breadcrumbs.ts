@@ -1,5 +1,5 @@
 import type { StarlightRouteData } from "@astrojs/starlight/route-data"
-import { isVuePage } from "@/data/frameworks"
+import { isVuePage, pageFor } from "@/data/frameworks"
 import { pagePath } from "@/lib/page-path"
 
 type SidebarEntry = StarlightRouteData["sidebar"][number]
@@ -62,15 +62,21 @@ export function getBreadcrumbs(
   title: string,
 ): Crumb[] {
   const path = pagePath(pathname)
+  const landings = Object.fromEntries(
+    Object.entries(groupPages).map(([group, { label, href }]) => [
+      group,
+      { label, href: pageFor(isVuePage(path), href) },
+    ]),
+  )
   const blocks = /^(?:\/vue)?\/blocks(?=\/)/.exec(path)?.[0]
   const sections: Crumb[] = blocks
     ? [{ label: "Blocks", href: blocks }]
     : groupTrail(sidebar).reduce<Crumb[]>((trail, group) => {
-        const landing = groupPages[group.label]
+        const landing = landings[group.label]
         const parent = trail.at(-1)
         // A group inside a gallery links to its section on that gallery page.
         // shortcut: assumes the gallery's `## heading` matches the sidebar group label; add a test if they drift.
-        const inGallery = parent && Object.values(groupPages).includes(parent)
+        const inGallery = parent && Object.values(landings).includes(parent)
         const href = landing
           ? landing.href
           : inGallery

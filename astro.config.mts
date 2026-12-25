@@ -71,6 +71,7 @@ export default defineConfig({
         Head: "./src/components/overrides/head.astro",
         ContentPanel: "./src/components/overrides/content-panel.astro",
         PageTitle: "./src/components/overrides/page-title.astro",
+        SiteTitle: "./src/components/overrides/site-title.astro",
         Sidebar: "./src/components/overrides/sidebar.astro",
         MobileMenuToggle: "./src/components/overrides/mobile-menu-toggle.astro",
         SocialIcons: "./src/components/overrides/social-icons.astro",

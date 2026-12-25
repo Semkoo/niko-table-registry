@@ -2,7 +2,7 @@
 
 **Nobody's table, everyone's solution.**
 
-A shadcn-compatible React data table registry built on [TanStack Table](https://tanstack.com/table/latest) and [shadcn/ui](https://ui.shadcn.com). Not an opaque npm package: you copy the source into your project and own it.
+A shadcn-compatible data table registry for React and Vue, built on [TanStack Table](https://tanstack.com/table/latest) and [shadcn/ui](https://ui.shadcn.com). Not an opaque npm package: you copy the source into your project and own it.
 
 > Open code you can read, change, and ship. Same model as shadcn/ui.
 

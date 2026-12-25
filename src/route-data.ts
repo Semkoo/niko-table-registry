@@ -12,11 +12,9 @@ function keepFramework(route: Route, path: string) {
   const isVue = isVuePage(path)
   const isOwn = ({ href }: { href: string }) =>
     isVuePage(pagePath(href)) === isVue
-  route.sidebar = route.sidebar.filter(entry =>
-    entry.type === "link"
-      ? isOwn(entry)
-      : entry.entries.some(child => child.type === "link" && isOwn(child)),
-  )
+  const holdsOwn = (entry: Route["sidebar"][number]): boolean =>
+    entry.type === "link" ? isOwn(entry) : entry.entries.some(holdsOwn)
+  route.sidebar = route.sidebar.filter(holdsOwn)
   const { prev, next } = route.pagination
   if (prev && !isOwn(prev)) route.pagination.prev = undefined
   if (next && !isOwn(next)) route.pagination.next = undefined

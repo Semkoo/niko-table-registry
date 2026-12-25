@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { expect, it } from "vitest"
-import { counterpart, isVuePage, vuePages } from "@/data/frameworks"
-import { sidebar } from "@/data/sidebar"
+import { counterpart, isVuePage, pageFor, vuePages } from "@/data/frameworks"
+import { reactSidebar, sidebar, vueSidebar } from "@/data/sidebar"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"
 
@@ -41,6 +41,24 @@ it("only pairs pages that exist, and every Vue page in the sidebar", () => {
   expect(slugs.map(slug => `/${slug.slice(8, -1)}`).sort()).toEqual(
     Object.values(vuePages).sort(),
   )
+})
+
+it("groups the Vue examples as the React ones", () => {
+  const groups = (list: typeof vueSidebar, name: string) =>
+    list
+      .find(({ label }) => label === name)!
+      .items.map(entry => [
+        entry.label,
+        "items" in entry ? entry.items.length : 0,
+      ])
+  for (const name of ["Examples", "Niko Grid Examples"])
+    expect(groups(vueSidebar, name)).toEqual(groups(reactSidebar, name))
+})
+
+it("keeps a Vue reader in the Vue docs", () => {
+  expect(pageFor(true, "/examples")).toBe("/vue/examples")
+  expect(pageFor(true, "/contributing")).toBe("/contributing")
+  expect(pageFor(false, "/examples")).toBe("/examples")
 })
 
 it("knows a Vue page by its address", () => {

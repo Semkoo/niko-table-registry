@@ -1,11 +1,15 @@
-import type { StarlightUserConfig } from "@astrojs/starlight/types"
+import { vuePages } from "./frameworks"
+
+type Link = { label: string; slug: string } | { label: string; link: string }
+type Entry = Link | Group
+type Group = { label: string; collapsed?: boolean; items: Entry[] }
 
 /**
  * The docs sidebar. Read by Starlight (astro.config.mts), by the generated
  * llms.txt (src/pages/llms.txt.ts) and by scripts/check-sidebar-slugs.mjs.
  * A page shows its own framework's groups only (src/route-data.ts).
  */
-export const sidebar = [
+export const reactSidebar = [
   {
     label: "Getting Started",
     items: [
@@ -229,71 +233,50 @@ export const sidebar = [
       },
     ],
   },
+] satisfies Group[]
+
+/** React's example group with the Vue pages, so both list them the same way. */
+function forVue({ items, ...group }: Group): Group {
+  return {
+    ...group,
+    items: items.flatMap<Entry>(entry => {
+      if ("items" in entry) return forVue(entry)
+      const page = "slug" in entry && vuePages[`/${entry.slug}`]
+      if (!page) return []
+      return { label: entry.label.replace("Nuqs", "URL"), slug: page.slice(1) }
+    }),
+  }
+}
+const examplesOf = (label: string) =>
+  reactSidebar.filter(group => group.label === label).map(forVue)
+
+export const vueSidebar: Group[] = [
   {
-    label: "Vue",
+    label: "Getting Started",
     items: [
       { label: "Introduction", slug: "vue" },
       { label: "Installation", slug: "vue/installation" },
       { label: "Manual Installation", slug: "vue/manual-installation" },
-      { label: "Components", slug: "vue/components" },
-      { label: "Functions and Types", slug: "vue/api" },
-      { label: "Niko Grid", slug: "vue/data-grid/introduction" },
-      { label: "Grid Components", slug: "vue/data-grid/components" },
-      { label: "Grid Functions and Types", slug: "vue/data-grid/api" },
       { label: "Blocks", link: "/vue/blocks" },
     ],
   },
   {
-    label: "Vue Examples",
+    label: "Niko Table",
     items: [
-      { label: "Simple Table", slug: "vue/examples/simple-table" },
-      { label: "Basic Table", slug: "vue/examples/basic-table" },
-      { label: "Search Table", slug: "vue/examples/search-table" },
-      { label: "Row Selection", slug: "vue/examples/row-selection-table" },
-      { label: "Faceted Filter", slug: "vue/examples/faceted-filter-table" },
-      { label: "Advanced Filters", slug: "vue/examples/advanced-table" },
-      {
-        label: "Inline Filters",
-        slug: "vue/examples/advanced-inline-table",
-      },
-      { label: "Row Expansion", slug: "vue/examples/row-expansion-table" },
-      { label: "Tree Table", slug: "vue/examples/tree-table" },
-      { label: "Grouping", slug: "vue/examples/grouping-table" },
-      { label: "Row Menu", slug: "vue/examples/row-context-menu-table" },
-      { label: "Inline Edit", slug: "vue/examples/inline-edit-table" },
-      { label: "Infinite Scroll", slug: "vue/examples/infinite-scroll-table" },
-      { label: "Virtualization", slug: "vue/examples/virtualization-table" },
-      {
-        label: "Infinite Scroll (Virtualized)",
-        slug: "vue/examples/infinite-scroll-virtualized-table",
-      },
-      { label: "Row DnD", slug: "vue/examples/row-dnd-table" },
-      { label: "Column DnD", slug: "vue/examples/column-dnd-table" },
-      { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
-      { label: "Column Resize", slug: "vue/examples/column-resize-table" },
-      { label: "Aside Table", slug: "vue/examples/aside-table" },
-      { label: "Server-Side", slug: "vue/examples/server-side-table" },
-      { label: "URL State", slug: "vue/examples/advanced-url-table" },
-      {
-        label: "Server-Side and URL",
-        slug: "vue/examples/server-side-url-table",
-      },
-      { label: "Drizzle ORM", slug: "vue/examples/drizzle-orm" },
-      {
-        label: "Drizzle ORM and URL",
-        slug: "vue/examples/drizzle-orm-url",
-      },
-      {
-        label: "AI Filter Prompt",
-        slug: "vue/examples/filter-prompt-table",
-      },
-      { label: "Basic Grid", slug: "vue/examples/basic-grid" },
-      { label: "Cell Types", slug: "vue/examples/cell-types-grid" },
-      { label: "Composed Grid", slug: "vue/examples/composed-grid" },
-      { label: "Dynamic Columns", slug: "vue/examples/dynamic-columns-grid" },
-      { label: "Persistence", slug: "vue/examples/persistence-grid" },
-      { label: "Server-Side Grid", slug: "vue/examples/server-side-grid" },
-      { label: "Validation Grid", slug: "vue/examples/validation-grid" },
+      { label: "Components", slug: "vue/components" },
+      { label: "Functions and Types", slug: "vue/api" },
     ],
   },
-] satisfies NonNullable<StarlightUserConfig["sidebar"]>
+  ...examplesOf("Examples"),
+  {
+    label: "Niko Grid",
+    items: [
+      { label: "Introduction", slug: "vue/data-grid/introduction" },
+      { label: "Components", slug: "vue/data-grid/components" },
+      { label: "Functions and Types", slug: "vue/data-grid/api" },
+    ],
+  },
+  ...examplesOf("Niko Grid Examples"),
+]
+
+export const sidebar = [...reactSidebar, ...vueSidebar]

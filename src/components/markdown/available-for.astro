@@ -1,0 +1,106 @@
+---
+/** The home page's "Available for": a card for each framework. */
+---
+
+<section class="available not-content" aria-labelledby="available-for">
+  <h2 id="available-for">Available for React and Vue</h2>
+  <ul>
+    <li>
+      <svg viewBox="-12 -11 24 22" aria-hidden="true">
+        <circle r="2" fill="#149eca"></circle>
+        <g fill="none" stroke="#149eca">
+          <ellipse rx="11" ry="4.2"></ellipse>
+          <ellipse rx="11" ry="4.2" transform="rotate(60)"></ellipse>
+          <ellipse rx="11" ry="4.2" transform="rotate(120)"></ellipse>
+        </g>
+      </svg>
+      <div>
+        <a href="/getting-started/introduction">React</a>
+        <p>For shadcn/ui, on Base UI, Radix UI, React Aria or UI SDK.</p>
+      </div>
+    </li>
+    <li>
+      <svg viewBox="0 0 262 227" aria-hidden="true">
+        <path
+          fill="#41b883"
+          d="M161.1 0l-30.2 52.4L100.6 0H0l130.9 226.7L261.7 0z"
+        ></path>
+        <path
+          fill="#34495e"
+          d="M161.1 0l-30.2 52.4L100.6 0H52.3l78.6 136L209.4 0z"
+        ></path>
+      </svg>
+      <div>
+        <a href="/vue">Vue</a>
+        <span class="tag">Experimental</span>
+        <p>For shadcn-vue, in Vite and Nuxt. Same table, grid and blocks.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .available {
+    margin-block: 0.5rem 2rem;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: flex;
+    gap: 0.875rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+  li:hover {
+    background: var(--muted);
+  }
+  li:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  svg {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+  }
+  a {
+    font-weight: 600;
+    color: var(--foreground);
+    text-decoration: none;
+    outline: none;
+  }
+  /* The whole card is the link. */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .tag {
+    margin-left: 0.375rem;
+    padding: 0.0625rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+</style>

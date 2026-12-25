@@ -49,9 +49,9 @@ const WAIT = 5_000
 const EXAMPLES = "/vue/examples/"
 const paths = [
   "/vue",
-  ...readdirSync("src/content/docs/vue/examples").map(
-    file => EXAMPLES + file.replace(".mdx", ""),
-  ),
+  ...readdirSync("src/content/docs/vue/examples")
+    .filter(file => file !== "index.mdx")
+    .map(file => EXAMPLES + file.replace(".mdx", "")),
 ]
 
 const VIEW = "/view/vue/"
