@@ -99,12 +99,18 @@ jobs:
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+        run: pnpm exec playwright install --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
-        # The cache holds the browser only; its system libraries come from apt.
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium firefox webkit
+        # The cache holds the browsers only; their system libraries come from
+        # apt, which sometimes hangs: stop it after 3 minutes and try once more.
+        # Under sudo, so that timeout can stop apt too.
+        run: |
+          install() {
+            sudo timeout -k 10 180 env "PATH=$PATH" \
+              node_modules/.bin/playwright install-deps chromium firefox webkit
+          }
+          install || { sudo dpkg --configure -a; install; }
 
       - name: Live previews run on every base
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
