@@ -78,30 +78,7 @@ const twins = (home: string, hooks: string): Record<string, string> => ({
 export const vuePages = twins(VUE_HOME, "composables")
 
 /** React's pages with no Svelte twin yet. This list only shrinks. */
-export const svelteNotYet = [
-  "/data-grid/api",
-  "/data-grid/examples",
-  "/data-grid/introduction",
-  "/data-grid/overview/components",
-  "/data-grid/overview/config",
-  "/data-grid/overview/core",
-  "/data-grid/overview/filters",
-  "/data-grid/overview/hooks",
-  "/data-grid/overview/lib",
-  "/data-grid/overview/types",
-  "/examples/advanced-nuqs-table",
-  "/examples/basic-grid",
-  "/examples/cell-types-grid",
-  "/examples/composed-grid",
-  "/examples/drizzle-orm",
-  "/examples/drizzle-orm-nuqs",
-  "/examples/dynamic-columns-grid",
-  "/examples/persistence-grid",
-  "/examples/server-side-grid",
-  "/examples/server-side-nuqs-table",
-  "/examples/server-side-table",
-  "/examples/validation-grid",
-]
+export const svelteNotYet: string[] = []
 
 /** React page to the Svelte page about the same thing. */
 export const sveltePages = Object.fromEntries(

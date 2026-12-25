@@ -1,6 +1,6 @@
 ---
 title: "Registry Components for Svelte"
-description: "Every Niko Table registry item for shadcn-svelte: what each table component does, and the shadcn-svelte command that installs it."
+description: "Every Niko Table registry item for shadcn-svelte: what each table and grid component does, and the shadcn-svelte command that installs it."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -100,6 +100,15 @@ More pieces that go with a table.
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-export-button.json https://niko-table.com/r-svelte/data-table-aside.json https://niko-table.com/r-svelte/data-table-selection-bar.json" />
 
+## Niko Grid
+
+Edit cells like a spreadsheet. See the [Niko Grid docs](/svelte/data-grid/introduction).
+
+- **`data-table-grid`**: moving by keyboard, copy and paste, fill, and a cell for each kind of value. Add `data-table` for `DataTableRoot`, and `data-table-virtualized` for many rows.
+- **`data-table-grid-changes`**: `useGridChanges`, which finds the rows of a grid to save.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-grid.json" />
+
 ## Experimental
 
 Add-ons that may change more than the rest. No other item installs them.
@@ -125,6 +134,7 @@ Not sure where to start? Pick the example closest to what you are building, and 
 - [Faceted Filter Table](/svelte/examples/faceted-filter-table): faceted, slider and date filters
 - [Advanced Table](/svelte/examples/advanced-table): filter rules and a sort menu
 - [Virtualization Table](/svelte/examples/virtualization-table): 100,000 rows
+- [Basic Grid](/svelte/examples/basic-grid): edit like a spreadsheet
 - [Column DnD Table](/svelte/examples/column-dnd-table): reorder columns, also from the view menu
 - [Row DnD Table](/svelte/examples/row-dnd-table): reorder rows
 - [Tree Table](/svelte/examples/tree-table): rows inside rows

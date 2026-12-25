@@ -4,6 +4,7 @@
    * controls of every kind in headers to drag, and rows that go away.
    * `?rows` drags rows, `?long` in a virtual table and `?box` in a plain one that
    * scrolls. `?count` says how many. `?wide` has more columns than fit.
+   * `?list` has a list to drag instead, and `?scroll` puts it in a box that scrolls.
    */
   import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
   import DataTableColumnDndProvider from "#lib/components/niko-table/components/DataTableColumnDndProvider.svelte"
@@ -17,6 +18,9 @@
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
   import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
+  import TableDndList from "#lib/components/niko-table/filters/TableDndList.svelte"
+  import TableDndListHandle from "#lib/components/niko-table/filters/TableDndListHandle.svelte"
+  import TableDndListItem from "#lib/components/niko-table/filters/TableDndListItem.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
 
@@ -62,6 +66,11 @@
       data = all
       columns = allColumns
     },
+    // The same ones in new arrays, as when a page loads its data again.
+    reload: () => {
+      data = [...data]
+      columns = columns.map(column => ({ ...column }))
+    },
     order: () => [...columnOrder],
   })
 </script>
@@ -76,6 +85,25 @@
 
 <input aria-label="Outside" />
 <output>{clicks}</output>
+{#if search.has("list")}
+  <div
+    data-scroll
+    class={search.has("scroll") ? "h-40 overflow-auto" : undefined}
+  >
+    <TableDndList bind:items={data}>
+      {#snippet children({ items })}
+        {#each items as item, index (item.id)}
+          <TableDndListItem rowId={item.id} {index} class="flex h-10">
+            {item.name}
+            <TableDndListHandle aria-label="Move {item.id}">
+              =
+            </TableDndListHandle>
+          </TableDndListItem>
+        {/each}
+      {/snippet}
+    </TableDndList>
+  </div>
+{/if}
 <DataTableRoot {data} {columns} bind:columnOrder enableRowSelection>
   {#snippet selectHeader({ table })}
     <Checkbox

@@ -22,9 +22,11 @@ const modules = import.meta.glob<Component>(
 )
 const count = (text: string, what: RegExp) => [...text.matchAll(what)].length
 
-/** Tables with a right-click menu. */
-const tables = Object.keys(files).filter(file =>
-  files[file]!.includes("<DataTableRowContextMenuSlot"),
+/** Tables with a right-click menu. A grid's is for the selected cells. */
+const tables = Object.keys(files).filter(
+  file =>
+    files[file]!.includes("<DataTableRowContextMenuSlot") &&
+    !/<DataTableRowContextMenuSlot>\s*<GridRowMenu \/>\s*</.test(files[file]!),
 )
 /** Files that draw a menu item. */
 const actions = Object.keys(files).filter(file =>

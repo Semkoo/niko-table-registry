@@ -77,7 +77,7 @@ The CLI reads \`style\` in \`components.json\` and installs the matching build: 
 
 Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base.
 
-Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Using Svelte? The same table is available for shadcn-svelte (experimental): start at ${origin}/svelte. Every page here is for React, unless its address starts with /vue or /svelte.
+Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Using Svelte? The same table and grid are available for shadcn-svelte (experimental): start at ${origin}/svelte. Every page here is for React, unless its address starts with /vue or /svelte.
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 

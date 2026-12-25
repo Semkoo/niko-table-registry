@@ -1,6 +1,7 @@
 import { render } from "@testing-library/svelte"
 import { flushSync, tick } from "svelte"
 import { describe, expect, it, vi } from "vitest"
+import { isSame } from "#lib/components/niko-table/lib/use-table-state.svelte.js"
 import Bound from "./fixtures/Bound.svelte"
 import Held from "./fixtures/Held.svelte"
 import Table from "./fixtures/Table.svelte"
@@ -215,5 +216,27 @@ describe("state", () => {
       pageSize: 5,
     })
     expect(firstCells(container)[0]).toBe("Person 05")
+  })
+})
+
+describe("isSame", () => {
+  it.each([
+    ["a missing key and an undefined one", { a: undefined }, { b: 1 }],
+    ["other undefined keys", { a: undefined }, { b: undefined }],
+    ["two sets", new Set([1]), new Set([2])],
+    ["two maps", new Map([["a", 1]]), new Map([["a", 2]])],
+    ["a set and an empty object", new Set([1]), {}],
+    ["an empty object and a map", {}, new Map([["a", 1]])],
+  ])("tells %s apart", (_, a, b) => {
+    expect(isSame(a, b)).toBe(false)
+  })
+
+  it("compares what sets, maps, dates and lists hold", () => {
+    const make = () => ({
+      set: new Set(["a"]),
+      map: new Map([["a", { b: new Date(1), c: new Date(NaN) }]]),
+      list: [1, undefined, { c: undefined }],
+    })
+    expect(isSame(make(), make())).toBe(true)
   })
 })
