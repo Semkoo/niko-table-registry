@@ -183,6 +183,26 @@ describe("customers-table", () => {
   })
 })
 
+describe("inventory-grid search", () => {
+  it.each([
+    ["name", "cast iron", 1],
+    ["SKU", products[0]!.sku, 1],
+    ["text in neither", "zzz-no-match", 0],
+  ])("finds products by %s", async (_, text, count) => {
+    const container = await mount("inventory-grid")
+    fireEvent.change(screen.getByPlaceholderText(/search by name or sku/i), {
+      target: { value: text },
+    })
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 400))
+    })
+    const found = [...container.querySelectorAll("tbody tr")].filter(row =>
+      row.querySelector("input"),
+    )
+    expect(found).toHaveLength(count)
+  })
+})
+
 describe("orders-table", () => {
   it("expands a row to show its line items", async () => {
     await mount("orders-table")
