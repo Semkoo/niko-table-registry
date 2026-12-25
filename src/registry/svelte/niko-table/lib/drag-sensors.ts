@@ -133,6 +133,9 @@ export function cancelDrag(event: KeyboardEvent, manager: DragDropManager) {
   void manager.actions.stop({ event, canceled: true })
 }
 
+/** How many more looks each has coming, all in one frame at a time. */
+const looks = new WeakMap<DragDropManager, number>()
+
 /**
  * For a scroll in the middle of a drag by mouse or touch: other rows or columns
  * are under the dragged one now. dnd-kit looks once, before it knows where they
@@ -146,8 +149,13 @@ export function lookAgain(
   const { actions, collisionObserver, dragOperation, registry } = manager
   if (!box || !dragOperation.status.dragging) return
   if (dragOperation.activatorEvent instanceof KeyboardEvent) return
+  const isWaiting = looks.has(manager)
+  looks.set(manager, times)
+  if (isWaiting) return
   // Later in this frame, when a virtual table has drawn its rows.
   requestAnimationFrame(() => {
+    const left = (looks.get(manager) ?? 1) - 1
+    looks.delete(manager)
     if (!dragOperation.status.dragging) return
     const view = box.getBoundingClientRect()
     // As dnd-kit has it: what is out of view has no shape.
@@ -160,7 +168,7 @@ export function lookAgain(
     void actions.setDropTarget(null)
     void actions.setDropTarget(over.id)
     // The order is another now, and so may be what it is over.
-    if (times > 1) lookAgain(manager, box, times - 1)
+    if (left) lookAgain(manager, box, left)
   })
 }
 

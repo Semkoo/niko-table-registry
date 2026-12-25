@@ -161,7 +161,6 @@ const checks = {
       await page
         .locator("[data-slot=table-container]")
         .evaluate(el => (el.scrollTop = 0))
-      await page.locator("tr[data-row-id='1']").waitFor()
       await page.evaluate(() => window.reset())
       await expect
         .poll(() =>
