@@ -762,6 +762,19 @@ describe("inventory-grid", () => {
     await saved()
     expect(unsaved()).toContain("1 unsaved change")
 
+    // With the button that had it gone, the focus goes to the grid.
+    await click("Discard")
+    await edit("price", "11")
+    await click("Save")
+    await waitFor(() => expect(unsaved()).toBeUndefined(), { timeout: 3_000 })
+    await settle()
+    expect(document.activeElement).toBe(
+      document.querySelector("[data-slot=data-grid]"),
+    )
+    await edit("price", "12.5")
+    await click("Save")
+    await waitFor(() => expect(unsaved()).toBeUndefined(), { timeout: 3_000 })
+
     // Back to what was saved: neither the first price nor the last one.
     await edit("price", "11")
     await click("Discard")

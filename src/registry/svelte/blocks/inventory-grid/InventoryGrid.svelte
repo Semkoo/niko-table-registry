@@ -114,7 +114,7 @@
     // The button that had the focus is gone: keep the keyboard in the grid.
     await tick()
     if (document.activeElement === document.body)
-      page?.querySelector<HTMLElement>("[role=grid]")?.focus()
+      page?.querySelector<HTMLElement>("[data-slot=data-grid]")?.focus()
   }
 
   function discard() {
