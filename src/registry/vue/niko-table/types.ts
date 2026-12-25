@@ -242,6 +242,34 @@ export type DataTableInstance<TData extends RowData> = VueTable<
 }
 
 // ============================================================================
+// ROOT CONFIG
+// ============================================================================
+
+/**
+ * `DataTableRoot`'s `config`. The pieces you compose turn features on by
+ * themselves; set one here to force it.
+ */
+export interface DataTableConfig {
+  enablePagination?: boolean
+  enableFilters?: boolean
+  enableSorting?: boolean
+  enableRowSelection?: boolean
+  enableMultiSort?: boolean
+
+  // The server does it: the table only holds the state.
+  manualSorting?: boolean
+  manualPagination?: boolean
+  manualFiltering?: boolean
+  pageCount?: number
+
+  initialPageSize?: number
+  initialPageIndex?: number
+
+  /** Go back to the first page when filters or sorting change. */
+  autoResetPageIndex?: boolean
+}
+
+// ============================================================================
 // CONVENIENCE TYPE HELPERS
 // ============================================================================
 
