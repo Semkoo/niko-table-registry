@@ -64,7 +64,8 @@
         "core/DataTableErrorBoundary.vue",
         "core/DataTableRoot.vue",
         "filters/TableColumnActions.vue",
-        "filters/TableColumnTitle.vue"
+        "filters/TableColumnTitle.vue",
+        "lib/column-slots.ts"
       ]
     },
     {

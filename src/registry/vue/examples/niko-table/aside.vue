@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, ref, shallowRef } from "vue"
+import { computed, ref, shallowRef } from "vue"
 import { Eye, Filter, SearchX, UserSearch } from "@lucide/vue"
 import type { ColumnFiltersState } from "@tanstack/vue-table"
 import DataTableAside from "@/components/niko-table/components/DataTableAside.vue"
@@ -133,34 +133,12 @@ function toggleCompany(company: string, isOn: boolean) {
   columnFilters.value = value.length ? [{ id: "company", value }] : []
 }
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
 const columns: DataTableColumns<Customer> = [
-  { accessorKey: "name", header: sortHeader },
-  { accessorKey: "email", header: sortHeader },
-  { accessorKey: "company", header: sortHeader },
-  { accessorKey: "phone", header: sortHeader },
-  {
-    id: "actions",
-    header: () => h("div", { class: "text-right" }, "Actions"),
-    cell: ({ row }) =>
-      h("div", { class: "flex justify-end" }, [
-        h(
-          Button,
-          {
-            variant: "ghost",
-            size: "sm",
-            "aria-label": `View ${row.original.name}`,
-            onClick: () => (panel.value = row.original),
-          },
-          () => [h(Eye, { class: "mr-2 h-4 w-4" }), "View"],
-        ),
-      ]),
-  },
+  { accessorKey: "name" },
+  { accessorKey: "email" },
+  { accessorKey: "company" },
+  { accessorKey: "phone" },
+  { id: "actions" },
 ]
 </script>
 
@@ -171,6 +149,28 @@ const columns: DataTableColumns<Customer> = [
     :columns="columns"
     :config="{ initialPageSize: 5 }"
   >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #actions-header>
+      <div class="text-right">Actions</div>
+    </template>
+    <template #actions-cell="{ row }">
+      <div class="flex justify-end">
+        <Button
+          variant="ghost"
+          size="sm"
+          :aria-label="`View ${row.original.name}`"
+          @click="panel = row.original"
+        >
+          <Eye class="mr-2 h-4 w-4" />
+          View
+        </Button>
+      </div>
+    </template>
     <DataTableToolbarSection class="justify-between">
       <div class="flex items-center gap-2">
         <DataTableAside v-model:open="filtersOpen">

@@ -6,6 +6,7 @@ const VUE_HOME = "/vue"
 export const vuePages: Record<string, string> = {
   [REACT_HOME]: VUE_HOME,
   "/getting-started/installation": "/vue/installation",
+  "/getting-started/manual-installation": "/vue/manual-installation",
   "/niko-table/overview/components": "/vue/components",
   "/niko-table/overview/hooks": "/vue/api",
   "/examples/simple-table": "/vue/examples/simple-table",

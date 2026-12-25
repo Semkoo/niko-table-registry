@@ -25,11 +25,20 @@ export function ManualInstallationCodeInternal({
   )
 }
 
+/** The Vue version has one tree, whatever base a React reader picked. */
+export function VueManualInstallationCode({
+  files,
+}: {
+  files: FilesByDirectory
+}) {
+  return <FileBrowser base="vue" filesByDirectory={files} />
+}
+
 function FileBrowser({
   base,
   filesByDirectory,
 }: {
-  base: Base
+  base: Base | "vue"
   filesByDirectory: FilesByDirectory
 }) {
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(new Set())

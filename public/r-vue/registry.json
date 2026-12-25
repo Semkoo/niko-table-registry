@@ -242,6 +242,10 @@
         {
           "path": "components/niko-table/filters/TableColumnTitle.vue",
           "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/column-slots.ts",
+          "type": "registry:component"
         }
       ]
     },

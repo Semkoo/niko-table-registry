@@ -34,6 +34,7 @@ import {
   detectFeatures,
   type FeatureRequirements,
 } from "../config/feature-detection"
+import { withColumnSlots, type DataTableColumnSlots } from "../lib/column-slots"
 import { FILTER_VARIANTS, SYSTEM_COLUMN_IDS } from "../lib/constants"
 import { features, type DataTableFeatures } from "../lib/data-table-features"
 import {
@@ -100,7 +101,9 @@ const emit = defineEmits<{
   "row-selection": [rows: TData[]]
 }>()
 
-defineSlots<{ default?: () => unknown }>()
+const slots = defineSlots<
+  { default?: () => unknown } & DataTableColumnSlots<TData>
+>()
 
 const found = shallowReactive<FeatureRequirements>({})
 provide(requireFeaturesKey, requirements => {
@@ -118,10 +121,14 @@ function createTable(): DataTableInstance<TData> {
 
   // The raw slot: `useSlots()` wraps a hand-written one with a warning that it
   // is called outside render. This one read is meant to be.
-  const slots = getCurrentInstance()?.vnode.children as {
-    default?: () => unknown
-  } | null
-  Object.assign(found, detectFeatures(slots?.default?.(), props.columns))
+  const rawSlots = (getCurrentInstance()?.vnode.children ?? {}) as typeof slots
+  Object.assign(
+    found,
+    detectFeatures(
+      rawSlots.default?.(),
+      props.columns.map(column => prepareColumn(column, rawSlots)),
+    ),
+  )
 
   // ---- State ----
   const start = props.initialState ?? props.options?.initialState ?? {}
@@ -196,7 +203,9 @@ function createTable(): DataTableInstance<TData> {
   // A copy, so `push` or `splice` on a reactive array is a new array for the
   // table, which caches by identity.
   const data = computed(() => [...(props.data ?? [])])
-  const columns = computed(() => (props.columns ?? []).map(withAutoFilterFn))
+  const columns = computed(() =>
+    (props.columns ?? []).map(column => prepareColumn(column, slots)),
+  )
 
   const options = computed<TableOptions<DataTableFeatures, TData>>(() => {
     // `config` wins over the same option in `options`.
@@ -343,12 +352,17 @@ function rowId(row: TData, index: number, parent?: DataTableRow<TData>) {
   return parent ? `${parent.id}.${index}` : String(index)
 }
 
-/** Number and date variants get their range filter, unless a column sets one. */
-function withAutoFilterFn(
-  column: DataTableColumnDef<TData>,
+/** The column with its slots, and with a range filter for numbers and dates. */
+function prepareColumn(
+  given: DataTableColumnDef<TData>,
+  from: DataTableColumnSlots<TData>,
 ): DataTableColumnDef<TData> {
+  const column = withColumnSlots(given, from)
   if ("columns" in column && column.columns?.length) {
-    return { ...column, columns: column.columns.map(withAutoFilterFn) }
+    return {
+      ...column,
+      columns: column.columns.map(child => prepareColumn(child, from)),
+    }
   }
   if (column.filterFn) return column
   switch (column.meta?.variant) {

@@ -74,6 +74,7 @@ The table does not watch every field of every row. That would make large tables 
 
 The names and the nesting are the same. These parts are different:
 
+- **Cells and headers are slots:** `#price-cell="{ row }"` on `DataTableRoot`, in place of a `cell` function.
 - **State is `v-model`.** `v-model:sorting="sorting"` replaces `state` and `onSortingChange`. You get the new value, never an updater function.
 - **Callbacks are events:** `@row-click`, `@row-selection`, `@page-change`.
 - **Other TanStack options** go in one `options` prop.
@@ -85,7 +86,7 @@ The names and the nesting are the same. These parts are different:
 
 ## Next steps
 
-- [Install it](/vue/installation)
+- [Install it](/vue/installation), or [copy the files by hand](/vue/manual-installation)
 - [See every component](/vue/components)
 - [Functions, column settings and types](/vue/api)
 - [Start from the simplest example](/vue/examples/simple-table)

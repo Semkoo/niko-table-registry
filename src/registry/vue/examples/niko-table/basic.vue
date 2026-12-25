@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
@@ -25,55 +24,30 @@ type Product = {
   releaseDate: Date
 }
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
 const columns: DataTableColumns<Product> = [
-  { accessorKey: "name", header: sortHeader, meta: { label: "Product" } },
-  { accessorKey: "category", header: sortHeader },
+  { accessorKey: "name", meta: { label: "Product" } },
+  { accessorKey: "category" },
   {
     accessorKey: "price",
-    header: sortHeader,
     // The variant words the sort choices: "Low to High".
     meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h("div", { class: "font-medium" }, `$${row.original.price.toFixed(2)}`),
   },
   {
     accessorKey: "stock",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.NUMBER },
   },
-  { accessorKey: "brand", header: sortHeader },
+  { accessorKey: "brand" },
   {
     accessorKey: "rating",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h("div", { class: "flex items-center gap-1" }, [
-        h("span", row.original.rating),
-        h("span", { class: "text-warning" }, "★"),
-      ]),
   },
   {
     accessorKey: "revenue",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h(
-        "div",
-        { class: "font-mono" },
-        `$${row.original.revenue.toLocaleString("en-US")}`,
-      ),
   },
   {
     accessorKey: "releaseDate",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.DATE },
-    cell: ({ row }) => row.original.releaseDate.toLocaleDateString("en-US"),
   },
 ]
 
@@ -358,6 +332,28 @@ const data: Product[] = [
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #price-cell="{ row }">
+      <span class="font-medium">${{ row.original.price.toFixed(2) }}</span>
+    </template>
+    <template #rating-cell="{ row }">
+      <span class="flex items-center gap-1">
+        {{ row.original.rating }} <span class="text-warning">★</span>
+      </span>
+    </template>
+    <template #revenue-cell="{ row }">
+      <span class="font-mono">
+        ${{ row.original.revenue.toLocaleString("en-US") }}
+      </span>
+    </template>
+    <template #releaseDate-cell="{ row }">
+      {{ row.original.releaseDate.toLocaleDateString("en-US") }}
+    </template>
     <DataTableToolbarSection class="justify-between">
       <h2 class="text-lg font-semibold">Products</h2>
       <DataTableViewMenu />

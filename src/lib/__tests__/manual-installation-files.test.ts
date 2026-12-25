@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest"
 import { BASES, type Base } from "@/components/markdown/base-switch/bases"
 import {
   getManualInstallationFiles,
+  highlightFile,
   type ManualInstallationFile,
 } from "../manual-installation-files"
 
@@ -69,3 +70,12 @@ describe.each([
     expect(wrong).toEqual([])
   })
 })
+
+it("lists the Vue files, highlighted as Vue", async () => {
+  const vue = await getManualInstallationFiles("vue")
+  const root = vue.find(({ id }) => id === "core/DataTableRoot.vue")
+  expect(root?.path).toBe("components/niko-table/core/DataTableRoot.vue")
+  expect(vue.some(({ id }) => id === "lib/use-data-table.ts")).toBe(true)
+  expect(vue.some(({ id }) => id.endsWith(".tsx"))).toBe(false)
+  expect(await highlightFile(root!)).toContain("dark-only")
+}, 60_000)

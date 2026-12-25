@@ -18,22 +18,18 @@ The smallest table: columns and rows, nothing else. Use it for short lists. The 
 
 ## Format a cell
 
-A column's `cell` returns text, or an element made with `h`:
+Add a slot to `DataTableRoot`, named after the column's id:
 
-```ts
-import { h } from "vue"
-
-const columns: DataTableColumns<User> = [
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) =>
-      h("span", { class: "text-success" }, row.original.status),
-  },
-]
+```vue
+<DataTableRoot :data="data" :columns="columns">
+  <template #status-cell="{ row }">
+    <span class="text-success">{{ row.original.status }}</span>
+  </template>
+  <!-- … -->
+</DataTableRoot>
 ```
 
-For more than an element or two, write a component and return `h(StatusCell, { status: row.original.status })`.
+`row.original` is your row, with its own type. See [Cells and headers](/vue/components#cells-and-headers).
 
 ## Loading and empty states
 

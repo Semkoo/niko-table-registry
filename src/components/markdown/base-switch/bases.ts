@@ -112,6 +112,6 @@ export function urlInstallCommands(
 }
 
 /** The highlighted source of one niko-table file for one base (pages/manual-install). */
-export function manualInstallUrl(base: Base, fileId: string) {
+export function manualInstallUrl(base: Base | "vue", fileId: string) {
   return `/manual-install/${base}/${fileId.split("/").map(encodeURIComponent).join("/")}.json`
 }

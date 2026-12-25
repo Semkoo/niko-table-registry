@@ -143,35 +143,66 @@ All of these take `:col-span`, the number of columns to cover. Left out, it is e
 
 To show an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `:is-filtered` whether a filter is on.
 
-## Column headers
+## Cells and headers
 
-A column's `header` can be text, or a function that returns pieces:
+Draw them in slots of `DataTableRoot`, named after the column's id:
 
-```ts
-import { h } from "vue"
-
+```vue
+<script setup lang="ts">
 const columns: DataTableColumns<User> = [
-  {
-    accessorKey: "name",
-    header: () =>
-      h(DataTableColumnHeader, () => [
-        h(DataTableColumnTitle),
-        h(DataTableColumnSortMenu),
-      ]),
-    meta: { label: "Full name" },
-  },
+  { accessorKey: "name", meta: { label: "Full name" } },
+  { accessorKey: "status" },
 ]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge>{{ row.original.status }}</Badge>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
 ```
+
+| Slot           | What it draws                                                                      | What it gets                                 |
+| -------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `#[id]-cell`   | The cells of one column, such as `#status-cell`                                    | `row`, `getValue`, `column`, `table`, `cell` |
+| `#[id]-header` | The header of one column, such as `#status-header`                                 | `column`, `header`, `table`                  |
+| `#header`      | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
+
+- **`row` has your own type.** A wrong field name is a type error.
+- **For `accessorKey: "user.city"`** the id is `user_city`, so the slot is `#user_city-cell`.
+- **To show a slot only sometimes,** put the `v-if` inside it, not on the `<template>`.
+- **`header` and `cell` functions** in a column work too, as in TanStack's docs. A slot wins over them.
+- **With your own `table`** on the root, use those functions. The slots need `columns`.
+
+### Pieces for a header
 
 - **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
 - **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted or filtered, or when you say so with `:is-active`. Put the `*Options` pieces in it:
 
-```ts
-h(DataTableColumnActions, () => [
-  h(DataTableColumnSortOptions),
-  h(DataTableColumnFacetedFilterOptions),
-  h(DataTableColumnHideOptions),
-])
+```vue
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnFacetedFilterOptions />
+      <DataTableColumnHideOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
 ```
 
 Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
