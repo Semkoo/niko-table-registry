@@ -17,7 +17,7 @@ Type "electronics under $1,500, in stock" and the table filters itself. An AI mo
 
 ## Which model runs
 
-You give a list of models. The first one that is ready runs. If none is, the first one that can be downloaded is offered. **Nothing downloads until someone presses the button.**
+You give a list of models. They are asked in turn, and the first one that is ready runs. If none is, the first one that can be downloaded is offered. **Nothing downloads until someone presses the button.** After that, also when they cancelled, a page that gets to `webLlmModel()` loads its code (about 2 MB) by itself, to see if the model is there.
 
 | Model            | Where it runs               | Download                       | Works in                                                                  |
 | ---------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
@@ -171,7 +171,7 @@ function readMessages(text: string) {
 
 export const POST: RequestHandler = async ({ request, locals }) => {
   if (!locals.user) error(401, "Sign in first.")
-  // Limit how often one person can ask, here or at your host.
+  // Your rate limit goes here.
 
   const messages = readMessages(await request.text())
   if (!messages) error(400, "Not a filter prompt.")
@@ -183,14 +183,24 @@ export const POST: RequestHandler = async ({ request, locals }) => {
         Authorization: `Bearer ${AI_API_KEY}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model: AI_MODEL, messages, temperature: 0 }),
-      // Ends when the person stops waiting, or after half a minute.
+      body: JSON.stringify({
+        model: AI_MODEL,
+        messages,
+        temperature: 0,
+        // Filters are short. A model that thinks out loud needs more.
+        max_tokens: 1_000,
+      }),
+      // Ends when this server hears that the person left, or after half a minute.
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
     })
     if (!response.ok) throw new Error(`The model answered ${response.status}.`)
     const answer = await response.json()
-    const content = answer?.choices?.[0]?.message?.content
+    const choice = answer?.choices?.[0]
+    const content = choice?.message?.content
     if (typeof content !== "string") throw new Error("The model sent no text.")
+    // "price < 1500" cut short can read "price < 15".
+    if (choice.finish_reason === "length")
+      throw new Error("The answer was too long.")
     return json({ choices: [{ message: { content } }] })
   } catch (cause) {
     // The reason stays on the server.
@@ -200,14 +210,16 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 }
 ```
 
-`locals.user` is whatever your sign-in puts there, in `src/hooks.server.ts`. With SvelteKit 2, leave out `src/env.ts` and import the settings from `$env/static/private`.
+`locals.user` is whatever your sign-in puts there, in `src/hooks.server.ts`. Some models want `max_completion_tokens` in place of `max_tokens`. With SvelteKit 2, leave out `src/env.ts` and import the settings from `$env/static/private`.
+
+**Stop may not reach the provider** behind a server that compresses its answers, such as `vite preview`: the page moves on, and the model finishes unheard.
 
 ### Who checks what
 
 An answer from a model is text from a stranger, and so is anything a browser sends.
 
 - **The prompt checks the answer,** in the browser: the column is in your table, the comparison fits it, and the value is a number, a date or one of its choices.
-- **This route checks who asks,** and the size and shape of what they send. People can still send messages of their own through it, so set a spending limit at your AI provider.
+- **This route checks who asks,** and the size and shape of what they send. It also limits how long an answer can be. People can still send messages of their own through it, so add a rate limit per person, here or at your host, and a spending limit at your AI provider.
 - **The place that reads your data checks the filters again,** when your rows come from a server. Filters arrive from the browser, where anyone can change them. Accept only columns and comparisons on your own list, and only rows this person may see.
 
 ## Hold the filters yourself
@@ -222,13 +234,21 @@ To see or change what the prompt does before the table gets it, bind the prompt'
 
 ```svelte title="Prompt.svelte"
 <script lang="ts">
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
   import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
   import {
     filtersFromTable,
     setTableFilters,
   } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
 
+  type Product = { name: string; price: number }
+
   const { table } = useDataTable<Product>()
+  const models = [builtInModel()]
 </script>
 
 <!-- Only the prompt calls the second one, never a column header. -->
@@ -240,9 +260,12 @@ To see or change what the prompt does before the table gets it, bind the prompt'
   }
 >
   <TableFilterPromptInput />
+  <TableFilterPromptSetup />
   <TableFilterPromptStatus />
 </DataTableFilterPrompt>
 ```
+
+Put it inside `DataTableRoot`. The message and Undo go by the filters your page has afterwards, so you can also leave some out, or refuse the change.
 
 With a variable of your own, start it with `[]`. While it is `undefined`, the prompt changes the table.
 

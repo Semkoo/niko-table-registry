@@ -686,7 +686,7 @@ An add-on that turns "under $100, in stock" into filters, with an AI model. See 
 ```
 
 - **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/api#filter-prompt-models).
-- **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you.
+- **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. Its message and Undo go by what your page keeps.
 
 These go inside it:
 
