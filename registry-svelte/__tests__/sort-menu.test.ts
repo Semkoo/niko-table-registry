@@ -193,6 +193,26 @@ describe("sort menu", () => {
     expect(screen.queryByText("Add sort")).toBeNull()
   })
 
+  it("says places in a drag, and Escape ends it but not the menu", async () => {
+    // jsdom has none.
+    document.getAnimations = Element.prototype.getAnimations = () => []
+    const { user, model } = setup()
+    await user.click(trigger())
+    button("Reorder Name sort").focus()
+    await user.keyboard(" ")
+    await screen.findByText("Picked up the item at position 1.")
+    // The page stays where it is while dnd-kit measures the rows.
+    document.documentElement.scrollTop = 50
+    expect(document.documentElement.scrollTop).toBe(0)
+    await user.keyboard("{Escape}")
+    await screen.findByText("Move cancelled.")
+    expect(screen.getByRole("dialog")).toBeTruthy()
+    expect(model.value).toEqual([NAME, CITY])
+    document.documentElement.scrollTop = 50
+    expect(document.documentElement.scrollTop).toBe(50)
+    document.documentElement.scrollTop = 0
+  })
+
   it("does not make the page jump, and takes the focus on press", async () => {
     const { user } = setup()
     await expectFocusOnPress(trigger())
