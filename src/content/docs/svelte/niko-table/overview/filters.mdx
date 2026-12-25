@@ -1,0 +1,235 @@
+---
+title: "Filter Components for Svelte"
+description: "Search, faceted, slider and date filters, filter rules and plain-language filters for a shadcn-svelte table, and how to use each with your own table."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+The search box and every filter, in the toolbar or in a header. Adding one turns filtering on.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/filters`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataTableSearchFilter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-search-filter.json" />
+
+```svelte
+<DataTableSearchFilter bind:value={search} placeholder="Search products..." />
+```
+
+It works without `bind:value` too. With it, your variable and the table's search are always the same. Clear it with `""`.
+
+**Starting with a search?** Keep the box above the table, so the server's HTML has the right rows. For a box below it, also set `initialState={{ globalFilter: search }}` on the root.
+
+| Prop              | What it does                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `debounceMs`      | How long to wait after the last letter, in milliseconds (0). Letters show at once. |
+| `isSearching`     | Shows a spinner while results load.                                                |
+| `showClearButton` | On by default.                                                                     |
+| `onValueChange`   | Gets the text after each search.                                                   |
+
+## Faceted filters
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-faceted-filter.json" />
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-faceted-filter.json" />
+
+- **`DataTableFacetedFilter`** is a toolbar button. It needs `accessorKey`, and takes your own button in its `trigger` snippet, as the view menu does.
+- **`DataTableColumnFacetedFilterMenu`** is a funnel button in the header.
+- **`DataTableColumnFacetedFilterOptions`** is the same list for `DataTableColumnActions`. It picks several values by default.
+
+All three take:
+
+| Prop                  | What it does                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `multiple`            | Pick several values.                                                                                                  |
+| `options`             | Your own options. Left out, they come from the rows.                                                                  |
+| `title`               | Defaults to the column's title.                                                                                       |
+| `showCounts`          | On by default.                                                                                                        |
+| `dynamicCounts`       | Counts follow the other filters. On by default.                                                                       |
+| `limitToFilteredRows` | Only offer values that are left after the other filters. On for one pick, off for several and with `manualFiltering`. |
+
+`onValueChange` gets the picked values, or `undefined` when nothing is picked any more.
+
+**Column settings.** Put these in the column's `meta`, and every filter follows them:
+
+- `options` with `label`, `value` and an optional `icon`. Each `value` must be unique.
+- `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
+- `formatOptionLabel` gives the label for a value from the rows.
+
+See the [faceted filter example](/svelte/examples/faceted-filter-table).
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```svelte
+<DataTableSliderFilter accessorKey="price" unit="$" />
+<DataTableSliderFilter accessorKey="rating" min={1} max={5} step={0.5} />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessorKey`, shows how many rows match, and takes your own button in its `trigger` snippet.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`onValueChange`** gets `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-date-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```svelte
+<DataTableDateFilter
+  accessorKey="releaseDate"
+  multiple
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessorKey`, and takes your own button in its `trigger` snippet.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `multiple={false}` there for one day. |
+| `title`    | Defaults to the column's title.                                                                              |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                            |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. What you put inside it goes to the right end.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-menu.json" />
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-inline-filter.json" />
+
+```svelte
+<DataTableFilterMenu mergeStrategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                               | What it does                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bind:filters`                     | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `autoOptions`                      | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `includeColumns`, `excludeColumns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limitPerColumn`                   | At most this many values to pick from.                                                                                                     |
+| `limitToFilteredRows`              | Only offer values that are left after the other filters. On by default.                                                                    |
+| `showCounts`                       | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamicCounts`                    | Counts follow the other filters. On by default.                                                                                            |
+| `mergeStrategy`                    | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
+- **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
+
+## DataTableClearFilter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-clear-filter.json" />
+
+Clears the search, and puts the filters and the sort back to `initialState`. It shows only when there is something to reset. Its text goes inside.
+
+- **Leave a part out** with `enableResetColumnFilters={false}`, `enableResetGlobalFilter={false}` or `enableResetSorting={false}`.
+- **`excludeColumnIds`** lists columns it never clears.
+- **Its style:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `showIcon={false}`.
+
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/svelte/examples/filter-prompt-table).
+
+```svelte
+<DataTableFilterPrompt {models}>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/niko-table/overview/lib#filter-prompt-models).
+- **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. Its message and Undo go by what your page keeps.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. What you put inside it shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext).
+
+## With a table of your own
+
+Every `DataTable*` control has a `Table*` twin in `filters/` that takes the table, or a column of it, as a prop. Use it outside `DataTableRoot`, or with a TanStack table you made yourself. The other props are the same.
+
+```svelte
+<script lang="ts">
+  import TableFacetedFilter from "#lib/components/niko-table/filters/TableFacetedFilter.svelte"
+  import TableSearchFilter from "#lib/components/niko-table/filters/TableSearchFilter.svelte"
+  import type { DataTableInstance } from "#lib/components/niko-table/types.js"
+
+  let { table }: { table: DataTableInstance<User> } = $props()
+</script>
+
+<TableSearchFilter {table} />
+<TableFacetedFilter {table} column={table.getColumn("role")!} multiple />
+```
+
+| Piece                                           | Its props                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `TableSearchFilter`                             | [`DataTableSearchFilter`](#datatablesearchfilter)                                                       |
+| `TableFacetedFilter`, with `table` and `column` | [`DataTableFacetedFilter`](#faceted-filters)                                                            |
+| `TableSliderFilter`, with `column`              | [`DataTableSliderFilter`](#slider-filter)                                                               |
+| `TableDateFilter`, with `column`                | [`DataTableDateFilter`](#date-filter)                                                                   |
+| `TableFilterMenu`, `TableInlineFilter`          | [`DataTableFilterMenu`, `DataTableInlineFilter`](#filter-rules)                                         |
+| `TableClearFilter`                              | [`DataTableClearFilter`](#datatableclearfilter)                                                         |
+| `TableFilterPrompt`                             | [`DataTableFilterPrompt`](#datatablefilterprompt)                                                       |
+| `TableSortMenu`                                 | [`DataTableSortMenu`](/svelte/niko-table/overview/components#datatablesortmenu)                         |
+| `TableViewMenu`, `TableViewDndMenu`             | [`DataTableViewMenu`, `DataTableViewDndMenu`](/svelte/niko-table/overview/components#datatableviewmenu) |
+| `TablePagination`                               | [`DataTablePagination`](/svelte/niko-table/overview/components#datatablepagination)                     |
+| `TableExportButton`                             | [`DataTableExportButton`](/svelte/niko-table/overview/components#datatableexportbutton)                 |
+
+The others take `table`.

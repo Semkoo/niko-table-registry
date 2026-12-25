@@ -2,12 +2,15 @@
 /** The phone header's menu button, with the React | Vue | Svelte switch beside it. */
 import ThemeMobileMenuToggle from "starlight-theme-black/overrides/MobileMenuToggle.astro"
 import FrameworkSwitch from "./framework-switch.astro"
+import OwnLinks from "./own-links.astro"
 ---
 
 <div class="phone-switch">
   <FrameworkSwitch />
 </div>
-<ThemeMobileMenuToggle />
+<OwnLinks>
+  <ThemeMobileMenuToggle />
+</OwnLinks>
 
 <style>
   @media (min-width: 50rem) {

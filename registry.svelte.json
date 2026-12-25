@@ -378,6 +378,30 @@
       ]
     },
     {
+      "name": "data-table-filter-prompt",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "files": [
+        "components/DataTableFilterPrompt.svelte",
+        "filters/TableFilterPrompt.svelte",
+        "filters/TableFilterPromptInput.svelte",
+        "filters/TableFilterPromptSetup.svelte",
+        "filters/TableFilterPromptStatus.svelte",
+        "lib/filter-prompt-models.ts",
+        "lib/filter-prompt.ts",
+        "lib/use-filter-prompt.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "files": [
+        "lib/filter-prompt-web-llm.ts",
+        "lib/filter-prompt-web-llm.worker.ts"
+      ]
+    },
+    {
       "name": "data-table-row-dnd",
       "title": "Data Table Row Drag and Drop",
       "description": "Put the rows in another order by mouse, touch or keyboard.",

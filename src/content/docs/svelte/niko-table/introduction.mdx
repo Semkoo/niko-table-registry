@@ -1,0 +1,230 @@
+---
+title: "Niko Table for Svelte: Introduction"
+description: "How a Niko Table for Svelte is put together: its parts, your first table step by step, state with bind:, server data, column settings and the folders."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import { Steps } from "@astrojs/starlight/components"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Niko Table is a shadcn-svelte data table built on TanStack Table v9. You build it by nesting small components: a root, a toolbar, a header, a body and a footer. Add only the pieces you need, such as search, faceted filters, sorting, pagination, row selection or virtual scrolling. It works with rows in the browser or from your server.
+
+Need people to type into cells like a spreadsheet? See [Table or Grid?](/svelte/getting-started/table-or-grid)
+
+<SveltePreview demo="advanced" />
+
+## Installation
+
+[See what you need](/svelte/getting-started/installation#prerequisites) first. Then install a good first set:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+Need more? See [all components](/svelte/getting-started/components).
+
+## Table features (TanStack Table v9)
+
+TanStack Table v9 has each feature on its own, and `lib/data-table-features.ts` says which ones your tables use. `DataTableRoot` passes that file on for you. It starts with all of them, so everything works at once. [Take out what you never use](/svelte/niko-table/overview/config#make-your-bundle-smaller) for a smaller bundle.
+
+## Anatomy
+
+- `DataTableRoot` holds the table and its state.
+- `DataTableToolbarSection` is a row for search, filters and buttons.
+- `DataTable` is the scroll box and the `<table>`.
+- `DataTableHeader` draws the titles.
+- `DataTableBody` draws the rows.
+- `DataTablePagination` moves between pages.
+
+```
+DataTableRoot
+├─ DataTableToolbarSection
+│  ├─ DataTableSearchFilter
+│  ├─ DataTableFilterMenu
+│  └─ DataTableSortMenu, DataTableViewMenu
+├─ DataTable
+│  ├─ DataTableHeader (stays in view)
+│  └─ DataTableBody (scrolls)
+│     ├─ DataTableSkeleton (while loading)
+│     └─ DataTableEmptyBody (without rows)
+└─ DataTablePagination
+```
+
+## Your first table
+
+<Steps>
+
+1. **Write the columns and the table**
+
+   ```svelte title="UsersTable.svelte"
+   <script lang="ts">
+     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+     import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+     type User = { id: string; name: string; email: string }
+
+     let { users, isLoading = false }: { users: User[]; isLoading?: boolean } =
+       $props()
+
+     const columns: DataTableColumns<User> = [
+       { accessorKey: "name", header: "Name" },
+       { accessorKey: "email", header: "Email" },
+     ]
+   </script>
+
+   <DataTableRoot data={users} {columns}>
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody />
+     </DataTable>
+   </DataTableRoot>
+   ```
+
+2. **Add a loading and an empty state**
+
+   Import the two pieces from `core/`, and nest them in the body:
+
+   ```svelte
+   <DataTableRoot data={users} {columns} {isLoading}>
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody>
+         <DataTableSkeleton />
+         <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+       </DataTableBody>
+     </DataTable>
+   </DataTableRoot>
+   ```
+
+3. **Add search and pages**
+
+   These come from `components/`. Adding them turns the features on:
+
+   ```svelte
+   <DataTableRoot data={users} {columns} {isLoading}>
+     <DataTableToolbarSection>
+       <DataTableSearchFilter placeholder="Search users..." />
+     </DataTableToolbarSection>
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody>
+         <DataTableSkeleton />
+         <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+       </DataTableBody>
+     </DataTable>
+     <DataTablePagination />
+   </DataTableRoot>
+   ```
+
+</Steps>
+
+That is a table with search and pages. The [examples](/svelte/examples) go on from here.
+
+## DataTableRoot
+
+Everything goes inside it. Give it `data` and `columns`. See [every prop](/svelte/niko-table/overview/core#datatableroot) and [every `config` option](/svelte/niko-table/overview/config#table-config).
+
+## useDataTable
+
+The table, in any component of yours inside the root:
+
+```svelte title="RowCount.svelte"
+<script lang="ts">
+  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+
+  const context = useDataTable()
+</script>
+
+{#if !context.isLoading}
+  <p>{context.table.getRowModel().rows.length} rows on this page</p>
+{/if}
+```
+
+See [all it gives you](/svelte/niko-table/overview/functions#usedatatable).
+
+## Your own state
+
+Bind a part of the state to hold it yourself. Leave it out, and the table keeps it:
+
+```svelte
+<script lang="ts">
+  import type { PaginationState, SortingState } from "@tanstack/svelte-table"
+
+  let sorting = $state<SortingState>([])
+  let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<DataTableRoot bind:sorting bind:pagination data={users} {columns}>
+  …
+</DataTableRoot>
+```
+
+See [the other ones](/svelte/niko-table/overview/core#datatableroot).
+
+## Rows from your server
+
+Say what the server does with `manualPagination`, `manualSorting` or `manualFiltering`, and fetch when the state changes. [Core shows how](/svelte/niko-table/overview/core#leave-the-work-to-your-server), with `fetch` in an `$effect`.
+
+## Column settings
+
+A column's `meta` tells filters and menus about it:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: [
+        { label: "Electronics", value: "electronics" },
+        { label: "Clothing", value: "clothing" },
+      ],
+    },
+  },
+  { accessorKey: "price", meta: { label: "Price", variant: "range", unit: "$" } },
+]
+```
+
+Draw the titles and their sort buttons once for every column, in the root's [`header` snippet](/svelte/niko-table/overview/core#cells-and-headers).
+
+| `meta.variant` | For                            |
+| -------------- | ------------------------------ |
+| `text`         | Text                           |
+| `number`       | A number                       |
+| `range`        | A number, filtered from and to |
+| `date`         | A day                          |
+| `dateRange`    | A day, filtered from and to    |
+| `select`       | One value of a list            |
+| `multiSelect`  | Several values of a list       |
+| `boolean`      | Yes or no                      |
+
+See [every column setting](/svelte/niko-table/overview/config#column-settings).
+
+## Directory structure
+
+The files go to `src/lib/components/niko-table`. Import each piece from its own file, such as `#lib/components/niko-table/core/DataTable.svelte`:
+
+- **`core/`**: `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableVirtualizedBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary` ([Core](/svelte/niko-table/overview/core))
+- **`components/`**: every other `DataTable*` piece. Each finds the table by itself ([Components](/svelte/niko-table/overview/components))
+- **`filters/`**: the `Table*` pieces: the same controls with a `table` prop ([Filters](/svelte/niko-table/overview/filters))
+- **`lib/`**: [functions for your own pieces](/svelte/niko-table/overview/functions) and [helper functions](/svelte/niko-table/overview/lib)
+- **`config/`**: words, icons and feature detection ([Config](/svelte/niko-table/overview/config))
+- **`types.ts`**: the [types](/svelte/niko-table/overview/types)
+
+With an older setup, `#lib` is `$lib` in your project. The CLI writes the one you use.
+
+## Credits
+
+- **[TanStack Table](https://tanstack.com/table)** does the sorting, filtering and paging.
+- **[shadcn-svelte](https://www.shadcn-svelte.com)** and [Bits UI](https://bits-ui.com) are the components it is made of.
+- **[TableCN](https://github.com/sadmann7/tablecn)** and [Dice UI](https://www.diceui.com) inspired the filters and the sort menu.
+
+MIT License. Use it freely in your projects.

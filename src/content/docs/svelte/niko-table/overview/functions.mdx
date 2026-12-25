@@ -1,65 +1,21 @@
 ---
-title: Functions and Types for Svelte
-description: "Niko Table for Svelte beyond the markup: column settings, table config, functions for your own pieces, types, and how to make your bundle smaller."
+title: "Niko Table Functions for Svelte"
+description: "Functions for your own pieces in a Svelte table: reach the table, a header, a row or a group, flash and scroll to rows, save widths and add shortcuts."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-What you use in a script: settings, functions and types. For what you put in the markup, see [Components](/svelte/components).
+What the React version calls hooks. Call them at the top of the script of a component inside `DataTableRoot`. They are in `lib/`. The plain functions are in [Library](/svelte/niko-table/overview/lib).
 
-## Column settings
-
-Every [TanStack column option](https://tanstack.com/table/latest/docs/guide/column-defs) works. Niko Table reads these extra ones from a column's `meta`:
-
-```ts
-const columns: DataTableColumns<Product> = [
-  {
-    accessorKey: "price",
-    header: "Price",
-    meta: { label: "Price", variant: "number", unit: "$" },
-  },
-]
-```
-
-| Setting             | What it does                                                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                     |
-| `placeholder`       | Placeholder text for the column's filter input.                                                                                                                                              |
-| `description`       | Help text inside the column's slider filter.                                                                                                                                                 |
-| `icon`              | An icon component for the column, in lists of columns.                                                                                                                                       |
-| `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                                                |
-| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                               |
-| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                                                             |
-| `options`           | The values to pick from in a filter, as [`Option`](#types)s.                                                                                                                                 |
-| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                     |
-| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                        |
-| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                                                     |
-| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/components#faceted-filters).                                    |
-| `showCounts`        | Counts beside each value. On by default.                                                                                                                                                     |
-| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                              |
-| `flex`              | With [column resizing](/svelte/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
-
-Turn off that filling for the whole table with `options={{ meta: { disableFlexFill: true } }}` on the root.
-
-## Table config
-
-The root's `config`. Pieces turn their feature on by themselves, so you need the first group only for controls of your own.
-
-| Option                                                                     | What it does                                                                                                                                                                |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                                     |
-| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/svelte/examples/row-expansion-table), [groups](/svelte/examples/grouping-table) and [column widths](/svelte/examples/column-resize-table).  |
-| `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                               |
-| `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                                       |
-| `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                                     |
-| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                                                                                                                        |
-| `pageCount`                                                                | How many pages your server has.                                                                                                                                             |
-| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                                                                                                                             |
-| `autoResetPageIndex`                                                       | Go to the first page when a filter, the sort or the rows change, so also after an edit. Off by default: the table then stays on its page, or goes to the last one there is. |
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/lib`} external>Source Code ↗</DocsLink>
+</div>
 
 ## useDataTable
 
@@ -160,7 +116,7 @@ The row a row menu is for, as you gave it to the table:
 - **It throws** outside a row menu.
 - **`useRowMenuSurface()`**, from the same file, says which menu you are in: its `current` is `"dropdown"` or `"context"`.
 
-See [Row menus](/svelte/components#row-menus).
+See [Row menus](/svelte/niko-table/overview/core#row-menus).
 
 ## useDataTableGroupRow
 
@@ -310,27 +266,6 @@ const roles = useTableFacetedFilter({
 - **`roles.toggle(option)`** picks an option or drops it, and **`roles.clear()`** drops them all.
 - **`onChange`** gets the picks after a change made here, or `undefined` when none are left.
 
-## exportTableToCSV
-
-Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/svelte/components#datatableexportbutton):
-
-```ts
-import { exportTableToCSV } from "#lib/components/niko-table/lib/export-csv.js"
-
-const { table } = useDataTable<User>()
-const exportSelected = () =>
-  exportTableToCSV(table, { filename: "users", onlySelected: true })
-```
-
-| Option            | What it does                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| `filename`        | The file's name, without `.csv` (`"table"`).                     |
-| `onlySelected`    | Only the selected rows (`false`).                                |
-| `excludeColumns`  | Ids of columns to leave out (none).                              |
-| `useHeaderLabels` | Names the columns by `meta.label`, where there is one (`false`). |
-
-It works in the browser only. To write a CSV file yourself, `escapeCsvValue(value)` turns one value into safe CSV text.
-
 ## useDataTableAside
 
 The panel around a component of yours. It throws outside `DataTableAside`:
@@ -348,6 +283,48 @@ The panel around a component of yours. It throws outside `DataTableAside`:
 
 It has `open`, which you can set, and `side`.
 
+## useFilterPromptContext
+
+The state of the [filter prompt](/svelte/niko-table/overview/filters#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+
+```svelte title="PromptIdea.svelte"
+<script lang="ts">
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { useFilterPromptContext } from "#lib/components/niko-table/lib/use-filter-prompt.svelte.js"
+
+  let { text }: { text: string } = $props()
+
+  const prompt = useFilterPromptContext()
+</script>
+
+<Button
+  size="sm"
+  variant="outline"
+  disabled={prompt.setup !== "ready" || prompt.isAsking}
+  onclick={() => prompt.ask(text)}
+>
+  {text}
+</Button>
+```
+
+Read each one where you use it (`prompt.setup`, not `const { setup } = prompt`), so it follows the prompt:
+
+| Name                             | What it is                                                                                                         |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `setup`                          | `"checking"`, `"unavailable"`, `"downloadable"`, `"loading"` or `"ready"`.                                         |
+| `model`                          | The model in use, or the one on offer.                                                                             |
+| `download()`, `cancelDownload()` | Start and stop the download. Call `download` only when someone asks for it.                                        |
+| `progress`                       | How far the download is, from 0 to 1.                                                                              |
+| `setupError`                     | Why the last download failed.                                                                                      |
+| `ask(text)`                      | Asks the model and changes the filters. Resolves to `true` when they changed. Replaces a request that still waits. |
+| `isAsking`, `stop()`             | Whether it is waiting for an answer, and how to end that.                                                          |
+| `outcome`                        | What the last request did: a `status`, the filters `added` and `removed` in words, and an `error`.                 |
+| `canUndo`, `undo()`              | Put the filters back. `canUndo` is `false` once they change again.                                                 |
+| `warmUp()`                       | Loads a model that is ready ahead of the first request. The text box does it on focus.                             |
+| `input`                          | The text box's element, to focus it.                                                                               |
+
+`useFilterPrompt` is what `TableFilterPrompt` calls to make this state. You need it only to replace `TableFilterPrompt` itself, together with `provideFilterPrompt`, which shares it with the pieces inside.
+
 ## Used inside the pieces
 
 You rarely need these, but you will meet them in the source:
@@ -364,51 +341,3 @@ You rarely need these, but you will meet them in the source:
 - **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
 - **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.
 - **`fixColumns`**, from `useDataTable()`, is for the same body: it keeps the columns as wide as they are now, or they would change with the rows.
-
-## Types
-
-All in `#lib/components/niko-table/types.js`:
-
-| Type                                                   | What it is                                                            |
-| ------------------------------------------------------ | --------------------------------------------------------------------- |
-| `DataTableColumns<TData>`                              | Your list of columns. Use this one the most.                          |
-| `DataTableColumnDef<TData>`                            | One column.                                                           |
-| `DataTableHeaderContext`, `DataTableCellContext`       | What a `header` or `cell` function gets.                              |
-| `DataTableInstance`, `DataTableRow`, `DataTableColumn` | TanStack's table, row and column, with every feature.                 |
-| `DataTableHeader`, `DataTableCell`                     | One header and one cell.                                              |
-| `DataTableConfig`, `DataTableInitialState`             | The root's `config` and `initialState`.                               |
-| `DataTableFilterFn`                                    | A filter or search function.                                          |
-| `Option`                                               | One value to pick: `label`, `value`, and optional `count` and `icon`. |
-| `ExtendedColumnFilter`, `ExtendedColumnSort`           | One filter rule, and one sort.                                        |
-| `GlobalFilter`                                         | The search text, or an object with filter rules.                      |
-| `FilterVariant`, `FilterOperator`, `JoinOperator`      | The words filter rules are made of.                                   |
-
-A column whose value is not a plain field is easier to type with the helper:
-
-```ts
-const helper = createDataTableColumnHelper<User>()
-const columns = [
-  helper.accessor(user => `${user.first} ${user.last}`, {
-    id: "name",
-    header: "Name",
-  }),
-]
-```
-
-It is in `lib/data-table-features.ts`.
-
-For props of a wrapper of your own, `types.js` has `TablePaginationProps`, `TableSearchFilterProps`, `TableClearFilterProps`, `TableViewMenuProps`, `FacetedFilterProps`, `SliderFilterProps`, `DateFilterProps`, `RuleEditorProps` and `TriggerSnippet`, the type of a `trigger` snippet.
-
-## Make your bundle smaller
-
-`lib/data-table-features.ts` registers every TanStack feature. The file is yours: take out the groups your tables never use.
-
-```ts title="src/lib/components/niko-table/lib/data-table-features.ts"
-// Tables that only sort.
-export const features = tableFeatures({
-  ...coreFeatures,
-  ...sortingFeatures,
-}) as DataTableFeatures
-```
-
-Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.

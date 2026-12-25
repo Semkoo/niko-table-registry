@@ -312,10 +312,6 @@ describe("filter menu", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>("Age filter value").value,
     ).toBe("30")
-    console.log(
-      JSON.stringify(stored()),
-      screen.getByLabelText<HTMLInputElement>("Age filter value").value,
-    )
 
     // Two rules on one column are kept as OR rules: Reset clears those too.
     await user.click(button("Add filter"))
@@ -457,6 +453,20 @@ describe("filter menu", () => {
     await user.click(button("Add filter"))
     await user.click(button("Reset filters"))
     expect(stored()).toEqual([])
+  })
+
+  it("leaves a filter it cannot show to the app that binds the rules", async () => {
+    const { user, filters } = setup(MENU, {
+      attrs: 'v-model:filters="filters"',
+    })
+    filters.value = [rule("name", "Alice") as unknown as Rule]
+    await nextTick()
+    const age = { id: "age", value: [20, 35, "x"] }
+    table().getColumn("age")?.setFilterValue(age.value)
+    await openMenu(user)
+    await user.click(button("Reset filters"))
+    expect(filters.value).toEqual([])
+    expect(stored()).toEqual([age])
   })
 
   it("takes a header's pick into every OR group", async () => {

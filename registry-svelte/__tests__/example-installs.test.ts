@@ -48,7 +48,12 @@ function installed(name: string, found = new Set<string>()) {
   return found
 }
 
-it.each(readdirSync(resolve(root, pages)))("%s", page => {
+// Not the gallery, which has no example of its own.
+const examplePages = readdirSync(resolve(root, pages)).filter(
+  page => page !== "index.mdx",
+)
+
+it.each(examplePages)("%s", page => {
   const text = read(`${pages}/${page}`)
   const found = new Set<string>()
   for (const [, names] of text.matchAll(/shadcn-svelte@latest add ([^"]+)"/g))

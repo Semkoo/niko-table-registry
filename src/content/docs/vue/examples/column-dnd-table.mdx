@@ -14,7 +14,7 @@ People drag a header to move its column, or reorder the columns in the view menu
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-dnd @niko-table/data-table-view-dnd-menu @niko-table/data-table-search-filter @niko-table/data-table-column-resize badge button card collapsible" />
 
-> First time? [Set up the registry](/vue/installation#configure-the-registry).
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
 ## Drag the headers
 
@@ -46,7 +46,7 @@ const columnOrder = ref<string[]>([])
 
 ## Reorder in the view menu
 
-`DataTableViewDndMenu` is the [view menu](/vue/components#datatableviewmenu) with a grip on each column. It changes the same order:
+`DataTableViewDndMenu` is the [view menu](/vue/niko-table/overview/components#datatableviewmenu) with a grip on each column. It changes the same order:
 
 ```vue
 <DataTableViewDndMenu @reset="columnOrder = []" />
@@ -78,6 +78,6 @@ One command installs both parts:
 
 ## Next steps
 
-- [Every prop](/vue/components#dragging-columns)
+- [Every prop](/vue/niko-table/overview/core#dragging-columns)
 - [Let people drag rows](/vue/examples/row-dnd-table)
 - [Pin columns](/vue/examples/column-pinning-table)

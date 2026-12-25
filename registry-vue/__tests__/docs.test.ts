@@ -224,7 +224,10 @@ describe("the Vue docs", () => {
         name => !name.startsWith("http"),
       ),
     ])
-    const page = readFileSync(resolve(docs, "manual-installation.mdx"), "utf8")
+    const page = readFileSync(
+      resolve(docs, "getting-started/manual-installation.mdx"),
+      "utf8",
+    )
     expect([...new Set(needed)].filter(name => !named(page, name))).toEqual([])
   })
 

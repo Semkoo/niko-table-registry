@@ -1,0 +1,1526 @@
+---
+title: "Filter Components for Vue"
+description: "Search, faceted, slider and date filters, filter rules and plain-language filters for a shadcn-vue table, and how to use each with your own table."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+These are the pieces behind the `DataTable*` controls. Each takes the `table`, or one `column` of it, as a prop. Use them outside `DataTableRoot`, or with a TanStack table you made yourself. Inside a root, the [`DataTable*` controls](#in-a-datatableroot) find the table for you.
+
+Every example below has these two in its script. `table` can come from [`useDataTable()`](/vue/niko-table/overview/composables#usedatatable), from a prop, or from your own `useTable()`:
+
+```vue
+<script setup lang="ts">
+import { useTable } from "@tanstack/vue-table"
+import { features } from "@/components/niko-table/lib/data-table-features"
+import { globalFilter } from "@/components/niko-table/lib/filter-functions"
+import type { DataTableFilterFn } from "@/components/niko-table/types"
+
+const table = useTable({
+  features,
+  data,
+  columns,
+  // DataTableRoot sets these two for you.
+  defaultColumn: { filterFn: "extended" },
+  // The cast is for TypeScript only: this function fits any table.
+  globalFilterFn: globalFilter as unknown as DataTableFilterFn<Product>,
+})
+</script>
+```
+
+Every piece that takes a `class` adds it to its own classes. Events are written as `@value-change` in a template.
+
+### TableSearchFilter
+
+The core search input.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableSearchFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableSearchFilter from "@/components/niko-table/filters/TableSearchFilter.vue"
+</script>
+
+<template>
+  <TableSearchFilter :table="table" placeholder="Search..." />
+</template>
+```
+
+#### Props
+
+| Name                | Type                       | Default       | Description                                                                   |
+| ------------------- | -------------------------- | ------------- | ----------------------------------------------------------------------------- |
+| `table`             | `DataTableInstance<TData>` | -             | TanStack Table instance (required).                                           |
+| `placeholder`       | `string`                   | `"Search..."` | Input placeholder text.                                                       |
+| `v-model`           | `string`                   | -             | The search text. Your ref and the table's search are kept the same.           |
+| `show-clear-button` | `boolean`                  | `true`        | Show the clear button when the input has text.                                |
+| `debounce-ms`       | `number`                   | `0`           | Wait after the last letter before searching, in ms. The letter shows at once. |
+| `is-searching`      | `boolean`                  | `false`       | Shows a spinner in place of the magnifier.                                    |
+| `class`             | `string`                   | -             | Additional CSS classes.                                                       |
+
+A search keeps the OR rules of the filter menu, which share the table's `globalFilter` with it.
+
+### TablePagination
+
+The core pagination controls.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TablePagination.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TablePagination from "@/components/niko-table/filters/TablePagination.vue"
+</script>
+
+<template>
+  <!-- Basic usage -->
+  <TablePagination :table="table" />
+
+  <!-- With your own page sizes -->
+  <TablePagination :table="table" :page-size-options="[10, 25, 50, 100]" />
+
+  <!-- With a total for pages from a server -->
+  <TablePagination
+    :table="table"
+    :total-count="500"
+    @page-change="pageIndex => console.log('Page:', pageIndex)"
+  />
+</template>
+```
+
+#### Props
+
+Same as [`DataTablePagination`](/vue/niko-table/overview/components#datatablepagination), plus a required `table`.
+
+### TableFilterMenu
+
+The core filter menu: rules joined by "and" and "or", in a popover. People can drag the rules into another order.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableFilterMenu.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import TableFilterMenu from "@/components/niko-table/filters/TableFilterMenu.vue"
+import type { ExtendedColumnFilter } from "@/components/niko-table/types"
+
+// Leave `v-model:filters` out, and the table holds the rules.
+const filters = ref<ExtendedColumnFilter<Product>[]>([])
+</script>
+
+<template>
+  <TableFilterMenu v-model:filters="filters" :table="table" />
+</template>
+```
+
+#### Props
+
+| Name                     | Type                                   | Default      | Description                                                                                 |
+| ------------------------ | -------------------------------------- | ------------ | ------------------------------------------------------------------------------------------- |
+| `table`                  | `DataTableInstance<TData>`             | -            | TanStack Table instance (required).                                                         |
+| `v-model:filters`        | `ExtendedColumnFilter<TData>[]`        | -            | The rules. Left out, they are read from the table. An empty list when cleared.              |
+| `auto-options`           | `boolean`                              | `true`       | `false` offers only a column's `meta.options`, never values from the rows.                  |
+| `include-columns`        | `string[]`                             | -            | The only columns to take values from the rows for.                                          |
+| `exclude-columns`        | `string[]`                             | -            | Columns not to take values from the rows for.                                               |
+| `limit-per-column`       | `number`                               | -            | At most this many values for a column.                                                      |
+| `limit-to-filtered-rows` | `boolean`                              | `true`       | Only offer values that rows passing the other filters have.                                 |
+| `show-counts`            | `boolean`                              | `true`       | Counts beside values from the rows. A column's `meta.showCounts` wins.                      |
+| `dynamic-counts`         | `boolean`                              | `true`       | Counts follow the other filters. A column's `meta.dynamicCounts` wins.                      |
+| `merge-strategy`         | `"preserve" \| "augment" \| "replace"` | `"preserve"` | How values from the rows combine with `meta.options`. A column's `meta.mergeStrategy` wins. |
+| `class`                  | `string`                               | -            | Additional CSS classes for the button.                                                      |
+
+Options per column id that you built elsewhere go in each column's `meta.options`. Each rule carries its own join operator, so the menu has no prop for one.
+
+#### URL serialization helpers
+
+`lib/data-table` exports two helpers to save menu filters in the address bar or in a ref of yours. `normalizeFiltersFromUrl` also drops anything that is not a filter, so an address someone changed by hand cannot crash the page:
+
+```ts
+import {
+  normalizeFiltersFromUrl,
+  serializeFiltersForUrl,
+} from "@/components/niko-table/lib/data-table"
+
+// Writing: leaves out filterId to keep addresses short
+const urlFilters = serializeFiltersForUrl(filters.value)
+
+// Reading: makes a missing filterId again, the same one each time
+const restored = normalizeFiltersFromUrl<Product>(urlFilters)
+```
+
+`filterId` is internal to the menu. Making it again the same way keeps the focus in a field when the rules change. See the [server-side URL table](/vue/examples/server-side-url-table) for the whole setup.
+
+### TableFacetedFilter
+
+The core faceted filter. It counts and lists the column's values, so it takes the `table` and the `column`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableFacetedFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableFacetedFilter from "@/components/niko-table/filters/TableFacetedFilter.vue"
+</script>
+
+<template>
+  <!-- With your own options -->
+  <TableFacetedFilter
+    :table="table"
+    :column="table.getColumn('category')!"
+    title="Category"
+    :options="[
+      { label: 'Electronics', value: 'electronics' },
+      { label: 'Clothing', value: 'clothing' },
+    ]"
+  />
+
+  <!-- Several picks, with options from the rows -->
+  <TableFacetedFilter
+    :table="table"
+    :column="table.getColumn('brand')!"
+    title="Brand"
+    multiple
+    @value-change="value => console.log('Selected:', value)"
+  />
+</template>
+```
+
+#### Props
+
+| Name                     | Type                             | Default            | Description                                                                                              |
+| ------------------------ | -------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------- |
+| `table`                  | `DataTableInstance<TData>`       | -                  | TanStack Table instance (required).                                                                      |
+| `column`                 | `DataTableColumn<TData, TValue>` | -                  | Table column instance (required).                                                                        |
+| `title`                  | `string`                         | the column's title | Filter title.                                                                                            |
+| `options`                | `Option[]`                       | -                  | Your own options. Left out: the column's `meta.options`, else the values in the rows.                    |
+| `multiple`               | `boolean`                        | `false`            | Allow multiple selection.                                                                                |
+| `show-counts`            | `boolean`                        | `true`             | Counts beside the options. Left out, the column's `meta.showCounts` decides.                             |
+| `dynamic-counts`         | `boolean`                        | `true`             | Counts follow the other filters. Left out, `meta.dynamicCounts` decides.                                 |
+| `limit-to-filtered-rows` | `boolean`                        | on for one pick    | Only offer values that are left after the other filters. Off with `multiple` and with `manualFiltering`. |
+| `hide-empty`             | `boolean`                        | `false`            | Leaves out options with a count of 0, unless they are picked.                                            |
+
+| Event or slot   | What it gives                                               |
+| --------------- | ----------------------------------------------------------- |
+| `@value-change` | `string[]`, or `undefined` when nothing is picked any more. |
+| `#trigger`      | Your own button, in place of the default one.               |
+
+### TableFacetedFilterContent
+
+The list inside `TableFacetedFilter` (search box, options, counts and Clear) without the popover and trigger. Pair it with `useTableFacetedFilter` to put a faceted filter in your own popover or panel.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableFacetedFilterContent.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue title="CategoryPanel.vue"
+<script setup lang="ts">
+import TableFacetedFilterContent from "@/components/niko-table/filters/TableFacetedFilterContent.vue"
+import { useTableFacetedFilter } from "@/components/niko-table/lib/use-table-faceted-filter"
+import type { DataTableColumn, Option } from "@/components/niko-table/types"
+
+const props = defineProps<{
+  column: DataTableColumn<Product>
+  options: Option[]
+}>()
+
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column: () => props.column,
+  multiple: true,
+})
+</script>
+
+<template>
+  <TableFacetedFilterContent
+    title="Category"
+    :options="options"
+    :selected-values="selectedValues"
+    :has-filter="hasFilter"
+    multiple
+    @select="toggle"
+    @reset="clear"
+  />
+</template>
+```
+
+#### Props
+
+| Name              | Type          | Default | Description                              |
+| ----------------- | ------------- | ------- | ---------------------------------------- |
+| `title`           | `string`      | -       | Search box label and placeholder.        |
+| `options`         | `Option[]`    | -       | Options to list (required).              |
+| `selected-values` | `Set<string>` | -       | Values picked now (required).            |
+| `has-filter`      | `boolean`     | `false` | Shows the "Clear filters" choice.        |
+| `multiple`        | `boolean`     | `false` | Shows a short "Select one or more" hint. |
+
+| Event     | What it gives                         |
+| --------- | ------------------------------------- |
+| `@select` | The `Option` that was clicked.        |
+| `@reset`  | Nothing. "Clear filters" was clicked. |
+
+### useTableFacetedFilter
+
+The filter logic of `TableFacetedFilter`: reads the column's picked values and writes new ones in the format the filter menu also reads. It is in `lib/use-table-faceted-filter`.
+
+#### Parameters
+
+One object:
+
+| Name       | Type                                     | Description                                           |
+| ---------- | ---------------------------------------- | ----------------------------------------------------- |
+| `column`   | `DataTableColumn<TData, TValue>`         | The column to filter: a value, a ref or a getter.     |
+| `multiple` | `boolean`                                | Allow multiple selection: a value, a ref or a getter. |
+| `onChange` | `(value: string[] \| undefined) => void` | Called with the picked values.                        |
+
+#### Returns
+
+| Property         | Type                       | Description                                                                  |
+| ---------------- | -------------------------- | ---------------------------------------------------------------------------- |
+| `selectedValues` | `ComputedRef<Set<string>>` | Values picked now.                                                           |
+| `hasFilter`      | `ComputedRef<boolean>`     | Whether the column has a filter, also one that is no pick, such as "is not". |
+| `toggle`         | `(option: Option) => void` | Picks or unpicks an option.                                                  |
+| `clear`          | `() => void`               | Clears the column's filter.                                                  |
+
+### TableSliderFilter
+
+The core slider filter for numeric ranges.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableSliderFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableSliderFilter from "@/components/niko-table/filters/TableSliderFilter.vue"
+</script>
+
+<template>
+  <!-- The ends come from the rows -->
+  <TableSliderFilter :column="table.getColumn('price')!" title="Price" />
+
+  <!-- With your own ends -->
+  <TableSliderFilter
+    :column="table.getColumn('rating')!"
+    title="Rating"
+    :min="1"
+    :max="5"
+    :step="0.5"
+  />
+
+  <!-- With a unit and the ends as one array -->
+  <TableSliderFilter
+    :column="table.getColumn('price')!"
+    title="Price Range"
+    :range="[0, 1000]"
+    unit="$"
+    @value-change="value => console.log('Range:', value)"
+  />
+</template>
+```
+
+#### Props
+
+| Name     | Type                             | Default                          | Description                          |
+| -------- | -------------------------------- | -------------------------------- | ------------------------------------ |
+| `column` | `DataTableColumn<TData, TValue>` | -                                | Table column instance (required).    |
+| `title`  | `string`                         | the column's title               | Filter title.                        |
+| `range`  | `[number, number]`               | `meta.range`, else from the rows | The slider's ends.                   |
+| `min`    | `number`                         | -                                | The lowest end. Give `max` too.      |
+| `max`    | `number`                         | -                                | The highest end. Give `min` too.     |
+| `step`   | `number`                         | fits the range                   | Step increment.                      |
+| `unit`   | `string`                         | `meta.unit`                      | Unit label, such as `"$"` or `"kg"`. |
+
+| Event or slot   | What it gives                                                  |
+| --------------- | -------------------------------------------------------------- |
+| `@value-change` | `[number, number]`, or `undefined` when the filter is cleared. |
+| `#trigger`      | Your own button, in place of the default one.                  |
+
+### TableDateFilter
+
+The core date filter.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableDateFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableDateFilter from "@/components/niko-table/filters/TableDateFilter.vue"
+</script>
+
+<template>
+  <!-- One day -->
+  <TableDateFilter
+    :column="table.getColumn('releaseDate')!"
+    title="Release Date"
+  />
+
+  <!-- A first and a last day -->
+  <TableDateFilter
+    :column="table.getColumn('createdAt')!"
+    title="Created Date"
+    multiple
+  />
+</template>
+```
+
+#### Props
+
+| Name       | Type                             | Default            | Description                                                                    |
+| ---------- | -------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| `column`   | `DataTableColumn<TData, TValue>` | -                  | Table column instance (required).                                              |
+| `title`    | `string`                         | the column's title | Filter title.                                                                  |
+| `multiple` | `boolean`                        | `false`            | Pick a first and a last day.                                                   |
+| `options`  | `Option[]`                       | -                  | [Extra choices](#date-filter) beside the calendar, for rows a day cannot find. |
+
+The `#trigger` slot takes your own button, in place of the default one. There is no change event: read `column.getFilterValue()`, or the table's `columnFilters`.
+
+### TableSortMenu
+
+The core sort menu. <kbd>S</kbd> opens it, and <kbd>Shift</kbd> <kbd>S</kbd> puts the sort back to the one the table started with.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableSortMenu.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableSortMenu from "@/components/niko-table/filters/TableSortMenu.vue"
+</script>
+
+<template>
+  <!-- Basic usage -->
+  <TableSortMenu :table="table" />
+
+  <!-- Told about each change -->
+  <TableSortMenu
+    :table="table"
+    @sorting-change="sorting => console.log('Sorting:', sorting)"
+  />
+</template>
+```
+
+#### Props
+
+| Name    | Type                       | Description                            |
+| ------- | -------------------------- | -------------------------------------- |
+| `table` | `DataTableInstance<TData>` | TanStack Table instance (required).    |
+| `class` | `string`                   | Additional CSS classes for the button. |
+
+`@sorting-change` gives the new `ColumnSort[]` after a change in this menu. A change sorts at once. To wait before you ask a server, delay the request and not the menu, for example with VueUse's [`watchDebounced`](https://vueuse.org/shared/watchDebounced/) on your sort state.
+
+### TableViewMenu
+
+The core menu for column visibility. For drag-to-reorder, use [`TableViewDndMenu`](#tableviewdndmenu). It is a separate file, so you only load dnd-kit when you use it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableViewMenu.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableViewMenu from "@/components/niko-table/filters/TableViewMenu.vue"
+
+function reset() {
+  table.resetColumnVisibility()
+  table.resetColumnOrder()
+}
+</script>
+
+<template>
+  <!-- Basic usage -->
+  <TableViewMenu :table="table" />
+
+  <!-- Told about each change -->
+  <TableViewMenu
+    :table="table"
+    @column-visibility-change="
+      (columnId, isVisible) => console.log(columnId, isVisible)
+    "
+  />
+
+  <!-- Shows required columns, and a Reset button -->
+  <TableViewMenu
+    :table="table"
+    :locked-column-ids="['id', 'name']"
+    @reset="reset"
+  />
+</template>
+```
+
+#### Props
+
+| Name                | Type                       | Default               | Description                                                                                   |
+| ------------------- | -------------------------- | --------------------- | --------------------------------------------------------------------------------------------- |
+| `table`             | `DataTableInstance<TData>` | -                     | TanStack Table instance (required).                                                           |
+| `locked-column-ids` | `string[]`                 | -                     | Columns shown in the menu but disabled. Good for required columns with `enableHiding: false`. |
+| `reset-label`       | `string`                   | `"Reset to defaults"` | Label for the reset button.                                                                   |
+| `class`             | `string`                   | -                     | Additional CSS classes for the button.                                                        |
+
+| Event or slot               | What it gives                                                              |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `@column-visibility-change` | The column's id, and whether it is visible now.                            |
+| `@reset`                    | Nothing. The Reset button at the bottom shows only when you listen for it. |
+| `#trigger`                  | Your own button, in place of the default one.                              |
+
+### TableViewDndMenu
+
+A drag-to-reorder version of `TableViewMenu`.
+
+- **Handles:** each row gets a grip. It works by mouse, by touch and by keyboard.
+- **One state:** the table's `columnOrder` state drives the menu's order. Dropping a row updates both.
+- **Works with header drag:** pair it with [`DataTableColumnDndProvider`](#tablecolumndndprovider). Two ways to reorder, one state.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableViewDndMenu.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableViewDndMenu from "@/components/niko-table/filters/TableViewDndMenu.vue"
+
+function reset() {
+  table.resetColumnOrder()
+  table.resetColumnVisibility()
+}
+</script>
+
+<template>
+  <TableViewDndMenu :table="table" :locked-column-ids="['id']" @reset="reset" />
+</template>
+```
+
+#### Props
+
+The same props, events and slot as [`TableViewMenu`](#tableviewmenu). It needs no prop for the order: it calls `table.setColumnOrder()`. To hold the order yourself, bind `v-model:column-order` on `DataTableRoot`. Columns that are not in the menu, such as checkboxes, keep their place.
+
+### TableInlineFilter
+
+The core inline filter, with every comparison. The rules are chips in the toolbar, each changed in place. <kbd>F</kbd> opens "Add filter", and <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableInlineFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import TableInlineFilter from "@/components/niko-table/filters/TableInlineFilter.vue"
+import type { ExtendedColumnFilter } from "@/components/niko-table/types"
+
+// Leave `v-model:filters` out, and the table holds the rules.
+const filters = ref<ExtendedColumnFilter<Product>[]>([])
+</script>
+
+<template>
+  <TableInlineFilter v-model:filters="filters" :table="table">
+    <!-- The right end of the bar -->
+    <TableViewMenu :table="table" />
+  </TableInlineFilter>
+</template>
+```
+
+#### Props
+
+The same props as [`TableFilterMenu`](#tablefiltermenu). `class` goes to the bar around the chips. The default slot is the bar's right end.
+
+### TableFilterPrompt
+
+An experimental add-on, installed on its own. It holds the state of the AI filter prompt. The pieces inside it read that state, so nest the ones you want.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableFilterPrompt.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-filter-prompt.ts`} external>Composable ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/filter-prompt-models.ts`} external>Models ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableFilterPrompt from "@/components/niko-table/filters/TableFilterPrompt.vue"
+import TableFilterPromptInput from "@/components/niko-table/filters/TableFilterPromptInput.vue"
+import TableFilterPromptSetup from "@/components/niko-table/filters/TableFilterPromptSetup.vue"
+import TableFilterPromptStatus from "@/components/niko-table/filters/TableFilterPromptStatus.vue"
+import { builtInModel } from "@/components/niko-table/lib/filter-prompt-models"
+
+// In the script, not in the template: a new list starts over.
+const models = [builtInModel()]
+</script>
+
+<template>
+  <TableFilterPrompt :table="table" :models="models">
+    <TableFilterPromptInput />
+    <TableFilterPromptSetup />
+    <TableFilterPromptStatus />
+  </TableFilterPrompt>
+</template>
+```
+
+#### Props
+
+| Name              | Type                            | Description                                                                                                                           |
+| ----------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `table`           | `DataTableInstance<TData>`      | TanStack Table instance (required).                                                                                                   |
+| `models`          | `readonly FilterPromptModel[]`  | Models in order of preference (required). The first that is ready is used, else the first that can be downloaded is offered.          |
+| `v-model:filters` | `ExtendedColumnFilter<TData>[]` | Filters you hold yourself. The prompt then changes these, in place of the table's. `@update:filters` alone tells you what it changed. |
+| `class`           | `string`                        | Additional CSS classes for the box around the pieces.                                                                                 |
+
+#### Pieces
+
+| Name                                                                                    | Props                  | What it shows                                                                                                                |
+| --------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `TableFilterPromptInput`                                                                | `placeholder`, `class` | The text box, with a send or stop button. Hidden when no model works.                                                        |
+| `TableFilterPromptSetup`                                                                | default slot, `class`  | Only until a model is ready: the download button, its progress, or a note that no model works here. The slot shows under it. |
+| `TableFilterPromptStatus`                                                               | `class`                | What the last request added and removed, with **Undo**.                                                                      |
+| [`useFilterPromptContext`](/vue/niko-table/overview/composables#usefilterpromptcontext) | -                      | The same state, for a piece of your own. Throws outside `TableFilterPrompt`.                                                 |
+
+### TableClearFilter
+
+The core button that clears filters. It shows only while there is something to reset.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableClearFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableClearFilter from "@/components/niko-table/filters/TableClearFilter.vue"
+</script>
+
+<template>
+  <!-- Basic usage -->
+  <TableClearFilter :table="table" />
+
+  <!-- With another style -->
+  <TableClearFilter :table="table" variant="ghost" size="sm" />
+
+  <!-- With your own text -->
+  <TableClearFilter :table="table">Reset All</TableClearFilter>
+
+  <!-- Only the filters, not the sort -->
+  <TableClearFilter :table="table" :enable-reset-sorting="false" />
+</template>
+```
+
+#### Props
+
+| Name                          | Type                                | Default     | Description                                                                                                             |
+| ----------------------------- | ----------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `table`                       | `DataTableInstance<TData>`          | -           | TanStack Table instance (required).                                                                                     |
+| `size`                        | `"default" \| "sm" \| "lg"`         | `"sm"`      | Button size.                                                                                                            |
+| `variant`                     | `"default" \| "outline" \| "ghost"` | `"outline"` | Button variant.                                                                                                         |
+| `show-icon`                   | `boolean`                           | `true`      | Show clear icon.                                                                                                        |
+| `enable-reset-column-filters` | `boolean`                           | `true`      | Reset the column filters to the ones the table started with.                                                            |
+| `enable-reset-global-filter`  | `boolean`                           | `true`      | Clear the search and the OR rules.                                                                                      |
+| `enable-reset-sorting`        | `boolean`                           | `true`      | Reset the sort to the one the table started with.                                                                       |
+| `exclude-column-ids`          | `readonly string[]`                 | `[]`        | Column filters that are not the user's, such as a tab kept in the URL. They do not show the button and are not cleared. |
+| `class`                       | `string`                            | -           | Additional CSS classes.                                                                                                 |
+
+The button's text goes in the default slot (`Reset`).
+
+### TableExportButton
+
+The core CSV export button. It writes every filtered row on every page, not only the page on screen, in the table's sort order.
+
+- **Rows:** the ones inside closed groups and tree rows are in the file. Group rows are not.
+- **Columns:** the visible ones, in the order on screen. Hidden columns stay out, and so do columns with no value, such as checkboxes and actions.
+- **Grouped columns:** one that `groupedColumnMode: "remove"` takes out of the table is still written, first, unless you hid it.
+- **Dates:** an invalid one becomes an empty cell.
+
+`exportTableToCSV` below does the same.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableExportButton.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableExportButton from "@/components/niko-table/filters/TableExportButton.vue"
+</script>
+
+<template>
+  <!-- Basic usage -->
+  <TableExportButton :table="table" />
+
+  <!-- With your own file name -->
+  <TableExportButton :table="table" filename="products-export" />
+
+  <!-- Without some columns -->
+  <TableExportButton
+    :table="table"
+    filename="products"
+    :exclude-columns="['id', 'internalNotes']"
+  />
+
+  <!-- Only the selected rows -->
+  <TableExportButton :table="table" only-selected>
+    Export Selected
+  </TableExportButton>
+
+  <!-- With the columns' meta.label as headers -->
+  <TableExportButton :table="table" filename="products" use-header-labels />
+</template>
+```
+
+#### Props
+
+| Name                | Type                                                                          | Default     | Description                                            |
+| ------------------- | ----------------------------------------------------------------------------- | ----------- | ------------------------------------------------------ |
+| `table`             | `DataTableInstance<TData>`                                                    | -           | TanStack Table instance (required).                    |
+| `filename`          | `string`                                                                      | `"table"`   | Filename for the CSV, without the extension.           |
+| `exclude-columns`   | `readonly string[]`                                                           | -           | Ids of columns to leave out.                           |
+| `only-selected`     | `boolean`                                                                     | `false`     | Export only selected rows.                             |
+| `use-header-labels` | `boolean`                                                                     | `false`     | Use `meta.label` as CSV headers instead of column ids. |
+| `size`              | `"default" \| "sm" \| "lg" \| "icon"`                                         | `"sm"`      | Button size.                                           |
+| `variant`           | `"default" \| "outline" \| "ghost" \| "secondary" \| "destructive" \| "link"` | `"outline"` | Button variant.                                        |
+| `show-icon`         | `boolean`                                                                     | `true`      | Show download icon.                                    |
+| `class`             | `string`                                                                      | -           | Additional CSS classes.                                |
+
+The button's text goes in the default slot (`Export CSV`).
+
+### exportTableToCSV
+
+A function that exports a TanStack Table to CSV. Use it when you want to control when and how the export runs. It works in the browser only.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/export-csv.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+
+// Basic export
+exportTableToCSV(table, { filename: "users" })
+
+// With the columns' meta.label as headers
+exportTableToCSV(table, { filename: "users", useHeaderLabels: true })
+
+// Only the selected rows, without some columns
+exportTableToCSV(table, {
+  filename: "selected-users",
+  onlySelected: true,
+  excludeColumns: ["id", "internalNotes"],
+})
+```
+
+#### Options (`ExportTableToCSVOptions`)
+
+| Name              | Type                | Default   | Description                                            |
+| ----------------- | ------------------- | --------- | ------------------------------------------------------ |
+| `filename`        | `string`            | `"table"` | Filename for the CSV, without the extension.           |
+| `excludeColumns`  | `readonly string[]` | `[]`      | Ids of columns to leave out.                           |
+| `onlySelected`    | `boolean`           | `false`   | Export only selected rows.                             |
+| `useHeaderLabels` | `boolean`           | `false`   | Use `meta.label` as CSV headers instead of column ids. |
+
+`escapeCsvValue(value)` is also exported. It encodes one CSV field (quotes it when needed and makes spreadsheet formulas harmless) and is what `exportTableToCSV` applies to every cell.
+
+### TableRangeFilter
+
+The two number fields of an "is between" rule. The filter menu and the inline filter draw it for you. You need it only in a rule menu of your own, inside a component that calls `provideRuleEditor`: it throws outside one.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableRangeFilter.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue title="PriceRange.vue"
+<script setup lang="ts">
+import { useTemplateRef } from "vue"
+import { Button } from "@/components/ui/button"
+import TableRangeFilter from "@/components/niko-table/filters/TableRangeFilter.vue"
+import { provideRuleEditor } from "@/components/niko-table/lib/use-rule-editor"
+import type { DataTableInstance } from "@/components/niko-table/types"
+
+const props = defineProps<{ table: DataTableInstance<Product> }>()
+
+const addButton = useTemplateRef<{ $el: HTMLElement }>("addButton")
+const { rules } = provideRuleEditor(props, () => {}, { addButton })
+
+function add() {
+  rules.value = [
+    ...rules.value,
+    {
+      filterId: "price-range",
+      id: "price",
+      variant: "range",
+      operator: "between",
+      value: ["", ""],
+    },
+  ]
+}
+</script>
+
+<template>
+  <template v-for="rule in rules" :key="rule.filterId">
+    <TableRangeFilter
+      v-if="rule.operator === 'between'"
+      :rule="rule"
+      title="Price"
+    />
+  </template>
+  <Button ref="addButton" @click="add">Add a price range</Button>
+</template>
+```
+
+#### Props
+
+| Name    | Type                          | Description                                                     |
+| ------- | ----------------------------- | --------------------------------------------------------------- |
+| `rule`  | `ExtendedColumnFilter<TData>` | The filter rule to edit (required).                             |
+| `title` | `string`                      | The column's title, for the names of the two fields (required). |
+| `class` | `string`                      | Additional CSS classes.                                         |
+
+- **It writes to the rule by itself,** so there is no change event. The rule waits until both fields have a number.
+- **The fields accept** what is in the column's `meta.range`, else what the rows have.
+
+---
+
+## Column-Level Filter Components
+
+The header pieces use these inside. They take `column` and sometimes `table` as props. Use them on their own to build custom column headers.
+
+In the examples, `column` is the column of the header. A `#[id]-header` slot gives it to you, and so does [`useColumnHeader()`](/vue/niko-table/overview/composables#usecolumnheader).
+
+- **An `*Options` piece** goes in a `DropdownMenuContent`: your own, or the one in `TableColumnActions`.
+- **A `*Menu` piece** is a button of its own.
+
+### TableColumnTitle
+
+The core column title. It is cut off with an ellipsis when it does not fit.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnTitle.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnTitle from "@/components/niko-table/filters/TableColumnTitle.vue"
+</script>
+
+<template>
+  <TableColumnTitle :column="column" title="Custom Title" />
+</template>
+```
+
+#### Props
+
+| Name     | Type                             | Default                            | Description                       |
+| -------- | -------------------------------- | ---------------------------------- | --------------------------------- |
+| `column` | `DataTableColumn<TData, TValue>` | -                                  | Table column instance (required). |
+| `title`  | `string`                         | `meta.label`, else the id in words | Custom title.                     |
+| `class`  | `string`                         | -                                  | Additional CSS classes.           |
+
+The default slot replaces the title.
+
+### TableColumnActions
+
+The core container for column actions: a "…" button that opens a menu.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnActions.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnActions from "@/components/niko-table/filters/TableColumnActions.vue"
+import TableColumnHideOptions from "@/components/niko-table/filters/TableColumnHideOptions.vue"
+import TableColumnSortOptions from "@/components/niko-table/filters/TableColumnSortOptions.vue"
+</script>
+
+<template>
+  <TableColumnActions :is-active="column.getIsSorted() !== false">
+    <TableColumnSortOptions :column="column" :with-separator="false" />
+    <TableColumnHideOptions :column="column" />
+  </TableColumnActions>
+</template>
+```
+
+#### Props
+
+| Name        | Type                           | Default            | Description                                                                                    |
+| ----------- | ------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `is-active` | `boolean`                      | `false`            | Colours the button and keeps it visible. Otherwise it shows on hover, on focus and while open. |
+| `label`     | `string`                       | `"Column Actions"` | Label at the top of the menu, also the button's screen reader text.                            |
+| `align`     | `"start" \| "center" \| "end"` | `"end"`            | Alignment of the menu.                                                                         |
+| `class`     | `string`                       | -                  | Additional CSS classes for the button.                                                         |
+
+The default slot takes the `*Options` pieces. For a trigger of your own, put the same pieces in your own `DropdownMenu`. Hover works inside an element with the class `group`, as the table's headers are.
+
+### TableColumnSortOptions / TableColumnSortMenu
+
+Core sorting pieces.
+
+- **`TableColumnSortOptions`:** sort items inside a dropdown menu. Hold <kbd>Shift</kbd> to add the column to the sort.
+- **`TableColumnSortMenu`:** a standalone sort button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnSortOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnSortMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnSortMenu from "@/components/niko-table/filters/TableColumnSortMenu.vue"
+import TableColumnSortOptions from "@/components/niko-table/filters/TableColumnSortOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnSortOptions :column="column" :table="table" />
+
+  <!-- Standalone button -->
+  <TableColumnSortMenu :column="column" :table="table" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default                       | Description                                        |
+| ---------------- | -------------------------------- | ----------------------------- | -------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -                             | Table column instance (required).                  |
+| `table`          | `DataTableInstance<TData>`       | -                             | Optional. Shows the position in a multi-sort.      |
+| `variant`        | `FilterVariant`                  | `meta.variant`, else `"text"` | Picks the sort icons and labels.                   |
+| `with-separator` | `boolean`                        | `true`                        | Options only. Show a separator before the options. |
+| `class`          | `string`                         | -                             | Menu only. Additional CSS classes.                 |
+
+The menu shows nothing on a column that cannot be sorted.
+
+### TableColumnHideOptions / TableColumnHideMenu
+
+Core hide-column pieces. Neither shows on a column with `enableHiding: false`.
+
+- **`TableColumnHideOptions`:** a hide item inside a dropdown menu.
+- **`TableColumnHideMenu`:** a standalone button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnHideOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnHideMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnHideMenu from "@/components/niko-table/filters/TableColumnHideMenu.vue"
+import TableColumnHideOptions from "@/components/niko-table/filters/TableColumnHideOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnHideOptions :column="column" />
+
+  <!-- Standalone button -->
+  <TableColumnHideMenu :column="column" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default | Description                                       |
+| ---------------- | -------------------------------- | ------- | ------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                 |
+| `with-separator` | `boolean`                        | `true`  | Options only. Show a separator before the option. |
+| `class`          | `string`                         | -       | Menu only. Additional CSS classes.                |
+
+### TableColumnPinOptions / TableColumnPinMenu
+
+Core column pinning pieces. Neither shows on a column with `enablePinning: false`.
+
+- **`TableColumnPinOptions`:** pin left, pin right and unpin items inside a dropdown menu.
+- **`TableColumnPinMenu`:** a standalone button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnPinOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnPinMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnPinMenu from "@/components/niko-table/filters/TableColumnPinMenu.vue"
+import TableColumnPinOptions from "@/components/niko-table/filters/TableColumnPinOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnPinOptions :column="column" />
+
+  <!-- Standalone button -->
+  <TableColumnPinMenu :column="column" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default | Description                                        |
+| ---------------- | -------------------------------- | ------- | -------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                  |
+| `with-separator` | `boolean`                        | `true`  | Options only. Show a separator before the options. |
+| `class`          | `string`                         | -       | Menu only. Additional CSS classes.                 |
+
+### TableColumnGroupOptions / TableColumnGroupMenu
+
+Core grouping pieces. Neither shows on a column that cannot be grouped.
+
+- **`TableColumnGroupOptions`:** a "Group by" or "Stop grouping by" item inside a dropdown menu.
+- **`TableColumnGroupMenu`:** a standalone button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnGroupOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnGroupMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnGroupMenu from "@/components/niko-table/filters/TableColumnGroupMenu.vue"
+import TableColumnGroupOptions from "@/components/niko-table/filters/TableColumnGroupOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnGroupOptions :column="column" />
+
+  <!-- Standalone button -->
+  <TableColumnGroupMenu :column="column" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default | Description                                       |
+| ---------------- | -------------------------------- | ------- | ------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -       | Table column instance (required).                 |
+| `with-separator` | `boolean`                        | `true`  | Options only. Show a separator before the option. |
+| `class`          | `string`                         | -       | Menu only. Additional CSS classes.                |
+
+Each turns grouping on. To show the groups, nest `DataTableGroupedRows` in the body.
+
+### TableColumnFacetedFilterOptions / TableColumnFacetedFilterMenu
+
+Core faceted filters for column headers.
+
+- **`TableColumnFacetedFilterOptions`:** renders inside a dropdown.
+- **`TableColumnFacetedFilterMenu`:** a standalone popover, behind a funnel button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnFacetedFilterOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnFacetedFilterMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnFacetedFilterMenu from "@/components/niko-table/filters/TableColumnFacetedFilterMenu.vue"
+import TableColumnFacetedFilterOptions from "@/components/niko-table/filters/TableColumnFacetedFilterOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnFacetedFilterOptions :column="column" :table="table" />
+
+  <!-- Standalone popover -->
+  <TableColumnFacetedFilterMenu
+    :column="column"
+    :table="table"
+    :options="options"
+  />
+</template>
+```
+
+#### Props
+
+| Name                     | Type                             | Default                          | Description                                                                           |
+| ------------------------ | -------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------- |
+| `column`                 | `DataTableColumn<TData, TValue>` | -                                | Table column instance (required).                                                     |
+| `table`                  | `DataTableInstance<TData>`       | -                                | TanStack Table instance (required). The options and counts come from its rows.        |
+| `title`                  | `string`                         | the column's title               | Title shown in the menu.                                                              |
+| `options`                | `Option[]`                       | -                                | Your own options. Left out: `meta.options`, else the values in the rows.              |
+| `multiple`               | `boolean`                        | `true` (Options), `false` (Menu) | Allow multiple selection.                                                             |
+| `show-counts`            | `boolean`                        | `true`                           | Counts beside the options.                                                            |
+| `dynamic-counts`         | `boolean`                        | `true`                           | Counts follow the other filters.                                                      |
+| `limit-to-filtered-rows` | `boolean`                        | on for one pick                  | Show only options from filtered rows. Off with `multiple` and with `manualFiltering`. |
+| `with-separator`         | `boolean`                        | `true`                           | Options only. Show a separator before the options.                                    |
+
+- **`@value-change`** gives the picked values, or `undefined` when nothing is picked any more.
+- **With your own `options`,** the Menu leaves out the ones with a count of 0, unless they are picked.
+
+### TableColumnFilterTrigger
+
+The button that opens a column's filter popover. The header filters use it.
+
+- **Icon:** a funnel, or a crossed-out funnel when the column is filtered.
+- **Props:** `column`, plus anything a shadcn-vue `Button` takes.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnFilterTrigger.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import TableColumnFilterTrigger from "@/components/niko-table/filters/TableColumnFilterTrigger.vue"
+</script>
+
+<template>
+  <Popover>
+    <PopoverTrigger as-child>
+      <TableColumnFilterTrigger :column="column" />
+    </PopoverTrigger>
+    <PopoverContent>Your own filter</PopoverContent>
+  </Popover>
+</template>
+```
+
+#### Props
+
+| Name     | Type                             | Default | Description                                |
+| -------- | -------------------------------- | ------- | ------------------------------------------ |
+| `column` | `DataTableColumn<TData, TValue>` | -       | TanStack Table column instance (required). |
+| `class`  | `string`                         | -       | Additional CSS classes.                    |
+
+The default slot replaces the icon and its hidden text, "Filter column". Give your own icon a name for screen readers, with a `<span class="sr-only">`.
+
+### TableColumnSliderFilterOptions / TableColumnSliderFilterMenu
+
+The core slider filter for column headers. `TableColumnSliderFilterOptions` shows a range slider in a dropdown menu. `TableColumnSliderFilterMenu` is a standalone popover button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnSliderFilterOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnSliderFilterMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnSliderFilterMenu from "@/components/niko-table/filters/TableColumnSliderFilterMenu.vue"
+import TableColumnSliderFilterOptions from "@/components/niko-table/filters/TableColumnSliderFilterOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnSliderFilterOptions
+    :column="column"
+    :min="0"
+    :max="1000"
+    :step="10"
+  />
+
+  <!-- Standalone popover -->
+  <TableColumnSliderFilterMenu :column="column" unit="$" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default            | Description                                        |
+| ---------------- | -------------------------------- | ------------------ | -------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -                  | Table column instance (required).                  |
+| `title`          | `string`                         | the column's title | Title shown in the menu.                           |
+| `min`            | `number`                         | from the rows      | Lowest value. Give `max` too.                      |
+| `max`            | `number`                         | from the rows      | Highest value. Give `min` too.                     |
+| `step`           | `number`                         | fits the range     | Step increment.                                    |
+| `range`          | `[number, number]`               | `meta.range`       | Both ends in one array. Wins over `min` and `max`. |
+| `unit`           | `string`                         | `meta.unit`        | Unit label, such as `"$"`.                         |
+| `with-separator` | `boolean`                        | `true`             | Options only. Show a separator before the options. |
+
+`@value-change` gives the picked range, or `undefined` when it is cleared.
+
+### TableColumnDateFilterOptions / TableColumnDateFilterMenu
+
+The core date filter for column headers. `TableColumnDateFilterOptions` shows a calendar in a dropdown menu. `TableColumnDateFilterMenu` is a standalone popover button.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnDateFilterOptions.vue`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableColumnDateFilterMenu.vue`} external>Menu ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import TableColumnDateFilterMenu from "@/components/niko-table/filters/TableColumnDateFilterMenu.vue"
+import TableColumnDateFilterOptions from "@/components/niko-table/filters/TableColumnDateFilterOptions.vue"
+</script>
+
+<template>
+  <!-- Inside a dropdown menu -->
+  <TableColumnDateFilterOptions :column="column" />
+
+  <!-- Standalone popover, for one day -->
+  <TableColumnDateFilterMenu :column="column" :multiple="false" />
+</template>
+```
+
+#### Props
+
+| Name             | Type                             | Default            | Description                                        |
+| ---------------- | -------------------------------- | ------------------ | -------------------------------------------------- |
+| `column`         | `DataTableColumn<TData, TValue>` | -                  | Table column instance (required).                  |
+| `title`          | `string`                         | the column's title | Title shown in the menu.                           |
+| `multiple`       | `boolean`                        | `true`             | Pick a first and a last day.                       |
+| `with-separator` | `boolean`                        | `true`             | Options only. Show a separator before the options. |
+
+---
+
+## Drag-and-Drop Components
+
+In Vue, the pieces for dragging rows and columns read the table from `DataTableRoot`, so none of them takes a `table`. You nest a provider around the usual `DataTable`. Its header and body then draw rows and cells that can be dragged, also in a virtualized table. There is no draggable row, header or cell to place yourself.
+
+### TableRowDndProvider
+
+In Vue this is `DataTableRowDndProvider`. It lets people drag rows, puts your data in the new order, and tells you about the move.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/components/DataTableRowDndProvider.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { shallowRef } from "vue"
+import DataTableRowDndProvider from "@/components/niko-table/components/DataTableRowDndProvider.vue"
+import DataTableRowDragHandle from "@/components/niko-table/components/DataTableRowDragHandle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+
+const tasks = shallowRef<Task[]>(START)
+</script>
+
+<template>
+  <DataTableRoot :data="tasks" :columns="columns">
+    <template #drag-cell><DataTableRowDragHandle /></template>
+    <DataTableRowDndProvider
+      v-model="tasks"
+      @reorder="(rows, { activeId, overId }) => save(activeId, overId)"
+    >
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody />
+      </DataTable>
+    </DataTableRowDndProvider>
+  </DataTableRoot>
+</template>
+```
+
+#### Props
+
+| Name        | Type              | Description                                                                      |
+| ----------- | ----------------- | -------------------------------------------------------------------------------- |
+| `v-model`   | `TData[]`         | The same array as the root's `data` (required). A drop sets it to the new order. |
+| `modifiers` | dnd-kit modifiers | Where a row may move. Left out, up and down only.                                |
+
+`@reorder` gives the new array, and `{ activeId, overId }`: which row id took the place of which.
+
+Do not combine it with sorting: the table would put the rows back.
+
+### TableRowDragHandle
+
+In Vue this is `DataTableRowDragHandle`. A grip button that drags its row. Put it in a cell, as `#drag-cell` above. It finds its row by itself, so it takes no row id.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/components/DataTableRowDragHandle.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+#### Props
+
+| Name    | Type     | Description             |
+| ------- | -------- | ----------------------- |
+| `class` | `string` | Additional CSS classes. |
+
+The default slot takes your own icon. It throws outside a `DataTableRowDndProvider`.
+
+### TableColumnDndProvider
+
+In Vue this is `DataTableColumnDndProvider`. It lets people drag the headers, and writes the table's column order. While a header is dragged, its cells move along.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/components/DataTableColumnDndProvider.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import DataTableColumnDndProvider from "@/components/niko-table/components/DataTableColumnDndProvider.vue"
+
+const columnOrder = ref<string[]>([])
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-order="columnOrder"
+    :data="data"
+    :columns="columns"
+  >
+    <DataTableColumnDndProvider>
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody />
+      </DataTable>
+    </DataTableColumnDndProvider>
+  </DataTableRoot>
+</template>
+```
+
+#### Props
+
+| Name        | Type              | Description                                       |
+| ----------- | ----------------- | ------------------------------------------------- |
+| `modifiers` | dnd-kit modifiers | Where a header may move. Left out, sideways only. |
+
+- **The order** is the root's `v-model:column-order`. It may list only some columns, and you can leave it out.
+- **Pinned columns** stay where they are.
+
+### TableDndList / TableDndListItem / TableDndListHandle
+
+A list of your own whose rows can be dragged. The sort menu, the filter menu and `TableViewDndMenu` are built with it. It needs no table.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableDndList.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import TableDndList from "@/components/niko-table/filters/TableDndList.vue"
+import TableDndListHandle from "@/components/niko-table/filters/TableDndListHandle.vue"
+import TableDndListItem from "@/components/niko-table/filters/TableDndListItem.vue"
+
+const items = ref([
+  { id: "a", name: "First" },
+  { id: "b", name: "Second" },
+])
+</script>
+
+<template>
+  <TableDndList v-model="items">
+    <TableDndListItem
+      v-for="(item, index) in items"
+      :key="item.id"
+      :row-id="item.id"
+      :index="index"
+    >
+      {{ item.name }}
+      <TableDndListHandle :aria-label="`Reorder ${item.name}`" />
+    </TableDndListItem>
+  </TableDndList>
+</template>
+```
+
+#### Props
+
+| Name                         | Type      | Description                                                  |
+| ---------------------------- | --------- | ------------------------------------------------------------ |
+| `TableDndList`: `v-model`    | `TItem[]` | The items (required). A drop sets it to the new order.       |
+| `TableDndListItem`: `row-id` | `string`  | Names the row in its list (required). The same as its `key`. |
+| `TableDndListItem`: `index`  | `number`  | Its place in the list, from 0 (required).                    |
+
+By keyboard: <kbd>Space</kbd> on a handle, the arrow keys, and <kbd>Space</kbd> again.
+
+---
+
+## In a DataTableRoot
+
+The controls below find the table by themselves. Adding one turns filtering on. They have the same props as the pieces above, with `accessor-key` in place of `column`.
+
+## DataTableSearchFilter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-search-filter" />
+
+```vue
+<DataTableSearchFilter v-model="search" placeholder="Search products..." />
+```
+
+It works without `v-model` too. With it, your ref and the table's search are always the same.
+
+| Prop                | What it does                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `debounce-ms`       | How long to wait after the last letter, in milliseconds (0). Letters show at once. |
+| `is-searching`      | Shows a spinner while results load.                                                |
+| `show-clear-button` | On by default.                                                                     |
+
+## Faceted filters
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter" />
+
+- **`DataTableFacetedFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnFacetedFilterMenu`** is a funnel button in the header.
+- **`DataTableColumnFacetedFilterOptions`** is the same list for `DataTableColumnActions`. It picks several values by default.
+
+All three take:
+
+| Prop                     | What it does                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `multiple`               | Pick several values.                                                                                                  |
+| `options`                | Your own options. Left out, they come from the rows.                                                                  |
+| `title`                  | Defaults to the column's title.                                                                                       |
+| `show-counts`            | On by default.                                                                                                        |
+| `dynamic-counts`         | Counts follow the other filters. On by default.                                                                       |
+| `limit-to-filtered-rows` | Only offer values that are left after the other filters. On for one pick, off for several and with `manualFiltering`. |
+
+`@value-change` gives the picked values, or `undefined` when nothing is picked any more.
+
+**Column settings.** Put these in the column's `meta`, and every filter follows them:
+
+- `options` with `label`, `value` and an optional `icon`.
+- `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
+- `formatOptionLabel` gives the label for a value from the rows.
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```vue
+<DataTableSliderFilter accessor-key="price" unit="$" />
+<DataTableSliderFilter accessor-key="rating" :min="1" :max="5" :step="0.5" />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessor-key`, shows how many rows match, and takes your own button in its `trigger` slot.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`@value-change`** gives `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```vue
+<DataTableDateFilter
+  accessor-key="releaseDate"
+  multiple
+  :options="[{ label: 'No date set', value: 'empty' }]"
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `:multiple="false"` there for one day. |
+| `title`    | Defaults to the column's title.                                                                               |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                             |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. Its slot puts your own pieces at the right end.
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-menu" />
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-inline-filter" />
+
+```vue
+<DataTableFilterMenu merge-strategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                                 | What it does                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v-model:filters`                    | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `auto-options`                       | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `include-columns`, `exclude-columns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limit-per-column`                   | At most this many values to pick from.                                                                                                     |
+| `limit-to-filtered-rows`             | Only offer values that are left after the other filters. On by default.                                                                    |
+| `show-counts`                        | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamic-counts`                     | Counts follow the other filters. On by default.                                                                                            |
+| `merge-strategy`                     | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/vue/niko-table/overview/composables#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
+
+## DataTableClearFilter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-clear-filter" />
+
+Clears the search, and puts the filters and the sort back to `initial-state`. It shows only when there is something to reset. Its text goes in the slot.
+
+- **Leave a part out** with `:enable-reset-column-filters="false"`, `:enable-reset-global-filter="false"` or `:enable-reset-sorting="false"`.
+- **`exclude-column-ids`** lists columns it never clears.
+- **Its style:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `:show-icon="false"`.
+
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/vue/examples/filter-prompt-table).
+
+```vue
+<DataTableFilterPrompt :models="models">
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: a new one starts over. See [the three kinds](/vue/niko-table/overview/lib#filter-prompt-models).
+- **`v-model:filters`** is for filters you hold yourself. The prompt then changes those, and leaves the table to you. `@update:filters` alone tells you what it changed.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. Its slot shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/vue/niko-table/overview/composables#usefilterpromptcontext).
+
+## With a table of your own
+
+Every `DataTable*` control has a `Table*` twin that takes the table, or a column of it, as a prop:
+
+| Piece                                           | Its twin in `DataTableRoot`                                                                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `TableSearchFilter`                             | [`DataTableSearchFilter`](#datatablesearchfilter)                                                    |
+| `TableFacetedFilter`, with `table` and `column` | [`DataTableFacetedFilter`](#faceted-filters)                                                         |
+| `TableSliderFilter`, with `column`              | [`DataTableSliderFilter`](#slider-filter)                                                            |
+| `TableDateFilter`, with `column`                | [`DataTableDateFilter`](#date-filter)                                                                |
+| `TableFilterMenu`, `TableInlineFilter`          | [`DataTableFilterMenu`, `DataTableInlineFilter`](#filter-rules)                                      |
+| `TableClearFilter`                              | [`DataTableClearFilter`](#datatableclearfilter)                                                      |
+| `TableFilterPrompt`                             | [`DataTableFilterPrompt`](#datatablefilterprompt)                                                    |
+| `TableSortMenu`                                 | [`DataTableSortMenu`](/vue/niko-table/overview/components#datatablesortmenu)                         |
+| `TableViewMenu`, `TableViewDndMenu`             | [`DataTableViewMenu`, `DataTableViewDndMenu`](/vue/niko-table/overview/components#datatableviewmenu) |
+| `TablePagination`                               | [`DataTablePagination`](/vue/niko-table/overview/components#datatablepagination)                     |
+| `TableExportButton`                             | [`DataTableExportButton`](/vue/niko-table/overview/components#datatableexportbutton)                 |
+
+The others take `table`.

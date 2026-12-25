@@ -50,9 +50,9 @@ const WAIT = 5_000
 const EXAMPLES = "/vue/examples/"
 const paths = [
   "/vue",
-  ...readdirSync("src/content/docs/vue/examples").map(
-    file => EXAMPLES + file.replace(".mdx", ""),
-  ),
+  ...readdirSync("src/content/docs/vue/examples")
+    .filter(file => file !== "index.mdx")
+    .map(file => EXAMPLES + file.replace(".mdx", "")),
 ]
 
 const VIEW = "/view/vue/"
@@ -160,8 +160,8 @@ const FEATURES = {
  * A stand-in for the browser's own AI, which needs a download first. The real
  * ones are gigabytes: `MODEL_HOSTS` must never be asked for one.
  */
-const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
-function fakeModel() {
+export const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
+export function fakeModel() {
   window.__modelStarts = 0
   const session = {
     clone: async () => session,
@@ -1004,8 +1004,12 @@ async function exerciseDrag(page, handles, order, axis = "y") {
       await byKeys(forth, "Space")
     },
   }
-  // Playwright's own clicks before this may have scrolled the list out of view.
-  await handles.first().scrollIntoViewIfNeeded()
+  // To the middle: near an edge of the window the page scrolls during a drag, as
+  // it should, and then the rows are not where these steps go.
+  await handles
+    .first()
+    .evaluate(el => el.scrollIntoView({ block: "center", inline: "nearest" }))
+  await page.waitForTimeout(100)
   for (const [how, drag] of Object.entries(drags)) {
     const [first, second, ...rest] = await order()
     await drag()

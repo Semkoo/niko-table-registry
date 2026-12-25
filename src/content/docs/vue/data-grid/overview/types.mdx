@@ -1,0 +1,110 @@
+---
+title: "Niko Grid Types for Vue"
+description: "The TypeScript types of Niko Grid for Vue: a cell and its status, a row, a position, the selection, columns, and the changes to save."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The types of a cell and a row are in `types/grid-cell`. The others are in the file named beside them. All paths start with `@/components/niko-table/grid/`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/types/grid-cell.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+## CellStatus
+
+```ts
+type CellStatus = "valid" | "invalid" | "empty"
+```
+
+## CellState
+
+A cell keeps the text and its value apart. A pasted text that does not fit stays in the cell, in red, so people can fix it.
+
+```ts
+interface CellState<T> {
+  raw: string // the text people typed or pasted
+  value: T | null // what it means, or null when it does not fit
+  status: CellStatus
+  error?: string // why it is wrong, shown in a tooltip
+}
+```
+
+## CellPosition
+
+A cell is named by its **row id** and **column id**, not by its place on screen. So the active cell and the selection stay right when rows are sorted, filtered or moved.
+
+```ts
+interface CellPosition {
+  rowId: string
+  columnId: string
+}
+```
+
+## CopiedRange
+
+The copied rectangle, which gets the dashed outline. It is kept by ids, with the ones at its edges.
+
+```ts
+interface CopiedRange {
+  rowIds: Set<string>
+  firstRowId: string
+  lastRowId: string
+  columnIds: Set<string>
+  firstColumnId: string
+  lastColumnId: string
+}
+```
+
+## SelectionBounds
+
+The selected rectangle, edges included. These are places **as shown**, after filters and sorting.
+
+```ts
+interface SelectionBounds {
+  minRow: number
+  maxRow: number
+  minColIndex: number
+  maxColIndex: number
+}
+```
+
+## GridRow
+
+An id, and a cell for each column. A cell you leave out is empty.
+
+```ts
+interface GridRow {
+  id: string
+  [columnId: string]: CellState<string> | string
+}
+```
+
+## Helpers
+
+| Helper           | What it does                            |
+| ---------------- | --------------------------------------- |
+| `emptyCell<T>()` | A blank cell, with the status `"empty"` |
+| `isCellInBounds` | Whether a cell is in the selection      |
+
+See [Library](/vue/data-grid/overview/lib#cell-and-row-helpers) for the others.
+
+## Related types elsewhere
+
+| File                        | Types                                                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `lib/use-data-grid`         | `UseDataGridOptions`, `DataGridState`, `GridCommit`                                                         |
+| `lib/use-grid-cell`         | `ResolveCell`, which is `(columnId, raw) => CellState<string>`, and `GridCellContext`                       |
+| `lib/use-grid-columns`      | `GridColumnSpec`, which is `{ id, label, type, width, options }`, `UseGridColumnsOptions` and `GridColumns` |
+| `lib/use-data-grid-columns` | `GridColumnTypeOption`, which is `{ value, label, options }`                                                |
+| `lib/use-grid-changes`      | `GridChangeSet` and `GridReconcileResult` (what to save, and how it went), `GridChanges`                    |
+| `lib/use-data-grid-context` | `DataGridContext`, `GridFeatures`                                                                           |
+| `cells/grid-option`         | `GridOption`, which is `{ label, value }`                                                                   |
+
+For the types of the table, see [Niko Table Types](/vue/niko-table/overview/types).
