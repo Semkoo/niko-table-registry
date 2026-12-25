@@ -24,6 +24,7 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
+| `data-table-export-button`         | Download the rows as a CSV file.                                      |
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
@@ -280,6 +281,31 @@ Resets the search, the filters and the sort. Its text goes in the slot.
 ```
 
 It hides itself at 0. See the [row selection example](/vue/examples/row-selection-table).
+
+## DataTableExportButton
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-export-button" />
+
+Downloads a CSV file with every row that passes the filters, on all pages, in sort order. It has the columns on screen, and leaves out hidden columns and columns with no value, such as checkboxes. Its text goes in the slot.
+
+```vue
+<DataTableExportButton filename="users" :exclude-columns="['notes']">
+  Download
+</DataTableExportButton>
+```
+
+| Prop                | What it does                                                 |
+| ------------------- | ------------------------------------------------------------ |
+| `filename`          | The file's name, without `.csv` (`table`).                   |
+| `only-selected`     | Only the selected rows.                                      |
+| `exclude-columns`   | Ids of columns to leave out.                                 |
+| `use-header-labels` | Names the columns by their `meta.label`, not by their id.    |
+| `variant`, `size`   | As on a `Button`. `"outline"` and `"sm"`, if you leave them. |
+| `show-icon`         | On by default.                                               |
+
+**From your own code**, call `exportTableToCSV(table, options)` from `lib/export-csv`. It takes the first four, in camel case.
+
+A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
 
 ## useDataTable
 

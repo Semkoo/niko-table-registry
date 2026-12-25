@@ -149,6 +149,16 @@
       ]
     },
     {
+      "name": "data-table-export-button",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "files": [
+        "components/DataTableExportButton.vue",
+        "filters/TableExportButton.vue",
+        "lib/export-csv.ts"
+      ]
+    },
+    {
       "name": "data-table-selection-bar",
       "title": "Data Table Selection Bar",
       "description": "Says how many rows are selected, with a Clear button and room for your actions.",

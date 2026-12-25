@@ -10,6 +10,7 @@ import DataTableEmptyFilteredMessage from "@/components/niko-table/components/Da
 import DataTableEmptyIcon from "@/components/niko-table/components/DataTableEmptyIcon.vue"
 import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
 import DataTableEmptyTitle from "@/components/niko-table/components/DataTableEmptyTitle.vue"
+import DataTableExportButton from "@/components/niko-table/components/DataTableExportButton.vue"
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
 import DataTableSelectionBar from "@/components/niko-table/components/DataTableSelectionBar.vue"
@@ -164,6 +165,9 @@ function deleteSelected() {
       :selected-count="selectedCount"
       @clear="rowSelection = {}"
     >
+      <DataTableExportButton filename="selected-customers" only-selected>
+        Export Selected
+      </DataTableExportButton>
       <Button size="sm" variant="destructive" @click="deleteSelected">
         <Trash2 class="mr-2 h-4 w-4" />
         Delete Selected

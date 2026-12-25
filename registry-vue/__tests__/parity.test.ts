@@ -30,7 +30,6 @@ const NOT_YET = {
     "data-table-column-sizing-persistence",
     "data-table-column-slider-filter",
     "data-table-date-filter",
-    "data-table-export-button",
     "data-table-filter-menu",
     "data-table-filter-prompt",
     "data-table-filter-prompt-web-llm",

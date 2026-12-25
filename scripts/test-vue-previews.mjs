@@ -7,7 +7,8 @@
  * - the table shows rows in the server's HTML, and becomes interactive;
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
- * - search, sort, paging, a filter and row selection do what they say;
+ * - search, sort, paging, a filter, row selection and the CSV file do what they
+ *   say;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -18,6 +19,7 @@
  */
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
+import { readFile } from "node:fs/promises"
 import { chromium } from "playwright"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
 import {
@@ -49,7 +51,7 @@ const FEATURES = {
   simple: [],
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
-  "row-selection": ["paging", "sort", "search", "selection"],
+  "row-selection": ["paging", "sort", "search", "selection", "export"],
   faceted: ["paging", "sort", "search", "facet"],
 }
 
@@ -189,6 +191,12 @@ async function exerciseFeatures(page, root, features, script) {
     if ((await boxes.first().getAttribute("aria-checked")) !== "true")
       await boxes.first().press("Space")
     await root.getByText(/1\s*row selected/).waitFor({ timeout: WAIT })
+    if (features.includes("export")) {
+      const file = page.waitForEvent("download", { timeout: WAIT })
+      await root.getByRole("button", { name: "Export Selected" }).click()
+      const csv = await readFile(await (await file).path(), "utf8")
+      assert.equal(csv.split("\n").length, 2, "the heading and one row")
+    }
     await root.getByRole("button", { name: "Delete Selected" }).click()
     await root.getByText(/row selected/).waitFor({ state: "detached" })
   }

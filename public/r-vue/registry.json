@@ -502,6 +502,34 @@
       ]
     },
     {
+      "name": "data-table-export-button",
+      "type": "registry:block",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/export-csv.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-selection-bar",
       "type": "registry:block",
       "title": "Data Table Selection Bar",
