@@ -490,3 +490,10 @@ html[data-base="ui-sdk"] [data-bases]:not([data-bases~="ui-sdk"]) {
   min-width: 0;
   white-space: normal;
 }
+
+/* The header's links stay on one line beside the framework switch. */
+@media (min-width: 72rem) and (max-width: 85rem) {
+  header site-search button {
+    width: 13rem;
+  }
+}

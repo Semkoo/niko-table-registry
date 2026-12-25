@@ -1,5 +1,5 @@
 import type { StarlightRouteData } from "@astrojs/starlight/route-data"
-import { isVuePage } from "@/data/frameworks"
+import { frameworkOf, type Framework } from "@/data/frameworks"
 import { pagePath } from "@/lib/page-path"
 
 type SidebarEntry = StarlightRouteData["sidebar"][number]
@@ -16,8 +16,11 @@ const groupPages: Record<string, Crumb> = {
   },
 }
 
-const DOCS: Crumb = { label: "Docs", href: "/getting-started/introduction" }
-const VUE_DOCS: Crumb = { label: "Vue", href: "/vue" }
+const HOMES: Record<Framework, Crumb> = {
+  react: { label: "Docs", href: "/getting-started/introduction" },
+  vue: { label: "Vue", href: "/vue" },
+  svelte: { label: "Svelte", href: "/svelte" },
+}
 
 function holdsCurrent(entry: SidebarEntry): boolean {
   return entry.type === "link"
@@ -80,14 +83,15 @@ export function getBreadcrumbs(
         return [...trail, landing ?? { label: group.label, href }]
       }, [])
 
+  const home = HOMES[frameworkOf(path)]
   // Drop sections that point at this page or just repeat its title.
   return [
-    isVuePage(path) ? VUE_DOCS : DOCS,
+    home,
     ...sections.filter(
       crumb =>
         crumb.href !== path &&
         crumb.label !== title &&
-        crumb.href !== VUE_DOCS.href,
+        (home === HOMES.react || crumb.href !== home.href),
     ),
   ]
 }

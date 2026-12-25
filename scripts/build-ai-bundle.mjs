@@ -52,7 +52,7 @@ const SKIP_DOCS = [
   /\/introduction$/, // marketing prose
   /^getting-started\/skills$/,
   /^getting-started\/manual-install/, // whole source files
-  /^vue(\/|$)/, // answers are React
+  /^(vue|svelte)(\/|$)/, // answers are React
   /^niko-table\/overview\/(lib|hooks)$/, // internals, not what users ask about
 ]
 

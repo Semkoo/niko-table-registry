@@ -11,7 +11,7 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 - `pnpm dev` — Start dev server (http://localhost:4321)
 - `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `vue-tsc -p tsconfig.vue.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
 - `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree, and `scripts/build-artifact-skill.mjs` writes the components the `niko-table-artifacts` skill ships
-- `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`)
+- `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`, `svelte`)
 - `pnpm lint` — ESLint with auto-fix
 - `pnpm format` — Prettier formatting
 
@@ -64,8 +64,16 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - **`registry.vue.json` lists files only.** `scripts/build-vue-registry.mjs` works out the dependencies.
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
-- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files are Vue only and React only; a file in neither list runs both. Put a new framework-only folder or script in its list.
+- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
 - A new Vue page goes in `src/data/sidebar.ts` and, when React has the same page, in `src/data/frameworks.ts`.
+
+## Svelte (Experimental)
+
+`src/registry/svelte/` holds a Svelte 5 version for shadcn-svelte, laid out as the Vue one: items in `registry.svelte.json`, tests in `registry-svelte/__tests__/`, output in `public/r-svelte`, docs in `src/content/docs/svelte/`. It is outside the four-tree rule too, and `src/previews/svelte/ui/**` is read-only.
+
+- **What it still lacks** is in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts`. The list only shrinks.
+- **A new Svelte page** goes in `src/data/sidebar.ts` and in `sveltePages` in `src/data/frameworks.ts`, and its demo in `FEATURES` in `scripts/test-svelte-previews.mjs`.
+- **Check** with `pnpm test:previews:svelte` (built site) and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
 
 ## Design Rules
 

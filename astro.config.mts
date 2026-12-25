@@ -1,12 +1,14 @@
 import { defineConfig, envField } from "astro/config"
 import starlight from "@astrojs/starlight"
 import react from "@astrojs/react"
+import svelte from "@astrojs/svelte"
 import vue from "@astrojs/vue"
 import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
+import { svelteTree } from "./scripts/vite-svelte-tree.mjs"
 import { vueTree } from "./scripts/vite-vue-tree.mjs"
 import { buildBundle } from "./scripts/build-ai-bundle.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
@@ -196,6 +198,8 @@ export default defineConfig({
     react(),
     // The live previews on the Vue pages.
     vue(),
+    // And on the Svelte pages.
+    svelte(),
     cleanUrls(),
     // Replaces Starlight's built-in sitemap so the noindex /view/ preview
     // frames stay out of it.
@@ -214,6 +218,7 @@ export default defineConfig({
     plugins: [
       baseVariants({ repo: import.meta.dirname }),
       vueTree({ repo: import.meta.dirname }),
+      svelteTree(),
       tailwindcss(),
       {
         // `pnpm dev` has no build step, so serve the docs index /ask needs from source.

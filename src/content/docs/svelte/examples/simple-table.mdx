@@ -1,0 +1,53 @@
+---
+title: Simple Table for Svelte
+description: "The smallest shadcn-svelte data table on TanStack Table: columns and rows, with no pages or sorting. For short lists in Svelte and SvelteKit."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The smallest table: columns and rows, nothing else. Use it for short lists. The Svelte version is **experimental**.
+
+<SveltePreview demo="simple" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Format a cell
+
+Add a snippet to `DataTableRoot`, named after the column's id with `Cell` after it:
+
+```svelte
+<DataTableRoot {data} {columns}>
+  {#snippet statusCell({ row })}
+    <span class="font-medium">{row.original.status}</span>
+  {/snippet}
+  <!-- … -->
+</DataTableRoot>
+```
+
+`row.original` is your row, with its own type. `statusHeader` draws that column's header the same way.
+
+A dot in the key becomes `_`: `user.city` is `user_cityCell`. For an id a snippet cannot have, such as `first-name`, give the column its own `id`, such as `firstName`.
+
+## Loading and empty states
+
+Put a piece for each in the body. It shows only when it is its turn:
+
+```svelte
+<DataTableBody>
+  <DataTableSkeleton />
+  <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+</DataTableBody>
+```
+
+- **Loading:** `DataTableSkeleton` shows while `DataTableRoot` has `isLoading`.
+- **Empty:** `DataTableEmptyBody` shows when there are no rows.
+
+## Next steps
+
+- [Basic Table](/svelte/examples/basic-table) adds sorting and pages.
+- [How it works](/svelte#how-it-works)
