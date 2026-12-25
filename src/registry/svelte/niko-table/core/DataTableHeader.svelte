@@ -9,6 +9,7 @@
   import { cn } from "#lib/utils.js"
   import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.svelte"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.svelte"
 
   let {
     class: className,
@@ -54,11 +55,18 @@
             colspan={header.colSpan > 1 ? header.colSpan : undefined}
             data-col-id={header.column.id}
             style={boxOf(header.column.id)?.headerStyle}
+            class={context.layout.isResizable ? "relative truncate" : undefined}
           >
             {#if !header.isPlaceholder}
               <DataTableColumnHeaderRoot column={header.column}>
                 <FlexRender {header} />
               </DataTableColumnHeaderRoot>
+              {#if context.layout.isResizable && header.column.getCanResize()}
+                <DataTableColumnResizeHandle
+                  {header}
+                  isFlex={boxOf(header.column.id)?.isFlex}
+                />
+              {/if}
             {/if}
           </TableHead>
         {/each}

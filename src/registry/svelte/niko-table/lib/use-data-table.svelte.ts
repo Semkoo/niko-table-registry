@@ -35,6 +35,11 @@ export interface DataTableContext<
   readonly layout: ColumnLayout
   /** The box the rows scroll in. `DataTable` sets it. */
   scrollContainer: HTMLElement | null
+  /**
+   * How far the edge of a column without a width of its own is dragged. The
+   * table itself tracks the others, in `columnResizing`.
+   */
+  flexResize: { columnId: string; offset: number } | undefined
   /** How to draw a group's row. The nested `DataTableGroupedRows` sets it. */
   groupedRows: GroupedRowsSetup<TData> | undefined
 }

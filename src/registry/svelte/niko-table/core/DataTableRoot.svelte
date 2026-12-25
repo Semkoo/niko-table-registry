@@ -62,6 +62,7 @@
     type DataTableColumnSnippets,
   } from "../lib/column-snippets.js"
   import {
+    DEFAULT_MIN_COLUMN_SIZE,
     FILTER_VARIANTS,
     SYSTEM_COLUMN_ID_LIST,
     SYSTEM_COLUMN_IDS,
@@ -227,6 +228,7 @@
   // drawn once while it is made.
   let scrollContainer = $state.raw<HTMLElement | null>(null)
   let groupedRows = $state.raw<GroupedRowsSetup<TData>>()
+  let flexResize = $state.raw<DataTableContext<TData>["flexResize"]>()
   const flashAndScroll = useFlashAndScroll(
     () => table,
     () => scrollContainer,
@@ -270,12 +272,18 @@
       get expandedRow() {
         return expandedRow
       },
-      layout: useColumnLayout(from),
+      layout: useColumnLayout(from, () => scrollContainer),
       get scrollContainer() {
         return scrollContainer
       },
       set scrollContainer(element) {
         scrollContainer = element
+      },
+      get flexResize() {
+        return flexResize
+      },
+      set flexResize(drag) {
+        flexResize = drag
       },
       get groupedRows() {
         return groupedRows
@@ -446,8 +454,21 @@
     // A copy, so `push` or `splice` on a `$state` array is a new array for the
     // table, which caches by identity.
     const rows = $derived([...(data ?? [])])
+    const enableColumnResizing = $derived(
+      config?.enableColumnResizing ??
+        options?.enableColumnResizing ??
+        found.enableColumnResizing ??
+        false,
+    )
+    // In the columns and not in `defaultColumn`: those are made once, with the
+    // default they had then.
+    const minSize = $derived(
+      enableColumnResizing
+        ? (options?.defaultColumn?.minSize ?? DEFAULT_MIN_COLUMN_SIZE)
+        : undefined,
+    )
     const preparedColumns = $derived(
-      (columns ?? []).map(column => prepareColumn(column)),
+      (columns ?? []).map(column => prepareColumn(column, minSize)),
     )
 
     const tableOptions = $derived.by(() => {
@@ -517,11 +538,7 @@
         enableMultiSort: set.enableMultiSort ?? own.enableMultiSort ?? true,
         enableGrouping,
         enableExpanding,
-        enableColumnResizing:
-          set.enableColumnResizing ??
-          own.enableColumnResizing ??
-          found.enableColumnResizing ??
-          false,
+        enableColumnResizing,
         // The columns move when the drag ends, not on every step of it.
         columnResizeMode: "onEnd",
         groupedColumnMode:
@@ -710,10 +727,15 @@
   /** The column with its snippets, and a range filter for numbers and dates. */
   function prepareColumn(
     from: DataTableColumnDef<TData>,
+    minSize: number | undefined,
   ): DataTableColumnDef<TData> {
     const column = withColumnSnippets(from, snippets)
+    if (minSize !== undefined) column.minSize ??= minSize
     if ("columns" in column && column.columns?.length) {
-      return { ...column, columns: column.columns.map(prepareColumn) }
+      return {
+        ...column,
+        columns: column.columns.map(child => prepareColumn(child, minSize)),
+      }
     }
     if (column.filterFn) return column
     switch (column.meta?.variant) {

@@ -82,6 +82,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/core/DataTableColumnResizeHandle.svelte"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/core/DataTableEmptyBody.svelte"
         },
         {
@@ -122,6 +126,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/autosize-column.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/column-title.ts"
         },
         {
@@ -143,6 +151,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/filter-functions.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/flex-columns.ts"
         },
         {
           "type": "registry:component",
@@ -194,6 +206,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/use-header-min-widths.svelte.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/use-table-feature.svelte.ts"
         },
         {
@@ -239,6 +255,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/core/DataTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableColumnResizeLine.svelte"
         },
         {
           "type": "registry:component",
