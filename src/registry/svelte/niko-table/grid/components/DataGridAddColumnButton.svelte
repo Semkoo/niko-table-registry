@@ -4,11 +4,15 @@
    * your own text to replace "Add column".
    */
   import type { Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import Columns3 from "@lucide/svelte/icons/columns-3"
   import { Button } from "#lib/components/ui/button/index.js"
   import { useDataGridColumns } from "../lib/use-data-grid-columns.js"
 
-  let { children }: { children?: Snippet } = $props()
+  let {
+    class: className,
+    children,
+  }: { class?: ClassValue; children?: Snippet } = $props()
 
   const context = useDataGridColumns()
 </script>
@@ -16,6 +20,7 @@
 <Button
   type="button"
   variant="outline"
+  class={className}
   onclick={() => (context.renameTarget = context.columns.addColumn().id)}
 >
   <Columns3 />

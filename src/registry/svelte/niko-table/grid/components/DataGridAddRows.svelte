@@ -1,11 +1,16 @@
 <script lang="ts">
   /** Adds empty rows at the end. Nest your own text to replace "Add 5 rows". */
   import type { Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import Plus from "@lucide/svelte/icons/plus"
   import { Button } from "#lib/components/ui/button/index.js"
   import { useDataGridContext } from "../lib/use-data-grid-context.js"
 
-  let { count = 5, children }: { count?: number; children?: Snippet } = $props()
+  let {
+    class: className,
+    count = 5,
+    children,
+  }: { class?: ClassValue; count?: number; children?: Snippet } = $props()
 
   const context = useDataGridContext()
   const { grid } = context
@@ -21,6 +26,7 @@
 <Button
   type="button"
   variant="outline"
+  class={className}
   disabled={grid.rows.length >= grid.maxRows}
   onclick={add}
 >

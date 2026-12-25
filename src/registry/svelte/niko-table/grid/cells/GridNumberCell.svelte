@@ -3,10 +3,12 @@
    * `GridTextCell` for numbers: on the right, and with the number keys on a
    * phone. Your `resolveCell` says what a number is.
    */
+  import type { ClassValue } from "svelte/elements"
   import type { ResolveCell } from "../lib/use-grid-cell.js"
   import GridTextCell from "./GridTextCell.svelte"
 
   let props: {
+    class?: ClassValue
     /** Turns the typed text into a cell. */
     resolveCell: ResolveCell
     placeholder?: string

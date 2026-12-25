@@ -7,16 +7,28 @@ import { fireEvent, render, waitFor } from "@testing-library/svelte"
 import { createRawSnippet, type Component, type ComponentProps } from "svelte"
 import { expect, it } from "vitest"
 import Around from "./fixtures/Around.svelte"
+import AroundGrid from "./fixtures/AroundGrid.svelte"
+import { resolveCell } from "./grid/values"
 
-const files = import.meta.glob<{ default: Component<Record<string, unknown>> }>(
-  "../../src/registry/svelte/niko-table/{core,components,filters}/*.svelte",
-  { eager: true },
+type Files = Record<string, { default: Component<Record<string, unknown>> }>
+
+const byName = (files: Files) =>
+  Object.fromEntries(
+    Object.entries(files).map(([path, { default: Piece }]) => [
+      path.split("/").at(-1)!.replace(".svelte", ""),
+      Piece,
+    ]),
+  )
+const pieces = byName(
+  import.meta.glob(
+    "../../src/registry/svelte/niko-table/{core,components,filters}/*.svelte",
+    { eager: true },
+  ),
 )
-const pieces = Object.fromEntries(
-  Object.entries(files).map(([path, { default: Piece }]) => [
-    path.split("/").at(-1)!.replace(".svelte", ""),
-    Piece,
-  ]),
+const gridPieces = byName(
+  import.meta.glob("../../src/registry/svelte/niko-table/grid/**/*.svelte", {
+    eager: true,
+  }),
 )
 
 const NONE = [
@@ -115,6 +127,81 @@ it.each(Object.entries(pieces).filter(([name]) => !NONE.includes(name)))(
   },
 )
 
+const NONE_IN_GRID = [
+  // They draw only what you put in them.
+  "DataGridColumns",
+  "GridRowMenu",
+  // They turn something on, and draw nothing.
+  "DataGridClipboard",
+  "DataGridCrossHighlight",
+  "DataGridFillHandle",
+  "DataGridMove",
+  // It takes `class`, but its line is there only while someone drags.
+  "DataGridRowReorder",
+  // Other pieces draw them. You do not nest them.
+  "GridColumnRename",
+  "GridComboboxEditor",
+  "GridDateEditor",
+  "GridEditorTrigger",
+  "GridMarchingAnts",
+  "GridTextEditor",
+]
+
+const choice = { options: [], placeholder: "Pick" }
+const cell = (given = {}) => ({ at: "cell" as const, given })
+const GRID_NEEDS: Record<
+  string,
+  Partial<Omit<ComponentProps<typeof AroundGrid>, "Piece">>
+> = {
+  DataGridCell: { at: "itself" },
+  DataGridStatusBar: { given: { minCells: 1 } },
+  GridCellButton: cell(),
+  GridCellDisplay: cell(),
+  GridCheckboxCell: cell(),
+  GridColumnMenuOptions: { at: "menu" },
+  GridComboboxCell: cell(choice),
+  GridDateCell: cell(),
+  GridNumberCell: cell({ resolveCell }),
+  GridSelectCell: cell(choice),
+  GridTextCell: cell({ resolveCell }),
+}
+
+it.each(
+  Object.entries(gridPieces)
+    .filter(([name]) => !NONE_IN_GRID.includes(name))
+    .flatMap(([name, Piece]) => {
+      const { at = "grid", given } = GRID_NEEDS[name] ?? {}
+      const row = { name, Piece, at, given }
+      // While one edits, a cell draws another element.
+      return /^Grid(Text|Number|Select|Combobox|Date)Cell$/.test(name)
+        ? [
+            { ...row, title: name, isEditing: false },
+            { ...row, title: `${name}, editing`, isEditing: true },
+          ]
+        : [{ ...row, title: name, isEditing: false }]
+    }),
+)("$title", async ({ name, Piece, at, given, isEditing }) => {
+  render(AroundGrid, {
+    Piece,
+    at,
+    isEditing,
+    given: { ...given, class: "mine p-0" },
+  })
+  if (name === "DataGridStatusBar") {
+    const at = document.querySelector("[data-cell]")!
+    await fireEvent.mouseDown(at, { button: 0 })
+    await fireEvent.mouseUp(window)
+  }
+  await waitFor(() => {
+    const element = document.querySelector(".mine")
+    expect(element).not.toBeNull()
+    expect(element!.className).not.toMatch(/(^| )p[xy]?-[1-9]/)
+  })
+})
+
 it("names only pieces that exist", () => {
   expect([...NONE, ...Object.keys(NEEDS)].filter(n => !pieces[n])).toEqual([])
+  expect(
+    [...NONE_IN_GRID, ...Object.keys(GRID_NEEDS)].filter(n => !gridPieces[n]),
+  ).toEqual([])
 })
