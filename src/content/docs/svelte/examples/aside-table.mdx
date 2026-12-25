@@ -1,0 +1,83 @@
+---
+title: Aside Table for Svelte
+description: "Add side panels to a shadcn-svelte data table for filters or a row's details, built on TanStack Table. Live Svelte 5 example with code and bind:open."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Panels beside the table: filters on the left, a customer's details on the right. Press **Filters**, or click a row. The Svelte version is **experimental**.
+
+<SveltePreview demo="aside" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-aside.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card checkbox collapsible scroll-area" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Put a panel beside the table
+
+```svelte
+<DataTableAside bind:open side="left">
+  <DataTableAsideContent width="w-80" aria-label="Filters">
+    <DataTableAsideHeader>
+      <DataTableAsideTitle>Filters</DataTableAsideTitle>
+      <DataTableAsideClose />
+    </DataTableAsideHeader>
+    <!-- Anything you like -->
+  </DataTableAsideContent>
+</DataTableAside>
+```
+
+`side` is the side it slides in from. Where it sits is up to you: put it before or after `DataTable`, in a `flex` box.
+
+## A button somewhere else
+
+The button and its panel often sit apart. Give each its own `DataTableAside`, with the same `bind:open`:
+
+```svelte
+<DataTableToolbarSection>
+  <DataTableAside bind:open>
+    <DataTableAsideTrigger>
+      {#snippet child({ props })}
+        <Button {...props} type="button" variant="outline" size="sm">
+          Filters
+        </Button>
+      {/snippet}
+    </DataTableAsideTrigger>
+  </DataTableAside>
+</DataTableToolbarSection>
+```
+
+## Show the row someone clicks
+
+```svelte
+<script lang="ts">
+  let customer = $state.raw<Customer>()
+</script>
+
+<DataTable class="flex-1">
+  <DataTableHeader />
+  <DataTableBody onRowClick={(row: Customer) => (customer = row)} />
+</DataTable>
+<DataTableAside bind:open={() => !!customer, () => (customer = undefined)}>
+  <DataTableAsideContent aria-label="Customer">
+    {#if customer}
+      <DataTableAsideTitle>{customer.name}</DataTableAsideTitle>
+      <DataTableAsideClose />
+    {/if}
+  </DataTableAsideContent>
+</DataTableAside>
+```
+
+A keyboard cannot click a row. Add a button to each row too, as the **View** button above.
+
+## On a phone
+
+Two columns do not fit. The example puts them below each other with `flex-col sm:flex-row` on the box, and `width="w-full sm:w-64"` on the panel.
+
+## Next steps
+
+- [Every piece of the panel](/svelte/components#datatableaside)
+- [Row selection](/svelte/examples/row-selection-table)

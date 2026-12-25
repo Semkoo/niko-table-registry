@@ -1,0 +1,78 @@
+---
+title: Search Table for Svelte
+description: "A shadcn-svelte data table with a search box over every column, a loading skeleton and empty states, built on TanStack Table. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+One box that searches every column, with loading and empty states. The Svelte version is **experimental**.
+
+<SveltePreview demo="search" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json button card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Search on your server
+
+Bind the search, tell the root that your server does the filtering, and wait a moment after the last letter:
+
+```svelte
+<script lang="ts">
+  let search = $state("")
+  let customers = $state.raw<Customer[]>([])
+  let isSearching = $state(false)
+  let failed = $state(false)
+
+  async function load(text: string, signal: AbortSignal) {
+    isSearching = true
+    failed = false
+    try {
+      const response = await fetch(
+        `/api/customers?search=${encodeURIComponent(text)}`,
+        { signal },
+      )
+      if (!response.ok) throw new Error(response.statusText)
+      customers = await response.json()
+    } catch {
+      if (signal.aborted) return
+      failed = true
+      customers = []
+    }
+    isSearching = false
+  }
+
+  $effect(() => {
+    // Stops this request when a newer one starts.
+    const request = new AbortController()
+    load(search, request.signal)
+    return () => request.abort()
+  })
+</script>
+
+<DataTableRoot
+  data={customers}
+  {columns}
+  config={{ manualFiltering: true }}
+>
+  <DataTableSearchFilter bind:value={search} debounceMs={300} {isSearching} />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+`failed` is for a message to your users. See [loading and empty states](/svelte/components#loading-and-empty-states).
+
+## Leave a column out
+
+Set `enableGlobalFilter: false` on it.
+
+## Next steps
+
+- [Faceted Filter](/svelte/examples/faceted-filter-table) adds filters per column.
+- [The search box](/svelte/components#datatablesearchfilter): every prop.

@@ -59,7 +59,6 @@ const NOT_YET = {
     "/examples/advanced-inline-table",
     "/examples/advanced-nuqs-table",
     "/examples/advanced-table",
-    "/examples/aside-table",
     "/examples/basic-grid",
     "/examples/cell-types-grid",
     "/examples/column-dnd-table",
@@ -69,7 +68,6 @@ const NOT_YET = {
     "/examples/drizzle-orm",
     "/examples/drizzle-orm-nuqs",
     "/examples/dynamic-columns-grid",
-    "/examples/faceted-filter-table",
     "/examples/filter-prompt-table",
     "/examples/grouping-table",
     "/examples/infinite-scroll-table",
@@ -79,8 +77,6 @@ const NOT_YET = {
     "/examples/row-context-menu-table",
     "/examples/row-dnd-table",
     "/examples/row-expansion-table",
-    "/examples/row-selection-table",
-    "/examples/search-table",
     "/examples/server-side-grid",
     "/examples/server-side-nuqs-table",
     "/examples/server-side-table",
@@ -88,8 +84,6 @@ const NOT_YET = {
     "/examples/validation-grid",
     "/examples/virtualization-table",
     "/getting-started/manual-installation",
-    "/niko-table/overview/components",
-    "/niko-table/overview/hooks",
   ],
 }
 

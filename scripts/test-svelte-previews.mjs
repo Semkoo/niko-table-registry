@@ -48,6 +48,10 @@ const paths = [
 const FEATURES = {
   simple: [],
   basic: ["paging", "sort"],
+  search: ["paging", "sort", "search"],
+  "row-selection": ["paging", "sort", "search", "selection", "export"],
+  faceted: ["paging", "sort", "search", "facet"],
+  aside: ["paging", "sort", "search", "aside"],
 }
 
 /** Words that only this framework's table, or its runtime, has in its code. */

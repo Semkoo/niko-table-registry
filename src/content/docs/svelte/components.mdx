@@ -46,7 +46,7 @@ Holds the table. Everything else goes inside it.
 
 | Prop                 | Type                                               | What it does                                                                                                       |
 | -------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `data`               | `TData[]`                                          | The rows.                                                                                                          |
+| `data`               | `TData[]`                                          | The rows. See [Change your data](/svelte#change-your-data).                                                        |
 | `columns`            | `DataTableColumns<TData>`                          | TanStack column definitions.                                                                                       |
 | `isLoading`          | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                  |
 | `getRowId`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                                                            |
@@ -439,6 +439,8 @@ All three take:
 - `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
 - `formatOptionLabel` gives the label for a value from the rows.
 
+See the [faceted filter example](/svelte/examples/faceted-filter-table).
+
 ## DataTableClearFilter
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-clear-filter.json" />
@@ -462,9 +464,9 @@ Clears the search, and puts the filters and the sort back to `initialState`. It 
 </DataTableSelectionBar>
 ```
 
-It hides itself at 0. Without `onClear`, it has no Clear button.
+It hides itself at 0. Without `onClear`, it has no Clear button. See the [row selection example](/svelte/examples/row-selection-table).
 
-**Select many rows with Shift.** Click one checkbox, hold <kbd>Shift</kbd> and click another, and every row between them is selected. The checkbox is yours, so tell it to with [`toggleRowSelection`](/svelte/api#usedatatable).
+**Select many rows with Shift.** Click one checkbox, hold <kbd>Shift</kbd> and click another, and every row between them is selected. The checkbox is yours, so let it [remember Shift](/svelte/examples/row-selection-table#select-a-range-with-shift).
 
 ## DataTableExportButton
 
@@ -495,7 +497,7 @@ A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-aside.json" />
 
-A panel beside the table, for filters or a row's details:
+A panel beside the table, for filters or a row's details. See the [aside example](/svelte/examples/aside-table).
 
 ```svelte
 <DataTableAside bind:open>

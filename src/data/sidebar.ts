@@ -301,6 +301,8 @@ export const sidebar = [
     items: [
       { label: "Introduction", slug: "svelte" },
       { label: "Installation", slug: "svelte/installation" },
+      { label: "Components", slug: "svelte/components" },
+      { label: "Functions and Types", slug: "svelte/api" },
     ],
   },
   {
@@ -308,6 +310,10 @@ export const sidebar = [
     items: [
       { label: "Simple Table", slug: "svelte/examples/simple-table" },
       { label: "Basic Table", slug: "svelte/examples/basic-table" },
+      { label: "Search Table", slug: "svelte/examples/search-table" },
+      { label: "Row Selection", slug: "svelte/examples/row-selection-table" },
+      { label: "Faceted Filter", slug: "svelte/examples/faceted-filter-table" },
+      { label: "Aside Table", slug: "svelte/examples/aside-table" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

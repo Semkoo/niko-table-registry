@@ -55,8 +55,14 @@ export const vuePages: Record<string, string> = {
 export const sveltePages: Record<string, string> = {
   [REACT_HOME]: SVELTE_HOME,
   "/getting-started/installation": "/svelte/installation",
+  "/niko-table/overview/components": "/svelte/components",
+  "/niko-table/overview/hooks": "/svelte/api",
   "/examples/simple-table": "/svelte/examples/simple-table",
   "/examples/basic-table": "/svelte/examples/basic-table",
+  "/examples/search-table": "/svelte/examples/search-table",
+  "/examples/row-selection-table": "/svelte/examples/row-selection-table",
+  "/examples/faceted-filter-table": "/svelte/examples/faceted-filter-table",
+  "/examples/aside-table": "/svelte/examples/aside-table",
 }
 
 /** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */
