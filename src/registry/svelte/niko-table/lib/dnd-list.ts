@@ -41,3 +41,16 @@ export const dndListPlugins: Plugins = defaults =>
         })
       : plugin,
   )
+
+/**
+ * Scrolls to the place of the dragged one, as far as needed. A menu or dialog
+ * lies over the page's header, so there the room that the page keeps free for it
+ * (`scroll-padding`) does not count: the page would jump to a row in full view.
+ */
+export function showPlace(place: Element) {
+  const { style } = document.documentElement
+  const { cssText } = style
+  if (place.closest("[role=dialog]")) style.scrollPadding = "0px"
+  place.scrollIntoView({ block: "nearest", inline: "nearest" })
+  style.cssText = cssText
+}

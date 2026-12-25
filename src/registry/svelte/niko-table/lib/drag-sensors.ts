@@ -7,6 +7,7 @@ import {
   type Draggable,
   type Droppable,
 } from "@dnd-kit/dom"
+import { showPlace } from "./dnd-list.js"
 
 const { Delay, Distance } = PointerActivationConstraints
 /**
@@ -85,7 +86,7 @@ export function sensorsWithKeys({
     private show(place: HTMLElement) {
       const { dragOperation, monitor } = this.manager
       place.style.scrollMargin = getMargins()
-      place.scrollIntoView({ block: "nearest", inline: "nearest" })
+      showPlace(place)
       // The browser takes the focus off an element that moves in the page.
       const { handle } = dragOperation.source ?? {}
       if (handle instanceof HTMLElement) handle.focus({ preventScroll: true })
