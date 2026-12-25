@@ -1222,6 +1222,78 @@
           "target": "niko-table/lib/use-row-virtualizer.svelte.ts"
         }
       ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "progress"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableFilterPrompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPrompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptInput.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptSetup.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptStatus.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-models.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-filter-prompt.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "dependencies": [
+        "@mlc-ai/web-llm"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-filter-prompt.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.worker.ts"
+        }
+      ]
     }
   ]
 }
