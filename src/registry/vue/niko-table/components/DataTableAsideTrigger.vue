@@ -12,7 +12,7 @@ defineProps<{
   /** Makes your own button the trigger. */
   asChild?: boolean
 }>()
-const { open, setOpen } = useDataTableAside()
+const { open } = useDataTableAside()
 </script>
 
 <template>
@@ -22,7 +22,7 @@ const { open, setOpen } = useDataTableAside()
     data-slot="aside-trigger"
     type="button"
     :aria-expanded="open"
-    @click="setOpen(!open)"
+    @click="open = !open"
   >
     <slot />
   </Primitive>

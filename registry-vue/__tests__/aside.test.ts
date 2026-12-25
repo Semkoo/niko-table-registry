@@ -68,7 +68,7 @@ it("opens and closes by itself, by keyboard too", async () => {
 
 it("starts open, on the left", () => {
   mountTemplate(
-    `<DataTableAside default-open side="left">${PANEL}</DataTableAside>`,
+    `<DataTableAside open side="left">${PANEL}</DataTableAside>`,
     undefined,
     pieces,
   )
@@ -100,7 +100,7 @@ it("shares a v-model between a trigger and a panel that sit apart", async () => 
 
 it("follows a parent that says no", async () => {
   mountTemplate(
-    `<DataTableAside :open="true">${PANEL}</DataTableAside>`,
+    `<DataTableAside :open="true" @update:open="() => {}">${PANEL}</DataTableAside>`,
     undefined,
     pieces,
   )

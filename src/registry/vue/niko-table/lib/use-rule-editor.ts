@@ -135,7 +135,7 @@ export function provideRuleEditor<TData extends RowData>(
     splitPicks?: boolean
   },
 ) {
-  const [stored, setRules] = useFilterRules(
+  const stored = useFilterRules(
     () => props.table,
     () => props.filters,
     emit,
@@ -143,7 +143,7 @@ export function provideRuleEditor<TData extends RowData>(
   const rules = computed({
     get: () =>
       splitPicks ? expandMergedEqualityFilters(stored.value) : stored.value,
-    set: setRules,
+    set: next => (stored.value = next),
   })
   const columns = computed(() =>
     props.table.getAllLeafColumns().filter(column => column.getCanFilter()),

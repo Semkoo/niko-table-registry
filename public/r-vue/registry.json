@@ -725,9 +725,7 @@
         "@lucide/vue",
         "reka-ui"
       ],
-      "registryDependencies": [
-        "https://niko-table.com/r-vue/data-table-core.json"
-      ],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/niko-table/components/DataTableAside.vue",

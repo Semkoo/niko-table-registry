@@ -7,41 +7,41 @@
  * <DataTableFacetedFilter accessor-key="category" />
  * <DataTableFacetedFilter accessor-key="brand" title="Brand" multiple />
  */
-import { computed } from "vue"
 import TableFacetedFilter from "../filters/TableFacetedFilter.vue"
 import { useTableColumn } from "../lib/use-table-column"
-import type { FacetedFilterProps } from "../types"
+import type { FacetedFilterEmits, FacetedFilterProps } from "../types"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
 
-const props = withDefaults(
-  defineProps<
-    FacetedFilterProps & {
-      /** The column to filter: its `accessorKey` or `id`. */
-      accessorKey: string
-    }
-  >(),
-  {
-    showCounts: undefined,
-    dynamicCounts: undefined,
-    limitToFilteredRows: undefined,
-  },
-)
+// The defaults keep these unset when left out: Vue makes them `false`.
+const {
+  accessorKey,
+  showCounts = undefined,
+  dynamicCounts = undefined,
+  limitToFilteredRows = undefined,
+  ...filterProps
+} = defineProps<
+  FacetedFilterProps & {
+    /** The column to filter: its `accessorKey` or `id`. */
+    accessorKey: string
+  }
+>()
 
-const { table, column } = useTableColumn(() => props.accessorKey)
-const filterProps = computed(() => {
-  const rest: FacetedFilterProps & { accessorKey?: string } = { ...props }
-  delete rest.accessorKey
-  return rest
-})
+const emit = defineEmits<FacetedFilterEmits>()
+
+const { table, column } = useTableColumn(() => accessorKey)
 </script>
 
 <template>
   <TableFacetedFilter
     v-if="column"
     v-bind="filterProps"
+    :show-counts="showCounts"
+    :dynamic-counts="dynamicCounts"
+    :limit-to-filtered-rows="limitToFilteredRows"
     :column="column"
     :table="table"
+    @value-change="emit('valueChange', $event)"
   >
     <template v-if="$slots.trigger" #trigger><slot name="trigger" /></template>
   </TableFacetedFilter>

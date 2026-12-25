@@ -8,11 +8,11 @@ import { FILTER_OPERATORS, FILTER_VARIANTS, JOIN_OPERATORS } from "./constants"
 export function useTableFacetedFilter<TData extends RowData, TValue>({
   column,
   multiple,
-  onValueChange,
+  onChange,
 }: {
   column: MaybeRefOrGetter<DataTableColumn<TData, TValue>>
   multiple?: MaybeRefOrGetter<boolean | undefined>
-  onValueChange?: (value: string[] | undefined) => void
+  onChange?: (value: string[] | undefined) => void
 }) {
   const filterValue = computed(() => toValue(column).getFilterValue())
   const hasFilter = computed(() => filterValue.value != null)
@@ -43,10 +43,11 @@ export function useTableFacetedFilter<TData extends RowData, TValue>({
     } satisfies ExtendedColumnFilter<TData>
     const isEmpty = values.length === 0
     target.setFilterValue(isEmpty ? undefined : filter)
-    onValueChange?.(isEmpty ? undefined : values)
+    onChange?.(isEmpty ? undefined : values)
   }
 
-  function onItemSelect({ value }: Option) {
+  /** Picks an option, or drops it. */
+  function toggle({ value }: Option) {
     const selected = selectedValues.value
     const others = toValue(multiple)
       ? [...selected].filter(other => other !== value)
@@ -54,5 +55,5 @@ export function useTableFacetedFilter<TData extends RowData, TValue>({
     select(selected.has(value) ? others : [...others, value])
   }
 
-  return { selectedValues, hasFilter, onItemSelect, onReset: () => select([]) }
+  return { selectedValues, hasFilter, toggle, clear: () => select([]) }
 }

@@ -1,8 +1,8 @@
 import { inject, type InjectionKey, type Ref } from "vue"
 
 export interface DataTableAsideContext {
-  open: Readonly<Ref<boolean>>
-  setOpen: (open: boolean) => void
+  /** Set it to open or close the panel. */
+  open: Ref<boolean>
   side: Readonly<Ref<"left" | "right">>
 }
 
