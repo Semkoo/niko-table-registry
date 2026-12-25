@@ -1,0 +1,798 @@
+---
+title: Drizzle ORM for Svelte
+description: "Turn the filters, sort and pages of a shadcn-svelte data table into real SQL with Drizzle ORM and Postgres, in SvelteKit. Live Svelte example and code."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The [server-side table](/svelte/examples/server-side-table) sends one object to your API. This page answers it with [Drizzle ORM](https://orm.drizzle.team/) and Postgres, in SvelteKit. The Svelte version is **experimental**.
+
+<SveltePreview demo="drizzle-orm" />
+
+No database runs here: a small stand-in for Drizzle runs this page's `buildWhere` and `buildOrderBy` on 500 rows in your browser. **Generated SQL** shows what Postgres would get.
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzle-kit`:
+
+<CliCommandCode action="install" command="drizzle-orm pg" />
+
+<CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
+
+The code below is for SvelteKit 3. Any other server works too: only steps 6 and 8 are SvelteKit's.
+
+Everything from the database on is in `src/lib/server`. SvelteKit does not let a page in the browser import from there, so your database code stays on the server.
+
+<Aside type="caution" title="Using MySQL or SQLite?">
+
+MySQL and SQLite have no `ilike`. Use `like` and `notLike`. On MySQL, `like` ignores case only when the column's collation does (the default ones do).
+
+SQLite also needs to be told that `\` escapes. Use this in place of `like` (and `NOT LIKE` in place of `notLike`):
+
+```ts
+sql`${column} LIKE ${contains(value)} ESCAPE '\\'`
+```
+
+SQLite's `LIKE` ignores case only for A to Z: searching `æ` does not find `Æ`. Its ICU extension adds the rest.
+
+</Aside>
+
+## 1. The table in the database
+
+```ts title="src/lib/server/db/schema.ts"
+import {
+  boolean,
+  doublePrecision,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core"
+
+export const products = pgTable("products", {
+  id: text("id").primaryKey(),
+  /** Whose row it is. */
+  organizationId: text("organization_id").notNull(),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  brand: text("brand").notNull(),
+  // Not `integer`: a filter can ask for "more than 4.5", which it refuses.
+  price: doublePrecision("price").notNull(),
+  stock: doublePrecision("stock").notNull(),
+  rating: doublePrecision("rating").notNull(),
+  inStock: boolean("in_stock").notNull(),
+  releaseDate: timestamp("release_date").notNull(),
+})
+```
+
+```ts title="src/env.ts"
+import { defineEnvVars } from "@sveltejs/kit/env"
+
+export const variables = defineEnvVars({ DATABASE_URL: {} })
+```
+
+```ts title="src/lib/server/db/index.ts"
+import { drizzle } from "drizzle-orm/node-postgres"
+import { DATABASE_URL } from "$app/env/private"
+
+export const db = drizzle({
+  connection: {
+    connectionString: DATABASE_URL,
+    // Postgres stops a query that takes longer, in milliseconds.
+    statement_timeout: 5000,
+  },
+})
+```
+
+The database stops a query after 5 seconds, so that one request cannot keep it busy.
+
+In SvelteKit 2 there is no `env.ts`: import `DATABASE_URL` from `$env/static/private`.
+
+Then make the table in your database:
+
+```bash
+npx drizzle-kit push --dialect=postgresql --schema=./src/lib/server/db/schema.ts --url="$DATABASE_URL"
+```
+
+## 2. Which column is which
+
+The table's column ids, and the columns in the database. The rest of the code works with any table:
+
+```ts title="src/lib/server/products/column-map.ts"
+import type { AnyPgColumn } from "drizzle-orm/pg-core"
+import { products } from "../db/schema.js"
+
+/** The table's column ids to Drizzle's columns. */
+const columnMap: Record<string, AnyPgColumn> = {
+  name: products.name,
+  category: products.category,
+  brand: products.brand,
+  price: products.price,
+  stock: products.stock,
+  rating: products.rating,
+  inStock: products.inStock,
+  releaseDate: products.releaseDate,
+}
+
+export function findColumn(id: string): AnyPgColumn | undefined {
+  // `hasOwn`: every object has a `constructor`, and an id can come from a link.
+  return Object.hasOwn(columnMap, id) ? columnMap[id] : undefined
+}
+
+/** The text columns. The search box looks in these. */
+export const searchableColumns: AnyPgColumn[] = [
+  products.name,
+  products.category,
+  products.brand,
+]
+```
+
+## 3. The request
+
+The same as for any server, and the user's time zone:
+
+```ts title="src/lib/server/products/types.ts"
+import type { ColumnFiltersState, SortingState } from "@tanstack/svelte-table"
+
+export type ProductQuery = {
+  page: number
+  pageSize: number
+  sorting: SortingState
+  search:
+    | string
+    | {
+        filters: MenuFilter[]
+        joinOperator: "or" | "mixed"
+        search?: string // the search text next to the rules
+      }
+  columnFilters: ColumnFiltersState
+  /** The browser's IANA time zone: date filters match its calendar days. */
+  timeZone: string
+}
+
+/** A rule of the filter menu, as it arrives. */
+export type MenuFilter = {
+  id: string
+  operator: string
+  value: unknown
+  joinOperator?: "and" | "or"
+}
+```
+
+**Check a request before you use it.** Anyone can send one. This keeps the page size in bounds, takes at most 20 rules, and leaves out what does not fit:
+
+```ts title="src/lib/server/products/read-query.ts"
+import type { MenuFilter, ProductQuery } from "./types.js"
+
+/** More than anyone makes by hand. Each rule makes the query slower. */
+const MAX_RULES = 20
+const MAX_VALUES = 100
+const MAX_LETTERS = 200
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+const recordsIn = (value: unknown, max: number) =>
+  Array.isArray(value) ? value.filter(isRecord).slice(0, max) : []
+
+/** A whole number between `min` and `max`, whatever was sent. */
+const whole = (value: unknown, min: number, max: number) =>
+  typeof value === "number" && value > min
+    ? Math.min(Math.trunc(value), max)
+    : min
+
+/** Postgres refuses a text with a zero character in it. */
+const readText = (value: unknown) =>
+  typeof value === "string"
+    ? value.slice(0, MAX_LETTERS).replaceAll("\0", "")
+    : ""
+
+/** A text, a number, yes or no, or `null`. Nothing with parts of its own. */
+const readScalar = (value: unknown) =>
+  typeof value === "string"
+    ? readText(value)
+    : typeof value === "boolean" || Number.isFinite(value)
+      ? value
+      : null
+
+const readValue = (value: unknown) =>
+  Array.isArray(value)
+    ? value.slice(0, MAX_VALUES).map(readScalar)
+    : readScalar(value)
+
+const readRule = (rule: Record<string, unknown>): MenuFilter => ({
+  id: readText(rule.id),
+  operator: readText(rule.operator),
+  value: readValue(rule.value),
+  joinOperator: rule.joinOperator === "or" ? "or" : "and",
+})
+
+/** UTC when it is not a zone that this server knows. */
+function readTimeZone(value: unknown): string {
+  try {
+    const timeZone = readText(value) || "UTC"
+    new Intl.DateTimeFormat("en-US", { timeZone })
+    return timeZone
+  } catch {
+    return "UTC"
+  }
+}
+
+/** Anyone can send a request: takes what fits, and leaves out the rest. */
+export function readQuery(body: unknown): ProductQuery {
+  const query = isRecord(body) ? body : {}
+  const { search } = query
+  const columnFilters = recordsIn(query.columnFilters, MAX_RULES)
+  return {
+    page: whole(query.page, 0, 1_000_000),
+    pageSize: whole(query.pageSize, 1, 100),
+    sorting: recordsIn(query.sorting, MAX_RULES).map(({ id, desc }) => ({
+      id: readText(id),
+      desc: desc === true,
+    })),
+    search: isRecord(search)
+      ? {
+          filters: recordsIn(
+            search.filters,
+            MAX_RULES - columnFilters.length,
+          ).map(readRule),
+          joinOperator: search.joinOperator === "or" ? "or" : "mixed",
+          search: readText(search.search),
+        }
+      : readText(search),
+    columnFilters: columnFilters.map(({ id, value }) => ({
+      id: readText(id),
+      value: isRecord(value) ? readRule(value) : readValue(value),
+    })),
+    timeZone: readTimeZone(query.timeZone),
+  }
+}
+```
+
+## 4. Filters to `WHERE`
+
+`columnFilters` holds [plain values and rules](/svelte/examples/server-side-table#what-arrives-in-columnfilters). This file reads both:
+
+```ts title="src/lib/server/products/build-where.ts"
+import {
+  and,
+  asc,
+  between,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  notIlike,
+  notInArray,
+  or,
+  type SQL,
+} from "drizzle-orm"
+import type { AnyPgColumn } from "drizzle-orm/pg-core"
+import { products } from "../db/schema.js"
+import { findColumn, searchableColumns } from "./column-map.js"
+import type { MenuFilter, ProductQuery } from "./types.js"
+
+/** `ILIKE` and `""` are errors on a number. */
+function isText(column: AnyPgColumn): boolean {
+  return column.dataType.startsWith("string")
+}
+
+/**
+ * A value as its column holds it. `undefined` when the column cannot: Postgres
+ * would refuse the whole query, and anyone can edit a link.
+ */
+function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
+  if (value == null || typeof value === "object") return undefined
+  if (isText(column)) return String(value)
+  // Dates are compared by the day, in the two functions that know the zone.
+  if (column.dataType.includes("date")) return undefined
+  if (column.dataType.startsWith("boolean")) {
+    const text = String(value)
+    return text === "true" ? true : text === "false" ? false : undefined
+  }
+  const number =
+    value === "" || typeof value === "boolean" ? NaN : Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function toColumnValues(column: AnyPgColumn, values: unknown): unknown[] {
+  if (!Array.isArray(values)) return []
+  return values
+    .map(value => toColumnValue(column, value))
+    .filter(value => value !== undefined)
+}
+
+/** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
+function contains(text: unknown): string {
+  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
+}
+
+/** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */
+function hasValue(filter: MenuFilter): boolean {
+  if (filter.operator === "empty" || filter.operator === "not.empty")
+    return true
+  const values = Array.isArray(filter.value) ? filter.value : [filter.value]
+  return values.length > 0 && values.every(v => v !== "" && v != null)
+}
+
+/** Some 1,900 years, before and after 1970. */
+const MAX_TIME = 6e13
+
+/** A timestamp from the browser. `NaN` when it is not one a database takes. */
+function toTime(value: unknown): number {
+  const time = value == null || value === "" ? NaN : Number(value)
+  return Math.abs(time) <= MAX_TIME ? time : NaN
+}
+
+/** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
+function zoneOffset(time: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(time)
+  const part = (type: string) => Number(parts.find(p => p.type === type)?.value)
+  const clock = Date.UTC(
+    part("year"),
+    part("month") - 1,
+    part("day"),
+    part("hour"),
+    part("minute"),
+    part("second"),
+  )
+  return clock - Math.floor(time / 1000) * 1000
+}
+
+const DAY = 86_400_000
+
+/**
+ * The start of the calendar day `time` falls on in the user's `timeZone`,
+ * `days` days later. Calendar days, not 24 hours: a day is 23 or 25 hours when
+ * the clocks change.
+ */
+function startOfDay(time: number, timeZone: string, days = 0): Date {
+  const clock = new Date(time + zoneOffset(time, timeZone))
+  const midnight = Date.UTC(
+    clock.getUTCFullYear(),
+    clock.getUTCMonth(),
+    clock.getUTCDate() + days,
+  )
+  // With the clock of the day before, and of the day after. The first that is
+  // not still the day before: some clocks change at midnight itself.
+  const starts = [-DAY, DAY]
+    .map(near => midnight - zoneOffset(midnight + near, timeZone))
+    .sort((a, b) => a - b)
+  const start = starts.find(at => at + zoneOffset(at, timeZone) >= midnight)
+  return new Date(start ?? midnight)
+}
+
+/**
+ * A menu rule on a timestamp column. The menu sends millisecond timestamps
+ * as strings and, like the client, compares whole calendar days in the
+ * user's time zone.
+ */
+function menuDateFilterToSql(
+  column: AnyPgColumn,
+  filter: MenuFilter,
+  timeZone: string,
+): SQL | undefined {
+  // These need no date: a saved rule may carry an empty list.
+  if (filter.operator === "empty") return isNull(column)
+  if (filter.operator === "not.empty") return isNotNull(column)
+
+  const [from = NaN, to = from] = (
+    Array.isArray(filter.value) ? filter.value : [filter.value]
+  ).map(toTime)
+  if (isNaN(from) || isNaN(to)) return undefined
+  const first = startOfDay(from, timeZone)
+  const afterFirst = startOfDay(from, timeZone, 1)
+  const afterLast = startOfDay(to, timeZone, 1)
+
+  switch (filter.operator) {
+    case "eq":
+      return and(gte(column, first), lt(column, afterFirst))
+    case "neq":
+      return or(lt(column, first), gte(column, afterFirst))
+    case "gt":
+      return gte(column, afterFirst)
+    case "gte":
+      return gte(column, first)
+    case "lt":
+      return lt(column, first)
+    case "lte":
+      return lt(column, afterFirst)
+    case "between":
+      return and(gte(column, first), lt(column, afterLast))
+    default:
+      return undefined
+  }
+}
+
+/** One advanced-filter-menu rule → SQL condition. */
+function menuFilterToSql(
+  filter: MenuFilter,
+  timeZone: string,
+): SQL | undefined {
+  const column = findColumn(filter.id)
+  if (!column || !hasValue(filter)) return undefined
+  if (filter.id === "releaseDate")
+    return menuDateFilterToSql(column, filter, timeZone)
+  const value = filter.value
+  const single = toColumnValue(column, value)
+  const several = toColumnValues(column, value)
+
+  switch (filter.operator) {
+    case "ilike":
+      return isText(column) ? ilike(column, contains(value)) : undefined
+    case "not.ilike":
+      return isText(column) ? notIlike(column, contains(value)) : undefined
+    case "eq":
+      return single === undefined ? undefined : eq(column, single)
+    case "neq":
+      return single === undefined ? undefined : ne(column, single)
+    case "gt":
+      return single === undefined ? undefined : gt(column, single)
+    case "gte":
+      return single === undefined ? undefined : gte(column, single)
+    case "lt":
+      return single === undefined ? undefined : lt(column, single)
+    case "lte":
+      return single === undefined ? undefined : lte(column, single)
+    case "between":
+      return several.length === 2
+        ? between(column, several[0], several[1])
+        : undefined
+    case "in":
+      return several.length > 0 ? inArray(column, several) : undefined
+    case "not.in":
+      return several.length > 0 ? notInArray(column, several) : undefined
+    case "empty":
+      return or(isNull(column), isText(column) ? eq(column, "") : undefined)
+    case "not.empty":
+      return and(isNotNull(column), isText(column) ? ne(column, "") : undefined)
+    default:
+      return undefined
+  }
+}
+
+/** One columnFilters entry (widget value OR menu filter) → SQL condition. */
+function columnFilterToSql(
+  id: string,
+  value: unknown,
+  timeZone: string,
+): SQL | undefined {
+  // advanced filter menu entries carry an `operator`
+  if (
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    "operator" in value
+  ) {
+    return menuFilterToSql(value as MenuFilter, timeZone)
+  }
+
+  const column = findColumn(id)
+  if (!column || value == null || value === "") return undefined
+
+  // single date filter: bare ms timestamp → match its whole calendar day
+  if (typeof value === "number" && id === "releaseDate") {
+    if (isNaN(toTime(value))) return undefined
+    return and(
+      gte(column, startOfDay(value, timeZone)),
+      lt(column, startOfDay(value, timeZone, 1)),
+    )
+  }
+
+  // [from, to] from the date-range picker: whole days, both ends kept
+  // (null = open-ended)
+  if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
+    const [from = NaN, to = NaN] = value.map(toTime)
+    return and(
+      isNaN(from) ? undefined : gte(column, startOfDay(from, timeZone)),
+      isNaN(to) ? undefined : lt(column, startOfDay(to, timeZone, 1)),
+    )
+  }
+
+  // [min, max] tuple from slider filters (null = open-ended)
+  if (
+    Array.isArray(value) &&
+    value.length === 2 &&
+    !value.every(v => typeof v === "string")
+  ) {
+    const [lo, hi] = value.map(end => toColumnValue(column, end))
+    if (lo != null && hi != null) return between(column, lo, hi)
+    if (lo != null) return gte(column, lo)
+    if (hi != null) return lte(column, hi)
+    return undefined
+  }
+
+  // string[] from faceted multi-select
+  if (Array.isArray(value)) {
+    const values = toColumnValues(column, value)
+    return values.length > 0 ? inArray(column, values) : undefined
+  }
+
+  if (typeof value === "boolean") {
+    const isOn = toColumnValue(column, value)
+    return isOn === undefined ? undefined : eq(column, isOn)
+  }
+
+  return isText(column) ? ilike(column, contains(value)) : undefined
+}
+
+/**
+ * All conditions for a query. `excludeColumnId` powers facet computation:
+ * a column's facet is computed under every filter EXCEPT its own.
+ */
+export function buildWhere(
+  query: ProductQuery,
+  /** From the session on your server, never from the request. */
+  organizationId: string,
+  excludeColumnId?: string,
+): SQL | undefined {
+  // Every query goes through here, so none can read another one's rows.
+  const conditions: (SQL | undefined)[] = [
+    eq(products.organizationId, organizationId),
+  ]
+
+  // global text search across the searchable columns
+  // (next to the OR rules when there are any)
+  const text =
+    typeof query.search === "string" ? query.search : query.search.search
+  const term = text?.trim()
+  if (term) {
+    conditions.push(or(...searchableColumns.map(c => ilike(c, contains(term)))))
+  }
+
+  // OR / MIXED logic from the advanced filter menu (rides in `search`).
+  // AND binds tighter than OR, as in SQL: "A AND B OR C" is "(A AND B) OR C".
+  // Skip rules with no value, split the rest at each OR, AND each group.
+  if (typeof query.search === "object" && "filters" in query.search) {
+    const groups: MenuFilter[][] = []
+    const allOr = query.search.joinOperator === "or" // ORs every rule
+    for (const filter of query.search.filters.filter(hasValue)) {
+      if (groups.length === 0 || allOr || filter.joinOperator === "or") {
+        groups.push([])
+      }
+      // a column's facet ignores that column's own rules
+      if (filter.id !== excludeColumnId) groups.at(-1)?.push(filter)
+    }
+    conditions.push(
+      or(
+        ...groups.map(group =>
+          and(...group.map(rule => menuFilterToSql(rule, query.timeZone))),
+        ),
+      ),
+    )
+  }
+
+  // AND logic: every columnFilters entry must match
+  for (const filter of query.columnFilters) {
+    if (filter.id === excludeColumnId) continue
+    conditions.push(columnFilterToSql(filter.id, filter.value, query.timeZone))
+  }
+
+  const defined = conditions.filter(Boolean) as SQL[]
+  return defined.length > 0 ? and(...defined) : undefined
+}
+
+/** query.sorting → ORDER BY. */
+export function buildOrderBy(query: ProductQuery) {
+  return query.sorting.flatMap(({ id, desc: isDown }) => {
+    const column = findColumn(id)
+    return column ? [isDown ? desc(column) : asc(column)] : []
+  })
+}
+```
+
+The demo runs the same file, without the organization.
+
+- **A value its column cannot hold is left out,** such as text for a price. Anyone can edit a link, and Postgres would refuse the whole query.
+- **Dates arrive as timestamps** in milliseconds, since JSON has no dates. They become a `Date` here.
+- **A picked day is a day where the user is.** The server may be in another time zone, so the request says which one the user has. "Is March 8" is then all of March 8, also when the clocks change and the day has 23 hours.
+- **Only columns in the map** can be sorted or filtered. An unknown id is left out.
+- **Values never become part of the SQL text.** Drizzle sends them next to it, as `$1`. And `%` and `_` in a search are plain characters.
+
+## 5. Counts for the filters
+
+Each column is counted without its own filter, so the other choices keep their numbers:
+
+```ts title="src/lib/server/products/facets.ts"
+import { count, max, min } from "drizzle-orm"
+import { db } from "../db/index.js"
+import { products } from "../db/schema.js"
+import { buildWhere } from "./build-where.js"
+import type { ProductQuery } from "./types.js"
+
+const selectColumns = ["category", "brand"] as const
+const rangeColumns = ["price"] as const
+
+export async function computeFacets(
+  query: ProductQuery,
+  organizationId: string,
+) {
+  const select: Record<string, { value: string; count: number }[]> = {}
+  const range: Record<string, [number, number]> = {}
+
+  await Promise.all([
+    ...selectColumns.map(async id => {
+      select[id] = await db
+        .select({ value: products[id], count: count() })
+        .from(products)
+        .where(buildWhere(query, organizationId, id))
+        .groupBy(products[id])
+        .orderBy(products[id])
+    }),
+    ...rangeColumns.map(async id => {
+      const [row] = await db
+        .select({ min: min(products[id]), max: max(products[id]) })
+        .from(products)
+        .where(buildWhere(query, organizationId, id))
+      if (row?.min != null && row.max != null) range[id] = [row.min, row.max]
+    }),
+  ])
+
+  return { select, range }
+}
+```
+
+## 6. Whose rows
+
+**Without this step, everyone can read the whole table.** Tell SvelteKit what a user is:
+
+```ts title="src/app.d.ts"
+declare global {
+  namespace App {
+    interface Locals {
+      /** Who asks, from your own sign-in. Set it in `hooks.server.ts`. */
+      user?: { id: string; organizationId: string }
+    }
+  }
+}
+
+export {}
+```
+
+Set `event.locals.user` in `src/hooks.server.ts`, from the session of your sign-in library. The organization is the one that the user belongs to in your database. What the browser sends does not count.
+
+`buildWhere` takes that organization, and the rows, the total and the counts all go through `buildWhere`. If some members may not see products, check that too, in the route and in `load`.
+
+## 7. The rows
+
+```ts title="src/lib/server/products/find-products.ts"
+import { asc } from "drizzle-orm"
+import type { ProductPage } from "#lib/products/products-api.js"
+import { db } from "../db/index.js"
+import { products } from "../db/schema.js"
+import { buildOrderBy, buildWhere } from "./build-where.js"
+import { computeFacets } from "./facets.js"
+import type { ProductQuery } from "./types.js"
+
+/** By name, so a column that you add later does not reach the browser. */
+const shownColumns = {
+  id: products.id,
+  name: products.name,
+  category: products.category,
+  brand: products.brand,
+  price: products.price,
+  stock: products.stock,
+  rating: products.rating,
+  inStock: products.inStock,
+  releaseDate: products.releaseDate,
+}
+
+export async function findProducts(
+  query: ProductQuery,
+  organizationId: string,
+): Promise<ProductPage> {
+  const where = buildWhere(query, organizationId)
+  const [data, total, facets] = await Promise.all([
+    db
+      .select(shownColumns)
+      .from(products)
+      .where(where)
+      // The id last: rows with the same price keep their order on every page.
+      .orderBy(...buildOrderBy(query), asc(products.id))
+      .limit(query.pageSize)
+      .offset(query.page * query.pageSize),
+    db.$count(products, where),
+    computeFacets(query, organizationId),
+  ])
+  return { data, total, facets }
+}
+```
+
+`ProductPage` is the type from the [server-side table](/svelte/examples/server-side-table#what-the-table-asks-and-the-answer).
+
+## 8. Connect the table
+
+There are two ways. Take the first for the example on this page.
+
+**A route that the browser asks:**
+
+```ts title="src/routes/api/products/+server.ts"
+import { error, json } from "@sveltejs/kit"
+import { findProducts } from "#lib/server/products/find-products.js"
+import { readQuery } from "#lib/server/products/read-query.js"
+import type { RequestHandler } from "./$types"
+
+export const POST: RequestHandler = async ({ request, locals }) => {
+  if (!locals.user) error(401)
+  const body: unknown = await request.json().catch(() => undefined)
+  return json(await findProducts(readQuery(body), locals.user.organizationId))
+}
+```
+
+In the [example](/svelte/examples/server-side-table), delete the mock server, and ask your route:
+
+```ts title="products-api.ts"
+export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
+  const answer = await fetch("/api/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...query,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+    signal,
+  })
+  if (!answer.ok) throw new Error("Failed to fetch products")
+  const page = (await answer.json()) as ProductPage
+  return {
+    ...page,
+    data: page.data.map(product => ({
+      ...product,
+      releaseDate: new Date(product.releaseDate), // JSON made it text
+    })),
+  }
+}
+```
+
+The columns, the toolbar and the counts work as they are.
+
+**A `load`, with the state in the address.** The first HTML then has the rows. See the [server-side URL table](/svelte/examples/server-side-url-table#with-sveltekit). `load` runs on the server, which does not know where the user is. So keep the time zone in a cookie, and `load` reads it from `cookies`:
+
+```svelte title="src/routes/+layout.svelte"
+<script lang="ts">
+  import { onMount } from "svelte"
+  import { invalidate } from "$app/navigation"
+  import type { LayoutProps } from "./$types"
+
+  let { children }: LayoutProps = $props()
+
+  // For the date filters: a picked day is a day where the user is.
+  onMount(() => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+    const cookie = `time-zone=${encodeURIComponent(timeZone)}`
+    if (document.cookie.split("; ").includes(cookie)) return
+    document.cookie = `${cookie}; path=/; max-age=31536000; samesite=lax`
+    void invalidate("app:time-zone") // once: ask again with the right zone
+  })
+</script>
+
+{@render children()}
+```
+
+The very first visit has no cookie yet, and `readQuery` then uses UTC. `invalidate` runs `load` once more with the right zone, because `load` says `depends("app:time-zone")`.
+
+## Next steps
+
+- [The same, with the state in the address bar](/svelte/examples/drizzle-orm-url)
+- [What the table sends, in full](/svelte/examples/server-side-table#what-the-table-asks-and-the-answer)
+- [Drizzle's documentation](https://orm.drizzle.team/)

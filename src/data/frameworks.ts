@@ -89,17 +89,12 @@ export const svelteNotYet = [
   "/data-grid/overview/hooks",
   "/data-grid/overview/lib",
   "/data-grid/overview/types",
-  "/examples/advanced-nuqs-table",
   "/examples/basic-grid",
   "/examples/cell-types-grid",
   "/examples/composed-grid",
-  "/examples/drizzle-orm",
-  "/examples/drizzle-orm-nuqs",
   "/examples/dynamic-columns-grid",
   "/examples/persistence-grid",
   "/examples/server-side-grid",
-  "/examples/server-side-nuqs-table",
-  "/examples/server-side-table",
   "/examples/validation-grid",
 ]
 
