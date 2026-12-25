@@ -140,8 +140,12 @@ describe("pinning", () => {
     const isOn = (name: string) =>
       !!screen.getByRole("menuitem", { name }).querySelector("svg.lucide-check")
     expect([isOn("Pin to Left"), isOn("Pin to Right")]).toEqual([false, true])
+    // Pinned from elsewhere while the menu is open.
+    captured.table.getColumn("name_length")!.pin("start")
+    await tick()
+    expect([isOn("Pin to Left"), isOn("Pin to Right")]).toEqual([true, false])
     await choose("Unpin")
-    expect(pinning.value.end).toEqual([])
+    expect(pinning.value).toEqual({ start: [], end: [] })
     expect(button.className).not.toContain("text-primary")
   })
 })
@@ -493,6 +497,10 @@ describe("resizing", () => {
       const { sizing } = mountSized(sized, { name: 120 }, { withAutoFit: true })
       await resize(800)
       expect(sizing.value).toEqual({ name: 120 })
+      // Also once they are gone, until the table is mounted again.
+      sizing.value = {}
+      await resize(900)
+      expect(sizing.value).toEqual({})
     })
 
     it("shares again when a column is hidden", async () => {
@@ -622,6 +630,10 @@ describe("resizing", () => {
       })
       const { container } = await mountSaved()
       await press(container)
+      expect(widthOf(container)).toBe("88px")
+      // Something else is saved in another tab.
+      window.dispatchEvent(new StorageEvent("storage", { key: "theme" }))
+      await tick()
       expect(widthOf(container)).toBe("88px")
     })
   })
