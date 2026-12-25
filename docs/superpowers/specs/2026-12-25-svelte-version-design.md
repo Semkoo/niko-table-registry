@@ -1,6 +1,6 @@
 # Niko Table for Svelte: design
 
-Status: draft, waiting for the owner's approval. Branch: `feat/svelte` (from the local `feat/vue`), in its own worktree.
+Status: the owner said to go ahead on 2026-12-25, before reading this document in full. Branch: `feat/svelte` (from the local `feat/vue`), in its own worktree.
 
 Marks: **[owner]** = decided by the repo owner. **[call]** = decided while writing, open to correction.
 
@@ -93,6 +93,7 @@ All of this section is **[call]** unless marked.
 - **Context:** `setContext` / `getContext`. A hook outside its provider throws an error that says what to nest.
 - **State:** the slices Vue has as `v-model` are `$bindable` props: `bind:sorting`, `bind:pagination` and so on. Unbound, the table keeps its own state. `onSortingChange` and the like get the new value, never TanStack's updater function. `options` takes any other TanStack option; named props win.
 - **Cells and headers** are snippets in `DataTableRoot`: `nameCell`, `nameHeader`, `nameAggregated`, and `header` for every plain-text header. Matched by column id, with TanStack's own id for nested keys (`user.city` is `user_city`). A column id that is no identifier (`first-name`) uses the column's `cell` with `renderSnippet`, TanStack's own way; the docs show it.
+- **`expandedRow`** is the snippet for what an open row shows. Vue calls that slot `expanded`, but in Svelte it would clash with `bind:expanded`. The only clash in the Vue tree. Listed as a difference on the introduction page.
 - **Cell types:** `row` is typed from `data`. `getValue()` has the same type as in Vue's cells, so no `any` is needed. A misspelled snippet name cannot be caught by types; in development the root warns about a `…Cell`, `…Header` or `…Aggregated` snippet that matches no column.
 - **Changing data:** `push`, `splice`, replacing a row and assigning a new array all update the table. Changing one field inside a row does not reliably update sorting and filters: replace the row. The docs advise `$state.raw` for very large lists.
 - **shadcn-svelte pieces for every control.** Triggers use Bits UI's `child` snippet.
@@ -170,6 +171,8 @@ Built by subagents. Those that work at the same time each get their own worktree
 3. Every item installs, type-checks, builds and runs in a fresh SvelteKit app and a fresh Vite + Svelte app (`pnpm test:install:svelte`). SvelteKit shows no hydration warnings. **[call: the two apps]**
 4. `public/r`, `r-radix`, `r-aria`, `r-ui-sdk` and `r-vue` are byte-for-byte what `feat/vue` has.
 5. The owner is told plainly what is missing or was not checked.
+
+While the owner is away, a "stop and ask" point means: take the safest option, write it down for the owner, and go on with what does not depend on it.
 
 Nothing is pushed and no pull request is opened without the owner's yes. **[owner]**
 
