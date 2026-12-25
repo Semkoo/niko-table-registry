@@ -108,6 +108,28 @@ describe("options", () => {
     expect(captured.table.getRowModel().rows[0]!.id).toBe("named-p0")
   })
 
+  it("takes TanStack options that `config` also has; `config` wins", () => {
+    const options = {
+      enableMultiSort: false,
+      autoResetPageIndex: true,
+      manualPagination: true,
+      pageCount: 7,
+    }
+    const mount = (config: object) => {
+      render(Table, { root: { data: people(25), columns, options, config } })
+      return captured.table
+    }
+    const plain = mount({})
+    expect(plain.options).toMatchObject(options)
+    expect(plain.getPageCount()).toBe(7)
+    const ruled = mount({ enableMultiSort: true, pageCount: 9 })
+    expect(ruled.options).toMatchObject({
+      enableMultiSort: true,
+      manualPagination: true,
+    })
+    expect(ruled.getPageCount()).toBe(9)
+  })
+
   it("an option that is removed goes back to TanStack's default", async () => {
     const root = { data: people(1), columns }
     const { rerender } = render(Table, {

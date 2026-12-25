@@ -1,28 +1,89 @@
-/** Users delete feature groups from `data-table-features.ts`. */
-import { render } from "@testing-library/svelte"
-import { expect, it, vi } from "vitest"
-import type * as Features from "#lib/components/niko-table/lib/data-table-features.js"
-import BodyRows from "./fixtures/BodyRows.svelte"
-import Table from "./fixtures/Table.svelte"
-import { captured, columns, firstCells, people } from "./helpers"
+/**
+ * People drop the feature groups they never use from `data-table-features.ts`,
+ * and TanStack then has none of their methods or state. The shared parts of the
+ * table must work without them.
+ */
+import { fireEvent, render, waitFor } from "@testing-library/svelte"
+import { tableFeatures } from "@tanstack/svelte-table"
+import { tick } from "svelte"
+import { afterEach, expect, it, vi } from "vitest"
+import * as registered from "#lib/components/niko-table/lib/data-table-features.js"
+import Everything from "./fixtures/Everything.svelte"
+import { captured, firstCells, people, rootApi, rowOf } from "./helpers"
 
+const current = vi.hoisted(() => ({ features: undefined as unknown }))
 vi.mock(
   "../../src/registry/svelte/niko-table/lib/data-table-features.ts",
   async load => {
-    const actual = await load<typeof Features>()
-    const { tableFeatures } = await import("@tanstack/svelte-table")
-    return { ...actual, features: tableFeatures({ ...actual.coreFeatures }) }
+    const all = await load<typeof registered>()
+    return {
+      ...all,
+      get features() {
+        return current.features ?? all.features
+      },
+    }
   },
 )
-
-it("the root, header and bodies work with only the core group", () => {
-  const { container } = render(Table, { root: { data: people(3), columns } })
-  expect(captured.table.atoms).not.toHaveProperty("sorting")
-  expect(firstCells(container)).toHaveLength(3)
-  expect(container.querySelectorAll("th")).toHaveLength(2)
+afterEach(() => {
+  current.features = undefined
 })
 
-it("so does the empty message", () => {
-  const { getByText } = render(BodyRows, { root: { data: [], columns } })
-  expect(getByText("Nothing yet")).toBeTruthy()
+const { coreFeatures, ...rest } = registered
+const groups = Object.fromEntries(
+  Object.entries(rest).filter(([name]) => /^[a-z]+Features$/.test(name)),
+) as Record<string, object>
+const SETS: [string, object[]][] = [
+  ["core only", []],
+  ...Object.keys(groups).map((name): [string, object[]] => [
+    `no ${name}`,
+    // Grouping brings expanding along.
+    Object.entries(groups)
+      .filter(
+        ([other]) =>
+          other !== name &&
+          !(name === "expandingFeatures" && other === "groupingFeatures"),
+      )
+      .map(([, group]) => group),
+  ]),
+]
+
+it("finds the groups", () => {
+  expect(Object.keys(groups).sort()).toEqual([
+    "expandingFeatures",
+    "filteringFeatures",
+    "groupingFeatures",
+    "paginationFeatures",
+    "selectionFeatures",
+    "sortingFeatures",
+  ])
+})
+
+it.each(SETS)("works with %s", async (_, used) => {
+  current.features = tableFeatures(Object.assign({}, coreFeatures, ...used))
+  const warn = vi.spyOn(console, "warn")
+  const { container, rerender, getByText } = render(Everything, {
+    data: people(2),
+  })
+  await tick()
+  expect(firstCells(container)).toEqual(["Person 00", "Person 01"])
+  expect(container.querySelectorAll("[role=separator]")).toHaveLength(2)
+
+  rootApi.flashRows(["p1"])
+  await tick()
+  expect(rowOf(container, "p1").querySelector("[data-flash]")).toBeTruthy()
+
+  await fireEvent.contextMenu(rowOf(container, "p1"))
+  await waitFor(() => expect(getByText("Edit Person 01")).toBeTruthy())
+
+  await rerender({ isLoading: true, data: [] })
+  await rerender({ isLoading: false })
+  await waitFor(() => expect(getByText("Nothing yet")).toBeTruthy())
+  expect(warn).not.toHaveBeenCalled()
+})
+
+it("takes the group away for real", () => {
+  current.features = tableFeatures({ ...coreFeatures })
+  render(Everything, { data: people(1) })
+  expect(captured.table.atoms).not.toHaveProperty("rowSelection")
+  expect(captured.table.atoms).not.toHaveProperty("sorting")
 })
