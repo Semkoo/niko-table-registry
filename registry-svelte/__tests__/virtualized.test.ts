@@ -539,6 +539,33 @@ describe("a list taller than the browser allows", () => {
     }
   })
 
+  it("keeps the last row, and what has the focus in it, when it opens", async () => {
+    const { box, ids, scroll } = await mount({
+      root: million.root,
+      data,
+    })
+    const max = box.scrollHeight - VIEW
+    await scroll(max)
+    const last = box.querySelector<HTMLElement>(
+      `tr[data-row-id=p${COUNT - 1}]`,
+    )!
+    last.tabIndex = -1
+    last.focus()
+    openHeight = 5 * ROW
+    captured.table.getRow(`p${COUNT - 1}`).toggleExpanded()
+    await tick()
+    // A browser tells the size of what is new.
+    observers.forEach(({ notify }) => notify())
+    await tick()
+    await tick()
+    expect(document.activeElement).toBe(last)
+    expect(textOf(last.nextElementSibling!)).toBe("About Person 00")
+    expect(ids().at(-1)).toBe(`p${COUNT - 1}`)
+    // Nothing sticks out: the end of the box is the end of the list. (jsdom
+    // rounds a long height to six digits.)
+    expect(box.scrollHeight - MAX_SCROLL_HEIGHT).toBeLessThanOrEqual(50)
+  })
+
   it("stays at the same row when rows are added, and at the end when it gets shorter", async () => {
     const rows = rawBox(data)
     const { box, ids, scroll } = await mount({ ...million, data: rows })
