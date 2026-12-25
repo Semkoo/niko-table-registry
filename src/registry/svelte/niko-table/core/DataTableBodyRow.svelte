@@ -87,11 +87,14 @@
 
 <style>
   @keyframes -global-niko-row-flash {
+    /* Not see-through: other cells scroll under a pinned one. No `to`: it ends
+       on the cell's own colour. */
     from {
-      background-color: color-mix(in oklab, var(--primary) 24%, transparent);
-    }
-    to {
-      background-color: transparent;
+      background-color: color-mix(
+        in oklab,
+        var(--primary) 24%,
+        var(--background)
+      );
     }
   }
 </style>
