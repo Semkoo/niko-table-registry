@@ -28,6 +28,11 @@ const FIRST_ROW: Record<string, string> = {
   "column-resize-persisted": "ORD-001",
   "infinite-scroll-virtualized-table": "Product 1",
   "virtualization-table": "Product 1",
+  "server-side-table": "iPhone 15 Pro",
+  "advanced-url-table": "iPhone 15 Pro",
+  "server-side-url-table": "iPhone 15 Pro",
+  "drizzle-orm": "iPhone 15 Pro",
+  "drizzle-orm-url": "iPhone 15 Pro",
 }
 
 beforeEach(() => void vi.useFakeTimers())
