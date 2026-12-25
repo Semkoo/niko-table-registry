@@ -7,6 +7,7 @@ export const vuePages: Record<string, string> = {
   [REACT_HOME]: VUE_HOME,
   "/getting-started/installation": "/vue/installation",
   "/niko-table/overview/components": "/vue/components",
+  "/niko-table/overview/hooks": "/vue/api",
   "/examples/simple-table": "/vue/examples/simple-table",
   "/examples/basic-table": "/vue/examples/basic-table",
   "/examples/search-table": "/vue/examples/search-table",

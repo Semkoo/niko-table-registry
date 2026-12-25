@@ -1,0 +1,217 @@
+---
+title: Functions and Types for Vue
+description: "Niko Table for Vue beyond the template: column settings, table config, composables for your own pieces, types, and how to make your bundle smaller."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+What you use in a script: settings, functions and types. For what you put in a template, see [Components](/vue/components).
+
+## Column settings
+
+Every [TanStack column option](https://tanstack.com/table/latest/docs/guide/column-defs) works. Niko Table reads these extra ones from a column's `meta`:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  {
+    accessorKey: "price",
+    header: "Price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+| Setting             | What it does                                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                       |
+| `placeholder`       | Placeholder text for the column's filter input.                                                                                                                |
+| `description`       | Help text inside the column's slider filter.                                                                                                                   |
+| `icon`              | An icon component for the column.                                                                                                                              |
+| `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                  |
+| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits. |
+| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                               |
+| `options`           | The values to pick from in a filter, as [`Option`](#types)s.                                                                                                   |
+| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                       |
+| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                          |
+| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                       |
+| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/vue/components#faceted-filters).         |
+| `showCounts`        | Counts beside each value. On by default.                                                                                                                       |
+| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                |
+| `flex`              | With column resizing: `true` lets this column fill the space left over, `false` keeps it from doing so.                                                        |
+
+Turn off that filling for the whole table with `:options="{ meta: { disableFlexFill: true } }"` on the root.
+
+## Table config
+
+The root's `config`. Pieces turn their feature on by themselves, so you need the first group only for controls of your own.
+
+| Option                                                                     | What it does                                                            |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                 |
+| `enableMultiSort`                                                          | Sort by several columns. On by default.                                 |
+| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                    |
+| `pageCount`                                                                | How many pages your server has.                                         |
+| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                         |
+| `autoResetPageIndex`                                                       | Go to the first page when a filter or the sort changes. Off by default. |
+
+## useDataTable
+
+The table, in any component of yours inside `DataTableRoot`. It throws outside one.
+
+```ts
+const { table, columns, isLoading, toggleRowSelection } = useDataTable<User>()
+```
+
+- **`table`** is the TanStack table. Read state with `table.atoms.sorting.get()`, and change it with `table.setSorting(…)`.
+- **`columns`** and **`isLoading`** are refs of what the root got.
+- **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
+
+Call a column's methods on the column: `column.setFilterValue("x")`. Taken off it (`const { setFilterValue } = column`), they stop working.
+
+## useColumnHeader
+
+The column a header piece is in. For your own piece in a column's `header`:
+
+```vue title="ClearSortButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useColumnHeader } from "@/components/niko-table/lib/use-column-header"
+
+const header = useColumnHeader()
+</script>
+
+<template>
+  <Button
+    v-if="header.column.getIsSorted()"
+    size="sm"
+    variant="ghost"
+    @click="header.column.clearSorting()"
+  >
+    Clear sort
+  </Button>
+</template>
+```
+
+- **Read `header.column` where you use it,** so it follows new columns.
+- **`useOptionalColumnHeader`** gives `undefined` outside a header, where `useColumnHeader` throws.
+- **In a header of your own table markup,** put `DataTableColumnHeaderRoot` around the pieces, with the `column`.
+
+## useTableFeature
+
+Lets a component of yours turn a table feature on, as the pagination bar does:
+
+```vue title="MyPager.vue"
+<script setup lang="ts">
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
+
+defineOptions({ tableFeatures: { enablePagination: true } })
+useTableFeature()
+
+const { table } = useDataTable()
+</script>
+
+<template>
+  <button :disabled="!table.getCanNextPage()" @click="table.nextPage()">
+    Next page
+  </button>
+</template>
+```
+
+Placed directly in `DataTableRoot`, it counts for the server's HTML too. Inside another component, set the root's `config` as well.
+
+## useTableFacetedFilter
+
+The picks of one column, for a faceted filter with your own look:
+
+```ts
+const { selectedValues, hasFilter, onItemSelect, onReset } =
+  useTableFacetedFilter({ column, multiple: true })
+```
+
+`selectedValues` is a ref with a `Set`. Call `onItemSelect(option)` to pick or drop one, and `onReset()` to clear them.
+
+## useFilterRules
+
+The rules of a filter menu, for a menu with your own look. It returns the rules and a setter. The setter filters the table at once, but skips rules that have no value yet.
+
+```ts
+const { table } = useDataTable<User>()
+const [rules, setRules] = useFilterRules<User>(
+  () => table,
+  () => props.filters,
+  filters => emit("update:filters", filters),
+)
+```
+
+To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.ts`.
+
+## useKeyboardShortcuts
+
+Keys for the whole page. They do nothing while someone types in a field.
+
+```ts
+useKeyboardShortcuts(() => [
+  { key: "f", onTrigger: () => (isOpen.value = true) },
+  { key: "f", requireShift: true, onTrigger: clearFilters },
+])
+```
+
+Each takes `requireShift`, `requireCtrl` (Ctrl, or Cmd on a Mac), `requireAlt`, and a `condition` that must hold.
+
+## Used inside the pieces
+
+You rarely need these two, but you will meet them in the source:
+
+- **`useTableState`** keeps one part of the table's state, bound to a `v-model` or not.
+- **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
+
+## Types
+
+All in `@/components/niko-table/types`:
+
+| Type                                                   | What it is                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `DataTableColumns<TData>`                              | Your list of columns. Use this one the most.                          |
+| `DataTableColumnDef<TData>`                            | One column.                                                           |
+| `DataTableHeaderContext`, `DataTableCellContext`       | What a `header` or `cell` function gets.                              |
+| `DataTableInstance`, `DataTableRow`, `DataTableColumn` | TanStack's table, row and column, with every feature.                 |
+| `DataTableHeader`, `DataTableCell`                     | One header and one cell.                                              |
+| `DataTableConfig`, `DataTableInitialState`             | The root's `config` and `initial-state`.                              |
+| `DataTableFilterFn`                                    | A filter or search function.                                          |
+| `Option`                                               | One value to pick: `label`, `value`, and optional `count` and `icon`. |
+| `ExtendedColumnFilter`, `ExtendedColumnSort`           | One filter rule, and one sort.                                        |
+| `GlobalFilter`                                         | The search text, or an object with filter rules.                      |
+| `FilterVariant`, `FilterOperator`, `JoinOperator`      | The words filter rules are made of.                                   |
+
+A column whose value is not a plain field is easier to type with the helper:
+
+```ts
+const helper = createDataTableColumnHelper<User>()
+const columns = [
+  helper.accessor(user => `${user.first} ${user.last}`, {
+    id: "name",
+    header: "Name",
+  }),
+]
+```
+
+It is in `lib/data-table-features.ts`.
+
+## Make your bundle smaller
+
+`lib/data-table-features.ts` registers every TanStack feature. The file is yours: take out the groups your tables never use.
+
+```ts title="components/niko-table/lib/data-table-features.ts"
+// Tables that only sort.
+export const features = tableFeatures({
+  ...coreFeatures,
+  ...sortingFeatures,
+}) as DataTableFeatures
+```
+
+Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.
