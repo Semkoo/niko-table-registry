@@ -98,6 +98,7 @@ All of this section is **[call]** unless marked.
 - **Changing data:** `push`, `splice`, replacing a row and assigning a new array all update the table. Changing one field inside a row does not reliably update sorting and filters: replace the row. The docs advise `$state.raw` for very large lists.
 - **shadcn-svelte pieces for every control.** Triggers use Bits UI's `child` snippet.
 - **Row actions:** one component per action, composed once and used in both the ⋯ menu and the right-click menu, as AGENTS.md says.
+- **Only what is used [owner]:** installs are à la carte, one item per piece. TanStack features are registered once, in `lib/data-table-features.ts`, the same file as React's and Vue's. Users delete the groups they do not use, and every shared piece still works without them. Detection only switches on features that are registered.
 - **Rendering:** selecting one row must not redraw every row.
 - **`data-table-ui` stays out:** `DataTable` draws its own scroll box, as in Vue.
 
