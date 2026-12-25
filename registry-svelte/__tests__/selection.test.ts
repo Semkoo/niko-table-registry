@@ -57,14 +57,21 @@ describe("Shift", () => {
     // 4 3 2 1 0
     const pressed = () =>
       screen
-        .getAllByRole("button", { pressed: true })
-        .map(button => button.textContent!.trim())
-    await user.click(screen.getByRole("button", { name: "p4" }))
+        .queryAllByRole("checkbox", { checked: true })
+        .map(box => box.getAttribute("aria-label"))
+    await user.click(screen.getByRole("checkbox", { name: "p4" }))
     expect(pressed()).toEqual(["p4"])
     await user.keyboard("{Shift>}")
-    await user.click(screen.getByRole("button", { name: "p1" }))
+    await user.click(screen.getByRole("checkbox", { name: "p1" }))
     await user.keyboard("{/Shift}")
     expect(pressed()).toEqual(["p4", "p3", "p1"])
     expect(onRowSelection).toHaveBeenCalledTimes(2)
+
+    // By keyboard, where the checkbox sends no click.
+    await user.keyboard(" ")
+    expect(pressed()).toEqual(["p4", "p3"])
+    screen.getByRole("checkbox", { name: "p0" }).focus()
+    await user.keyboard("{Shift>} {/Shift}")
+    expect(pressed()).toEqual(["p4", "p3", "p1", "p0"])
   })
 })
