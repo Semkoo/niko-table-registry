@@ -44,6 +44,26 @@ The kinds of cell that come with the grid. Use one per column, or write your own
 </template>
 ```
 
+## What a list saves
+
+A pick saves the option's label as `raw` and its value as `value`. The cell shows an option only when `value` is one of the list. So your `resolveCell` must do the same for pasted text and for your first rows:
+
+```ts
+const options = [
+  { label: "To do", value: "todo" },
+  { label: "Done", value: "done" },
+]
+
+function resolveStatus(raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  const option = options.find(o => o.label === text || o.value === text)
+  return option
+    ? { raw: option.label, value: option.value, status: "valid" }
+    : { raw, value: null, status: "invalid", error: "Not in the list" }
+}
+```
+
 ## Say what is right
 
 Your `resolveCell` decides. A cell with `status: "invalid"` turns red and keeps its text, so people can fix it. `error` is the reason, in a tooltip:
@@ -52,6 +72,7 @@ Your `resolveCell` decides. A cell with `status: "invalid"` turns red and keeps 
 function resolveCell(columnId: string, raw: string): CellState<string> {
   const text = raw.trim()
   if (!text) return { raw, value: null, status: "empty" }
+  if (columnId === "status") return resolveStatus(raw)
   if (columnId === "price" && Number.isNaN(Number(text))) {
     return { raw, value: null, status: "invalid", error: "Not a number" }
   }
@@ -77,6 +98,35 @@ const { cell, isEditing } = useGridCell()
 <template>
   <StarsEditor v-if="isEditing" />
   <GridCellDisplay v-else>{{ cell.raw }} of 5</GridCellDisplay>
+</template>
+```
+
+```vue title="StarsEditor.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useGridCell } from "@/components/niko-table/grid/lib/use-grid-cell"
+
+const { commit, stopEditing } = useGridCell()
+
+function save(stars: string) {
+  commit({ raw: stars, value: stars, status: "valid" })
+  stopEditing()
+}
+</script>
+
+<template>
+  <div class="flex h-9 items-center" @keydown.esc="stopEditing()">
+    <Button
+      v-for="n in 5"
+      :key="n"
+      variant="ghost"
+      size="icon-xs"
+      :aria-label="`${n} of 5`"
+      @click="save(String(n))"
+    >
+      {{ n }}
+    </Button>
+  </div>
 </template>
 ```
 

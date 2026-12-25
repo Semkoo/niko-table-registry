@@ -26,7 +26,7 @@ Know which rows changed, and send only those to your server. The Vue version is 
 Give `useGridChanges()` the same rows you gave the grid. Those are the ones your server has. A row with another id is new:
 
 ```ts
-const grid = useDataGrid({ columnIds, createEmptyRow, initialRows })
+const grid = useDataGrid<GridRow>({ columnIds, createEmptyRow, initialRows })
 const changes = useGridChanges(grid, { initialRows })
 ```
 
@@ -36,20 +36,58 @@ Show it in your template:
 <Badge v-if="changes.isDirty">{{ changes.dirtyRowIds.size }} unsaved</Badge>
 ```
 
-Blank rows do not count, so an empty line is never sent.
+New rows that are still blank do not count, so an empty line is never sent.
+
+## From your data to grid rows, and back
+
+A grid row holds a cell for each column: the text, the value, and whether it is fine. Your server wants plain values, so write one function for each way:
+
+```ts
+type Task = { id: string; name: string | null }
+
+const toRow = (task: Task): GridRow => ({
+  id: task.id,
+  name: resolveCell("name", task.name ?? ""),
+})
+const toTask = (row: GridRow): Task => ({
+  id: row.id,
+  name: (row.name as CellState<string> | undefined)?.value ?? null,
+})
+
+const initialRows = tasks.map(toRow)
+```
+
+`resolveCell` is the function [your cells use](/vue/examples/basic-grid#make-a-cell).
 
 ## Save with a button
 
+`api.save` stands for your own request. Here it answers with the ids it saved and the ids it refused:
+
 ```ts
+const isSaving = ref(false)
+const saveError = ref("")
+
 async function save() {
   const sent = changes.getChangeSet()
-  const { savedIds, failedIds } = await api.save(sent)
-  changes.reconcile({ succeededIds: savedIds, failedIds, sent })
+  isSaving.value = true
+  saveError.value = ""
+  try {
+    const { savedIds, failedIds } = await api.save({
+      created: sent.created.map(toTask),
+      updated: sent.updated.map(toTask),
+      deleted: sent.deleted,
+    })
+    changes.reconcile({ succeededIds: savedIds, failedIds, sent })
+  } catch {
+    saveError.value = "Could not save. Try again."
+  } finally {
+    isSaving.value = false
+  }
 }
 ```
 
 - **`getChangeSet()`** gives `created`, `updated` and `deleted`.
-- **`reconcile()`** says how it went. Rows that failed stay unsaved.
+- **`reconcile()`** tells the grid which rows were saved. The ones that failed stay unsaved.
 - **`sent`** matters: what people type while the save runs stays unsaved.
 
 ## Save on each edit
@@ -75,7 +113,8 @@ A save that fails does not start another one. The next edit does.
 ```vue
 <DataTableVirtualizedBody
   :row-class="
-    row => (changes.failedRowIds.has(row.id) ? 'bg-destructive/10' : undefined)
+    (row: GridRow) =>
+      changes.failedRowIds.has(row.id) ? 'bg-destructive/10' : undefined
   "
 />
 ```
@@ -97,7 +136,7 @@ To save all rows at once, bind your own list. The grid writes every edit to it:
 
 ```ts
 const rows = defineModel<GridRow[]>({ required: true })
-const grid = useDataGrid({ columnIds, createEmptyRow, rows })
+const grid = useDataGrid<GridRow>({ columnIds, createEmptyRow, rows })
 ```
 
 ## Next steps

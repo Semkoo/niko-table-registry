@@ -46,18 +46,18 @@ What you get (`DataGridState`). Read it in a template or a `computed`. Do not ta
 | `canUndo`, `canRedo`   | Whether there is something to undo or redo.                                     |
 | `columnIds`, `maxRows` | Your options, as they are now.                                                  |
 
-| Function                                 | What it does                                                                                          |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `selectCell(cell)`, `deselect()`         | Select one cell, or nothing.                                                                          |
-| `extendSelectionTo(cell)`                | Stretch the selection to a cell.                                                                      |
-| `startEditing(cell)`, `stopEditing()`    | Open or close an editor.                                                                              |
-| `setCell(rowId, columnId, cell)`         | Change one cell.                                                                                      |
-| `updateRows(rows => rows, { history })`  | Change many rows as one undo step. `history: false` makes it none, for checks and rows from a server. |
-| `addRows(count)`                         | Add empty rows at the end. Returns them.                                                              |
-| `insertRows(rowId, "above", count)`      | Add empty rows next to one.                                                                           |
-| `removeRow(rowId)`, `removeRows(rowIds)` | Remove rows. The last one left turns blank.                                                           |
-| `clearAll()`                             | Make every row blank.                                                                                 |
-| `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                            |
+| Function                                 | What it does                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `selectCell(cell)`, `deselect()`         | Select one cell, or nothing.                                                                                       |
+| `extendSelectionTo(cell)`                | Stretch the selection to a cell.                                                                                   |
+| `startEditing(cell)`, `stopEditing()`    | Open or close an editor.                                                                                           |
+| `setCell(rowId, columnId, cell)`         | Change one cell.                                                                                                   |
+| `updateRows(rows => rows, { history })`  | Change many rows as one undo step. `history: false` makes it none, for checks and rows from a server.              |
+| `addRows(count)`                         | Add empty rows at the end. Returns them.                                                                           |
+| `insertRows(rowId, "above", count)`      | Add empty rows next to one.                                                                                        |
+| `removeRow(rowId)`, `removeRows(rowIds)` | Remove rows. The last one left turns blank.                                                                        |
+| `clearAll()`                             | Remove every row and start with blank ones. With `useGridChanges`, the next save then deletes them on your server. |
+| `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                                         |
 
 A cell is named by its row and column: `{ rowId, columnId }`. So sorting and filtering do not matter.
 
@@ -69,18 +69,18 @@ Which rows still have to go to your server. From `lib/use-grid-changes`, in the 
 const changes = useGridChanges(grid, { initialRows })
 ```
 
-| Option        | What it is                                                                           |
-| ------------- | ------------------------------------------------------------------------------------ |
-| `initialRows` | The rows your server has. Left out, every row is new.                                |
-| `isEqual`     | Whether a row holds what was saved. With it, typing the old value back is no change. |
-| `getRowId`    | What names a row. `row.id` by default.                                               |
+| Option        | What it is                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `initialRows` | The rows your server has. Left out, every row is new. New rows that are still blank do not count. |
+| `isEqual`     | Whether a row holds what was saved. With it, typing the old value back is no change.              |
+| `getRowId`    | What names a row. `row.id` by default.                                                            |
 
 | What you get                                   | What it is                                                                     |
 | ---------------------------------------------- | ------------------------------------------------------------------------------ |
 | `isDirty`, `dirtyRowIds`                       | Whether there is something to save, and which rows. A new set after each edit. |
 | `failedRowIds`                                 | The rows the last save could not store.                                        |
 | `getChangeSet()`                               | `{ created, updated, deleted }` to send.                                       |
-| `reconcile({ succeededIds, failedIds, sent })` | Say how the save went.                                                         |
+| `reconcile({ succeededIds, failedIds, sent })` | Tell the grid which rows were saved.                                           |
 | `reset(rows)`                                  | These rows are what the server has now.                                        |
 
 ## useGridColumns

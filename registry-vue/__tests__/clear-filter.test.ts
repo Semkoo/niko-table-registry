@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { nextTick } from "vue"
 import { screen } from "@testing-library/vue"
 import userEvent from "@testing-library/user-event"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
@@ -40,11 +41,20 @@ describe("the reset button", () => {
     expect(reset()).toBeNull()
   })
 
+  it("does not show for the sort and filters the table starts with", async () => {
+    const sorting = [{ id: "name", desc: true }]
+    mountWith({ sorting, columnFilters: [{ id: "name", value: "1" }] })
+    expect(reset()).toBeNull()
+    captured.table.setSorting([])
+    await userEvent.click(await screen.findByRole("button", { name: "Reset" }))
+    expect(captured.table.atoms.sorting.get()).toEqual(sorting)
+    expect(reset()).toBeNull()
+  })
+
   it("leaves out what is turned off", async () => {
-    mountWith(
-      { sorting: [{ id: "name", desc: true }] },
-      `:enable-reset-sorting="false"`,
-    )
+    mountWith({}, `:enable-reset-sorting="false"`)
+    captured.table.setSorting([{ id: "name", desc: true }])
+    await nextTick()
     expect(reset()).toBeNull()
   })
 

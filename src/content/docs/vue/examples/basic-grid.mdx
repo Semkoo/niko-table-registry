@@ -29,7 +29,7 @@ The `card` and `collapsible` pieces are only for the demo that shows the state.
 
 ```vue
 <script setup lang="ts">
-const grid = useDataGrid({
+const grid = useDataGrid<GridRow>({
   columnIds: ["task", "status"],
   createEmptyRow: id => ({ id }),
   initialRows,
@@ -41,7 +41,11 @@ const grid = useDataGrid({
     <DataGrid :grid="grid">
       <DataTable :max-height="360">
         <DataTableHeader />
-        <DataTableVirtualizedBody :estimate-size="37" fixed-row-height />
+        <DataTableVirtualizedBody
+          :estimate-size="37"
+          fixed-row-height
+          :cell-class="() => 'p-0'"
+        />
       </DataTable>
     </DataGrid>
   </DataTableRoot>

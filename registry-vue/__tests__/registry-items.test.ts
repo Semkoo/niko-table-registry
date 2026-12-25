@@ -18,7 +18,7 @@ describe("the r-vue registry", () => {
     const shipped = items.flatMap(item =>
       item.files.map(file => file.path.replace("components/niko-table/", "")),
     )
-    expect(shipped.toSorted()).toEqual(files.toSorted())
+    expect(shipped.sort()).toEqual(files.sort())
   })
 
   it("has no folder the CLI would take for one of the app's own", () => {
@@ -29,7 +29,7 @@ describe("the r-vue registry", () => {
 
   it("lists what the files import, and nothing from React", () => {
     const pagination = byName.get("data-table-pagination")!
-    expect(pagination.registryDependencies.toSorted()).toEqual([
+    expect(pagination.registryDependencies.sort()).toEqual([
       "button",
       `${LIVE}data-table-core.json`,
       "input",

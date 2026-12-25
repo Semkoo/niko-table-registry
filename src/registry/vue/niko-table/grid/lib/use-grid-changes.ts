@@ -4,7 +4,7 @@
  * that saves nothing does not need this file.
  */
 import { computed, reactive, shallowRef, triggerRef } from "vue"
-import type { GridRow } from "../types/grid-cell"
+import type { CellState, GridRow } from "../types/grid-cell"
 import type { DataGridState } from "./use-data-grid"
 
 export interface UseGridChangesOptions<TRow extends GridRow> {
@@ -76,8 +76,13 @@ export function useGridChanges<TRow extends GridRow>(
 
   /** The rows as the server has them. */
   const saved = shallowRef(byId(initialRows))
-  // Blank rows a new grid starts with are nothing to save until someone types.
+  // What a new grid starts with is nothing to save until someone types.
   const untouched = new Set(grid.rows)
+  /** A line nobody typed in, or that someone emptied again. */
+  const isBlank = (row: TRow) =>
+    grid.columnIds.every(
+      id => !(row[id] as CellState<unknown> | undefined)?.raw,
+    )
   const failedRowIds = shallowRef<ReadonlySet<string>>(new Set())
 
   // One look at every row after an edit: 100,000 rows take a few milliseconds.
@@ -92,7 +97,7 @@ export function useGridChanges<TRow extends GridRow>(
       if (row === before) continue
       if (before) {
         if (!isEqual?.(row, before)) updated.push(row)
-      } else if (!untouched.has(row)) created.push(row)
+      } else if (!untouched.has(row) && !isBlank(row)) created.push(row)
     }
     return { created, updated, deleted: [...gone] }
   })

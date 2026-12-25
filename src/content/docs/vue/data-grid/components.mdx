@@ -48,7 +48,7 @@ One editable cell. Put it in the cell's slot, and the kind of cell inside it.
 | `column-id` | `string`  | The column. It must be in the grid's `columnIds`.                  |
 | `required`  | `boolean` | Tells screen readers the cell needs a value. It does not check it. |
 
-The cell fills its box. Give the body `:cell-class="() => 'p-0'"`.
+The cell fills its box. Give the body, `DataTableBody` or `DataTableVirtualizedBody`, `:cell-class="() => 'p-0'"`.
 
 ## Cells
 
@@ -77,7 +77,7 @@ Saves `"true"` or `"false"`. A click, Enter or Space changes it.
 
 ### GridSelectCell and GridComboboxCell
 
-A list to pick from. `GridComboboxCell` has a search box. A pasted text that is not in the list stays, in red, if your `resolveCell` says so.
+A list to pick from. `GridComboboxCell` has a search box. A pasted text that is not in the list stays, in red, if your `resolveCell` says so. See [what a list saves](/vue/examples/cell-types-grid#what-a-list-saves).
 
 | Prop                 | Type             | What it does                                                |
 | -------------------- | ---------------- | ----------------------------------------------------------- |
@@ -169,7 +169,7 @@ A row for the buttons below. They work anywhere in `DataGrid`.
 | `DataGridUndo`            | Takes back the last change.                                                               |
 | `DataGridRedo`            | Brings it back.                                                                           |
 | `DataGridAddRows`         | Adds `count` empty rows at the end, 5 by default. Its slot replaces the text.             |
-| `DataGridClearAll`        | Empties the whole grid. Undo brings it back.                                              |
+| `DataGridClearAll`        | Removes every row and starts with blank ones again. Undo brings them back.                |
 | `DataGridAddColumnButton` | Adds a column and asks for its name. Needs `DataGridColumns`. Its slot replaces the text. |
 | `DataGridPasteHint`       | A line that says people can paste a spreadsheet.                                          |
 

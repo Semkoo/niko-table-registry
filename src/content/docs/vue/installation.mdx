@@ -19,14 +19,11 @@ The CLI adds `@tanstack/vue-table` version 9 for you.
 
 ## Configure the registry
 
-Add `registries` to your `components.json`:
+Find `registries` in your `components.json`, or add it as the last entry, and put this in it:
 
 ```json title="components.json"
-{
-  // ... your existing config
-  "registries": {
-    "@niko-table": "https://niko-table.com/r-vue/{name}.json"
-  }
+"registries": {
+  "@niko-table": "https://niko-table.com/r-vue/{name}.json"
 }
 ```
 
@@ -82,7 +79,89 @@ const columns: DataTableColumns<User> = [
 </template>
 ```
 
-Import each piece from its own file. Before you change rows in your own code, read [Change your data](/vue#change-your-data).
+Import each piece from its own file.
+
+## Add search, sorting and pages
+
+Nest the pieces you installed. Each one turns its own feature on:
+
+```vue title="UsersTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type User = { id: string; name: string; email: string }
+
+defineProps<{ users: User[] }>()
+
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+]
+</script>
+
+<template>
+  <DataTableRoot
+    :data="users"
+    :columns="columns"
+    :config="{ autoResetPageIndex: true }"
+  >
+    <!-- Draws every header. -->
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search users" />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No users found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+`autoResetPageIndex` goes back to page 1 when someone searches or sorts. For filters and row selection too, copy the [advanced example](/vue/examples/advanced-table) and the [row selection example](/vue/examples/row-selection-table).
+
+Before you change rows in your own code, read [Change your data](/vue#change-your-data).
+
+## Colours in the examples
+
+Some examples use `text-success` and `text-warning`. shadcn-vue does not have them. Add them to your CSS file if you want the same colours:
+
+```css
+:root {
+  --success: oklch(0.596 0.145 163.225);
+  --warning: oklch(0.666 0.179 58.318);
+}
+.dark {
+  --success: oklch(0.696 0.17 162.48);
+  --warning: oklch(0.769 0.188 70.08);
+}
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+```
 
 ## Nuxt
 

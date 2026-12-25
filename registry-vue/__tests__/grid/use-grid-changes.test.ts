@@ -40,6 +40,7 @@ describe("what has to be saved", () => {
     expect(changes.isDirty).toBe(false)
     const [first, second] = grid.addRows(2)
     grid.setCell(first!.id, "a", valid("hi"))
+    grid.setCell(second!.id, "a", valid("ho"))
     expect(ids()).toEqual({ created: ["n0", "n1"], updated: [], deleted: [] })
     grid.removeRow(first!.id)
     expect(ids().created).toEqual([second!.id])
@@ -57,10 +58,26 @@ describe("what has to be saved", () => {
     expect([...changes.dirtyRowIds]).toEqual(["row-0"])
   })
 
+  it("is not a blank row someone added, or emptied before it was saved", () => {
+    const { grid, changes, ids } = setup([row("e1", "one")])
+    const [added] = grid.addRows(2)
+    expect(changes.isDirty).toBe(false)
+    grid.setCell(added!.id, "a", valid("x"))
+    expect(ids().created).toEqual([added!.id])
+    grid.setCell(added!.id, "a", { raw: "", value: null, status: "empty" })
+    expect(changes.isDirty).toBe(false)
+  })
+
+  it("is a saved row someone emptied", () => {
+    const { grid, ids } = setup([row("e1", "one")])
+    grid.setCell("e1", "a", { raw: "", value: null, status: "empty" })
+    expect(ids().updated).toEqual(["e1"])
+  })
+
   it("tells new, changed and removed rows apart", () => {
     const { grid, ids } = setup([row("e1", "one"), row("e2", "two")])
     grid.setCell("e1", "a", valid("edited"))
-    grid.addRows(1)
+    grid.setCell(grid.addRows(1)[0]!.id, "a", valid("new"))
     grid.removeRow("e2")
     expect(ids()).toEqual({ created: ["n0"], updated: ["e1"], deleted: ["e2"] })
   })
@@ -87,7 +104,7 @@ describe("what has to be saved", () => {
 describe("after a save", () => {
   it("keeps the rows that failed, and says which", () => {
     const { grid, changes, ids } = setup()
-    grid.addRows(2)
+    for (const { id } of grid.addRows(2)) grid.setCell(id, "a", valid("x"))
     changes.reconcile({ succeededIds: ["n0"], failedIds: ["n1"] })
     expect(ids().created).toEqual(["n1"])
     expect([...changes.failedRowIds]).toEqual(["n1"])
@@ -115,6 +132,7 @@ describe("after a save", () => {
     const { grid, changes, ids } = setup([row("r1", "x"), row("r2", "y")])
     grid.setCell("r1", "a", valid("saved"))
     grid.addRows(1)
+    grid.setCell("n0", "a", valid("new"))
     const sent = changes.getChangeSet()
     grid.removeRow(id)
     changes.reconcile({ succeededIds: ["r1", "n0"], sent })

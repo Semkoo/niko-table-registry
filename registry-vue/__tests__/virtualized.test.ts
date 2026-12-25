@@ -214,7 +214,7 @@ describe("DataTableVirtualizedBody", () => {
     await scroll(23 * ROW)
     const added = ids().filter(id => !before.has(id))
     expect(added).toHaveLength(3)
-    expect(drawn.toSorted()).toEqual(added)
+    expect(drawn.sort()).toEqual(added)
     for (const id of ids().filter(id => before.has(id))) {
       expect(document.querySelector(`tr[data-row-id=${id}]`)).toBe(
         elements.get(id),

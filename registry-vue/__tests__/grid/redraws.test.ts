@@ -78,10 +78,10 @@ describe("what draws again", () => {
     await click("r3:a")
     reset()
     await click("r10:b")
-    expect(contents.toSorted()).toEqual(["r10:b", "r3:a"])
+    expect(contents.sort()).toEqual(["r10:b", "r3:a"])
     reset()
     await press("ArrowDown")
-    expect(contents.toSorted()).toEqual(["r10:b", "r11:b"])
+    expect(contents.sort()).toEqual(["r10:b", "r11:b"])
     expect(shells.length).toBeLessThanOrEqual(2)
   })
 
@@ -110,6 +110,6 @@ describe("what draws again", () => {
     reset()
     await press("ArrowDown", { shiftKey: true })
     // The new row, and the cell that was active.
-    expect(contents.toSorted()).toEqual(["r20:b", "r21:a", "r21:b"])
+    expect(contents.sort()).toEqual(["r20:b", "r21:a", "r21:b"])
   })
 })

@@ -9,6 +9,7 @@
   "exclude": [],
   "compilerOptions": {
     "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { nextTick, ref, shallowRef, watch, type Ref } from "vue"
 import { useDataGrid } from "@/components/niko-table/grid/lib/use-data-grid"
+import type { DataTableColumns } from "@/components/niko-table/types"
 import type {
   CellState,
   GridRow,
@@ -208,4 +209,16 @@ describe("the active cell", () => {
     expect(grid.selectionAnchor?.rowId).toBe("r3")
     expect(grid.editSeed).toBeNull()
   })
+})
+
+it("takes GridRow as its rows when it is not told", () => {
+  const grid = useDataGrid({
+    columnIds: ["a"],
+    createEmptyRow: id => ({ id }),
+  })
+  const columns: DataTableColumns<GridRow> = [{ id: "a", header: "A" }]
+  const rows: GridRow[] = grid.rows
+  expect([rows.length, columns.length]).toEqual([5, 1])
+  // Would not type-check if the row were only `{ id: string }`.
+  expect(grid.rows[0]!["a"]).toBeUndefined()
 })

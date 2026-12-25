@@ -360,7 +360,7 @@ describe("the place of a row", () => {
       const ids = captured.table.getRowModel().rows.map(row => row.id)
       expect(ids).toHaveLength(count)
       const places = ids.map((id, i) => [id, i] as const)
-      for (const [id, i] of [...places, ...places.toReversed()])
+      for (const [id, i] of [...places, ...[...places].reverse()])
         expect(context.displayIndexOf(id)).toBe(i)
     }
     return { ...view, expectRight }

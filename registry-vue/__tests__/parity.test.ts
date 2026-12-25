@@ -43,7 +43,7 @@ it("has every install item React has", () => {
   const missing = itemsOf("registry.json").filter(
     name => !vue.has(name) && !(name in NEVER),
   )
-  expect(missing.toSorted()).toEqual(NOT_YET.items)
+  expect(missing.sort()).toEqual(NOT_YET.items)
 })
 
 it("has every example page React has", () => {
@@ -54,5 +54,5 @@ it("has every example page React has", () => {
       const page = vuePages[`/examples/${name}`]
       return !page || !existsSync(resolve(root, `src/content/docs${page}.mdx`))
     })
-  expect(missing.toSorted()).toEqual(NOT_YET.examples)
+  expect(missing.sort()).toEqual(NOT_YET.examples)
 })

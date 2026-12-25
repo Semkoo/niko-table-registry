@@ -16,6 +16,8 @@ const props = withDefaults(
     class?: HTMLAttributes["class"]
     /** How near the bottom counts as the bottom, in pixels. */
     scrollThreshold?: number
+    rowClass?(row: TData): string | undefined
+    cellClass?(row: TData, columnId: string): string | undefined
     // Listen with `@row-click`, `@scroll`, `@scrolled-top` and
     // `@scrolled-bottom`. Props and not emits, so the body knows whether
     // anyone listens: only then do rows look clickable.
@@ -66,6 +68,8 @@ function handleClick(event: MouseEvent) {
           :is-selected="row.getIsSelected?.() ?? false"
           :is-expanded="row.getIsExpanded?.() ?? false"
           :is-clickable="!!onRowClick"
+          :class="rowClass?.(row.original as TData)"
+          :cell-class="cellClass"
         />
         <DataTableExpandedRow v-if="row.getIsExpanded?.()" :row="row" />
       </template>

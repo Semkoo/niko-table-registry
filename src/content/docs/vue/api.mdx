@@ -49,17 +49,17 @@ Turn off that filling for the whole table with `:options="{ meta: { disableFlexF
 
 The root's `config`. Pieces turn their feature on by themselves, so you need the first group only for controls of your own.
 
-| Option                                                                     | What it does                                                                                                                                                      |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                           |
-| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/vue/examples/row-expansion-table), [groups](/vue/examples/grouping-table) and [column widths](/vue/examples/column-resize-table). |
-| `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                     |
-| `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                             |
-| `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                           |
-| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                                                                                                              |
-| `pageCount`                                                                | How many pages your server has.                                                                                                                                   |
-| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                                                                                                                   |
-| `autoResetPageIndex`                                                       | Go to the first page when a filter or the sort changes. Off by default.                                                                                           |
+| Option                                                                     | What it does                                                                                                                                                                |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                                     |
+| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/vue/examples/row-expansion-table), [groups](/vue/examples/grouping-table) and [column widths](/vue/examples/column-resize-table).           |
+| `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                               |
+| `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                                       |
+| `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                                     |
+| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                                                                                                                        |
+| `pageCount`                                                                | How many pages your server has.                                                                                                                                             |
+| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                                                                                                                             |
+| `autoResetPageIndex`                                                       | Go to the first page when a filter, the sort or the rows change, so also after an edit. Off by default: the table then stays on its page, or goes to the last one there is. |
 
 ## useDataTable
 
@@ -169,6 +169,8 @@ Column widths that this browser remembers, also for other tabs with the same tab
 
 ```vue
 <script setup lang="ts">
+import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
+
 const { columnSizing, resetColumnSizing } =
   useColumnSizingPersistence("orders-table")
 </script>
@@ -216,8 +218,11 @@ Placed directly in `DataTableRoot`, it counts for the server's HTML too. Inside 
 The picks of one column, for a faceted filter with your own look:
 
 ```ts
+import { useTableFacetedFilter } from "@/components/niko-table/lib/use-table-faceted-filter"
+
+const { table } = useDataTable<User>()
 const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
-  column,
+  column: () => table.getColumn("role")!,
   multiple: true,
 })
 ```
@@ -229,6 +234,13 @@ const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
 The rules of a filter menu, for a menu with your own look. Set its `value`, and the table is filtered at once. Rules that have no value yet are skipped.
 
 ```ts
+import { useFilterRules } from "@/components/niko-table/lib/use-filter-rules"
+
+const props = defineProps<{ filters?: ExtendedColumnFilter<User>[] }>()
+const emit = defineEmits<{
+  "update:filters": [filters: ExtendedColumnFilter<User>[]]
+}>()
+
 const { table } = useDataTable<User>()
 const rules = useFilterRules<User>(
   () => table,
@@ -246,6 +258,8 @@ To set them from outside once, call `setTableFilters(table, rules)`. To read the
 Keys for the whole page. They do nothing while someone types in a field.
 
 ```ts
+import { useKeyboardShortcuts } from "@/components/niko-table/lib/use-keyboard-shortcuts"
+
 useKeyboardShortcuts(() => [
   { key: "f", onTrigger: () => (isOpen.value = true) },
   { key: "f", requireShift: true, onTrigger: clearFilters },

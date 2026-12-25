@@ -163,7 +163,7 @@ function select(projects: Project[], isSelected: boolean) {
   }
   // A project is selected when everything directly under it is. Children come
   // after their parent, so go backwards.
-  for (const project of allProjects.value.toReversed()) {
+  for (const project of [...allProjects.value].reverse()) {
     const children = childrenOf(project)
     if (!children.length) continue
     if (children.every(({ id }) => ids.has(id))) ids.add(project.id)

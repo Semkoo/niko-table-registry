@@ -32,7 +32,7 @@ const gridColumns = useGridColumns({
     { id: "status", label: "Status", type: "text" },
   ],
 })
-const grid = useDataGrid({
+const grid = useDataGrid<GridRow>({
   columnIds: () => gridColumns.columnIds,
   createEmptyRow: id => ({ id }),
 })

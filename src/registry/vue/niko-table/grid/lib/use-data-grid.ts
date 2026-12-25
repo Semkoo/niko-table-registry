@@ -168,7 +168,7 @@ export interface UseDataGridOptions<TRow extends GridRow> {
   /** The ids of the columns that can be edited, in order. */
   columnIds: MaybeRefOrGetter<readonly string[]>
   /** A new row with this id. Leave its cells out: a missing cell is empty. */
-  createEmptyRow: (id: string) => TRow
+  createEmptyRow: (id: string) => NoInfer<TRow>
   /**
    * Your own rows: a `shallowRef`, or `defineModel` of your component. The grid
    * writes every edit to it, and takes over rows you put in it.

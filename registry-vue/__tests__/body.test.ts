@@ -30,6 +30,23 @@ const extra = {
   DataTableToolbarSection,
 }
 
+it("gives a row and a cell a class of your own", () => {
+  const { container } = mountTemplate(
+    `<DataTableRoot :data="data" :columns="columns">
+       <DataTable>
+         <DataTableBody
+           :row-class="row => row.name"
+           :cell-class="(row, columnId) => columnId"
+         />
+       </DataTable>
+     </DataTableRoot>`,
+    () => base,
+  )
+  const row = container.querySelector("tbody tr")!
+  expect(row.className).toContain(base.data[0]!.name.split(" ")[0])
+  expect(row.querySelector("td")!.className).toContain("name")
+})
+
 describe("DataTable", () => {
   it("is one scroll box the keyboard can reach", () => {
     const { container } = mountTemplate(
