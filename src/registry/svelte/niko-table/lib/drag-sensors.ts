@@ -56,7 +56,8 @@ export function sensorsWithKeys({
     }
 
     protected override cleanup() {
-      cancelAnimationFrame(this.frame)
+      // A server has none, and it cleans up too.
+      if (this.frame) cancelAnimationFrame(this.frame)
       this.manager.collisionObserver.enable()
       super.cleanup()
     }

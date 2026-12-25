@@ -51,7 +51,7 @@
           <TableDndListItem
             rowId={column.id}
             {index}
-            class="flex items-center *:[[role=option]]:flex-1"
+            class="flex items-center [&_[role=option]]:flex-1"
             {@attach asOptions}
           >
             <TableDndListHandle

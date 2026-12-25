@@ -19,6 +19,14 @@ const fixtures = import.meta.glob<Component<Record<string, unknown>>>(
   { import: "default" },
 )
 
+/** What jsdom has and a server has not. */
+const IN_BROWSER = [
+  "window",
+  "document",
+  "requestAnimationFrame",
+  "cancelAnimationFrame",
+]
+
 export async function startServer({ async = false } = {}) {
   // Its own cache: test files run at the same time, and servers that share one
   // rename each other's files.
@@ -51,8 +59,13 @@ export async function startServer({ async = false } = {}) {
       vite.ssrLoadModule("svelte/server"),
       vite.ssrLoadModule(resolve(import.meta.dirname, path)),
     ])
-    const { body } = await render(module.default, { props })
-    return body as string
+    for (const name of IN_BROWSER) vi.stubGlobal(name, undefined)
+    try {
+      const { body } = await render(module.default, { props })
+      return body as string
+    } finally {
+      vi.unstubAllGlobals()
+    }
   }
 
   return {

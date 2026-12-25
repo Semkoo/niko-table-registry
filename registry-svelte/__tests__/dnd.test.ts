@@ -193,6 +193,33 @@ describe("rows", () => {
     expect(rowIds(container)).not.toContain("p0")
   })
 
+  it("are read out by their place, also when one goes back to it fast", async () => {
+    mount()
+    await screen.findByRole("status")
+    const send = async (name: "dragstart" | "dragover", target: string) => {
+      const { draggables } = drag.manager.registry
+      drag.manager.monitor.dispatch(name, {
+        operation: {
+          source: draggables.get("p0"),
+          target: draggables.get(target),
+        },
+        preventDefault() {},
+      } as never)
+      await tick()
+    }
+    const said = () => screen.getByRole("status").textContent!.trim()
+    await send("dragstart", "p0")
+    // Over a row, and then over its own new place.
+    await send("dragover", "p1")
+    await send("dragover", "p0")
+    await expect.poll(said, { timeout: 2000 }).toBe("Moved to position 2.")
+    for (const target of ["p2", "p0", "p2", "p0"])
+      await send("dragover", target)
+    // Longer than dnd-kit waits before it speaks.
+    await new Promise(done => setTimeout(done, 600))
+    expect(said()).toBe("Moved to position 2.")
+  })
+
   it("have a handle with a name, that says when it is used wrongly", () => {
     const { getAllByRole } = mount()
     expect(getAllByRole("button", { name: "Drag to reorder" })).toHaveLength(4)

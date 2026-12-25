@@ -300,5 +300,5 @@ it("server output has headers to drag, by keyboard too", async () => {
     "th[tabindex]",
   )
   expect(html.match(/<th[^>]*aria-roledescription/g)).toHaveLength(4)
-  expect(focused?.dataset.colId).toBe("b")
+  expect(focused?.getAttribute("data-col-id")).toBe("b")
 })
