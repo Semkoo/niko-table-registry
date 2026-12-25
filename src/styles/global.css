@@ -15,8 +15,9 @@
 /* @custom-variant dark (&:where(.dark *)); */
 @custom-variant dark (&:where([data-theme="dark"] *));
 
-/* shadcn's own asks for "true". Bits UI, under the Svelte previews, leaves it empty. */
-@custom-variant data-selected (&:where([data-selected]:not([data-selected="false"])));
+/* shadcn's own, and the items of Bits UI's Command, which leaves it empty: the lists
+   of the Svelte previews are in popovers, outside of the preview. */
+@custom-variant data-selected (&:where([data-selected="true"], [data-command-item][data-selected]));
 
 :root {
   --radius: 0.625rem;
