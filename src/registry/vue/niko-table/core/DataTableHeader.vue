@@ -57,19 +57,11 @@ const boxOf = (id: string) => layout.value.columns.get(id)
           :colspan="header.colSpan > 1 ? header.colSpan : undefined"
           :data-col-id="header.column.id"
           :style="boxOf(header.column.id)?.headerStyle"
-          :class="layout.isResizable ? 'relative overflow-hidden' : undefined"
+          :class="layout.isResizable ? 'relative truncate' : undefined"
         >
           <template v-if="!header.isPlaceholder">
             <DataTableColumnHeaderRoot :column="header.column">
-              <span
-                v-if="
-                  layout.isResizable &&
-                  typeof header.column.columnDef.header === 'string'
-                "
-                class="inline-block max-w-full truncate"
-                >{{ header.column.columnDef.header }}</span
-              >
-              <FlexRender v-else :header="header" />
+              <FlexRender :header="header" />
             </DataTableColumnHeaderRoot>
             <DataTableColumnResizeHandle
               v-if="layout.isResizable && header.column.getCanResize()"

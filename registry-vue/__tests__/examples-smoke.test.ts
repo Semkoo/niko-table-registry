@@ -23,6 +23,8 @@ const FIRST_ROW: Record<string, string> = {
   "column-resize": "ORD-001",
   "column-resize-autofit": "Fountain Valley Hornets",
   "column-resize-persisted": "ORD-001",
+  aside: "John Doe",
+  "filter-prompt": "iPhone 15 Pro",
 }
 
 beforeEach(() => void vi.useFakeTimers())

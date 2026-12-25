@@ -5,7 +5,11 @@ import {
   type ShallowRef,
 } from "vue"
 import type { RowData } from "@tanstack/vue-table"
-import type { DataTableColumns, DataTableInstance } from "../types"
+import type {
+  DataTableColumns,
+  DataTableInstance,
+  DataTableRow,
+} from "../types"
 import type { ColumnLayout } from "./use-column-layout"
 import type { FlashAndScroll } from "./use-flash-and-scroll"
 
@@ -19,6 +23,10 @@ export interface DataTableContext<
   table: DataTableInstance<TData>
   columns: ComputedRef<DataTableColumns<TData>>
   isLoading: ComputedRef<boolean>
+  /** The root's slots that a body draws. The cells and headers are columns. */
+  slots: Readonly<{
+    expanded?: (props: { row: DataTableRow<TData> }) => unknown
+  }>
   /** Each column's width and pin offset, the same in every row. */
   layout: ComputedRef<ColumnLayout>
   /**

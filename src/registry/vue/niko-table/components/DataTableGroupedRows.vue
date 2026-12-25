@@ -3,17 +3,20 @@
  * Turns grouping on, and gives each group a row of its own. Nest it in a body;
  * it draws nothing itself.
  *
- * With a component inside, that one draws the row's cells and reads its group
- * with `useDataTableGroupRow()`. Without one: an open button, the value, how
+ * Its slot draws the row's cells yourself. It gets the group, which a component
+ * inside can also read with `useDataTableGroupRow()`. Without a slot: an open button, the value, how
  * many rows, and each column's `aggregatedCell`.
  *
  * @example
  * <DataTableBody>
- *   <DataTableGroupedRows />
+ *   <DataTableGroupedRows v-slot="{ groupLabel, count }">
+ *     <TableCell colspan="4">{{ groupLabel }}: {{ count }}</TableCell>
+ *   </DataTableGroupedRows>
  * </DataTableBody>
  */
 import type { RowData } from "@tanstack/vue-table"
 import { useTableFeature } from "../lib/use-table-feature"
+import type { DataTableGroupRow } from "../lib/grouped-rows"
 import type { DataTableRow } from "../types"
 
 defineOptions({
@@ -23,7 +26,7 @@ defineProps<{
   /** `false` gives that group the built-in row. */
   enabledFor?(row: DataTableRow<TData>): boolean
 }>()
-defineSlots<{ default?: () => unknown }>()
+defineSlots<{ default?: (group: DataTableGroupRow) => unknown }>()
 useTableFeature()
 </script>
 

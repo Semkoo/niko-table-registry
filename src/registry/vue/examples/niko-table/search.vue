@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, onMounted, ref } from "vue"
+import { onMounted, ref } from "vue"
 import { SearchX, UserSearch } from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
@@ -30,17 +30,11 @@ type Customer = {
   phone: string
 }
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
 const columns: DataTableColumns<Customer> = [
-  { accessorKey: "name", header: sortHeader },
-  { accessorKey: "email", header: sortHeader },
-  { accessorKey: "company", header: sortHeader },
-  { accessorKey: "phone", header: sortHeader },
+  { accessorKey: "name" },
+  { accessorKey: "email" },
+  { accessorKey: "company" },
+  { accessorKey: "phone" },
 ]
 
 const mockData: Customer[] = [
@@ -146,6 +140,12 @@ onMounted(load)
       :config="{ initialPageSize: 5 }"
       :is-loading="isLoading"
     >
+      <template #header>
+        <DataTableColumnHeader>
+          <DataTableColumnTitle />
+          <DataTableColumnSortMenu />
+        </DataTableColumnHeader>
+      </template>
       <DataTableToolbarSection class="justify-between">
         <DataTableSearchFilter placeholder="Search anything..." />
         <DataTableViewMenu />

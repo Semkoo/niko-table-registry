@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, ref } from "vue"
+import { ref } from "vue"
 import {
   ChevronsDownUp,
   ChevronsUpDown,
@@ -27,7 +27,6 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -56,80 +55,31 @@ const usd = new Intl.NumberFormat("en-US", {
 const inUTC = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", ...options })
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnActions, () => h(DataTableColumnSortOptions)),
-  ])
-const groupHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnActions, () => [
-      h(DataTableColumnSortOptions),
-      h(DataTableColumnGroupOptions),
-    ]),
-  ])
-
 const columns: DataTableColumns<Order> = [
   {
     accessorKey: "id",
     size: 110,
     enableGrouping: false,
-    header: sortHeader,
     meta: { label: "Order ID" },
   },
-  {
-    accessorKey: "customer",
-    size: 160,
-    enableGrouping: false,
-    header: sortHeader,
-  },
-  { accessorKey: "region", size: 200, header: groupHeader },
-  {
-    accessorKey: "status",
-    size: 120,
-    header: groupHeader,
-    cell: ({ getValue }) => {
-      const status = getValue<Order["status"]>()
-      return h(Badge, { variant: STATUS_VARIANT[status] }, () => status)
-    },
-  },
+  { accessorKey: "customer", size: 160, enableGrouping: false },
+  { accessorKey: "region", size: 200 },
+  { accessorKey: "status", size: 120 },
   {
     accessorKey: "date",
     size: 140,
-    header: groupHeader,
-    meta: { variant: FILTER_VARIANTS.DATE },
     // Group by month, not by day.
     getGroupingValue: order => order.date.slice(0, 7),
-    cell: ({ getValue, row }) =>
-      inUTC(
-        getValue<string>(),
-        row.getIsGrouped()
-          ? { year: "numeric", month: "long" }
-          : { year: "numeric", month: "short", day: "numeric" },
-      ),
+    meta: { variant: "date" },
   },
-  {
-    accessorKey: "product",
-    size: 180,
-    enableGrouping: false,
-    header: sortHeader,
-  },
+  { accessorKey: "product", size: 180, enableGrouping: false },
   {
     accessorKey: "amount",
     size: 120,
     enableGrouping: false,
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ getValue }) => usd.format(getValue<number>()),
-    // The group's own row: the sum of its orders.
+    // What a group's own row shows: the sum of its orders.
     aggregationFn: "sum",
-    aggregatedCell: ({ getValue }) =>
-      h(
-        "span",
-        { class: "font-medium tabular-nums" },
-        usd.format(getValue<number>()),
-      ),
+    meta: { variant: "number" },
   },
 ]
 
@@ -255,6 +205,37 @@ const expanded = ref<ExpandedState>(true)
     :data="data"
     :columns="columns"
   >
+    <!-- The group choice hides itself on columns that cannot group. -->
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions>
+          <DataTableColumnSortOptions />
+          <DataTableColumnGroupOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS_VARIANT[row.original.status]">{{
+        row.original.status
+      }}</Badge>
+    </template>
+    <template #date-cell="{ row }">
+      {{
+        row.getIsGrouped()
+          ? inUTC(row.original.date, { year: "numeric", month: "long" })
+          : inUTC(row.original.date, { dateStyle: "medium" })
+      }}
+    </template>
+    <template #amount-cell="{ row }">{{
+      usd.format(row.original.amount)
+    }}</template>
+    <template #amount-aggregated="{ getValue }">
+      <span class="font-medium tabular-nums">{{
+        usd.format(Number(getValue()))
+      }}</span>
+    </template>
+
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search orders..." />
       <div class="flex flex-wrap items-center gap-2">

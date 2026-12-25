@@ -12,7 +12,7 @@ function reachable(entry: string) {
     if (file.startsWith("@")) continue
     const source = readFileSync(resolve(tree, file), "utf8")
     for (const [statement, path] of source.matchAll(
-      /^(?:import|export|\})[^"\n]*?(?:from )?"([^"]+)"/gm,
+      /^(?:import |(?:import|export|\})[^"\n]*? from )"([^"]+)"/gm,
     )) {
       if (statement.startsWith("import type")) continue
       if (path!.startsWith("@/components/ui/")) seen.add(path!)

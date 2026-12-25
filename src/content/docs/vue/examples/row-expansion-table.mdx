@@ -18,44 +18,28 @@ Open a row to show more about it, right under the row. The Vue version is **expe
 
 ## What an open row shows
 
-Put `meta.expandedContent` on a column. It gets the row and returns what to show. This turns row expansion on:
+Draw it in the `#expanded` slot of `DataTableRoot`. The slot turns row expansion on:
 
-```ts
-{
-  id: "expand",
-  size: 50,
-  header: () => null,
-  cell: ({ row }) => h(ExpandButton, { row }),
-  meta: { expandedContent: order => h(OrderDetails, { order }) },
-}
-```
-
-Your details are a normal component:
-
-```vue title="OrderDetails.vue"
-<script setup lang="ts">
-defineProps<{ order: Order }>()
-</script>
-
-<template>
-  <ul class="space-y-2 bg-muted/30 p-6">
-    <li v-for="item in order.items" :key="item.id">{{ item.productName }}</li>
-  </ul>
-</template>
+```vue
+<DataTableRoot :data="orders" :columns="columns">
+  <template #expanded="{ row }">
+    <ul class="space-y-2 bg-muted/30 p-6">
+      <li v-for="item in row.original.items" :key="item.id">
+        {{ item.productName }}
+      </li>
+    </ul>
+  </template>
+  <!-- … -->
+</DataTableRoot>
 ```
 
 ## The button
 
-```vue title="ExpandButton.vue"
-<script setup lang="ts">
-import { ChevronRight } from "@lucide/vue"
-import type { DataTableRow } from "@/components/niko-table/types"
-import { Button } from "@/components/ui/button"
+Add a column for it, `{ id: "expand", size: 50 }`, and draw the button in its slots:
 
-defineProps<{ row: DataTableRow<Order> }>()
-</script>
-
-<template>
+```vue
+<template #expand-header><span class="sr-only">Details</span></template>
+<template #expand-cell="{ row }">
   <Button
     v-if="row.getCanExpand()"
     variant="ghost"
@@ -64,7 +48,8 @@ defineProps<{ row: DataTableRow<Order> }>()
     :aria-label="`Details of ${row.original.orderNumber}`"
     @click="row.toggleExpanded()"
   >
-    <ChevronRight :class="row.getIsExpanded() ? 'rotate-90' : ''" />
+    <ChevronDown v-if="row.getIsExpanded()" />
+    <ChevronRight v-else />
   </Button>
 </template>
 ```

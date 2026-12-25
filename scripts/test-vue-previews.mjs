@@ -7,8 +7,9 @@
  * - the table shows rows in the server's HTML, and becomes interactive;
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
- * - search, sort, paging, a filter and row selection do what they say, and so
- *   do open rows, groups, row menus, editing, loading more and column widths;
+ * - search, sort, paging, a filter, row selection, the CSV file, a side panel
+ *   and the AI prompt (with a fake model) do what they say, and so do open
+ *   rows, groups, row menus, editing, loading more and column widths;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -19,6 +20,7 @@
  */
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
+import { readFile } from "node:fs/promises"
 import { chromium } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
@@ -51,7 +53,7 @@ const FEATURES = {
   simple: [],
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
-  "row-selection": ["paging", "sort", "search", "selection"],
+  "row-selection": ["paging", "sort", "search", "selection", "export"],
   faceted: ["paging", "sort", "search", "facet"],
   "row-expansion": ["sort", "search", "expand"],
   "tree-table": ["sort", "search", "tree"],
@@ -61,6 +63,29 @@ const FEATURES = {
   "infinite-scroll-table": ["search", "load-more"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
+  aside: ["paging", "sort", "search", "aside"],
+  "filter-prompt": ["prompt", "paging", "sort", "search"],
+}
+
+/**
+ * A stand-in for the browser's own AI, which needs a download first. The real
+ * ones are gigabytes: `MODEL_HOSTS` must never be asked for one.
+ */
+const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
+function fakeModel() {
+  window.__modelStarts = 0
+  const session = {
+    clone: async () => session,
+    prompt: async () => "category in Electronics\nprice < 1500",
+    destroy() {},
+  }
+  window.LanguageModel = {
+    availability: async () => "downloadable",
+    create: async () => {
+      window.__modelStarts++
+      return session
+    },
+  }
 }
 
 /** Every button that opens something. */
@@ -141,6 +166,31 @@ async function exerciseFeatures(page, root, features, script) {
   const rows = rowsOf(root)
   const first = () => rows.first().innerText()
 
+  // First: the box starts off, and its focus is part of the check.
+  if (features.includes("prompt")) {
+    const box = root.getByRole("textbox", { name: /^describe the filters/i })
+    const total = await root.getByText(/ of \d+ items/).innerText()
+    assert.equal(await box.isDisabled(), true)
+    assert.equal(await page.evaluate(() => window.__modelStarts), 0)
+    await root
+      .getByRole("button", { name: "Download the model" })
+      .press("Enter")
+    await page.waitForFunction(
+      el => document.activeElement === el,
+      await box.elementHandle(),
+      { timeout: WAIT },
+    )
+    await box.fill("electronics under 1500")
+    await box.press("Enter")
+    await root
+      .getByRole("status")
+      .filter({ hasText: "Category is Electronics; Price is less than 1500" })
+      .waitFor({ timeout: WAIT })
+    await root.getByText(total).waitFor({ state: "detached", timeout: WAIT })
+    await root.getByRole("button", { name: "Undo" }).click()
+    await root.getByText(total).waitFor({ timeout: WAIT })
+  }
+
   if (features.includes("paging")) {
     const next = root.getByRole("button", { name: /next page/i })
     const before = await first()
@@ -199,6 +249,12 @@ async function exerciseFeatures(page, root, features, script) {
     if ((await boxes.first().getAttribute("aria-checked")) !== "true")
       await boxes.first().press("Space")
     await root.getByText(/1\s*row selected/).waitFor({ timeout: WAIT })
+    if (features.includes("export")) {
+      const file = page.waitForEvent("download", { timeout: WAIT })
+      await root.getByRole("button", { name: "Export Selected" }).click()
+      const csv = await readFile(await (await file).path(), "utf8")
+      assert.equal(csv.split("\n").length, 2, "the heading and one row")
+    }
     await root.getByRole("button", { name: "Delete Selected" }).click()
     await root.getByText(/row selected/).waitFor({ state: "detached" })
   }
@@ -306,6 +362,26 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("resize")) await exerciseResize(page, root)
+
+  if (features.includes("aside")) {
+    const filters = root.getByRole("complementary", { name: "Filters" })
+    const customer = root.getByRole("complementary", { name: "Customer" })
+    const open = root.getByRole("button", { name: "Filters" })
+    await open.press("Enter")
+    assert.equal(await open.getAttribute("aria-expanded"), "true")
+    await filters.getByText("TechCo", { exact: true }).click()
+    await root.getByText("John Doe").waitFor({ state: "detached" })
+    assert.equal(await rows.count(), 1)
+    // The other panel takes its place.
+    await rows.first().getByText("Jane Smith").click()
+    await customer.getByText("jane@techco.com").waitFor({ timeout: WAIT })
+    assert.equal(await filters.count(), 0)
+    await customer.getByRole("button", { name: "Close" }).press("Enter")
+    await customer.waitFor({ state: "detached", timeout: WAIT })
+    await root.getByRole("button", { name: /^View Jane/ }).press("Enter")
+    await customer.waitFor({ timeout: WAIT })
+    // Open for the check of the page's width.
+  }
 }
 
 /** The three demos on the resizing page. */
@@ -359,9 +435,16 @@ async function visit(browser, url, path, viewport, script) {
   const errors = []
   page.on("pageerror", error => errors.push(error.message))
   page.on("console", message => {
+    // Chromium's own, when a page asks for a GPU where there is none.
+    if (message.text() === "No available adapters.") return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
+  page.on("request", request => {
+    if (MODEL_HOSTS.test(new URL(request.url()).host))
+      errors.push(`Asked for a model: ${request.url()}`)
+  })
+  if (path.includes("filter-prompt")) await page.addInitScript(fakeModel)
   try {
     const response = await page.goto(url + path, {
       waitUntil: "load",

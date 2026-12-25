@@ -39,29 +39,36 @@ Two columns, `["region", "status"]`, make groups inside groups.
 
 ## Let people choose
 
-Put `DataTableColumnGroupOptions` in a column's menu. A column opts out with `enableGrouping: false`:
+Put `DataTableColumnGroupOptions` in the menu of each header:
 
-```ts
-header: () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnActions, () => h(DataTableColumnGroupOptions)),
-  ])
+```vue
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions><DataTableColumnGroupOptions /></DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
 ```
 
-To follow the choice, or keep it in the address, bind `v-model:grouping`.
+It hides itself on a column with `enableGrouping: false`. To follow the choice, or keep it in the address, bind `v-model:grouping`.
 
 ## Totals
 
-Give a column an `aggregationFn`, such as `"sum"`, `"mean"`, `"min"`, `"max"` or `"count"`, and say how to show it:
+Give a column an `aggregationFn`, such as `"sum"`, `"mean"`, `"min"`, `"max"` or `"count"`:
 
 ```ts
-{
-  accessorKey: "amount",
-  aggregationFn: "sum",
-  aggregatedCell: ({ getValue }) => usd.format(getValue<number>()),
-}
+{ accessorKey: "amount", aggregationFn: "sum" }
 ```
+
+The slot `#[id]-aggregated` draws it in the group's row:
+
+```vue
+<template #amount-aggregated="{ getValue }">
+  {{ usd.format(Number(getValue())) }}
+</template>
+```
+
+Without that slot, the column's own cell draws the total. That cell must then use `getValue()`: `row.original` is the group's first row.
 
 ## Group by month
 
@@ -73,34 +80,24 @@ Give a column an `aggregationFn`, such as `"sum"`, `"mean"`, `"min"`, `"max"` or
 
 ## Your own group row
 
-Put a component inside `DataTableGroupedRows`. It draws the row's cells:
+Fill the slot of `DataTableGroupedRows` with the row's cells. It gets the group:
 
-```vue title="RegionRow.vue"
-<script setup lang="ts">
-import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
-import { Button } from "@/components/ui/button"
-import { TableCell } from "@/components/ui/table"
-
-const group = useDataTableGroupRow()
-</script>
-
-<template>
-  <TableCell :colspan="group.row.getVisibleCells().length">
+```vue
+<DataTableGroupedRows v-slot="{ row, groupLabel, count, isExpanded, toggle }">
+  <TableCell :colspan="row.getVisibleCells().length">
     <Button
       variant="ghost"
       size="sm"
-      :aria-expanded="group.isExpanded"
-      @click="group.toggle()"
+      :aria-expanded="isExpanded"
+      @click="toggle"
     >
-      {{ group.groupLabel }}: {{ group.count }} orders
+      {{ groupLabel }}: {{ count }} orders
     </Button>
   </TableCell>
-</template>
+</DataTableGroupedRows>
 ```
 
-```vue
-<DataTableGroupedRows><RegionRow /></DataTableGroupedRows>
-```
+A component inside can get the same with [`useDataTableGroupRow`](/vue/api#usedatatablegrouprow).
 
 ## Good to know
 

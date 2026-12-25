@@ -1,0 +1,79 @@
+---
+title: Aside Table for Vue
+description: "Add side panels to a shadcn-vue data table for filters or a row's details, built on TanStack Table. Live Vue example with code, and v-model state."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Panels beside the table: filters on the left, a customer's details on the right. Press **Filters**, or click a row. The Vue version is **experimental**.
+
+<VuePreview demo="aside" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-aside @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button checkbox scroll-area" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Put a panel beside the table
+
+```vue
+<DataTableAside v-model:open="open" side="left">
+  <DataTableAsideContent width="w-80" aria-label="Filters">
+    <DataTableAsideHeader>
+      <DataTableAsideTitle>Filters</DataTableAsideTitle>
+      <DataTableAsideClose />
+    </DataTableAsideHeader>
+    <!-- Anything you like -->
+  </DataTableAsideContent>
+</DataTableAside>
+```
+
+`side` is the side it slides in from. Where it sits is up to you: put it before or after `DataTable`, in a `flex` box.
+
+## A button somewhere else
+
+The button and its panel often sit apart. Give each its own `DataTableAside`, with the same `v-model:open`:
+
+```vue
+<DataTableToolbarSection>
+  <DataTableAside v-model:open="open">
+    <DataTableAsideTrigger as-child>
+      <Button variant="outline" size="sm">Filters</Button>
+    </DataTableAsideTrigger>
+  </DataTableAside>
+</DataTableToolbarSection>
+```
+
+## Show the row someone clicks
+
+```vue
+<script setup lang="ts">
+const customer = shallowRef<Customer>()
+</script>
+
+<template>
+  <DataTable class="flex-1">
+    <DataTableHeader />
+    <DataTableBody @row-click="(row: Customer) => (customer = row)" />
+  </DataTable>
+  <DataTableAside :open="!!customer" @update:open="customer = undefined">
+    <DataTableAsideContent v-if="customer" aria-label="Customer">
+      <DataTableAsideTitle>{{ customer.name }}</DataTableAsideTitle>
+      <DataTableAsideClose />
+    </DataTableAsideContent>
+  </DataTableAside>
+</template>
+```
+
+A keyboard cannot click a row. Add a button to each row too, as the **View** button above.
+
+## On a phone
+
+Two columns do not fit. The example puts them below each other with `flex-col sm:flex-row` on the box, and `width="w-full sm:w-64"` on the panel.
+
+## Next steps
+
+- [Every piece of the panel](/vue/components#datatableaside)
+- [Row selection](/vue/examples/row-selection-table)

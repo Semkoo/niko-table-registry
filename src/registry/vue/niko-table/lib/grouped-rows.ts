@@ -56,7 +56,7 @@ export const countGroupRows = (row: DataTableRow<RowData>): number =>
 export interface GroupedRowsSetup {
   enabledFor?: (row: DataTableRow<RowData>) => boolean
   /** Its slot, if it has one. */
-  default?: () => unknown
+  default?: (group: DataTableGroupRow) => unknown
 }
 
 function findGroupedRows(nodes: unknown): GroupedRowsSetup | undefined {
@@ -72,7 +72,7 @@ function findGroupedRows(nodes: unknown): GroupedRowsSetup | undefined {
   if (type === DataTableGroupedRows) {
     return {
       enabledFor: props?.enabledFor ?? props?.["enabled-for"],
-      default: (children as { default?: () => unknown } | null)?.default,
+      default: (children as Pick<GroupedRowsSetup, "default"> | null)?.default,
     }
   }
   return findGroupedRows(children)

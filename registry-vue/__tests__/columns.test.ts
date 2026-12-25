@@ -385,6 +385,34 @@ describe("resizing", () => {
     vi.restoreAllMocks()
   })
 
+  it("fits a title from a #header slot too, and cuts it off when narrower", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      measureText: (text: string) => ({ width: text.length * 20 }),
+    } as never)
+    const { container } = mountTemplate(
+      `<DataTableRoot :data="data" :columns="columns">
+        <template #header>
+          <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+        </template>
+        <DataTableColumnResize />
+        <DataTable><DataTableHeader /><DataTableBody /></DataTable>
+      </DataTableRoot>`,
+      () => ({
+        data: people(1),
+        columns: [
+          { accessorKey: "name" },
+          { accessorKey: "age", size: 50, meta: { label: "Years" } },
+        ] satisfies DataTableColumns<Person>,
+      }),
+      { ...components, DataTableColumnHeader, DataTableColumnTitle },
+    )
+    await nextTick()
+    // 5 letters of 20px, 28px around them and 24px for the sort button.
+    expect(headerOf(container, "age").style.width).toBe("152px")
+    expect(headerOf(container, "age").className).toContain("truncate")
+    vi.restoreAllMocks()
+  })
+
   describe("auto-fit", () => {
     let resize: () => void
     beforeEach(() => {

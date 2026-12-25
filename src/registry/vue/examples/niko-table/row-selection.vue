@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, ref } from "vue"
+import { computed, ref } from "vue"
 import { SearchX, Trash2, UserSearch } from "@lucide/vue"
 import type { RowSelectionState } from "@tanstack/vue-table"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
@@ -10,6 +10,7 @@ import DataTableEmptyFilteredMessage from "@/components/niko-table/components/Da
 import DataTableEmptyIcon from "@/components/niko-table/components/DataTableEmptyIcon.vue"
 import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
 import DataTableEmptyTitle from "@/components/niko-table/components/DataTableEmptyTitle.vue"
+import DataTableExportButton from "@/components/niko-table/components/DataTableExportButton.vue"
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
 import DataTableSelectionBar from "@/components/niko-table/components/DataTableSelectionBar.vue"
@@ -33,38 +34,17 @@ type Customer = {
   phone: string
 }
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
 const columns: DataTableColumns<Customer> = [
   {
     id: SYSTEM_COLUMN_IDS.SELECT, // turns row selection on
     size: 40,
-    header: ({ table }) =>
-      h(Checkbox, {
-        modelValue:
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate"),
-        "onUpdate:modelValue": value =>
-          table.toggleAllPageRowsSelected(value === true),
-        "aria-label": "Select all",
-      }),
-    cell: ({ row }) =>
-      h(Checkbox, {
-        modelValue: row.getIsSelected(),
-        "onUpdate:modelValue": value => row.toggleSelected(value === true),
-        "aria-label": `Select ${row.original.name}`,
-      }),
     enableSorting: false,
     enableHiding: false,
   },
-  { accessorKey: "name", header: sortHeader },
-  { accessorKey: "email", header: sortHeader },
-  { accessorKey: "company", header: sortHeader },
-  { accessorKey: "phone", header: sortHeader },
+  { accessorKey: "name" },
+  { accessorKey: "email" },
+  { accessorKey: "company" },
+  { accessorKey: "phone" },
 ]
 
 const data = ref<Customer[]>([
@@ -156,6 +136,29 @@ function deleteSelected() {
     :columns="columns"
     :config="{ initialPageSize: 5 }"
   >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #select-header="{ table }">
+      <Checkbox
+        :model-value="
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && 'indeterminate')
+        "
+        aria-label="Select all"
+        @update:model-value="table.toggleAllPageRowsSelected($event === true)"
+      />
+    </template>
+    <template #select-cell="{ row }">
+      <Checkbox
+        :model-value="row.getIsSelected()"
+        :aria-label="`Select ${row.original.name}`"
+        @update:model-value="row.toggleSelected($event === true)"
+      />
+    </template>
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search anything..." />
       <DataTableViewMenu />
@@ -164,6 +167,9 @@ function deleteSelected() {
       :selected-count="selectedCount"
       @clear="rowSelection = {}"
     >
+      <DataTableExportButton filename="selected-customers" only-selected>
+        Export Selected
+      </DataTableExportButton>
       <Button size="sm" variant="destructive" @click="deleteSelected">
         <Trash2 class="mr-2 h-4 w-4" />
         Delete Selected

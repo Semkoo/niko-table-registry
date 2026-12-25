@@ -5,13 +5,13 @@
  */
 import { afterEach, expect, it, vi } from "vitest"
 import { tableFeatures } from "@tanstack/vue-table"
-import { h, nextTick } from "vue"
+import { nextTick } from "vue"
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
 import DataTableRowContextMenuSlot from "@/components/niko-table/components/DataTableRowContextMenuSlot.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import * as registered from "@/components/niko-table/lib/data-table-features"
-import { firstCells, mountTemplate, people, type Person } from "./helpers"
+import { firstCells, mountTemplate, people } from "./helpers"
 
 const current = vi.hoisted(() => ({ features: undefined as unknown }))
 vi.mock("@/components/niko-table/lib/data-table-features", async original => {
@@ -55,6 +55,7 @@ it.each(SETS)("works with %s", async (_, used) => {
   const warn = vi.spyOn(console, "warn")
   const { container } = mountTemplate(
     `<DataTableRoot :data="data" :columns="columns" :initial-state="{ columnPinning: { start: ['name'], end: [] } }">
+      <template #expanded="{ row }">{{ row.id }}</template>
       <DataTableColumnResize />
       <DataTable><DataTableHeader /><DataTableBody @row-click="() => {}">
         <DataTableEmptyBody /><DataTableSkeleton /><DataTableRowContextMenuSlot />
@@ -66,7 +67,6 @@ it.each(SETS)("works with %s", async (_, used) => {
         {
           accessorKey: "name",
           header: "Name",
-          meta: { expandedContent: (person: Person) => h("p", person.name) },
         },
       ],
     }),

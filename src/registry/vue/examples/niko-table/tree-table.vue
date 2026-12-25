@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 import {
   ChevronDown,
   ChevronRight,
@@ -27,7 +27,6 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type {
   DataTableColumns,
   DataTableFilterFn,
@@ -206,91 +205,10 @@ const STATUS_VARIANT = {
   "on-hold": "outline",
 } as const
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
-/** The lines from a project to its parent, one step for each level. */
-const treeLines = (depth: number) =>
-  Array.from({ length: depth }, (_, level) =>
-    h("div", { key: level, class: "relative h-5 w-6 shrink-0" }, [
-      h("div", {
-        class: [
-          "absolute top-0 left-2.5 w-px bg-border",
-          level === depth - 1 ? "h-1/2" : "h-full",
-        ],
-      }),
-      level === depth - 1 &&
-        h("div", { class: "absolute top-1/2 left-2.5 h-px w-3 bg-border" }),
-    ]),
-  )
-
 const columns: DataTableColumns<Project> = [
-  {
-    accessorKey: "name",
-    meta: { label: "Project Name" },
-    header: () =>
-      h("div", { class: "flex items-center gap-2" }, [
-        h(Checkbox, {
-          modelValue: checkedState(allProjects.value),
-          "onUpdate:modelValue": value =>
-            select(allProjects.value, value === true),
-          "aria-label": "Select all",
-        }),
-        sortHeader(),
-      ]),
-    cell: ({ row }) =>
-      h("div", { class: "flex items-center gap-2" }, [
-        h("div", { class: "flex items-center" }, [
-          ...treeLines(row.depth),
-          row.getCanExpand()
-            ? h(
-                Button,
-                {
-                  variant: "ghost",
-                  size: "sm",
-                  class: "h-5 w-5 p-0",
-                  "aria-expanded": row.getIsExpanded(),
-                  "aria-label": `Open ${row.original.name}`,
-                  onClick: () => row.toggleExpanded(),
-                },
-                () => h(row.getIsExpanded() ? ChevronDown : ChevronRight),
-              )
-            : h("div", { class: "w-5" }),
-        ]),
-        h(Checkbox, {
-          modelValue: checkedState(allOf(row.original)),
-          "onUpdate:modelValue": value =>
-            select(allOf(row.original), value === true),
-          "aria-label": `Select ${row.original.name}`,
-        }),
-        h("div", { class: "font-medium" }, row.original.name),
-      ]),
-  },
-  {
-    accessorKey: "status",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.TEXT },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: STATUS_VARIANT[row.original.status] },
-        () => row.original.status,
-      ),
-  },
-  {
-    accessorKey: "budget",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h(
-        "div",
-        { class: "font-mono" },
-        `$${row.original.budget.toLocaleString("en-US")}`,
-      ),
-  },
+  { accessorKey: "name", meta: { label: "Project Name", variant: "text" } },
+  { accessorKey: "status", meta: { variant: "text" } },
+  { accessorKey: "budget", meta: { variant: "number" } },
 ]
 </script>
 
@@ -306,6 +224,62 @@ const columns: DataTableColumns<Project> = [
     :global-filter-fn="searchTree"
     :config="{ enableExpanding: true, enableRowSelection: true }"
   >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-header>
+      <div class="flex items-center gap-2">
+        <Checkbox
+          :model-value="checkedState(allProjects)"
+          aria-label="Select all"
+          @update:model-value="select(allProjects, $event === true)"
+        />
+        <DataTableColumnHeader>
+          <DataTableColumnTitle />
+          <DataTableColumnSortMenu />
+        </DataTableColumnHeader>
+      </div>
+    </template>
+    <template #name-cell="{ row }">
+      <!-- One step to the right for each level. -->
+      <div
+        class="flex items-center gap-2"
+        :style="{ paddingLeft: `${row.depth * 24}px` }"
+      >
+        <Button
+          v-if="row.getCanExpand()"
+          variant="ghost"
+          size="icon-xs"
+          :aria-expanded="row.getIsExpanded()"
+          :aria-label="`Open ${row.original.name}`"
+          @click="row.toggleExpanded()"
+        >
+          <ChevronDown v-if="row.getIsExpanded()" />
+          <ChevronRight v-else />
+        </Button>
+        <span v-else class="w-6" />
+        <Checkbox
+          :model-value="checkedState(allOf(row.original))"
+          :aria-label="`Select ${row.original.name}`"
+          @update:model-value="select(allOf(row.original), $event === true)"
+        />
+        <span class="font-medium">{{ row.original.name }}</span>
+      </div>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS_VARIANT[row.original.status]">{{
+        row.original.status
+      }}</Badge>
+    </template>
+    <template #budget-cell="{ row }">
+      <span class="font-mono"
+        >${{ row.original.budget.toLocaleString("en-US") }}</span
+      >
+    </template>
+
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search projects..." />
       <div class="flex flex-wrap items-center gap-2">

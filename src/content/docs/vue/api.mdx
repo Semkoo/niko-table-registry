@@ -41,7 +41,6 @@ const columns: DataTableColumns<Product> = [
 | `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/vue/components#faceted-filters).                                    |
 | `showCounts`        | Counts beside each value. On by default.                                                                                                                                                  |
 | `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                           |
-| `expandedContent`   | A function `(row) => …` with what an open row shows. Turns [row expansion](/vue/examples/row-expansion-table) on.                                                                         |
 | `flex`              | With [column resizing](/vue/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
 
 Turn off that filling for the whole table with `:options="{ meta: { disableFlexFill: true } }"` on the root.
@@ -79,7 +78,7 @@ Call a column's methods on the column: `column.setFilterValue("x")`. Taken off i
 
 ## useColumnHeader
 
-The column a header piece is in. For your own piece in a column's `header`:
+The column a header piece is in. For your own piece in a header slot:
 
 ```vue title="ClearSortButton.vue"
 <script setup lang="ts">
@@ -127,7 +126,7 @@ It throws outside a row menu. `useRowMenuSurface()`, from the same file, says wh
 
 ## useDataTableGroupRow
 
-The group, in a component of yours inside `DataTableGroupedRows`:
+The group, in a component of yours inside `DataTableGroupedRows`. In a template, its slot gives you the same: `v-slot="{ groupLabel, count }"`.
 
 ```ts
 import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
@@ -248,6 +247,99 @@ useKeyboardShortcuts(() => [
 ```
 
 Each takes `requireShift`, `requireCtrl` (Ctrl, or Cmd on a Mac), `requireAlt`, and a `condition` that must hold.
+
+## exportTableToCSV
+
+Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/vue/components#datatableexportbutton):
+
+```ts
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+
+const { table } = useDataTable<User>()
+const exportSelected = () =>
+  exportTableToCSV(table, { filename: "users", onlySelected: true })
+```
+
+| Option            | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `filename`        | The file's name, without `.csv` (`"table"`).                     |
+| `onlySelected`    | Only the selected rows (`false`).                                |
+| `excludeColumns`  | Ids of columns to leave out (none).                              |
+| `useHeaderLabels` | Names the columns by `meta.label`, where there is one (`false`). |
+
+It works in the browser only. To write a CSV file yourself, `escapeCsvValue(value)` turns one value into safe CSV text.
+
+## useDataTableAside
+
+The panel around a component of yours. It throws outside `DataTableAside`:
+
+```vue title="ApplyButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useDataTableAside } from "@/components/niko-table/lib/use-data-table-aside"
+
+const { setOpen } = useDataTableAside()
+</script>
+
+<template>
+  <Button @click="setOpen(false)">Done</Button>
+</template>
+```
+
+It gives `open` and `side`, both refs, and `setOpen(open)`.
+
+## useFilterPromptContext
+
+The state of the [filter prompt](/vue/components#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+
+```vue title="PromptIdea.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useFilterPromptContext } from "@/components/niko-table/lib/use-filter-prompt"
+
+defineProps<{ text: string }>()
+const { ask, isAsking, setup } = useFilterPromptContext()
+</script>
+
+<template>
+  <Button
+    size="sm"
+    variant="outline"
+    :disabled="setup !== 'ready' || isAsking"
+    @click="ask(text)"
+  >
+    {{ text }}
+  </Button>
+</template>
+```
+
+These are refs, unless they are written as a call:
+
+| Name                             | What it is                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `setup`                          | `"checking"`, `"unavailable"`, `"downloadable"`, `"loading"` or `"ready"`.                         |
+| `model`                          | The model in use, or the one on offer.                                                             |
+| `download()`, `cancelDownload()` | Start and stop the download. Call `download` only when someone asks for it.                        |
+| `progress`                       | How far the download is, from 0 to 1.                                                              |
+| `setupError`                     | Why the last download failed.                                                                      |
+| `ask(text)`                      | Asks the model and changes the filters. Resolves to `true` when they changed.                      |
+| `isAsking`, `stop()`             | Whether it is waiting for an answer, and how to end that.                                          |
+| `outcome`                        | What the last request did: a `status`, the filters `added` and `removed` in words, and an `error`. |
+| `canUndo`, `undo()`              | Put the filters back. `canUndo` is `false` once they change again.                                 |
+| `warmUp()`                       | Loads a model that is ready ahead of the first request. The text box does it on focus.             |
+| `input`                          | The text box's element, to focus it.                                                               |
+
+`useFilterPrompt` is what `TableFilterPrompt` calls to make this state. You need it only to replace `TableFilterPrompt` itself.
+
+## Filter prompt models
+
+Each makes a model for `models`. Nothing downloads until `download()` is called. See [which one runs where](/vue/examples/filter-prompt-table#which-model-runs).
+
+- **`builtInModel()`** is the browser's own AI. Options: `name` and `downloadSize`, the texts people see.
+- **`chatApiModel({ url })`** is any OpenAI-style chat API. Options: `url`, `model`, `name`, `headers`, and `body` for extra request fields. Never put a secret key in `headers`: every visitor can read it.
+- **`webLlmModel()`** downloads a model to the browser. Options: `model`, `name` and `downloadSize`. It is in its own item, `data-table-filter-prompt-web-llm`, and in `lib/filter-prompt-web-llm`.
+
+The first two are in `lib/filter-prompt-models`, with the `FilterPromptModel` type for [a model of your own](/vue/examples/filter-prompt-table#use-your-own-model).
 
 ## Used inside the pieces
 

@@ -6,6 +6,7 @@ const VUE_HOME = "/vue"
 export const vuePages: Record<string, string> = {
   [REACT_HOME]: VUE_HOME,
   "/getting-started/installation": "/vue/installation",
+  "/getting-started/manual-installation": "/vue/manual-installation",
   "/niko-table/overview/components": "/vue/components",
   "/niko-table/overview/hooks": "/vue/api",
   "/examples/simple-table": "/vue/examples/simple-table",
@@ -21,6 +22,8 @@ export const vuePages: Record<string, string> = {
   "/examples/infinite-scroll-table": "/vue/examples/infinite-scroll-table",
   "/examples/column-pinning-table": "/vue/examples/column-pinning-table",
   "/examples/column-resize-table": "/vue/examples/column-resize-table",
+  "/examples/aside-table": "/vue/examples/aside-table",
+  "/examples/filter-prompt-table": "/vue/examples/filter-prompt-table",
 }
 
 export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)

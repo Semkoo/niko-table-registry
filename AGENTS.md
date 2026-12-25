@@ -57,6 +57,7 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 
 - **Outside the four-tree rule.** A React change does not need a Vue one, with one exception: the framework-free `lib/` files that `registry-vue/__tests__/shared-logic.test.ts` compares. Copy a change to one of those into the Vue tree.
 - **Written as Vue.** `<script setup lang="ts">`, one component per file, slots for UI, `v-model` for state. Composables live in `lib/`, because the shadcn-vue CLI takes a `composables/` folder for the app's own.
+- **Cells and headers are slots of `DataTableRoot`:** `#[id]-cell`, `#[id]-header`, and `#header` for every plain-text header (`lib/column-slots.ts` turns them into column definitions, so every body draws them). Examples and docs use these, never `h()`; `registry-vue/__tests__/docs.test.ts` guards it.
 - **A piece that needs a feature** declares `defineOptions({ tableFeatures: { … } })`, on the `DataTable*` wrapper and the `Table*` piece, and the `Table*` piece calls `useTableFeature()`.
 - **Listeners the component must know about** are `on…` props, used as `@…` in templates. An optional boolean prop needs `withDefaults(…, { x: undefined })`, since Vue turns a missing one into `false`.
 - **Call column methods on the column** (`column.setFilterValue(…)`): TanStack v9 methods lose `this` when destructured.

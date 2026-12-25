@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import { MoreHorizontal, PackageSearch, SearchX } from "@lucide/vue"
 import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
@@ -20,7 +19,6 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -53,85 +51,32 @@ const STATUS_VARIANT = {
   cancelled: "destructive",
 } as const
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnActions, () => h(DataTableColumnSortOptions)),
-  ])
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+const day = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { timeZone: "UTC" })
 
 const columns: DataTableColumns<Order> = [
-  {
-    accessorKey: "id",
-    size: 110,
-    header: sortHeader,
-    meta: { label: "Order ID" },
-  },
-  { accessorKey: "customer", size: 160, header: sortHeader },
-  { accessorKey: "email", size: 220, header: sortHeader },
-  { accessorKey: "product", size: 180, header: sortHeader },
-  {
-    accessorKey: "amount",
-    size: 120,
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      row.original.amount.toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-      }),
-  },
-  {
-    accessorKey: "status",
-    size: 120,
-    header: sortHeader,
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: STATUS_VARIANT[row.original.status] },
-        () => row.original.status,
-      ),
-  },
-  {
-    accessorKey: "date",
-    size: 130,
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.DATE },
-    cell: ({ row }) =>
-      new Date(row.original.date).toLocaleDateString("en-US", {
-        timeZone: "UTC",
-      }),
-  },
-  { accessorKey: "region", size: 140, header: sortHeader },
-  { accessorKey: "city", size: 140, header: sortHeader },
-  { accessorKey: "payment", size: 140, header: sortHeader },
-  { accessorKey: "shipping", size: 120, header: sortHeader },
-  { accessorKey: "notes", size: 200, header: sortHeader },
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  { accessorKey: "customer", size: 160 },
+  { accessorKey: "email", size: 220 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "amount", size: 120, meta: { variant: "number" } },
+  { accessorKey: "status", size: 120 },
+  { accessorKey: "date", size: 130, meta: { variant: "date" } },
+  { accessorKey: "region", size: 140 },
+  { accessorKey: "city", size: 140 },
+  { accessorKey: "payment", size: 140 },
+  { accessorKey: "shipping", size: 120 },
+  { accessorKey: "notes", size: 200 },
   {
     id: "actions",
     size: 70,
-    // Its edge cannot be dragged.
     enableResizing: false,
     enableSorting: false,
     enableHiding: false,
-    cell: ({ row }) =>
-      h(DropdownMenu, () => [
-        h(DropdownMenuTrigger, { asChild: true }, () =>
-          h(
-            Button,
-            {
-              variant: "ghost",
-              size: "icon",
-              class: "size-8",
-              "aria-label": `Open actions for ${row.original.id}`,
-            },
-            () => h(MoreHorizontal),
-          ),
-        ),
-        h(DropdownMenuContent, { align: "end" }, () => [
-          h(DropdownMenuItem, () => "View order"),
-          h(DropdownMenuItem, () => "Track shipment"),
-        ]),
-      ]),
   },
 ]
 
@@ -281,6 +226,42 @@ const data: Order[] = [
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions
+          ><DataTableColumnSortOptions
+        /></DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template #amount-cell="{ row }">{{
+      usd.format(row.original.amount)
+    }}</template>
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS_VARIANT[row.original.status]">{{
+        row.original.status
+      }}</Badge>
+    </template>
+    <template #date-cell="{ row }">{{ day(row.original.date) }}</template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="size-8"
+            :aria-label="`Open actions for ${row.original.id}`"
+            ><MoreHorizontal
+          /></Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem>View order</DropdownMenuItem>
+          <DropdownMenuItem>Track shipment</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </template>
+
     <!-- Turns resizing on, for every column. -->
     <DataTableColumnResize />
     <DataTableToolbarSection class="justify-between">

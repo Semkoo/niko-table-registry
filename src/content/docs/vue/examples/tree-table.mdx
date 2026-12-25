@@ -29,25 +29,28 @@ Tell the root where a row keeps its own rows:
 >
 ```
 
-In a cell, `row.depth` is how deep the row is (0 at the top), `row.getCanExpand()` says whether it has rows inside, and `row.toggleExpanded()` opens it:
+In the cell, `row.depth` is how deep the row is (0 at the top):
 
-```ts
-cell: ({ row }) =>
-  h("div", { style: { paddingLeft: `${row.depth * 24}px` } }, [
-    row.getCanExpand() &&
-      h(
-        Button,
-        {
-          variant: "ghost",
-          size: "sm",
-          "aria-expanded": row.getIsExpanded(),
-          "aria-label": `Open ${row.original.name}`,
-          onClick: () => row.toggleExpanded(),
-        },
-        () => h(row.getIsExpanded() ? ChevronDown : ChevronRight),
-      ),
-    row.original.name,
-  ])
+```vue
+<template #name-cell="{ row }">
+  <div
+    class="flex items-center gap-2"
+    :style="{ paddingLeft: `${row.depth * 24}px` }"
+  >
+    <Button
+      v-if="row.getCanExpand()"
+      variant="ghost"
+      size="icon-xs"
+      :aria-expanded="row.getIsExpanded()"
+      :aria-label="`Open ${row.original.name}`"
+      @click="row.toggleExpanded()"
+    >
+      <ChevronDown v-if="row.getIsExpanded()" />
+      <ChevronRight v-else />
+    </Button>
+    {{ row.original.name }}
+  </div>
+</template>
 ```
 
 ## Open or close all

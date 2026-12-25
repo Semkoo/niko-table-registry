@@ -24,9 +24,13 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
+| `data-table-export-button`         | Download the rows as a CSV file.                                      |
+| `data-table-aside`                 | A panel beside the table.                                             |
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
+| `data-table-filter-prompt`         | Filters from plain language, by an AI model. An add-on.               |
+| `data-table-filter-prompt-web-llm` | A model for it that people can download.                              |
 
 | `data-table-column-pin` | Pin a column to the left or right from its header. |
 | `data-table-column-group` | Group the rows by a column from its header. |
@@ -133,14 +137,14 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 
 ### Rows that open
 
-A column with `meta.expandedContent` lets a row open and show more under itself. You make the button that opens it. See the [row expansion example](/vue/examples/row-expansion-table).
+The root's `#expanded="{ row }"` slot lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`. See the [row expansion example](/vue/examples/row-expansion-table).
 
 For rows inside rows, such as files in folders, give the root `get-sub-rows`. See the [tree example](/vue/examples/tree-table).
 
 ### Groups
 
-- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's `aggregatedCell`.
-- **Your own group row** goes in its slot. It reads its group with [`useDataTableGroupRow`](/vue/api#usedatatablegrouprow). `:enabled-for="row => …"` picks which groups get yours; the others keep the built-in one.
+- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `#[id]-aggregated` slot.
+- **Your own group row** goes in its slot: `v-slot="{ row, groupValue, groupLabel, count, isExpanded, displayIndex, toggle }"`. A component inside can read the same with [`useDataTableGroupRow`](/vue/api#usedatatablegrouprow). `:enabled-for="row => …"` picks which groups get yours; the others keep the built-in one.
 - **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
 
 See the [grouping example](/vue/examples/grouping-table).
@@ -184,35 +188,68 @@ All of these take `:col-span`, the number of columns to cover. Left out, it is e
 
 To show an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `:is-filtered` whether a filter is on.
 
-## Column headers
+## Cells and headers
 
-A column's `header` can be text, or a function that returns pieces:
+Draw them in slots of `DataTableRoot`, named after the column's id:
 
-```ts
-import { h } from "vue"
-
+```vue
+<script setup lang="ts">
 const columns: DataTableColumns<User> = [
-  {
-    accessorKey: "name",
-    header: () =>
-      h(DataTableColumnHeader, () => [
-        h(DataTableColumnTitle),
-        h(DataTableColumnSortMenu),
-      ]),
-    meta: { label: "Full name" },
-  },
+  { accessorKey: "name", meta: { label: "Full name" } },
+  { accessorKey: "status" },
 ]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }">
+      <Badge>{{ row.original.status }}</Badge>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
 ```
+
+| Slot               | What it draws                                                                      | What it gets                                 |
+| ------------------ | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `#[id]-cell`       | The cells of one column, such as `#status-cell`                                    | `row`, `getValue`, `column`, `table`, `cell` |
+| `#[id]-header`     | The header of one column, such as `#status-header`                                 | `column`, `header`, `table`                  |
+| `#header`          | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
+| `#[id]-aggregated` | The column's cell in a group's row, such as a sum. See [groups](#groups)           | `getValue`, `row`, `column`, `table`         |
+| `#expanded`        | What an open row shows under itself. See [rows that open](#rows-that-open)         | `row`                                        |
+
+- **`row` has your own type.** A wrong field name is a type error.
+- **For `accessorKey: "user.city"`** the id is `user_city`, so the slot is `#user_city-cell`.
+- **To show a slot only sometimes,** put the `v-if` inside it, not on the `<template>`.
+- **`header` and `cell` functions** in a column work too, as in TanStack's docs. A slot wins over them.
+- **With your own `table`** on the root, use those functions. The slots need `columns`.
+
+### Pieces for a header
 
 - **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
 - **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted or filtered, or when you say so with `:is-active`. Put the `*Options` pieces in it:
 
-```ts
-h(DataTableColumnActions, () => [
-  h(DataTableColumnSortOptions),
-  h(DataTableColumnFacetedFilterOptions),
-  h(DataTableColumnHideOptions),
-])
+```vue
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnFacetedFilterOptions />
+      <DataTableColumnHideOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
 ```
 
 Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions` and `DataTableColumnFacetedFilterOptions`.
@@ -340,6 +377,31 @@ All three take:
 - `mergeStrategy`: `"preserve"` shows your options as they are, `"augment"` adds counts to them, `"replace"` takes the values from the rows.
 - `formatOptionLabel` words a value from the rows.
 
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/vue/examples/filter-prompt-table).
+
+```vue
+<DataTableFilterPrompt :models="models">
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: a new one starts over. See [the three kinds](/vue/api#filter-prompt-models).
+- **`v-model:filters`** is for filters you hold yourself. The prompt then changes those, and leaves the table to you. `@update:filters` alone tells you what it changed.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. Its slot shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/vue/api#usefilterpromptcontext).
+
 ## DataTableClearFilter
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-clear-filter" />
@@ -361,6 +423,48 @@ Resets the search, the filters and the sort. Its text goes in the slot.
 ```
 
 It hides itself at 0. See the [row selection example](/vue/examples/row-selection-table).
+
+## DataTableExportButton
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-export-button" />
+
+Downloads a CSV file with every row that passes the filters, on all pages, in sort order. It has the columns on screen, and leaves out hidden columns and columns with no value, such as checkboxes. Its text goes in the slot.
+
+```vue
+<DataTableExportButton filename="users" :exclude-columns="['notes']">
+  Download
+</DataTableExportButton>
+```
+
+| Prop                | What it does                                                              |
+| ------------------- | ------------------------------------------------------------------------- |
+| `filename`          | The file's name, without `.csv` (`table`).                                |
+| `only-selected`     | Only the selected rows. Off by default.                                   |
+| `exclude-columns`   | Ids of columns to leave out.                                              |
+| `use-header-labels` | Names the columns by their `meta.label`, not by their id. Off by default. |
+| `variant`, `size`   | As on a `Button`. `"outline"` and `"sm"`, if you leave them.              |
+| `show-icon`         | On by default.                                                            |
+
+To export from your own code, call [`exportTableToCSV`](/vue/api#exporttabletocsv).
+
+A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
+
+## DataTableAside
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-aside" />
+
+A panel beside the table, for filters or a row's details. See the [aside example](/vue/examples/aside-table).
+
+- **`DataTableAside`** goes around the others and draws nothing itself. These are its props:
+  - `v-model:open` says whether the panel is open. Bind it when a row click opens the panel, or when the button and the panel sit apart. Left out, the panel keeps this itself.
+  - `default-open` starts it open, when you do not bind `open`. Off by default.
+  - `side` is the side it slides in from: `"left"` or `"right"` (`"right"`). It does not move the panel: put the panel before or after the table.
+- **`DataTableAsideTrigger`** is a plain button that opens and closes it. With `as-child`, your own button inside it does that.
+- **`DataTableAsideContent`** is the panel. `width` takes Tailwind width classes (`w-1/2`), and `sticky` keeps it in view while the page scrolls (off by default). Give it an `aria-label`, so screen readers can name it.
+- **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
+- **`DataTableAsideClose`** closes it. Your own text goes in its slot. Turn the icon off with `:show-icon="false"`.
+
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/vue/api#usedatatableaside).
 
 ## In your own components
 

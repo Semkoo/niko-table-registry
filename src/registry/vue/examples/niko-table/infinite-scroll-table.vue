@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { PackageSearch, SearchX } from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
@@ -20,7 +20,6 @@ import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableLoadingMore from "@/components/niko-table/core/DataTableLoadingMore.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
-import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 
@@ -115,57 +114,47 @@ const statusOptions = Object.entries(STATUS).map(([value, { label }]) => ({
   value,
 }))
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-const { NUMBER, DATE } = FILTER_VARIANTS
+const day = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { timeZone: "UTC" })
 
 const columns: DataTableColumns<Product> = [
-  {
-    accessorKey: "name",
-    header: sortHeader,
-    cell: ({ row }) => h("div", { class: "font-medium" }, row.original.name),
-  },
-  { accessorKey: "category", header: sortHeader },
-  {
-    accessorKey: "price",
-    header: sortHeader,
-    meta: { variant: NUMBER },
-    cell: ({ row }) =>
-      h("div", { class: "font-mono" }, `$${row.original.price.toFixed(2)}`),
-  },
-  { accessorKey: "stock", header: sortHeader, meta: { variant: NUMBER } },
-  {
-    accessorKey: "status",
-    header: sortHeader,
-    cell: ({ row }) => {
-      const { label, variant } = STATUS[row.original.status]
-      return h(Badge, { variant }, () => label)
-    },
-  },
-  { accessorKey: "brand", header: sortHeader },
-  {
-    accessorKey: "rating",
-    header: sortHeader,
-    meta: { variant: NUMBER },
-    cell: ({ row }) => `${row.original.rating} ★`,
-  },
-  {
-    accessorKey: "released",
-    header: sortHeader,
-    meta: { label: "Release Date", variant: DATE },
-    cell: ({ row }) =>
-      new Date(row.original.released).toLocaleDateString("en-US", {
-        timeZone: "UTC",
-      }),
-  },
+  { accessorKey: "name" },
+  { accessorKey: "category" },
+  { accessorKey: "price", meta: { variant: "number" } },
+  { accessorKey: "stock", meta: { variant: "number" } },
+  { accessorKey: "status" },
+  { accessorKey: "brand" },
+  { accessorKey: "rating", meta: { variant: "number" } },
+  { accessorKey: "released", meta: { label: "Release Date", variant: "date" } },
 ]
 </script>
 
 <template>
   <DataTableRoot :data="products" :columns="columns" :is-loading="isFirstLoad">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }"
+      ><span class="font-medium">{{ row.original.name }}</span></template
+    >
+    <template #price-cell="{ row }"
+      ><span class="font-mono"
+        >${{ row.original.price.toFixed(2) }}</span
+      ></template
+    >
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS[row.original.status].variant">{{
+        STATUS[row.original.status].label
+      }}</Badge>
+    </template>
+    <template #rating-cell="{ row }">{{ row.original.rating }} ★</template>
+    <template #released-cell="{ row }">{{
+      day(row.original.released)
+    }}</template>
+
     <DataTableToolbarSection>
       <DataTableSearchFilter placeholder="Search products..." />
       <DataTableFacetedFilter

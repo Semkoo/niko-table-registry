@@ -19,7 +19,25 @@ const named = (text: string, name: string) =>
 const about = (name: string) =>
   sections.filter(text => named(text, name)).join("\n")
 
+// A `Table*` piece with a `DataTable*` twin is documented there.
+const wrapped = new Set(
+  Object.keys(
+    import.meta.glob(
+      "../../src/registry/vue/niko-table/components/DataTable*.vue",
+    ),
+  ).map(path => path.split("/DataTable").at(-1)),
+)
+const unwrapped = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<Component>(
+      "../../src/registry/vue/niko-table/filters/Table*.vue",
+      { eager: true, import: "default" },
+    ),
+  ).filter(([path]) => !wrapped.has(path.split("/Table").at(-1))),
+)
+
 const components = Object.entries({
+  ...unwrapped,
   ...import.meta.glob<Component>(
     "../../src/registry/vue/niko-table/{components,core,grid}/**/DataTable*.vue",
     { eager: true, import: "default" },
@@ -41,6 +59,8 @@ const INTERNAL: Record<string, string> = {
   DataTableExpandedRow: "DataTableBody",
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",
+  TableColumnOptionsLabel: "the `*Options` pieces",
+  TableFacetedFilterContent: "DataTableFacetedFilter",
 }
 /** True of every piece, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class"])
@@ -153,6 +173,36 @@ describe("the Vue docs", () => {
     ].map(match => match[1]!)
     const row = sections.join("\n").match(/^\| `variant` .*$/m)![0]
     expect(variants.filter(name => !row.includes(`\`${name}\``))).toEqual([])
+  })
+
+  it("show templates to copy, not render functions", () => {
+    const examples = resolve(docs, "../../../registry/vue/examples/niko-table")
+    const code = [
+      ...sections,
+      ...readdirSync(examples, { recursive: true, encoding: "utf8" })
+        .filter(file => file.endsWith(".vue"))
+        .map(file => readFileSync(resolve(examples, file), "utf8")),
+    ]
+    expect(code.filter(text => /(?<![\w.])h\(/.test(text))).toEqual([])
+  })
+
+  it("name every package and shadcn-vue piece a copy by hand needs", () => {
+    const { items } = JSON.parse(
+      readFileSync(
+        resolve(docs, "../../../../public/r-vue/registry.json"),
+        "utf8",
+      ),
+    ) as {
+      items: { dependencies?: string[]; registryDependencies?: string[] }[]
+    }
+    const needed = items.flatMap(item => [
+      ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
+      ...(item.registryDependencies ?? []).filter(
+        name => !name.startsWith("http"),
+      ),
+    ])
+    const page = readFileSync(resolve(docs, "manual-installation.mdx"), "utf8")
+    expect([...new Set(needed)].filter(name => !named(page, name))).toEqual([])
   })
 
   it("cover the functions a user calls", () => {

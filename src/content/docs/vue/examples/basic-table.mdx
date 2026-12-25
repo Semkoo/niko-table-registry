@@ -18,23 +18,23 @@ Sorting, pages and a menu to show and hide columns. A good start for most tables
 
 ## Sorting
 
-Put the sort menu in a column's header. One function can serve every column:
+Put the sort menu in the headers. One slot serves every column:
 
-```ts
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
-const columns: DataTableColumns<Product> = [
-  { accessorKey: "name", header: sortHeader },
-  { accessorKey: "price", header: sortHeader, meta: { variant: "number" } },
-]
+```vue
+<DataTableRoot :data="data" :columns="columns">
+  <template #header>
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  </template>
+  <!-- … -->
+</DataTableRoot>
 ```
 
 - Hold **Shift** while choosing to sort by several columns.
-- `meta.variant` words the choices: "Low to High" for a number.
+- `meta: { variant: "number" }` on a column words the choices: "Low to High".
+- For one header that differs, add a slot with the column's id: `#price-header`.
 
 ## Keep the page and the sort
 

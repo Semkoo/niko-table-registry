@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h } from "vue"
+import { computed } from "vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
@@ -21,26 +21,12 @@ type Order = {
   status: "pending" | "shipped" | "delivered"
 }
 
-const titleHeader = () =>
-  h(DataTableColumnHeader, () => h(DataTableColumnTitle))
-
 const columns: DataTableColumns<Order> = [
-  {
-    accessorKey: "id",
-    size: 110,
-    header: titleHeader,
-    meta: { label: "Order ID" },
-  },
-  { accessorKey: "customer", size: 160, header: titleHeader },
-  { accessorKey: "email", size: 220, header: titleHeader },
-  { accessorKey: "product", size: 180, header: titleHeader },
-  {
-    accessorKey: "status",
-    size: 120,
-    header: titleHeader,
-    cell: ({ row }) =>
-      h(Badge, { variant: "secondary" }, () => row.original.status),
-  },
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  { accessorKey: "customer", size: 160 },
+  { accessorKey: "email", size: 220 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "status", size: 120 },
 ]
 
 const data: Order[] = [
@@ -98,6 +84,13 @@ const savedCount = computed(() => Object.keys(columnSizing.value).length)
     :data="data"
     :columns="columns"
   >
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }"
+      ><Badge variant="secondary">{{ row.original.status }}</Badge></template
+    >
+
     <DataTableColumnResize />
     <div class="flex items-center justify-between gap-4">
       <p class="text-sm text-muted-foreground">

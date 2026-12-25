@@ -12,33 +12,32 @@ Pick rows with checkboxes, then act on all of them. The Vue version is **experim
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-selection-bar @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort checkbox" />
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-selection-bar @niko-table/data-table-export-button @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort checkbox" />
 
 > First time? [Set up the registry](/vue/installation#configure-the-registry).
 
 ## The checkbox column
 
-A column with the id `select` turns row selection on:
+A column with the id `select` turns row selection on: `{ id: "select", size: 40 }`. Draw its checkboxes in slots of `DataTableRoot`:
 
-```ts
-{
-  id: "select",
-  header: ({ table }) =>
-    h(Checkbox, {
-      modelValue:
-        table.getIsAllPageRowsSelected() ||
-        (table.getIsSomePageRowsSelected() && "indeterminate"),
-      "onUpdate:modelValue": value =>
-        table.toggleAllPageRowsSelected(value === true),
-      "aria-label": "Select all",
-    }),
-  cell: ({ row }) =>
-    h(Checkbox, {
-      modelValue: row.getIsSelected(),
-      "onUpdate:modelValue": value => row.toggleSelected(value === true),
-      "aria-label": `Select ${row.original.name}`,
-    }),
-}
+```vue
+<template #select-header="{ table }">
+  <Checkbox
+    :model-value="
+      table.getIsAllPageRowsSelected() ||
+      (table.getIsSomePageRowsSelected() && 'indeterminate')
+    "
+    aria-label="Select all"
+    @update:model-value="table.toggleAllPageRowsSelected($event === true)"
+  />
+</template>
+<template #select-cell="{ row }">
+  <Checkbox
+    :model-value="row.getIsSelected()"
+    :aria-label="`Select ${row.original.name}`"
+    @update:model-value="row.toggleSelected($event === true)"
+  />
+</template>
 ```
 
 ## Read the selection
@@ -47,6 +46,23 @@ A column with the id `select` turns row selection on:
 - **The rows:** `@row-selection="rows => (selected = rows)"`.
 
 Ids come from each row's `id`. If yours is called something else, set `get-row-id` on the root.
+
+## Act on the selected rows
+
+Put your buttons in the selection bar. It shows only while a row is selected:
+
+```vue
+<DataTableSelectionBar :selected-count="count" @clear="rowSelection = {}">
+  <DataTableExportButton filename="customers" only-selected>
+    Export Selected
+  </DataTableExportButton>
+  <Button size="sm" variant="destructive" @click="deleteSelected">
+    Delete Selected
+  </Button>
+</DataTableSelectionBar>
+```
+
+[The export button](/vue/components#datatableexportbutton) writes a CSV file. With `only-selected`, only the selected rows are in it, also those on other pages.
 
 ## Rows that cannot be selected
 
@@ -80,11 +96,12 @@ const { toggleRowSelection } = useDataTable()
 </template>
 ```
 
-Use it as the column's `cell`:
+Put it in the column's slot:
 
-```ts
-cell: ({ row }) =>
-  h(SelectCell, { rowId: row.id, checked: row.getIsSelected() })
+```vue
+<template #select-cell="{ row }">
+  <SelectCell :row-id="row.id" :checked="row.getIsSelected()" />
+</template>
 ```
 
 ## Next steps

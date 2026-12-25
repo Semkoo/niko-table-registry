@@ -6,6 +6,7 @@ import { TableRow } from "@/components/ui/table"
 import {
   countGroupRows,
   groupRowKey,
+  type DataTableGroupRow,
   type GroupedRowsSetup,
 } from "../lib/grouped-rows"
 import { isInteractiveClickTarget } from "../lib/row-click"
@@ -28,7 +29,7 @@ const groupValue = computed(() => {
 const groupLabel = computed(() => String(groupValue.value ?? ""))
 const count = computed(() => countGroupRows(props.row))
 
-provide(groupRowKey, {
+const group: DataTableGroupRow = {
   get row() {
     return props.row
   },
@@ -48,12 +49,13 @@ provide(groupRowKey, {
     return props.displayIndex
   },
   toggle: () => props.row.toggleExpanded(),
-})
+}
+provide(groupRowKey, group)
 
 const isCustom = computed(
   () => !!props.setup.default && (props.setup.enabledFor?.(props.row) ?? true),
 )
-const Custom = () => props.setup.default?.()
+const Custom = () => props.setup.default?.(group)
 
 function handleClick(event: MouseEvent) {
   if (isInteractiveClickTarget(event.target as HTMLElement)) return

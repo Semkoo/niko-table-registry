@@ -39,8 +39,6 @@ const player = useDataTableRow<Player>()
 </template>
 ```
 
-The live example has the same menu as a small function, so that it fits in one file.
-
 ## On right-click
 
 ```vue
@@ -55,17 +53,21 @@ On a phone, hold a finger on the row.
 
 ## Behind a button
 
-```vue title="PlayerActions.vue"
-<template>
+```vue
+<template #actions-cell="{ row }">
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost" size="icon" :aria-label="`Actions for ${player.name}`">
+      <Button
+        variant="ghost"
+        size="icon"
+        :aria-label="`Open actions for ${row.original.name}`"
+      >
         <MoreHorizontal />
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
-      <DataTableRowMenuScope :row="player" surface="dropdown">
-        <PlayerRowMenu />
+      <DataTableRowMenuScope :row="row.original" surface="dropdown">
+        <PlayerRowMenu @view="view" @remove="remove" />
       </DataTableRowMenuScope>
     </DropdownMenuContent>
   </DropdownMenu>

@@ -234,6 +234,7 @@ export const sidebar = [
     items: [
       { label: "Introduction", slug: "vue" },
       { label: "Installation", slug: "vue/installation" },
+      { label: "Manual Installation", slug: "vue/manual-installation" },
       { label: "Components", slug: "vue/components" },
       { label: "Functions and Types", slug: "vue/api" },
     ],
@@ -254,6 +255,11 @@ export const sidebar = [
       { label: "Infinite Scroll", slug: "vue/examples/infinite-scroll-table" },
       { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
       { label: "Column Resize", slug: "vue/examples/column-resize-table" },
+      { label: "Aside Table", slug: "vue/examples/aside-table" },
+      {
+        label: "AI Filter Prompt",
+        slug: "vue/examples/filter-prompt-table",
+      },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

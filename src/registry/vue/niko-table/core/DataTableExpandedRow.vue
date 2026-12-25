@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
- * What `meta.expandedContent` draws under an open row. Nothing if no column has
- * one: the rows of a tree open too.
+ * What the root's `#expanded` slot draws under an open row. Nothing without the
+ * slot: the rows of a tree open too.
  */
-import { computed } from "vue"
 import type { RowData } from "@tanstack/vue-table"
 import { TableCell, TableRow } from "@/components/ui/table"
 import { useDataTable } from "../lib/use-data-table"
@@ -11,22 +10,17 @@ import type { DataTableRow } from "../types"
 
 const props = defineProps<{ row: DataTableRow<RowData> }>()
 
-const { table } = useDataTable<RowData>()
-const column = computed(() =>
-  table.getAllLeafColumns().find(({ columnDef }) => {
-    return columnDef.meta?.expandedContent
-  }),
-)
+const { table, slots } = useDataTable<RowData>()
 
 const Content = () => {
   // New data redraws it, also when this row is the same object.
   void table.options.data
-  return column.value?.columnDef.meta?.expandedContent?.(props.row.original)
+  return slots.expanded?.({ row: props.row })
 }
 </script>
 
 <template>
-  <TableRow v-if="column" data-slot="datatable-expanded-row">
+  <TableRow v-if="slots.expanded" data-slot="datatable-expanded-row">
     <TableCell :colspan="table.getVisibleLeafColumns().length" class="p-0">
       <Content />
     </TableCell>

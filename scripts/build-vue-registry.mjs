@@ -21,7 +21,9 @@ const VERSIONS = { "@tanstack/vue-table": "@tanstack/vue-table@^9", vue: null }
 const importsOf = source => [
   ...new Set(
     [
-      ...source.matchAll(/^(?:import|export|\})[^"\n]*?(?:from )?"([^"]+)"/gm),
+      ...source.matchAll(
+        /^(?:import |(?:import|export|\})[^"\n]*? from )"([^"]+)"/gm,
+      ),
     ].map(match => match[1]),
   ),
 ]

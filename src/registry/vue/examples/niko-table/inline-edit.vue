@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, reactive, ref, type Component, type VNode } from "vue"
+import { reactive, ref } from "vue"
 import { Check, PackageSearch, Pencil, SearchX, X } from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
@@ -17,10 +17,6 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import {
-  FILTER_VARIANTS,
-  SYSTEM_COLUMN_IDS,
-} from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -33,6 +29,14 @@ type Product = {
   price: number
   stock: number
 }
+
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name" },
+  { accessorKey: "category" },
+  { accessorKey: "price", meta: { variant: "number" } },
+  { accessorKey: "stock", meta: { variant: "number" } },
+  { id: "actions", size: 88, enableSorting: false, enableHiding: false },
+]
 
 const initialData: Product[] = [
   {
@@ -89,10 +93,6 @@ const initialData: Product[] = [
 
 const data = ref(initialData)
 
-// ---- The row being edited ----
-
-type Field = "name" | "price"
-
 const editingId = ref<string>()
 const draft = reactive({ name: "", price: "" })
 const errors = reactive({ name: "", price: "" })
@@ -119,111 +119,92 @@ function save() {
   cancel()
 }
 
-const field = (name: Field, props: Record<string, unknown>) =>
-  h("div", [
-    h(Input, {
-      ...props,
-      modelValue: draft[name],
-      "onUpdate:modelValue": value => {
-        draft[name] = String(value)
-        errors[name] = ""
-      },
-      "aria-label": name === "name" ? "Name" : "Price in dollars",
-      "aria-invalid": !!errors[name],
-      onKeydown: (event: KeyboardEvent) => {
-        if (event.key === "Enter") save()
-        if (event.key === "Escape") cancel()
-      },
-    }),
-    errors[name] &&
-      h(
-        "p",
-        { class: "mt-1 text-xs text-destructive", role: "alert" },
-        errors[name],
-      ),
-  ])
-
-const iconButton = (label: string, icon: Component, onClick: () => void) =>
-  h(
-    Button,
-    {
-      size: "icon",
-      variant: "ghost",
-      class: "size-7",
-      "aria-label": label,
-      onClick,
-    },
-    () => h(icon),
-  )
-
-// ---- Columns ----
-
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-
-const columns: DataTableColumns<Product> = [
-  {
-    accessorKey: "name",
-    header: sortHeader,
-    cell: ({ row }) =>
-      row.id === editingId.value
-        ? field("name", {
-            class: "h-7 w-48",
-            onVnodeMounted: ({ el }: VNode) => (el as HTMLElement).focus(),
-          })
-        : h("span", { class: "font-medium" }, row.original.name),
-  },
-  {
-    accessorKey: "category",
-    header: sortHeader,
-    cell: ({ row }) =>
-      h(Badge, { variant: "secondary" }, () => row.original.category),
-  },
-  {
-    accessorKey: "price",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      row.id === editingId.value
-        ? field("price", {
-            class: "h-7 w-28",
-            type: "number",
-            min: 0,
-            step: 0.01,
-          })
-        : h(
-            "span",
-            { class: "tabular-nums" },
-            `$${row.original.price.toFixed(2)}`,
-          ),
-  },
-  {
-    accessorKey: "stock",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-  },
-  {
-    id: SYSTEM_COLUMN_IDS.ACTIONS,
-    size: 88,
-    cell: ({ row }) =>
-      h(
-        "div",
-        { class: "flex justify-end gap-1" },
-        row.id === editingId.value
-          ? [iconButton("Save", Check, save), iconButton("Cancel", X, cancel)]
-          : iconButton(`Edit ${row.original.name}`, Pencil, () =>
-              edit(row.original),
-            ),
-      ),
-  },
-]
+const vFocus = { mounted: (el: HTMLElement) => el.focus() }
 </script>
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <template v-if="row.id === editingId">
+        <Input
+          v-model="draft.name"
+          v-focus
+          class="h-7 w-48"
+          aria-label="Name"
+          :aria-invalid="!!errors.name"
+          @keydown.enter="save"
+          @keydown.esc="cancel"
+        />
+        <p
+          v-if="errors.name"
+          role="alert"
+          class="mt-1 text-xs text-destructive"
+        >
+          {{ errors.name }}
+        </p>
+      </template>
+      <span v-else class="font-medium">{{ row.original.name }}</span>
+    </template>
+    <template #category-cell="{ row }"
+      ><Badge variant="secondary">{{ row.original.category }}</Badge></template
+    >
+    <template #price-cell="{ row }">
+      <template v-if="row.id === editingId">
+        <Input
+          v-model="draft.price"
+          type="number"
+          min="0"
+          step="0.01"
+          class="h-7 w-28"
+          aria-label="Price in dollars"
+          :aria-invalid="!!errors.price"
+          @keydown.enter="save"
+          @keydown.esc="cancel"
+        />
+        <p
+          v-if="errors.price"
+          role="alert"
+          class="mt-1 text-xs text-destructive"
+        >
+          {{ errors.price }}
+        </p>
+      </template>
+      <span v-else class="tabular-nums"
+        >${{ row.original.price.toFixed(2) }}</span
+      >
+    </template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <div class="flex justify-end gap-1">
+        <template v-if="row.id === editingId">
+          <Button size="icon-sm" variant="ghost" aria-label="Save" @click="save"
+            ><Check
+          /></Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Cancel"
+            @click="cancel"
+            ><X
+          /></Button>
+        </template>
+        <Button
+          v-else
+          size="icon-sm"
+          variant="ghost"
+          :aria-label="`Edit ${row.original.name}`"
+          @click="edit(row.original)"
+          ><Pencil
+        /></Button>
+      </div>
+    </template>
+
     <DataTableToolbarSection>
       <DataTableSearchFilter placeholder="Search products..." />
     </DataTableToolbarSection>

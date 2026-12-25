@@ -10,7 +10,7 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-import type { Component, VNodeChild } from "vue"
+import type { Component } from "vue"
 import {
   type Cell,
   type CellContext,
@@ -95,14 +95,6 @@ declare module "@tanstack/vue-table" {
     // Formatting
     unit?: string
     icon?: Component
-
-    /**
-     * What to show under a row while it is open. Turns row expansion on.
-     *
-     * @example
-     * expandedContent: order => h(OrderDetails, { order })
-     */
-    expandedContent?: (row: TData) => VNodeChild
   }
 
   interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import DataTableColumnAutoFit from "@/components/niko-table/components/DataTableColumnAutoFit.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
@@ -19,26 +18,12 @@ type Team = {
   status: "active" | "inactive"
 }
 
-const titleHeader = () =>
-  h(DataTableColumnHeader, () => h(DataTableColumnTitle))
-
 // Together narrower than the table, so there is width to share.
 const columns: DataTableColumns<Team> = [
-  {
-    accessorKey: "name",
-    size: 180,
-    header: titleHeader,
-    meta: { label: "Team" },
-  },
-  { accessorKey: "city", size: 120, header: titleHeader },
-  { accessorKey: "wins", size: 80, header: titleHeader },
-  {
-    accessorKey: "status",
-    size: 100,
-    header: titleHeader,
-    cell: ({ row }) =>
-      h(Badge, { variant: "secondary" }, () => row.original.status),
-  },
+  { accessorKey: "name", size: 180, meta: { label: "Team" } },
+  { accessorKey: "city", size: 120 },
+  { accessorKey: "wins", size: 80 },
+  { accessorKey: "status", size: 100 },
 ]
 
 const data: Team[] = [
@@ -82,6 +67,13 @@ const data: Team[] = [
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+    <template #status-cell="{ row }"
+      ><Badge variant="secondary">{{ row.original.status }}</Badge></template
+    >
+
     <DataTableColumnResize />
     <DataTableColumnAutoFit />
     <DataTable>

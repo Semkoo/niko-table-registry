@@ -45,17 +45,18 @@ If you do not need to follow it, `:initial-state="{ columnPinning: { start: ['id
 
 ## Let people choose
 
-Put `DataTableColumnPinOptions` in a column's menu, or `DataTableColumnPinMenu` in its header for a button of its own:
+Put `DataTableColumnPinOptions` in the menu of each header, or `DataTableColumnPinMenu` for a button of its own:
 
-```ts
-header: () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnActions, () => h(DataTableColumnPinOptions)),
-  ])
+```vue
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions><DataTableColumnPinOptions /></DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
 ```
 
-A column opts out with `enablePinning: false`.
+Both hide themselves on a column with `enablePinning: false`.
 
 ## The checkbox column
 

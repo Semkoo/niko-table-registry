@@ -1,4 +1,4 @@
-import { createSSRApp, defineComponent, h, type Component } from "vue"
+import { createSSRApp, defineComponent, type Component } from "vue"
 import { renderToString } from "@vue/server-renderer"
 import { expect, it, vi } from "vitest"
 import DataTableColumnAutoFit from "@/components/niko-table/components/DataTableColumnAutoFit.vue"
@@ -53,16 +53,14 @@ it("server output has open rows, and pinned and saved columns", async () => {
         ...useColumnSizingPersistence("ssr"),
         data: people(3),
         columns: [
-          {
-            accessorKey: "name",
-            meta: { expandedContent: person => h("p", `About ${person.name}`) },
-          },
+          { accessorKey: "name" },
           { accessorKey: "age", size: 80 },
         ] satisfies DataTableColumns<Person>,
       }),
       template: `
       <DataTableRoot v-model:column-sizing="columnSizing" :data="data" :columns="columns"
         :initial-state="{ expanded: { p1: true }, columnPinning: { start: [], end: ['age'] } }">
+        <template #expanded="{ row }">About {{ row.original.name }}</template>
         <DataTableColumnResize /><DataTableColumnAutoFit />
         <DataTable><DataTableHeader /><DataTableBody>
           <DataTableRowContextMenuSlot>Row actions</DataTableRowContextMenuSlot>

@@ -22,7 +22,7 @@ import {
 const rowOf = (container: Element, id: string) =>
   container.querySelector<HTMLElement>(`tr[data-row-id="${id}"]`)!
 
-const expandColumn = (extra = {}): DataTableColumns<Person> => [
+const expandColumn = (): DataTableColumns<Person> => [
   {
     id: "expand",
     header: () => null,
@@ -30,11 +30,6 @@ const expandColumn = (extra = {}): DataTableColumns<Person> => [
       row.getCanExpand()
         ? h("button", { onClick: () => row.toggleExpanded() }, "open")
         : null,
-    meta: {
-      expandedContent: person =>
-        h("p", { class: "details" }, `About ${person.name}`),
-    },
-    ...extra,
   },
   ...columns,
 ]
@@ -45,6 +40,7 @@ describe("row expansion", () => {
       v-model:expanded="expanded" :data="data" :columns="columns"
       :get-row-can-expand="row => row.original.id !== 'p1'"
     >
+      <template #expanded="{ row }"><p class="details">About {{ row.original.name }}</p></template>
       <DataTable><DataTableHeader /><DataTableBody /></DataTable>
     </DataTableRoot>`
 
@@ -133,6 +129,20 @@ function watchRows() {
   }
 }
 
+it("opens every row with only the #expanded slot", async () => {
+  const { container } = mountTemplate(
+    `<DataTableRoot :data="data" :columns="columns">
+      <template #expanded="{ row }">{{ row.id }}</template>
+      <Capture /><DataTable><DataTableBody /></DataTable>
+    </DataTableRoot>`,
+    () => ({ data: people(2), columns }),
+  )
+  expect(captured.table.getRow("p1").getCanExpand()).toBe(true)
+  captured.table.toggleAllRowsExpanded(true)
+  await nextTick()
+  expect(container.querySelectorAll("tbody tr")).toHaveLength(4)
+})
+
 describe("a tree", () => {
   type Node = { id: string; name: string; subRows?: Node[] }
   const nodes: Node[] = [
@@ -164,7 +174,7 @@ describe("a tree", () => {
     captured.table.toggleAllRowsExpanded(true)
     await nextTick()
     expect(firstCells(container)).toEqual(["* A", "* A1", "* B"])
-    // No `expandedContent`, so nothing extra under an open row.
+    // No `#expanded`, so nothing extra under an open row.
     expect(container.querySelectorAll("tbody tr")).toHaveLength(3)
   })
 })
@@ -223,6 +233,29 @@ describe("grouping", () => {
     await fireEvent.click(rows()[0]!.querySelector("td:last-child")!)
     expect(rows()).toHaveLength(2)
     expect(clicked).not.toHaveBeenCalled()
+  })
+
+  it("draws totals and a group's row in slots", async () => {
+    const { container, getByRole } = mountTemplate(
+      `<DataTableRoot :data="data" :columns="columns" :initial-state="{ grouping: ['region'] }">
+        <template #total-aggregated="{ getValue }">= {{ getValue() }}</template>
+        <DataTable><DataTableBody>
+          <DataTableGroupedRows
+            :enabled-for="row => row.id !== 'region:US'"
+            v-slot="{ groupLabel, count, isExpanded, toggle }"
+          >
+            <td><button @click="toggle">{{ groupLabel }} {{ count }} {{ isExpanded }}</button></td>
+          </DataTableGroupedRows>
+        </DataTableBody></DataTable>
+      </DataTableRoot>`,
+      () => ({ data: sales, columns: saleColumns }),
+      { DataTableGroupedRows },
+    )
+    const [eu, us] = container.querySelectorAll("tbody tr")
+    expect(us!.lastElementChild!.textContent).toBe("= 8")
+    expect(eu!.textContent).toBe("EU 3 false")
+    await fireEvent.click(getByRole("button", { name: /^EU/ }))
+    expect(eu!.textContent).toBe("EU 3 true")
   })
 
   it("counts the rows in sub-groups, not the sub-groups", () => {

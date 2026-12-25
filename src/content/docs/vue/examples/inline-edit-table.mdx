@@ -32,21 +32,18 @@ function edit(product: Product) {
 
 ## Show an input in the cell
 
-```ts
-{
-  accessorKey: "name",
-  cell: ({ row }) =>
-    row.id === editingId.value
-      ? h(Input, {
-          "aria-label": "Name",
-          modelValue: draft.name,
-          "onUpdate:modelValue": value => (draft.name = String(value)),
-        })
-      : row.original.name,
-}
+```vue
+<template #name-cell="{ row }">
+  <Input
+    v-if="row.id === editingId"
+    v-model="draft.name"
+    aria-label="Name"
+    @keydown.enter="save"
+    @keydown.esc="cancel"
+  />
+  <span v-else>{{ row.original.name }}</span>
+</template>
 ```
-
-This is `v-model="draft.name"`, written in a script.
 
 ## Save
 

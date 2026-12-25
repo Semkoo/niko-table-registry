@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import { ChevronDown, ChevronRight, SearchX, UserSearch } from "@lucide/vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
 import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
@@ -18,14 +17,9 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
-import {
-  FILTER_VARIANTS,
-  SYSTEM_COLUMN_IDS,
-} from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 type OrderItem = {
   id: string
@@ -48,48 +42,6 @@ type Order = {
 
 const usd = (amount: number) => `$${amount.toFixed(2)}`
 
-const summaryLine = (label: string, amount: number, className: string) =>
-  h("div", { class: ["flex justify-between", className] }, [
-    h("span", label),
-    h("span", { class: "font-mono" }, usd(amount)),
-  ])
-
-/** What an open row shows. */
-const orderDetails = (order: Order) =>
-  h("div", { class: "bg-muted/30 p-6" }, [
-    h(Card, () => [
-      h(CardHeader, () =>
-        h(CardTitle, { class: "text-base" }, () => "Order Items"),
-      ),
-      h(CardContent, { class: "space-y-2" }, () => [
-        ...order.items.map(item =>
-          h(
-            "div",
-            {
-              key: item.id,
-              class:
-                "flex items-center justify-between gap-4 rounded-lg border bg-card p-3",
-            },
-            [
-              h("div", [
-                h("div", { class: "font-medium" }, item.productName),
-                h(
-                  "div",
-                  { class: "text-sm text-muted-foreground" },
-                  `${item.category}, qty ${item.quantity}`,
-                ),
-              ]),
-              h("div", { class: "font-mono font-medium" }, usd(item.price)),
-            ],
-          ),
-        ),
-        summaryLine("Subtotal", order.total, "pt-2 text-sm"),
-        summaryLine("Tax", order.total * 0.1, "text-sm"),
-        summaryLine("Total", order.total * 1.1, "font-medium"),
-      ]),
-    ]),
-  ])
-
 const STATUS_VARIANT = {
   delivered: "default",
   shipped: "secondary",
@@ -98,95 +50,21 @@ const STATUS_VARIANT = {
   cancelled: "destructive",
 } as const
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
+const day = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", { timeZone: "UTC" })
 
 const columns: DataTableColumns<Order> = [
-  {
-    id: SYSTEM_COLUMN_IDS.EXPAND,
-    size: 50,
-    enableSorting: false,
-    enableHiding: false,
-    header: () => null,
-    cell: ({ row }) =>
-      row.getCanExpand()
-        ? h(
-            Button,
-            {
-              variant: "ghost",
-              size: "sm",
-              class: "h-6 w-6 p-0",
-              "aria-expanded": row.getIsExpanded(),
-              "aria-label": `Details of ${row.original.orderNumber}`,
-              onClick: () => row.toggleExpanded(),
-            },
-            () => h(row.getIsExpanded() ? ChevronDown : ChevronRight),
-          )
-        : null,
-    // Turns row expansion on, and is what an open row shows.
-    meta: { expandedContent: orderDetails },
-  },
-  {
-    accessorKey: "orderNumber",
-    header: sortHeader,
-    meta: { label: "Order #" },
-    cell: ({ row }) =>
-      h("div", { class: "font-mono font-medium" }, row.original.orderNumber),
-  },
-  {
-    accessorKey: "customer",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.TEXT },
-    cell: ({ row }) =>
-      h("div", [
-        h("div", { class: "font-medium" }, row.original.customer),
-        h(
-          "div",
-          { class: "text-sm text-muted-foreground" },
-          row.original.email,
-        ),
-      ]),
-  },
+  { id: "expand", size: 50, enableSorting: false, enableHiding: false },
+  { accessorKey: "orderNumber", meta: { label: "Order #" } },
+  { accessorKey: "customer", meta: { variant: "text" } },
   {
     id: "items",
     accessorFn: order => order.items.length,
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) => {
-      const { length } = row.original.items
-      return `${length} ${length === 1 ? "item" : "items"}`
-    },
+    meta: { variant: "number" },
   },
-  {
-    accessorKey: "date",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.DATE },
-    cell: ({ row }) =>
-      new Date(row.original.date).toLocaleDateString("en-US", {
-        timeZone: "UTC",
-      }),
-  },
-  {
-    accessorKey: "total",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h("div", { class: "font-mono" }, usd(row.original.total)),
-  },
-  {
-    accessorKey: "status",
-    header: sortHeader,
-    meta: { variant: FILTER_VARIANTS.TEXT },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: STATUS_VARIANT[row.original.status] },
-        () => row.original.status,
-      ),
-  },
+  { accessorKey: "date", meta: { variant: "date" } },
+  { accessorKey: "total", meta: { variant: "number" } },
+  { accessorKey: "status", meta: { variant: "text" } },
 ]
 
 const data: Order[] = [
@@ -328,6 +206,67 @@ const data: Order[] = [
     :columns="columns"
     :get-row-can-expand="row => row.original.items.length > 0"
   >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #expand-header><span class="sr-only">Details</span></template>
+    <template #expand-cell="{ row }">
+      <Button
+        v-if="row.getCanExpand()"
+        variant="ghost"
+        size="icon-sm"
+        :aria-expanded="row.getIsExpanded()"
+        :aria-label="`Details of ${row.original.orderNumber}`"
+        @click="row.toggleExpanded()"
+      >
+        <ChevronDown v-if="row.getIsExpanded()" />
+        <ChevronRight v-else />
+      </Button>
+    </template>
+    <template #orderNumber-cell="{ row }">
+      <span class="font-mono font-medium">{{ row.original.orderNumber }}</span>
+    </template>
+    <template #customer-cell="{ row }">
+      <div class="font-medium">{{ row.original.customer }}</div>
+      <div class="text-sm text-muted-foreground">{{ row.original.email }}</div>
+    </template>
+    <template #date-cell="{ row }">{{ day(row.original.date) }}</template>
+    <template #total-cell="{ row }"
+      ><span class="font-mono">{{ usd(row.original.total) }}</span></template
+    >
+    <template #status-cell="{ row }">
+      <Badge :variant="STATUS_VARIANT[row.original.status]">{{
+        row.original.status
+      }}</Badge>
+    </template>
+
+    <!-- What an open row shows. This slot turns row expansion on. -->
+    <template #expanded="{ row }">
+      <div class="space-y-2 bg-muted/30 p-6">
+        <h3 class="font-semibold">Order Items</h3>
+        <div
+          v-for="item in row.original.items"
+          :key="item.id"
+          class="flex items-center justify-between gap-4 rounded-lg border bg-card p-3"
+        >
+          <div>
+            <div class="font-medium">{{ item.productName }}</div>
+            <div class="text-sm text-muted-foreground">
+              {{ item.category }}, qty {{ item.quantity }}
+            </div>
+          </div>
+          <span class="font-mono font-medium">{{ usd(item.price) }}</span>
+        </div>
+        <div class="flex justify-between pt-2 font-medium">
+          <span>Total</span>
+          <span class="font-mono">{{ usd(row.original.total) }}</span>
+        </div>
+      </div>
+    </template>
+
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search orders..." />
       <DataTableViewMenu />

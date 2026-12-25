@@ -41,6 +41,7 @@ import {
   detectFeatures,
   type FeatureRequirements,
 } from "../config/feature-detection"
+import { withColumnSlots, type DataTableColumnSlots } from "../lib/column-slots"
 import {
   DEFAULT_MIN_COLUMN_SIZE,
   FILTER_VARIANTS,
@@ -80,7 +81,7 @@ const props = withDefaults(
     ) => string
     /** The rows inside a row, for a tree. */
     getSubRows?: (row: TData, index: number) => TData[] | undefined
-    /** Left out: rows with sub-rows can open. */
+    /** Left out: every row with `#expanded`, else the rows with sub-rows. */
     getRowCanExpand?: (row: DataTableRow<TData>) => boolean
     isLoading?: boolean
     /** `false` turns selection off; a function decides per row. */
@@ -125,7 +126,13 @@ const emit = defineEmits<{
   "row-selection": [rows: TData[]]
 }>()
 
-defineSlots<{ default?: () => unknown }>()
+const slots = defineSlots<
+  {
+    default?: () => unknown
+    /** What an open row shows under itself. Turns row expansion on. */
+    expanded?: (props: { row: DataTableRow<TData> }) => unknown
+  } & DataTableColumnSlots<TData>
+>()
 
 const found = shallowReactive<FeatureRequirements>({})
 provide(requireFeaturesKey, requirements => {
@@ -143,10 +150,14 @@ function createTable(): DataTableInstance<TData> {
 
   // The raw slot: `useSlots()` wraps a hand-written one with a warning that it
   // is called outside render. This one read is meant to be.
-  const slots = getCurrentInstance()?.vnode.children as {
-    default?: () => unknown
-  } | null
-  Object.assign(found, detectFeatures(slots?.default?.(), props.columns))
+  const rawSlots = (getCurrentInstance()?.vnode.children ?? {}) as typeof slots
+  Object.assign(
+    found,
+    detectFeatures(
+      rawSlots.default?.(),
+      props.columns.map(column => prepareColumn(column, rawSlots)),
+    ),
+  )
 
   // ---- State ----
   const start = props.initialState ?? props.options?.initialState ?? {}
@@ -217,11 +228,10 @@ function createTable(): DataTableInstance<TData> {
       props.columns?.some(column => column.id === id),
     ),
   )
-  const hasExpandColumn = computed(() =>
-    props.columns?.some(
-      ({ id, meta }) =>
-        id === SYSTEM_COLUMN_IDS.EXPAND || !!meta?.expandedContent,
-    ),
+  const canRowsOpen = computed(
+    () =>
+      !!slots.expanded ||
+      props.columns?.some(({ id }) => id === SYSTEM_COLUMN_IDS.EXPAND),
   )
   // The checkbox and the open button are the start of the row: they go where
   // the first column with data is pinned.
@@ -282,7 +292,9 @@ function createTable(): DataTableInstance<TData> {
   // A copy, so `push` or `splice` on a reactive array is a new array for the
   // table, which caches by identity.
   const data = computed(() => [...(props.data ?? [])])
-  const columns = computed(() => (props.columns ?? []).map(withAutoFilterFn))
+  const columns = computed(() =>
+    (props.columns ?? []).map(column => prepareColumn(column, slots)),
+  )
 
   const options = computed<TableOptions<DataTableFeatures, TData>>(() => {
     // `config` wins over the same option in `options`.
@@ -311,7 +323,7 @@ function createTable(): DataTableInstance<TData> {
       enableGrouping ||
       (config.enableExpanding ??
         own.enableExpanding ??
-        (hasExpandColumn.value || (found.enableExpanding ?? false)))
+        (canRowsOpen.value || (found.enableExpanding ?? false)))
     const enableColumnResizing =
       config.enableColumnResizing ??
       own.enableColumnResizing ??
@@ -379,7 +391,9 @@ function createTable(): DataTableInstance<TData> {
       getRowId: idOfRow,
       getSubRows: props.getSubRows || own.getSubRows ? subRowsOf : undefined,
       getRowCanExpand:
-        props.getRowCanExpand || own.getRowCanExpand ? canExpandRow : undefined,
+        props.getRowCanExpand || own.getRowCanExpand || slots.expanded
+          ? canExpandRow
+          : undefined,
       onSortingChange: setSorting,
       onPaginationChange: setPagination,
       onColumnFiltersChange: setColumnFilters,
@@ -445,7 +459,7 @@ function subRowsOf(row: TData, index: number) {
 }
 function canExpandRow(row: DataTableRow<TData>) {
   const rule = props.getRowCanExpand ?? props.options?.getRowCanExpand
-  return rule?.(row) ?? !!row.subRows.length
+  return rule?.(row) ?? (!!slots.expanded || !!row.subRows.length)
 }
 
 /** The same, or plain objects with the same in them, `depth` levels down. */
@@ -479,12 +493,17 @@ function columnId(column: DataTableColumnDef<TData>) {
   return "accessorKey" in column ? String(column.accessorKey) : undefined
 }
 
-/** Number and date variants get their range filter, unless a column sets one. */
-function withAutoFilterFn(
-  column: DataTableColumnDef<TData>,
+/** The column with its slots, and with a range filter for numbers and dates. */
+function prepareColumn(
+  given: DataTableColumnDef<TData>,
+  from: DataTableColumnSlots<TData>,
 ): DataTableColumnDef<TData> {
+  const column = withColumnSlots(given, from)
   if ("columns" in column && column.columns?.length) {
-    return { ...column, columns: column.columns.map(withAutoFilterFn) }
+    return {
+      ...column,
+      columns: column.columns.map(child => prepareColumn(child, from)),
+    }
   }
   if (column.filterFn) return column
   switch (column.meta?.variant) {
@@ -546,6 +565,7 @@ const context: DataTableContext<TData> = {
     () => (props.columns ?? table.options.columns) as DataTableColumns<TData>,
   ),
   isLoading: computed(() => props.isLoading),
+  slots,
   layout: useColumnLayout(table, flashAndScroll.scrollContainer),
   flexResize: shallowRef(),
   toggleRowSelection,
