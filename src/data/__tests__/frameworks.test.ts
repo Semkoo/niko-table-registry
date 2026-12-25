@@ -220,12 +220,6 @@ const notInSvelte: Record<string, Record<string, string>> = {
     detectFeatures: "no such function: each piece turns its feature on",
     registerComponentFeatures: "no such function: useTableFeature does it",
   },
-  "/niko-table/overview/filters": {
-    TableRowDndProvider: "only DataTableRowDndProvider, in a DataTableRoot",
-    TableRowDragHandle: "only DataTableRowDragHandle, in a DataTableRoot",
-    TableColumnDndProvider:
-      "only DataTableColumnDndProvider, in a DataTableRoot",
-  },
 }
 
 /** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */

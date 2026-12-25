@@ -55,7 +55,7 @@ A table you make yourself needs two settings that `DataTableRoot` makes for you:
 <TableFacetedFilter {table} column={table.getColumn("role")!} multiple />
 ```
 
-A column with a date filter also needs `filterFn: "dateRange"`. In a root, its `meta.variant` sets that.
+A column with a date filter also needs `filterFn: "dateRange"`. In a root, its `meta.variant` sets that. Your table shows 10 rows a page, TanStack's own default: add [`TablePagination`](#tablepagination) to reach the rest, or `manualPagination: true` to show all rows.
 
 Every piece that draws something takes `class`, so the lists below leave it out.
 
@@ -454,7 +454,19 @@ A calendar for the column.
 
 ## Drag-and-Drop Components
 
-To drag the rows or columns of a table, use [`DataTableRowDndProvider`](/svelte/niko-table/overview/components#datatablerowdndprovider) or [`DataTableColumnDndProvider`](/svelte/niko-table/overview/components#datatablecolumndndprovider). They work in `DataTableRoot` only, also with a table of your own in its `table`.
+To drag the rows or columns of a table, use [`DataTableRowDndProvider`](/svelte/niko-table/overview/components#datatablerowdndprovider) or [`DataTableColumnDndProvider`](/svelte/niko-table/overview/components#datatablecolumndndprovider). They work in `DataTableRoot` only, also with a table of your own in its `table`. So none of them takes a `table`.
+
+### TableRowDndProvider
+
+In Svelte this is `DataTableRowDndProvider`. Nest it around `DataTable`, and people can drag the rows. See the [sample and its props](/svelte/niko-table/overview/components#datatablerowdndprovider).
+
+### TableRowDragHandle
+
+In Svelte this is `DataTableRowDragHandle`: a grip button in a cell, which finds its row by itself. See the [sample and its props](/svelte/niko-table/overview/components#datatablerowdraghandle).
+
+### TableColumnDndProvider
+
+In Svelte this is `DataTableColumnDndProvider`. Nest it around `DataTable`, and people can drag the headers. See the [sample and its props](/svelte/niko-table/overview/components#datatablecolumndndprovider).
 
 ### TableDndList / TableDndListItem / TableDndListHandle
 
