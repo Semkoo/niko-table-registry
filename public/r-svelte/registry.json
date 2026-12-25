@@ -14,6 +14,7 @@
       ],
       "registryDependencies": [
         "button",
+        "context-menu",
         "dropdown-menu",
         "skeleton",
         "table",
@@ -59,6 +60,46 @@
         {
           "type": "registry:component",
           "target": "niko-table/components/DataTableGroupedRows.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowContextMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowContextMenuSlot.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowMenuScope.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuGroup.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuLabel.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSeparator.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSubContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSubTrigger.svelte"
         },
         {
           "type": "registry:component",
@@ -167,6 +208,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/row-click.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-menu.svelte.ts"
         },
         {
           "type": "registry:component",
