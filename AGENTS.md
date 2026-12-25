@@ -73,7 +73,7 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 `src/registry/svelte/` holds a Svelte 5 version for shadcn-svelte, laid out as the Vue one: items in `registry.svelte.json`, tests in `registry-svelte/__tests__/`, output in `public/r-svelte`, docs in `src/content/docs/svelte/`. It is outside the four-tree rule too, and `src/previews/svelte/ui/**` is read-only.
 
 - **What it still lacks** is in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts` (install items) and in `svelteNotYet` in `src/data/frameworks.ts` (pages). The lists only shrink.
-- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A new page leaves `svelteNotYet`, which puts it in the menu, the switch and llms.txt; its demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`.
+- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A new page leaves `svelteNotYet`, which puts it in the menu, the switch and llms.txt; its demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`. Each page also explains the sections of the Vue page, under the same titles; one that Svelte does another way, or does not have, goes in `notInSvelte` in `src/data/__tests__/frameworks.test.ts`, with the reason.
 - **Check** with `pnpm test:previews:svelte` (built site) and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
 
 ## Design Rules

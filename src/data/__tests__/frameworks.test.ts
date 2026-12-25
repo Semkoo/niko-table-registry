@@ -176,6 +176,58 @@ const reactOnly: Record<string, Record<string, string>> = {
   "/niko-table/overview/hooks": { Changelog: "changes to the React hooks" },
 }
 
+/**
+ * Vue sections whose title is not on the Svelte page, with the reason: the
+ * title Svelte has in its place, or why there is nothing to explain. Write the
+ * section, or add it here.
+ */
+const notInSvelte: Record<string, Record<string, string>> = {
+  "/examples": {
+    "Server-Side & URL State": "there are no Svelte examples of it yet",
+  },
+  "/examples/inline-edit-table": {
+    "Keep the edit in refs": "Keep the edit in state",
+  },
+  "/examples/virtualization-table": {
+    "Keep the data out of deep refs": "Keep the data in raw state",
+  },
+  "/getting-started/installation": {
+    Nuxt: "SvelteKit",
+    "Install everything (via URLs)": "every Svelte install is by URL",
+    "URL State Management": "there is no Svelte example of it yet",
+  },
+  "/getting-started/manual-installation": {
+    "URL State Management": "there is no Svelte example of it yet",
+  },
+  "/getting-started/components": {
+    "Niko Grid": "not in Svelte yet",
+  },
+  "/getting-started/performance": {
+    "How we measured": "Svelte has no measured numbers yet",
+    "Niko Grid, from 500 to 1,000,000 rows": "not in Svelte yet",
+    "Niko Table, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
+    "How Niko Grid scrolls past 1,000,000 rows":
+      "How it scrolls to the last of 1,000,000 rows",
+  },
+  "/getting-started/skills": {
+    "Niko Grid": "not in Svelte yet",
+  },
+  "/niko-table/introduction": {
+    "Nuxt's useFetch": "SvelteKit's load",
+  },
+  "/niko-table/overview/config": {
+    detectFeatures: "no such function: each piece turns its feature on",
+    registerComponentFeatures: "no such function: useTableFeature does it",
+  },
+  "/niko-table/overview/filters": {
+    TableRowDndProvider: "only DataTableRowDndProvider, in a DataTableRoot",
+    TableRowDragHandle: "only DataTableRowDragHandle, in a DataTableRoot",
+    TableColumnDndProvider:
+      "only DataTableColumnDndProvider, in a DataTableRoot",
+  },
+}
+
 /** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */
 const sections = (path: string) => {
   const file = ["", "/index"]
@@ -190,7 +242,7 @@ const sections = (path: string) => {
 const plain = (title: string) =>
   title
     .replace(/\]\([^)]*\)/g, "")
-    .replace(/\bhooks?\b/gi, "composables")
+    .replace(/\b(hooks?|composables|functions)\b/gi, "functions")
     .replace(/\W/g, "")
     .toLowerCase()
 
@@ -202,6 +254,17 @@ it.each(
   const missing = sections(react).filter(title => !has.has(plain(title)))
   expect(missing).toEqual(Object.keys(reactOnly[react] ?? {}))
 })
+
+it.each(Object.entries(sveltePages))(
+  "explains every Vue section of %s for Svelte too",
+  (react, svelte) => {
+    const has = new Set(sections(svelte).map(plain))
+    const missing = sections(vuePages[react]!).filter(
+      title => !has.has(plain(title)),
+    )
+    expect(missing).toEqual(Object.keys(notInSvelte[react] ?? {}))
+  },
+)
 
 it("keeps a reader in the docs of their framework", () => {
   expect(pageFor("vue", "/examples")).toBe("/vue/examples")
