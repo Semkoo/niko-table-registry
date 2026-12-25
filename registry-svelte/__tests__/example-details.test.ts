@@ -54,6 +54,14 @@ describe("the tree table", () => {
     expect(screen.queryByRole("button", { name: "Delete Selected" })).toBeNull()
   })
 
+  it("shows nothing as selected once all is deleted", async () => {
+    render(TreeTable)
+    await userEvent.click(box("Select all"))
+    await click("Delete Selected")
+    await userEvent.click(box("Select all"))
+    expect(state("Select all")).toBe("false")
+  })
+
   it("picks a project with what is under it, and the other way round", async () => {
     render(TreeTable)
     await click("Open Mobile App")
@@ -232,6 +240,31 @@ it("hides a column from the view menu of the basic table", async () => {
   )
   await userEvent.click(await screen.findByRole("option", { name: "Brand" }))
   expect(screen.queryByText("Samsung")).toBeNull()
+})
+
+it("selects and drops every row of the page in the header", async () => {
+  render(RowSelectionTable)
+  const all = screen.getByRole("checkbox", { name: "Select all" })
+  const state = () => all.getAttribute("aria-checked")
+  await userEvent.click(screen.getByRole("checkbox", { name: /John Doe/ }))
+  expect(state()).toBe("mixed")
+  await userEvent.click(all)
+  expect(state()).toBe("true")
+  await userEvent.click(all)
+  expect(state()).toBe("false")
+  expect(screen.queryAllByRole("checkbox", { checked: true })).toEqual([])
+})
+
+it("does not show all as selected when nothing was there to select", async () => {
+  const { container } = render(RowSelectionTable)
+  const all = () => screen.getByRole("checkbox", { name: "Select all" })
+  await search("zzzz")
+  await screen.findByText("No matches found")
+  await userEvent.click(all())
+  expect(all().getAttribute("aria-checked")).toBe("false")
+  await search("")
+  await expect.poll(() => firstCells(container).length).toBe(5)
+  expect(all().getAttribute("aria-checked")).toBe("false")
 })
 
 it("exports only the picked customers", async () => {

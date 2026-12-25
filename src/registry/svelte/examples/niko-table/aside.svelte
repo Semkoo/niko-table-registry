@@ -257,8 +257,10 @@
                 class="flex items-center gap-2 text-sm leading-none font-medium"
               >
                 <Checkbox
-                  checked={picked.includes(company)}
-                  onCheckedChange={isOn => toggleCompany(company, isOn)}
+                  bind:checked={
+                    () => picked.includes(company),
+                    isOn => toggleCompany(company, isOn)
+                  }
                 />
                 {company}
               </label>

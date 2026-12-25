@@ -157,17 +157,25 @@
   {/snippet}
   {#snippet selectHeader({ table })}
     <Checkbox
-      checked={table.getIsAllPageRowsSelected()}
-      indeterminate={table.getIsSomePageRowsSelected()}
+      bind:checked={
+        () => table.getIsAllPageRowsSelected(),
+        checked => table.toggleAllPageRowsSelected(checked)
+      }
+      bind:indeterminate={
+        () =>
+          table.getIsSomePageRowsSelected() &&
+          !table.getIsAllPageRowsSelected(),
+        () => {}
+      }
       aria-label="Select all"
-      onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
     />
   {/snippet}
   {#snippet selectCell({ row })}
     <Checkbox
-      checked={row.getIsSelected()}
+      bind:checked={
+        () => row.getIsSelected(), checked => row.toggleSelected(checked)
+      }
       aria-label={`Select ${row.original.name}`}
-      onCheckedChange={checked => row.toggleSelected(checked)}
     />
   {/snippet}
   <DataTableToolbarSection class="justify-between">

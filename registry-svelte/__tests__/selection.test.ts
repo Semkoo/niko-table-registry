@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import { tick } from "svelte"
 import { describe, expect, it, vi } from "vitest"
+import Checkboxes from "./fixtures/Checkboxes.svelte"
 import Range from "./fixtures/Range.svelte"
 import Selected from "./fixtures/Selected.svelte"
 import SelectionBar from "./fixtures/SelectionBar.svelte"
@@ -41,6 +42,38 @@ describe("the selection bar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear" }))
     expect(captured.table.atoms.rowSelection.get()).toEqual({})
     expect(screen.queryByRole("button", { name: "Clear" })).toBeNull()
+  })
+})
+
+describe("a checkbox column", () => {
+  const state = (name: string) =>
+    screen.getByRole("checkbox", { name }).getAttribute("aria-checked")
+  const press = (name: string) =>
+    userEvent.click(screen.getByRole("checkbox", { name }))
+
+  it("shows what the table holds when it refuses a row", async () => {
+    render(Checkboxes)
+    await press("p1")
+    expect(captured.table.atoms.rowSelection.get()).toEqual({})
+    expect(state("p1")).toBe("false")
+    await press("p0")
+    expect(state("p0")).toBe("true")
+  })
+
+  it("follows the table in the header", async () => {
+    render(Checkboxes)
+    await press("p0")
+    // Every row that can be selected is.
+    expect(state("Select all")).toBe("true")
+    await press("Select all")
+    expect(state("p0")).toBe("false")
+    expect(state("Select all")).toBe("false")
+  })
+
+  it("turns off the box of a row that cannot be selected", () => {
+    render(Checkboxes, { isLockedShown: true })
+    const box = screen.getByRole<HTMLButtonElement>("checkbox", { name: "p1" })
+    expect(box.disabled).toBe(true)
   })
 })
 

@@ -239,10 +239,12 @@
   {#snippet nameHeader()}
     <div class="flex items-center gap-2">
       <Checkbox
-        checked={allProjects.length > 0 && allProjects.every(isPicked)}
-        indeterminate={isHalfPicked(allProjects)}
+        bind:checked={
+          () => allProjects.length > 0 && allProjects.every(isPicked),
+          checked => select(allProjects, checked)
+        }
+        bind:indeterminate={() => isHalfPicked(allProjects), () => {}}
         aria-label="Select all"
-        onCheckedChange={checked => select(allProjects, checked)}
       />
       <DataTableColumnHeader>
         <DataTableColumnTitle /><DataTableColumnSortMenu />
@@ -288,10 +290,12 @@
         <span class="w-6"></span>
       {/if}
       <Checkbox
-        checked={isPicked(row.original)}
-        indeterminate={isHalfPicked(allOf(row.original))}
+        bind:checked={
+          () => isPicked(row.original),
+          checked => select(allOf(row.original), checked)
+        }
+        bind:indeterminate={() => isHalfPicked(allOf(row.original)), () => {}}
         aria-label={`Select ${row.original.name}`}
-        onCheckedChange={checked => select(allOf(row.original), checked)}
       />
       <span class="font-medium">{row.original.name}</span>
     </div>

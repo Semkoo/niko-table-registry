@@ -95,6 +95,20 @@ describe("DataTablePagination", () => {
     expect(decide).toHaveBeenCalledTimes(1)
   })
 
+  it("marks the size the table has when a page refuses another", async () => {
+    const user = userEvent.setup()
+    const { findByRole, getByRole } = render(Held, { decide: () => undefined })
+    const open = () => {
+      getByRole("combobox", { name: "Items per page" }).focus()
+      return user.keyboard("{Enter}")
+    }
+    await open()
+    await findByRole("option", { name: "10", selected: true })
+    await user.keyboard("{ArrowDown}{Enter}")
+    await open()
+    await findByRole("option", { name: "10", selected: true })
+  })
+
   it("counts rows that arrive later", async () => {
     const data = box(people(0))
     const { getByText } = render(Paged, {

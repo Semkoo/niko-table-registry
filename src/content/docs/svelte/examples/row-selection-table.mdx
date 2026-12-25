@@ -23,20 +23,26 @@ A column with the id `select` turns row selection on: `{ id: "select", size: 40 
 ```svelte
 {#snippet selectHeader({ table })}
   <Checkbox
-    checked={table.getIsAllPageRowsSelected()}
-    indeterminate={table.getIsSomePageRowsSelected()}
+    bind:checked={
+      () => table.getIsAllPageRowsSelected(),
+      checked => table.toggleAllPageRowsSelected(checked)
+    }
+    bind:indeterminate={
+      () => table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected(),
+      () => {}
+    }
     aria-label="Select all"
-    onCheckedChange={checked => table.toggleAllPageRowsSelected(checked)}
   />
 {/snippet}
 {#snippet selectCell({ row })}
   <Checkbox
-    checked={row.getIsSelected()}
+    bind:checked={() => row.getIsSelected(), checked => row.toggleSelected(checked)}
     aria-label={`Select ${row.original.name}`}
-    onCheckedChange={checked => row.toggleSelected(checked)}
   />
 {/snippet}
 ```
+
+`bind:` with two functions keeps the checkbox equal to the table. With `checked` and `onCheckedChange`, it would stay checked when the table refuses the row.
 
 ## Read the selection
 
@@ -101,6 +107,18 @@ Put your buttons in the selection bar. It shows only while a row is selected:
   {columns}
   enableRowSelection={row => !row.original.isLocked}
 >
+```
+
+Turn off the checkbox of such a row:
+
+```svelte
+{#snippet selectCell({ row })}
+  <Checkbox
+    bind:checked={() => row.getIsSelected(), checked => row.toggleSelected(checked)}
+    disabled={!row.getCanSelect()}
+    aria-label={`Select ${row.original.name}`}
+  />
+{/snippet}
 ```
 
 ## Select a range with Shift

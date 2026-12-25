@@ -152,11 +152,7 @@
       >
         Items per page
       </span>
-      <Select
-        type="single"
-        value={String(pageSize)}
-        onValueChange={changePageSize}
-      >
+      <Select type="single" bind:value={() => String(pageSize), changePageSize}>
         <SelectTrigger
           size="sm"
           class="w-auto min-w-16 focus:ring-0"
