@@ -22,8 +22,11 @@ export function useUrlQuery(
   let changedAt = -STEP_MS
 
   function read() {
+    const found = new URLSearchParams(location.search).toString()
+    // A jump to a heading is a `popstate` too: keep what is not written yet.
+    if (found === known) return
     changedAt = -STEP_MS
-    query = known = new URLSearchParams(location.search).toString()
+    query = known = found
   }
 
   function write(isStep: boolean) {

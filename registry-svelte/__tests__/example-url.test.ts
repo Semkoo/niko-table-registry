@@ -283,6 +283,15 @@ describe("useUrlTableState", () => {
     expect(stop).toHaveBeenCalledWith("popstate", expect.anything())
   })
 
+  it("keeps what is being typed when a link jumps on the page", async () => {
+    const { state } = open("?page=1")
+    state.globalFilter.current = "pro"
+    goTo("/?page=1#use-it")
+    expect(state.globalFilter.current).toBe("pro")
+    await settled()
+    expect(location.search + location.hash).toBe("?search=pro#use-it")
+  })
+
   it("can be set in an effect, which then does not wait for it", async () => {
     const runs = vi.fn((state: State) => {
       state.sorting.current = [{ id: "price", desc: true }]

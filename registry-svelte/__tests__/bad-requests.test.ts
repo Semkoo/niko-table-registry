@@ -46,3 +46,37 @@ it("keeps the values that fit, as their column holds them", () => {
   expect(where("price", [null, 5])?.params).toEqual([5])
   expect(rule("name", "eq", "Phone")?.params).toEqual(["Phone"])
 })
+
+it("leaves out a date in any shape but a day or two ends", () => {
+  const day = 1710093600000
+  for (const value of [[day], [day, day, day], ["x"], true, String(day)])
+    expect(where("releaseDate", value), String(value)).toBeUndefined()
+  for (const operator of ["in", "not.in", "ilike"])
+    expect(rule("releaseDate", operator, [day])).toBeUndefined()
+  for (const value of [day, [day, null], [day, day]])
+    for (const param of where("releaseDate", value)!.params)
+      expect(param).toBeInstanceOf(Date)
+})
+
+it.each([
+  // Midnight does not exist: the clock goes from 24:00 to 01:00.
+  ["America/Santiago", "2024-09-08T16:00Z", "2024-09-08T04:00Z", 23],
+  ["Atlantic/Azores", "2024-03-31T12:00Z", "2024-03-31T01:00Z", 23],
+  // There are two: the clock goes from 01:00 back to 00:00.
+  ["America/Havana", "2024-11-03T17:00Z", "2024-11-03T04:00Z", 25],
+  // The hour before midnight comes twice, and is the day before.
+  ["America/Santiago", "2024-04-07T16:00Z", "2024-04-07T04:00Z", 24],
+  ["America/Santiago", "2024-04-06T16:00Z", "2024-04-06T03:00Z", 25],
+  // The clocks change later in the day.
+  ["America/New_York", "2024-03-10T16:00Z", "2024-03-10T05:00Z", 23],
+  ["America/New_York", "2024-11-03T16:00Z", "2024-11-03T04:00Z", 25],
+  ["Asia/Tokyo", "2024-03-10T16:00Z", "2024-03-10T15:00Z", 24],
+])("a day in %s that has %s starts at %s", (timeZone, noon, start, hours) => {
+  const params = buildWhere({
+    ...request,
+    timeZone,
+    columnFilters: [{ id: "releaseDate", value: Date.parse(noon) }],
+  })?.params as [Date, Date]
+  expect(params[0]).toEqual(new Date(start))
+  expect(+params[1] - +params[0]).toBe(hours * 3_600_000)
+})

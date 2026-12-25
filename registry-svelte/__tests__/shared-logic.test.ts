@@ -38,6 +38,19 @@ const SHARED_EXAMPLES = [
   "drizzle/types",
 ]
 
+/**
+ * `build-where` without the two things that only Svelte's has, tested in
+ * bad-requests.test.ts: a day starts right where clocks change at midnight,
+ * and a date in another shape is left out, where Postgres gave an error.
+ */
+const alike = (source: string) =>
+  codeOf(
+    source
+      .replace("const DAY = 86_400_000\n", "")
+      .replace(/function startOfDay\([^]*?\n}\n/, "")
+      .replace(/ +if \(column\.dataType\.includes\("date"\)\).*\n/, ""),
+  )
+
 /** Still to be copied: a name moves up when its file arrives. */
 const TO_COME = [
   "filter-prompt",
@@ -93,7 +106,7 @@ describe("logic shared with the Vue tree", () => {
         ),
         "utf8",
       )
-    expect(codeOf(source("svelte"))).toBe(codeOf(asSvelte(source("vue"))))
+    expect(alike(source("svelte"))).toBe(alike(asSvelte(source("vue"))))
   })
 
   it.each(TO_COME)("%s is still to come", name => {

@@ -23,6 +23,7 @@ import {
   normalizeFiltersFromUrl,
   withSearchText,
 } from "#lib/components/niko-table/lib/data-table.js"
+import { uniqueBy } from "#lib/components/niko-table/lib/unique.js"
 import type { GlobalFilter } from "#lib/components/niko-table/types.js"
 
 /** The ones `DataTablePagination` offers. */
@@ -164,14 +165,15 @@ function partsFor(columnIds: readonly string[]) {
 
   const sorting: Part<SortingState> = {
     names: ["sort"],
-    read: text => oncePerColumn(listOf(parse(text)).filter(isSort)),
+    read: text => uniqueBy(listOf(parse(text)).filter(isSort), ({ id }) => id),
     format: value => [toText(value)],
     startsAtFirstPage: true,
   }
 
   const columnFilters: Part<ColumnFiltersState> = {
     names: ["filters"],
-    read: text => oncePerColumn(listOf(parse(text)).flatMap(readFilter)),
+    read: text =>
+      uniqueBy(listOf(parse(text)).flatMap(readFilter), ({ id }) => id),
     format: value => [toText(value)],
     startsAtFirstPage: true,
   }
@@ -262,10 +264,6 @@ const isScalar = (value: unknown) =>
 const isPlainValue = (value: unknown) =>
   isScalar(value) ||
   (Array.isArray(value) && value.every(v => v === null || isScalar(v)))
-
-/** Svelte stops at a list that names one twice. */
-const oncePerColumn = <T extends { id: string }>(list: T[]) =>
-  list.filter(({ id }, i) => list.findIndex(other => other.id === id) === i)
 
 /** Without the menu's own ids, which are made again on the way back. */
 const toText = (value: unknown) =>

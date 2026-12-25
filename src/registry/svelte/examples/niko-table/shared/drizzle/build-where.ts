@@ -34,6 +34,8 @@ function isText(column: AnyPgColumn): boolean {
 function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
   if (value == null || typeof value === "object") return undefined
   if (isText(column)) return String(value)
+  // Dates are compared by the day, in the two functions that know the zone.
+  if (column.dataType.includes("date")) return undefined
   if (column.dataType.startsWith("boolean")) {
     return { true: true, false: false }[String(value)]
   }
@@ -95,10 +97,12 @@ function zoneOffset(time: number, timeZone: string): number {
   return clock - Math.floor(time / 1000) * 1000
 }
 
+const DAY = 86_400_000
+
 /**
- * Midnight that starts the calendar day `time` falls on in the user's
- * `timeZone`, `days` days later. Calendar days, not 24 hours: a day is 23 or
- * 25 hours when the clocks change.
+ * The start of the calendar day `time` falls on in the user's `timeZone`,
+ * `days` days later. Calendar days, not 24 hours: a day is 23 or 25 hours when
+ * the clocks change.
  */
 function startOfDay(time: number, timeZone: string, days = 0): Date {
   const clock = new Date(time + zoneOffset(time, timeZone))
@@ -107,9 +111,13 @@ function startOfDay(time: number, timeZone: string, days = 0): Date {
     clock.getUTCMonth(),
     clock.getUTCDate() + days,
   )
-  // The offset at that midnight: guess with the offset at UTC midnight, then check.
-  const guess = midnight - zoneOffset(midnight, timeZone)
-  return new Date(midnight - zoneOffset(guess, timeZone))
+  // With the clock of the day before, and of the day after. The first that is
+  // not still the day before: some clocks change at midnight itself.
+  const starts = [-DAY, DAY]
+    .map(near => midnight - zoneOffset(midnight + near, timeZone))
+    .sort((a, b) => a - b)
+  const start = starts.find(at => at + zoneOffset(at, timeZone) >= midnight)
+  return new Date(start ?? midnight)
 }
 
 /**
