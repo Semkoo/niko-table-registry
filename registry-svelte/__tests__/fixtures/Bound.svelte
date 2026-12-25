@@ -7,7 +7,10 @@
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import type { DataTableInitialState } from "#lib/components/niko-table/types.js"
+  import type {
+    DataTableInitialState,
+    GlobalFilter,
+  } from "#lib/components/niko-table/types.js"
   import { columns, people } from "../helpers"
   import Capture from "./Capture.svelte"
   import Marker from "./Marker.svelte"
@@ -21,7 +24,15 @@
   let sorting = $state(start)
   let columnVisibility = $state<ColumnVisibilityState>({})
 
+  let globalFilter = $state<GlobalFilter>()
+
   export const page = {
+    get globalFilter() {
+      return globalFilter
+    },
+    set globalFilter(value) {
+      globalFilter = value
+    },
     get sorting() {
       return sorting
     },
@@ -39,9 +50,16 @@
   {columns}
   {initialState}
   bind:sorting
+  bind:globalFilter
   bind:columnVisibility
 >
   <Capture />
-  <Marker needs={{ enableSorting: true, enablePagination: true }} />
+  <Marker
+    needs={{
+      enableSorting: true,
+      enablePagination: true,
+      enableFilters: true,
+    }}
+  />
   <DataTable><DataTableBody /></DataTable>
 </DataTableRoot>

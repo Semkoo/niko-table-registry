@@ -446,3 +446,11 @@ it("warns about a column that is not there", async () => {
   )
   warn.mockRestore()
 })
+
+it.each([
+  ["price", { slider: {} }, [40, 60]],
+  ["day", { date: {} }, [day + 4 * DAY, day + 6 * DAY]],
+])("%s filters in a header before its menu opens", async (id, piece, value) => {
+  const { shown } = setup({ ...piece, inHeader: "menu" }, [{ id, value }])
+  await waitFor(() => expect(shown()).toBe("later"))
+})

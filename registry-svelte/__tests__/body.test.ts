@@ -7,13 +7,16 @@ import BodyRows from "./fixtures/BodyRows.svelte"
 import Boundary from "./fixtures/Boundary.svelte"
 import Everything from "./fixtures/Everything.svelte"
 import LateBody from "./fixtures/LateBody.svelte"
+import Nested from "./fixtures/Nested.svelte"
 import Selection from "./fixtures/Selection.svelte"
 import Table from "./fixtures/Table.svelte"
+import Throws from "./fixtures/Throws.svelte"
 import Toolbar from "./fixtures/Toolbar.svelte"
 import {
   captured,
   cellsOf,
   columns,
+  fakeLayout,
   firstCells,
   headsOf,
   people,
@@ -125,6 +128,23 @@ describe("DataTableBody", () => {
     )
   })
 
+  it.each([false, true])(
+    "does not take a click on a row of a table inside it (virtual: %s)",
+    async isVirtual => {
+      fakeLayout()
+      const onRowClick = vi.fn()
+      const { findByText, getByText } = render(Nested, {
+        onRowClick,
+        isVirtual,
+      })
+      await fireEvent.click(await findByText("In a cell"))
+      await fireEvent.click(getByText("In the open row"))
+      expect(onRowClick).not.toHaveBeenCalled()
+      await fireEvent.click(getByText("Person 00"))
+      expect(onRowClick).toHaveBeenCalledTimes(1)
+    },
+  )
+
   it("reports scrolling and reaching the bottom", async () => {
     const onScroll = vi.fn()
     const onScrolledBottom = vi.fn()
@@ -228,6 +248,38 @@ describe("DataTableErrorBoundary", () => {
     expect(getByText("Fine")).toBeTruthy()
     expect(queryByText(button)).toBeNull()
   })
+})
+
+it("DataTableErrorBoundary takes an effect's error, not a click's or a promise's", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const onError = vi.fn()
+  // Not a `vi.fn`: that would take the rejection itself.
+  let save = (): Promise<void> => Promise.reject(new Error("500"))
+  // Where the app hears of what nothing caught.
+  const unhandled = vi.fn()
+  process.on("unhandledRejection", unhandled)
+  const thrown = vi.fn((event: ErrorEvent) => event.preventDefault())
+  window.addEventListener("error", thrown)
+  const { getByText, queryByText } = render(Throws, {
+    save: () => save(),
+    onError,
+  })
+  // A click that returns the failed request: nothing waits for it.
+  await fireEvent.click(getByText("Save"))
+  save = () => {
+    throw new Error("In a click")
+  }
+  await fireEvent.click(getByText("Save"))
+  await vi.waitFor(() => expect(unhandled).toHaveBeenCalledTimes(1))
+  expect(thrown).toHaveBeenCalledTimes(1)
+  expect(queryByText("Table Error")).toBeNull()
+  expect(onError).not.toHaveBeenCalled()
+
+  await fireEvent.click(getByText("Break"))
+  await vi.waitFor(() => expect(getByText("Table Error")).toBeTruthy())
+  expect(onError).toHaveBeenCalledOnce()
+  process.off("unhandledRejection", unhandled)
+  window.removeEventListener("error", thrown)
 })
 
 it("DataTableToolbarSection is a toolbar that takes classes and attributes", () => {
