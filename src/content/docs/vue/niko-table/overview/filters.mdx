@@ -1,0 +1,233 @@
+---
+title: "Filter Components for Vue"
+description: "Search, faceted, slider and date filters, filter rules and plain-language filters for a shadcn-vue table, and how to use each with your own table."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The search box and every filter, in the toolbar or in a header. Adding one turns filtering on.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/filters`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataTableSearchFilter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-search-filter" />
+
+```vue
+<DataTableSearchFilter v-model="search" placeholder="Search products..." />
+```
+
+It works without `v-model` too. With it, your ref and the table's search are always the same.
+
+| Prop                | What it does                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `debounce-ms`       | How long to wait after the last letter, in milliseconds (0). Letters show at once. |
+| `is-searching`      | Shows a spinner while results load.                                                |
+| `show-clear-button` | On by default.                                                                     |
+
+## Faceted filters
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter" />
+
+- **`DataTableFacetedFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnFacetedFilterMenu`** is a funnel button in the header.
+- **`DataTableColumnFacetedFilterOptions`** is the same list for `DataTableColumnActions`. It picks several values by default.
+
+All three take:
+
+| Prop                     | What it does                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `multiple`               | Pick several values.                                                                                                  |
+| `options`                | Your own options. Left out, they come from the rows.                                                                  |
+| `title`                  | Defaults to the column's title.                                                                                       |
+| `show-counts`            | On by default.                                                                                                        |
+| `dynamic-counts`         | Counts follow the other filters. On by default.                                                                       |
+| `limit-to-filtered-rows` | Only offer values that are left after the other filters. On for one pick, off for several and with `manualFiltering`. |
+
+`@value-change` gives the picked values, or `undefined` when nothing is picked any more.
+
+**Column settings.** Put these in the column's `meta`, and every filter follows them:
+
+- `options` with `label`, `value` and an optional `icon`.
+- `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
+- `formatOptionLabel` gives the label for a value from the rows.
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```vue
+<DataTableSliderFilter accessor-key="price" unit="$" />
+<DataTableSliderFilter accessor-key="rating" :min="1" :max="5" :step="0.5" />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessor-key`, shows how many rows match, and takes your own button in its `trigger` slot.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`@value-change`** gives `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```vue
+<DataTableDateFilter
+  accessor-key="releaseDate"
+  multiple
+  :options="[{ label: 'No date set', value: 'empty' }]"
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `:multiple="false"` there for one day. |
+| `title`    | Defaults to the column's title.                                                                               |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                             |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. Its slot puts your own pieces at the right end.
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-menu" />
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-inline-filter" />
+
+```vue
+<DataTableFilterMenu merge-strategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                                 | What it does                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v-model:filters`                    | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `auto-options`                       | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `include-columns`, `exclude-columns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limit-per-column`                   | At most this many values to pick from.                                                                                                     |
+| `limit-to-filtered-rows`             | Only offer values that are left after the other filters. On by default.                                                                    |
+| `show-counts`                        | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamic-counts`                     | Counts follow the other filters. On by default.                                                                                            |
+| `merge-strategy`                     | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/vue/niko-table/overview/composables#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
+
+## DataTableClearFilter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-clear-filter" />
+
+Clears the search, and puts the filters and the sort back to `initial-state`. It shows only when there is something to reset. Its text goes in the slot.
+
+- **Leave a part out** with `:enable-reset-column-filters="false"`, `:enable-reset-global-filter="false"` or `:enable-reset-sorting="false"`.
+- **`exclude-column-ids`** lists columns it never clears.
+- **Its style:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `:show-icon="false"`.
+
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/vue/examples/filter-prompt-table).
+
+```vue
+<DataTableFilterPrompt :models="models">
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: a new one starts over. See [the three kinds](/vue/niko-table/overview/lib#filter-prompt-models).
+- **`v-model:filters`** is for filters you hold yourself. The prompt then changes those, and leaves the table to you. `@update:filters` alone tells you what it changed.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. Its slot shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/vue/niko-table/overview/composables#usefilterpromptcontext).
+
+## With a table of your own
+
+Every `DataTable*` control has a `Table*` twin in `filters/` that takes the table, or a column of it, as a prop. Use it outside `DataTableRoot`, or with a TanStack table you made yourself. The other props are the same.
+
+```vue
+<script setup lang="ts">
+import TableFacetedFilter from "@/components/niko-table/filters/TableFacetedFilter.vue"
+import TableSearchFilter from "@/components/niko-table/filters/TableSearchFilter.vue"
+import type { DataTableInstance } from "@/components/niko-table/types"
+
+defineProps<{ table: DataTableInstance<User> }>()
+</script>
+
+<template>
+  <TableSearchFilter :table="table" />
+  <TableFacetedFilter
+    :table="table"
+    :column="table.getColumn('role')!"
+    multiple
+  />
+</template>
+```
+
+| Piece                                           | Its twin in `DataTableRoot`                                                                          |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `TableSearchFilter`                             | [`DataTableSearchFilter`](#datatablesearchfilter)                                                    |
+| `TableFacetedFilter`, with `table` and `column` | [`DataTableFacetedFilter`](#faceted-filters)                                                         |
+| `TableSliderFilter`, with `column`              | [`DataTableSliderFilter`](#slider-filter)                                                            |
+| `TableDateFilter`, with `column`                | [`DataTableDateFilter`](#date-filter)                                                                |
+| `TableFilterMenu`, `TableInlineFilter`          | [`DataTableFilterMenu`, `DataTableInlineFilter`](#filter-rules)                                      |
+| `TableClearFilter`                              | [`DataTableClearFilter`](#datatableclearfilter)                                                      |
+| `TableFilterPrompt`                             | [`DataTableFilterPrompt`](#datatablefilterprompt)                                                    |
+| `TableSortMenu`                                 | [`DataTableSortMenu`](/vue/niko-table/overview/components#datatablesortmenu)                         |
+| `TableViewMenu`, `TableViewDndMenu`             | [`DataTableViewMenu`, `DataTableViewDndMenu`](/vue/niko-table/overview/components#datatableviewmenu) |
+| `TablePagination`                               | [`DataTablePagination`](/vue/niko-table/overview/components#datatablepagination)                     |
+| `TableExportButton`                             | [`DataTableExportButton`](/vue/niko-table/overview/components#datatableexportbutton)                 |
+
+The others take `table`.

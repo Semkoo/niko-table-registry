@@ -1,0 +1,56 @@
+---
+title: "Niko Grid Config for Vue"
+description: "The keyboard shortcuts of Niko Grid for Vue: the full list of keys, how to show them in a dialog, and the helpers for Mac and Windows key names."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+`grid/config/grid-shortcuts.ts` holds the list of keys that the help dialog shows. Change the words there. The keys themselves are handled by `DataGrid`.
+
+## GRID_SHORTCUTS
+
+| Keys                             | What they do                                      |
+| -------------------------------- | ------------------------------------------------- |
+| Arrow keys                       | Move between cells                                |
+| Tab, Shift + Tab                 | Next or previous cell. At the end, Tab adds a row |
+| Ctrl or Cmd + arrow key          | Jump to the edge of the data                      |
+| Home, End                        | First or last column                              |
+| Page Up, Page Down               | One page up or down                               |
+| Enter                            | Edit the cell, or save it and go down             |
+| A letter or number               | Type over the cell                                |
+| Delete                           | Empty the selected cells                          |
+| Escape                           | Stop editing without saving                       |
+| Shift + arrow key, Shift + click | Select more cells                                 |
+| Ctrl or Cmd + A                  | Select all cells                                  |
+| Ctrl or Cmd + C, X, V            | Copy, cut and paste                               |
+| Ctrl or Cmd + Z, with Shift      | Undo, redo                                        |
+
+Copy, cut and paste need [`DataGridClipboard`](/vue/data-grid/overview/components#datagridclipboard).
+
+## Show the keys
+
+[`DataGridShortcutsButton`](/vue/data-grid/overview/components#datagridshortcutsbutton) has a dialog with the list. To let `?` open it too:
+
+```vue
+<DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
+  <DataGridShortcutsButton v-model:open="isHelpOpen" />
+</DataGrid>
+```
+
+Without the listener, `?` is typed into the cell. In a dialog of your own, use the list by itself:
+
+```vue
+<GridShortcutsList :groups="GRID_SHORTCUTS" />
+```
+
+## Helpers
+
+- **`useIsMac()`** is a ref that says whether to show Mac keys.
+- **`formatShortcutKey(token, isMac)`** turns `"Mod"` into `⌘` or `Ctrl`.
+- **`GridShortcut`** is `{ keys, description }`, and **`GridShortcutGroup`** is `{ category, shortcuts }`.
+
+For the words of filters and sorting, see [Niko Table Config](/vue/niko-table/overview/config).

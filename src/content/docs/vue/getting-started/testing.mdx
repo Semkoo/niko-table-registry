@@ -1,0 +1,52 @@
+---
+title: "How It Is Tested for Vue"
+description: "How each promise of Niko Table for Vue is checked: types, keyboard use, phone width, every live example, and fresh installs in Vite and Nuxt."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Every change that touches the Vue version runs these checks. You can read each one, and run it yourself.
+
+See the [latest runs on GitHub](https://github.com/Semkoo/niko-table-registry/actions/workflows/ci.yml).
+
+## What we promise and how we check it
+
+| Promise                | How it is checked                                                                                                                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Type-safe              | `vue-tsc` checks all code against shadcn-vue's own components, in [the build](https://github.com/Semkoo/niko-table-registry/blob/main/package.json).                                                                                                                                                         |
+| Accessible             | A browser opens every menu and list [with the mouse and with the keyboard](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-vue-previews.mjs). Focus must come back to the button, and every control must have a name.                                                                   |
+| Works on a phone       | Every page with a live example opens [at phone width too](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-vue-previews.mjs), and must not scroll sideways.                                                                                                                              |
+| Every example works    | [Every live example and block](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-vue-previews.mjs) is used as a person would: search, sort, filter, edit, drag. It must log no error or warning.                                                                                          |
+| Works in Vite and Nuxt | [Every item is installed](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-install-vue.mjs) into a new app of each, type-checked, built and opened. Nuxt must send the right rows in its first HTML.                                                                                     |
+| Same logic as React    | The filter, sort and format code must be [the same as React's](https://github.com/Semkoo/niko-table-registry/blob/main/registry-vue/__tests__/shared-logic.test.ts).                                                                                                                                         |
+| Complete docs          | Every component, prop, event and composable must be [in these docs](https://github.com/Semkoo/niko-table-registry/blob/main/registry-vue/__tests__/docs.test.ts), and every React page must [have a Vue one](https://github.com/Semkoo/niko-table-registry/blob/main/src/data/__tests__/frameworks.test.ts). |
+
+## What we do not promise
+
+- **It is experimental.** It passes these tests, but its parts may still change.
+- **No accessibility certificate.** Test complex tables in your own app, with a screen reader.
+- **Phones are simulated.** The tests use a phone-sized browser window, not a real phone.
+- **Mostly Chromium.** Firefox and WebKit (Safari's engine) run the drag and drop tests only.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/Semkoo/niko-table-registry.git
+cd niko-table-registry
+pnpm install
+pnpm exec playwright install
+pnpm test
+pnpm build
+pnpm test:previews:vue
+pnpm test:install:vue
+```
+
+## Related
+
+- [Performance](/vue/getting-started/performance)
+- [FAQ](/vue/getting-started/faq)
+- [Changelog](/changelog)

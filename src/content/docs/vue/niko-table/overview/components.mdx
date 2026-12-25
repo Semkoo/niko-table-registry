@@ -1,0 +1,237 @@
+---
+title: "Components for Vue"
+description: "Ready-to-use Niko Table components for Vue that find the table by themselves: column headers, pagination, menus, export and side panels, with every prop."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The pieces you nest in `DataTableRoot`. Each one finds the table by itself. The root, the table and its body are in [Core](/vue/niko-table/overview/core), and search and filters are in [Filters](/vue/niko-table/overview/filters).
+
+Props are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/components`} external>Source Code ↗</DocsLink>
+</div>
+
+## Column headers
+
+- **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
+- **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted or filtered, or when you say so with `:is-active`. Put the `*Options` pieces in it:
+
+```vue
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnFacetedFilterOptions />
+      <DataTableColumnHideOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
+```
+
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions`, `DataTableColumnFacetedFilterOptions`, `DataTableColumnSliderFilterOptions` and `DataTableColumnDateFilterOptions`.
+
+For a filter of your own in a header:
+
+- **`DataTableColumnFilterTrigger`** is the funnel button. It shows as on while the column is filtered.
+- **`DataTableColumnFilter`** holds plain content, such as an input, inside `DataTableColumnActions`.
+
+`DataTableColumnHeaderRoot` tells these pieces their `column`. `DataTableHeader` adds it for you.
+
+### Sorting
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sort" />
+
+- **`DataTableColumnSortMenu`** is a button with the choices. **`DataTableColumnSortOptions`** are the same choices for `DataTableColumnActions`.
+- **Hold Shift** while choosing to sort by several columns. `DataTableSortHint` tells your users.
+- **`meta.variant`** words the choices: `"number"` gives "Low to High".
+
+### Hiding
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-hide" />
+
+`DataTableColumnHideMenu` and `DataTableColumnHideOptions` hide their column. Neither shows on a column with `enableHiding: false`. Add a [view menu](#datatableviewmenu), so people can bring the column back.
+
+### Pinning
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-pin" />
+
+`DataTableColumnPinMenu` is a button that pins its column to the left or right. `DataTableColumnPinOptions` are the same choices for `DataTableColumnActions`. Neither shows on a column with `enablePinning: false`. Give pinned columns a `size`. See the [pinning example](/vue/examples/column-pinning-table).
+
+### Grouping
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-group" />
+
+`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](/vue/niko-table/overview/core#groups) in the body, so each group gets a row.
+
+### Resizing
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-resize @niko-table/data-table-column-auto-fit" />
+
+- **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, and a double-click fits the column to its text. A column opts out with `enableResizing: false`.
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all.
+- **To save the widths**, use [`useColumnSizingPersistence`](/vue/niko-table/overview/composables#usecolumnsizingpersistence).
+
+See the [resizing example](/vue/examples/column-resize-table).
+
+## DataTablePagination
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-pagination" />
+
+| Prop                                         | What it does                                                                                                                                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page-size-options`                          | The sizes to pick from. `[10, 25, 50, 100]` by default.                                                                                                                                                                       |
+| `default-page-size`                          | Switches to this size once the page has loaded. To start with it, also on the server, set `config.initialPageSize` on the root. Use one of `page-size-options`: with any other size, the table switches to the first of them. |
+| `total-count`                                | All rows on your server.                                                                                                                                                                                                      |
+| `is-fetching`                                | A page is on its way: the buttons wait.                                                                                                                                                                                       |
+| `disable-next-page`, `disable-previous-page` | Turn a button off yourself.                                                                                                                                                                                                   |
+| `is-loading`                                 | Shows a skeleton. Left out, it follows the root's `is-loading`.                                                                                                                                                               |
+
+Events:
+
+- `@page-change`, `@next-page` and `@previous-page` give the new page, counted from 0.
+- `@page-size-change` gives the new size and the new page.
+- `@pagination-ready` comes once, when the starting size is set.
+
+`@page-change` is for a page number typed in the box only. To follow every move, use `v-model:pagination` on the root.
+
+## DataTableViewMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-view-menu" />
+
+Lists the columns that have data and can hide.
+
+- **`locked-column-ids`** lists columns that always stay on.
+- **`@reset`** adds a reset button, with `reset-label` as its text.
+- **`@column-visibility-change`** gives the column's id and whether it shows.
+- **The `trigger` slot** takes your own button:
+
+```vue
+<DataTableViewMenu>
+  <template #trigger>
+    <Button size="icon" variant="outline" aria-label="Columns">
+      <Settings2 />
+    </Button>
+  </template>
+</DataTableViewMenu>
+```
+
+## DataTableViewDndMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-view-dnd-menu" />
+
+`DataTableViewMenu` with a grip on each column, to reorder them. The order is the root's `v-model:column-order`.
+
+```vue
+<DataTableViewDndMenu @reset="columnOrder = []" />
+```
+
+It takes the same `locked-column-ids`, `reset-label`, `@reset`, `@column-visibility-change` and `trigger` slot.
+
+## DataTableSortMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-sort-menu" />
+
+A toolbar menu with every sort in it. People add one, change its column or direction, and drag to set which comes first.
+
+```vue
+<DataTableSortMenu class="ml-auto" />
+```
+
+- **Keys:** <kbd>S</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>S</kbd> resets the sort. <kbd>Delete</kbd> on a sort removes it.
+- **To drag by keyboard,** press <kbd>Space</kbd> on the handle, use the arrow keys, and press <kbd>Space</kbd> again.
+- **`@sorting-change`** gives the new sort after a change in this menu. To follow every change, use `v-model:sorting` on the root.
+- **Reset** goes back to the root's `initial-state`.
+- **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
+
+## DataTableSelectionBar
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-selection-bar" />
+
+```vue
+<DataTableSelectionBar :selected-count="count" @clear="rowSelection = {}">
+  <Button size="sm">Delete</Button>
+</DataTableSelectionBar>
+```
+
+It hides itself at 0. See the [row selection example](/vue/examples/row-selection-table).
+
+## DataTableExportButton
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-export-button" />
+
+Downloads a CSV file with every row that passes the filters, on all pages, in sort order. It has the columns on screen, and leaves out hidden columns and columns with no value, such as checkboxes. Its text goes in the slot.
+
+```vue
+<DataTableExportButton filename="users" :exclude-columns="['notes']">
+  Download
+</DataTableExportButton>
+```
+
+| Prop                | What it does                                                              |
+| ------------------- | ------------------------------------------------------------------------- |
+| `filename`          | The file's name, without `.csv` (`table`).                                |
+| `only-selected`     | Only the selected rows. Off by default.                                   |
+| `exclude-columns`   | Ids of columns to leave out.                                              |
+| `use-header-labels` | Names the columns by their `meta.label`, not by their id. Off by default. |
+| `variant`, `size`   | As on a `Button`. `"outline"` and `"sm"`, if you leave them.              |
+| `show-icon`         | On by default.                                                            |
+
+To export from your own code, call [`exportTableToCSV`](/vue/niko-table/overview/lib#exporttabletocsv).
+
+A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
+
+## DataTableAside
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-aside" />
+
+A panel beside the table, for filters or a row's details. See the [aside example](/vue/examples/aside-table).
+
+- **`DataTableAside`** goes around the others and draws nothing itself. These are its props:
+  - `v-model:open` says whether the panel is open. Bind it when a row click opens the panel, or when the button and the panel sit apart. Left out, the panel keeps this itself.
+  - `open` without `v-model` starts it open.
+  - `side` is the side it slides in from: `"left"` or `"right"` (`"right"`). It does not move the panel: put the panel before or after the table.
+- **`DataTableAsideTrigger`** is a plain button that opens and closes it. With `as-child`, your own button inside it does that.
+- **`DataTableAsideContent`** is the panel. `width` takes Tailwind width classes (`w-1/2`), and `sticky` keeps it in view while the page scrolls (off by default). Give it an `aria-label`, so screen readers can name it.
+- **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
+- **`DataTableAsideClose`** closes it. Your own text goes in its slot. Turn the icon off with `:show-icon="false"`.
+
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/vue/niko-table/overview/composables#usedatatableaside).
+
+## TableDndList
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-dnd-list" />
+
+A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
+
+```vue
+<TableDndList v-model="tasks">
+  <TableDndListItem
+    v-for="(task, index) in tasks"
+    :key="task.id"
+    :row-id="task.id"
+    :index="index"
+  >
+    {{ task.name }}
+    <TableDndListHandle :aria-label="`Reorder ${task.name}`" />
+  </TableDndListItem>
+</TableDndList>
+```
+
+- **`TableDndList`** holds the array in `v-model`, and sets it to the new order.
+- **`TableDndListItem`** is one row. It needs `row-id`, the same as its `key`, and `index`.
+- **`TableDndListHandle`** is the button to drag by. Its slot takes your own icon.
+- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
+
+## In your own components
+
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions and types](/vue/niko-table/overview/composables#usedatatable).

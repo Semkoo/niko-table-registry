@@ -18,7 +18,7 @@ it("pairs a page with the same page for the other framework", () => {
 })
 
 it("goes to the introduction when there is no such page", () => {
-  expect(counterpart("/getting-started/skills").vue).toBe("/vue")
+  expect(counterpart("/changelog").vue).toBe("/vue")
   expect(counterpart("/vue/nope").react).toBe("/getting-started/introduction")
 })
 
@@ -53,6 +53,15 @@ it("groups the Vue examples as the React ones", () => {
       ])
   for (const name of ["Examples", "Niko Grid Examples"])
     expect(groups(vueSidebar, name)).toEqual(groups(reactSidebar, name))
+})
+
+it("has a Vue page for every React docs page", () => {
+  // One page for both frameworks.
+  const shared = /^(changelog|contributing)/
+  const slugs = [...JSON.stringify(reactSidebar).matchAll(/"slug":"([^"]+)"/g)]
+    .map(match => match[1]!)
+    .filter(slug => !shared.test(slug))
+  expect(slugs.filter(slug => !vuePages[`/${slug}`])).toEqual([])
 })
 
 it("keeps a Vue reader in the Vue docs", () => {

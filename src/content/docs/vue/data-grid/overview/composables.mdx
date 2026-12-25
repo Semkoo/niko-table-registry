@@ -1,0 +1,148 @@
+---
+title: "Niko Grid Composables"
+description: "The composables of Niko Grid for Vue: useDataGrid for rows and undo, useGridChanges for saving, useGridColumns, useGridCell and the grid context."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+What the React version calls hooks. Import each from its own file in `@/components/niko-table/grid/`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/lib`} external>Source Code ↗</DocsLink>
+</div>
+
+## useDataGrid
+
+The state of one grid: rows, active cell, selection, editor and undo. From `lib/use-data-grid`.
+
+```ts
+const grid = useDataGrid<GridRow>({
+  columnIds: ["name", "email"],
+  createEmptyRow: id => ({ id }),
+  initialRows,
+})
+```
+
+| Option            | What it is                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `columnIds`       | The columns people can edit, in order. A list, a ref or a function.                                   |
+| `createEmptyRow`  | Makes a row with this id. Leave the cells out: a missing cell is empty.                               |
+| `initialRows`     | The rows to start with.                                                                               |
+| `rows`            | Your own rows instead: a `shallowRef` or a `defineModel`. The grid writes edits to it and follows it. |
+| `initialRowCount` | Blank rows to start with, without the two above. 5 by default.                                        |
+| `maxRows`         | The grid does not grow past this. 200 by default. Rows already there stay.                            |
+| `makeId`          | The id of a new row. `crypto.randomUUID()` by default.                                                |
+
+What you get (`DataGridState`). Read it in a template or a `computed`. Do not take the values out: `grid.rows`, not `const { rows } = grid`.
+
+| Value                  | What it is                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `rows`                 | The rows. For `DataTableRoot`'s `data`.                                         |
+| `lastCommit`           | What the last change did: `{ kind, ids, seq }`. Watch it to act on each change. |
+| `focusedCell`          | The active cell, or `null`.                                                     |
+| `editingCell`          | The cell whose editor is open, or `null`.                                       |
+| `selectionAnchor`      | The corner of the selection that stays.                                         |
+| `editSeed`             | The key that opened the editor.                                                 |
+| `canUndo`, `canRedo`   | Whether there is something to undo or redo.                                     |
+| `columnIds`, `maxRows` | Your options, as they are now.                                                  |
+
+| Function                                 | What it does                                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `selectCell(cell)`, `deselect()`         | Select one cell, or nothing.                                                                                       |
+| `extendSelectionTo(cell)`                | Stretch the selection to a cell.                                                                                   |
+| `startEditing(cell)`, `stopEditing()`    | Open or close an editor.                                                                                           |
+| `setCell(rowId, columnId, cell)`         | Change one cell.                                                                                                   |
+| `updateRows(rows => rows, { history })`  | Change many rows as one undo step. `history: false` makes it none, for checks and rows from a server.              |
+| `addRows(count)`                         | Add empty rows at the end. Returns them.                                                                           |
+| `insertRows(rowId, "above", count)`      | Add empty rows next to one.                                                                                        |
+| `removeRow(rowId)`, `removeRows(rowIds)` | Remove rows. The last one left turns blank.                                                                        |
+| `clearAll()`                             | Remove every row and start with blank ones. With `useGridChanges`, the next save then deletes them on your server. |
+| `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                                         |
+
+A cell is named by its row and column: `{ rowId, columnId }`. So sorting and filtering do not matter.
+
+## useGridChanges
+
+Which rows still have to go to your server. From `lib/use-grid-changes`, in the item `data-table-grid-changes`. See [Persistence](/vue/examples/persistence-grid).
+
+```ts
+const changes = useGridChanges(grid, { initialRows })
+```
+
+| Option        | What it is                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `initialRows` | The rows your server has. Left out, every row is new. New rows that are still blank do not count. |
+| `isEqual`     | Whether a row holds what was saved. With it, typing the old value back is no change.              |
+| `getRowId`    | What names a row. `row.id` by default.                                                            |
+
+| What you get                                   | What it is                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `isDirty`, `dirtyRowIds`                       | Whether there is something to save, and which rows. A new set after each edit. |
+| `failedRowIds`                                 | The rows the last save could not store.                                        |
+| `getChangeSet()`                               | `{ created, updated, deleted }` to send.                                       |
+| `reconcile({ succeededIds, failedIds, sent })` | Tell the grid which rows were saved.                                           |
+| `reset(rows)`                                  | These rows are what the server has now.                                        |
+
+## useGridColumns
+
+Columns people can change. From `lib/use-grid-columns`. See [Dynamic Columns](/vue/examples/dynamic-columns-grid).
+
+| What you get                       | What it does                                |
+| ---------------------------------- | ------------------------------------------- |
+| `columns`, `columnIds`             | The columns in order, and their ids.        |
+| `addColumn(spec, index)`           | Add one, at the end by default. Returns it. |
+| `removeColumn(id)`                 | Remove one. The last column stays.          |
+| `renameColumn(id, label)`          | Change its name.                            |
+| `setColumnType(id, type, options)` | Change its type, and its choices.           |
+| `moveColumn(id, 1)`                | One place to the right. `-1` is left.       |
+| `reorderColumns(ids)`              | Put all of them in this order.              |
+
+It takes `initialColumns`, and `makeColumnId` for the ids of new ones.
+
+`useDataGridColumns()`, from `lib/use-data-grid-columns`, gives a component inside `DataGridColumns` the same `columns`. It also has `columnTypes`, `changeColumnType(id, type)` and `renameTarget`: set that to a column's id to open the "Rename column" dialog.
+
+## useGridCell
+
+The cell around your component. Call it in a cell of your own, inside `DataGridCell`. From `lib/use-grid-cell`.
+
+| What you get                                   | What it is                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| `cell`, `rowId`, `columnId`                    | The cell and its place. All values here are refs.                 |
+| `isFocused`, `isSelected`, `isEditing`         | The active cell, a selected one, and one with its editor open.    |
+| `required`, `editSeed`                         | What `DataGridCell` was told, and the key that opened the editor. |
+| `startEditing()`, `stopEditing()`              | Open or close the editor.                                         |
+| `commit(cell)`                                 | Save this cell.                                                   |
+| `fillSelection(cell)`                          | Save it to every selected cell.                                   |
+| `moveFocus(rows, columns)`, `tabNext(reverse)` | Go to another cell.                                               |
+
+## useDataGridContext
+
+The grid around your component: a button, a row number, a status line. Call it inside `DataGrid`. From `lib/use-data-grid-context`.
+
+```ts
+const { grid, selectRow, selectColumn, fillSelectionWith } = useDataGridContext()
+```
+
+| What you get                                                     | What it is                                                                                    |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `grid`                                                           | What `useDataGrid()` gave you.                                                                |
+| `rows`, `columnIds`                                              | What is shown, after sorting, filtering and hiding.                                           |
+| `displayIndexOf(rowId)`                                          | The place of a row on screen. TanStack's `row.index` is another.                              |
+| `selectionBounds`, `hasSelection`                                | The selected rectangle.                                                                       |
+| `selectRow(id)`, `selectColumn(id)`, `selectRange(bounds)`       | Select cells.                                                                                 |
+| `fillSelectionWith(cell)`, `clearSelection()`                    | Fill or empty the selected cells.                                                             |
+| `insertRowsAbove()`, `insertRowsBelow()`, `deleteSelectedRows()` | What the row menu does.                                                                       |
+| `moveFocus(rows, columns, extend)`, `tabNext(reverse)`           | Move the active cell.                                                                         |
+| `features`                                                       | What `DataGridClipboard` and the others added, such as `features.clipboard?.copySelection()`. |
+
+`useDataGridRowReorder()` gives a grip the drag of [`DataGridRowReorder`](/vue/data-grid/overview/components#datagridrowreorder), or `undefined` without that piece. `provideGridFeature(name, feature)` is what these pieces call to add theirs.
+
+## Used inside the pieces
+
+You only need these to change how the grid works: `useGridNavigation`, `useGridSelection`, `useGridKeyboard`, `useGridScroll` and `useGridDrag`.

@@ -1,0 +1,158 @@
+---
+title: "Library Utilities for Vue"
+description: "The helper functions and constants of Niko Table for Vue: filter functions, dates and labels, CSV export, filter rules, options and column widths."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The plain functions in `lib/`. Most tables never import one. They are here for pieces of your own.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/lib`} external>Source Code ↗</DocsLink>
+</div>
+
+## exportTableToCSV
+
+Downloads the table as a CSV file, for a menu item or a shortcut in place of [`DataTableExportButton`](/vue/niko-table/overview/components#datatableexportbutton):
+
+```ts
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+
+const { table } = useDataTable<User>()
+const exportSelected = () =>
+  exportTableToCSV(table, { filename: "users", onlySelected: true })
+```
+
+| Option            | What it does                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `filename`        | The file's name, without `.csv` (`"table"`).                     |
+| `onlySelected`    | Only the selected rows (`false`).                                |
+| `excludeColumns`  | Ids of columns to leave out (none).                              |
+| `useHeaderLabels` | Names the columns by `meta.label`, where there is one (`false`). |
+
+It works in the browser only. To write a CSV file yourself, `escapeCsvValue(value)` turns one value into safe CSV text.
+
+## Filter prompt models
+
+Each makes a model for `models`. Nothing downloads until `download()` is called. See [which one runs where](/vue/examples/filter-prompt-table#which-model-runs).
+
+- **`builtInModel()`** is the browser's own AI. Options: `name` and `downloadSize`, the texts people see.
+- **`chatApiModel({ url })`** is any OpenAI-style chat API. Options: `url`, `model`, `name`, `headers`, and `body` for extra request fields. Never put a secret key in `headers`: every visitor can read it.
+- **`webLlmModel()`** downloads a model to the browser. Options: `model`, `name` and `downloadSize`. It is in its own item, `data-table-filter-prompt-web-llm`, and in `lib/filter-prompt-web-llm`.
+
+The first two are in `lib/filter-prompt-models`, with the `FilterPromptModel` type for [a model of your own](/vue/examples/filter-prompt-table#use-your-own-model).
+
+## Constants
+
+In `lib/constants`:
+
+| Name                                                 | What it holds                                                                          |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `JOIN_OPERATORS`                                     | `and`, `or` and `mixed`: how filter rules are joined.                                  |
+| `FILTER_OPERATORS`                                   | How a rule compares, in the table below.                                               |
+| `FILTER_VARIANTS`                                    | `text`, `number`, `range`, `date`, `dateRange`, `select`, `multiSelect` and `boolean`. |
+| `DEFAULT_VALUES`                                     | The page size (10) and the first page (0).                                             |
+| `UI_CONSTANTS`                                       | The height of filter lists and the longest filter id.                                  |
+| `KEYBOARD_SHORTCUTS`                                 | The keys of the menus.                                                                 |
+| `SYSTEM_COLUMN_IDS`                                  | `select`, `expand` and `actions`: ids of columns with controls, not data.              |
+| `SYSTEM_COLUMN_ID_LIST`                              | The first two of those, as a list.                                                     |
+| `DEFAULT_MIN_COLUMN_SIZE`, `DEFAULT_MAX_COLUMN_SIZE` | How narrow (40) and how wide (1000) a column gets when it does not say so itself.      |
+| `ERROR_MESSAGES`                                     | The texts of errors.                                                                   |
+
+The comparisons, named as in SQL. Your server gets these in a rule's `operator`:
+
+| Name                 | Value                | Meaning                                                |
+| -------------------- | -------------------- | ------------------------------------------------------ |
+| `ILIKE`, `NOT_ILIKE` | `ilike`, `not.ilike` | Contains the text, or does not                         |
+| `EQ`, `NEQ`          | `eq`, `neq`          | Is, or is not                                          |
+| `IN`, `NOT_IN`       | `in`, `not.in`       | One of a list, or none of it                           |
+| `EMPTY`, `NOT_EMPTY` | `empty`, `not.empty` | Has no value, or has one                               |
+| `LT`, `LTE`          | `lt`, `lte`          | Less than, or equal to it too                          |
+| `GT`, `GTE`          | `gt`, `gte`          | Greater than, or equal to it too                       |
+| `BETWEEN`            | `between`            | From one value to another                              |
+| `RELATIVE`           | `relative`           | For your server only: the table itself does not run it |
+
+## Filter functions
+
+In `lib/filter-functions`. The table uses them, and each works as a column's `filterFn` in a TanStack table of your own.
+
+- **`extendedFilter`** knows every comparison above. A rule with no value yet matches every row. Dates compare by whole days.
+- **`numberRangeFilter`** keeps values from the lowest to the highest number.
+- **`dateRangeFilter`** keeps dates on one day, or from the first to the last.
+- **`globalFilter`** is the search, for `globalFilterFn`. It looks in every column with data, hidden ones too. Leave a column out with `enableGlobalFilter: false`.
+- **`createFilterValue(operator, value)`** makes a filter rule for a text column. Set its `id` and `variant` yourself.
+
+To add one of your own, name it in `filterFns` in `lib/data-table-features.ts`:
+
+```ts
+filterFns: {
+  extended: extendedFilter,
+  numberRange: numberRangeFilter,
+  dateRange: dateRangeFilter,
+  startsWith: (row, columnId, value: string) =>
+    String(row.getValue(columnId)).toLowerCase().startsWith(value.toLowerCase()),
+},
+```
+
+Then use it in a column: `{ accessorKey: "name", filterFn: "startsWith" }`.
+
+## Filter rules
+
+In `lib/data-table`:
+
+- **`getFilterOperators(variant)`** lists the comparisons for a kind of column, and **`getDefaultFilterOperator(variant)`** gives the first one a rule gets.
+- **`getValidFilters(filters)`** leaves out rules that have no value yet. `isValidFilter(filter)` checks one.
+- **`processFiltersForLogic(filters)`** says where rules go: "and" only in `columnFilters`, and an "or" or two rules on one column in `globalFilter`.
+- **`getSearchText(globalFilter)`** reads the search text, also when rules sit next to it. **`withSearchText(rules, text)`** puts both together, so new rules never remove the search.
+- **`serializeFiltersForUrl(filters)`** makes rules short for the address bar, and **`normalizeFiltersFromUrl(value)`** reads them back. An address someone changed by hand cannot break the page.
+
+## Dates and labels
+
+In `lib/format`:
+
+```ts
+import { formatDate, formatLabel } from "@/components/niko-table/lib/format"
+
+formatDate(order.date) // "January 1, 2026"
+formatDate(order.date, { month: "short" }) // "Jan 1, 2026"
+formatLabel("first_name") // "First Name"
+formatLabel("true") // "Yes"
+```
+
+`daysAgo(7)` is for sample data only. It counts back from a fixed day, not from today, so the server and the browser show the same dates.
+
+`formatQueryString(params, keys)` writes the state in the address bar as readable text, for a demo or a log.
+
+## Faster rows on big tables
+
+`lib/row-models.ts` gives the same rows in the same order as TanStack Table's own code, with less work:
+
+| After                                | What it saves                                                  |
+| ------------------------------------ | -------------------------------------------------------------- |
+| An edit, a paste or an undo          | Makes only the changed rows again                              |
+| New data in a table without a filter | Skips noting filters on every row                              |
+| A sort                               | Sorts the column's different values once, then places the rows |
+| Turning a sort around, or adding one | Keeps the order it knows, and sorts only a new column          |
+
+To go back to TanStack's, register `createCoreRowModel()`, `createFilteredRowModel()` and `createSortedRowModel()` in `lib/data-table-features.ts`. To leave out features you never use, see [Make your bundle smaller](/vue/niko-table/overview/config#make-your-bundle-smaller).
+
+## For a body or a filter of your own
+
+| Function                                               | File                        | What it does                                                                     |
+| ------------------------------------------------------ | --------------------------- | -------------------------------------------------------------------------------- |
+| `getCommonPinningStyles(column, isHeader)`             | `lib/styles`                | The style that keeps a pinned column in place.                                   |
+| `createScrollHandler(options)`                         | `lib/create-scroll-handler` | A scroll listener that calls `onScroll`, `onScrolledTop` and `onScrolledBottom`. |
+| `isInteractiveClickTarget(element)`                    | `lib/row-click`             | Whether a click was on a button, link or field, so not on the row.               |
+| `resolveRowFromClick(element, table)`                  | `lib/row-click`             | The row that was clicked, or `null`. Rows need `data-row-id`.                    |
+| `buildFacetedOptions(…)`                               | `lib/build-faceted-options` | The values of a column with their counts, for a filter.                          |
+| `getFilteredRowsExcludingColumn(…)`                    | `lib/filter-rows`           | The rows that pass every filter but one column's own.                            |
+| `resolveFlexColumnIds(table)`, `resolveColumnWidth(…)` | `lib/flex-columns`          | Which column fills the space left over, and how wide to draw each.               |
+| `columnTitle(…)`                                       | `lib/column-title`          | A column's title: `title`, else `meta.label`, else its id in words.              |
+
+In React, `useHeaderMinWidths`, `useColumnAutoFit` and `useColumnSizingPersistence` are on this page too. Here they are with the [composables](/vue/niko-table/overview/composables).

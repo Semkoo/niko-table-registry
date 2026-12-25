@@ -235,48 +235,32 @@ export const reactSidebar = [
   },
 ] satisfies Group[]
 
-/** React's example group with the Vue pages, so both list them the same way. */
+/** React's group with the Vue pages, so both list the same ones in one order. */
 function forVue({ items, ...group }: Group): Group {
   return {
     ...group,
-    items: items.flatMap<Entry>(entry => {
+    items: items.map<Entry>(entry => {
       if ("items" in entry) return forVue(entry)
       const page = "slug" in entry && vuePages[`/${entry.slug}`]
-      if (!page) return []
-      return { label: entry.label.replace("Nuqs", "URL"), slug: page.slice(1) }
+      // The changelog is for both.
+      if (!page) return entry
+      const label = entry.label.replace("Nuqs", "URL")
+      return {
+        label: label === "Hooks" ? "Composables" : label,
+        slug: page.slice(1),
+      }
     }),
   }
 }
-const examplesOf = (label: string) =>
-  reactSidebar.filter(group => group.label === label).map(forVue)
 
-export const vueSidebar: Group[] = [
-  {
-    label: "Getting Started",
-    items: [
-      { label: "Introduction", slug: "vue" },
-      { label: "Installation", slug: "vue/installation" },
-      { label: "Manual Installation", slug: "vue/manual-installation" },
-      { label: "Blocks", link: "/vue/blocks" },
-    ],
-  },
-  {
-    label: "Niko Table",
-    items: [
-      { label: "Components", slug: "vue/components" },
-      { label: "Functions and Types", slug: "vue/api" },
-    ],
-  },
-  ...examplesOf("Examples"),
-  {
-    label: "Niko Grid",
-    items: [
-      { label: "Introduction", slug: "vue/data-grid/introduction" },
-      { label: "Components", slug: "vue/data-grid/components" },
-      { label: "Functions and Types", slug: "vue/data-grid/api" },
-    ],
-  },
-  ...examplesOf("Niko Grid Examples"),
+/** The pages for both frameworks: every page lists them last. */
+const isShared = ({ label }: Group) => label === "Contributing"
+export const vueSidebar = reactSidebar
+  .filter(group => !isShared(group))
+  .map(forVue)
+
+export const sidebar: Group[] = [
+  ...reactSidebar.filter(group => !isShared(group)),
+  ...vueSidebar,
+  ...reactSidebar.filter(isShared),
 ]
-
-export const sidebar = [...reactSidebar, ...vueSidebar]

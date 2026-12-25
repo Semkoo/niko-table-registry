@@ -1,0 +1,50 @@
+---
+title: "AI Assistants and Niko Table for Vue"
+description: "How to make an AI coding assistant build Niko Table for Vue the right way today, while the installable agent skills still cover React only."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+An **agent skill** is a small package of instructions that your AI assistant loads when you work on Niko Table. The [six skills we have](/getting-started/skills) are for React. **There is none for Vue yet,** and installing those in a Vue project makes an assistant write React code.
+
+## What to do now
+
+Give your assistant these docs. They are written to be read by one:
+
+1. **One page:** press **Copy Page** at the top of any page here, and paste it in your chat.
+2. **All pages:** point it at [niko-table.com/llms.txt](https://niko-table.com/llms.txt). The Vue pages are listed under "Vue".
+3. **Your own files:** the components are in your project, in `components/niko-table`. Tell it to read them.
+
+## What to tell it
+
+Paste this into your assistant's instructions, such as `AGENTS.md`:
+
+```md
+Tables use Niko Table for Vue, in components/niko-table.
+
+- Docs: https://niko-table.com/vue. Never use the React pages.
+- Install pieces with the shadcn-vue CLI, by name: `@niko-table/<name>`.
+- Import each component from its own .vue file. There are no index files.
+- Draw cells and headers in slots of DataTableRoot (`#status-cell="{ row }"`),
+  not with render functions.
+- Hold state with v-model (`v-model:sorting`), and listen with events.
+- Write each row action as a small component, and put them together once.
+- Dragging rows does not go with sorting or filters.
+```
+
+## What to ask
+
+- _“Add a Niko Table with search and pages.”_
+- _“Add faceted filters for category and brand.”_
+- _“Load the rows from our API, page by page.”_
+- _“Make this table a Niko Grid people can type in.”_
+
+## Next steps
+
+- [Installation](/vue/getting-started/installation)
+- [All components](/vue/getting-started/components)
+- [Examples](/vue/examples)

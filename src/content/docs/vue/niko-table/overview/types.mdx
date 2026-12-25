@@ -1,0 +1,50 @@
+---
+title: "TypeScript Types for Vue"
+description: "Every TypeScript type of Niko Table for Vue: columns, rows, cells, filter rules, options and table state, and the helper for typed column values."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+You need only the first one for most tables.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/types.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+## Types
+
+All in `@/components/niko-table/types`:
+
+| Type                                                   | What it is                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| `DataTableColumns<TData>`                              | Your list of columns. Use this one the most.                          |
+| `DataTableColumnDef<TData>`                            | One column.                                                           |
+| `DataTableHeaderContext`, `DataTableCellContext`       | What a `header` or `cell` function gets.                              |
+| `DataTableInstance`, `DataTableRow`, `DataTableColumn` | TanStack's table, row and column, with every feature.                 |
+| `DataTableHeader`, `DataTableCell`                     | One header and one cell.                                              |
+| `DataTableConfig`, `DataTableInitialState`             | The root's `config` and `initial-state`.                              |
+| `DataTableFilterFn`                                    | A filter or search function.                                          |
+| `Option`                                               | One value to pick: `label`, `value`, and optional `count` and `icon`. |
+| `ExtendedColumnFilter`, `ExtendedColumnSort`           | One filter rule, and one sort.                                        |
+| `GlobalFilter`                                         | The search text, or an object with filter rules.                      |
+| `FilterVariant`, `FilterOperator`, `JoinOperator`      | The words filter rules are made of.                                   |
+
+A column whose value is not a plain field is easier to type with the helper:
+
+```ts
+const helper = createDataTableColumnHelper<User>()
+const columns = [
+  helper.accessor(user => `${user.first} ${user.last}`, {
+    id: "name",
+    header: "Name",
+  }),
+]
+```
+
+It is in `lib/data-table-features.ts`.

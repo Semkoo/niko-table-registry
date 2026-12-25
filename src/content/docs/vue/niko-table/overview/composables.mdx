@@ -1,0 +1,309 @@
+---
+title: "Niko Table Composables"
+description: "Composables for your own pieces in a Vue table: reach the table, a header, a row or a group, flash and scroll to rows, save widths and add shortcuts."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+What the React version calls hooks. Call them in the `<script setup>` of a component inside `DataTableRoot`. They are in `lib/`, because the shadcn-vue CLI takes a `composables/` folder for your app's own.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/lib`} external>Source Code ↗</DocsLink>
+</div>
+
+## useDataTable
+
+The table, in any component of yours inside `DataTableRoot`. It throws outside one.
+
+```ts
+const { table, columns, isLoading, toggleRowSelection } = useDataTable<User>()
+```
+
+- **`table`** is the TanStack table. Read state with `table.atoms.sorting.get()`, and change it with `table.setSorting(…)`.
+- **`columns`** and **`isLoading`** are refs of what the root got.
+- **`layout`** is a ref with each column's width and pinned place, for a row you draw yourself: `layout.value.columns.get("price")?.cellStyle`.
+- **`activeCell`** is a ref you can set to mark a selection of cells: `{ columnIds: new Set(["price"]), rowRange: { min: 2, max: 5 } }`, or `null`. It gives those headers `data-active-column` and, in a [long table](/vue/niko-table/overview/core#long-tables), those rows `data-active-row`.
+- **`columnDrag`** is a ref with the column order while a header is dragged, or `undefined`.
+- **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
+
+Call a column's methods on the column: `column.setFilterValue("x")`. Taken off it (`const { setFilterValue } = column`), they stop working.
+
+## useColumnHeader
+
+The column a header piece is in. For your own piece in a header slot:
+
+```vue title="ClearSortButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useColumnHeader } from "@/components/niko-table/lib/use-column-header"
+
+const header = useColumnHeader()
+</script>
+
+<template>
+  <Button
+    v-if="header.column.getIsSorted()"
+    size="sm"
+    variant="ghost"
+    @click="header.column.clearSorting()"
+  >
+    Clear sort
+  </Button>
+</template>
+```
+
+- **Read `header.column` where you use it,** so it follows new columns.
+- **`useOptionalColumnHeader`** gives `undefined` outside a header, where `useColumnHeader` throws.
+- **In a header of your own table markup,** put `DataTableColumnHeaderRoot` around the pieces, with the `column`.
+
+## useDataTableRow
+
+The row a row menu is for, as you gave it to the table. It is a ref: `order.id` in the template, `order.value.id` in the script.
+
+```vue title="EditOrderItem.vue"
+<script setup lang="ts">
+import RowMenuItem from "@/components/niko-table/components/RowMenuItem.vue"
+import { useDataTableRow } from "@/components/niko-table/lib/row-menu"
+
+const emit = defineEmits<{ select: [order: Order] }>()
+const order = useDataTableRow<Order>()
+</script>
+
+<template>
+  <RowMenuItem @select="emit('select', order)">Edit {{ order.id }}</RowMenuItem>
+</template>
+```
+
+It throws outside a row menu. `useRowMenuSurface()`, from the same file, says which menu you are in: `"dropdown"` or `"context"`. See [Row menus](/vue/niko-table/overview/core#row-menus).
+
+## useDataTableGroupRow
+
+The group, in a component of yours inside `DataTableGroupedRows`. In a template, its slot gives you the same: `v-slot="{ groupLabel, count }"`.
+
+```ts
+import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
+
+const group = useDataTableGroupRow<Order>()
+```
+
+It has `row`, `groupValue`, `groupLabel` (the value as text), `count` (rows in the group), `isExpanded`, `displayIndex` and `toggle()`. Read them as `group.count`: taken off `group`, they stop following the table. See [your own group row](/vue/examples/grouping-table#your-own-group-row).
+
+## useDataTableFlash
+
+Highlights rows or cells for a moment, such as the ones a save changed. It scrolls to the first one.
+
+```ts
+const { flashRows, flashCells } = useDataTableFlash()
+
+flashRows([order.id])
+flashCells([{ rowId: order.id, columnId: "status" }], { durationMs: 2000 })
+```
+
+The highlight lasts 1400 ms. Pass `scrollIntoView: false` to stay where you are.
+
+## useDataTableScroll
+
+Scrolls to a row by its place among the rows shown, after sorting and filters:
+
+```ts
+const { scrollRowIntoView } = useDataTableScroll()
+
+scrollRowIntoView(42, { align: "center" })
+```
+
+`align` is `"auto"` (the default: only as far as needed), `"start"`, `"center"` or `"end"`. Call this and `useDataTableFlash` in a component inside `DataTableRoot`. Both are in `lib/use-data-table.ts`.
+
+## useColumnSizingPersistence
+
+Column widths that this browser remembers, also for other tabs with the same table:
+
+```vue
+<script setup lang="ts">
+import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
+
+const { columnSizing, resetColumnSizing } =
+  useColumnSizingPersistence("orders-table")
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-sizing="columnSizing"
+    :data="data"
+    :columns="columns"
+  >
+    <DataTableColumnResize />
+    …
+  </DataTableRoot>
+</template>
+```
+
+Give each table its own key. The widths are read once the page is mounted, so the server's HTML and the browser agree. It comes with `@niko-table/data-table-column-sizing-persistence`.
+
+## useTableFeature
+
+Lets a component of yours turn a table feature on, as the pagination bar does:
+
+```vue title="MyPager.vue"
+<script setup lang="ts">
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
+
+defineOptions({ tableFeatures: { enablePagination: true } })
+useTableFeature()
+
+const { table } = useDataTable()
+</script>
+
+<template>
+  <button :disabled="!table.getCanNextPage()" @click="table.nextPage()">
+    Next page
+  </button>
+</template>
+```
+
+Placed directly in `DataTableRoot`, it counts for the server's HTML too. Inside another component, set the root's `config` as well.
+
+## useTableFacetedFilter
+
+The picks of one column, for a faceted filter with your own look:
+
+```ts
+import { useTableFacetedFilter } from "@/components/niko-table/lib/use-table-faceted-filter"
+
+const { table } = useDataTable<User>()
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column: () => table.getColumn("role")!,
+  multiple: true,
+})
+```
+
+`selectedValues` is a ref with a `Set`. Call `toggle(option)` to pick or drop one, and `clear()` to drop them all.
+
+## useFilterRules
+
+The rules of a filter menu, for a menu with your own look. Set its `value`, and the table is filtered at once. Rules that have no value yet are skipped.
+
+```ts
+import { useFilterRules } from "@/components/niko-table/lib/use-filter-rules"
+
+const props = defineProps<{ filters?: ExtendedColumnFilter<User>[] }>()
+const emit = defineEmits<{
+  "update:filters": [filters: ExtendedColumnFilter<User>[]]
+}>()
+
+const { table } = useDataTable<User>()
+const rules = useFilterRules<User>(
+  () => table,
+  () => props.filters,
+  filters => emit("update:filters", filters),
+)
+
+const removeLast = () => (rules.value = rules.value.slice(0, -1))
+```
+
+To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.ts`.
+
+## useKeyboardShortcuts
+
+Keys for the whole page. They do nothing while someone types in a field.
+
+```ts
+import { useKeyboardShortcuts } from "@/components/niko-table/lib/use-keyboard-shortcuts"
+
+useKeyboardShortcuts(() => [
+  { key: "f", onTrigger: () => (isOpen.value = true) },
+  { key: "f", requireShift: true, onTrigger: clearFilters },
+])
+```
+
+Each takes `requireShift`, `requireCtrl` (Ctrl, or Cmd on a Mac), `requireAlt`, and a `condition` that must hold.
+
+## useDataTableAside
+
+The panel around a component of yours. It throws outside `DataTableAside`:
+
+```vue title="ApplyButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useDataTableAside } from "@/components/niko-table/lib/use-data-table-aside"
+
+const { open } = useDataTableAside()
+</script>
+
+<template>
+  <Button @click="open = false">Done</Button>
+</template>
+```
+
+It gives two refs: `open`, which you can set, and `side`.
+
+## useFilterPromptContext
+
+The state of the [filter prompt](/vue/niko-table/overview/filters#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+
+```vue title="PromptIdea.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useFilterPromptContext } from "@/components/niko-table/lib/use-filter-prompt"
+
+defineProps<{ text: string }>()
+const { ask, isAsking, setup } = useFilterPromptContext()
+</script>
+
+<template>
+  <Button
+    size="sm"
+    variant="outline"
+    :disabled="setup !== 'ready' || isAsking"
+    @click="ask(text)"
+  >
+    {{ text }}
+  </Button>
+</template>
+```
+
+These are refs, unless they are written as a call:
+
+| Name                             | What it is                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `setup`                          | `"checking"`, `"unavailable"`, `"downloadable"`, `"loading"` or `"ready"`.                         |
+| `model`                          | The model in use, or the one on offer.                                                             |
+| `download()`, `cancelDownload()` | Start and stop the download. Call `download` only when someone asks for it.                        |
+| `progress`                       | How far the download is, from 0 to 1.                                                              |
+| `setupError`                     | Why the last download failed.                                                                      |
+| `ask(text)`                      | Asks the model and changes the filters. Resolves to `true` when they changed.                      |
+| `isAsking`, `stop()`             | Whether it is waiting for an answer, and how to end that.                                          |
+| `outcome`                        | What the last request did: a `status`, the filters `added` and `removed` in words, and an `error`. |
+| `canUndo`, `undo()`              | Put the filters back. `canUndo` is `false` once they change again.                                 |
+| `warmUp()`                       | Loads a model that is ready ahead of the first request. The text box does it on focus.             |
+| `input`                          | The text box's element, to focus it.                                                               |
+
+`useFilterPrompt` is what `TableFilterPrompt` calls to make this state. You need it only to replace `TableFilterPrompt` itself.
+
+## Used inside the pieces
+
+You rarely need these, but you will meet them in the source:
+
+- **`useTableState`** keeps one part of the table's state, bound to a `v-model` or not.
+- **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
+- **`useSliderFilter`** works out a slider filter's ends and its range, and sets it.
+- **`useRuleEditor`** reaches the rules of the filter menu or inline filter around a piece. It throws outside one.
+- **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
+- **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
+- **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
+- **`useFlashAndScroll`** is behind `useDataTableFlash` and `useDataTableScroll`.
+
+For a table body of your own:
+
+- **`useBodyScroll`** gives it `@scroll`, `@scrolled-top` and `@scrolled-bottom`.
+- **`useBodyRows`** gives the rows to draw, with a dragged one where it is over, and the component to draw them with.
+- **`useGroupedRows`** finds the `DataTableGroupedRows` nested in it.
+- **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
+- **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.
+- **`fixColumns`**, from `useDataTable()`, is for the same body: it keeps the columns as wide as they are now, or they would change with the rows.
