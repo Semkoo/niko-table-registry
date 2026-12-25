@@ -118,7 +118,11 @@ async function checkNoJump(page, stage) {
   for (const trigger of await stage
     .locator("button[aria-haspopup], button[role=combobox]")
     .all()) {
-    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }))
+    // To the middle both ways: Playwright scrolls to a button that a pinned
+    // column lies over.
+    await trigger.evaluate(el =>
+      el.scrollIntoView({ block: "center", inline: "center" }),
+    )
     const before = await page.evaluate(() => scrollY)
     await trigger.click()
     await page.waitForTimeout(100)
@@ -144,8 +148,11 @@ async function visit(browser, url, path, viewport, script) {
     if (LOADS_ROWS.has(path)) {
       assert.equal(inHtml, 0, "no rows in the HTML of a page that loads them")
       await rowsOf(root).first().waitFor()
-    } else
-      assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
+    } else {
+      // Of every preview on the page.
+      const rows = rowsOf(page.locator("[data-svelte-preview]"))
+      assert.equal(await rows.count(), inHtml, "rows, and in the HTML")
+    }
     await root.scrollIntoViewIfNeeded()
     if (script) {
       await page.addScriptTag({ content: script })
