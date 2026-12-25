@@ -1693,7 +1693,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/customers-table/CustomerRowMenu.vue",
+          "path": "components/customers-table/row-actions/CancelSubscriptionItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/row-actions/CopyEmailItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/row-actions/ViewCustomerItem.vue",
           "type": "registry:component"
         },
         {
@@ -1777,7 +1785,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/orders-table/OrderRowMenu.vue",
+          "path": "components/orders-table/row-actions/CopyOrderIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/row-actions/RefundOrderItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/row-actions/ShipOrderItem.vue",
           "type": "registry:component"
         },
         {
@@ -1861,7 +1877,19 @@
           "type": "registry:component"
         },
         {
-          "path": "components/invoices-table/InvoiceRowMenu.vue",
+          "path": "components/invoices-table/row-actions/CopyInvoiceLinkItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/MarkInvoicePaidItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/SendReminderItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/VoidInvoiceItem.vue",
           "type": "registry:component"
         },
         {
@@ -1928,7 +1956,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/shipments-table/ShipmentRowMenu.vue",
+          "path": "components/shipments-table/row-actions/CopyTrackingIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/row-actions/FlagExceptionItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/row-actions/MarkDeliveredItem.vue",
           "type": "registry:component"
         },
         {
@@ -2006,7 +2042,19 @@
           "type": "registry:component"
         },
         {
-          "path": "components/team-table/MemberRowMenu.vue",
+          "path": "components/team-table/row-actions/MemberRoleSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/RemoveMemberItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/ResendInviteItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/ToggleSuspendedItem.vue",
           "type": "registry:component"
         },
         {
@@ -2033,7 +2081,8 @@
       "title": "Tickets Table for Vue",
       "description": "A support inbox for shadcn-vue: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
       "dependencies": [
-        "@lucide/vue"
+        "@lucide/vue",
+        "@vueuse/core"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-vue/data-table-clear-filter.json",
@@ -2084,7 +2133,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/tickets-table/TicketRowMenu.vue",
+          "path": "components/tickets-table/row-actions/AssignToMeItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/row-actions/SolveTicketItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/row-actions/TicketPrioritySub.vue",
           "type": "registry:component"
         },
         {
@@ -2153,7 +2210,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/request-logs-table/LogRowMenu.vue",
+          "path": "components/request-logs-table/row-actions/CopyRequestIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/row-actions/FilterByPathItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/row-actions/ViewLogItem.vue",
           "type": "registry:component"
         },
         {
@@ -2224,7 +2289,15 @@
           "type": "registry:component"
         },
         {
-          "path": "components/transactions-table/TransactionRowMenu.vue",
+          "path": "components/transactions-table/row-actions/CopyTransactionIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/row-actions/ShowOnlyCategoryItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/row-actions/ViewTransactionItem.vue",
           "type": "registry:component"
         },
         {
@@ -2263,7 +2336,8 @@
       "title": "Backlog Table for Vue",
       "description": "A sprint backlog for shadcn-vue: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
       "dependencies": [
-        "@lucide/vue"
+        "@lucide/vue",
+        "@vueuse/core"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-vue/data-table-clear-filter.json",
@@ -2307,7 +2381,19 @@
           "type": "registry:component"
         },
         {
-          "path": "components/backlog-table/IssueRowMenu.vue",
+          "path": "components/backlog-table/row-actions/IssueStatusSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/MoveToBottomItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/MoveToTopItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/RemoveIssueItem.vue",
           "type": "registry:component"
         },
         {
@@ -2330,7 +2416,8 @@
       "title": "Inventory Grid for Vue",
       "description": "A stock sheet for shadcn-vue: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
       "dependencies": [
-        "@lucide/vue"
+        "@lucide/vue",
+        "@vueuse/core"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-vue/data-table-clear-filter.json",
@@ -2373,7 +2460,11 @@
           "type": "registry:component"
         },
         {
-          "path": "components/inventory-grid/ProductRowMenu.vue",
+          "path": "components/inventory-grid/row-actions/DeleteProductItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/row-actions/DuplicateProductItem.vue",
           "type": "registry:component"
         },
         {

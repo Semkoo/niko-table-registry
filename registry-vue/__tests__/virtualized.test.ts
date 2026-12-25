@@ -432,6 +432,19 @@ describe("@near-end", () => {
     expect(onNearEnd).toHaveBeenCalledTimes(3)
   })
 
+  it("does not ask when other rows start at the top", async () => {
+    const onNearEnd = vi.fn()
+    const data = shallowRef(people(200))
+    const { box, scroll } = await mount({ data, onNearEnd }, body)
+    await scroll(150 * ROW)
+    expect(onNearEnd).not.toHaveBeenCalled()
+    // As after a filter: a shorter list, and the scroll event comes later.
+    data.value = people(100)
+    box.scrollTop = 0
+    await nextTick()
+    expect(onNearEnd).not.toHaveBeenCalled()
+  })
+
   it("waits for a hidden box to be shown", async () => {
     boxHeight = 0
     const onNearEnd = vi.fn()
