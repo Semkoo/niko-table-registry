@@ -155,12 +155,12 @@ export const svelteFaq = [
   {
     question: "Does it support server-side pagination, sorting and filtering?",
     answer:
-      'Yes, with any API or database. There is no full example for Svelte yet. See <a href="/svelte/niko-table/overview/core#leave-the-work-to-your-server">Leave the work to your server</a>.',
+      'Yes, with any API or database. See the <a href="/svelte/examples/server-side-table">Server-Side Table</a> and <a href="/svelte/examples/drizzle-orm">Drizzle ORM</a>.',
   },
   {
     question: "Can I keep filters and sorting in the URL?",
     answer:
-      'Yes, with your own code: hold the state with <code>bind:</code>, and write it to the address when it changes. There is no Svelte example yet. See <a href="/svelte/niko-table/introduction#your-own-state">Your own state</a>.',
+      'Yes, with a small file you copy, and one for SvelteKit. See <a href="/svelte/examples/advanced-url-table">Advanced URL Table</a> and <a href="/svelte/examples/server-side-url-table">Server-Side URL Table</a>.',
   },
   {
     question: "Should I use Niko Table or Niko Grid?",

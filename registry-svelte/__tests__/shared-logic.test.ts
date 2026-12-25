@@ -29,6 +29,35 @@ const SHARED = [
   "slider-range",
 ]
 
+/** The server of the server-side examples: what the table asks, and the SQL. */
+const SHARED_EXAMPLES = [
+  "mock-server",
+  "products-api",
+  "products",
+  "server-columns",
+  "drizzle-server",
+  "drizzle/build-where",
+  "drizzle/column-map",
+  "drizzle/mock-drizzle",
+  "drizzle/types",
+]
+
+/**
+ * `build-where` without the three things that only Svelte's has, tested in
+ * bad-requests.test.ts: a day starts right where clocks change at midnight,
+ * and a date in another shape and a yes or no called "constructor" are left
+ * out, where Postgres gave an error.
+ */
+const alike = (source: string) =>
+  codeOf(
+    source
+      .replace("const DAY = 86_400_000\n", "")
+      .replace(/function startOfDay\([^]*?\n}\n/, "")
+      .replace(/ +if \(column\.dataType\.includes\("date"\)\).*\n/, "")
+      .replace(/ +const text = String\(value\)\n(?= +return text ===)/, "")
+      .replace(/ +return (\{ true: true|text === "true").*\n/, ""),
+  )
+
 /** Still to be copied: a name moves up when its file arrives. */
 const TO_COME = [
   "../grid/types/grid-cell",
@@ -57,7 +86,8 @@ function codeOf(source: string) {
 const asSvelte = (source: string) =>
   source
     .replaceAll("@tanstack/vue-table", "@tanstack/svelte-table")
-    .replace(/(from "\.[^"]+)"/g, '$1.js"')
+    .replaceAll('from "@/components/', 'from "#lib/components/')
+    .replace(/(from "(?:\.|#lib\/)[^"]+)"/g, '$1.js"')
 
 describe("logic shared with the Vue tree", () => {
   it.each(SHARED)("%s is the same code in both trees", name => {
@@ -68,6 +98,18 @@ describe("logic shared with the Vue tree", () => {
       "MAX_SCROLL_HEIGHT = 8_900_000",
     )
     expect(codeOf(read("svelte", name))).toBe(codeOf(vue))
+  })
+
+  it.each(SHARED_EXAMPLES)("%s is the same code in both examples", name => {
+    const source = (tree: string) =>
+      readFileSync(
+        resolve(
+          root,
+          `src/registry/${tree}/examples/niko-table/shared/${name}.ts`,
+        ),
+        "utf8",
+      )
+    expect(alike(source("svelte"))).toBe(alike(asSvelte(source("vue"))))
   })
 
   it.each(TO_COME)("%s is still to come", name => {
