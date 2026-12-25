@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **State slices are `v-model`s on `DataTableRoot`**; any other TanStack option goes in `options`. A piece turns its feature on with `defineOptions({ tableFeatures })` and `useTableFeature()`; pieces placed directly in the root are seen on the server's first render.
   - **One header and body for everything**: `DataTableRowDndProvider` and `DataTableColumnDndProvider` go around the usual pieces, on `@dnd-kit/vue`. `DataTableVirtualizedBody` is on `@tanstack/vue-virtual`.
   - **Niko Grid** is `DataGrid` with a piece per feature (`DataGridClipboard`, `DataGridFillHandle`, `DataGridRowReorder` and so on). Cells read theirs with `useGridCell()`. `useGridChanges()` leaves out new rows that are blank.
+  - **Ten blocks** in `src/registry/vue/blocks/`, with pages at `/vue/blocks` and bare views at `/view/vue/<name>`. `scripts/test-vue-blocks.mjs` uses each one in a browser.
   - **State in the address bar**: nuqs is React only, so the examples have `useUrlQuery` and `useUrlTableState` to copy.
   - **Framework-free `lib/` files** are copies of the Base UI tree's; `registry-vue/__tests__/shared-logic.test.ts` fails when their code differs.
   - **Build**: `scripts/build-vue-registry.mjs` (part of `registry:build`) writes `public/r-vue` and derives dependencies from imports. `vue-tsc -p tsconfig.vue.json` checks the tree with a new Vite app's settings.
