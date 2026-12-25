@@ -160,7 +160,7 @@ export const svelteFaq = [
   {
     question: "Can I keep filters and sorting in the URL?",
     answer:
-      'Yes, with your own code: hold the state with <code>bind:</code>, and write it to the address when it changes. There is no Svelte example yet. See <a href="/svelte/niko-table/introduction#your-own-state">Your own state</a>.',
+      'Yes, with your own code: hold the state with <code>bind:</code>, and write it to the address when it changes. There is no Svelte example yet. See <a href="/svelte/niko-table/introduction#controlled-state">Your own state</a>.',
   },
   {
     question: "Should I use Niko Table or Niko Grid?",
