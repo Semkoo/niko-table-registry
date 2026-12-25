@@ -1001,8 +1001,12 @@ async function exerciseDrag(page, handles, order, axis = "y") {
       await byKeys(forth, "Space")
     },
   }
-  // Playwright's own clicks before this may have scrolled the list out of view.
-  await handles.first().scrollIntoViewIfNeeded()
+  // To the middle: near an edge of the window the page scrolls during a drag, as
+  // it should, and then the rows are not where these steps go.
+  await handles
+    .first()
+    .evaluate(el => el.scrollIntoView({ block: "center", inline: "nearest" }))
+  await page.waitForTimeout(100)
   for (const [how, drag] of Object.entries(drags)) {
     const [first, second, ...rest] = await order()
     await drag()
