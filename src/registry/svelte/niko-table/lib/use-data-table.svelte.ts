@@ -9,6 +9,12 @@ import type { GroupedRowsSetup } from "./grouped-rows.svelte.js"
 import type { ColumnLayout } from "./use-column-layout.svelte.js"
 import type { FlashAndScroll } from "./use-flash-and-scroll.svelte.js"
 
+/** A grid's selection: the ids of its columns, and its places among the rows. */
+export type ActiveCell = {
+  columnIds: ReadonlySet<string>
+  rowRange: { min: number; max: number }
+} | null
+
 /**
  * What the pieces share. Read a property where you use it (`context.isLoading`,
  * not `const { isLoading } = context`): it is a getter, and Svelte tracks it.
@@ -33,6 +39,10 @@ export interface DataTableContext<
   readonly expandedRow: Snippet<[{ row: DataTableRow<TData> }]> | undefined
   /** Each column's width and pin offset, the same in every row. */
   readonly layout: ColumnLayout
+  /** For a body that draws only the rows in view: keep the widths they have. */
+  readonly fixColumns: () => void
+  /** What a grid has selected, to mark its headers and rows. */
+  activeCell: ActiveCell
   /** The box the rows scroll in. `DataTable` sets it. */
   scrollContainer: HTMLElement | null
   /**

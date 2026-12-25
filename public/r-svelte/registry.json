@@ -404,6 +404,38 @@
           "target": "niko-table/filters/TableColumnSortOptions.svelte"
         }
       ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "type": "registry:block",
+      "title": "Data Table Virtualized",
+      "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9",
+        "@tanstack/svelte-virtual"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableVirtualizedBody.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/measure-row-with-expansion.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/scaled-scroll.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-row-virtualizer.svelte.ts"
+        }
+      ]
     }
   ]
 }

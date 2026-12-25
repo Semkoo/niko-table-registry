@@ -16,8 +16,10 @@ const SHARED = [
   "filter-functions",
   "flex-columns",
   "format",
+  "measure-row-with-expansion",
   "row-click",
   "row-models",
+  "scaled-scroll",
   "slider-range",
 ]
 
@@ -29,8 +31,6 @@ const TO_COME = [
   "filter-prompt-web-llm",
   "filter-prompt-web-llm.worker",
   "filter-rows",
-  "measure-row-with-expansion",
-  "scaled-scroll",
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",

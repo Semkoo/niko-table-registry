@@ -110,6 +110,17 @@
         "filters/TableColumnSortMenu.svelte",
         "filters/TableColumnSortOptions.svelte"
       ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "title": "Data Table Virtualized",
+      "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
+      "files": [
+        "core/DataTableVirtualizedBody.svelte",
+        "lib/measure-row-with-expansion.ts",
+        "lib/scaled-scroll.ts",
+        "lib/use-row-virtualizer.svelte.ts"
+      ]
     }
   ]
 }

@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData">
   /** A group's row, for every kind of body. */
+  import type { HTMLAttributes } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import { TableRow } from "#lib/components/ui/table/index.js"
   import {
@@ -15,7 +16,8 @@
   let {
     row,
     displayIndex,
-  }: {
+    ...rest
+  }: HTMLAttributes<HTMLTableRowElement> & {
     row: DataTableRow<TData>
     /** Its place among the rows shown. */
     displayIndex: number
@@ -66,6 +68,7 @@
 </script>
 
 <TableRow
+  {...rest}
   data-row-index={displayIndex}
   data-row-id={row.id}
   data-row-type="grouped"

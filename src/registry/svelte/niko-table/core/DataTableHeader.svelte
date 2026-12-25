@@ -31,6 +31,7 @@
   // A group header has no box of its own: it is as wide as the columns under
   // it, and never sticks, for some of them may be pinned and some not.
   const boxOf = (id: string) => context.layout.columns.get(id)
+  const isActive = (id: string) => context.activeCell?.columnIds.has(id)
 </script>
 
 {#if headerGroups.length > 0}
@@ -54,8 +55,13 @@
           <TableHead
             colspan={header.colSpan > 1 ? header.colSpan : undefined}
             data-col-id={header.column.id}
+            data-active-column={isActive(header.column.id) ? "true" : undefined}
             style={boxOf(header.column.id)?.headerStyle}
-            class={context.layout.isResizable ? "relative truncate" : undefined}
+            class={cn(
+              context.layout.isResizable && "relative truncate",
+              isActive(header.column.id) &&
+                "bg-primary/15! font-semibold! text-foreground!",
+            )}
           >
             {#if !header.isPlaceholder}
               <DataTableColumnHeaderRoot column={header.column}>

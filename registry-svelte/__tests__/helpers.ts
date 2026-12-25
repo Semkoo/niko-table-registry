@@ -18,9 +18,13 @@ export const columns: DataTableColumns<Person> = [
   { accessorKey: "age", header: "Age" },
 ]
 
-/** `Capture.svelte` puts the root's table here. */
-export const captured: { table: DataTableInstance<Person> } = {
+/** `Capture.svelte` puts the root's table here, and all that the pieces share. */
+export const captured: {
+  table: DataTableInstance<Person>
+  context: DataTableContext<Person>
+} = {
   table: undefined as never,
+  context: undefined as never,
 }
 
 /** `RootApi.svelte` puts what the last table's hooks give here. */

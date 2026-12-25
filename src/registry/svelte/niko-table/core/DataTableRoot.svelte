@@ -80,6 +80,7 @@
   import { useColumnLayout } from "../lib/use-column-layout.svelte.js"
   import {
     dataTableKey,
+    type ActiveCell,
     type DataTableContext,
   } from "../lib/use-data-table.svelte.js"
   import { useFlashAndScroll } from "../lib/use-flash-and-scroll.svelte.js"
@@ -228,6 +229,7 @@
   // drawn once while it is made.
   let scrollContainer = $state.raw<HTMLElement | null>(null)
   let groupedRows = $state.raw<GroupedRowsSetup<TData>>()
+  let activeCell = $state.raw<ActiveCell>(null)
   let flexResize = $state.raw<DataTableContext<TData>["flexResize"]>()
   const flashAndScroll = useFlashAndScroll(
     () => table,
@@ -273,7 +275,13 @@
       get expandedRow() {
         return expandedRow
       },
-      layout: useColumnLayout(from, () => scrollContainer),
+      ...useColumnLayout(from, () => scrollContainer),
+      get activeCell() {
+        return activeCell
+      },
+      set activeCell(cell) {
+        activeCell = cell
+      },
       get scrollContainer() {
         return scrollContainer
       },
