@@ -44,14 +44,13 @@ const rule = (
     ...extra,
   }) as Rule
 
-let rules: Readonly<Ref<Rule[]>>
-let setRules: ReturnType<typeof useFilterRules<Person>>[1]
+let rules: Ref<Rule[]>
 const Menu = defineComponent({
   props: { filters: { type: Array, default: undefined } },
   emits: ["update:filters"],
   setup(props, { emit }) {
     const { table } = useDataTable<Person>()
-    ;[rules, setRules] = useFilterRules(
+    rules = useFilterRules(
       () => table,
       () => props.filters as Rule[] | undefined,
       value => emit("update:filters", value),
@@ -85,29 +84,29 @@ const names = async () => {
 describe("filter rules", () => {
   it("filter the table, but not before they have a value", async () => {
     mount()
-    setRules([rule("name", "")])
+    rules.value = [rule("name", "")]
     expect(await names()).toBe("Alice,Bob,Cara,Eve")
-    setRules([rule("name", "a")])
+    rules.value = [rule("name", "a")]
     expect(await names()).toBe("Alice,Cara")
   })
 
   it("mix AND and OR, with AND first, and keep the search", async () => {
     mount()
     captured.table.setGlobalFilter("e")
-    setRules([
+    rules.value = [
       rule("name", "bob"),
       rule("name", "a", { joinOperator: "or" }),
       rule("age", "30"),
-    ])
+    ]
     expect(await names()).toBe("Alice")
-    setRules([])
+    rules.value = []
     expect(await names()).toBe("Alice,Eve")
     expect(captured.table.atoms.globalFilter.get()).toBe("e")
   })
 
   it("follow a filter set elsewhere, and keep the unfinished ones", async () => {
     mount()
-    setRules([rule("name", "")])
+    rules.value = [rule("name", "")]
     captured.table.getColumn("age")!.setFilterValue([20, 35])
     expect(await names()).toBe("Alice,Bob")
     expect(rules.value.map(r => [r.id, r.operator, r.value])).toEqual([
@@ -121,7 +120,7 @@ describe("filter rules", () => {
 
   it("put a header pick into every OR group, and take it out again", async () => {
     mount()
-    setRules([rule("name", "a"), rule("name", "b", { joinOperator: "or" })])
+    rules.value = [rule("name", "a"), rule("name", "b", { joinOperator: "or" })]
     captured.table.getColumn("age")!.setFilterValue([20, 35])
     expect(await names()).toBe("Alice,Bob")
     captured.table.getColumn("age")!.setFilterValue([0, 28])
@@ -132,7 +131,7 @@ describe("filter rules", () => {
     mount()
     captured.table.setColumnFilters([{ id: "name", value: ["x", "y", "z"] }])
     await nextTick()
-    setRules([rule("age", "30")])
+    rules.value = [rule("age", "30")]
     expect(captured.table.atoms.columnFilters.get()).toContainEqual({
       id: "name",
       value: ["x", "y", "z"],

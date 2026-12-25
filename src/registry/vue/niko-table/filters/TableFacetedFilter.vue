@@ -21,6 +21,7 @@ import { useTableFeature } from "../lib/use-table-feature"
 import type {
   DataTableColumn,
   DataTableInstance,
+  FacetedFilterEmits,
   FacetedFilterProps,
   Option,
 } from "../types"
@@ -43,18 +44,19 @@ const props = withDefaults(
   },
 )
 
+const emit = defineEmits<FacetedFilterEmits>()
+
 useTableFeature()
 
 const isOpen = ref(false)
 const title = computed(() =>
   columnTitle(props.column, props.column.id, props.title),
 )
-const { selectedValues, hasFilter, onItemSelect, onReset } =
-  useTableFacetedFilter({
-    column: () => props.column,
-    multiple: () => props.multiple,
-    onValueChange: value => props.onValueChange?.(value),
-  })
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column: () => props.column,
+  multiple: () => props.multiple,
+  onChange: value => emit("valueChange", value),
+})
 
 // Walks every row, so only while the options are on screen. After closing, the
 // last ones stay for the fade-out.
@@ -73,7 +75,7 @@ const selectedOptions = computed(() =>
 )
 
 function pick(option: Option) {
-  onItemSelect(option)
+  toggle(option)
   if (!props.multiple) isOpen.value = false
 }
 </script>
@@ -82,11 +84,7 @@ function pick(option: Option) {
   <Popover v-model:open="isOpen">
     <PopoverTrigger as-child>
       <slot name="trigger">
-        <TableFilterButton
-          :title="title"
-          :is-active="hasFilter"
-          @clear="onReset"
-        >
+        <TableFilterButton :title="title" :is-active="hasFilter" @clear="clear">
           <template v-if="selectedValues.size > 0">
             <Separator orientation="vertical" class="mx-2 h-4" />
             <Badge
@@ -126,7 +124,7 @@ function pick(option: Option) {
         :has-filter="hasFilter"
         :multiple="multiple"
         @select="pick"
-        @reset="onReset"
+        @reset="clear"
       />
     </PopoverContent>
   </Popover>

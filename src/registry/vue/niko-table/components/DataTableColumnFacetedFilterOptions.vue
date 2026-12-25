@@ -3,7 +3,7 @@
 import TableColumnFacetedFilterOptions from "../filters/TableColumnFacetedFilterOptions.vue"
 import { useColumnHeader } from "../lib/use-column-header"
 import { useDataTable } from "../lib/use-data-table"
-import type { FacetedFilterProps } from "../types"
+import type { FacetedFilterEmits, FacetedFilterProps } from "../types"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
 
@@ -17,6 +17,7 @@ const props = withDefaults(
     limitToFilteredRows: undefined,
   },
 )
+const emit = defineEmits<FacetedFilterEmits>()
 const header = useColumnHeader()
 const { table } = useDataTable()
 </script>
@@ -26,5 +27,6 @@ const { table } = useDataTable()
     v-bind="props"
     :column="header.column"
     :table="table"
+    @value-change="emit('valueChange', $event)"
   />
 </template>

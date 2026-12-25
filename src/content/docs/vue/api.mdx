@@ -214,23 +214,27 @@ Placed directly in `DataTableRoot`, it counts for the server's HTML too. Inside 
 The picks of one column, for a faceted filter with your own look:
 
 ```ts
-const { selectedValues, hasFilter, onItemSelect, onReset } =
-  useTableFacetedFilter({ column, multiple: true })
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column,
+  multiple: true,
+})
 ```
 
-`selectedValues` is a ref with a `Set`. Call `onItemSelect(option)` to pick or drop one, and `onReset()` to clear them.
+`selectedValues` is a ref with a `Set`. Call `toggle(option)` to pick or drop one, and `clear()` to drop them all.
 
 ## useFilterRules
 
-The rules of a filter menu, for a menu with your own look. It returns the rules and a setter. The setter filters the table at once, but skips rules that have no value yet.
+The rules of a filter menu, for a menu with your own look. Set its `value`, and the table is filtered at once. Rules that have no value yet are skipped.
 
 ```ts
 const { table } = useDataTable<User>()
-const [rules, setRules] = useFilterRules<User>(
+const rules = useFilterRules<User>(
   () => table,
   () => props.filters,
   filters => emit("update:filters", filters),
 )
+
+const removeLast = () => (rules.value = rules.value.slice(0, -1))
 ```
 
 To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.ts`.
@@ -278,15 +282,15 @@ The panel around a component of yours. It throws outside `DataTableAside`:
 import { Button } from "@/components/ui/button"
 import { useDataTableAside } from "@/components/niko-table/lib/use-data-table-aside"
 
-const { setOpen } = useDataTableAside()
+const { open } = useDataTableAside()
 </script>
 
 <template>
-  <Button @click="setOpen(false)">Done</Button>
+  <Button @click="open = false">Done</Button>
 </template>
 ```
 
-It gives `open` and `side`, both refs, and `setOpen(open)`.
+It gives two refs: `open`, which you can set, and `side`.
 
 ## useFilterPromptContext
 

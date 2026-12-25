@@ -323,12 +323,16 @@ export interface TablePaginationProps {
   disablePreviousPage?: boolean
   /** All items on the server. Without it, the filtered rows are counted. */
   totalCount?: number
-  onPageSizeChange?: (pageSize: number, pageIndex: number) => void
-  onPageChange?: (pageIndex: number) => void
-  onNextPage?: (pageIndex: number) => void
-  onPreviousPage?: (pageIndex: number) => void
+}
+
+export interface TablePaginationEmits {
+  pageSizeChange: [pageSize: number, pageIndex: number]
+  /** A page number typed in the box. */
+  pageChange: [pageIndex: number]
+  nextPage: [pageIndex: number]
+  previousPage: [pageIndex: number]
   /** The starting page size is set. */
-  onPaginationReady?: () => void
+  paginationReady: []
 }
 
 // ============================================================================
@@ -381,10 +385,15 @@ export interface TableViewMenuProps {
   /** Columns to list but keep on, such as ones with `enableHiding: false`. */
   lockedColumnIds?: string[]
   resetLabel?: string
-  /** Use as `@column-visibility-change`. */
-  onColumnVisibilityChange?(columnId: string, isVisible: boolean): void
-  /** Use as `@reset`. Shows a reset button under the list. */
+  /**
+   * Use as `@reset`. A prop and not an emit, so the menu knows whether anyone
+   * listens: only then does it show the reset button.
+   */
   onReset?(): void
+}
+
+export interface TableViewMenuEmits {
+  columnVisibilityChange: [columnId: string, isVisible: boolean]
 }
 
 export interface FacetedOptionsProps {
@@ -406,8 +415,11 @@ export interface FacetedOptionsProps {
 export interface FacetedFilterProps extends FacetedOptionsProps {
   /** Left out: the column's `meta.label`, else its id in words. */
   title?: string
-  /** Use as `@value-change`. `undefined` when nothing is picked any more. */
-  onValueChange?(value: string[] | undefined): void
+}
+
+export interface FacetedFilterEmits {
+  /** The picked values, or `undefined` when nothing is picked any more. */
+  valueChange: [value: string[] | undefined]
 }
 
 export interface SliderFilterProps {

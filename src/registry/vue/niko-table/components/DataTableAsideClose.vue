@@ -9,7 +9,7 @@ const props = withDefaults(
   defineProps<{ class?: HTMLAttributes["class"]; showIcon?: boolean }>(),
   { showIcon: true },
 )
-const { setOpen } = useDataTableAside()
+const { open } = useDataTableAside()
 </script>
 
 <template>
@@ -22,7 +22,7 @@ const { setOpen } = useDataTableAside()
         props.class,
       )
     "
-    @click="setOpen(false)"
+    @click="open = false"
   >
     <X v-if="showIcon" class="size-4" aria-hidden="true" />
     <slot><span class="sr-only">Close</span></slot>

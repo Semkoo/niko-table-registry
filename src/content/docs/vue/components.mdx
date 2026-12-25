@@ -603,7 +603,7 @@ A panel beside the table, for filters or a row's details. See the [aside example
 
 - **`DataTableAside`** goes around the others and draws nothing itself. These are its props:
   - `v-model:open` says whether the panel is open. Bind it when a row click opens the panel, or when the button and the panel sit apart. Left out, the panel keeps this itself.
-  - `default-open` starts it open, when you do not bind `open`. Off by default.
+  - `open` without `v-model` starts it open.
   - `side` is the side it slides in from: `"left"` or `"right"` (`"right"`). It does not move the panel: put the panel before or after the table.
 - **`DataTableAsideTrigger`** is a plain button that opens and closes it. With `as-child`, your own button inside it does that.
 - **`DataTableAsideContent`** is the panel. `width` takes Tailwind width classes (`w-1/2`), and `sticky` keeps it in view while the page scrolls (off by default). Give it an `aria-label`, so screen readers can name it.

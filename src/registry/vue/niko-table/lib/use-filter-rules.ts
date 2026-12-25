@@ -2,8 +2,8 @@
  * The filter rules of the filter menu and the inline filter: read them from the
  * table, and write them back.
  */
-import { computed, shallowRef, watch, type Ref } from "vue"
-import type { ColumnFilter, RowData, Updater } from "@tanstack/vue-table"
+import { computed, shallowRef, watch, type WritableComputedRef } from "vue"
+import type { ColumnFilter, RowData } from "@tanstack/vue-table"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types"
 import { FILTER_OPERATORS, FILTER_VARIANTS, JOIN_OPERATORS } from "./constants"
 import {
@@ -240,7 +240,7 @@ function filterStateKey(columnFilters: unknown, globalFilter: unknown) {
 }
 
 /**
- * The rules a menu shows, and a setter that also filters the table.
+ * The rules a menu shows. Set its `value` and the table is filtered too.
  *
  * - AND-only rules become `columnFilters`. OR and mixed rules, or two on one
  *   column, become one `globalFilter` object, which keeps the search text.
@@ -253,10 +253,7 @@ export function useFilterRules<TData extends RowData>(
   table: () => DataTableInstance<TData>,
   bound: () => ExtendedColumnFilter<TData>[] | undefined,
   emit: (filters: ExtendedColumnFilter<TData>[]) => void,
-): [
-  rules: Readonly<Ref<ExtendedColumnFilter<TData>[]>>,
-  setRules: (updater: Updater<ExtendedColumnFilter<TData>[]>) => void,
-] {
+): WritableComputedRef<ExtendedColumnFilter<TData>[]> {
   const [rules, setRules] = useTableState(
     () => {
       const filters = bound()
@@ -296,5 +293,5 @@ export function useFilterRules<TData extends RowData>(
     isFollowing = false
   })
 
-  return [rules, setRules]
+  return computed({ get: () => rules.value, set: setRules })
 }
