@@ -320,7 +320,7 @@ The same rules as the filter menu, as chips in the toolbar. Each one is changed 
 </DataTableInlineFilter>
 ```
 
-It takes the same props as [`DataTableFilterMenu`](#datatablefiltermenu). What you put inside it goes to the right end. Use one of the two: they have the same keys.
+It takes the same props as [`DataTableFilterMenu`](#datatablefiltermenu): `bind:filters`, `autoOptions`, `includeColumns`, `excludeColumns`, `limitPerColumn`, `limitToFilteredRows`, `showCounts`, `dynamicCounts` and `mergeStrategy`. What you put inside it goes to the right end. Use one of the two: they have the same keys.
 
 ## DataTableFilterPrompt
 
@@ -651,11 +651,17 @@ The funnel button. It shows as on while the column is filtered, and takes what a
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
 
-| A button of its own                | In the actions menu                   | Its props                                                        |
-| ---------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
-| `DataTableColumnFacetedFilterMenu` | `DataTableColumnFacetedFilterOptions` | [`DataTableFacetedFilter`](#datatablefacetedfilter)              |
-| `DataTableColumnSliderFilterMenu`  | `DataTableColumnSliderFilterOptions`  | [`DataTableSliderFilter`](#datatablesliderfilter)                |
-| `DataTableColumnDateFilterMenu`    | `DataTableColumnDateFilterOptions`    | [`DataTableDateFilter`](#datatabledatefilter), but not `options` |
+| A button of its own                | In the actions menu                   |
+| ---------------------------------- | ------------------------------------- |
+| `DataTableColumnFacetedFilterMenu` | `DataTableColumnFacetedFilterOptions` |
+| `DataTableColumnSliderFilterMenu`  | `DataTableColumnSliderFilterOptions`  |
+| `DataTableColumnDateFilterMenu`    | `DataTableColumnDateFilterOptions`    |
+
+They take the props of the toolbar filters:
+
+- **Faceted**, as [`DataTableFacetedFilter`](#datatablefacetedfilter): `title`, `options`, `multiple`, `showCounts`, `dynamicCounts`, `limitToFilteredRows` and `onValueChange`.
+- **Slider**, as [`DataTableSliderFilter`](#datatablesliderfilter): `title`, `range`, `min`, `max`, `step`, `unit` and `onValueChange`.
+- **Date**, as [`DataTableDateFilter`](#datatabledatefilter): `title` and `multiple`.
 
 They know their column, so leave out `accessorKey`. They have their own buttons, so there is no `trigger` snippet.
 
