@@ -1186,6 +1186,9 @@ async function exerciseFilters(page, root, features) {
   }
 }
 
+/** The preview on a Vue page or a Svelte page. */
+const PREVIEW = ":is([data-vue-preview], [data-svelte-preview])"
+
 /** The state in the address bar, and what a server's table shows. */
 async function exerciseServer(page, root, features) {
   const body = () => root.locator("tbody").innerText()
@@ -1264,7 +1267,7 @@ async function exerciseServer(page, root, features) {
     const tab = await page.context().newPage()
     await tab.goto(page.url())
     await expect
-      .poll(() => tab.locator("[data-vue-preview] tbody").first().innerText(), {
+      .poll(() => tab.locator(`${PREVIEW} tbody`).first().innerText(), {
         timeout: TIMEOUT,
       })
       .toBe(shown)
@@ -1287,7 +1290,7 @@ async function exerciseServer(page, root, features) {
     await alert.getByText(/Failed to fetch/).waitFor({ timeout: TIMEOUT })
     await tab.getByRole("button", { name: "Retry" }).press("Enter")
     await alert.waitFor({ state: "detached", timeout: WAIT })
-    await expect(rowsOf(tab.locator("[data-vue-preview]"))).toHaveCount(10)
+    await expect(rowsOf(tab.locator(PREVIEW))).toHaveCount(10)
     await tab.close()
   }
 }

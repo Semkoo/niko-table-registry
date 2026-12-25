@@ -68,6 +68,60 @@ const FEATURES = {
   "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
+  "server-side-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+  ],
+  "advanced-url-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "mode",
+    "url",
+  ],
+  "server-side-url-table": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "url",
+    "error",
+  ],
+  "drizzle-orm": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "server-facet",
+    "sql",
+  ],
+  "drizzle-orm-url": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+    "reset",
+    "server-facet",
+    "sql",
+    "url",
+  ],
 }
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */
@@ -75,6 +129,10 @@ const LOADS_ROWS = new Set([
   "/svelte/examples/search-table",
   "/svelte/examples/infinite-scroll-table",
   "/svelte/examples/infinite-scroll-virtualized-table",
+  "/svelte/examples/server-side-table",
+  "/svelte/examples/server-side-url-table",
+  "/svelte/examples/drizzle-orm",
+  "/svelte/examples/drizzle-orm-url",
 ])
 
 /** Words that only this framework's table, or its runtime, has in its code. */
@@ -188,6 +246,8 @@ async function visit(browser, url, path, viewport, script) {
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     await exerciseFeatures(page, stage, FEATURES[demo], script)
+    if (FEATURES[demo].includes("reset"))
+      await stage.getByRole("button", { name: "Reset All State" }).click()
     await exerciseFilters(page, stage, FEATURES[demo])
     await exerciseServer(page, stage, FEATURES[demo])
     if (viewport === PHONE) await checkPhoneWidth(page)

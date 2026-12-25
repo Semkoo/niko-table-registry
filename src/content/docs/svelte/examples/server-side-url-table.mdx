@@ -1,0 +1,171 @@
+---
+title: Server-Side URL Table for Svelte
+description: "Share a filtered page of a server-side shadcn-svelte data table as a link: the state is in the address bar, the rows from your API or a SvelteKit load."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The server does the work, as in the [server-side table](/svelte/examples/server-side-table), and the state is in the address bar. The Svelte version is **experimental**.
+
+<SveltePreview demo="server-side-url-table" />
+
+Open page 21 (`?page=20`) to see an error and "Retry".
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+The demo's own files are in its Code tab.
+
+## From the address to the rows
+
+The address is the only place that holds the state. The query is made from it, and the query fetches the rows:
+
+```ts
+const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
+  useUrlQuery(),
+  columnIds,
+)
+
+const query: ProductQuery = $derived({
+  page: pagination.current.pageIndex,
+  pageSize: pagination.current.pageSize,
+  sorting: sorting.current,
+  search: globalFilter.current,
+  columnFilters: columnFilters.current,
+})
+const answer = useLatest(() => query, fetchProducts)
+```
+
+- [What each param holds](/svelte/examples/advanced-url-table#what-is-in-the-address)
+- [`useLatest`, and what the server gets](/svelte/examples/server-side-table#never-show-an-old-answer)
+
+You do not need the callbacks that go back to the first page: `useUrlTableState` does that.
+
+## An old link
+
+Rows get deleted, so a link can name a page that is gone. Go to the last one when the answer says so:
+
+```ts
+function toLastPage() {
+  if (pagination.current.pageIndex >= pageCount)
+    pagination.current = { ...pagination.current, pageIndex: pageCount - 1 }
+}
+$effect(() => {
+  void answer.data // on each new answer, and on nothing else
+  untrack(toLastPage)
+})
+```
+
+## Filters in the address
+
+- **The filter menu gives each rule an id** to keep its place on the page. `useUrlTableState` leaves it out of the address, and makes it again when a link is opened.
+- **While you type,** the table keeps the rule itself and not a copy from the address. So the field keeps its focus.
+- **The other filters** are short lists and numbers, and go in as they are.
+
+## With SvelteKit
+
+Let `load` get the rows. The first HTML then has the right rows for any link, and you need no `useLatest` and no route for the browser.
+
+First take the [`useUrlQuery` for SvelteKit](/svelte/examples/advanced-url-table#with-sveltekit). A change then goes to the address, and `load` runs again because it reads `url`:
+
+```ts title="src/routes/products/+page.server.ts"
+import { redirect } from "@sveltejs/kit"
+import { columnIds } from "#lib/products/products.js"
+import { readUrlTableState } from "#lib/products/use-url-table-state.svelte.js"
+import { findProducts } from "#lib/server/products/find-products.js"
+import { readQuery } from "#lib/server/products/read-query.js"
+import type { PageServerLoad } from "./$types"
+
+export const load: PageServerLoad = async ({ url, cookies }) => {
+  const state = readUrlTableState(url.search, columnIds)
+  const { pageIndex, pageSize } = state.pagination
+  const page = await findProducts(
+    readQuery({
+      page: pageIndex,
+      pageSize,
+      sorting: state.sorting,
+      search: state.globalFilter,
+      columnFilters: state.columnFilters,
+      timeZone: cookies.get("time-zone"),
+    }),
+  )
+
+  // An old link can name a page that is gone: go to the last one.
+  const lastPage = Math.max(0, Math.ceil(page.total / pageSize) - 1)
+  if (pageIndex > lastPage) {
+    const params = new URLSearchParams(url.search)
+    params.set("page", String(lastPage))
+    redirect(307, `${url.pathname}?${params}`)
+  }
+  return page
+}
+```
+
+`readUrlTableState` is in `use-url-table-state.svelte.ts`. It reads the same params as the table, with the same checks. `readQuery` and `findProducts` are in the [Drizzle guide](/svelte/examples/drizzle-orm).
+
+```svelte title="src/routes/products/+page.svelte"
+<script lang="ts">
+  import { navigating } from "$app/state"
+  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import { columnIds } from "#lib/products/products.js"
+  import { serverColumns } from "#lib/products/server-columns.js"
+  import { useUrlQuery } from "#lib/products/use-url-query.svelte.js"
+  import { useUrlTableState } from "#lib/products/use-url-table-state.svelte.js"
+  import type { PageProps } from "./$types"
+
+  let { data }: PageProps = $props()
+
+  const { pagination, sorting, columnFilters, globalFilter } =
+    useUrlTableState(useUrlQuery(), columnIds)
+  const isFetching = $derived(navigating.to !== null)
+</script>
+
+<DataTableRoot
+  data={data.data}
+  columns={serverColumns(data.facets)}
+  bind:pagination={pagination.current}
+  bind:sorting={sorting.current}
+  bind:columnFilters={columnFilters.current}
+  bind:globalFilter={globalFilter.current}
+  config={{
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    pageCount: Math.max(
+      1,
+      Math.ceil(data.total / pagination.current.pageSize),
+    ),
+  }}
+>
+  <DataTableSearchFilter isSearching={isFetching} />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+  <DataTablePagination totalCount={data.total} {isFetching} />
+</DataTableRoot>
+```
+
+- **A slow answer never replaces a newer one.** SvelteKit drops a `load` that a newer one overtakes, and the old rows stay until then.
+- **Dates stay dates.** `load` can send a `Date`, which JSON cannot.
+- **An error** in `load` shows your `+error.svelte`. The address keeps the state, so a button with `onclick={() => location.reload()}` tries again.
+
+## When to use it
+
+- **Use it** when the rows are on a server and people share, bookmark or reload a view.
+- **For a short address,** use the [server-side table](/svelte/examples/server-side-table) without it.
+- **If all rows fit in the browser,** use the [advanced URL table](/svelte/examples/advanced-url-table).
+
+## Next steps
+
+- [The server's side with Drizzle and Postgres](/svelte/examples/drizzle-orm)
+- [Drizzle, with the state in the address](/svelte/examples/drizzle-orm-url)

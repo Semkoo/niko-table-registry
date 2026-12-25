@@ -338,6 +338,17 @@ export const sidebar = [
         slug: "svelte/examples/column-pinning-table",
       },
       { label: "Column Resize", slug: "svelte/examples/column-resize-table" },
+      { label: "Server-Side", slug: "svelte/examples/server-side-table" },
+      { label: "URL State", slug: "svelte/examples/advanced-url-table" },
+      {
+        label: "Server-Side and URL",
+        slug: "svelte/examples/server-side-url-table",
+      },
+      { label: "Drizzle ORM", slug: "svelte/examples/drizzle-orm" },
+      {
+        label: "Drizzle ORM and URL",
+        slug: "svelte/examples/drizzle-orm-url",
+      },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

@@ -1,0 +1,163 @@
+---
+title: Advanced URL Table for Svelte
+description: "Keep the filters, sort and page of a shadcn-svelte data table in the address bar, so a link opens the same view. For Vite and SvelteKit, with a live example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The filters, the sort, the search and the page live in the address bar. A link opens the same view, and a reload keeps it. The Svelte version is **experimental**.
+
+<SveltePreview demo="advanced-url-table" />
+
+Filter something, then copy the address into a new tab.
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-inline-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+The demo's own files are in its Code tab. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` with it. In SvelteKit, take the first one [from below](#with-sveltekit).
+
+## Use it
+
+```svelte
+<script lang="ts">
+  import { useUrlQuery } from "./use-url-query.svelte.js"
+  import { useUrlTableState } from "./use-url-table-state.svelte.js"
+
+  const { pagination, sorting, columnFilters, globalFilter } =
+    useUrlTableState(
+      useUrlQuery(),
+      ["name", "category", "price"], // your column ids
+    )
+</script>
+
+<DataTableRoot
+  bind:pagination={pagination.current}
+  bind:sorting={sorting.current}
+  bind:columnFilters={columnFilters.current}
+  bind:globalFilter={globalFilter.current}
+  data={products}
+  {columns}
+>
+  <!-- the toolbar and the table -->
+</DataTableRoot>
+```
+
+There are two parts, so that you can change one:
+
+- **`useUrlQuery`** is the query as one text, such as `page=2&search=pro`, in `current`. This is the part that depends on your router.
+- **`useUrlTableState`** turns it into the table's state. Each part has its value in `current`, for `bind:`.
+
+## What is in the address
+
+| Param             | What it holds                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `page`, `perPage` | The page, from 0, and its size                                                        |
+| `sort`            | `[{ "id": "price", "desc": true }]`                                                   |
+| `search`          | The search text                                                                       |
+| `filters`         | Filters in headers, and the filter menu's rules while all of them are joined by "and" |
+| `global`          | The filter menu's rules when there is an "or"                                         |
+| `cols`, `pin`     | Hidden and pinned columns                                                             |
+| `mode`            | In this demo: which filter bar shows                                                  |
+
+- **What is as it started is left out,** so the address stays short. Params of your own are kept.
+- **A new filter, sort or search** goes back to the first page.
+- **What is not valid is ignored.** Anyone can type in the address bar, so an unknown column, a page size that is not offered or broken text counts as not there.
+
+To add one of your own, use `useUrlParam`:
+
+```ts
+const mode = useUrlParam(query, "mode") // mode.current is "" when it is not there
+```
+
+**Two tables on one page** share one `useUrlQuery()`. Give the second a prefix, so its page is in `orders-page`:
+
+```ts
+const query = useUrlQuery()
+const users = useUrlTableState(query, userColumnIds)
+const orders = useUrlTableState(query, orderColumnIds, "orders-")
+```
+
+## With SvelteKit
+
+The demo's `useUrlQuery` is for an app **without** a router. It writes with `history`, and SvelteKit warns about that in development (`history_api_conflict`): its `page.url` would not know what changed. It also reads the address after the page is mounted, so the first HTML would show no filters.
+
+In SvelteKit, use this one in its place. It reads `page.url` and writes with `goto`:
+
+```ts title="use-url-query.svelte.ts"
+import { onDestroy } from "svelte"
+import { afterNavigate, goto } from "$app/navigation"
+import { page } from "$app/state"
+
+/** The query of the address bar, such as `page=2&search=pro`, in `current`. */
+export function useUrlQuery(): { current: string } {
+  const inAddressBar = $derived(page.url.searchParams.toString())
+  /** What changed here, until the address says it too. */
+  let changed = $state.raw<string>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let writes = 0
+
+  async function write() {
+    timer = undefined
+    const id = ++writes
+    const url = new URL(page.url.href)
+    url.search = changed ?? ""
+    // Runs `load` again. SvelteKit drops an answer that a newer one overtakes.
+    await goto(url, { replace: true, reset: false })
+    // Not when more changed since: that is written next.
+    if (id === writes && !timer) changed = undefined
+  }
+
+  // A link or the back button wins.
+  afterNavigate(({ type }) => {
+    if (type === "goto") return
+    clearTimeout(timer)
+    timer = changed = undefined
+  })
+  onDestroy(() => clearTimeout(timer))
+
+  return {
+    get current() {
+      return changed ?? inAddressBar
+    },
+    set current(next) {
+      if (next === (changed ?? inAddressBar)) return
+      changed = next
+      clearTimeout(timer)
+      timer = setTimeout(write, 200)
+    },
+  }
+}
+```
+
+- **The first HTML is right,** because the server knows the address too.
+- **`goto` runs `load` again** when it reads `url`, so [the server can make the rows](/svelte/examples/server-side-url-table#with-sveltekit). `replaceState` from `$app/navigation` would not: it leaves `page.url` as it was.
+- **`reset: false`** keeps the focus in the search box and the page where it is.
+- **In SvelteKit 2,** the options have other names: `goto(url, { replaceState: true, keepFocus: true, noScroll: true })`.
+- **Not on a page with `prerender = true`.** It is made once, for no address, and SvelteKit does not let it read the search params.
+- **Need `useUrlParam`?** Copy it from the demo's file.
+
+## The back button
+
+The table follows the back and forward buttons. A filter does not add a step of its own, so "back" leaves the page, as people expect.
+
+To make every change a step, use `useUrlQuery("push")`. In SvelteKit, take `replace: true` out of `goto`.
+
+## Why not a package?
+
+- **nuqs**, which the [React version](/examples/advanced-nuqs-table) uses, is for React.
+- **A package for search params** gives you a value per param. The checks above, for columns and rules, are yours to write anyway, and they are most of the code.
+
+## When to use it
+
+- **Use it** when people share or bookmark a view, or lose it on a reload.
+- **Not for all state.** Selected rows and open menus do not belong in a link. Some apps cut an address at about 2,000 characters: the demo warns from 1,500.
+- **Without links to share,** the [plain version](/svelte/examples/advanced-table) has less code.
+
+## Next steps
+
+- [The same with a server](/svelte/examples/server-side-url-table)
+- [The filter menu](/svelte/examples/advanced-table) and the [inline filter](/svelte/examples/advanced-inline-table)

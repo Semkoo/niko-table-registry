@@ -74,4 +74,9 @@ export const sveltePages: Record<string, string> = {
     "/svelte/examples/infinite-scroll-virtualized-table",
   "/examples/column-pinning-table": "/svelte/examples/column-pinning-table",
   "/examples/column-resize-table": "/svelte/examples/column-resize-table",
+  "/examples/server-side-table": "/svelte/examples/server-side-table",
+  "/examples/advanced-nuqs-table": "/svelte/examples/advanced-url-table",
+  "/examples/server-side-nuqs-table": "/svelte/examples/server-side-url-table",
+  "/examples/drizzle-orm": "/svelte/examples/drizzle-orm",
+  "/examples/drizzle-orm-nuqs": "/svelte/examples/drizzle-orm-url",
 }
