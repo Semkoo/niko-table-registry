@@ -1,12 +1,7 @@
 import { existsSync } from "node:fs"
 import { expect, it } from "vitest"
-import {
-  counterpart,
-  isSveltePage,
-  isVuePage,
-  sveltePages,
-  vuePages,
-} from "@/data/frameworks"
+import { counterpart, isSveltePage, isVuePage } from "@/data/framework-switch"
+import { sveltePages, vuePages } from "@/data/frameworks"
 import { sidebar } from "@/data/sidebar"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"

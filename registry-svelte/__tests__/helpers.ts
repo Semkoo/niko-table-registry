@@ -1,4 +1,5 @@
-import { vi } from "vitest"
+import { fireEvent } from "@testing-library/svelte"
+import { expect, vi } from "vitest"
 import type { DataTableContext } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
 import type {
   DataTableColumns,
@@ -59,6 +60,41 @@ export const cellsOf = (container: Element, id: string) =>
 
 export const headsOf = (container: Element) =>
   [...container.querySelectorAll("th")].map(th => th.textContent?.trim())
+
+/** The search box says which list it drives, and every id it names is there. */
+export function expectNamedList(input: HTMLElement, name: string) {
+  expect(input.getAttribute("role")).toBe("combobox")
+  expect(input.getAttribute("aria-expanded")).toBe("true")
+  const list = document.getElementById(input.getAttribute("aria-controls")!)
+  expect(list?.getAttribute("role")).toBe("listbox")
+  expect(list!.getAttribute("aria-label")).toBeTruthy()
+  // Its name: Bits UI points at a label of its own.
+  const label = document.getElementById(input.getAttribute("aria-labelledby")!)
+  expect(label?.textContent?.trim()).toBe(name)
+  for (const el of list!.querySelectorAll("[aria-labelledby]"))
+    expect(
+      document.getElementById(el.getAttribute("aria-labelledby")!),
+    ).not.toBeNull()
+}
+
+/** Runs `open` and says whether anything scrolled an element into view. */
+export async function scrollsOnOpen(open: () => Promise<unknown>) {
+  const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+  await open()
+  // Bits UI does it after a tick or two.
+  await new Promise(next => setTimeout(next, 50))
+  const { length } = scroll.mock.calls
+  scroll.mockRestore()
+  return length > 0
+}
+
+/** Safari does not focus a clicked button, so the piece does it. */
+export async function expectFocusOnPress(button: HTMLElement) {
+  const wentOn = await fireEvent.mouseDown(button)
+  expect(document.activeElement).toBe(button)
+  // Safari would take the focus away again.
+  expect(wentOn).toBe(false)
+}
 
 /** The rows whose `<tr>` changes from now on. */
 export function watchRows() {

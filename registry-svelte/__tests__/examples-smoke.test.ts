@@ -10,6 +10,10 @@ const examples = import.meta.glob<Component>(
 const FIRST_ROW: Record<string, string> = {
   simple: "John Doe",
   basic: "Laptop",
+  search: "John Doe",
+  "row-selection": "John Doe",
+  faceted: "iPhone 15 Pro",
+  aside: "John Doe",
   "row-expansion": "ORD-001",
   "tree-table": "Website Redesign",
   grouping: "· 5 rows",

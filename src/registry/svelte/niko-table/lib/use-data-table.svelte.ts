@@ -43,6 +43,11 @@ export interface DataTableContext<
   readonly fixColumns: () => void
   /** What a grid has selected, to mark its headers and rows. */
   activeCell: ActiveCell
+  /**
+   * Selects a row or drops it. With Shift: every row from the last one to this
+   * one, in the order shown.
+   */
+  readonly toggleRowSelection: (rowId: string, shiftKey: boolean) => void
   /** The box the rows scroll in. `DataTable` sets it. */
   scrollContainer: HTMLElement | null
   /**
@@ -50,11 +55,6 @@ export interface DataTableContext<
    * table itself tracks the others, in `columnResizing`.
    */
   flexResize: { columnId: string; offset: number } | undefined
-  /**
-   * Toggle a row's selection. With `shiftKey`, selects every row between the
-   * last toggled one and this one, in the order shown.
-   */
-  readonly toggleRowSelection: (rowId: string, shiftKey: boolean) => void
   /** How to draw a group's row. The nested `DataTableGroupedRows` sets it. */
   groupedRows: GroupedRowsSetup<TData> | undefined
 }

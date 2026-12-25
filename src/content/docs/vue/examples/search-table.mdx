@@ -53,6 +53,8 @@ const { data, status } = await useFetch("/api/customers", {
 
 Set `enableGlobalFilter: false` on it.
 
+`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
+
 ## Next steps
 
 - [Faceted Filter](/vue/examples/faceted-filter-table) adds filters per column.

@@ -163,7 +163,19 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/filters/TableColumnFilterTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/filters/TableColumnOptionsLabel.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/build-faceted-options.ts"
         },
         {
           "type": "registry:component",
@@ -195,11 +207,23 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/flex-columns.ts"
+          "target": "niko-table/lib/filter-rows.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/focus-trigger.ts"
         },
         {
           "type": "registry:component",
           "target": "niko-table/lib/format.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/matches-search.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/flex-columns.ts"
         },
         {
           "type": "registry:component",
@@ -244,6 +268,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/use-empty-state.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-table-column.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -402,6 +430,286 @@
         {
           "type": "registry:component",
           "target": "niko-table/filters/TableColumnSortOptions.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "type": "registry:block",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableSearchFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableSearchFilter.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "command",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableViewMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableViewMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableViewMenuItem.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "type": "registry:block",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableClearFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableClearFilter.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "badge",
+        "command",
+        "popover",
+        "separator"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableFacetedFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFacetedFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFacetedFilterContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/faceted-options.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-table-faceted-filter.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnFacetedFilterOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnFilterTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnFacetedFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnFacetedFilterOptions.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "type": "registry:block",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnHideMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnHideOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnHideMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnHideOptions.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "type": "registry:block",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "badge",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableSelectionBar.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "type": "registry:block",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableExportButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableExportButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/export-csv.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAside.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideClose.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideDescription.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideTitle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-data-table-aside.svelte.ts"
         }
       ]
     },

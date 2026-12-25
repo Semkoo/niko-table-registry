@@ -7,7 +7,7 @@ import CodePreview from "@/components/markdown/code-preview/code-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
-Connects `DataTableSearchFilter` to one input that matches across every column (hidden ones included, except columns with `enableColumnFilter: false`), using TanStack Table's built-in `globalFilter`. Use it when users mostly want to "just find this thing" and don't need per-column filters.
+Connects `DataTableSearchFilter` to one input that matches across every column (hidden ones included), using TanStack Table's built-in `globalFilter`. Use it when users mostly want to "just find this thing" and don't need per-column filters.
 
 <CodePreview demo="niko-table/search" />
 
@@ -242,9 +242,11 @@ All columns are searchable by default. To leave some out:
 {
   accessorKey: "id",
   header: "ID",
-  enableColumnFilter: false, // Not searchable
+  enableGlobalFilter: false, // Not searchable
 }
 ```
+
+`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
 
 ## Controlled Search State
 

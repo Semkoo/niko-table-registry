@@ -13,6 +13,7 @@
     SelectTrigger,
   } from "#lib/components/ui/select/index.js"
   import { Skeleton } from "#lib/components/ui/skeleton/index.js"
+  import { focusTrigger } from "../lib/focus-trigger.js"
   import { useTableFeature } from "../lib/use-table-feature.svelte.js"
   import type { DataTableInstance, TablePaginationProps } from "../types.js"
 
@@ -52,12 +53,6 @@
     const last = Math.min(first + pageSize - 1, totalRows)
     return `${first}-${last} of ${totalRows} items`
   })
-
-  /** Safari does not focus a clicked button, and the list gets its keys there. */
-  function focusTrigger(event: MouseEvent & { currentTarget: HTMLElement }) {
-    event.preventDefault()
-    event.currentTarget.focus()
-  }
 
   // No moving while a page is on its way.
   const isBusy = $derived(isLoading || isFetching)
@@ -157,11 +152,7 @@
       >
         Items per page
       </span>
-      <Select
-        type="single"
-        value={String(pageSize)}
-        onValueChange={changePageSize}
-      >
+      <Select type="single" bind:value={() => String(pageSize), changePageSize}>
         <SelectTrigger
           size="sm"
           class="w-auto min-w-16 focus:ring-0"

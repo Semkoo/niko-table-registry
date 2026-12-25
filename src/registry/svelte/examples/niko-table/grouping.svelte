@@ -3,17 +3,21 @@
   import ChevronsDownUp from "@lucide/svelte/icons/chevrons-down-up"
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down"
   import PackageSearch from "@lucide/svelte/icons/package-search"
+  import SearchX from "@lucide/svelte/icons/search-x"
   import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
   import DataTableColumnSortOptions from "#lib/components/niko-table/components/DataTableColumnSortOptions.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
   import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
   import DataTableEmptyTitle from "#lib/components/niko-table/components/DataTableEmptyTitle.svelte"
   import DataTableGroupedRows from "#lib/components/niko-table/components/DataTableGroupedRows.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
@@ -22,6 +26,7 @@
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
+  import TableStateCard from "./shared/TableStateCard.svelte"
 
   type Order = {
     id: string
@@ -216,27 +221,31 @@
     </span>
   {/snippet}
 
-  <DataTableToolbarSection>
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      disabled={!grouping.length}
-      onclick={() => (expanded = true)}
-    >
-      <ChevronsUpDown class="mr-2 size-4" />
-      Expand All
-    </Button>
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      disabled={!grouping.length}
-      onclick={() => (expanded = {})}
-    >
-      <ChevronsDownUp class="mr-2 size-4" />
-      Collapse All
-    </Button>
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search orders..." />
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={!grouping.length}
+        onclick={() => (expanded = true)}
+      >
+        <ChevronsUpDown class="mr-2 size-4" />
+        Expand All
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={!grouping.length}
+        onclick={() => (expanded = {})}
+      >
+        <ChevronsDownUp class="mr-2 size-4" />
+        Collapse All
+      </Button>
+      <DataTableViewMenu />
+    </div>
   </DataTableToolbarSection>
   <!-- Open groups scroll in here instead of making the page longer. -->
   <DataTable maxHeight={420}>
@@ -254,8 +263,16 @@
             There are no orders to display at this time.
           </DataTableEmptyDescription>
         </DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
+          <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+          <DataTableEmptyDescription>
+            Try adjusting your search to find what you're looking for.
+          </DataTableEmptyDescription>
+        </DataTableEmptyFilteredMessage>
       </DataTableEmptyBody>
     </DataTableBody>
   </DataTable>
   <DataTablePagination />
+  <TableStateCard />
 </DataTableRoot>

@@ -1,6 +1,6 @@
 ---
 title: Niko Table for Svelte
-description: "Data table components for Svelte 5 and shadcn-svelte, built on TanStack Table: sorting, pages, groups, trees and row menus, as code you own."
+description: "Data table components for Svelte 5 and shadcn-svelte, built on TanStack Table: search, filters, groups, trees and row menus, as code you own."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -9,8 +9,8 @@ import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.a
 Niko Table for Svelte is a set of data table components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line.
 
 <Aside type="caution" title="Experimental">
-  The Svelte version is new, and its parts may still change. It has the core
-  table so far. The [React version](/getting-started/introduction) has more.
+  The Svelte version is new, and its parts may still change. It has part of
+  the table so far. The [React version](/getting-started/introduction) has more.
 </Aside>
 
 <SveltePreview demo="basic" />
@@ -19,6 +19,10 @@ Niko Table for Svelte is a set of data table components for [shadcn-svelte](http
 
 - [Sorting](/svelte/examples/basic-table#sorting), also by several columns
 - [Pages](/svelte/examples/basic-table#pages), with a page size people can pick
+- [Search](/svelte/examples/search-table) over every column
+- [Faceted filters](/svelte/examples/faceted-filter-table), in the toolbar or a column's header
+- [Row selection](/svelte/examples/row-selection-table), with a bar for actions and CSV export
+- [A panel beside the table](/svelte/examples/aside-table)
 - [Your own cells and headers](/svelte/examples/simple-table#format-a-cell), as snippets
 - Rows that [open to show more](/svelte/examples/row-expansion-table), [a tree](/svelte/examples/tree-table) and [groups with totals](/svelte/examples/grouping-table)
 - [One menu for each row](/svelte/examples/row-context-menu-table), behind a button and on right-click
@@ -30,7 +34,7 @@ It works in Vite and in SvelteKit, where the server sends the right rows in the 
 
 ## What is missing
 
-- Search, filters, the selection bar, drag and drop, Niko Grid and blocks are not here yet.
+- Number, date and rule filters, drag and drop, Niko Grid and blocks are not here yet.
 - The [agent skills](/getting-started/skills) and [Ask AI](/ask) know the React version only.
 
 ## How it works
@@ -86,3 +90,4 @@ The names and the nesting are the same. These parts are different:
 
 - [Install it](/svelte/installation)
 - [Start from the simplest example](/svelte/examples/simple-table)
+- [See every component](/svelte/components)

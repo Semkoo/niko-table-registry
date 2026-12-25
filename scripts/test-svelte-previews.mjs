@@ -10,10 +10,11 @@
  *   Escape and gives focus back to its trigger;
  * - each feature in `FEATURES` does what it says;
  * - popups pass `checkPattern` (WAI-ARIA roles, names, keys);
- * - the React | Vue | Svelte switch fits and leads to the right pages;
+ * - the React | Vue | Svelte switch leads to the right pages;
  * - the page does not scroll sideways and logs no error or warning.
  *
- * And a page loads the code of its own framework only.
+ * The header's controls lie apart at every width, and a tap opens the phone's
+ * menu. And a page loads the code of its own framework only.
  *
  * Usage: pnpm build, then `node scripts/test-svelte-previews.mjs`, or with
  *   --url http://localhost:4321 [--only <text>]
@@ -35,6 +36,7 @@ import {
 import {
   exerciseFeatures,
   exercisePopups,
+  exerciseServer,
   rowsOf,
 } from "./test-vue-previews.mjs"
 
@@ -49,15 +51,26 @@ const paths = [
 const FEATURES = {
   simple: [],
   basic: ["paging", "sort"],
-  "row-expansion": ["sort", "expand"],
-  "tree-table": ["sort", "tree"],
-  grouping: ["group"],
+  search: ["paging", "sort", "search"],
+  "row-selection": ["paging", "sort", "search", "selection", "export"],
+  faceted: ["paging", "sort", "search", "facet", "reset"],
+  aside: ["paging", "sort", "search", "aside"],
+  "row-expansion": ["sort", "search", "expand"],
+  "tree-table": ["sort", "search", "tree", "reset"],
+  grouping: ["search", "group"],
   "row-context-menu": ["row-menu"],
-  "inline-edit": ["sort", "edit"],
-  "infinite-scroll-table": ["load-more", "expand"],
-  "infinite-scroll-virtualized-table": ["expand", "near-end"],
-  "virtualization-table": ["paging", "sort", "expand", "virtual"],
+  "inline-edit": ["sort", "search", "edit"],
+  "infinite-scroll-table": ["search", "load-more", "expand", "product"],
+  "infinite-scroll-virtualized-table": ["search", "expand", "near-end"],
+  "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
 }
+
+/** Pages that load their rows in the browser: the server sends a skeleton. */
+const LOADS_ROWS = new Set([
+  "/svelte/examples/search-table",
+  "/svelte/examples/infinite-scroll-table",
+  "/svelte/examples/infinite-scroll-virtualized-table",
+])
 
 /** Words that only this framework's table, or its runtime, has in its code. */
 const MARKS = {
@@ -89,15 +102,8 @@ function watch(page) {
   return errors
 }
 
-/** Each link of the switch is in view, and leads to a page that leads back. */
+/** Each link of the switch leads to a page that leads back. */
 async function checkSwitch(page, url, path) {
-  const right = await page
-    .locator("header button")
-    .filter({ visible: true })
-    .evaluateAll(all =>
-      Math.max(...all.map(el => el.getBoundingClientRect().right)),
-    )
-  assert.ok(right <= page.viewportSize().width, "a header button is cut off")
   const nav = page.locator("nav.framework-switch").filter({ visible: true })
   assert.equal(await nav.count(), 1, "one switch")
   assert.deepEqual(
@@ -105,18 +111,6 @@ async function checkSwitch(page, url, path) {
     ["React", "Vue", "Svelte"],
     "the switch",
   )
-  const covered = await nav.getByRole("link").evaluateAll(links =>
-    links
-      .filter(link => {
-        const { left, right, top, bottom } = link.getBoundingClientRect()
-        const points = [left + 2, right - 2].map(x =>
-          document.elementFromPoint(x, (top + bottom) / 2),
-        )
-        return left < 0 || right > innerWidth || points.some(el => el !== link)
-      })
-      .map(link => link.textContent),
-  )
-  assert.deepEqual(covered, [], "covered or cut off in the switch")
   for (const name of ["React", "Vue"]) {
     const link = nav.getByRole("link", { name })
     const to = await link.getAttribute("href")
@@ -129,6 +123,21 @@ async function checkSwitch(page, url, path) {
   }
 }
 
+/** Opening a list does not scroll the page: it did, to the top. */
+async function checkNoJump(page, stage) {
+  for (const trigger of await stage
+    .locator("button[aria-haspopup], button[role=combobox]")
+    .all()) {
+    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }))
+    const before = await page.evaluate(() => scrollY)
+    await trigger.click()
+    await page.waitForTimeout(100)
+    assert.equal(await page.evaluate(() => scrollY), before, "the page jumped")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(200)
+  }
+}
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -138,12 +147,14 @@ async function visit(browser, url, path, viewport, script) {
       waitUntil: "load",
       timeout: TIMEOUT,
     })
-    const inHtml = (await response.text()).match(/data-row-id=/g)?.length
+    const inHtml = (await response.text()).match(/data-row-id=/g)?.length ?? 0
     await checkSidebar(page)
     const root = page.locator("[data-svelte-preview]").first()
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
-    // This one loads its rows in the browser.
-    if (path.includes("infinite-scroll")) await rowsOf(root).first().waitFor()
+    if (LOADS_ROWS.has(path)) {
+      assert.equal(inHtml, 0, "no rows in the HTML of a page that loads them")
+      await rowsOf(root).first().waitFor()
+    }
     // The first of very many: how many are in view, only the browser knows.
     else if (path.includes("virtualization"))
       assert.ok(inHtml > 5 && inHtml < 60, `${inHtml} rows in the HTML`)
@@ -159,13 +170,105 @@ async function visit(browser, url, path, viewport, script) {
     }
     const stage = root.locator("[data-code-preview-panel=preview]")
     const popups = await exercisePopups(page, stage, script)
+    await checkNoJump(page, stage)
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     await exerciseFeatures(page, stage, FEATURES[demo], script)
+    await exerciseServer(page, stage, FEATURES[demo])
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])
     return `${popups} popups`
+  } finally {
+    await context.close()
+  }
+}
+
+/**
+ * Problems with the header's controls at the page's width: one is out of view,
+ * cut off, over another, or something lies over its middle.
+ */
+const headerProblems = page =>
+  page.evaluate(() => {
+    const all = [...document.querySelectorAll("header :is(a, button)")]
+      .filter(el => el.checkVisibility({ visibilityProperty: true }))
+      .map(el => {
+        const name = el.getAttribute("aria-label") ?? el.textContent.trim()
+        return { el, name, box: el.getBoundingClientRect() }
+      })
+      .filter(({ box }) => box.width)
+    return all.flatMap(({ el, name, box }, i) => {
+      const { left, right, top, bottom } = box
+      const hit = document.elementFromPoint(
+        (left + right) / 2,
+        (top + bottom) / 2,
+      )
+      return [
+        left < 0 || right > document.documentElement.clientWidth
+          ? [`"${name}" is out of view`]
+          : [],
+        el.closest(".title-wrapper")?.getBoundingClientRect().right <
+        right - 0.5
+          ? [`"${name}" is cut off`]
+          : [],
+        el.contains(hit) ? [] : [`the middle of "${name}" is covered`],
+        all
+          .slice(i + 1)
+          .filter(
+            ({ box: b }) =>
+              Math.min(right, b.right) - Math.max(left, b.left) > 0.5 &&
+              Math.min(bottom, b.bottom) - Math.max(top, b.top) > 0.5,
+          )
+          .map(other => `"${name}" and "${other.name}" overlap`),
+      ].flat()
+    })
+  })
+
+/** The header at every width, and the phone's menu button by touch. */
+async function checkHeader(browser, url, path) {
+  const context = await browser.newContext({ hasTouch: true, viewport: PHONE })
+  const page = await context.newPage()
+  try {
+    await page.goto(url + path, { waitUntil: "load", timeout: TIMEOUT })
+    // A build that could not ask GitHub has no star count. Take a long one.
+    await page.evaluate(() => {
+      for (const link of document.querySelectorAll("header .github-link")) {
+        const icon = link.querySelector("svg")
+        const count = link.querySelector(".count") ?? icon.cloneNode()
+        if (count.matches(".count")) count.lastChild.textContent = "1.2k"
+        else {
+          const text = document.createElement("span")
+          for (const { name } of link.attributes)
+            if (name.startsWith("data-astro")) text.setAttribute(name, "")
+          text.className = "count"
+          text.append(icon.cloneNode(true), "1.2k")
+          link.append(text)
+        }
+      }
+    })
+    const problems = []
+    const at = async width => {
+      await page.setViewportSize({ width, height: 800 })
+      for (const problem of await headerProblems(page))
+        problems.push(`${width}px: ${problem}`)
+    }
+    for (let width = 320; width <= 1400; width += 8) await at(width)
+    const menu = page.locator("header black-menu-button button")
+    for (const width of [320, 353, 360, 375, 390]) {
+      await at(width)
+      const { x, y, ...box } = await menu.boundingBox()
+      await page.touchscreen.tap(x + box.width / 2, y + box.height / 2)
+      if ((await menu.getAttribute("aria-expanded")) !== "true")
+        problems.push(`${width}px: a tap does not open the menu`)
+      else {
+        await page.locator(".mobile-nav-content").waitFor()
+        await menu.press("Enter")
+      }
+      // A tap that missed went to another page.
+      if (page.url() !== url + path) break
+    }
+    assert.deepEqual(problems, [])
+    return "every width"
   } finally {
     await context.close()
   }
@@ -177,6 +280,20 @@ async function visitSwitch(browser, url, path, viewport) {
     await page.goto(url + path, { timeout: TIMEOUT })
     await checkSwitch(page, url, path)
     return "all links"
+  } finally {
+    await page.close()
+  }
+}
+
+/** A page with no preview: it fits a phone, and logs nothing. */
+async function checkTextPage(browser, url, path) {
+  const page = await browser.newPage({ viewport: PHONE })
+  const errors = watch(page)
+  try {
+    await page.goto(url + path, { waitUntil: "load", timeout: TIMEOUT })
+    await checkPhoneWidth(page)
+    assert.deepEqual(errors, [])
+    return "fits"
   } finally {
     await page.close()
   }
@@ -230,12 +347,14 @@ async function main() {
         `code of ${path}`,
         () => checkCode(browser, server.url, path, own),
       ]),
-      // The widths where the header is the most crowded.
-      ...[320, 800].map(width => [
-        `switch on /svelte at ${width}px`,
-        () =>
-          visitSwitch(browser, server.url, "/svelte", { width, height: 800 }),
+      ...["/getting-started/installation", "/vue", "/svelte"].map(path => [
+        `header of ${path}`,
+        () => checkHeader(browser, server.url, path),
       ]),
+      [
+        "/svelte/installation at 390px",
+        () => checkTextPage(browser, server.url, "/svelte/installation"),
+      ],
       ...[DESKTOP, PHONE].flatMap(viewport =>
         paths.flatMap(path => [
           [
@@ -256,7 +375,7 @@ async function main() {
         ]),
       ),
     ].filter(([name]) => !only || name.includes(only))
-    if (!jobs.length) console.log(`No check has "${only}" in its name yet.`)
+    if (!jobs.length) throw new Error(`No check has "${only}" in its name`)
     await Promise.all(
       Array.from({ length: 4 }, async () => {
         for (let job; (job = jobs.shift());) await run(...job)

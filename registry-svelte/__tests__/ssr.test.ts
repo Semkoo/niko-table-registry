@@ -58,15 +58,21 @@ it("sorts by state for a piece in a closed menu", async () => {
   expect(html.indexOf("Person 02")).toBeLessThan(html.indexOf("Person 00"))
 })
 
+// Cells of your own are known only after the rows, and drawn again.
+const OWN_CELLS = ["snippet", "component"]
+
 it.each([
   ["row", "Expand the EU group"],
   ["snippet", "EU 3 false"],
   ["component", "EU/3/false"],
   ["cells", "Expand group"],
 ])("server output has group rows drawn by a %s", async (draw, wanted) => {
-  const { html, after } = await server.hydrated("./fixtures/Groups.svelte", {
-    draw,
-  })
+  const { html, after } = await server.hydrated(
+    "./fixtures/Groups.svelte",
+    { draw },
+    undefined,
+    OWN_CELLS.includes(draw),
+  )
   for (const text of [html, after]) {
     expect(rowsIn(text)).toBe(2)
     expect(text.replace(/<!--.*?-->/g, "").replace(/\s+/g, " ")).toContain(
@@ -82,6 +88,7 @@ it.each(["row", "snippet"])(
       "./fixtures/Groups.svelte",
       { draw },
       "button",
+      OWN_CELLS.includes(draw),
     )
     expect(focused?.tagName).toBe("BUTTON")
     expect(focused?.closest("tr")?.dataset.rowId).toBe("region:EU")
@@ -199,4 +206,14 @@ it("logs a piece that fails only while features are looked for", async () => {
   expect(warn).toHaveBeenCalledTimes(1)
   expect(warn.mock.calls[0]![0]).toMatch(/DataTableRoot.*features/s)
   expect(String(warn.mock.calls[0]![1])).toContain("not ready")
+})
+
+it("draws the rows of a search the page starts with, in a box above the table", async () => {
+  const { html, after } = await server.hydrated(
+    "./fixtures/SearchAbove.svelte",
+    {},
+  )
+  expect(html).toContain("Clear search")
+  expect(rowsIn(html)).toBe(1)
+  expect(rowsIn(after)).toBe(1)
 })

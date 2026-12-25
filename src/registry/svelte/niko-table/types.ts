@@ -10,7 +10,7 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-import type { Component } from "svelte"
+import type { Component, Snippet } from "svelte"
 import {
   type Cell,
   type CellContext,
@@ -330,6 +330,81 @@ export interface TablePaginationProps {
   onPreviousPage?: (pageIndex: number) => void
   /** The starting page size is set. */
   onPaginationReady?: () => void
+}
+
+/** `DataTableSearchFilter`'s props. */
+export interface TableSearchFilterProps {
+  /**
+   * The search text, kept equal to the table's. Use `bind:value`. To clear it,
+   * set it to `""`: `undefined` right after someone typed changes nothing.
+   */
+  value?: string
+  placeholder?: string
+  showClearButton?: boolean
+  /**
+   * How long to wait after the last letter before searching, in ms. The letter
+   * itself always shows at once. Try 200 for a client-side table of more than
+   * about 200,000 rows, or for a search your server does.
+   * @default 0
+   */
+  debounceMs?: number
+  /** Shows a spinner in place of the magnifier while results load. */
+  isSearching?: boolean
+  onValueChange?: (text: string) => void
+}
+
+/** `DataTableClearFilter`'s props. */
+export interface TableClearFilterProps {
+  variant?: "default" | "outline" | "ghost"
+  size?: "default" | "sm" | "lg"
+  showIcon?: boolean
+  enableResetColumnFilters?: boolean
+  enableResetGlobalFilter?: boolean
+  enableResetSorting?: boolean
+  /**
+   * Columns whose filter is not the user's, like a tab kept in the column
+   * filters. They neither show the button nor get cleared by it.
+   */
+  excludeColumnIds?: readonly string[]
+  /** The text, in place of "Reset". */
+  children?: Snippet
+}
+
+/** Your own button for a popover: spread `props` on it. */
+export type TriggerSnippet = Snippet<[{ props: Record<string, unknown> }]>
+
+/** `DataTableViewMenu`'s props. */
+export interface TableViewMenuProps {
+  /** Columns to list but keep on, such as ones with `enableHiding: false`. */
+  lockedColumnIds?: string[]
+  resetLabel?: string
+  /** Shows a reset button in the menu. */
+  onReset?: () => void
+  onColumnVisibilityChange?: (columnId: string, isVisible: boolean) => void
+  trigger?: TriggerSnippet
+}
+
+export interface FacetedOptionsProps {
+  /** Your own options, in place of the column's or the rows' values. */
+  options?: Option[]
+  /** Pick several values. */
+  multiple?: boolean
+  /** Left out: the column's `meta.showCounts`, else on. */
+  showCounts?: boolean
+  /** Counts follow the other filters. Left out: `meta.dynamicCounts`, else on. */
+  dynamicCounts?: boolean
+  /**
+   * Only offer values that rows passing the other filters have. Left out: on
+   * for one pick, off for several.
+   */
+  limitToFilteredRows?: boolean
+}
+
+export interface FacetedFilterProps extends FacetedOptionsProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /** The picked values, or `undefined` when nothing is picked any more. */
+  onValueChange?: (value: string[] | undefined) => void
 }
 
 // ============================================================================

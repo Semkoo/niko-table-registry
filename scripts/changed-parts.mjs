@@ -31,7 +31,7 @@ const OWN = {
     /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
     /^src\/components\/benchmark\//,
     /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
-    /^scripts\/(build-registry-variants|test-previews|test-a11y|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
+    /^scripts\/(build-registry-variants|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
   ],
   vue: [
     /^(registry-vue|public\/r-vue)\//,
@@ -40,7 +40,7 @@ const OWN = {
     /^src\/components\/blocks\/VueBlockView\.vue$/,
     /^src\/data\/vue-blocks\.ts$/,
     /^(registry\.vue|tsconfig\.vue)\.json$/,
-    /^scripts\/(build-vue-registry|test-install-vue|test-vue-blocks|test-vue-previews|vite-vue-tree)\.mjs$/,
+    /^scripts\/(build-vue-registry|test-install-vue|vite-vue-tree)\.mjs$/,
   ],
   svelte: [
     /^(registry-svelte|public\/r-svelte)\//,

@@ -61,6 +61,7 @@
 <script lang="ts">
   import ChevronDown from "@lucide/svelte/icons/chevron-down"
   import ChevronRight from "@lucide/svelte/icons/chevron-right"
+  import SearchX from "@lucide/svelte/icons/search-x"
   import UserSearch from "@lucide/svelte/icons/user-search"
   import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
@@ -68,10 +69,14 @@
   import DataTableColumnSortOptions from "#lib/components/niko-table/components/DataTableColumnSortOptions.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
   import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
   import DataTableEmptyTitle from "#lib/components/niko-table/components/DataTableEmptyTitle.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
@@ -80,6 +85,7 @@
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
+  import TableStateCard from "./shared/TableStateCard.svelte"
 
   const STATUS = {
     "in-stock": { label: "In Stock", variant: "default" },
@@ -180,6 +186,10 @@
     </div>
   {/snippet}
 
+  <DataTableToolbarSection>
+    <DataTableSearchFilter class="min-w-48" placeholder="Search products..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
   <!-- It needs a height: without one every row is in view. -->
   <DataTable height={600}>
     <DataTableHeader />
@@ -194,8 +204,16 @@
             There are no products to display at this time.
           </DataTableEmptyDescription>
         </DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
+          <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+          <DataTableEmptyDescription>
+            Try adjusting your search to find what you're looking for.
+          </DataTableEmptyDescription>
+        </DataTableEmptyFilteredMessage>
       </DataTableEmptyBody>
     </DataTableVirtualizedBody>
   </DataTable>
   <DataTablePagination pageSizeOptions={[50, 100, 200, 500]} />
+  <TableStateCard />
 </DataTableRoot>

@@ -1,18 +1,61 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
+import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import AsideTable from "../../src/registry/svelte/examples/niko-table/aside.svelte"
+import BasicTable from "../../src/registry/svelte/examples/niko-table/basic.svelte"
+import FacetedTable from "../../src/registry/svelte/examples/niko-table/faceted.svelte"
+import RowSelectionTable from "../../src/registry/svelte/examples/niko-table/row-selection.svelte"
 import GroupingTable from "../../src/registry/svelte/examples/niko-table/grouping.svelte"
 import InfiniteScrollTable from "../../src/registry/svelte/examples/niko-table/infinite-scroll-table.svelte"
+import InfiniteScrollVirtualizedTable from "../../src/registry/svelte/examples/niko-table/infinite-scroll-virtualized-table.svelte"
 import InlineEditTable from "../../src/registry/svelte/examples/niko-table/inline-edit.svelte"
 import RowExpansionTable from "../../src/registry/svelte/examples/niko-table/row-expansion.svelte"
 import TreeTable from "../../src/registry/svelte/examples/niko-table/tree-table.svelte"
-import { firstCells, rowOf } from "./helpers"
+import VirtualizationTable from "../../src/registry/svelte/examples/niko-table/virtualization-table.svelte"
+import { cellsOf, firstCells, rowOf } from "./helpers"
 
 afterEach(() => void vi.useRealTimers())
 
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }))
+const search = (value: string) =>
+  fireEvent.input(screen.getByLabelText("Search table"), { target: { value } })
 const body = (container: Element) => container.querySelector("tbody")!
+
+it.each(
+  Object.entries({
+    GroupingTable,
+    InfiniteScrollTable,
+    InfiniteScrollVirtualizedTable,
+    InlineEditTable,
+    RowExpansionTable,
+    TreeTable,
+    VirtualizationTable,
+  }),
+)("%s says that nothing matches, and starts over", async (_, example) => {
+  const { container } = render(example as Component)
+  await expect
+    .poll(() => firstCells(container).length, { timeout: 3000 })
+    .toBeGreaterThan(3)
+  const before = firstCells(container)
+  await search("zzzz")
+  await screen.findByText("No matches found")
+  await click("Reset All State")
+  await expect.poll(() => firstCells(container)).toEqual(before)
+})
+
+it("the virtualized infinite scroll table filters by status", async () => {
+  const { container } = render(InfiniteScrollVirtualizedTable)
+  await screen.findByText("Product 1", {}, { timeout: 3000 })
+  await click("Status")
+  await userEvent.click(
+    await screen.findByRole("option", { name: /Low Stock/ }),
+  )
+  await expect
+    .poll(() => new Set(cellsOf(container, "status")))
+    .toEqual(new Set(["Low Stock"]))
+})
 
 describe("the tree table", () => {
   const box = (name: string) => screen.getByRole("checkbox", { name })
@@ -25,6 +68,14 @@ describe("the tree table", () => {
     await click("Delete Selected")
     expect(body(container).textContent).not.toContain("Website Redesign")
     expect(screen.queryByRole("button", { name: "Delete Selected" })).toBeNull()
+  })
+
+  it("shows nothing as selected once all is deleted", async () => {
+    render(TreeTable)
+    await userEvent.click(box("Select all"))
+    await click("Delete Selected")
+    await userEvent.click(box("Select all"))
+    expect(state("Select all")).toBe("false")
   })
 
   it("picks a project with what is under it, and the other way round", async () => {
@@ -43,6 +94,14 @@ describe("the tree table", () => {
     expect(state("Select Android Development")).toBe("true")
     await userEvent.click(box("Select all"))
     expect(state("Select API Development")).toBe("true")
+  })
+
+  it("opens what holds a match, and keeps the projects above it", async () => {
+    const { container } = render(TreeTable)
+    await search("WIREFRAMES")
+    await expect
+      .poll(() => firstCells(container))
+      .toEqual(["Website Redesign", "UI/UX Design", "Wireframes"])
   })
 
   it("opens and closes every level", async () => {
@@ -120,6 +179,12 @@ describe("the inline edit table", () => {
     expect(body(container).textContent).not.toContain("Trail Shoes")
   })
 
+  it("closes the row when the table starts over", async () => {
+    await start()
+    await click("Reset All State")
+    expect(screen.queryByLabelText("Name")).toBeNull()
+  })
+
   it("says what is wrong, and saves nothing", async () => {
     const { user } = await start()
     await user.clear(screen.getByLabelText("Price in dollars"))
@@ -131,6 +196,18 @@ describe("the inline edit table", () => {
       "true",
     )
   })
+})
+
+it("filters the products by status", async () => {
+  const { container } = render(InfiniteScrollTable)
+  await screen.findByText(/Loaded 20 of 500/, {}, { timeout: 3000 })
+  await click("Status")
+  await userEvent.click(
+    await screen.findByRole("option", { name: /Out of Stock/ }),
+  )
+  await expect
+    .poll(() => cellsOf(container, "status"))
+    .toEqual(["Out of Stock"])
 })
 
 it("loads the next products at the bottom, one request at a time", async () => {
@@ -159,4 +236,110 @@ it("loads the next products at the bottom, one request at a time", async () => {
   await vi.advanceTimersByTimeAsync(1000)
   expect(loaded()).toBe("40")
   expect(firstCells(container)).toHaveLength(40)
+})
+
+it("puts the table back as it started", async () => {
+  const { container } = render(FacetedTable)
+  const before = firstCells(container)
+  await fireEvent.input(screen.getByLabelText("Search table"), {
+    target: { value: "macbook" },
+  })
+  await expect.poll(() => firstCells(container)).toEqual(["MacBook Pro 16"])
+  await click("Reset All State")
+  await expect.poll(() => firstCells(container)).toEqual(before)
+})
+
+it("hides a column from the view menu of the basic table", async () => {
+  render(BasicTable)
+  await userEvent.click(
+    screen.getByRole("combobox", { name: "Toggle columns" }),
+  )
+  await userEvent.click(await screen.findByRole("option", { name: "Brand" }))
+  expect(screen.queryByText("Samsung")).toBeNull()
+})
+
+it("selects and drops every row of the page in the header", async () => {
+  render(RowSelectionTable)
+  const all = screen.getByRole("checkbox", { name: "Select all" })
+  const state = () => all.getAttribute("aria-checked")
+  await userEvent.click(screen.getByRole("checkbox", { name: /John Doe/ }))
+  expect(state()).toBe("mixed")
+  await userEvent.click(all)
+  expect(state()).toBe("true")
+  await userEvent.click(all)
+  expect(state()).toBe("false")
+  expect(screen.queryAllByRole("checkbox", { checked: true })).toEqual([])
+})
+
+it("does not show all as selected when nothing was there to select", async () => {
+  const { container } = render(RowSelectionTable)
+  const all = () => screen.getByRole("checkbox", { name: "Select all" })
+  await search("zzzz")
+  await screen.findByText("No matches found")
+  await userEvent.click(all())
+  expect(all().getAttribute("aria-checked")).toBe("false")
+  await search("")
+  await expect.poll(() => firstCells(container).length).toBe(5)
+  expect(all().getAttribute("aria-checked")).toBe("false")
+})
+
+it("exports only the picked customers", async () => {
+  const blobs: Blob[] = []
+  vi.stubGlobal("URL", {
+    createObjectURL: (blob: Blob) => (blobs.push(blob), "blob:x"),
+    revokeObjectURL() {},
+  })
+  try {
+    render(RowSelectionTable)
+    const john = screen.getByRole("checkbox", { name: "Select John Doe" })
+    await userEvent.click(john)
+    expect(john.getAttribute("aria-checked")).toBe("true")
+    // jsdom cannot follow the download link.
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
+    await click("Export Selected")
+    await click("Select None")
+    expect(john.getAttribute("aria-checked")).toBe("false")
+  } finally {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  }
+  const csv = await blobs[0]!.text()
+  expect(csv).toContain("John Doe")
+  expect(csv).not.toContain("Jane Smith")
+})
+
+it("deletes the picked customers, also those on other pages", async () => {
+  const { container } = render(RowSelectionTable)
+  await userEvent.click(
+    screen.getByRole("checkbox", { name: "Select John Doe" }),
+  )
+  expect(container.textContent).toContain("row selected")
+  await click("Delete Selected")
+  expect(container.querySelector("tbody")!.textContent).not.toContain(
+    "John Doe",
+  )
+  await click("Select All")
+  await click("Delete Selected")
+  expect(screen.getByText("No customers found")).toBeTruthy()
+  expect(screen.queryByRole("button", { name: "Delete Selected" })).toBeNull()
+})
+
+it("opens one panel at a time, and filters from the other", async () => {
+  const { container } = render(AsideTable)
+  const panel = (name: string) => screen.queryByRole("complementary", { name })
+  await click("View Jane Smith")
+  expect(panel("Customer")!.textContent).toContain("jane@techco.com")
+  await click("Filters")
+  expect(panel("Customer")).toBeNull()
+  await userEvent.click(
+    within(panel("Filters")!).getByRole("checkbox", { name: "TechCo" }),
+  )
+  expect(container.querySelectorAll("tbody tr[data-row-id]")).toHaveLength(1)
+  // A click on the row itself opens it too.
+  await userEvent.click(screen.getByText("jane@techco.com"))
+  expect(panel("Filters")).toBeNull()
+  await userEvent.click(
+    within(panel("Customer")!).getByRole("button", { name: "Close" }),
+  )
+  expect(panel("Customer")).toBeNull()
 })

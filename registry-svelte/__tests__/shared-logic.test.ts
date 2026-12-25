@@ -9,11 +9,13 @@ import { describe, expect, it } from "vitest"
  * and comments may differ, so a fix on one side has to reach the other.
  */
 const SHARED = [
+  "build-faceted-options",
   "constants",
   "create-scroll-handler",
   "data-table",
   "data-table-features",
   "filter-functions",
+  "filter-rows",
   "flex-columns",
   "format",
   "measure-row-with-expansion",
@@ -25,12 +27,10 @@ const SHARED = [
 
 /** Still to be copied: a name moves up when its file arrives. */
 const TO_COME = [
-  "build-faceted-options",
   "filter-prompt",
   "filter-prompt-models",
   "filter-prompt-web-llm",
   "filter-prompt-web-llm.worker",
-  "filter-rows",
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",

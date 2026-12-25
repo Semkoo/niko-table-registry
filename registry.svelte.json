@@ -42,7 +42,10 @@
         "core/DataTableLoading.svelte",
         "core/DataTableLoadingMore.svelte",
         "core/DataTableSkeleton.svelte",
+        "filters/TableColumnFilterTrigger.svelte",
         "filters/TableColumnOptionsLabel.svelte",
+        "filters/TableFilterButton.svelte",
+        "lib/build-faceted-options.ts",
         "lib/autosize-column.ts",
         "lib/column-title.ts",
         "lib/constants.ts",
@@ -50,8 +53,11 @@
         "lib/data-table-features.ts",
         "lib/data-table.ts",
         "lib/filter-functions.ts",
-        "lib/flex-columns.ts",
+        "lib/filter-rows.ts",
+        "lib/focus-trigger.ts",
         "lib/format.ts",
+        "lib/matches-search.ts",
+        "lib/flex-columns.ts",
         "lib/grouped-rows.svelte.ts",
         "lib/row-click.ts",
         "lib/row-menu.svelte.ts",
@@ -63,6 +69,7 @@
         "lib/use-column-layout.svelte.ts",
         "lib/use-data-table.svelte.ts",
         "lib/use-empty-state.svelte.ts",
+        "lib/use-table-column.svelte.ts",
         "lib/use-flash-and-scroll.svelte.ts",
         "lib/use-header-min-widths.svelte.ts",
         "lib/use-keyboard-shortcuts.ts",
@@ -109,6 +116,100 @@
         "components/DataTableSortHint.svelte",
         "filters/TableColumnSortMenu.svelte",
         "filters/TableColumnSortOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "files": [
+        "components/DataTableSearchFilter.svelte",
+        "filters/TableSearchFilter.svelte"
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "files": [
+        "components/DataTableViewMenu.svelte",
+        "filters/TableViewMenu.svelte",
+        "filters/TableViewMenuItem.svelte"
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "files": [
+        "components/DataTableClearFilter.svelte",
+        "filters/TableClearFilter.svelte"
+      ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "files": [
+        "components/DataTableFacetedFilter.svelte",
+        "filters/TableFacetedFilter.svelte",
+        "filters/TableFacetedFilterContent.svelte",
+        "lib/faceted-options.ts",
+        "lib/use-table-faceted-filter.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "files": [
+        "components/DataTableColumnFacetedFilterMenu.svelte",
+        "components/DataTableColumnFacetedFilterOptions.svelte",
+        "components/DataTableColumnFilterTrigger.svelte",
+        "filters/TableColumnFacetedFilterMenu.svelte",
+        "filters/TableColumnFacetedFilterOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "files": [
+        "components/DataTableColumnHideMenu.svelte",
+        "components/DataTableColumnHideOptions.svelte",
+        "filters/TableColumnHideMenu.svelte",
+        "filters/TableColumnHideOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "files": ["components/DataTableSelectionBar.svelte"]
+    },
+    {
+      "name": "data-table-export-button",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "files": [
+        "components/DataTableExportButton.svelte",
+        "filters/TableExportButton.svelte",
+        "lib/export-csv.ts"
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "files": [
+        "components/DataTableAside.svelte",
+        "components/DataTableAsideClose.svelte",
+        "components/DataTableAsideContent.svelte",
+        "components/DataTableAsideDescription.svelte",
+        "components/DataTableAsideHeader.svelte",
+        "components/DataTableAsideTitle.svelte",
+        "components/DataTableAsideTrigger.svelte",
+        "lib/use-data-table-aside.svelte.ts"
       ]
     },
     {

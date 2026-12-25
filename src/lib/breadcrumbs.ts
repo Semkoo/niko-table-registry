@@ -1,5 +1,5 @@
 import type { StarlightRouteData } from "@astrojs/starlight/route-data"
-import { frameworkOf, type Framework } from "@/data/frameworks"
+import { frameworkOf, type Framework } from "@/data/framework-switch"
 import { pagePath } from "@/lib/page-path"
 
 type SidebarEntry = StarlightRouteData["sidebar"][number]

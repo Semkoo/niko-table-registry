@@ -1,9 +1,7 @@
-import { vueBlocks } from "./vue-blocks"
-
-/** The docs' three frameworks. The address decides which one a page is for. */
-const REACT_HOME = "/getting-started/introduction"
-const VUE_HOME = "/vue"
-const SVELTE_HOME = "/svelte"
+/** Which pages are about the same thing. `framework-switch.ts` reads the lists. */
+export const REACT_HOME = "/getting-started/introduction"
+export const VUE_HOME = "/vue"
+export const SVELTE_HOME = "/svelte"
 
 /** React page to the Vue page about the same thing. */
 export const vuePages: Record<string, string> = {
@@ -55,8 +53,14 @@ export const vuePages: Record<string, string> = {
 export const sveltePages: Record<string, string> = {
   [REACT_HOME]: SVELTE_HOME,
   "/getting-started/installation": "/svelte/installation",
+  "/niko-table/overview/components": "/svelte/components",
+  "/niko-table/overview/hooks": "/svelte/api",
   "/examples/simple-table": "/svelte/examples/simple-table",
   "/examples/basic-table": "/svelte/examples/basic-table",
+  "/examples/search-table": "/svelte/examples/search-table",
+  "/examples/row-selection-table": "/svelte/examples/row-selection-table",
+  "/examples/faceted-filter-table": "/svelte/examples/faceted-filter-table",
+  "/examples/aside-table": "/svelte/examples/aside-table",
   "/examples/row-expansion-table": "/svelte/examples/row-expansion-table",
   "/examples/tree-table": "/svelte/examples/tree-table",
   "/examples/grouping-table": "/svelte/examples/grouping-table",
@@ -66,39 +70,4 @@ export const sveltePages: Record<string, string> = {
   "/examples/virtualization-table": "/svelte/examples/virtualization-table",
   "/examples/infinite-scroll-virtualized-table":
     "/svelte/examples/infinite-scroll-virtualized-table",
-}
-
-/** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */
-const VUE_BLOCKS = "/vue/blocks"
-const vueTwins: Record<string, string> = {
-  ...vuePages,
-  "/blocks": VUE_BLOCKS,
-  ...Object.fromEntries(
-    vueBlocks.map(({ name }) => [`/blocks/${name}`, `${VUE_BLOCKS}/${name}`]),
-  ),
-}
-
-export type Framework = "react" | "vue" | "svelte"
-
-export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
-export const isSveltePage = (path: string) => /^\/svelte(\/|$)/.test(path)
-export const frameworkOf = (path: string): Framework =>
-  isVuePage(path) ? "vue" : isSveltePage(path) ? "svelte" : "react"
-
-/** Where the React | Vue | Svelte switch goes from a page. */
-export function counterpart(path: string): Record<Framework, string> {
-  const own = frameworkOf(path)
-  const maps = { vue: vueTwins, svelte: sveltePages }
-  const react =
-    own === "react"
-      ? path
-      : Object.keys(maps[own]).find(key => maps[own][key] === path)
-  // A block Vue does not have yet leads to the ones it has.
-  const vueHome = react?.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
-  return {
-    react: react ?? REACT_HOME,
-    vue: (react && vueTwins[react]) ?? vueHome,
-    svelte: (react && sveltePages[react]) ?? SVELTE_HOME,
-    [own]: path,
-  }
 }
