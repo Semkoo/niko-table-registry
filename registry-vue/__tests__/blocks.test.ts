@@ -148,6 +148,30 @@ it.each([
   create.mockRestore()
 })
 
+it.each([
+  ["backlog-table", ["Type", "Status"]],
+  ["customers-table", ["Plan", "Status"]],
+  ["inventory-grid", ["Category"]],
+  ["invoices-table", ["Status"]],
+  ["orders-table", ["Payment", "Fulfillment"]],
+  ["request-logs-table", ["Method", "Status class", "Region"]],
+  ["shipments-table", ["Status", "Carrier"]],
+  ["team-table", ["Role", "Status"]],
+  ["tickets-table", ["Priority", "Status", "Assignee"]],
+])("%s counts the rows of each choice in a filter", async (name, titles) => {
+  await mount(name)
+  const toolbar = [
+    ...document.querySelectorAll<HTMLElement>("button.border-dashed"),
+  ]
+  for (const title of titles) {
+    await userEvent.click(toolbar.find(b => b.textContent.trim() === title)!)
+    const options = await screen.findAllByRole("option")
+    for (const option of options) expect(option.textContent).toMatch(/\d+\s*$/)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull())
+  }
+})
+
 describe("customers-table", () => {
   it("counts what the search leaves", async () => {
     await mount("customers-table")

@@ -22,7 +22,11 @@ export const columns: DataTableColumns<GridRow> = [
     accessorFn: row => rawOf(row, "category"),
     header: "Category",
     size: 130,
-    meta: { label: "Category", options: categoryOptions },
+    meta: {
+      label: "Category",
+      options: categoryOptions,
+      mergeStrategy: "augment",
+    },
     enableGlobalFilter: false,
   },
   {

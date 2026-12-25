@@ -26,7 +26,7 @@ export const columns: DataTableColumns<Issue> = [
   {
     accessorKey: "type",
     size: 120,
-    meta: { label: "Type", options: typeOptions },
+    meta: { label: "Type", options: typeOptions, mergeStrategy: "augment" },
     enableSorting: false,
   },
   {
@@ -44,7 +44,7 @@ export const columns: DataTableColumns<Issue> = [
   {
     accessorKey: "status",
     size: 130,
-    meta: { label: "Status", options: statusOptions },
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
     enableSorting: false,
   },
   {
