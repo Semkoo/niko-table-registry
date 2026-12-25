@@ -1,0 +1,29 @@
+---
+title: "Niko Grid Config for Svelte"
+description: "The keyboard shortcuts of Niko Grid for Svelte: the list the help dialog shows, how to open it with a key, and which keys to show on a Mac."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+The list of keys that the grid shows people is in `config/grid-shortcuts.svelte.ts`. `DataGrid` handles the keys themselves, so a new line in the list does not add a key.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/grid/config`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/svelte/data-grid/introduction#keys">All keys ↗</DocsLink>
+</div>
+
+## The list of keys
+
+**`GRID_SHORTCUTS`** is the list of keys, and **`useIsMac()`** says in `current` which ones to show. From `config/grid-shortcuts.svelte`.
+
+[`DataGridShortcutsButton`](/svelte/data-grid/overview/components#datagridshortcutsbutton) shows the list in a dialog, and can open it with the `?` key too. `GridShortcutsList` shows it in a dialog of your own.
+
+## Related
+
+The words of the filters and how features turn on are part of the table: see the [Niko Table Config](/svelte/niko-table/overview/config).

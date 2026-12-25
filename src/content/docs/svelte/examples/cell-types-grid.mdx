@@ -1,0 +1,153 @@
+---
+title: Cell Types for Svelte
+description: "Text, number, currency, checkbox, date and list cells for an editable shadcn-svelte grid, and how to write a cell of your own. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+The kinds of cell that come with the grid. Use one per column, or write your own. The Svelte version is **experimental**.
+
+<SveltePreview demo="grid-cell-types" />
+
+<CollapsiblePreview>
+  <SveltePreview demo="grid-cell-types-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## Pick a cell
+
+| For          | Use                            | Good to know                                    |
+| ------------ | ------------------------------ | ----------------------------------------------- |
+| Text         | `GridTextCell`                 | Saves on Enter, Tab, or a click elsewhere.      |
+| Numbers      | `GridNumberCell`               | On the right. A phone shows its number keys.    |
+| Money        | `GridNumberCell` with `format` | Shows `$25.00`. Editing shows `25`.             |
+| Yes or no    | `GridCheckboxCell`             | Saves `"true"` or `"false"`. No editor to open. |
+| Dates        | `GridDateCell`                 | Saves `YYYY-MM-DD`.                             |
+| A short list | `GridSelectCell`               | No search box.                                  |
+| A long list  | `GridComboboxCell`             | With a search box.                              |
+
+```svelte
+{#snippet priceCell({ row })}
+  <DataGridCell row={row.original} columnId="price">
+    <GridNumberCell {resolveCell} format={raw => usd.format(Number(raw))} />
+  </DataGridCell>
+{/snippet}
+```
+
+## What a list saves
+
+A pick saves the option's label as `raw` and its value as `value`. The cell shows an option only when `value` is one of the list. So your `resolveCell` must do the same for pasted text and for your first rows:
+
+```ts
+const options = [
+  { label: "To do", value: "todo" },
+  { label: "Done", value: "done" },
+]
+
+function resolveStatus(raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  const option = options.find(o => o.label === text || o.value === text)
+  return option
+    ? { raw: option.label, value: option.value, status: "valid" }
+    : { raw, value: null, status: "invalid", error: "Not in the list" }
+}
+```
+
+## Say what is right
+
+Your `resolveCell` decides. A cell with `status: "invalid"` turns red and keeps its text, so people can fix it. `error` is the reason, in a tooltip:
+
+```ts
+function resolveCell(columnId: string, raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  if (columnId === "status") return resolveStatus(raw)
+  if (columnId === "price" && Number.isNaN(Number(text))) {
+    return { raw, value: null, status: "invalid", error: "Not a number" }
+  }
+  return { raw, value: text, status: "valid" }
+}
+```
+
+Give the same function to `DataGridClipboard`, so pasted text is checked too.
+
+## Write your own cell
+
+A cell is a small component. `useGridCell()` tells it everything about the cell it is in:
+
+```svelte title="StarsCell.svelte"
+<script lang="ts">
+  import GridCellDisplay from "#lib/components/niko-table/grid/cells/GridCellDisplay.svelte"
+  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import StarsEditor from "./StarsEditor.svelte"
+
+  const grid = useGridCell()
+</script>
+
+{#if grid.isEditing}
+  <StarsEditor />
+{:else}
+  <GridCellDisplay>{grid.cell.raw} of 5</GridCellDisplay>
+{/if}
+```
+
+```svelte title="StarsEditor.svelte"
+<script lang="ts">
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+
+  const grid = useGridCell()
+
+  function save(stars: string) {
+    grid.commit({ raw: stars, value: stars, status: "valid" })
+    grid.stopEditing()
+  }
+</script>
+
+<svelte:window onkeydown={event => event.key === "Escape" && grid.stopEditing()} />
+
+<div class="flex h-9 items-center">
+  {#each [1, 2, 3, 4, 5] as n (n)}
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      aria-label="{n} of 5"
+      onclick={() => save(String(n))}
+    >
+      {n}
+    </Button>
+  {/each}
+</div>
+```
+
+- **Read values off `grid`,** as in `grid.cell`. Do not take them out with `const { cell } = useGridCell()`: they would not change.
+- **Show `GridCellDisplay`** while nobody edits. It is light, and it handles focus, colours and the tooltip.
+- **Draw the editor only while `isEditing`.** A grid shows hundreds of cells and edits one.
+- **In the editor,** call `commit({ raw, value, status })` to save and `stopEditing()` to close.
+
+## Editors that open a popup
+
+A popover is somewhere else on the page. Put `data-grid-cell-editor` on it, so the grid knows a click in it is not a click elsewhere:
+
+```svelte
+<PopoverContent data-grid-cell-editor>…</PopoverContent>
+```
+
+This grid has a colour cell with its own popover:
+
+<SveltePreview demo="grid-portaled-cell" />
+
+## Next steps
+
+- [Check cells with Zod](/svelte/examples/validation-grid)
+- [Let people add columns](/svelte/examples/dynamic-columns-grid)
+- [Every prop of every cell](/svelte/data-grid/overview/components#cells)

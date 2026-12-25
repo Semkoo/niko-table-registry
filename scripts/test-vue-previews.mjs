@@ -141,7 +141,7 @@ const FEATURES = {
   "grid-basic": ["grid"],
   "grid-cell-types": ["grid-cells"],
   "grid-all-features": ["grid-all"],
-  "grid-dynamic-columns": ["grid-columns"],
+  "grid-dynamic-columns": ["grid-columns", "grid-columns-drag"],
   "grid-save": ["grid-save"],
   "grid-server-side-state": ["grid-server"],
   "grid-validation": ["grid-validation"],
@@ -181,6 +181,28 @@ export function fakeModel() {
 async function isLoaded(root) {
   await root.page().waitForTimeout(50)
   await expect(root.getByText(/^(Fetching|Executing)\.\.\.$/)).toHaveCount(0)
+}
+
+/** Scrolls to the end for the next page. Returns how many rows are loaded then. */
+async function loadNext(root, size) {
+  const loading = root.getByText("Loading more products")
+  const loaded = async () =>
+    Number(/Loaded (\d+) of/.exec(await root.innerText())?.[1])
+  await expect.poll(loaded, { timeout: WAIT }).toBeGreaterThan(0)
+  // A search before this makes the list short, and that can load a page too.
+  await expect(loading).toHaveCount(0)
+  const before = await loaded()
+  // Through the rows, as a person does: a jump from a list that was short a
+  // moment ago is no arrival at the end.
+  await root.locator("[data-slot=table-container]").evaluate(async el => {
+    el.scrollTo(0, 1)
+    await new Promise(done => setTimeout(done, 100))
+    el.scrollTo(0, el.scrollHeight)
+  })
+  await loading.waitFor({ timeout: WAIT })
+  await expect(loading).toHaveCount(0)
+  assert.equal(await loaded(), before + size)
+  return before + size
 }
 
 /** Every button that opens something. */
@@ -503,19 +525,11 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("load-more")) {
-    await root.getByText("Loaded 20 of 500").waitFor({ timeout: WAIT })
-    await box().evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
-    await expect(rows).toHaveCount(40)
+    await expect(rows).toHaveCount(await loadNext(root, 20))
   }
 
   if (features.includes("near-end")) {
-    const box = root.locator("[data-slot=table-container]")
-    await root.getByText("Loaded 100 of 5000").waitFor({ timeout: WAIT })
-    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 200 of 5000").waitFor({ timeout: WAIT })
+    await loadNext(root, 100)
     assert.ok((await rows.count()) < 60, "too many rows on the page")
   }
 
@@ -564,8 +578,8 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("resize")) await exerciseResize(page, root)
-  if (features.some(name => name.startsWith("grid")))
-    await exerciseGrid(page, root, features[0])
+  for (const name of features)
+    if (name.startsWith("grid")) await exerciseGrid(page, root, name)
 
   if (features.includes("row-drag")) {
     for (const demo of await page.locator(PREVIEWS).all()) {
@@ -654,7 +668,9 @@ async function exerciseGrid(page, root, feature) {
     expect(cell(row, column)).toContainText(text)
   /** Another demo on the page, opened if it is in a closed box. */
   const demo = async name => {
-    const box = page.locator(`[data-vue-preview=${name}]`)
+    const box = page.locator(
+      `[data-vue-preview=${name}], [data-svelte-preview=${name}]`,
+    )
     const details = page.locator("details", { has: box })
     if (await details.count()) await details.locator("summary").first().click()
     await box.scrollIntoViewIfNeeded()
@@ -810,6 +826,10 @@ async function exerciseGrid(page, root, feature) {
     await headers.last().getByRole("button").last().click()
     await page.getByRole("menuitem", { name: /^Delete/ }).click()
     await expect(headers).toHaveCount(count)
+  }
+
+  if (feature === "grid-columns-drag") {
+    const headers = root.locator("thead th")
     // The columns move with their names in the view menu.
     const names = () => headers.allInnerTexts()
     const before = await names()

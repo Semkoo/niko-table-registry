@@ -140,7 +140,7 @@ export const svelteFaq = [
   {
     question: "Is the Svelte version ready to use?",
     answer:
-      'It is experimental: it has the same table as the React version and passes its own tests, but its parts may still change, and Niko Grid is not in it yet. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
+      'It is experimental: it has the same table, grid and blocks as the React version and passes its own tests, but its parts may still change. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
   },
   {
     question: "Which component library does it use?",
@@ -165,7 +165,7 @@ export const svelteFaq = [
   {
     question: "Should I use Niko Table or Niko Grid?",
     answer:
-      'Use Niko Table when people read, filter and act on rows. Niko Grid is for people who type into cells like a spreadsheet, and it is not in the Svelte version yet. See <a href="/svelte/getting-started/table-or-grid">Table or Grid?</a>.',
+      'Use Niko Table when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/svelte/getting-started/table-or-grid">Table or Grid?</a>.',
   },
   {
     question: "Does it work with SvelteKit?",

@@ -378,6 +378,68 @@
       ]
     },
     {
+      "name": "data-table-grid",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "files": [
+        "grid/cells/GridCellButton.svelte",
+        "grid/cells/GridCellDisplay.svelte",
+        "grid/cells/GridCheckboxCell.svelte",
+        "grid/cells/GridComboboxCell.svelte",
+        "grid/cells/GridComboboxEditor.svelte",
+        "grid/cells/GridDateCell.svelte",
+        "grid/cells/GridDateEditor.svelte",
+        "grid/cells/GridEditorTrigger.svelte",
+        "grid/cells/GridMarchingAnts.svelte",
+        "grid/cells/GridNumberCell.svelte",
+        "grid/cells/GridSelectCell.svelte",
+        "grid/cells/GridTextCell.svelte",
+        "grid/cells/GridTextEditor.svelte",
+        "grid/cells/cell-styles.ts",
+        "grid/cells/grid-option.svelte.ts",
+        "grid/components/DataGridAddColumnButton.svelte",
+        "grid/components/DataGridAddRows.svelte",
+        "grid/components/DataGridClearAll.svelte",
+        "grid/components/DataGridClipboard.svelte",
+        "grid/components/DataGridCrossHighlight.svelte",
+        "grid/components/DataGridFillHandle.svelte",
+        "grid/components/DataGridMove.svelte",
+        "grid/components/DataGridPasteHint.svelte",
+        "grid/components/DataGridRedo.svelte",
+        "grid/components/DataGridRowReorder.svelte",
+        "grid/components/DataGridShortcutsButton.svelte",
+        "grid/components/DataGridStatusBar.svelte",
+        "grid/components/DataGridToolbar.svelte",
+        "grid/components/DataGridUndo.svelte",
+        "grid/components/GridColumnMenuOptions.svelte",
+        "grid/components/GridRowMenu.svelte",
+        "grid/components/GridShortcutsList.svelte",
+        "grid/config/grid-shortcuts.svelte.ts",
+        "grid/core/DataGrid.svelte",
+        "grid/core/DataGridCell.svelte",
+        "grid/core/DataGridColumns.svelte",
+        "grid/core/GridColumnRename.svelte",
+        "grid/lib/grid-clipboard.ts",
+        "grid/lib/use-data-grid-columns.ts",
+        "grid/lib/use-data-grid-context.ts",
+        "grid/lib/use-data-grid.svelte.ts",
+        "grid/lib/use-grid-cell.ts",
+        "grid/lib/use-grid-columns.svelte.ts",
+        "grid/lib/use-grid-drag.ts",
+        "grid/lib/use-grid-keyboard.ts",
+        "grid/lib/use-grid-navigation.ts",
+        "grid/lib/use-grid-scroll.svelte.ts",
+        "grid/lib/use-grid-selection.svelte.ts",
+        "grid/types/grid-cell.ts"
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "files": ["grid/lib/use-grid-changes.svelte.ts"]
+    },
+    {
       "name": "data-table-filter-prompt",
       "title": "Data Table Filter Prompt",
       "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
@@ -599,6 +661,22 @@
         "blocks/backlog-table/backlog-columns.ts",
         "blocks/backlog-table/backlog-data.ts",
         "blocks/backlog-table/backlog-format.ts"
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "title": "Inventory Grid for Svelte",
+      "description": "A stock sheet for shadcn-svelte: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "files": [
+        "blocks/inventory-grid/InventoryGrid.svelte",
+        "blocks/inventory-grid/InventorySummary.svelte",
+        "blocks/inventory-grid/InventorySaveBar.svelte",
+        "blocks/inventory-grid/row-actions/DeleteProductItem.svelte",
+        "blocks/inventory-grid/row-actions/DuplicateProductItem.svelte",
+        "blocks/inventory-grid/inventory-columns.ts",
+        "blocks/inventory-grid/save-products.ts",
+        "blocks/inventory-grid/inventory-data.ts",
+        "blocks/inventory-grid/inventory-format.ts"
       ]
     }
   ]

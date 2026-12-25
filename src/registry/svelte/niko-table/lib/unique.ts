@@ -4,7 +4,10 @@
  */
 
 /** The items with a key that no earlier one has. */
-export function uniqueBy<T>(items: T[], keyOf: (item: T) => unknown): T[] {
+export function uniqueBy<T>(
+  items: readonly T[],
+  keyOf: (item: T) => unknown,
+): T[] {
   const seen = new Set<unknown>()
   return items.filter(item => {
     const key = keyOf(item)

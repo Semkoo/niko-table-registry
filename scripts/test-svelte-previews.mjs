@@ -142,6 +142,13 @@ const FEATURES = {
     "sql",
     "url",
   ],
+  "grid-basic": ["grid"],
+  "grid-cell-types": ["grid-cells"],
+  "grid-all-features": ["grid-all"],
+  "grid-dynamic-columns": ["grid-columns", "grid-columns-drag"],
+  "grid-save": ["grid-save"],
+  "grid-server-side-state": ["grid-server"],
+  "grid-validation": ["grid-validation"],
   "row-dnd": ["row-drag"],
   "column-dnd": ["search", "column-drag"],
 }
@@ -155,6 +162,7 @@ const LOADS_ROWS = new Set([
   "/svelte/examples/server-side-url-table",
   "/svelte/examples/drizzle-orm",
   "/svelte/examples/drizzle-orm-url",
+  "/svelte/examples/server-side-grid",
 ])
 
 /** Words that only this framework's table, or its runtime, has in its code. */
@@ -259,7 +267,7 @@ async function visit(browser, url, path, viewport, script) {
         const demo = await preview.getAttribute("data-svelte-preview")
         const sent = rowsIn(html.split("data-svelte-preview=")[i + 1])
         // The first of very many: how many are in view, only the browser knows.
-        if (demo.startsWith("virtuali"))
+        if (/virtuali|grid-all-features/.test(demo))
           assert.ok(sent > 5 && sent < 60, `${sent} rows in the HTML`)
         else
           assert.equal(
@@ -410,7 +418,7 @@ async function visitSwitch(browser, url, path, viewport) {
   }
 }
 
-/** A page with no preview: it fits a phone, and logs nothing. */
+/** A page with nothing new to try: it fits a phone, and logs nothing. */
 async function checkTextPage(browser, url, path) {
   const page = await browser.newPage({ viewport: PHONE })
   const errors = watch(page)
@@ -558,15 +566,16 @@ async function main() {
         `header of ${path}`,
         () => checkHeader(browser, server.url, path),
       ]),
-      [
-        "/svelte/getting-started/installation at 390px",
-        () =>
-          checkTextPage(
-            browser,
-            server.url,
-            "/svelte/getting-started/installation",
-          ),
-      ],
+      ...[
+        "/svelte/getting-started/installation",
+        "/svelte/data-grid/introduction",
+        "/svelte/data-grid/api",
+        "/svelte/data-grid/overview/components",
+        "/svelte/data-grid/overview/functions",
+      ].map(path => [
+        `${path} at 390px`,
+        () => checkTextPage(browser, server.url, path),
+      ]),
       [
         "opt-in of /svelte/examples/filter-prompt-table",
         () =>

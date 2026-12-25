@@ -17,7 +17,13 @@ import {
   it,
   vi,
 } from "vitest"
+import { saveProducts } from "../../src/registry/svelte/blocks/inventory-grid/save-products"
 import { startServer } from "./server"
+
+vi.mock(
+  import("../../src/registry/svelte/blocks/inventory-grid/save-products"),
+  { spy: true },
+)
 
 const pages = import.meta.glob<Component>(
   "../../src/registry/svelte/blocks/*/*{Table,Grid}.svelte",
@@ -113,6 +119,8 @@ it.each(Object.keys(plain))("%s holds what React's does", path => {
   for (const [name, value] of Object.entries(theirs)) {
     // React's shuffles with `sort`, so each browser version gets other people.
     if (name === "members" || name === "issues") continue
+    // One number says it here: `countInvalid`.
+    if (name === "hasInvalidCell") continue
     if (typeof value === "function")
       expect(mine[name], name).toBeTypeOf("function")
     else expect(mine[name], name).toEqual(value)
@@ -147,6 +155,7 @@ it.each([
 
 it.each([
   ["backlog-table", ["Type", "Status"]],
+  ["inventory-grid", ["Category"]],
   ["customers-table", ["Plan", "Status"]],
   ["invoices-table", ["Status"]],
   ["orders-table", ["Payment", "Fulfillment"]],
@@ -680,5 +689,95 @@ describe("backlog-table", () => {
     expect(rows()[0]!.getAttribute("role")).toBeNull()
     await search("")
     expect(handles(/drag to reorder/i)).toHaveLength(18)
+  })
+})
+
+describe("inventory-grid", () => {
+  const stat = (label: string) =>
+    screen.getAllByText(label).find(el => el.nextElementSibling)!
+      .nextElementSibling!.textContent
+  const cell = (column: string, row = 0) =>
+    rows()[row]!.querySelector<HTMLElement>(`[data-cell-column="${column}"]`)!
+  async function edit(column: string, value: string, row = 0) {
+    await fireEvent.dblClick(cell(column, row))
+    const input = cell(column, row).querySelector("input")!
+    await fireEvent.input(input, { target: { value } })
+    await fireEvent.keyDown(input, { key: "Enter" })
+    await settle()
+  }
+  const unsaved = () => screen.queryByText(/^\d+ unsaved change/)?.textContent
+  const saved = () =>
+    waitFor(() => expect(screen.getByText(/^Saved/)).toBeTruthy(), {
+      timeout: 3_000,
+    })
+
+  it("follows each edit with the totals, and takes them all back", async () => {
+    await mount("inventory-grid")
+    expect([stat("Products"), stat("Low stock")]).toEqual(["60", "9"])
+    const value = stat("Inventory value")
+    expect(unsaved()).toBeUndefined()
+
+    await edit("stock", "0")
+    expect(stat("Low stock")).toBe("10")
+    expect(stat("Inventory value")).not.toBe(value)
+    expect(cell("stock").textContent).toContain("Low stock")
+    expect(unsaved()).toContain("1 unsaved change")
+    await click("Discard")
+    expect(unsaved()).toBeUndefined()
+    expect(stat("Inventory value")).toBe(value)
+  })
+
+  it("adds, duplicates and deletes products", async () => {
+    await mount("inventory-grid")
+    const id = rows()[0]!.dataset.rowId!
+    await pick(rows()[0]!, "Duplicate")
+    expect(rows()[1]!.dataset.rowId).toBe("NEW-001")
+    expect(cell("name", 1).textContent).toMatch(/\(copy\)/)
+    await pick(rows()[0]!, "Delete product")
+    expect(rows()[0]!.dataset.rowId).toBe("NEW-001")
+    expect(unsaved()).toContain("2 unsaved changes")
+    await click("Discard")
+    expect(rows()[0]!.dataset.rowId).toBe(id)
+
+    // Without a name and a price it cannot be saved yet.
+    await click("Add product")
+    expect(stat("Products")).toBe("61")
+    expect(screen.getByText("Fix 2 invalid cells to save")).toBeTruthy()
+    expect(button("Save").hasAttribute("disabled")).toBe(true)
+  })
+
+  it("has a SKU nobody can type in", async () => {
+    await mount("inventory-grid")
+    expect(cell("sku")).toBeNull()
+  })
+
+  it("saves only what is right, and keeps an edit made meanwhile", async () => {
+    await mount("inventory-grid")
+    await edit("price", "0")
+    expect(screen.getByText("Fix 1 invalid cell to save")).toBeTruthy()
+    await edit("price", "12.5")
+    await click("Save")
+    expect(screen.getByText("Saving 1 change…")).toBeTruthy()
+    await edit("price", "9.99", 1)
+    await saved()
+    expect(unsaved()).toContain("1 unsaved change")
+
+    // Back to what was saved: neither the first price nor the last one.
+    await edit("price", "11")
+    await click("Discard")
+    expect(cell("price").textContent).toContain("$12.50")
+    expect(unsaved()).toBeUndefined()
+  })
+
+  it("keeps the changes when the save fails", async () => {
+    vi.mocked(saveProducts).mockRejectedValueOnce(new Error("offline"))
+    await mount("inventory-grid")
+    await edit("price", "12.5")
+    await click("Save")
+    expect(screen.getByText(/^Save failed/)).toBeTruthy()
+    expect(unsaved()).toContain("1 unsaved change")
+    await click("Save")
+    await saved()
+    expect(unsaved()).toBeUndefined()
   })
 })

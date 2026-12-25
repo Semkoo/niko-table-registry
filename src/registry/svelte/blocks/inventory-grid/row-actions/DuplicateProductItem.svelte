@@ -1,0 +1,20 @@
+<script lang="ts">
+  import Copy from "@lucide/svelte/icons/copy"
+  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
+  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+
+  let { onSelect }: { onSelect?: (product: GridRow) => void } = $props()
+
+  const product = useDataTableRow<GridRow>()
+  const { grid } = useDataGridContext()
+</script>
+
+<RowMenuItem
+  disabled={grid.rows.length >= grid.maxRows}
+  onSelect={() => onSelect?.(product.current)}
+>
+  <Copy class="size-4" />
+  Duplicate
+</RowMenuItem>

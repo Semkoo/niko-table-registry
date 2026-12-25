@@ -1,7 +1,7 @@
 /**
- * What Vue has that Svelte does not: `NOT_YET` for install items, and
- * `svelteNotYet` for docs pages. A name that Svelte has by now fails, so the
- * lists only shrink.
+ * Svelte has the install items and the docs pages that Vue has, but for the
+ * pages in `svelteNotYet`. One that is there by now fails, so that list only
+ * shrinks.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -14,17 +14,10 @@ const itemsOf = (file: string): string[] =>
     (item: { name: string }) => item.name,
   )
 
-const NOT_YET = {
-  items: ["data-table-grid", "data-table-grid-changes", "inventory-grid"],
-}
-
 it("has every install item Vue has, and no other", () => {
   const vue = itemsOf("registry.vue.json")
   const svelte = itemsOf("registry.svelte.json")
-  expect(vue.filter(name => !svelte.includes(name)).sort()).toEqual(
-    NOT_YET.items,
-  )
-  expect(svelte.filter(name => !vue.includes(name))).toEqual([])
+  expect(svelte.sort()).toEqual(vue.sort())
 })
 
 it("has every page Vue has", () => {
