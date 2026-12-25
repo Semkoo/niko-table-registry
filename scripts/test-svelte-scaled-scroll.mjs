@@ -62,6 +62,59 @@ async function checkFocus(browser, url) {
   return []
 }
 
+const activeLabel = page =>
+  page.evaluate(() => document.activeElement?.ariaLabel ?? "nothing")
+
+/** Tab goes on from the button with the focus, also when its row is far away. */
+async function checkTab(browser, name, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  const failures = []
+  const box = page.locator("[data-slot=table-container]")
+  await page.getByRole("button", { name: "Select row 3", exact: true }).focus()
+  // Safari goes to buttons with Option.
+  const tab = name === "webkit" ? "Alt+Tab" : "Tab"
+  for (const [keys, label] of [
+    [tab, "Open row 3"],
+    [`Shift+${tab}`, "Select row 3"],
+  ]) {
+    await box.evaluate(el => (el.scrollTop = 3000))
+    await page.waitForTimeout(300)
+    await page.keyboard.press(keys)
+    await page.waitForTimeout(300)
+    const now = await activeLabel(page)
+    if (now !== label) failures.push(`${keys}: at ${now}, not at ${label}`)
+  }
+  await page.close()
+  return failures
+}
+
+/** With all rows in view, End scrolls the page, as it does without a table. */
+async function checkFew(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  const failures = []
+  const button = page.getByRole("button", { name: "Select row 2", exact: true })
+  const box = page.locator("[data-slot=table-container]")
+  for (const [what, target] of Object.entries({ button, box })) {
+    await target.focus()
+    for (const [key, isThere] of [
+      ["End", top => top > 500],
+      ["Home", top => top === 0],
+    ]) {
+      await page.keyboard.press(key)
+      await expect
+        .poll(async () => isThere(await page.evaluate(() => scrollY)), {
+          timeout: 3000,
+        })
+        .toBe(true)
+        .catch(() => failures.push(`${key} from the ${what}: the page stays`))
+    }
+  }
+  await page.close()
+  return failures
+}
+
 async function check(browser, url) {
   const failures = []
   const errors = []
@@ -200,13 +253,23 @@ try {
     names.map(async name => {
       const browser = await playwright[name].launch()
       try {
-        for (const query of ["", "?measured", "?small"]) {
-          const failures = [
-            ...(query === "?small" ? [] : await check(browser, url + query)),
-            ...(await checkFocus(browser, url + query)),
-          ]
+        const focus = async query => [
+          ...(await checkFocus(browser, url + query)),
+          ...(await checkTab(browser, name, url + query)),
+        ]
+        const all = async query => [
+          ...(await check(browser, url + query)),
+          ...(await focus(query)),
+        ]
+        for (const [what, run] of [
+          ["fixed", () => all("")],
+          ["measured", () => all("?measured")],
+          ["1,000", () => focus("?small")],
+          ["3", () => checkFew(browser, url + "?few")],
+        ]) {
+          const failures = await run()
           console.log(
-            `${failures.length ? "FAIL" : "pass"}  ${name}, ${{ "": "fixed", "?measured": "measured", "?small": "1,000" }[query]} rows`,
+            `${failures.length ? "FAIL" : "pass"}  ${name}, ${what} rows`,
           )
           for (const failure of failures) console.log(`  - ${failure}`)
           failed ||= failures.length > 0

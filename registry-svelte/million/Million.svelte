@@ -2,7 +2,8 @@
   /**
    * 1,000,000 rows, far taller than a browser lets an element be: the page of
    * `scripts/test-svelte-scaled-scroll.mjs`. `?measured` measures the rows,
-   * from a wrong estimate. `?small` has 1,000 of them.
+   * from a wrong estimate. `?small` has 1,000 of them. `?few` has 3, on a page
+   * that is taller than the window.
    */
   import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
@@ -18,14 +19,15 @@
 
   const search = new URLSearchParams(location.search)
   const isMeasured = search.has("measured")
-  const count = search.has("small") ? 1000 : 1_000_000
+  const isFew = search.has("few")
+  const count = isFew ? 3 : search.has("small") ? 1000 : 1_000_000
   const data = Array.from({ length: count }, (_, i): Person => ({
     id: i + 1,
     name: `Person ${i + 1}`,
     age: 20 + ((i * 7) % 50),
   }))
   const columns: DataTableColumns<Person> = [
-    { id: "select", size: 60 },
+    { id: "select", size: 120 },
     { accessorKey: "name" },
     { accessorKey: "age" },
   ]
@@ -42,6 +44,15 @@
       onclick={() => row.toggleSelected()}
     >
       {row.getIsSelected() ? "on" : "off"}
+    </Button>
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      aria-label={`Open row ${row.original.id}`}
+      onclick={() => row.toggleExpanded()}
+    >
+      open
     </Button>
   {/snippet}
   {#snippet expandedRow({ row })}
@@ -61,3 +72,4 @@
     </DataTableVirtualizedBody>
   </DataTable>
 </DataTableRoot>
+{#if isFew}<div class="h-[2000px]"></div>{/if}
