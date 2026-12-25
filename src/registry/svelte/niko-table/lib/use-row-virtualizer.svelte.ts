@@ -41,6 +41,10 @@ export interface RowWindow {
   lastInView: number
 }
 
+/** The header is above the rows in the same box, so they all end lower. */
+const headerHeight = (box: HTMLElement | null) =>
+  box?.querySelector("thead")?.getBoundingClientRect().height ?? 0
+
 /**
  * Which rows are in view.
  *
@@ -101,6 +105,7 @@ export function useRowVirtualizer(
           : [...indexes, keep].sort((a, b) => a - b)
       },
       measureElement: isFixedHeight ? undefined : measureRowWithExpansion,
+      scrollPaddingEnd: headerHeight(box()),
       getScrollElement: () => element,
     }
   }
@@ -292,7 +297,7 @@ export function useRowVirtualizer(
     const target = {
       start: item.start,
       center: item.start + (item.size - clientHeight) / 2,
-      end: item.end - clientHeight,
+      end: item.end + headerHeight(element) - clientHeight,
     }[side]
     anchorAt(
       element,

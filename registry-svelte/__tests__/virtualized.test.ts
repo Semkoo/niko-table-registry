@@ -15,10 +15,12 @@ const VIEW = 400
 // is as tall as its spacers and rows.
 let boxHeight = VIEW
 let openHeight = ROW
+let headerHeight = 0
 type Observer = { targets: Set<Element>; notify: () => void }
 const observers = new Set<Observer>()
 const heightOf = (element: Element): number => {
   const spacer = element.querySelector<HTMLElement>("td[style*='height']")
+  if (element.tagName === "THEAD") return headerHeight
   if (element.tagName === "TR") {
     if (spacer) return parseFloat(spacer.style.height)
     return element.matches("[data-slot=datatable-expanded-row]")
@@ -35,6 +37,7 @@ const tops = new WeakMap<Element, number>()
 beforeEach(() => {
   boxHeight = VIEW
   openHeight = ROW
+  headerHeight = 0
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
     function (this: HTMLElement) {
       return this.dataset.slot === "table-container" ? boxHeight : 0
@@ -42,7 +45,7 @@ beforeEach(() => {
   )
   vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(
     function (this: Element) {
-      return Math.max(heightOf(this), boxHeight)
+      return Math.max(headerHeight + heightOf(this), boxHeight)
     },
   )
   vi.spyOn(Element.prototype, "scrollTop", "get").mockImplementation(function (
@@ -64,7 +67,8 @@ beforeEach(() => {
   }
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
-      const height = this.tagName === "TR" ? heightOf(this) : 0
+      const isRow = ["TR", "THEAD"].includes(this.tagName)
+      const height = isRow ? heightOf(this) : 0
       return { height, width: 0 } as DOMRect
     },
   )
@@ -148,6 +152,16 @@ function firstInView(box: HTMLElement) {
     y += heightOf(row)
   }
   return undefined
+}
+
+/** How far below the box a row ends, past the header that takes room above it. */
+function outOfView(box: HTMLElement, id: string) {
+  let end = headerHeight - box.scrollTop
+  for (const row of box.querySelectorAll<HTMLElement>("tbody tr")) {
+    end += heightOf(row)
+    if (row.dataset.rowId === id) return end - VIEW
+  }
+  return Infinity
 }
 
 describe("DataTableVirtualizedBody", () => {
@@ -317,6 +331,14 @@ describe("DataTableVirtualizedBody", () => {
     expect(
       document.querySelectorAll("tr[data-row-id=p20] [data-flash]"),
     ).toHaveLength(2)
+  })
+
+  it("shows all of a row further down, for the header takes room too", async () => {
+    headerHeight = 48
+    const { box } = await mount({ data: people(1000) })
+    captured.context.scrollRowIntoView(700)
+    await tick()
+    expect(outOfView(box, "p700")).toBe(0)
   })
 
   it("redraws one row when it is selected", async () => {
@@ -530,12 +552,15 @@ describe("a list taller than the browser allows", () => {
   })
 
   it("scrolls to any row", async () => {
-    const { ids } = await mount({ ...million, data })
+    headerHeight = 48
+    const { box, ids } = await mount({ ...million, data })
     for (const index of [COUNT - 1, 400_000, 12, 700_123]) {
       captured.context.scrollRowIntoView(index)
       await tick()
       await tick()
       expect(ids()).toContain(`p${index}`)
+      // (jsdom rounds a long height to six digits.)
+      expect(outOfView(box, `p${index}`)).toBeLessThanOrEqual(10)
     }
   })
 

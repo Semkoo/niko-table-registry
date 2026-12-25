@@ -101,6 +101,13 @@ async function check(browser, url) {
       .getByRole("button", { name: `Go to ${row}`, exact: true })
       .click()
     await shows(`go to ${row}`, rows => rows.includes(row))
+    const button = page.getByRole("button", {
+      name: `Select row ${row}`,
+      exact: true,
+    })
+    await expect(button)
+      .toBeInViewport({ ratio: 0.95, timeout: 5000 })
+      .catch(() => failures.push(`go to ${row}: not all of the row is in view`))
   }
 
   try {
