@@ -36,8 +36,23 @@ const grid = useDataGrid<GridRow>({
 
 **Your own rows** have the last word. Change them in `onRowsChange`, for a total for example, and the grid shows what you made of them. Leave them as they were, and the edit is taken back.
 
+Set your rows at once, and save after. If you wait for the server first, the edit jumps back until it answers, and the next edit starts from the old rows.
+
+```ts
+let rows = $state.raw(initialRows)
+const grid = useDataGrid<GridRow>({
+  columnIds: ["name", "email"],
+  createEmptyRow: id => ({ id }),
+  rows: () => rows,
+  onRowsChange: next => {
+    rows = next
+    void saveRows(next)
+  },
+})
+```
+
 - `let rows = $state([…])` works, also with `rows.push(row)`. For thousands of rows, use `$state.raw` and set a new array: an edit in 10,000 rows takes about 1 ms with it, and 50 to 150 ms with `$state`.
-- To show another record, put the grid in `{#key record.id}`. What someone is still typing then does not end up in the new record.
+- To show another record, put the component that calls `useDataGrid` in `{#key record.id}`. What someone is still typing then does not end up in the new record. A `{#key}` around only `<DataGrid>` is not enough.
 
 What you get (`DataGridState`). Read the values where you use them. Do not take them out: `grid.rows`, not `const { rows } = grid`.
 
@@ -59,7 +74,7 @@ What you get (`DataGridState`). Read the values where you use them. Do not take 
 | `startEditing(cell)`, `stopEditing()`    | Open or close an editor.                                                                                           |
 | `setCell(rowId, columnId, cell)`         | Change one cell.                                                                                                   |
 | `updateRows(rows => rows, { history })`  | Change many rows as one undo step. `history: false` makes it none, for checks and rows from a server.              |
-| `addRows(count)`                         | Add empty rows at the end. Returns them.                                                                           |
+| `addRows(count)`                         | Add empty rows at the end. Returns those your page kept.                                                           |
 | `insertRows(rowId, "above", count)`      | Add empty rows next to one.                                                                                        |
 | `removeRow(rowId)`, `removeRows(rowIds)` | Remove rows. The last one left turns blank.                                                                        |
 | `clearAll()`                             | Remove every row and start with blank ones. With `useGridChanges`, the next save then deletes them on your server. |

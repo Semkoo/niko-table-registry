@@ -30,6 +30,11 @@
 
   const resolved = () => resolveCell(grid.columnId, text)
 
+  // As it is on screen: the page can have set other rows since.
+  let row = untrack(() => grid.row)
+  $effect.pre(() => void (row = grid.row))
+  const isCurrent = () => context.grid.rows.some(now => now === row)
+
   /** Saves once. An unchanged text is no edit, and no undo step. */
   function save() {
     if (isDone) return
@@ -38,22 +43,26 @@
     grid.stopEditing()
   }
 
+  /** The focus moves on: code that runs next can count on the text. */
+  function leave() {
+    if (isCurrent()) save()
+    else saveLater()
+  }
+
   /**
    * Saves after what is going on now. While Svelte removes this input, state
-   * still reads as it was: a save then would put the old rows back. Chromium
-   * also sends a `blur` for an input that is being removed.
+   * still reads as it was: a save then would put the old rows back.
    */
   function saveLater() {
     if (isDone) return
     isDone = true
-    const { rowId, columnId, row } = grid
+    const { rowId, columnId } = grid
     const next = text === before ? undefined : resolved()
     const { root, grid: state } = context
     queueMicrotask(() => {
       // Gone with its grid: the rows may be those of another record by now.
-      const isSameRecord =
-        root?.isConnected || state.rows.some(now => now === row)
-      if (next && isSameRecord) state.setCell(rowId, columnId, next)
+      if (next && (root?.isConnected || isCurrent()))
+        state.setCell(rowId, columnId, next)
       const open = state.editingCell
       if (open?.rowId === rowId && open.columnId === columnId) {
         state.stopEditing()
@@ -64,6 +73,14 @@
   let input = $state<HTMLInputElement | null>(null)
   onMount(() => {
     input?.focus({ preventScroll: true })
+    // Chromium also sends a `blur` for an input that is being removed, which
+    // looks the same as one from code. But a removal does not call this.
+    if (input) {
+      input.blur = function () {
+        leave()
+        HTMLElement.prototype.blur.call(this)
+      }
+    }
     // Closed from outside: another cell became active, or the row scrolled away.
     return saveLater
   })
@@ -116,6 +133,6 @@
     }),
     align === "right" && "text-right",
   )}
-  onblur={saveLater}
+  onblur={event => (event.relatedTarget ? leave() : saveLater())}
   onkeydown={handleKeydown}
 />

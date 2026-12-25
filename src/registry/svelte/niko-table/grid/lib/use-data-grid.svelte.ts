@@ -376,6 +376,9 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     return latest
   }
 
+  // On its own: a page that sets a new list of the same rows is no commit.
+  const lastCommit = $derived(read().lastCommit)
+
   let focusedCell = $state.raw<CellPosition | null>(null)
   let editingCell = $state.raw<CellPosition | null>(null)
   let selectionAnchor = $state.raw<CellPosition | null>(null)
@@ -390,9 +393,13 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
       given = page.write(next.rows, onRowsChange)
       // The page may have made something else of them, or left its own.
       if (given && !isSameRowList(next.rows, given)) {
-        latest = isSameRowList(before.rows, given)
-          ? before
-          : takeOver(next, given)
+        if (isSameRowList(before.rows, given)) {
+          // As if nothing happened. An effect that checks the rows after each
+          // edit would else run again, and be refused again, without end.
+          latest = before
+          return
+        }
+        latest = takeOver(next, given)
       }
     }
     version++
@@ -402,16 +409,13 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     if (kind === "bulk" || kind === "reset") releaseGoneRows()
   }
 
-  const releaseGoneRows = () => {
-    const { rows } = untrack(read)
-    releaseRows(id => !rows.some(row => row.id === id))
-  }
-
   /** Rows that are gone cannot stay active, selected or open. */
-  function releaseRows(isGone: (rowId: string) => boolean) {
-    if (focusedCell && isGone(focusedCell.rowId)) focusedCell = null
-    if (selectionAnchor && isGone(selectionAnchor.rowId)) selectionAnchor = null
-    if (editingCell && isGone(editingCell.rowId)) closeEditor()
+  function releaseGoneRows() {
+    const ids = new Set(untrack(read).rows.map(row => row.id))
+    if (focusedCell && !ids.has(focusedCell.rowId)) focusedCell = null
+    if (selectionAnchor && !ids.has(selectionAnchor.rowId))
+      selectionAnchor = null
+    if (editingCell && !ids.has(editingCell.rowId)) closeEditor()
   }
 
   function closeEditor() {
@@ -456,7 +460,9 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
         { kind: "add", ids: created.map(row => row.id) },
       ),
     )
-    return created
+    // Not those that the page refused.
+    const ids = new Set(read().rows.map(row => row.id))
+    return created.filter(row => ids.has(row.id))
   }
 
   function removeRows(rowIds: Iterable<string>) {
@@ -472,7 +478,7 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
         { kind: "remove", ids: [...ids] },
       ),
     )
-    releaseRows(id => ids.has(id))
+    releaseGoneRows()
   }
 
   /** So an effect that changes the grid does not run again for what that read. */
@@ -486,7 +492,7 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
       return read().rows
     },
     get lastCommit() {
-      return read().lastCommit
+      return isGone ? latest.lastCommit : lastCommit
     },
     get canUndo() {
       return read().past.length > 0

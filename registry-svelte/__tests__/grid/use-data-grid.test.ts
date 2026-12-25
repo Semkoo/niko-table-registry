@@ -189,8 +189,8 @@ describe("a change that is no undo step", () => {
       return grid.lastCommit?.seq
     })
     grid.setCell("r1", "a", cell("x"))
-    // The check of the first rows is a change too, and the look after it none.
-    expect(seen()).toEqual([1, 1, 2])
+    // The check of the first rows is a change too.
+    expect(seen()).toEqual([1, 2])
     grid.undo()
     expect(raws(grid)).toEqual(["r1=1"])
   })

@@ -2,13 +2,22 @@ import { fireEvent, render } from "@testing-library/svelte"
 import { flushSync, tick } from "svelte"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { useGridChanges } from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+import type { DataGridState } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
 import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
+import GridChecked from "../fixtures/GridChecked.svelte"
 import GridOfPage from "../fixtures/GridOfPage.svelte"
 import GridPerRecord from "../fixtures/GridPerRecord.svelte"
 import { box, rawBox } from "../state.svelte"
 import { gridRows, mountGrid, rawOf, resolveCell, type } from "./grid-helpers"
 
-afterEach(() => void vi.restoreAllMocks())
+const outside = document.createElement("button")
+beforeEach(() => document.body.append(outside))
+afterEach(() => {
+  outside.remove()
+  vi.restoreAllMocks()
+})
+
+type PageGrid = DataGridState<GridRow>
 
 const raws = (rows: GridRow[], id = "a") =>
   rows.map(row => `${row.id}=${rawOf(row, id) ?? ""}`)
@@ -46,7 +55,9 @@ function blurOnRemoval() {
     this: Element,
   ) {
     const active = document.activeElement
-    if (active instanceof HTMLElement && this.contains(active)) active.blur()
+    if (active instanceof HTMLElement && this.contains(active))
+      // Not `active.blur()`: a removal does not go through the method.
+      HTMLElement.prototype.blur.call(active)
     remove.call(this)
   })
 }
@@ -113,6 +124,18 @@ describe.each([
       expect(container.textContent).not.toContain("typed")
     })
 
+    it("leaves another record alone that starts from the same rows", async () => {
+      const blank = [{ id: "r0" }]
+      const page = hold({ id: "A", rows: blank })
+      const { container } = render(GridPerRecord, { page })
+      const cell = container.querySelector<HTMLElement>("[data-cell='r0:a']")!
+      await fireEvent.dblClick(cell)
+      await type(cell.querySelector("input")!, "typed")
+      page.value = { id: "B", rows: blank }
+      await settled()
+      expect(raws(page.value.rows)).toEqual(["r0="])
+    })
+
     it("saves what was typed when the grid goes", async () => {
       const rows = hold<GridRow[]>(gridRows(2))
       const { typeIn, unmount } = mountPage(rows)
@@ -153,6 +176,75 @@ describe.each(HOLDERS)("rows in %s", (_, hold) => {
     await press("Enter")
     expect(text("r0:a")).toBe("a0")
     expect(grid.canUndo).toBe(false)
+  })
+
+  it.each([
+    ["added row", (grid: PageGrid) => grid.addRows(1)],
+    ["inserted row", (grid: PageGrid) => grid.insertRows("r0", "below", 1)],
+    ["removed row", (grid: PageGrid) => grid.removeRow("r1")],
+    ["cleared grid", (grid: PageGrid) => grid.clearAll()],
+    ["undo", (grid: PageGrid) => grid.undo()],
+  ])("leaves nothing of a refused %s", async (_, change) => {
+    const rows = hold<GridRow[]>(gridRows(2))
+    let isOpen = true
+    const { grid, click } = mountPage(rows, next => {
+      if (isOpen) rows.value = next
+    })
+    grid.setCell("r0", "a", resolveCell("a", "x"))
+    await click("r1:a")
+    isOpen = false
+    const before = [...grid.rows]
+    const { lastCommit, focusedCell } = grid
+    expect(change(grid) ?? []).toEqual([])
+    await settled()
+    expect(grid.rows).toEqual(before)
+    expect(grid.lastCommit).toBe(lastCommit)
+    expect(grid.focusedCell).toEqual(focusedCell)
+    expect(grid.selectionAnchor).toEqual(focusedCell)
+    expect([grid.canUndo, grid.canRedo]).toEqual([true, false])
+  })
+
+  it.each([
+    ["does nothing", 0, () => {}],
+    [
+      "sets a new list of its old rows",
+      0,
+      (rows: { value: GridRow[] }) => (rows.value = [...rows.value]),
+    ],
+    [
+      "sets the rows later",
+      1,
+      (rows: { value: GridRow[] }, next: GridRow[]) =>
+        void setTimeout(() => (rows.value = next), 5),
+    ],
+  ])(
+    "lets an effect check the rows when the page %s",
+    async (_, ends, onRowsChange) => {
+      const rows = hold<GridRow[]>(gridRows(2))
+      const onCheck = vi.fn<(grid: PageGrid) => void>()
+      const { container } = render(GridChecked, {
+        rows,
+        onRowsChange: next => onRowsChange(rows, next),
+        onCheck,
+      })
+      flushSync()
+      await new Promise(done => setTimeout(done, 30))
+      flushSync()
+      expect(onCheck).toHaveBeenCalledTimes(1 + ends)
+      expect(container.textContent).toBe(ends ? "checked,checked" : "b0,b1")
+    },
+  )
+
+  it.each([
+    ["blur()", (input: HTMLInputElement) => input.blur()],
+    ["the focus on a button", () => outside.focus()],
+  ])("has the text right after %s", async (_, leave) => {
+    const rows = hold<GridRow[]>(gridRows(2))
+    const { grid, typeIn, input } = mountPage(rows)
+    await typeIn("r0:a", "typed")
+    leave(input("r0:a")!)
+    expect(raws(rows.value)).toEqual(["r0=typed", "r1=a1"])
+    expect(grid.editingCell).toBeNull()
   })
 
   it("keeps the selection when the page removes its first row", async () => {

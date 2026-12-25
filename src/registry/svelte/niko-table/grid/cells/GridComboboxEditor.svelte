@@ -11,6 +11,7 @@
   } from "#lib/components/ui/command/index.js"
   import { Popover, PopoverContent } from "#lib/components/ui/popover/index.js"
   import { matchesSearch } from "../../lib/matches-search.js"
+  import { uniqueBy } from "../../lib/unique.js"
   import { useGridCell } from "../lib/use-grid-cell.js"
   import type { GridOption } from "./grid-option.svelte.js"
   import GridEditorTrigger from "./GridEditorTrigger.svelte"
@@ -35,10 +36,8 @@
   let search = $state(untrack(() => (searchable && grid.editSeed) || ""))
   const found = $derived(
     // Two options with the same value are one choice: the first.
-    options.filter(
-      ({ label, value }, index) =>
-        matchesSearch(label, search) &&
-        options.findIndex(option => option.value === value) === index,
+    uniqueBy(options, option => option.value).filter(({ label }) =>
+      matchesSearch(label, search),
     ),
   )
   /** The option the keys are on. */
