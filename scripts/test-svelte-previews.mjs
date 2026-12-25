@@ -36,7 +36,12 @@ import {
   checkSidebar,
   startPreview,
 } from "./test-previews.mjs"
-import { blocks, checkBlock, checkBlockPage } from "./test-svelte-blocks.mjs"
+import {
+  blocks,
+  checkBlock,
+  checkBlockPage,
+  checkGallery,
+} from "./test-svelte-blocks.mjs"
 import {
   MODEL_HOSTS,
   exerciseFeatures,
@@ -532,7 +537,8 @@ async function main() {
       ),
       [
         "/svelte/blocks at 390px",
-        () => checkTextPage(browser, server.url, "/svelte/blocks"),
+        () =>
+          visitBlock(browser, PHONE, page => checkGallery(page, server.url)),
       ],
       ...blocks.map(name => [
         `/svelte/blocks/${name}`,

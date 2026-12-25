@@ -78,13 +78,32 @@ export async function checkBlock(page, url, name, viewport, script) {
   const { x, y } = await item.boundingBox()
   await page.keyboard.press("Escape")
   await page.mouse.move(x + 9, y + 9)
-  await page.getByRole("menu").waitFor({ state: "detached" })
+  await expect(page.getByRole("menu")).toHaveCount(0)
   await expect(button).toBeFocused()
 
   await open(page, view)
   await BLOCKS[name](page)
   if (viewport === PHONE) await checkPhoneWidth(page)
   return `${popups} popups`
+}
+
+/** The gallery: a card for each block, which shows it. */
+export async function checkGallery(page, url) {
+  // The website's host takes the last slash away, the local server does not.
+  await page.route("**/view/svelte/*/?thumb", route =>
+    route.continue({ url: route.request().url().replace("/?", "?") }),
+  )
+  await page.goto(`${url}/svelte/blocks`, { timeout: TIMEOUT })
+  for (const name of blocks) {
+    const card = page.locator(`a[href="/svelte/blocks/${name}"]`)
+    await card.scrollIntoViewIfNeeded()
+    await card
+      .frameLocator("iframe")
+      .locator("[data-svelte-block][data-ready]")
+      .waitFor({ timeout: TIMEOUT })
+  }
+  await checkPhoneWidth(page)
+  return `${blocks.length} blocks`
 }
 
 /** A block's page: the live view, the files, the command and the switch. */
