@@ -34,7 +34,8 @@
   let box = $state<HTMLElement>()
 
   const title = $derived(column ? columnTitle(column, column.id) : "")
-  const text = $derived(String(value ?? "").trim())
+  const text = $derived(String(value ?? ""))
+  const isBlank = $derived(text.trim() === "")
   const variant = $derived(column?.columnDef.meta?.variant)
   const isDate = $derived(
     variant === FILTER_VARIANTS.DATE || variant === FILTER_VARIANTS.DATE_RANGE,
@@ -71,7 +72,7 @@
     void show(undefined)
   }
   function add(picked: string) {
-    if (!column || picked === "") return
+    if (!column || picked.trim() === "") return
     editor.rules = withNewRule(editor.rules, column, picked)
     onAdd()
   }
@@ -114,11 +115,11 @@
         variant="ghost"
         size="sm"
         class="w-full min-w-0 justify-start font-normal"
-        disabled={text === ""}
+        disabled={isBlank}
       >
         <BadgeCheck />
         <span class="truncate">
-          {text === "" ? "Type to add filter..." : `Filter by "${text}"`}
+          {isBlank ? "Type to add filter..." : `Filter by "${text}"`}
         </span>
       </Button>
     </form>

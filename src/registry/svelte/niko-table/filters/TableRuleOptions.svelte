@@ -34,7 +34,7 @@
   let open = $state(false)
 
   const multiple = $derived(rule.variant === FILTER_VARIANTS.MULTI_SELECT)
-  const values = $derived([rule.value].flat().filter(Boolean))
+  const values = $derived([...new Set([rule.value].flat().filter(Boolean))])
   const picked = $derived(values.map(value => editor.optionOf(rule.id, value)))
 
   // Walks every row, so only while the options are on screen. After closing,

@@ -52,6 +52,15 @@ describe("DataTablePagination", () => {
     expect(input.value).toBe("3")
   })
 
+  it("draws a page size that is given twice once", async () => {
+    const user = userEvent.setup()
+    const bar = { pageSizeOptions: [10, 25, 10] }
+    const { getByRole, findAllByRole } = render(Paged, { root, bar })
+    getByRole("combobox").focus()
+    await user.keyboard("{Enter}")
+    expect(await findAllByRole("option")).toHaveLength(2)
+  })
+
   it("keeps the first row in view when the page size changes", async () => {
     const user = userEvent.setup()
     const onPageSizeChange = vi.fn()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate } from "@vueuse/core"
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -57,7 +57,6 @@ import { formatDate, initials, money, statusDot } from "./customers-format"
 const customers = ref([...sampleCustomers])
 const adding = ref(false)
 const lastAction = ref("")
-const { copy } = useClipboard()
 
 const viewOpen = ref(false)
 // By id, so the open panel follows a change to its customer.
@@ -72,7 +71,8 @@ function view(customer: Customer) {
 }
 
 function copyEmail({ email }: Customer) {
-  copy(email)
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(email).catch(() => {})
   lastAction.value = `Copied ${email}`
 }
 

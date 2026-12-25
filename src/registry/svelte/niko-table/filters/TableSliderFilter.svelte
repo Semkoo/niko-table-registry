@@ -44,7 +44,7 @@
   /** Rows in the range, among those the other filters leave. */
   const matchCount = $derived.by(() => {
     const [min, max] = slider.range
-    return props.column.getFacetedRowModel().rows.filter(row => {
+    return props.column.getFacetedRowModel?.().rows.filter(row => {
       const cell = row.getValue(props.column.id)
       if (cell == null) return false // blank is not 0
       const value = cleanNumber(toNumber(cell))
@@ -77,11 +77,13 @@
   <PopoverContent align="start" class="gap-3">
     <div class="flex h-5 items-center justify-between gap-2">
       <p class="leading-5 font-medium">{title}</p>
-      <span
-        class="inline-flex h-5 items-center justify-center rounded-sm bg-secondary px-1.5 text-xs leading-none font-normal text-secondary-foreground tabular-nums"
-      >
-        {matchCount}
-      </span>
+      {#if matchCount !== undefined}
+        <span
+          class="inline-flex h-5 items-center justify-center rounded-sm bg-secondary px-1.5 text-xs leading-none font-normal text-secondary-foreground tabular-nums"
+        >
+          {matchCount}
+        </span>
+      {/if}
     </div>
     <TableSliderFilterFields {...props} />
   </PopoverContent>

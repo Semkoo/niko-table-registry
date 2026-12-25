@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate } from "@vueuse/core"
 import { MoreHorizontal, ScrollText, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
@@ -47,7 +47,6 @@ const BAR_MAX_MS = 1000
 const viewing = ref<RequestLog>()
 const isSheetOpen = ref(false)
 const lastAction = ref("")
-const { copy } = useClipboard()
 
 function view(log: RequestLog) {
   viewing.value = log
@@ -55,7 +54,8 @@ function view(log: RequestLog) {
 }
 
 function copyId({ id }: RequestLog) {
-  copy(id)
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(id).catch(() => {})
   lastAction.value = `Copied ${id}`
 }
 

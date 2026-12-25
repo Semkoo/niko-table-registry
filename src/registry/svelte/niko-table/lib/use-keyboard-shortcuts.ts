@@ -16,12 +16,14 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     target.matches("input, textarea, select, [contenteditable=true]") ||
-    // In a menu a letter goes to the choice that starts with it.
-    target.closest("[role=menu]") !== null)
+    // Here a letter goes to the choice that starts with it.
+    target.closest(
+      "[role=menu], [role=listbox], [data-slot=select-trigger]",
+    ) !== null)
 
 /**
  * Page-wide keys, for as long as this component is there. Only the first match
- * runs, and never while someone types or is in a menu.
+ * runs, and never while someone types or is in a menu, a list or a select.
  */
 export function useKeyboardShortcuts(shortcuts: () => KeyboardShortcut[]) {
   function handleKeydown(event: KeyboardEvent) {

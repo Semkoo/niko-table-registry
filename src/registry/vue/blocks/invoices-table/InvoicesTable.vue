@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate } from "@vueuse/core"
 import { FileText, MoreHorizontal, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
@@ -62,7 +62,6 @@ import {
 
 const invoices = ref([...sampleInvoices])
 const lastAction = ref("")
-const { copy } = useClipboard()
 
 /** Change some invoices, by id. */
 function update(ids: string[], change: Partial<Invoice>) {
@@ -85,7 +84,8 @@ function remind({ email, number }: Invoice) {
 }
 
 function copyLink({ number }: Invoice) {
-  copy(invoiceLink(number))
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(invoiceLink(number)).catch(() => {})
   lastAction.value = `Copied ${invoiceLink(number)}`
 }
 

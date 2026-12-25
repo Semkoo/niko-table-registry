@@ -15,6 +15,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { TableBody } from "#lib/components/ui/table/index.js"
   import { resolveRowFromClick } from "../lib/row-click.js"
+  import { uniqueKeys } from "../lib/unique.js"
   import {
     useBodyScroll,
     type BodyScrollProps,
@@ -124,6 +125,7 @@
   // The rows themselves, not an object for each: those would be new on every
   // scroll, and redraw all that is in them.
   const drawnRows = $derived(places.flatMap(({ index }) => rows[index] ?? []))
+  const keys = $derived(uniqueKeys(drawnRows.map(row => row.id)))
 
   onMount(() => {
     context.registerRowScroller(virtual.scrollToIndex)
@@ -160,7 +162,11 @@
   }
 
   function handleClick(event: MouseEvent) {
-    const row = resolveRowFromClick(event.target as HTMLElement, table)
+    const target = event.target as HTMLElement
+    // Not a row of a table inside one of these rows.
+    const body = target.closest("tr[data-row-id]")?.closest("tbody")
+    if (body !== event.currentTarget) return
+    const row = resolveRowFromClick(target, table)
     if (row) onRowClick?.(row.original, event)
   }
 </script>
@@ -186,7 +192,7 @@
   onfocusout={handleBlur}
 >
   {@render spacer(virtual.rows.before)}
-  {#each drawnRows as row, i (row.id)}
+  {#each drawnRows as row, i (keys[i])}
     <!-- Only next to a dragged row that is out of view. -->
     {@render spacer(places[i]?.gap ?? 0)}
     {#if context.groupedRows && row.getIsGrouped?.()}
