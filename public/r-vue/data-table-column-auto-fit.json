@@ -1,0 +1,26 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-auto-fit",
+  "type": "registry:block",
+  "title": "Data Table Column Auto-fit",
+  "description": "Shares the width that is left over between the columns that can be resized.",
+  "dependencies": [
+    "@tanstack/vue-table@^9",
+    "@vueuse/core"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnAutoFit.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * Shares the width that is left over between all columns that can be resized,\n * instead of giving it to one. Put it next to `DataTableColumnResize`; it draws\n * nothing itself. It stops once someone resizes a column, and leaves saved\n * widths alone.\n */\nimport { useColumnAutoFit } from \"../lib/use-column-auto-fit\"\nimport { useDataTable } from \"../lib/use-data-table\"\n\nconst { table, scrollContainer } = useDataTable()\nuseColumnAutoFit(table, scrollContainer)\n</script>\n\n<template>\n  <!-- Not an empty template: the server and the browser disagree on one. -->\n  <template v-if=\"false\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/lib/use-column-auto-fit.ts",
+      "type": "registry:component",
+      "content": "import { shallowRef, watch, type Ref } from \"vue\"\nimport { useResizeObserver } from \"@vueuse/core\"\nimport type { ColumnSizingState, RowData } from \"@tanstack/vue-table\"\nimport type { DataTableInstance } from \"../types\"\nimport { DEFAULT_MAX_COLUMN_SIZE, DEFAULT_MIN_COLUMN_SIZE } from \"./constants\"\n\n/**\n * Grows the columns that can be resized by an equal share of the width that is\n * left, so they fill the table: when it mounts, gets wider, or shows other\n * columns. Widths that someone else set always win: from then on it does\n * nothing until the table is mounted again.\n */\nexport function useColumnAutoFit<TData extends RowData>(\n  table: DataTableInstance<TData>,\n  scrollContainer: Ref<HTMLElement | null>,\n) {\n  const sizing = () => table.atoms.columnSizing?.get() ?? {}\n\n  // From the observer only, and not on mount: its first call comes after\n  // widths saved in this browser are read, so those are not overwritten.\n  const width = shallowRef(0)\n  useResizeObserver(scrollContainer, () => {\n    width.value = scrollContainer.value?.clientWidth ?? 0\n  })\n\n  let fitted: ColumnSizingState = {}\n  let isDone = false\n  watch(\n    () =>\n      [\n        width.value,\n        sizing(),\n        table.getVisibleLeafColumns(),\n        table.options.enableColumnResizing,\n      ] as const,\n    ([available, sizes, columns, isEnabled]) => {\n      if (isDone || !isEnabled || available <= 0) return\n      const ids = Object.keys(sizes)\n      if (\n        ids.length !== Object.keys(fitted).length ||\n        ids.some(id => sizes[id] !== fitted[id])\n      ) {\n        isDone = true\n        return\n      }\n\n      const resizable = columns.filter(column => column.getCanResize())\n      const total = columns.reduce((sum, column) => sum + column.getSize(), 0)\n      const left = available - total\n      // Too wide already: the table scrolls. 1px is only rounding.\n      if (!resizable.length || left <= 1) return\n\n      const next = { ...sizes }\n      for (const column of resizable) {\n        const { minSize, maxSize } = column.columnDef\n        next[column.id] = Math.round(\n          Math.min(\n            Math.max(\n              column.getSize() + left / resizable.length,\n              minSize ?? DEFAULT_MIN_COLUMN_SIZE,\n            ),\n            maxSize ?? DEFAULT_MAX_COLUMN_SIZE,\n          ),\n        )\n      }\n      if (resizable.every(({ id }) => next[id] === sizes[id])) return\n      fitted = next\n      table.setColumnSizing(next)\n    },\n    { flush: \"post\" },\n  )\n}\n"
+    }
+  ]
+}

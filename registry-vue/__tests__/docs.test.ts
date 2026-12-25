@@ -54,6 +54,11 @@ const components = Object.entries({
 /** Drawn by another piece, not nested by a user. Say by which. */
 const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
+  DataTableColumnResizeHandle: "DataTableHeader",
+  DataTableColumnResizeLine: "DataTable",
+  DataTableExpandedRow: "DataTableBody",
+  DataTableGroupedCell: "DataTableBodyRow",
+  DataTableGroupedRow: "DataTableBody",
   TableColumnOptionsLabel: "the `*Options` pieces",
   TableFacetedFilterContent: "DataTableFacetedFilter",
 }
@@ -174,9 +179,9 @@ describe("the Vue docs", () => {
     const examples = resolve(docs, "../../../registry/vue/examples/niko-table")
     const code = [
       ...sections,
-      ...readdirSync(examples).map(file =>
-        readFileSync(resolve(examples, file), "utf8"),
-      ),
+      ...readdirSync(examples, { recursive: true, encoding: "utf8" })
+        .filter(file => file.endsWith(".vue"))
+        .map(file => readFileSync(resolve(examples, file), "utf8")),
     ]
     expect(code.filter(text => /(?<![\w.])h\(/.test(text))).toEqual([])
   })

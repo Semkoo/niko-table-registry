@@ -279,6 +279,14 @@ export interface DataTableConfig {
   enableSorting?: boolean
   enableRowSelection?: boolean
   enableMultiSort?: boolean
+  enableGrouping?: boolean
+  enableExpanding?: boolean
+  enableColumnResizing?: boolean
+  /**
+   * Where a grouped column goes: to the front (`"reorder"`, the default),
+   * nowhere (`"remove"`), or it stays (`false`).
+   */
+  groupedColumnMode?: false | "reorder" | "remove"
 
   // The server does it: the table only holds the state.
   manualSorting?: boolean
@@ -291,6 +299,8 @@ export interface DataTableConfig {
 
   /** Go back to the first page when filters or sorting change. */
   autoResetPageIndex?: boolean
+  /** Close every row when the rows change. */
+  autoResetExpanded?: boolean
 }
 
 // ============================================================================

@@ -11,6 +11,8 @@
  */
 import { computed, normalizeClass, type HTMLAttributes } from "vue"
 import { cn } from "@/lib/utils"
+import { useDataTable } from "../lib/use-data-table"
+import DataTableColumnResizeLine from "./DataTableColumnResizeLine.vue"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
@@ -19,6 +21,8 @@ const props = defineProps<{
   /** Defaults to `height`. Wins over `max-h-[…]` in `class`. */
   maxHeight?: number | string
 }>()
+
+const { scrollContainer, layout } = useDataTable()
 
 const toLength = (value: number | string | undefined) =>
   typeof value === "number" ? `${value}px` : value
@@ -50,6 +54,7 @@ const style = computed(() => {
   <!-- tabindex: without it the keyboard cannot scroll a table that has no
        control in it. -->
   <div
+    ref="scrollContainer"
     data-slot="table-container"
     tabindex="0"
     :class="
@@ -65,8 +70,13 @@ const style = computed(() => {
     "
     :style="style"
   >
-    <table data-slot="table" class="w-full caption-bottom text-sm">
+    <table
+      data-slot="table"
+      class="w-full caption-bottom text-sm"
+      :style="layout.tableStyle"
+    >
       <slot />
     </table>
+    <DataTableColumnResizeLine />
   </div>
 </template>

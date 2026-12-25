@@ -9,9 +9,14 @@ import VuePreviewLoader from "./VuePreviewLoader.vue"
 type Props = { demo: string }
 
 const { demo } = Astro.props
-const code = await fs.readFile(
-  `./src/registry/vue/examples/niko-table/${demo}.vue`,
-  "utf-8",
+const folder = "./src/registry/vue/examples/niko-table"
+// The demo, then the components it keeps in a folder with its own name.
+const parts = await fs.readdir(`${folder}/${demo}`).catch(() => [])
+const files = await Promise.all(
+  [`${demo}.vue`, ...parts.map(part => `${demo}/${part}`)].map(async name => ({
+    name,
+    code: await fs.readFile(`${folder}/${name}`, "utf-8"),
+  })),
 )
 ---
 
@@ -42,11 +47,14 @@ const code = await fs.readFile(
       data-code-preview-panel="code"
       class="hidden h-full [[data-code-preview][data-state=code]_&]:block"
     >
-      <Code
-        code={code}
-        lang="vue"
-        class="h-full rounded-none [&>figure.frame]:h-full [&>figure.frame>pre]:h-full"
-      />
+      {files.map(({ name, code }) => (
+        <Code
+          code={code}
+          lang="vue"
+          title={files.length > 1 ? name : undefined}
+          class="h-full rounded-none [&>figure.frame]:h-full [&>figure.frame>pre]:h-full"
+        />
+      ))}
     </div>
   </div>
 </div>

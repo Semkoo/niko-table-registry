@@ -1,0 +1,72 @@
+---
+title: Inline Edit Table for Vue
+description: "Edit a row in place in a shadcn-vue data table, with checks on each field and Enter and Escape. Live Vue example and code you can copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Edit a row in the table itself. Enter saves, Escape cancels. The Vue version is **experimental**.
+
+<VuePreview demo="inline-edit" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort badge button input" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Keep the edit in refs
+
+Hold the row's id and a draft. The cells read them, and Vue redraws them:
+
+```ts
+const editingId = ref<string>()
+const draft = reactive({ name: "", price: "" })
+
+function edit(product: Product) {
+  editingId.value = product.id
+  Object.assign(draft, { name: product.name, price: String(product.price) })
+}
+```
+
+## Show an input in the cell
+
+```vue
+<template #name-cell="{ row }">
+  <Input
+    v-if="row.id === editingId"
+    v-model="draft.name"
+    aria-label="Name"
+    @keydown.enter="save"
+    @keydown.esc="cancel"
+  />
+  <span v-else>{{ row.original.name }}</span>
+</template>
+```
+
+## Save
+
+Put a new object in place of the old one, so sorting and filters see it:
+
+```ts
+function save() {
+  data.value = data.value.map(product =>
+    product.id === editingId.value
+      ? { ...product, name: draft.name, price: Number(draft.price) }
+      : product,
+  )
+  editingId.value = undefined
+}
+```
+
+Check the values first, as the example does. Your server must check them again.
+
+## Tell people what was saved
+
+`flashRows([id])` highlights the row for a moment. See [useDataTableFlash](/vue/api#usedatatableflash).
+
+## Next steps
+
+- [A menu for each row](/vue/examples/row-context-menu-table)
+- [Change your data](/vue#change-your-data)

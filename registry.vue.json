@@ -16,17 +16,35 @@
         "components/DataTableEmptyMessage.vue",
         "components/DataTableEmptyState.vue",
         "components/DataTableEmptyTitle.vue",
+        "components/DataTableGroupedRows.vue",
+        "components/DataTableRowContextMenu.vue",
+        "components/DataTableRowContextMenuSlot.vue",
+        "components/DataTableRowMenuScope.vue",
+        "components/RowMenuGroup.vue",
+        "components/RowMenuItem.vue",
+        "components/RowMenuLabel.vue",
+        "components/RowMenuSeparator.vue",
+        "components/RowMenuSub.vue",
+        "components/RowMenuSubContent.vue",
+        "components/RowMenuSubTrigger.vue",
         "config/data-table.ts",
         "config/feature-detection.ts",
         "core/DataTableBody.vue",
         "core/DataTableBodyRow.vue",
+        "core/DataTableColumnResizeHandle.vue",
         "core/DataTableEmptyBody.vue",
+        "core/DataTableExpandedRow.vue",
+        "core/DataTableGroupedCell.vue",
+        "core/DataTableGroupedRow.vue",
+        "core/DataTableGroupedRowCells.vue",
         "core/DataTableHeader.vue",
         "core/DataTableLoading.vue",
         "core/DataTableLoadingMore.vue",
         "core/DataTableSkeleton.vue",
         "core/data-table-cell.ts",
         "filters/TableColumnOptionsLabel.vue",
+        "lib/autosize-column.ts",
+        "lib/body-cell.ts",
         "lib/build-faceted-options.ts",
         "lib/column-title.ts",
         "lib/constants.ts",
@@ -37,14 +55,21 @@
         "lib/filter-rows.ts",
         "lib/flex-columns.ts",
         "lib/format.ts",
+        "lib/grouped-rows.ts",
         "lib/measure-row-with-expansion.ts",
         "lib/row-click.ts",
+        "lib/row-menu.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
+        "lib/styles.ts",
+        "lib/use-body-scroll.ts",
         "lib/use-column-header.ts",
+        "lib/use-column-layout.ts",
         "lib/use-data-table.ts",
         "lib/use-empty-state.ts",
         "lib/use-filter-rules.ts",
+        "lib/use-flash-and-scroll.ts",
+        "lib/use-header-min-widths.ts",
         "lib/use-keyboard-shortcuts.ts",
         "lib/use-table-feature.ts",
         "lib/use-table-state.ts",
@@ -61,6 +86,7 @@
         "components/DataTableColumnTitle.vue",
         "components/DataTableToolbarSection.vue",
         "core/DataTable.vue",
+        "core/DataTableColumnResizeLine.vue",
         "core/DataTableErrorBoundary.vue",
         "core/DataTableRoot.vue",
         "filters/TableColumnActions.vue",
@@ -203,6 +229,49 @@
       "title": "Data Table Selection Bar",
       "description": "Says how many rows are selected, with a Clear button and room for your actions.",
       "files": ["components/DataTableSelectionBar.vue"]
+    },
+    {
+      "name": "data-table-column-pin",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "files": [
+        "components/DataTableColumnPinMenu.vue",
+        "components/DataTableColumnPinOptions.vue",
+        "filters/TableColumnPinMenu.vue",
+        "filters/TableColumnPinOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "files": [
+        "components/DataTableColumnGroupMenu.vue",
+        "components/DataTableColumnGroupOptions.vue",
+        "filters/TableColumnGroupMenu.vue",
+        "filters/TableColumnGroupOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "files": ["components/DataTableColumnResize.vue"]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "files": [
+        "components/DataTableColumnAutoFit.vue",
+        "lib/use-column-auto-fit.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "files": ["lib/use-column-sizing-persistence.ts"]
     }
   ]
 }

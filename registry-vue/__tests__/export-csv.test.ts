@@ -154,20 +154,23 @@ describe("the export button", () => {
   })
 
   it("writes the rows of closed groups, not the group rows", async () => {
-    expect(await exported({ grouping: ["dept"], ...byName })).toBe(
-      "dept,name,secret\nEng,B,z\nEng,C,x\nOps,A,y",
-    )
+    expect(
+      await exported(
+        { grouping: ["dept"], ...byName },
+        { options: { enableGrouping: true } },
+      ),
+    ).toBe("dept,name,secret\nEng,B,z\nEng,C,x\nOps,A,y")
   })
 
   it("keeps the group's column when grouping removes it from the screen", async () => {
-    const options = { groupedColumnMode: "remove" }
+    const options = { enableGrouping: true, groupedColumnMode: "remove" }
     expect(await exported({ grouping: ["dept"] }, { options })).toBe(
       "dept,name,secret\nEng,C,x\nEng,B,z\nOps,A,y",
     )
   })
 
   it("leaves out a grouped column the user hid", async () => {
-    const options = { groupedColumnMode: "remove" }
+    const options = { enableGrouping: true, groupedColumnMode: "remove" }
     expect(
       await exported(
         { grouping: ["dept"], columnVisibility: { dept: false } },

@@ -1,8 +1,21 @@
-import { inject, type ComputedRef, type InjectionKey } from "vue"
+import {
+  inject,
+  type ComputedRef,
+  type InjectionKey,
+  type ShallowRef,
+} from "vue"
 import type { RowData } from "@tanstack/vue-table"
-import type { DataTableColumns, DataTableInstance } from "../types"
+import type {
+  DataTableColumns,
+  DataTableInstance,
+  DataTableRow,
+} from "../types"
+import type { ColumnLayout } from "./use-column-layout"
+import type { FlashAndScroll } from "./use-flash-and-scroll"
 
-export interface DataTableContext<TData extends RowData> {
+export interface DataTableContext<
+  TData extends RowData,
+> extends FlashAndScroll {
   /**
    * The TanStack table. Read it in a template, a `computed` or a watcher and
    * Vue tracks what you read; a state slice is `table.atoms.sorting.get()`.
@@ -10,6 +23,17 @@ export interface DataTableContext<TData extends RowData> {
   table: DataTableInstance<TData>
   columns: ComputedRef<DataTableColumns<TData>>
   isLoading: ComputedRef<boolean>
+  /** The root's slots that a body draws. The cells and headers are columns. */
+  slots: Readonly<{
+    expanded?: (props: { row: DataTableRow<TData> }) => unknown
+  }>
+  /** Each column's width and pin offset, the same in every row. */
+  layout: ComputedRef<ColumnLayout>
+  /**
+   * How far the edge of a column without a width of its own is dragged. The
+   * table itself tracks the others, in `columnResizing`.
+   */
+  flexResize: ShallowRef<{ columnId: string; offset: number } | undefined>
   /**
    * Toggle a row's selection. With `shiftKey`, selects every row between the
    * last toggled one and this one, in the order shown.
@@ -30,4 +54,23 @@ export function useDataTable<TData extends RowData>(): DataTableContext<TData> {
     throw new Error("useDataTable must be used within DataTableRoot")
   }
   return context as DataTableContext<TData>
+}
+
+/**
+ * Highlight what just changed, and scroll to it.
+ *
+ * @example
+ * const { flashRows, flashCells } = useDataTableFlash()
+ * flashRows([order.id])
+ * flashCells([{ rowId: order.id, columnId: "status" }])
+ */
+export function useDataTableFlash() {
+  const { flashRows, flashCells } = useDataTable()
+  return { flashRows, flashCells }
+}
+
+/** Scroll to a row by its place among the rows shown, in every kind of body. */
+export function useDataTableScroll() {
+  const { scrollRowIntoView } = useDataTable()
+  return { scrollRowIntoView }
 }

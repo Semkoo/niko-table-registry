@@ -13,6 +13,8 @@ export interface DataTableColumnSlots<TData extends RowData> {
   /** Every header that is plain text. */
   header?: Slot<DataTableHeaderContext<TData>>
   [cell: `${string}-cell`]: Slot<DataTableCellContext<TData>>
+  /** A group row's own cell, such as the sum of its rows. */
+  [aggregated: `${string}-aggregated`]: Slot<DataTableCellContext<TData>>
   [header: `${string}-header`]: Slot<DataTableHeaderContext<TData>>
 }
 
@@ -35,6 +37,7 @@ export function withColumnSlots<TData extends RowData>(
   const id = column.id ?? accessorKey?.replaceAll(".", "_")
   const isGroup = "columns" in column && !!column.columns?.length
   const cell = slots[`${id}-cell`]
+  const aggregated = slots[`${id}-aggregated`]
   const header =
     slots[`${id}-header`] ??
     (isGroup || typeof column.header === "function" ? undefined : slots.header)
@@ -42,6 +45,9 @@ export function withColumnSlots<TData extends RowData>(
   return {
     ...column,
     ...(cell && { cell: draw(() => slots[`${id}-cell`]) }),
+    ...(aggregated && {
+      aggregatedCell: draw(() => slots[`${id}-aggregated`]),
+    }),
     ...(header && {
       header: draw(() => slots[`${id}-header`] ?? slots.header),
     }),

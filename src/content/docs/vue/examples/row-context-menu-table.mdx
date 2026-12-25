@@ -1,0 +1,101 @@
+---
+title: Row Menu Table for Vue
+description: "One row menu for a shadcn-vue data table, for both the \"...\" button and right-click. Write the actions once. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Write the actions of a row once. The same menu opens from the "…" button and on right-click. The Vue version is **experimental**.
+
+<VuePreview demo="row-context-menu" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table button" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Write the menu once
+
+`useDataTableRow()` gives the row, and the `RowMenu*` pieces become whichever menu they are in:
+
+```vue title="PlayerRowMenu.vue"
+<script setup lang="ts">
+import RowMenuItem from "@/components/niko-table/components/RowMenuItem.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import { useDataTableRow } from "@/components/niko-table/lib/row-menu"
+
+const emit = defineEmits<{ view: [player: Player]; remove: [player: Player] }>()
+const player = useDataTableRow<Player>()
+</script>
+
+<template>
+  <RowMenuItem @select="emit('view', player)">View profile</RowMenuItem>
+  <RowMenuSeparator />
+  <RowMenuItem variant="destructive" @select="emit('remove', player)">
+    Remove player
+  </RowMenuItem>
+</template>
+```
+
+## On right-click
+
+```vue
+<DataTableBody>
+  <DataTableRowContextMenuSlot>
+    <PlayerRowMenu @view="view" @remove="remove" />
+  </DataTableRowContextMenuSlot>
+</DataTableBody>
+```
+
+On a phone, hold a finger on the row.
+
+## Behind a button
+
+```vue
+<template #actions-cell="{ row }">
+  <DropdownMenu>
+    <DropdownMenuTrigger as-child>
+      <Button
+        variant="ghost"
+        size="icon"
+        :aria-label="`Open actions for ${row.original.name}`"
+      >
+        <MoreHorizontal />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      <DataTableRowMenuScope :row="row.original" surface="dropdown">
+        <PlayerRowMenu @view="view" @remove="remove" />
+      </DataTableRowMenuScope>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</template>
+```
+
+Keep this button. A right-click menu alone cannot be reached with a keyboard on every system, and people do not see that it is there.
+
+## Rows without a menu
+
+```vue
+<DataTableRowContextMenuSlot :enabled-for="player => !player.isLocked">
+```
+
+The other rows get the browser's own menu.
+
+## On a card
+
+The same menu works outside a table:
+
+```vue
+<DataTableRowContextMenu :row="player">
+  <ContextMenuTrigger as-child><PlayerCard :player="player" /></ContextMenuTrigger>
+  <ContextMenuContent><PlayerRowMenu /></ContextMenuContent>
+</DataTableRowContextMenu>
+```
+
+## Next steps
+
+- [All row menu pieces](/vue/components#row-menus)
+- [Edit a row in place](/vue/examples/inline-edit-table)

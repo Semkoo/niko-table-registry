@@ -18,7 +18,7 @@ const props = withDefaults(
   { rows: 5 },
 )
 
-const { table, columns, isLoading } = useDataTable()
+const { table, columns, isLoading, layout } = useDataTable()
 const visibleColumns = computed(() => table.getVisibleLeafColumns())
 </script>
 
@@ -38,11 +38,7 @@ const visibleColumns = computed(() => table.getVisibleLeafColumns())
           v-for="column in visibleColumns"
           :key="column.id"
           :class="cellClass"
-          :style="
-            column.columnDef.size
-              ? { width: `${column.columnDef.size}px` }
-              : undefined
-          "
+          :style="layout.columns.get(column.id)?.cellStyle"
         >
           <Skeleton :class="cn('h-4 w-full', skeletonClass)" />
         </TableCell>

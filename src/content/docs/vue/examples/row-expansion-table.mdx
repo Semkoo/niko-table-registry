@@ -1,0 +1,89 @@
+---
+title: Row Expansion Table for Vue
+description: "Rows that open to show more in a shadcn-vue data table: a detail panel under any row, with TanStack Table. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Open a row to show more about it, right under the row. The Vue version is **experimental**.
+
+<VuePreview demo="row-expansion" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## What an open row shows
+
+Draw it in the `#expanded` slot of `DataTableRoot`. The slot turns row expansion on:
+
+```vue
+<DataTableRoot :data="orders" :columns="columns">
+  <template #expanded="{ row }">
+    <ul class="space-y-2 bg-muted/30 p-6">
+      <li v-for="item in row.original.items" :key="item.id">
+        {{ item.productName }}
+      </li>
+    </ul>
+  </template>
+  <!-- … -->
+</DataTableRoot>
+```
+
+## The button
+
+Add a column for it, `{ id: "expand", size: 50 }`, and draw the button in its slots:
+
+```vue
+<template #expand-header><span class="sr-only">Details</span></template>
+<template #expand-cell="{ row }">
+  <Button
+    v-if="row.getCanExpand()"
+    variant="ghost"
+    size="icon-sm"
+    :aria-expanded="row.getIsExpanded()"
+    :aria-label="`Details of ${row.original.orderNumber}`"
+    @click="row.toggleExpanded()"
+  >
+    <ChevronDown v-if="row.getIsExpanded()" />
+    <ChevronRight v-else />
+  </Button>
+</template>
+```
+
+## Only some rows
+
+Every row can open. To choose, give the root a function:
+
+```vue
+<DataTableRoot
+  :data="data"
+  :columns="columns"
+  :get-row-can-expand="row => row.original.items.length > 0"
+>
+```
+
+## Open rows from outside
+
+`v-model:expanded` holds the open rows by id. Set it to `true` to open all of them:
+
+```vue
+<script setup lang="ts">
+const expanded = ref<ExpandedState>({ "42": true })
+</script>
+
+<template>
+  <Button @click="expanded = {}">Close all</Button>
+  <DataTableRoot v-model:expanded="expanded" :data="data" :columns="columns">
+    …
+  </DataTableRoot>
+</template>
+```
+
+## Next steps
+
+- [Rows inside rows](/vue/examples/tree-table)
+- [Rows in groups](/vue/examples/grouping-table)
