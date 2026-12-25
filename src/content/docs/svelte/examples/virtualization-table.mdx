@@ -1,0 +1,85 @@
+---
+title: Virtualization Table for Svelte
+description: "Scroll 100,000 rows in a shadcn-svelte data table that draws only the rows in view. Swap one component to use it. Live Svelte example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Only the rows in view are on the page, so 100,000 rows scroll like 100. The Svelte version is **experimental**.
+
+<SveltePreview demo="virtualization-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Swap the body
+
+Put `DataTableVirtualizedBody` where `DataTableBody` was, and give the table a height:
+
+```svelte
+<DataTable height={600}>
+  <DataTableHeader />
+  <DataTableVirtualizedBody />
+</DataTable>
+```
+
+- **`height`** (or `maxHeight`) is needed. Without it every row is in view, and all of them are drawn.
+- **Everything else stays the same:** the header, cells, row menus, rows that open, groups and the empty state.
+
+## Row height
+
+Rows can have any height. Each one is measured once it is drawn. Say about how tall they are, so the scrollbar is right from the start:
+
+```svelte
+<DataTableVirtualizedBody estimateSize={52} />
+```
+
+When every row is exactly that tall, skip the measuring. This is the smoothest:
+
+```svelte
+<DataTableVirtualizedBody estimateSize={52} fixedRowHeight />
+```
+
+Do not use `fixedRowHeight` with rows that open, with groups, or with text that wraps.
+
+## Keep the data in raw state
+
+Svelte's `$state` follows every field of every row. For a long list, use `$state.raw` and set a new array to change it:
+
+```ts
+let products = $state.raw<Product[]>([])
+
+products = [...products, ...nextPage]
+```
+
+## With or without pages
+
+The example has a pagination bar with large pages. Leave `DataTablePagination` out, and all rows are in one long list.
+
+## Every prop
+
+`DataTableVirtualizedBody` takes what `DataTableBody` takes, and these:
+
+| Prop                | What it does                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimateSize`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                    |
+| `fixedRowHeight`    | Every row is exactly `estimateSize` tall, so none is measured.                                                                                       |
+| `overscan`          | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                    |
+| `onNearEnd`         | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/svelte/examples/infinite-scroll-virtualized-table). |
+| `prefetchThreshold` | How many rows before the last one `onNearEnd` comes (10).                                                                                            |
+
+## Good to know
+
+- **A million rows work.** Browsers limit how tall a list can be. The body gets around that, so people can still reach the last row.
+- **Columns keep their width.** They take it from the first rows and hold it while others scroll by. Give a column a `size` to make it at least that wide.
+- **Find in page** (Ctrl+F) sees only the rows on the page.
+- **Below some hundred rows,** `DataTableBody` is simpler and just as fast.
+
+## Next steps
+
+- [Load more rows near the end](/svelte/examples/infinite-scroll-virtualized-table)
+- [Rows that open to show more](/svelte/examples/row-expansion-table)

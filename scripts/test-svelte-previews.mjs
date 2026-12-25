@@ -55,6 +55,8 @@ const FEATURES = {
   "row-context-menu": ["row-menu"],
   "inline-edit": ["sort", "edit"],
   "infinite-scroll-table": ["load-more", "expand"],
+  "infinite-scroll-virtualized-table": ["expand", "near-end"],
+  "virtualization-table": ["paging", "sort", "expand", "virtual"],
 }
 
 /** Words that only this framework's table, or its runtime, has in its code. */

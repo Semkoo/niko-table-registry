@@ -63,6 +63,9 @@ export const sveltePages: Record<string, string> = {
   "/examples/row-context-menu-table": "/svelte/examples/row-context-menu-table",
   "/examples/inline-edit-table": "/svelte/examples/inline-edit-table",
   "/examples/infinite-scroll-table": "/svelte/examples/infinite-scroll-table",
+  "/examples/virtualization-table": "/svelte/examples/virtualization-table",
+  "/examples/infinite-scroll-virtualized-table":
+    "/svelte/examples/infinite-scroll-virtualized-table",
 }
 
 /** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */

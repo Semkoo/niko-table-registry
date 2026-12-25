@@ -16,6 +16,8 @@ const FIRST_ROW: Record<string, string> = {
   "row-context-menu": "Alex Morgan",
   "inline-edit": "Wireless Headphones",
   "infinite-scroll-table": "Product 1",
+  "infinite-scroll-virtualized-table": "Product 1",
+  "virtualization-table": "Product 1",
 }
 
 beforeEach(() => void vi.useFakeTimers())
