@@ -15,7 +15,9 @@
  *   list of 1,000 rows;
  * - `scrollRowIntoView` reaches any row, from anywhere;
  * - the last row can be selected, right-clicked and opened;
- * - wheel steps move the rows as far as they say, slow and fast.
+ * - wheel steps move the rows as far as they say, slow and fast, also up past rows
+ *   that turn out taller;
+ * - a page that scrolls to the top and changes the rows in one go stays there.
  *
  * Not a timing test. Usage: pnpm test:scaled-scroll:svelte
  *   [--browsers chromium,firefox,webkit]
@@ -110,6 +112,64 @@ async function checkFew(browser, url) {
         .toBe(true)
         .catch(() => failures.push(`${key} from the ${what}: the page stays`))
     }
+  }
+  await page.close()
+  return failures
+}
+
+/** To the top with other rows, before the browser says that it scrolled. */
+async function checkTop(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  await page.locator("tr[data-row-id]").first().waitFor()
+  const failures = []
+  const box = page.locator("[data-slot=table-container]")
+  for (const isOn of [true, false, true, false]) {
+    await box.evaluate(el => (el.scrollTop = 9000))
+    await page.waitForTimeout(400)
+    await box.evaluate((el, isOn) => {
+      el.scrollTop = 0
+      window.filter(isOn)
+    }, isOn)
+    await page.waitForTimeout(400)
+    const top = await box.evaluate(el => el.scrollTop)
+    if (top)
+      failures.push(`the top, filter ${isOn ? "on" : "off"}: at ${top}px`)
+  }
+  await page.close()
+  return failures
+}
+
+/** Rows above get their real height on the way up: those in view stay. */
+async function checkUp(browser, url, from) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  await page.locator("tr[data-row-id]").first().waitFor()
+  const failures = []
+  const box = page.locator("[data-slot=table-container]")
+  const places = () =>
+    box.evaluate(el =>
+      Object.fromEntries(
+        [...el.querySelectorAll("tr[data-row-id]")].map(row => [
+          row.dataset.rowId,
+          row.getBoundingClientRect().top,
+        ]),
+      ),
+    )
+  await box.evaluate((el, from) => (el.scrollTop = from), from)
+  await box.hover()
+  await page.waitForTimeout(500)
+  for (let i = 1; i <= 15; i++) {
+    const before = await places()
+    await page.mouse.wheel(0, -200)
+    await page.waitForTimeout(400)
+    const after = await places()
+    const id = Object.keys(before).find(
+      id => id in after && before[id] > 200 && before[id] < 500,
+    )
+    const moved = after[id] - before[id]
+    if (!(Math.abs(moved - 200) <= 3))
+      failures.push(`wheel up ${i}: row ${id} moved ${moved}px, not 200px`)
   }
   await page.close()
   return failures
@@ -265,6 +325,22 @@ try {
           ["fixed", () => all("")],
           ["measured", () => all("?measured")],
           ["1,000", () => focus("?small")],
+          ["1,000 changed", () => checkTop(browser, `${url}?small&measured`)],
+          [
+            "1,000 uneven",
+            async () => [
+              ...(await checkTop(browser, `${url}?small&measured&uneven`)),
+              ...(await checkUp(
+                browser,
+                `${url}?small&measured&uneven`,
+                15_000,
+              )),
+            ],
+          ],
+          [
+            "uneven",
+            () => checkUp(browser, `${url}?measured&uneven`, 1_000_000),
+          ],
           ["3", () => checkFew(browser, url + "?few")],
         ]) {
           const failures = await run()

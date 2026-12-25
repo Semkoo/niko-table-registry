@@ -177,5 +177,5 @@ jobs:
       - name: Dragging in a Svelte table leaves the rest of the page alone
         if: steps.parts.outputs.svelte != 'false'
         # Buttons, inputs and grips in headers to drag, and rows and columns that
-        # go away while dragged, in Chromium, Firefox and WebKit (~40 s).
+        # go away while dragged, and the wheel, in three browsers (~1 min).
         run: pnpm test:drag:svelte
