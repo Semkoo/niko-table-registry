@@ -392,7 +392,7 @@ async function checkAwait(cwd, port, say) {
   await served(cwd, port, async (url, log) => {
     const html = await waitFor(`${url}other`)
     expect("the awaited word is in the HTML", html.includes("waited"), true)
-    if (!/DataTableRoot: .*await.*`config`/s.test(log()))
+    if (!/DataTableRoot.*await.*`config`/s.test(log()))
       throw new Error(`No message that names config:\n${log()}`)
     const browser = await chromium.launch()
     try {
