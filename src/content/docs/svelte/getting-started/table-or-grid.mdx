@@ -1,0 +1,44 @@
+---
+title: "Table or Grid? Niko Table vs Niko Grid for Svelte"
+description: "When Niko Table for Svelte is the right choice, when you need a spreadsheet-style grid such as Niko Grid, and what to use until Svelte has one."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Use **Niko Table** when people read, filter and act on rows. Use **Niko Grid** when people type into cells like a spreadsheet.
+
+**Niko Grid is not in the Svelte version yet.** It is in the [React version](/data-grid/introduction) and the [Vue version](/vue/data-grid/introduction). In Svelte, people can [edit a row in the table](/svelte/examples/inline-edit-table).
+
+## Side by side
+
+| Feature             | Niko Table                                                            | Niko Grid                                                     |
+| ------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------- |
+| In Svelte           | Yes                                                                   | Not yet                                                       |
+| Main job            | Show, search, filter and act on rows                                  | Enter and fix data cell by cell                               |
+| Editing             | Optional, per row ([Inline Edit](/svelte/examples/inline-edit-table)) | Every cell, with typed editors                                |
+| Keyboard            | Menus, filters and toolbar controls                                   | Arrow keys between cells, Enter to edit, Tab to the next cell |
+| Copy and paste      | No                                                                    | Copy, cut and paste ranges of cells                           |
+| Fill                | No                                                                    | Drag to fill down or across                                   |
+| Undo and redo       | No                                                                    | Yes                                                           |
+| Checks              | Your own                                                              | Per cell                                                      |
+| Sorting and filters | Yes                                                                   | Yes, the same ones                                            |
+| Virtual scrolling   | Optional ([Virtualization](/svelte/examples/virtualization-table))    | Optional, with the same body                                  |
+| Typical screen      | Admin lists, orders, users, logs                                      | Inventory, price lists, bulk data entry                       |
+
+## Pick Niko Table when
+
+- People mostly look at rows, search them and open one.
+- Actions run on a row or a selection: edit in a panel, delete, export to CSV.
+- You want the smallest install. Add pages or filters only when you need them.
+
+Start with the [Niko Table introduction](/svelte/niko-table/introduction) or the [Simple Table](/svelte/examples/simple-table).
+
+## You need a grid when
+
+- People change many values in a row, or the same value in many rows.
+- They paste data in from a spreadsheet, or copy it out.
+- Mistakes must be caught per cell as people type, and saved together.

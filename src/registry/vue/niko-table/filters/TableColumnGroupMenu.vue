@@ -10,13 +10,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { useTableFeature } from "../lib/use-table-feature"
 import type { DataTableColumn } from "../types"
 import TableColumnGroupOptions from "./TableColumnGroupOptions.vue"
+
+defineOptions({
+  tableFeatures: { enableGrouping: true, enableExpanding: true },
+})
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
   column: DataTableColumn<TData, TValue>
 }>()
+
+useTableFeature()
 </script>
 
 <template>

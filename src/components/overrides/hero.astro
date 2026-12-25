@@ -1,0 +1,54 @@
+---
+/** The home page's hero, with the frameworks beside the headline. */
+import ThemeHero from "starlight-theme-black/overrides/Hero.astro"
+import AvailableFor from "@/components/markdown/available-for.astro"
+import { pagePath } from "@/lib/page-path"
+
+const isHome = pagePath(Astro.url.pathname) === "/"
+---
+
+{isHome ? (
+  <div class="home">
+    <div class="home-hero">
+      <ThemeHero />
+      <AvailableFor />
+    </div>
+  </div>
+) : (
+  <ThemeHero />
+)}
+
+<style>
+  .home {
+    container-type: inline-size;
+  }
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+  /* The theme leaves room for an image; there is none. */
+  .home-hero :global(.hero[class]) {
+    gap: 0;
+  }
+  @container (min-width: 36rem) {
+    .home-hero {
+      flex-direction: row;
+      gap: 1.5rem;
+    }
+    .home-hero :global(.hero[class]) {
+      flex: 1;
+    }
+    /* "Shadcn-Compatible" on one line, beside the cards. */
+    .home-hero :global(.hero h1) {
+      font-size: 2.75rem;
+    }
+    .home-hero :global(.available) {
+      width: 11rem;
+    }
+    .home-hero :global(.available ul) {
+      flex-direction: column;
+    }
+  }
+</style>

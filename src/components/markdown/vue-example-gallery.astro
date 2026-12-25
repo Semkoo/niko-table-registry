@@ -1,0 +1,19 @@
+---
+/** React's example gallery with the Vue pages: same groups, same order. */
+import type { ExampleGalleryGroup } from "@/data/example-gallery"
+import { galleryCards } from "@/lib/gallery-cards"
+import ExampleCard from "./example-card.astro"
+import VuePreviewLoader from "./vue-preview/VuePreviewLoader.vue"
+
+type Props = { group: ExampleGalleryGroup }
+
+const cards = await galleryCards("vue", Astro.props.group)
+---
+
+<ul class="not-content m-0 mb-12 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-2">
+  {cards.map(({ href, demo, title, description }) => (
+    <ExampleCard href={href} title={title} description={description}>
+      <VuePreviewLoader client:visible demo={demo} />
+    </ExampleCard>
+  ))}
+</ul>

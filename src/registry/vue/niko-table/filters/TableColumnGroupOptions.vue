@@ -7,8 +7,13 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
+import { useTableFeature } from "../lib/use-table-feature"
 import type { DataTableColumn } from "../types"
 import TableColumnOptionsLabel from "./TableColumnOptionsLabel.vue"
+
+defineOptions({
+  tableFeatures: { enableGrouping: true, enableExpanding: true },
+})
 
 withDefaults(
   defineProps<{
@@ -17,6 +22,8 @@ withDefaults(
   }>(),
   { withSeparator: true },
 )
+
+useTableFeature()
 </script>
 
 <template>

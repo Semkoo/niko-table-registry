@@ -1,0 +1,106 @@
+---
+title: "Configuration for Svelte"
+description: "Niko Table config for Svelte: table options, column settings, the comparisons each filter offers, sort words, how features turn on, and a smaller bundle."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+What you can set, for one table, for one column, or for every table in your app.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/config`} external>Source Code ↗</DocsLink>
+</div>
+
+## Table config
+
+The root's `config`. Pieces turn their feature on by themselves, so you need the first group only for controls of your own.
+
+| Option                                                                     | What it does                                                                                                                                                                |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                                     |
+| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/svelte/examples/row-expansion-table), [groups](/svelte/examples/grouping-table) and [column widths](/svelte/examples/column-resize-table).  |
+| `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                               |
+| `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                                       |
+| `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                                     |
+| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                                                                                                                        |
+| `pageCount`                                                                | How many pages your server has.                                                                                                                                             |
+| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                                                                                                                             |
+| `autoResetPageIndex`                                                       | Go to the first page when a filter, the sort or the rows change, so also after an edit. Off by default: the table then stays on its page, or goes to the last one there is. |
+
+## Column settings
+
+Every [TanStack column option](https://tanstack.com/table/latest/docs/guide/column-defs) works. Niko Table reads these extra ones from a column's `meta`:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  {
+    accessorKey: "price",
+    header: "Price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+| Setting             | What it does                                                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                     |
+| `placeholder`       | Placeholder text for the column's filter input.                                                                                                                                              |
+| `description`       | Help text inside the column's slider filter.                                                                                                                                                 |
+| `icon`              | An icon component for the column, in lists of columns.                                                                                                                                       |
+| `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                                                |
+| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                               |
+| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                                                             |
+| `options`           | The values to pick from in a filter, as [`Option`](/svelte/niko-table/overview/types#types)s.                                                                                                |
+| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                     |
+| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                        |
+| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                                                     |
+| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/svelte/niko-table/overview/filters#faceted-filters).                   |
+| `showCounts`        | Counts beside each value. On by default.                                                                                                                                                     |
+| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                              |
+| `flex`              | With [column resizing](/svelte/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
+
+Turn off that filling for the whole table with `options={{ meta: { disableFlexFill: true } }}` on the root.
+
+## Make your bundle smaller
+
+`lib/data-table-features.ts` registers every TanStack feature. The file is yours: take out the groups your tables never use.
+
+```ts title="src/lib/components/niko-table/lib/data-table-features.ts"
+// Tables that only sort.
+export const features = tableFeatures({
+  ...coreFeatures,
+  ...sortingFeatures,
+}) as DataTableFeatures
+```
+
+Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.
+
+## Comparisons and sort words
+
+`config/data-table.ts` holds the words of the filter and sort menus for every table. The file is yours: change them there, for example to translate them.
+
+| `meta.variant`      | Comparisons in a filter rule                                                                       | Sort words                 |
+| ------------------- | -------------------------------------------------------------------------------------------------- | -------------------------- |
+| `text`              | Contains, Does not contain, Is, Is not, Is empty, Is not empty                                     | Asc, Desc                  |
+| `number`, `range`   | Is, Is not, Is less than, Is greater than, and the same "or equal to", Is between, Is empty or not | Low to High, High to Low   |
+| `date`, `dateRange` | Is, Is not, Is before, Is after, Is on or before, Is on or after, Is between, Is empty or not      | Oldest First, Newest First |
+| `boolean`           | Is, Is not                                                                                         | False First, True First    |
+| `select`            | Is, Is not, Is empty, Is not empty                                                                 | Asc, Desc                  |
+| `multiSelect`       | Has any of, Has none of, Is empty, Is not empty                                                    | Asc, Desc                  |
+
+- **`dataTableConfig`** has the comparisons, as `textOperators`, `numericOperators` and so on.
+- **`SORT_ICONS`** and **`SORT_LABELS`** have an icon and a word for each direction.
+
+## How features turn on
+
+`DataTableRoot` looks at the pieces you nest in it, and turns on what they need. So a table with `DataTablePagination` has pages, also in the server's HTML.
+
+- **A piece says what it needs** with `useTableFeature({ enablePagination: true })`. A piece of your own [can do the same](/svelte/niko-table/overview/functions#usetablefeature).
+- **Your `config` wins.** Set `enableSorting: false`, and no piece turns it on.
+- **A piece in a cell, or after one that uses `await`,** is not seen on the server. Say what it needs in `config`. See [On the server](/svelte#on-the-server).

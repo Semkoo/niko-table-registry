@@ -14,7 +14,7 @@ People drag a header to move its column, or reorder the columns in the view menu
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-dnd.json https://niko-table.com/r-svelte/data-table-view-dnd-menu.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-column-resize.json badge button card collapsible" />
 
-> First time? [See what you need](/svelte/installation#prerequisites).
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
 ## Drag the headers
 
@@ -41,7 +41,7 @@ Put `DataTableColumnDndProvider` around `DataTable`. The order is the root's `bi
 
 ## Reorder in the view menu
 
-`DataTableViewDndMenu` is the [view menu](/svelte/components#datatableviewmenu) with a grip on each column. It changes the same order:
+`DataTableViewDndMenu` is the [view menu](/svelte/niko-table/overview/components#datatableviewmenu) with a grip on each column. It changes the same order:
 
 ```svelte
 <DataTableViewDndMenu onReset={() => (columnOrder = [])} />
@@ -73,6 +73,6 @@ One command installs both parts:
 
 ## Next steps
 
-- [Every prop](/svelte/components#dragging-columns)
+- [Every prop](/svelte/niko-table/overview/core#dragging-columns)
 - [Let people drag rows](/svelte/examples/row-dnd-table)
 - [Pin columns](/svelte/examples/column-pinning-table)

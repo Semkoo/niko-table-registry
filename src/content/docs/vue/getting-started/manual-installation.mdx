@@ -1,0 +1,265 @@
+---
+title: Manual Installation for Vue
+description: "Install Niko Table for Vue without the shadcn-vue CLI: add the packages and shadcn-vue pieces, then copy the files you need from this page."
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import ManualInstallationCode from "@/components/markdown/manual-installation-code/manual-installation-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The [CLI](/vue/getting-started/installation) does all of this for you. Copy by hand if you cannot use it, or want to read each file first.
+
+## Prerequisites
+
+You need:
+
+1. **A Vue 3 project,** such as Vite or Nuxt
+2. **shadcn-vue** set up in it ([installation guide](https://www.shadcn-vue.com/docs/installation)), on Reka UI
+3. **Tailwind CSS 4**
+4. **TypeScript**
+
+> **There is one version of the files,** for Reka UI. They use your own `components/ui`.
+
+## Architecture Note
+
+Niko Table has two layers:
+
+- **Components** (`DataTable*.vue` in `components/`) find the table of the `DataTableRoot` around them with `useDataTable()`. You do not pass props down. This is the recommended layer:
+  - `DataTableSearchFilter`, `DataTableFilterMenu`, `DataTableSortMenu`, `DataTablePagination` and so on.
+- **Filters** (`Table*.vue` in `filters/`) are the core pieces. They take a `table` prop, so you can use them by themselves:
+  - `TableSearchFilter`, `TableFilterMenu`, `TableSortMenu` and so on.
+
+**Why two layers?**
+
+- **`DataTable*` components:** import each from its own file, such as `@/components/niko-table/components/DataTablePagination.vue`. They work with no setup.
+- **`Table*` filters:** import from filters, such as `@/components/niko-table/filters/TablePagination.vue`. Use them to build your own components, or with a table you made yourself.
+- **Copy both.** Most files in `components/` import their twin in `filters/`.
+
+## Installation Steps
+
+<Steps>
+
+1. **Install the required dependencies**
+
+   Niko Table uses TanStack Table **v9**. This adds every package the files import, except the AI model:
+
+   <CliCommandCode action="install" command="@tanstack/vue-table@^9 @tanstack/vue-virtual @vueuse/core @lucide/vue reka-ui @internationalized/date @dnd-kit/abstract@^0.5 @dnd-kit/dom@^0.5 @dnd-kit/vue@^0.5" />
+
+   You also need `lib/data-table-features.ts` from the files below, with the two files it imports: `lib/row-models.ts` and `lib/filter-functions.ts`. It is the list of features that `DataTableRoot` gives TanStack Table. See [Table Features](/vue/niko-table/introduction#table-features-tanstack-table-v9).
+
+2. **Install the required shadcn-vue components**
+
+   For all the files, you need:
+
+   <CliCommandCode action="run" command="shadcn-vue@latest add alert avatar badge button button-group calendar checkbox command context-menu dialog dropdown-menu field input kbd popover progress range-calendar select separator sheet skeleton slider table tooltip" />
+
+   For the core table alone, `alert`, `button`, `context-menu`, `dropdown-menu`, `skeleton`, `table` and `tooltip` are enough. To see what a file needs, look at its `@/components/ui/` imports.
+
+3. **Keep your own table component**
+
+   There is no custom `table` to copy. Niko Table for Vue uses shadcn-vue's own.
+
+4. **Copy all Niko Table components**
+
+   Copy [the files below](#all-components) to `src/components/niko-table/`, in the same folders. In Nuxt 4, that is `app/components/niko-table/`.
+
+5. **Update import paths**
+
+   The files import from three places:
+   - `@/components/ui/` for shadcn-vue components
+   - `@/components/niko-table/` or a path such as `../lib/` for each other
+   - `@/lib/utils` for `cn()`
+
+   Nothing needs editing, unless your `@/` alias is a different one. Then replace it in the copied files. In your own code, **import each piece from its own file**. There is no `index.ts` to import from.
+
+6. **Verify installation**
+
+   Show a small table to check that it works:
+
+   ```vue title="TestTable.vue"
+   <script setup lang="ts">
+   import DataTable from "@/components/niko-table/core/DataTable.vue"
+   import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+   import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+   import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+
+   const columns = [
+     { accessorKey: "name", header: "Name" },
+     { accessorKey: "email", header: "Email" },
+   ]
+   const users = [
+     { id: "1", name: "John Doe", email: "john@example.com" },
+     { id: "2", name: "Jane Smith", email: "jane@example.com" },
+   ]
+   </script>
+
+   <template>
+     <DataTableRoot :data="users" :columns="columns">
+       <DataTable>
+         <DataTableHeader />
+         <DataTableBody />
+       </DataTable>
+     </DataTableRoot>
+   </template>
+   ```
+
+</Steps>
+
+### Copy only what you need
+
+- **Every table needs** the files of `data-table-core` and `data-table`. The [list of items](/vue/getting-started/components#core) says what the others are for.
+- **Exactly which files an item has** is in [`registry.vue.json`](https://github.com/Semkoo/niko-table-registry/blob/main/registry.vue.json).
+- **Unsure?** Copy everything. Your build leaves out what you do not import.
+- **`lib/filter-prompt-web-llm.ts`** needs the `@mlc-ai/web-llm` package. Skip that file if you do not use it, or the type check fails.
+
+## Project Structure
+
+After you copy every file, your project looks like this:
+
+```
+your-project/
+├── src/                        # app/ in Nuxt 4
+│   ├── components/
+│   │   ├── ui/                 # Your shadcn-vue components, unchanged
+│   │   │   ├── table/
+│   │   │   ├── button/
+│   │   │   └── ...
+│   │   │
+│   │   └── niko-table/
+│   │       ├── core/                          # Core table components
+│   │       │   ├── DataTableRoot.vue          # Holds the table and its options
+│   │       │   ├── DataTable.vue              # Scroll box + <table>
+│   │       │   ├── DataTableHeader.vue
+│   │       │   ├── DataTableBody.vue
+│   │       │   ├── DataTableVirtualizedBody.vue   # For long tables
+│   │       │   ├── DataTableBodyRow.vue       # One row, used by both bodies
+│   │       │   ├── DataTableExpandedRow.vue   # What an open row shows
+│   │       │   ├── DataTableGroupedRow.vue    # A group's row (+ GroupedCell, GroupedRowCells)
+│   │       │   ├── DataTableDraggableRow.vue  # Dragging rows
+│   │       │   ├── DataTableDraggableHead.vue # Dragging columns
+│   │       │   ├── DataTableColumnResizeHandle.vue  # (+ ResizeLine)
+│   │       │   ├── DataTableSkeleton.vue
+│   │       │   ├── DataTableLoading.vue
+│   │       │   ├── DataTableLoadingMore.vue
+│   │       │   ├── DataTableEmptyBody.vue
+│   │       │   ├── DataTableErrorBoundary.vue
+│   │       │   └── data-table-cell.ts         # Draws a cell from its slot
+│   │       │
+│   │       ├── components/                    # Pieces that find the table themselves
+│   │       │   ├── DataTableToolbarSection.vue
+│   │       │   ├── DataTableSearchFilter.vue
+│   │       │   ├── DataTableFacetedFilter.vue
+│   │       │   ├── DataTableSliderFilter.vue
+│   │       │   ├── DataTableDateFilter.vue
+│   │       │   ├── DataTableFilterMenu.vue
+│   │       │   ├── DataTableInlineFilter.vue
+│   │       │   ├── DataTableFilterPrompt.vue  # Filters from plain language (AI)
+│   │       │   ├── DataTableClearFilter.vue
+│   │       │   ├── DataTableSortMenu.vue
+│   │       │   ├── DataTableViewMenu.vue
+│   │       │   ├── DataTableViewDndMenu.vue
+│   │       │   ├── DataTablePagination.vue
+│   │       │   ├── DataTableExportButton.vue
+│   │       │   ├── DataTableSelectionBar.vue
+│   │       │   ├── DataTableColumn*.vue       # Header pieces: title, sort, hide, pin, group, resize, filters
+│   │       │   ├── DataTableRowDndProvider.vue      # (+ RowDragHandle)
+│   │       │   ├── DataTableColumnDndProvider.vue
+│   │       │   ├── DataTableRowContextMenuSlot.vue  # Right-click menu of a row
+│   │       │   ├── DataTableRowMenuScope.vue  # The same menu behind a button
+│   │       │   ├── RowMenu*.vue               # Its items: Item, Sub, Group, Label, Separator
+│   │       │   ├── DataTableGroupedRows.vue   # Group rows of your own
+│   │       │   ├── DataTableEmptyState.vue   # (+ EmptyIcon, EmptyTitle, ...) What an empty table says
+│   │       │   └── DataTableAside*.vue        # A panel beside the table
+│   │       │
+│   │       ├── filters/                       # The same controls, with a `table` prop
+│   │       │   ├── TableSearchFilter.vue
+│   │       │   ├── TableFacetedFilter.vue
+│   │       │   ├── TableFilterMenu.vue
+│   │       │   ├── TableSortMenu.vue
+│   │       │   ├── TablePagination.vue
+│   │       │   ├── TableDndList.vue           # A list people drag into order
+│   │       │   └── ...
+│   │       │
+│   │       ├── lib/                           # Composables and functions
+│   │       │   ├── use-data-table.ts          # useDataTable()
+│   │       │   ├── use-column-header.ts       # useColumnHeader()
+│   │       │   ├── row-menu.ts                # useDataTableRow()
+│   │       │   ├── data-table-features.ts     # The TanStack Table features you use
+│   │       │   ├── row-models.ts              # Faster rows on big tables
+│   │       │   ├── filter-functions.ts
+│   │       │   ├── constants.ts
+│   │       │   └── ...
+│   │       │
+│   │       ├── config/                        # Words, icons and feature detection
+│   │       │   ├── data-table.ts
+│   │       │   └── feature-detection.ts
+│   │       │
+│   │       ├── grid/                          # Niko Grid (optional)
+│   │       │   ├── core/                      # DataGrid, DataGridCell, DataGridColumns
+│   │       │   ├── cells/                     # Text, number, select, combobox, date, checkbox
+│   │       │   ├── components/                # Clipboard, fill, move, toolbar, status bar, ...
+│   │       │   ├── lib/                       # useDataGrid, useGridColumns, useGridChanges, ...
+│   │       │   ├── config/                    # Keyboard shortcuts
+│   │       │   └── types/                     # CellState, GridRow, ...
+│   │       │
+│   │       └── types.ts                       # TypeScript types
+│   │
+│   └── lib/
+│       └── utils.ts                           # cn(), already in your project
+│
+└── package.json
+```
+
+- **Need only some pieces?** Use the [CLI](/vue/getting-started/installation). Each item brings the files and packages it needs.
+- **Want everything?** Copy by hand. This includes Niko Grid, in `grid/`.
+
+## All Components
+
+Open and copy each file:
+
+<ManualInstallationCode framework="vue" />
+
+## Additional Dependencies
+
+Step 1 has all of these but the AI model. If you copy only some files, this says which package goes with what:
+
+### URL State Management
+
+No package. Copy `use-url-query.ts` and `use-url-table-state.ts` from the [URL example](/vue/examples/advanced-url-table).
+
+### Virtualization
+
+For `DataTableVirtualizedBody.vue`, the body for long tables:
+
+<CliCommandCode action="install" command="@tanstack/vue-virtual" />
+
+### AI Filter Prompt
+
+The model that downloads to the browser needs `@mlc-ai/web-llm`:
+
+<CliCommandCode action="install" command="@mlc-ai/web-llm" />
+
+Not using it? Skip this package, and do not copy `lib/filter-prompt-web-llm.ts` and `lib/filter-prompt-web-llm.worker.ts`. The rest of the filter prompt works without them.
+
+### Sortable Rows / Column DnD
+
+To drag rows or columns, and for the grips in the sort menu, the filter menu and `DataTableViewDndMenu`:
+
+<CliCommandCode action="install" command="@dnd-kit/abstract@^0.5 @dnd-kit/dom@^0.5 @dnd-kit/vue@^0.5" />
+
+## Next Steps
+
+The files are in place. Try the examples:
+
+- [Simple Table](/vue/examples/simple-table): a small table, without pages
+- [Basic Table](/vue/examples/basic-table): add pages and sorting
+- [Search Table](/vue/examples/search-table): add search
+- [Faceted Filter Table](/vue/examples/faceted-filter-table): add column filters
+- [Column Resize Table](/vue/examples/column-resize-table): drag or double-click to set column widths
+- [Niko Grid](/vue/data-grid/introduction): edit like a spreadsheet
+- [Advanced Table](/vue/examples/advanced-table): all features together
+- [Components](/vue/getting-started/components): every `@niko-table/*` item
