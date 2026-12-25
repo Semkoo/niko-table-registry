@@ -135,7 +135,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
         <Input
           v-model="draft.name"
           v-focus
-          class="h-7 w-48"
+          class="h-7 w-36"
           aria-label="Name"
           :aria-invalid="!!errors.name"
           @keydown.enter="save"
@@ -161,7 +161,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
           type="number"
           min="0"
           step="0.01"
-          class="h-7 w-28"
+          class="h-7 w-20"
           aria-label="Price in dollars"
           :aria-invalid="!!errors.price"
           @keydown.enter="save"
