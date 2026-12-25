@@ -19,7 +19,8 @@
  */
 import { spawn, spawnSync } from "node:child_process"
 import { dirname, join, resolve } from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
+import { realpathSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import * as playwright from "playwright"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -221,7 +222,10 @@ async function main() {
 }
 
 // Not when another test takes its checks (test-svelte-scaled-scroll.mjs).
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
   main().catch(error => {
     console.error(error)
     process.exit(1)

@@ -8,7 +8,11 @@
  * - the box is no taller than a browser allows, and holds few rows;
  * - a jump of the scrollbar to the middle and to the end shows a gapless run
  *   of rows (at the end up to row 1,000,000);
- * - End and Home on the keyboard reach the last and the first row;
+ * - the header is still in view there;
+ * - End and Home on the keyboard reach the last and the first row, also when the
+ *   rows are taller than thought;
+ * - PageDown goes on when the button with the focus is out of view, also in a
+ *   list of 1,000 rows;
  * - `scrollRowIntoView` reaches any row, from anywhere;
  * - the last row can be selected, right-clicked and opened;
  * - wheel steps move the rows as far as they say, slow and fast.
@@ -32,6 +36,29 @@ const at = process.argv.indexOf("--browsers")
 const names = (
   at === -1 ? "chromium,firefox,webkit" : process.argv[at + 1]
 ).split(",")
+
+/** The button with the focus leaves the view, and the keys still scroll. */
+async function checkFocus(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  const button = page.getByRole("button", { name: "Select row 3", exact: true })
+  await button.focus()
+  const box = page.locator("[data-slot=table-container]")
+  let last = 0
+  for (let i = 1; i <= 15; i++) {
+    await page.keyboard.press("PageDown")
+    await page.waitForTimeout(200)
+    const top = await box.evaluate(el => el.scrollTop)
+    const isFocused = await button.evaluate(el => el === document.activeElement)
+    if (!isFocused || top <= last)
+      return [
+        `PageDown ${i}: at ${top}px, focus ${isFocused ? "kept" : "lost"}`,
+      ]
+    last = top
+  }
+  await page.close()
+  return []
+}
 
 async function check(browser, url) {
   const failures = []
@@ -70,7 +97,7 @@ async function check(browser, url) {
     height: scroller.scrollHeight,
     drawn: scroller.querySelectorAll("tr").length,
   }))
-  if (height > 15_100_000 || drawn > 60)
+  if (height > 9_000_000 || drawn > 60)
     failures.push(`${height}px tall, with ${drawn} rows in it`)
 
   const jump = part =>
@@ -87,8 +114,19 @@ async function check(browser, url) {
     "scrollbar to the middle",
     rows => Math.abs(rows[0] - ROWS / 2) < 100,
   )
+  // Twice: the rows it finds there may be taller than it thought.
+  await jump(1)
+  await page.waitForTimeout(300)
   await jump(1)
   await shows("scrollbar to the end", isLast)
+  const below = await onScroller(
+    page,
+    scroller =>
+      scroller.querySelector("thead").getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top,
+  )
+  if (Math.abs(below) > 2)
+    failures.push(`the header is ${below}px off its place`)
 
   await onScroller(page, scroller => scroller.focus())
   await page.keyboard.press("Home")
@@ -156,21 +194,26 @@ try {
   })
   server = await preview({ ...config, preview: { port: 4380 } })
   const url = server.resolvedUrls.local[0]
-  for (const name of names) {
-    const browser = await playwright[name].launch()
-    try {
-      for (const query of ["", "?measured"]) {
-        const failures = await check(browser, url + query)
-        console.log(
-          `${failures.length ? "FAIL" : "pass"}  ${name}, ${query ? "measured" : "fixed"} rows`,
-        )
-        for (const failure of failures) console.log(`  - ${failure}`)
-        failed ||= failures.length > 0
+  await Promise.all(
+    names.map(async name => {
+      const browser = await playwright[name].launch()
+      try {
+        for (const query of ["", "?measured", "?small"]) {
+          const failures = [
+            ...(query === "?small" ? [] : await check(browser, url + query)),
+            ...(await checkFocus(browser, url + query)),
+          ]
+          console.log(
+            `${failures.length ? "FAIL" : "pass"}  ${name}, ${{ "": "fixed", "?measured": "measured", "?small": "1,000" }[query]} rows`,
+          )
+          for (const failure of failures) console.log(`  - ${failure}`)
+          failed ||= failures.length > 0
+        }
+      } finally {
+        await browser.close()
       }
-    } finally {
-      await browser.close()
-    }
-  }
+    }),
+  )
 } finally {
   await server?.close()
   rmSync(outDir, { recursive: true, force: true })

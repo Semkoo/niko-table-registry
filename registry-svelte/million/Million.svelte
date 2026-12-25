@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
    * 1,000,000 rows, far taller than a browser lets an element be: the page of
-   * `scripts/test-svelte-scaled-scroll.mjs`. `?measured` measures the rows.
+   * `scripts/test-svelte-scaled-scroll.mjs`. `?measured` measures the rows,
+   * from a wrong estimate. `?small` has 1,000 of them.
    */
   import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
@@ -15,7 +16,10 @@
 
   type Person = { id: number; name: string; age: number }
 
-  const data = Array.from({ length: 1_000_000 }, (_, i): Person => ({
+  const search = new URLSearchParams(location.search)
+  const isMeasured = search.has("measured")
+  const count = search.has("small") ? 1000 : 1_000_000
+  const data = Array.from({ length: count }, (_, i): Person => ({
     id: i + 1,
     name: `Person ${i + 1}`,
     age: 20 + ((i * 7) % 50),
@@ -25,7 +29,6 @@
     { accessorKey: "name" },
     { accessorKey: "age" },
   ]
-  const isMeasured = new URLSearchParams(location.search).has("measured")
 </script>
 
 <DataTableRoot {data} {columns} enableRowSelection>
@@ -48,7 +51,7 @@
   <DataTable height={500}>
     <DataTableHeader />
     <DataTableVirtualizedBody
-      estimateSize={37}
+      estimateSize={isMeasured ? 34 : 37}
       fixedRowHeight={!isMeasured}
       rowClass={() => "h-[37px] [&>td]:py-0"}
     >
