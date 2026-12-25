@@ -2,6 +2,8 @@
  * The server's HTML of a fixture. Vitest compiles components for the browser, so
  * a Vite server compiles them a second time, as an app's own server does.
  */
+import { randomUUID } from "node:crypto"
+import { rm } from "node:fs/promises"
 import { resolve } from "node:path"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
 import { hydrate, unmount, type Component } from "svelte"
@@ -18,8 +20,15 @@ const fixtures = import.meta.glob<Component<Record<string, unknown>>>(
 )
 
 export async function startServer({ async = false } = {}) {
+  // Its own cache: test files run at the same time, and servers that share one
+  // rename each other's files.
+  const cacheDir = resolve(
+    import.meta.dirname,
+    `../../node_modules/.vite/ssr-test-${randomUUID()}`,
+  )
   const vite = await createServer({
     configFile: false,
+    cacheDir,
     root: resolve(import.meta.dirname, "../.."),
     logLevel: "error",
     server: { middlewareMode: true, ws: false, watch: null },
@@ -51,7 +60,10 @@ export async function startServer({ async = false } = {}) {
     component: async (path: string) =>
       (await vite.ssrLoadModule(resolve(import.meta.dirname, path)))
         .default as Component,
-    close: () => vite.close(),
+    async close() {
+      await vite.close()
+      await rm(cacheDir, { recursive: true, force: true })
+    },
     /** The HTML, after checking that the browser agrees with it. */
     async hydrated(path: string, props: Record<string, unknown> = {}) {
       const body = await html(path, props)
