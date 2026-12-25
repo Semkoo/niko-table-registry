@@ -11,6 +11,7 @@
     PopoverTrigger,
   } from "#lib/components/ui/popover/index.js"
   import { Separator } from "#lib/components/ui/separator/index.js"
+  import { focusTrigger } from "../lib/focus-trigger.js"
   import { columnTitle } from "../lib/column-title.js"
   import { facetedOptions } from "../lib/faceted-options.js"
   import { useTableFacetedFilter } from "../lib/use-table-faceted-filter.svelte.js"
@@ -36,6 +37,12 @@
   useTableFeature({ enableFilters: true })
 
   let isOpen = $state(false)
+  let search = $state("")
+  function setOpen(open: boolean) {
+    // Here too: opened again before it has faded out, the list is the same one.
+    if (open) search = ""
+    isOpen = open
+  }
   const title = $derived(
     columnTitle(props.column, props.column.id, props.title),
   )
@@ -70,8 +77,8 @@
   </Badge>
 {/snippet}
 
-<Popover bind:open={isOpen}>
-  <PopoverTrigger>
+<Popover bind:open={() => isOpen, setOpen}>
+  <PopoverTrigger onmousedown={focusTrigger}>
     {#snippet child({ props: button })}
       {#if props.trigger}
         {@render props.trigger({ props: button })}
@@ -101,6 +108,7 @@
   </PopoverTrigger>
   <PopoverContent class="w-52 p-0" align="start">
     <TableFacetedFilterContent
+      bind:search
       {title}
       {options}
       selectedValues={picks}

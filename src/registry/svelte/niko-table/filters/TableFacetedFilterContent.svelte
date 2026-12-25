@@ -23,6 +23,7 @@
     selectedValues,
     hasFilter = false,
     multiple = false,
+    search = $bindable(""),
     onSelect,
     onReset,
     ...props
@@ -33,13 +34,13 @@
     hasFilter?: boolean
     /** Shows "Select one or more" under the list. */
     multiple?: boolean
+    search?: string
     onSelect: (option: Option) => void
     onReset: () => void
   } = $props()
 
   const uid = $props.id()
   const listId = `${uid}-list`
-  let search = $state("")
 
   const found = $derived(
     options.filter(({ label }) => matchesSearch(label, search)),
@@ -49,7 +50,13 @@
 
 <div {...props}>
   <!-- Searched here: Bits UI also looks in the values, and leaves the list in another order. -->
-  <Command shouldFilter={false} label={title} class="h-auto">
+  <!-- `disableInitialScroll`: the popover has no place yet, so the page would jump. -->
+  <Command
+    shouldFilter={false}
+    disableInitialScroll
+    label={title}
+    class="h-auto"
+  >
     <CommandInput
       bind:value={search}
       aria-controls={listId}

@@ -54,6 +54,9 @@ const FEATURES = {
   aside: ["paging", "sort", "search", "aside"],
 }
 
+/** Pages that load their rows in the browser: the server sends a skeleton. */
+const LOADS_ROWS = new Set(["/svelte/examples/search-table"])
+
 /** Words that only this framework's table, or its runtime, has in its code. */
 const MARKS = {
   react: "useDataTableActiveCellSetter must be used",
@@ -115,6 +118,21 @@ async function checkSwitch(page, url, path) {
   }
 }
 
+/** Opening a list does not scroll the page: it did, to the top. */
+async function checkNoJump(page, stage) {
+  for (const trigger of await stage
+    .locator("button[aria-haspopup], button[role=combobox]")
+    .all()) {
+    await trigger.evaluate(el => el.scrollIntoView({ block: "center" }))
+    const before = await page.evaluate(() => scrollY)
+    await trigger.click()
+    await page.waitForTimeout(100)
+    assert.equal(await page.evaluate(() => scrollY), before, "the page jumped")
+    await page.keyboard.press("Escape")
+    await page.waitForTimeout(200)
+  }
+}
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -124,11 +142,15 @@ async function visit(browser, url, path, viewport, script) {
       waitUntil: "load",
       timeout: TIMEOUT,
     })
-    const inHtml = (await response.text()).match(/data-row-id=/g)?.length
+    const inHtml = (await response.text()).match(/data-row-id=/g)?.length ?? 0
     await checkSidebar(page)
     const root = page.locator("[data-svelte-preview]").first()
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
-    assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
+    if (LOADS_ROWS.has(path)) {
+      assert.equal(inHtml, 0, "no rows in the HTML of a page that loads them")
+      await rowsOf(root).first().waitFor()
+    } else
+      assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
     await root.scrollIntoViewIfNeeded()
     if (script) {
       await page.addScriptTag({ content: script })
@@ -139,6 +161,7 @@ async function visit(browser, url, path, viewport, script) {
     }
     const stage = root.locator("[data-code-preview-panel=preview]")
     const popups = await exercisePopups(page, stage, script)
+    await checkNoJump(page, stage)
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     await exerciseFeatures(page, stage, FEATURES[demo], script)

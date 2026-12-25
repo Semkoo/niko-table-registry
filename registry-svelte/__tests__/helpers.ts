@@ -1,4 +1,5 @@
-import { expect } from "vitest"
+import { fireEvent } from "@testing-library/svelte"
+import { expect, vi } from "vitest"
 import type {
   DataTableColumns,
   DataTableInstance,
@@ -52,4 +53,23 @@ export function expectNamedList(input: HTMLElement, name: string) {
     expect(
       document.getElementById(el.getAttribute("aria-labelledby")!),
     ).not.toBeNull()
+}
+
+/** Runs `open` and says whether anything scrolled an element into view. */
+export async function scrollsOnOpen(open: () => Promise<unknown>) {
+  const scroll = vi.spyOn(Element.prototype, "scrollIntoView")
+  await open()
+  // Bits UI does it after a tick or two.
+  await new Promise(next => setTimeout(next, 50))
+  const { length } = scroll.mock.calls
+  scroll.mockRestore()
+  return length > 0
+}
+
+/** Safari does not focus a clicked button, so the piece does it. */
+export async function expectFocusOnPress(button: HTMLElement) {
+  const wentOn = await fireEvent.mouseDown(button)
+  expect(document.activeElement).toBe(button)
+  // Safari would take the focus away again.
+  expect(wentOn).toBe(false)
 }

@@ -22,6 +22,7 @@
     PopoverTrigger,
   } from "#lib/components/ui/popover/index.js"
   import { cn } from "#lib/utils.js"
+  import { focusTrigger } from "../lib/focus-trigger.js"
   import { columnTitle } from "../lib/column-title.js"
   import { matchesSearch } from "../lib/matches-search.js"
   import type { DataTableInstance, TableViewMenuProps } from "../types.js"
@@ -65,7 +66,7 @@
 </script>
 
 <Popover onOpenChange={() => (search = "")}>
-  <PopoverTrigger>
+  <PopoverTrigger onmousedown={focusTrigger}>
     {#snippet child({ props })}
       {#if trigger}
         {@render trigger({ props })}
@@ -88,7 +89,12 @@
   </PopoverTrigger>
   <PopoverContent align="end" class="w-fit p-0">
     <!-- Searched here: Bits UI also looks in the ids, and leaves the list in another order. -->
-    <Command shouldFilter={false} label="Search columns...">
+    <!-- `disableInitialScroll`: the popover has no place yet, so the page would jump. -->
+    <Command
+      shouldFilter={false}
+      disableInitialScroll
+      label="Search columns..."
+    >
       <CommandInput
         bind:value={search}
         aria-controls={listId}

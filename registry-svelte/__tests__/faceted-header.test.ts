@@ -3,7 +3,12 @@ import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { tick } from "svelte"
 import { describe, expect, it } from "vitest"
 import FacetedHeader from "./fixtures/FacetedHeader.svelte"
-import { captured, firstCells } from "./helpers"
+import {
+  captured,
+  expectFocusOnPress,
+  firstCells,
+  scrollsOnOpen,
+} from "./helpers"
 
 const options = () =>
   screen
@@ -27,6 +32,15 @@ describe("the header's filter menu", () => {
     expect(funnel.className).toContain("text-primary")
     // Picking one does not take the others away.
     expect(options().slice(0, 2)).toEqual(["Ann 1", "Bob 2"])
+  })
+
+  it("does not move the page when it opens, and has the focus when clicked", async () => {
+    render(FacetedHeader, { menu: {} })
+    expect(await scrollsOnOpen(() => openMenu(userEvent.setup()))).toBe(false)
+    await userEvent.keyboard("{Escape}")
+    await expectFocusOnPress(
+      screen.getByRole("button", { name: "Filter column" }),
+    )
   })
 
   it("hides options of yours with no rows, unless selected", async () => {

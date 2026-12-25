@@ -138,6 +138,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/focus-trigger.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/format.ts"
         },
         {

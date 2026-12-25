@@ -7,8 +7,10 @@ import ViewMenu from "./fixtures/ViewMenu.svelte"
 import {
   captured,
   cellsOf,
+  expectFocusOnPress,
   expectNamedList,
   people,
+  scrollsOnOpen,
   type Person,
 } from "./helpers"
 
@@ -37,6 +39,15 @@ describe("the view menu", () => {
     mount()
     await open(userEvent.setup())
     expect(options()).toEqual(["Full name", "Age"])
+  })
+
+  it("does not move the page when it opens, and has the focus when clicked", async () => {
+    mount()
+    expect(await scrollsOnOpen(() => open(userEvent.setup()))).toBe(false)
+    await userEvent.keyboard("{Escape}")
+    await expectFocusOnPress(
+      screen.getByRole("combobox", { name: "Toggle columns" }),
+    )
   })
 
   it("hides and shows a column, and says so", async () => {

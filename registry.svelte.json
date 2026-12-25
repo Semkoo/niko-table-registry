@@ -36,6 +36,7 @@
         "lib/data-table.ts",
         "lib/filter-functions.ts",
         "lib/filter-rows.ts",
+        "lib/focus-trigger.ts",
         "lib/format.ts",
         "lib/matches-search.ts",
         "lib/row-click.ts",
