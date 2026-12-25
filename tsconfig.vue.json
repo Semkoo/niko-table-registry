@@ -10,6 +10,11 @@
   "compilerOptions": {
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "jsx": "preserve",
     "jsxImportSource": "vue",
     "types": ["vite/client", "vitest/globals", "node"],

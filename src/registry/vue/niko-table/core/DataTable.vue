@@ -23,6 +23,10 @@ const props = defineProps<{
 }>()
 
 const { scrollContainer, layout } = useDataTable()
+// Not `ref="scrollContainer"`: a new Vite app's type check calls it unused.
+const setScrollContainer = (element: unknown) => {
+  scrollContainer.value = element as HTMLElement | null
+}
 
 const toLength = (value: number | string | undefined) =>
   typeof value === "number" ? `${value}px` : value
@@ -54,7 +58,7 @@ const style = computed(() => {
   <!-- tabindex: without it the keyboard cannot scroll a table that has no
        control in it. -->
   <div
-    ref="scrollContainer"
+    :ref="setScrollContainer"
     data-slot="table-container"
     tabindex="0"
     :class="
