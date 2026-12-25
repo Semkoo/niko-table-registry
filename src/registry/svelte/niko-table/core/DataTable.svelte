@@ -13,6 +13,7 @@
   import { cn } from "#lib/utils.js"
   import { toStyle } from "../lib/styles.js"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import DataTableColumnResizeLine from "./DataTableColumnResizeLine.svelte"
 
   let {
     class: className = "",
@@ -74,7 +75,12 @@
   )}
   {style}
 >
-  <table data-slot="table" class="w-full caption-bottom text-sm">
+  <table
+    data-slot="table"
+    class="w-full caption-bottom text-sm"
+    style={context.layout.tableStyle}
+  >
     {@render children?.()}
   </table>
+  <DataTableColumnResizeLine />
 </div>

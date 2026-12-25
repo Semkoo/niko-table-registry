@@ -13,6 +13,8 @@
         "@tanstack/svelte-table@^9"
       ],
       "registryDependencies": [
+        "button",
+        "context-menu",
         "dropdown-menu",
         "skeleton",
         "table",
@@ -57,6 +59,50 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/components/DataTableGroupedRows.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowContextMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowContextMenuSlot.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowMenuScope.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuGroup.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuLabel.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSeparator.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSubContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/RowMenuSubTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/config/data-table.ts"
         },
         {
@@ -73,7 +119,31 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/core/DataTableCellContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableColumnResizeHandle.svelte"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/core/DataTableEmptyBody.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableExpandedRow.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableGroupedCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableGroupedRow.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableGroupedRowCells.svelte"
         },
         {
           "type": "registry:component",
@@ -94,6 +164,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/filters/TableColumnOptionsLabel.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/autosize-column.ts"
         },
         {
           "type": "registry:component",
@@ -121,11 +195,23 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/flex-columns.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/format.ts"
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/grouped-rows.svelte.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/row-click.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-menu.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -158,6 +244,18 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/use-empty-state.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-flash-and-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-header-min-widths.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-keyboard-shortcuts.ts"
         },
         {
           "type": "registry:component",
@@ -206,6 +304,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/core/DataTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableColumnResizeLine.svelte"
         },
         {
           "type": "registry:component",

@@ -1,0 +1,102 @@
+---
+title: Inline Edit Table for Svelte
+description: "Edit a row in place in a shadcn-svelte data table, with checks on each field and Enter and Escape. Live Svelte 5 example and code you can copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Edit a row in the table itself. Enter saves, Escape cancels. The Svelte version is **experimental**.
+
+<SveltePreview demo="inline-edit" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button input" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Keep the edit in state
+
+Hold the row's id and a draft. The cells read them, and Svelte redraws only those:
+
+```ts
+let editingId = $state<string>()
+const draft = $state<{ name: string; price: number | null }>({
+  name: "",
+  price: null,
+})
+
+function edit({ id, name, price }: Product) {
+  editingId = id
+  Object.assign(draft, { name, price })
+}
+```
+
+## Show an input in the cell
+
+```svelte
+{#snippet nameCell({ row })}
+  {#if row.id === editingId}
+    <Input
+      bind:value={draft.name}
+      {@attach input => input.focus()}
+      aria-label="Name"
+      onkeydown={handleKeydown}
+    />
+  {:else}
+    {row.original.name}
+  {/if}
+{/snippet}
+```
+
+`handleKeydown` saves on Enter and cancels on Escape.
+
+## Save
+
+Put a new object in place of the old one, so sorting sees it:
+
+```ts
+function save() {
+  data = data.map(product =>
+    product.id === editingId
+      ? { ...product, name: draft.name, price: draft.price ?? 0 }
+      : product,
+  )
+  close()
+}
+```
+
+The field that had the focus is now gone. Give the focus to that row's Edit button, so people on a keyboard stay where they were:
+
+```ts
+const uid = $props.id()
+
+async function close() {
+  const button = `${uid}-edit-${editingId}`
+  editingId = undefined
+  await tick()
+  document.getElementById(button)?.focus()
+}
+```
+
+The button has the same `id`: ``id={`${uid}-edit-${row.id}`}``. Call `close()` on Escape too, and `event.preventDefault()` on Enter: without it, the same key press also clicks the button.
+
+Check the values first, as the example does. Your server must check them again.
+
+## Tell people what was saved
+
+A component of your own inside `DataTableRoot` can highlight a row for a moment:
+
+```ts
+import { useDataTableFlash } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+
+const { flashRows } = useDataTableFlash()
+// After saving:
+flashRows([id])
+```
+
+## Next steps
+
+- [A menu for each row](/svelte/examples/row-context-menu-table)
+- [Change your data](/svelte#change-your-data)

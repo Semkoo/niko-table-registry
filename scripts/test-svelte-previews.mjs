@@ -4,7 +4,8 @@
  * with the same checks for popups and features. Opens every docs page with a
  * `<SveltePreview>` in the built site, at desktop and at phone width:
  *
- * - the server's HTML has the rows the page shows, and no more;
+ * - the server's HTML has the rows the page shows, and no more (not where the
+ *   browser loads them);
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
  * - each feature in `FEATURES` does what it says;
@@ -49,6 +50,12 @@ const paths = [
 const FEATURES = {
   simple: [],
   basic: ["paging", "sort"],
+  "row-expansion": ["sort", "expand"],
+  "tree-table": ["sort", "tree"],
+  grouping: ["group"],
+  "row-context-menu": ["row-menu"],
+  "inline-edit": ["sort", "edit"],
+  "infinite-scroll-table": ["load-more", "expand"],
 }
 
 /** Words that only this framework's table, or its runtime, has in its code. */
@@ -106,7 +113,10 @@ async function visit(browser, url, path, viewport, script) {
     await checkSidebar(page)
     const root = page.locator("[data-svelte-preview]").first()
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
-    assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
+    // This one loads its rows in the browser.
+    if (path.includes("infinite-scroll")) await rowsOf(root).first().waitFor()
+    else
+      assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
     await root.scrollIntoViewIfNeeded()
     if (script) {
       await page.addScriptTag({ content: script })

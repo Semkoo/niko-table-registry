@@ -1,6 +1,6 @@
 <script lang="ts">
   /** A table with markers for the features it needs. */
-  import type { ComponentProps, Snippet } from "svelte"
+  import type { Component, ComponentProps, Snippet } from "svelte"
   import type { FeatureRequirements } from "#lib/components/niko-table/config/feature-detection.js"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
@@ -15,18 +15,22 @@
     box = {},
     body = {},
     needs,
+    Extra,
     children,
   }: {
     root: ComponentProps<typeof DataTableRoot<Person>>
     box?: ComponentProps<typeof DataTable>
     body?: ComponentProps<typeof DataTableBody<Person>>
     needs?: FeatureRequirements
+    /** Something in the root that draws nothing. */
+    Extra?: Component
     children?: Snippet
   } = $props()
 </script>
 
 <DataTableRoot {...root}>
   <Capture />
+  <Extra />
   <DataTable {...box}>
     <DataTableHeader />
     <DataTableBody {...body} />

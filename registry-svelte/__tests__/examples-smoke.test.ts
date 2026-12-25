@@ -1,0 +1,38 @@
+import { render } from "@testing-library/svelte"
+import type { Component } from "svelte"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { firstCells, textOf } from "./helpers"
+
+const examples = import.meta.glob<Component>(
+  "../../src/registry/svelte/examples/niko-table/*.svelte",
+  { eager: true, import: "default" },
+)
+const FIRST_ROW: Record<string, string> = {
+  simple: "John Doe",
+  basic: "Laptop",
+  "row-expansion": "ORD-001",
+  "tree-table": "Website Redesign",
+  grouping: "· 5 rows",
+  "row-context-menu": "Alex Morgan",
+  "inline-edit": "Wireless Headphones",
+  "infinite-scroll-table": "Product 1",
+}
+
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+it.each(Object.entries(FIRST_ROW))("%s shows its rows", async (name, first) => {
+  const warn = vi.spyOn(console, "warn")
+  const path = Object.keys(examples).find(key =>
+    key.endsWith(`/${name}.svelte`),
+  )!
+  const { container } = render(examples[path]!)
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(firstCells(container).length).toBeGreaterThan(0)
+  expect(textOf(container.querySelector("tbody")!)).toContain(first)
+  expect(warn).not.toHaveBeenCalled()
+})
+
+it("covers every example", () => {
+  expect(Object.keys(examples)).toHaveLength(Object.keys(FIRST_ROW).length)
+})

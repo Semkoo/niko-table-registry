@@ -34,9 +34,12 @@ it.each(["DataTableRoot", "DataTable", "DataTableHeader", "DataTableBody"])(
   name => expect(menus(`core/${name}.svelte`)).toEqual([]),
 )
 
-it("finds the menu from the piece that has one", () => {
-  expect(menus("components/DataTableColumnActions.svelte")).toContain(
-    "#lib/components/ui/dropdown-menu/index.js",
+it.each([
+  ["DataTableColumnActions", "dropdown-menu"],
+  ["DataTableRowContextMenuSlot", "context-menu"],
+])("finds the menu from %s", (name, menu) => {
+  expect(menus(`components/${name}.svelte`)).toContain(
+    `#lib/components/ui/${menu}/index.js`,
   )
 })
 

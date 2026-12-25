@@ -1,0 +1,87 @@
+---
+title: Row Expansion Table for Svelte
+description: "Rows that open to show more in a shadcn-svelte data table: a detail panel under any row, with TanStack Table. Live Svelte example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Open a row to show more about it, right under the row. The Svelte version is **experimental**.
+
+<SveltePreview demo="row-expansion" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## What an open row shows
+
+Draw it in the `expandedRow` snippet of `DataTableRoot`. The snippet turns row expansion on:
+
+```svelte
+<DataTableRoot data={orders} {columns}>
+  {#snippet expandedRow({ row })}
+    <ul class="space-y-2 bg-muted/30 p-6">
+      {#each row.original.items as item (item.id)}
+        <li>{item.productName}</li>
+      {/each}
+    </ul>
+  {/snippet}
+  <!-- … -->
+</DataTableRoot>
+```
+
+## The button
+
+Add a column for it, `{ id: "expand", size: 50 }`, and draw the button in its snippets:
+
+```svelte
+{#snippet expandHeader()}<span class="sr-only">Details</span>{/snippet}
+{#snippet expandCell({ row })}
+  {#if row.getCanExpand()}
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-expanded={row.getIsExpanded()}
+      aria-label={`Details of ${row.original.orderNumber}`}
+      onclick={() => row.toggleExpanded()}
+    >
+      {#if row.getIsExpanded()}<ChevronDown />{:else}<ChevronRight />{/if}
+    </Button>
+  {/if}
+{/snippet}
+```
+
+## Only some rows
+
+Every row can open. To choose, give the root a function:
+
+```svelte
+<DataTableRoot
+  {data}
+  {columns}
+  getRowCanExpand={row => row.original.items.length > 0}
+>
+```
+
+## Open rows from outside
+
+`bind:expanded` holds the open rows by id. Set it to `true` to open all of them:
+
+```svelte
+<script lang="ts">
+  let expanded = $state.raw<ExpandedState>({ "42": true })
+</script>
+
+<Button onclick={() => (expanded = {})}>Close all</Button>
+<DataTableRoot bind:expanded {data} {columns}>
+```
+
+`ExpandedState` comes from `@tanstack/svelte-table`.
+
+## Next steps
+
+- [Rows inside rows](/svelte/examples/tree-table)
+- [Rows in groups](/svelte/examples/grouping-table)

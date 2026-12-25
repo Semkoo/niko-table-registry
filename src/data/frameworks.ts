@@ -55,4 +55,10 @@ export const sveltePages: Record<string, string> = {
   "/getting-started/installation": "/svelte/installation",
   "/examples/simple-table": "/svelte/examples/simple-table",
   "/examples/basic-table": "/svelte/examples/basic-table",
+  "/examples/row-expansion-table": "/svelte/examples/row-expansion-table",
+  "/examples/tree-table": "/svelte/examples/tree-table",
+  "/examples/grouping-table": "/svelte/examples/grouping-table",
+  "/examples/row-context-menu-table": "/svelte/examples/row-context-menu-table",
+  "/examples/inline-edit-table": "/svelte/examples/inline-edit-table",
+  "/examples/infinite-scroll-table": "/svelte/examples/infinite-scroll-table",
 }

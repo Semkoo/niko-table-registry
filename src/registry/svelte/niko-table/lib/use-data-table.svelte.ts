@@ -5,14 +5,18 @@ import type {
   DataTableInstance,
   DataTableRow,
 } from "../types.js"
+import type { GroupedRowsSetup } from "./grouped-rows.svelte.js"
 import type { ColumnLayout } from "./use-column-layout.svelte.js"
+import type { FlashAndScroll } from "./use-flash-and-scroll.svelte.js"
 
 /**
  * What the pieces share. Read a property where you use it (`context.isLoading`,
  * not `const { isLoading } = context`): it is a getter, and Svelte tracks it.
  * `table` never changes, so that one may be destructured.
  */
-export interface DataTableContext<TData extends RowData> {
+export interface DataTableContext<
+  TData extends RowData,
+> extends FlashAndScroll {
   /**
    * The TanStack table. Read it in markup, a `$derived` or an `$effect` and
    * Svelte tracks what you read; a state slice is `table.atoms.sorting.get()`.
@@ -31,6 +35,18 @@ export interface DataTableContext<TData extends RowData> {
   readonly layout: ColumnLayout
   /** The box the rows scroll in. `DataTable` sets it. */
   scrollContainer: HTMLElement | null
+  /**
+   * How far the edge of a column without a width of its own is dragged. The
+   * table itself tracks the others, in `columnResizing`.
+   */
+  flexResize: { columnId: string; offset: number } | undefined
+  /**
+   * Toggle a row's selection. With `shiftKey`, selects every row between the
+   * last toggled one and this one, in the order shown.
+   */
+  readonly toggleRowSelection: (rowId: string, shiftKey: boolean) => void
+  /** How to draw a group's row. The nested `DataTableGroupedRows` sets it. */
+  groupedRows: GroupedRowsSetup<TData> | undefined
 }
 
 export const dataTableKey = Symbol("niko-table")
@@ -42,4 +58,23 @@ export function useDataTable<TData extends RowData>(): DataTableContext<TData> {
     throw new Error("useDataTable must be used within DataTableRoot")
   }
   return context
+}
+
+/**
+ * Highlight what just changed, and scroll to it.
+ *
+ * @example
+ * const { flashRows, flashCells } = useDataTableFlash()
+ * flashRows([order.id])
+ * flashCells([{ rowId: order.id, columnId: "status" }])
+ */
+export function useDataTableFlash() {
+  const { flashRows, flashCells } = useDataTable()
+  return { flashRows, flashCells }
+}
+
+/** Scroll to a row by its place among the rows shown, in every kind of body. */
+export function useDataTableScroll() {
+  const { scrollRowIntoView } = useDataTable()
+  return { scrollRowIntoView }
 }

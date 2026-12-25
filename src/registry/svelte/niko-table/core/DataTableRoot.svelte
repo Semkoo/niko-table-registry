@@ -62,6 +62,7 @@
     type DataTableColumnSnippets,
   } from "../lib/column-snippets.js"
   import {
+    DEFAULT_MIN_COLUMN_SIZE,
     FILTER_VARIANTS,
     SYSTEM_COLUMN_ID_LIST,
     SYSTEM_COLUMN_IDS,
@@ -75,11 +76,13 @@
     globalFilter as searchAllColumns,
     isGlobalFilterActive,
   } from "../lib/filter-functions.js"
+  import type { GroupedRowsSetup } from "../lib/grouped-rows.svelte.js"
   import { useColumnLayout } from "../lib/use-column-layout.svelte.js"
   import {
     dataTableKey,
     type DataTableContext,
   } from "../lib/use-data-table.svelte.js"
+  import { useFlashAndScroll } from "../lib/use-flash-and-scroll.svelte.js"
   import {
     requireFeaturesKey,
     type RequireFeatures,
@@ -204,11 +207,10 @@
   // The server writes what it found in its HTML. A table without that HTML
   // draws no rows until every piece in it has been set up.
   const uid = $props.id()
-  const sent = BROWSER
-    ? document
-        .querySelector(`[data-niko-table="${uid}"]`)
-        ?.getAttribute("data-features")
+  const html = BROWSER
+    ? document.querySelector<HTMLElement>(`[data-niko-table="${uid}"]`)?.dataset
     : undefined
+  const sent = html?.features
   const found = $state<FeatureRequirements>({
     ...untrack(() => featuresOfColumns(columns ?? [])),
     ...fromAttribute(sent ?? ""),
@@ -221,8 +223,34 @@
     }
   }
 
+  function handleReady() {
+    isReady = true
+    // The browser has no `DataTableGroupedRows` after all.
+    if (groupedRows === sentGroupedRows) groupedRows = undefined
+  }
+
+  // What the pieces tell each other. Above the table: on the server they are
+  // drawn once while it is made.
+  let scrollContainer = $state.raw<HTMLElement | null>(null)
+  // The server drew group rows: keep them until `DataTableGroupedRows`, which
+  // is set up after the rows, says how to draw them.
+  const sentGroupedRows =
+    html?.groupedRows === undefined
+      ? undefined
+      : { enabledFor: undefined, children: undefined }
+  let groupedRows = $state.raw<GroupedRowsSetup<TData> | undefined>(
+    sentGroupedRows,
+  )
+  let flexResize = $state.raw<DataTableContext<TData>["flexResize"]>()
+  const flashAndScroll = useFlashAndScroll(
+    () => table,
+    () => scrollContainer,
+  )
+
   // Everything inside keeps the table it started with.
-  const table = untrack(() => given ?? createOwnTable())
+  const table: DataTableInstance<TData> = untrack(
+    () => given ?? createOwnTable(),
+  )
   if (untrack(() => given)) {
     $effect(() => {
       if (given === table) return
@@ -232,7 +260,6 @@
     })
   }
 
-  let scrollContainer = $state.raw<HTMLElement | null>(null)
   setContext(requireFeaturesKey, turnOn)
   setContext(
     dataTableKey,
@@ -244,6 +271,8 @@
     isContextReady: () => boolean,
   ): DataTableContext<TData> {
     return {
+      ...flashAndScroll,
+      toggleRowSelection,
       table: from,
       get columns() {
         return (columns ?? from.options.columns) as DataTableColumns<TData>
@@ -257,14 +286,49 @@
       get expandedRow() {
         return expandedRow
       },
-      layout: useColumnLayout(from),
+      layout: useColumnLayout(from, () => scrollContainer),
       get scrollContainer() {
         return scrollContainer
       },
       set scrollContainer(element) {
         scrollContainer = element
       },
+      get flexResize() {
+        return flexResize
+      },
+      set flexResize(drag) {
+        flexResize = drag
+      },
+      get groupedRows() {
+        return groupedRows
+      },
+      set groupedRows(setup) {
+        groupedRows = setup
+      },
     }
+  }
+
+  /** Where a Shift-click range starts. */
+  let anchorId: string | undefined
+
+  function toggleRowSelection(id: string, shiftKey: boolean) {
+    const { rows, rowsById } = table.getRowModel()
+    const row = rowsById[id]
+    if (!row) return
+    if (!shiftKey || anchorId === undefined || !rowsById[anchorId]) {
+      row.toggleSelected()
+      anchorId = id
+      return
+    }
+    // Places in `rows`: `row.index` is the place in the source data.
+    const from = rows.findIndex(row => row.id === anchorId)
+    const to = rows.findIndex(row => row.id === id)
+    if (from === -1 || to === -1) return
+    const next = { ...table.atoms.rowSelection.get() }
+    for (const row of rows.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+      if (row.getCanSelect()) next[row.id] = true
+    }
+    table.setRowSelection(next)
   }
 
   function createOwnTable(): DataTableInstance<TData> {
@@ -427,8 +491,21 @@
     // A copy, so `push` or `splice` on a `$state` array is a new array for the
     // table, which caches by identity.
     const rows = $derived([...(data ?? [])])
+    const enableColumnResizing = $derived(
+      config?.enableColumnResizing ??
+        options?.enableColumnResizing ??
+        found.enableColumnResizing ??
+        false,
+    )
+    // In the columns and not in `defaultColumn`: those are made once, with the
+    // default they had then.
+    const minSize = $derived(
+      enableColumnResizing
+        ? (options?.defaultColumn?.minSize ?? DEFAULT_MIN_COLUMN_SIZE)
+        : undefined,
+    )
     const preparedColumns = $derived(
-      (columns ?? []).map(column => prepareColumn(column)),
+      (columns ?? []).map(column => prepareColumn(column, minSize)),
     )
 
     const tableOptions = $derived.by(() => {
@@ -498,11 +575,7 @@
         enableMultiSort: set.enableMultiSort ?? own.enableMultiSort ?? true,
         enableGrouping,
         enableExpanding,
-        enableColumnResizing:
-          set.enableColumnResizing ??
-          own.enableColumnResizing ??
-          found.enableColumnResizing ??
-          false,
+        enableColumnResizing,
         // The columns move when the drag ends, not on every step of it.
         columnResizeMode: "onEnd",
         groupedColumnMode:
@@ -691,10 +764,15 @@
   /** The column with its snippets, and a range filter for numbers and dates. */
   function prepareColumn(
     from: DataTableColumnDef<TData>,
+    minSize: number | undefined,
   ): DataTableColumnDef<TData> {
     const column = withColumnSnippets(from, snippets)
+    if (minSize !== undefined) column.minSize ??= minSize
     if ("columns" in column && column.columns?.length) {
-      return { ...column, columns: column.columns.map(prepareColumn) }
+      return {
+        ...column,
+        columns: column.columns.map(child => prepareColumn(child, minSize)),
+      }
     }
     if (column.filterFn) return column
     switch (column.meta?.variant) {
@@ -726,9 +804,10 @@
   <div
     data-niko-table={uid}
     data-features={toAttribute(found)}
+    data-grouped-rows={groupedRows ? "" : undefined}
     class={cn("w-full min-w-0 space-y-4", className)}
   >
     {@render children?.()}
-    <DataTableReady onReady={() => (isReady = true)} />
+    <DataTableReady onReady={handleReady} />
   </div>
 </TooltipProvider>
