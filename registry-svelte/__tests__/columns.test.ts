@@ -401,6 +401,75 @@ describe("resizing", () => {
     expect(cellOf(container, "name_length").style.width).toBe("88px")
   })
 
+  describe("a group header", () => {
+    /** With the widths the columns have on screen. */
+    const mountGroup = (from = sized.slice(0, 2)) => {
+      const view = mountSized([
+        { id: "who", header: "Who", columns: from },
+        sized[2]!,
+      ])
+      const { container } = view
+      for (const [id, width] of Object.entries({ name: 300, age: 100 }))
+        vi.spyOn(
+          headerOf(container, id),
+          "getBoundingClientRect",
+        ).mockReturnValue(new DOMRect(0, 0, width, 40))
+      return { ...view, handle: handleOf(container, "who") }
+    }
+
+    it("sizes the columns under it with the keyboard", async () => {
+      const { handle, sizing } = mountGroup()
+      await fireEvent.keyDown(handle, { key: "ArrowRight" })
+      // In proportion, and nothing for the group itself.
+      expect(sizing.value).toEqual({ name: 306, age: 102 })
+      expect(handle.getAttribute("aria-valuenow")).toBe("408")
+    })
+
+    it("sizes them the same with a drag", async () => {
+      const { container, handle, sizing } = mountGroup()
+      const pointer = async (
+        at: EventTarget,
+        type: string,
+        clientX: number,
+      ) => {
+        at.dispatchEvent(new MouseEvent(type, { clientX, bubbles: true }))
+        await tick()
+      }
+      await pointer(handle, "pointerdown", 400)
+      await fireEvent.mouseDown(handle, { clientX: 400 })
+      await pointer(window, "pointermove", 440)
+      expect(lineIn(container)).toBeTruthy()
+      await pointer(window, "pointerup", 440)
+      await fireEvent.mouseUp(document, { clientX: 440 })
+      expect(lineIn(container)).toBeNull()
+      expect(sizing.value).toEqual({ name: 330, age: 110 })
+    })
+
+    it("fits each of them to its text", async () => {
+      Object.assign(Range.prototype, {
+        getBoundingClientRect: () => new DOMRect(0, 0, 70, 20),
+      })
+      const { handle, sizing } = mountGroup()
+      await fireEvent.keyDown(handle, { key: "Enter" })
+      expect(sizing.value).toEqual({ name: 122, age: 122 })
+    })
+
+    it("leaves a column that opts out alone", async () => {
+      const [name, age] = sized
+      const fixed = { ...age!, enableResizing: false }
+      const { handle, sizing } = mountGroup([name!, fixed])
+      await fireEvent.keyDown(handle, { key: "ArrowRight" })
+      expect(sizing.value).toEqual({ name: 308 })
+    })
+
+    it("has no handle when all of them opt out", () => {
+      const { handle } = mountGroup(
+        sized.slice(0, 2).map(column => ({ ...column, enableResizing: false })),
+      )
+      expect(handle).toBeNull()
+    })
+  })
+
   it("starts no column narrower than its title", async () => {
     letters(20)
     const { container, sizing } = mountSized()
@@ -466,17 +535,53 @@ describe("resizing", () => {
       expect(sizing.value).toEqual({})
       // `age` stops at its most, so `name` gets the rest.
       await resize(800)
-      expect(sizing.value).toEqual({ name: 539, age: 200 })
+      expect(sizing.value).toEqual({ name: 540, age: 200 })
       // At once, not in steps that each draw the table.
       expect(onSizes).toHaveBeenCalledTimes(1)
       await resize(900)
-      expect(sizing.value).toEqual({ name: 639, age: 200 })
+      expect(sizing.value).toEqual({ name: 640, age: 200 })
       await fireEvent.keyDown(handleOf(container, "name"), {
         key: "ArrowLeft",
         shiftKey: true,
       })
       await resize(1000)
-      expect(sizing.value).toEqual({ name: 599, age: 200 })
+      expect(sizing.value).toEqual({ name: 600, age: 200 })
+    })
+
+    it.each([
+      [{ b: 100 }, { a: 400, b: 100, c: 400 }],
+      [
+        { b: 120, d: 120 },
+        { a: 330, b: 120, d: 120, c: 330 },
+      ],
+    ])(
+      "shares equally around columns with a most of %o",
+      async (most, fits) => {
+        const from = Object.keys(fits).map(id => ({
+          id,
+          size: 100,
+          maxSize: (most as Record<string, number>)[id],
+          cell: () => id,
+        }))
+        const { sizing } = mountSized(from, {}, { withAutoFit: true })
+        await resize(900)
+        expect(sizing.value).toEqual(fits)
+      },
+    )
+
+    it("does not mind a width saved for a column that is gone", async () => {
+      const { sizing } = mountSized(sized, { gone: 90 }, { withAutoFit: true })
+      await resize(800)
+      expect(sizing.value).toEqual({ gone: 90, name: 540, age: 200 })
+      await resize(900)
+      expect(sizing.value).toEqual({ gone: 90, name: 640, age: 200 })
+    })
+
+    it("leaves a width of a column that is hidden", async () => {
+      const { sizing } = mountSized(sized, { age: 90 }, { withAutoFit: true })
+      captured.table.getColumn("age")!.toggleVisibility(false)
+      await resize(800)
+      expect(sizing.value).toEqual({ age: 90 })
     })
 
     it("never makes the table wider than its box", async () => {

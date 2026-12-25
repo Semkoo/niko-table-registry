@@ -407,7 +407,7 @@ For a filter of your own in a header:
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
 
 - **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
-- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/api#column-settings).
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/api#column-settings). With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
 - **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
 - **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/api#usecolumnsizingpersistence).
 

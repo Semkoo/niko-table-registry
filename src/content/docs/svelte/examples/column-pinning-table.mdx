@@ -3,6 +3,7 @@ title: Column Pinning Table for Svelte
 description: "Keep columns in view at the left or right while a shadcn-svelte data table scrolls sideways, and let people choose. Live Svelte 5 example and code."
 ---
 
+import { Aside } from "@astrojs/starlight/components"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
@@ -49,6 +50,26 @@ Put `DataTableColumnPinOptions` in the menu of each header, or `DataTableColumnP
 ```
 
 Both hide themselves on a column with `enablePinning: false`.
+
+<Aside type="caution" title="On a phone, give people a way back">
+  Pinned columns can cover each other on a narrow screen, and with them the menu
+  that unpins them. Put a reset button outside the table.
+</Aside>
+
+```svelte title="ResetPinning.svelte"
+<script lang="ts">
+  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  const { table } = useDataTable()
+</script>
+
+<Button type="button" onclick={() => table.resetColumnPinning()}>
+  Reset pinning
+</Button>
+```
+
+Nest it anywhere in `DataTableRoot`, such as in the toolbar. It goes back to the root's `initialState`. Without one, no column is pinned.
 
 ## The checkbox column
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { ColumnPinningState } from "@tanstack/svelte-table"
   import Ellipsis from "@lucide/svelte/icons/ellipsis"
   import PackageSearch from "@lucide/svelte/icons/package-search"
   import SearchX from "@lucide/svelte/icons/search-x"
@@ -31,6 +30,7 @@
     DropdownMenuItem,
     DropdownMenuTrigger,
   } from "#lib/components/ui/dropdown-menu/index.js"
+  import ResetPinning from "./column-pinning/ResetPinning.svelte"
   import TableStateCard from "./shared/TableStateCard.svelte"
 
   type Order = {
@@ -160,14 +160,13 @@
       region: "North America",
     },
   ]
-
-  let columnPinning = $state.raw<ColumnPinningState>({
-    start: ["id"],
-    end: ["actions"],
-  })
 </script>
 
-<DataTableRoot bind:columnPinning {data} {columns}>
+<DataTableRoot
+  {data}
+  {columns}
+  initialState={{ columnPinning: { start: ["id"], end: ["actions"] } }}
+>
   {#snippet header()}
     <DataTableColumnHeader>
       <DataTableColumnTitle />
@@ -210,7 +209,10 @@
 
   <DataTableToolbarSection class="justify-between">
     <DataTableSearchFilter placeholder="Search orders..." />
-    <DataTableViewMenu />
+    <div class="flex items-center gap-2">
+      <ResetPinning />
+      <DataTableViewMenu />
+    </div>
   </DataTableToolbarSection>
   <DataTable>
     <DataTableHeader />

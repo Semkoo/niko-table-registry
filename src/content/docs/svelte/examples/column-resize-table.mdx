@@ -64,6 +64,8 @@ To share the space between all of them, add `DataTableColumnAutoFit`:
 
 <SveltePreview demo="column-resize-persisted" />
 
+**With `DataTableColumnAutoFit`,** the fitted widths are saved too. So it fits on the first visit only, and after a reset not until the table is mounted again.
+
 Give each table its own key. To keep the widths on your server, use `bind:columnSizing` with state of your own.
 
 ## Next steps

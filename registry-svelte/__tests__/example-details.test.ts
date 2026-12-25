@@ -4,6 +4,7 @@ import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import AsideTable from "../../src/registry/svelte/examples/niko-table/aside.svelte"
 import BasicTable from "../../src/registry/svelte/examples/niko-table/basic.svelte"
+import ColumnPinningTable from "../../src/registry/svelte/examples/niko-table/column-pinning.svelte"
 import FacetedTable from "../../src/registry/svelte/examples/niko-table/faceted.svelte"
 import RowSelectionTable from "../../src/registry/svelte/examples/niko-table/row-selection.svelte"
 import GroupingTable from "../../src/registry/svelte/examples/niko-table/grouping.svelte"
@@ -350,4 +351,22 @@ it("opens one panel at a time, and filters from the other", async () => {
     within(panel("Customer")!).getByRole("button", { name: "Close" }),
   )
   expect(panel("Customer")).toBeNull()
+})
+
+it("unpins a column from outside its header", async () => {
+  const { container } = render(ColumnPinningTable)
+  const pinned = () =>
+    [...container.querySelectorAll<HTMLElement>("th")]
+      .filter(th => th.style.position === "sticky")
+      .map(th => th.dataset.colId)
+  const customer = container.querySelector<HTMLElement>(
+    "th[data-col-id=customer]",
+  )!
+  await userEvent.click(within(customer).getByRole("button"))
+  await userEvent.click(
+    await screen.findByRole("menuitem", { name: "Pin to Left" }),
+  )
+  expect(pinned()).toEqual(["id", "customer", "actions"])
+  await click("Reset pinning")
+  expect(pinned()).toEqual(["id", "actions"])
 })
