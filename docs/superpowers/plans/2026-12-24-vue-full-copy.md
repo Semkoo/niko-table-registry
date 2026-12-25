@@ -32,6 +32,10 @@ Each ends with tests seen failing first, `vue-tsc`, ESLint, its registry items, 
 - [ ] 11. **Blocks:** all ten, installable, each with its page.
 - [ ] 12. **Docs and wrap-up:** API pages for all of it, "What is missing" on the introduction, changelogs, every registry item in fresh Vite and Nuxt apps, every page in a browser at 1280px and 390px, independent review.
 
+## Supported shadcn-vue
+
+The current one only, on Reka UI. The older Radix Vue version is out (owner's decision, 2026-12-24).
+
 ## Documentation
 
 `registry-vue/__tests__/docs.test.ts` fails when a component, prop, event, composable, column setting, config option or `DataTable*` type is missing from `src/content/docs/vue`, or when the docs name a component or path that does not exist. Pages: `components.mdx` (what goes in a template), `api.mdx` (what goes in a script), one page per example, and their own pages for the grid. It cannot tell whether a sentence is true: the final review reads every page against the source.
