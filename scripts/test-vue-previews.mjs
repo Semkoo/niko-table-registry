@@ -187,6 +187,8 @@ async function exercisePopups(page, root, script) {
   const triggers = root.locator("button[aria-haspopup], button[role=combobox]")
   const count = await triggers.count()
   for (let i = 0; i < count; i++) {
+    // Rows that arrive during a click can make a column wider and move its button.
+    await isLoaded(root)
     // This very button: an action may move its row, and `nth` would follow.
     const trigger = await triggers.nth(i).elementHandle()
     const name = await trigger.evaluate(
