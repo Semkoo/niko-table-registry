@@ -437,7 +437,7 @@ All three take:
 
 **Column settings.** Put these in the column's `meta`, and every filter follows them:
 
-- `options` with `label`, `value` and an optional `icon`.
+- `options` with `label`, `value` and an optional `icon`. Each `value` must be unique.
 - `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
 - `formatOptionLabel` gives the label for a value from the rows.
 
