@@ -11,6 +11,7 @@ import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Product = {
   id: string
@@ -363,5 +364,6 @@ const data: Product[] = [
       <DataTableBody />
     </DataTable>
     <DataTablePagination />
+    <TableStateCard />
   </DataTableRoot>
 </template>

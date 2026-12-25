@@ -17,6 +17,7 @@ import {
   provide,
   shallowReactive,
   useTemplateRef,
+  watch,
   type HTMLAttributes,
 } from "vue"
 import { useEventListener } from "@vueuse/core"
@@ -55,6 +56,11 @@ const props = defineProps<{
 const { table, scrollContainer } = useDataTable<TRow>()
 const root = useTemplateRef<HTMLElement>("root")
 const grid = props.grid
+// Everything inside keeps the grid it started with.
+watch(
+  () => props.grid,
+  () => console.warn("DataGrid: to show another grid, give it a `:key`."),
+)
 
 // ---- What is shown ----
 const model = computed(() => table.getRowModel())

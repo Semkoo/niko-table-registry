@@ -225,6 +225,7 @@ function goNext() {
 
       <div class="flex items-center space-x-1">
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           class="h-8 w-8 p-0"
@@ -236,6 +237,7 @@ function goNext() {
           <ChevronLeft class="h-4 w-4" aria-hidden="true" />
         </Button>
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           class="h-8 w-8 p-0"

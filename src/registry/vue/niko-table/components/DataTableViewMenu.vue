@@ -4,7 +4,7 @@
  *
  * @example
  * <DataTableViewMenu>
- *   <template #trigger><Button size="icon">…</Button></template>
+ *   <template #trigger><Button type="button" size="icon">…</Button></template>
  * </DataTableViewMenu>
  */
 import type { HTMLAttributes } from "vue"

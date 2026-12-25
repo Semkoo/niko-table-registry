@@ -311,8 +311,10 @@ export function useRowVirtualizer(
       () => !!box.value && virtualizer.value.getVirtualItems().length > 0,
     ),
     measureRow: row => {
-      virtualizer.value.measureElement(
-        (row as { $el: HTMLElement } | null)?.$el ?? null,
+      const element = (row as { $el: HTMLElement } | null)?.$el
+      // Vue gives the row before what is open under it is on the page.
+      void nextTick(() =>
+        virtualizer.value.measureElement(element?.isConnected ? element : null),
       )
     },
     scrollToIndex,

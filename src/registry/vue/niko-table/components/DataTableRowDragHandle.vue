@@ -26,6 +26,7 @@ if (!setHandle) {
   <!-- `touch-none`: a finger on the handle drags the row, not the page. -->
   <Button
     :ref="setHandle"
+    type="button"
     aria-label="Drag to reorder"
     variant="ghost"
     size="icon"

@@ -62,6 +62,7 @@ const setFilter = (days: number[]) =>
       />
       <div class="px-2 pb-2">
         <Button
+          type="button"
           :aria-label="`Clear ${title} filter`"
           variant="outline"
           size="sm"

@@ -18,6 +18,7 @@ function add() {
 
 <template>
   <Button
+    type="button"
     variant="outline"
     :disabled="grid.rows.length >= grid.maxRows"
     @click="add"

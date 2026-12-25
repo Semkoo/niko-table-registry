@@ -12,6 +12,7 @@ const setHandle = inject(dndHandleKey)
   <!-- `touch-none`: a finger on the handle drags the row, not the page. -->
   <Button
     :ref="setHandle"
+    type="button"
     aria-label="Reorder"
     variant="outline"
     size="icon"

@@ -146,6 +146,17 @@ describe("copy and paste", () => {
     expect(grid.rows.map(row => rawOf(row, "a"))).toEqual(["x", "y", "x", "y"])
   })
 
+  it("leaves a search box inside the grid its own clipboard", async () => {
+    const { click, grid, container } = mount(
+      `${clipboardPiece}<input aria-label="Search" />`,
+    )
+    await click("r0:a")
+    container.querySelector<HTMLElement>("[aria-label=Search]")!.focus()
+    await clipboard("paste", "hello")
+    await clipboard("cut")
+    expect(rawOf(grid.rows[0], "a")).toBe("a0")
+  })
+
   it("leaves other fields, and an open editor, their own clipboard", async () => {
     const { click, press, input, grid } = mount(clipboardPiece)
     await click("r0:a")

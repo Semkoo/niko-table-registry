@@ -43,7 +43,7 @@
     {
       "path": "components/niko-table/components/DataTableAsideTrigger.vue",
       "type": "registry:component",
-      "content": "<script setup lang=\"ts\">\n/**\n * Opens and closes the panel.\n *\n * @example\n * <DataTableAsideTrigger as-child><Button>Filters</Button></DataTableAsideTrigger>\n */\nimport { Primitive } from \"reka-ui\"\nimport { useDataTableAside } from \"../lib/use-data-table-aside\"\n\ndefineProps<{\n  /** Makes your own button the trigger. */\n  asChild?: boolean\n}>()\nconst { open } = useDataTableAside()\n</script>\n\n<template>\n  <Primitive\n    as=\"button\"\n    :as-child=\"asChild\"\n    data-slot=\"aside-trigger\"\n    type=\"button\"\n    :aria-expanded=\"open\"\n    @click=\"open = !open\"\n  >\n    <slot />\n  </Primitive>\n</template>\n"
+      "content": "<script setup lang=\"ts\">\n/**\n * Opens and closes the panel.\n *\n * @example\n * <DataTableAsideTrigger as-child><Button type=\"button\">Filters</Button></DataTableAsideTrigger>\n */\nimport { Primitive } from \"reka-ui\"\nimport { useDataTableAside } from \"../lib/use-data-table-aside\"\n\ndefineProps<{\n  /** Makes your own button the trigger. */\n  asChild?: boolean\n}>()\nconst { open } = useDataTableAside()\n</script>\n\n<template>\n  <Primitive\n    as=\"button\"\n    :as-child=\"asChild\"\n    data-slot=\"aside-trigger\"\n    type=\"button\"\n    :aria-expanded=\"open\"\n    @click=\"open = !open\"\n  >\n    <slot />\n  </Primitive>\n</template>\n"
     },
     {
       "path": "components/niko-table/lib/use-data-table-aside.ts",

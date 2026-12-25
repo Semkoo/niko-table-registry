@@ -16,6 +16,7 @@ const { grid } = useDataGridContext()
   <Tooltip>
     <TooltipTrigger as-child>
       <Button
+        type="button"
         variant="outline"
         size="icon"
         aria-label="Redo"

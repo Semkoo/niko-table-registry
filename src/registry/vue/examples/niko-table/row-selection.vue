@@ -25,6 +25,7 @@ import { SYSTEM_COLUMN_IDS } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import TableStateCard from "./shared/TableStateCard.vue"
 
 type Customer = {
   id: string
@@ -123,6 +124,20 @@ const data = ref<Customer[]>([
 const rowSelection = ref<RowSelectionState>({})
 const selectedCount = computed(() => Object.keys(rowSelection.value).length)
 
+const selectedCompanies = computed(() =>
+  data.value
+    .filter(({ id }) => rowSelection.value[id])
+    .map(({ company }) => company)
+    .join(", "),
+)
+
+/** Every row, also those on other pages. */
+function selectAll() {
+  rowSelection.value = Object.fromEntries(
+    data.value.map(({ id }) => [id, true]),
+  )
+}
+
 function deleteSelected() {
   data.value = data.value.filter(({ id }) => !rowSelection.value[id])
   rowSelection.value = {}
@@ -161,7 +176,15 @@ function deleteSelected() {
     </template>
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search anything..." />
-      <DataTableViewMenu />
+      <div class="flex items-center gap-2">
+        <Button variant="outline" size="sm" @click="selectAll">
+          Select All
+        </Button>
+        <Button variant="outline" size="sm" @click="rowSelection = {}">
+          Select None
+        </Button>
+        <DataTableViewMenu />
+      </div>
     </DataTableToolbarSection>
     <DataTableSelectionBar
       :selected-count="selectedCount"
@@ -201,5 +224,9 @@ function deleteSelected() {
       </DataTableBody>
     </DataTable>
     <DataTablePagination :page-size-options="[5, 10, 20]" />
+    <TableStateCard>
+      <dt>Selected companies:</dt>
+      <dd>{{ selectedCompanies || "None" }}</dd>
+    </TableStateCard>
   </DataTableRoot>
 </template>

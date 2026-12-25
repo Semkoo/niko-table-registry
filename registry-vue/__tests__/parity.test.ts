@@ -29,13 +29,7 @@ const NOT_YET = {
     "tickets-table",
     "transactions-table",
   ],
-  examples: [
-    "advanced-nuqs-table",
-    "drizzle-orm",
-    "drizzle-orm-nuqs",
-    "server-side-nuqs-table",
-    "server-side-table",
-  ],
+  examples: [],
 }
 
 it("has every install item React has", () => {

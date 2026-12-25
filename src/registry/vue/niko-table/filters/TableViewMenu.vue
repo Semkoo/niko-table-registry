@@ -66,6 +66,7 @@ function toggle(id: string) {
     <PopoverTrigger as-child>
       <slot name="trigger">
         <Button
+          type="button"
           aria-label="Toggle columns"
           role="combobox"
           variant="outline"
@@ -113,6 +114,7 @@ function toggle(id: string) {
       </Command>
       <div v-if="onReset" class="-mt-4 border-t">
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           class="w-full justify-start gap-2 rounded-none text-muted-foreground"

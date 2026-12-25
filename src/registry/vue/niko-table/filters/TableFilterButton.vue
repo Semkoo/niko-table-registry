@@ -18,6 +18,7 @@ function clearByKey(event: KeyboardEvent) {
 
 <template>
   <Button
+    type="button"
     variant="outline"
     size="sm"
     :class="

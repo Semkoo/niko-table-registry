@@ -3,7 +3,7 @@
  * Opens and closes the panel.
  *
  * @example
- * <DataTableAsideTrigger as-child><Button>Filters</Button></DataTableAsideTrigger>
+ * <DataTableAsideTrigger as-child><Button type="button">Filters</Button></DataTableAsideTrigger>
  */
 import { Primitive } from "reka-ui"
 import { useDataTableAside } from "../lib/use-data-table-aside"

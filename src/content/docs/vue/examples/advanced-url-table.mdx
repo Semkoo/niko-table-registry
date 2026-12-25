@@ -1,0 +1,135 @@
+---
+title: Advanced URL Table for Vue
+description: "Keep the filters, sort and page of a shadcn-vue data table in the address bar, so a link opens the same view. Works in Vite and Nuxt. Live Vue example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+The filters, the sort, the search and the page live in the address bar. A link opens the same view, and a reload keeps it. The Vue version is **experimental**.
+
+<VuePreview demo="advanced-url-table" />
+
+Filter something, then copy the address into a new tab.
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-inline-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+The demo's own files are in its Code tab. Copy `use-url-query.ts` and `use-url-table-state.ts` with it.
+
+## Use it
+
+```vue
+<script setup lang="ts">
+import { useUrlQuery } from "./use-url-query"
+import { useUrlTableState } from "./use-url-table-state"
+
+const query = useUrlQuery()
+const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
+  query,
+  ["name", "category", "price"], // your column ids
+)
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:pagination="pagination"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:global-filter="globalFilter"
+    :data="products"
+    :columns="columns"
+  >
+    <!-- the toolbar and the table -->
+  </DataTableRoot>
+</template>
+```
+
+There are two parts, so that you can change one:
+
+- **`useUrlQuery`** is the query as one ref, such as `page=2&search=pro`. This is the part that depends on your router.
+- **`useUrlTableState`** turns it into the table's state, for `v-model`.
+
+## What is in the address
+
+| Param             | What it holds                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `page`, `perPage` | The page, from 0, and its size                                                        |
+| `sort`            | `[{ "id": "price", "desc": true }]`                                                   |
+| `search`          | The search text                                                                       |
+| `filters`         | Filters in headers, and the filter menu's rules while all of them are joined by "and" |
+| `global`          | The filter menu's rules when there is an "or"                                         |
+| `cols`, `pin`     | Hidden and pinned columns                                                             |
+| `mode`            | In this demo: which filter bar shows                                                  |
+
+- **What is as it started is left out,** so the address stays short. Params of your own are kept.
+- **A new filter, sort or search** goes back to the first page.
+- **What is not valid is ignored.** Anyone can type in the address bar, so an unknown column, a page size that is not offered or broken text counts as not there.
+
+To add one of your own, use `useUrlParam`:
+
+```ts
+const mode = useUrlParam(query, "mode") // "" when it is not there
+```
+
+## With a router, or Nuxt
+
+`useUrlQuery` in the demo is for an app **without** a router. It reads the address after the page is mounted, so in a page made on a server the first HTML would show no filters.
+
+In Nuxt, use this one. The server knows the address, so the first HTML is right:
+
+```ts title="app/composables/useUrlQuery.ts"
+export function useUrlQuery() {
+  const route = useRoute()
+  const router = useRouter()
+  const inAddressBar = () =>
+    new URLSearchParams(route.fullPath.split("#")[0]!.split("?")[1]).toString()
+
+  const query = ref(inAddressBar())
+  let written = query.value
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  // The back button, or a link.
+  watch(inAddressBar, value => {
+    if (value !== written) query.value = written = value
+  })
+  watch(query, value => {
+    clearTimeout(timer)
+    if (value === written) return
+    timer = setTimeout(() => {
+      written = value
+      router.replace(`${route.path}${value && `?${value}`}${route.hash}`)
+    }, 200)
+  })
+  onScopeDispose(() => clearTimeout(timer))
+
+  return query
+}
+```
+
+In a Vite app with Vue Router, the same code works. Import `useRoute` and `useRouter` from `vue-router`, and the rest from `vue`.
+
+## The back button
+
+The table follows the back and forward buttons. A filter does not add a step of its own, so "back" leaves the page, as people expect.
+
+To make every change a step, use `useUrlQuery("push")`. In Nuxt, change `router.replace` to `router.push`.
+
+## Why not a package?
+
+- **nuqs**, which the [React version](/examples/advanced-nuqs-table) uses, has no Vue version.
+- **`useUrlSearchParams` from VueUse** is empty on the server, so a shared link would first show the wrong rows. It does not tell Vue Router what it changed, and it holds plain text, so the checks above are yours to write anyway.
+
+## When to use it
+
+- **Use it** when people share or bookmark a view, or lose it on a reload.
+- **Not for all state.** Selected rows and open menus do not belong in a link. Some apps cut an address at about 2,000 characters: the demo warns from 1,500.
+- **Without links to share,** the [plain version](/vue/examples/advanced-table) has less code.
+
+## Next steps
+
+- [The same with a server](/vue/examples/server-side-url-table)
+- [The filter menu](/vue/examples/advanced-table) and the [inline filter](/vue/examples/advanced-inline-table)

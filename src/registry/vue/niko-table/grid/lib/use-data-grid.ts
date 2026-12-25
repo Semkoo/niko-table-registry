@@ -297,9 +297,23 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
       options.rows,
       rows => {
         const given = toRaw(rows)
-        if (given !== history.value.rows) {
-          apply(settle(history.value, () => given))
-        }
+        const state = history.value
+        if (given === state.rows) return
+        const byId = (list: TRow[]) => new Map(list.map(row => [row.id, row]))
+        const before = byId(state.rows)
+        // Other rows: the undo steps are about rows that are gone.
+        const isOther = !given.some(row => before.has(row.id))
+        apply(
+          settle(
+            isOther ? { ...state, past: [], future: [] } : state,
+            // An undo step gets the same rows, each as that step had it.
+            step => {
+              if (step === state.rows) return given
+              const then = byId(step)
+              return given.map(row => then.get(row.id) ?? row)
+            },
+          ),
+        )
       },
       { flush: "sync" },
     )

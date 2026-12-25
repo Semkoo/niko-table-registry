@@ -143,6 +143,11 @@ provide(requireFeaturesKey, requirements => {
 const columnDrag = shallowRef<ColumnOrderState>()
 
 const table = props.table ?? createTable()
+// Everything inside keeps the table it started with.
+watch(
+  () => props.table,
+  () => console.warn("DataTableRoot: to show another table, give it a `:key`."),
+)
 
 function createTable(): DataTableInstance<TData> {
   if (!props.columns || !props.data) {

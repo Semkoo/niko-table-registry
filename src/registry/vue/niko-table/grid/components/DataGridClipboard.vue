@@ -121,8 +121,15 @@ function paste(text: string) {
 
 // ---- Ctrl/Cmd+C, X and V ----
 /** The listeners are on the page: leave copies in other fields alone. */
-const isOurs = () =>
-  !grid.editingCell && !!root.value?.contains(document.activeElement)
+function isOurs() {
+  const active = document.activeElement
+  return (
+    !grid.editingCell &&
+    !!root.value?.contains(active) &&
+    // Such as a search box in the toolbar.
+    !active?.matches("input, textarea, select, [contenteditable=true]")
+  )
+}
 
 /** What it wrote, or nothing. */
 function write(event: ClipboardEvent) {

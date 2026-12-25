@@ -30,6 +30,7 @@ function pick(column: DataTableColumn<TData>) {
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
+        type="button"
         title="Select field to filter"
         variant="outline"
         size="sm"

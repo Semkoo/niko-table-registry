@@ -47,6 +47,11 @@ const FIRST_ROW: Record<string, string> = {
   "grid-validation-state": "2026-07-20",
   "grid-server-side-state": "Bailey Chen",
   "grid-all-features": "Bailey",
+  "server-side-table": "iPhone 15 Pro",
+  "advanced-url-table": "iPhone 15 Pro",
+  "server-side-url-table": "iPhone 15 Pro",
+  "drizzle-orm": "iPhone 15 Pro",
+  "drizzle-orm-url": "iPhone 15 Pro",
 }
 
 beforeEach(() => void vi.useFakeTimers())

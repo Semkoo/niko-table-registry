@@ -41,6 +41,7 @@ function pick(days: number[]) {
   <Popover>
     <PopoverTrigger as-child>
       <Button
+        type="button"
         :aria-label="`${title} date filter`"
         variant="outline"
         size="sm"

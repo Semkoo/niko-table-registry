@@ -106,6 +106,7 @@ function clear() {
       @update:model-value="slide"
     />
     <Button
+      type="button"
       :aria-label="`Clear ${title} filter`"
       variant="outline"
       size="sm"

@@ -104,7 +104,8 @@ describe("the rows in a ref of the parent", () => {
 
     rows.value = [...rows.value, row("r3", "3")]
     expect(raws(grid)).toEqual(["r1=x", "r2=2", "r3=3"])
-    expect(grid.canUndo).toBe(true)
+    grid.undo()
+    expect(raws(grid)).toEqual(["r1=1", "r2=2", "r3=3"])
   })
 
   it("does not loop on a deep ref", () => {
@@ -221,4 +222,12 @@ it("takes GridRow as its rows when it is not told", () => {
   expect([rows.length, columns.length]).toEqual([5, 1])
   // Would not type-check if the row were only `{ id: string }`.
   expect(grid.rows[0]!["a"]).toBeUndefined()
+})
+
+it("starts its undo steps over when the parent gives other rows", () => {
+  const rows = shallowRef([row("r1", "1")])
+  const grid = useDataGrid({ rows, columnIds: ["a"], createEmptyRow })
+  grid.setCell("r1", "a", cell("x"))
+  rows.value = [row("other", "2")]
+  expect(grid.canUndo).toBe(false)
 })

@@ -4,7 +4,7 @@
  *
  * @example
  * <DataTableSelectionBar :selected-count="count" @clear="rowSelection = {}">
- *   <Button size="sm">Delete</Button>
+ *   <Button type="button" size="sm">Delete</Button>
  * </DataTableSelectionBar>
  */
 import type { HTMLAttributes } from "vue"
@@ -36,6 +36,7 @@ useTableFeature()
         </span>
         <Button
           v-if="onClear"
+          type="button"
           variant="ghost"
           size="sm"
           class="h-7 px-2 text-xs"

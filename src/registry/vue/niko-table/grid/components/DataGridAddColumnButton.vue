@@ -11,7 +11,11 @@ const { columns, renameTarget } = useDataGridColumns()
 </script>
 
 <template>
-  <Button variant="outline" @click="renameTarget = columns.addColumn().id">
+  <Button
+    type="button"
+    variant="outline"
+    @click="renameTarget = columns.addColumn().id"
+  >
     <Columns3 />
     <slot>Add column</slot>
   </Button>

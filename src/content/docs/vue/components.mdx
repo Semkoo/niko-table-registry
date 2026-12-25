@@ -67,20 +67,20 @@ Props below are written as in a template: `page-size-options`. All pieces take `
 
 Holds the table. Everything else goes inside it.
 
-| Prop                   | Type                                               | What it does                                                                |
-| ---------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
-| `data`                 | `TData[]`                                          | The rows. See [Change your data](/vue#change-your-data).                    |
-| `columns`              | `DataTableColumns<TData>`                          | TanStack column definitions.                                                |
-| `is-loading`           | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.           |
-| `get-row-id`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                     |
-| `get-sub-rows`         | `(row: TData) => TData[]`                          | The rows inside a row. Makes a [tree](/vue/examples/tree-table).            |
-| `get-row-can-expand`   | `(row: DataTableRow<TData>) => boolean`            | Which rows can open. Left out, every row with something to show.            |
-| `enable-row-selection` | `boolean \| (row: DataTableRow<TData>) => boolean` | `false` turns selection off. A function decides per row.                    |
-| `initial-state`        | `DataTableInitialState`                            | Where sorting, filters, pages and so on start.                              |
-| `config`               | `DataTableConfig`                                  | Turn features on or off, or leave sorting, filters or pages to your server. |
-| `global-filter-fn`     | `DataTableFilterFn`                                | Your own search function.                                                   |
-| `options`              | `TableOptions`                                     | Any other TanStack Table option.                                            |
-| `table`                | `DataTableInstance`                                | A table you made yourself, in place of `data` and `columns`.                |
+| Prop                   | Type                                               | What it does                                                                                                        |
+| ---------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `data`                 | `TData[]`                                          | The rows. See [Change your data](/vue#change-your-data).                                                            |
+| `columns`              | `DataTableColumns<TData>`                          | TanStack column definitions.                                                                                        |
+| `is-loading`           | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                   |
+| `get-row-id`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                                                             |
+| `get-sub-rows`         | `(row: TData) => TData[]`                          | The rows inside a row. Makes a [tree](/vue/examples/tree-table).                                                    |
+| `get-row-can-expand`   | `(row: DataTableRow<TData>) => boolean`            | Which rows can open. Left out, every row with something to show.                                                    |
+| `enable-row-selection` | `boolean \| (row: DataTableRow<TData>) => boolean` | `false` turns selection off. A function decides per row.                                                            |
+| `initial-state`        | `DataTableInitialState`                            | Where sorting, filters, pages and so on start.                                                                      |
+| `config`               | `DataTableConfig`                                  | Turn features on or off, or leave sorting, filters or pages to your server.                                         |
+| `global-filter-fn`     | `DataTableFilterFn`                                | Your own search function.                                                                                           |
+| `options`              | `TableOptions`                                     | Any other TanStack Table option.                                                                                    |
+| `table`                | `DataTableInstance`                                | A table you made yourself, in place of `data` and `columns`. To switch to another one, also give the root a `:key`. |
 
 In `get-row-can-expand` and `enable-row-selection`, `row` is TanStack's row: your data is `row.original`.
 
@@ -153,7 +153,7 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 </template>
 ```
 
-`manualSorting` and `manualFiltering` work the same way.
+`manualSorting` and `manualFiltering` work the same way. The [server-side table](/vue/examples/server-side-table) shows all of it: filters, counts, errors, and answers that come late.
 
 Without Nuxt, load the rows in a `watch`:
 
