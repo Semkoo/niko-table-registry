@@ -146,6 +146,9 @@ describe("llmsFullText", () => {
         body: readFileSync(join(dir, file), "utf8"),
       }))
     const text = await llmsFullText(docs, "https://niko-table.com")
+    expect(text).toContain(
+      "start with https://niko-table.com/svelte are for Svelte",
+    )
 
     let fence = ""
     let blocks = 0

@@ -24,6 +24,8 @@
   X-Robots-Tag: noindex
 /r-ui-sdk/*
   X-Robots-Tag: noindex
+/r-svelte/*
+  X-Robots-Tag: noindex
 /manual-install/*
   X-Robots-Tag: noindex
 

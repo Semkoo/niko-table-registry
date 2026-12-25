@@ -1,0 +1,84 @@
+---
+title: Niko Table for Svelte
+description: "Data table components for Svelte 5 and shadcn-svelte, built on TanStack Table: sorting, pages, loading and empty states, as code you own."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Niko Table for Svelte is a set of data table components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line.
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change. It has the core
+  table so far. The [React version](/getting-started/introduction) has more.
+</Aside>
+
+<SveltePreview demo="basic" />
+
+## What it has
+
+- [Sorting](/svelte/examples/basic-table#sorting), also by several columns
+- [Pages](/svelte/examples/basic-table#pages), with a page size people can pick
+- [Your own cells and headers](/svelte/examples/simple-table#format-a-cell), as snippets
+- [Loading and empty states](/svelte/examples/simple-table#loading-and-empty-states)
+
+It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
+
+## What is missing
+
+- Search, filters, row selection, row menus, drag and drop, very long tables, Niko Grid and blocks are not here yet.
+- The [agent skills](/getting-started/skills) and [Ask AI](/ask) know the React version only.
+
+## How it works
+
+You nest small pieces inside `DataTableRoot`. Each one finds the table by itself:
+
+```svelte
+<DataTableRoot data={products} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+Adding a piece turns its feature on. With `DataTablePagination` the table has pages. Without it, it shows every row. Your own component around a piece works too.
+
+## Change your data
+
+- **Add, remove or replace rows** in a `$state` array, and the table follows: `rows.push(row)`, `rows[0] = { ...rows[0], price: 5 }`. A new array works too.
+- **Changing one field inside a row** (`rows[0].price = 5`) is not enough. Sorting may still use the old value. Replace the row instead, as above.
+- **For very large lists,** use `$state.raw` and give the table a new array. It is faster, because Svelte does not watch every row.
+
+## On the server
+
+- **The pieces inside `DataTableRoot` run twice.** The first time finds out which features they need. The second time draws the table. Do not put work that must happen only once, such as writing to a log, in their scripts.
+- **A piece that uses `await`** (experimental in Svelte) hides the pieces after it from that first run. Say what they need in `config`, or the first HTML may show every row:
+
+  ```svelte
+  <DataTableRoot {data} {columns} config={{ enablePagination: true }}>
+  ```
+
+- **A piece inside a cell** is not seen either. Use `config` for it too.
+
+## If you know the React version
+
+The names and the nesting are the same. These parts are different:
+
+- **Cells and headers are snippets:** `{#snippet priceCell({ row })}` in `DataTableRoot`, in place of a `cell` function. The name is the column's id with `Cell` or `Header` after it. `header` draws every header that has plain text.
+- **State is `bind:`.** `bind:sorting` replaces `state` and `onSortingChange`.
+- **`on…` callbacks get the new value,** never an updater function: `onSortingChange={value => save(value)}`.
+- **Clear state with `[]` or `{}`.** Setting a bound value to `undefined` keeps what the table had.
+- **Other TanStack options** go in one `options` prop.
+- **`onRowClick` needs the type of the row:** `onRowClick={(user: User) => open(user)}`.
+
+## If you know the Vue version
+
+- **Slots are snippets,** and their names have no dash: `priceCell` for `#price-cell`.
+- **`bind:sorting` is `v-model:sorting`,** and events are `on…` props.
+
+## Next steps
+
+- [Install it](/svelte/installation)
+- [Start from the simplest example](/svelte/examples/simple-table)

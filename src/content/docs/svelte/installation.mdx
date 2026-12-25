@@ -1,0 +1,159 @@
+---
+title: Installation for Svelte
+description: "Install Niko Table in a SvelteKit or Vite project with the shadcn-svelte CLI: one command for the table, then one for each piece you need."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+## Prerequisites
+
+1. **A Svelte 5 project,** such as SvelteKit or Vite, with TypeScript
+2. **shadcn-svelte** set up in it ([installation guide](https://www.shadcn-svelte.com/docs/installation)), on Tailwind CSS 4
+
+The CLI adds `@tanstack/svelte-table` version 9 for you.
+
+## Install the table
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+<Aside title="If it asks to overwrite a file">
+  Your project may have a `button` of its own already, and the CLI asks before
+  it replaces it. Say no to keep yours. The `-o` option skips the question and
+  replaces your own edits.
+</Aside>
+
+Then add the pieces you need:
+
+- **Pages:**
+
+  <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-pagination.json" />
+
+- **Sorting:**
+
+  <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+The files go to `src/lib/components/niko-table/`. They use your own `components/ui`, so the table follows your theme.
+
+## Your first table
+
+```svelte title="UsersTable.svelte"
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type User = { id: string; name: string; email: string }
+
+  let { users }: { users: User[] } = $props()
+
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+  ]
+</script>
+
+<DataTableRoot data={users} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+Import each piece from its own file. If your project uses `$lib`, write `$lib` in place of `#lib`. The CLI does that by itself in the files it adds.
+
+## Add sorting and pages
+
+Nest the pieces you installed. Each one turns its own feature on:
+
+```svelte title="UsersTable.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type User = { id: string; name: string; email: string }
+
+  let { users }: { users: User[] } = $props()
+
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+  ]
+</script>
+
+<DataTableRoot
+  data={users}
+  {columns}
+  config={{ autoResetPageIndex: true }}
+>
+  <!-- Draws every header. -->
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No users found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+`autoResetPageIndex` goes back to page 1 when someone sorts.
+
+Before you change rows in your own code, read [Change your data](/svelte#change-your-data).
+
+## Colours in the examples
+
+Some examples use `text-success` and `text-warning`. shadcn-svelte does not have them. Add them to your CSS file if you want the same colours:
+
+```css
+:root {
+  --success: oklch(0.596 0.145 163.225);
+  --warning: oklch(0.666 0.179 58.318);
+}
+.dark {
+  --success: oklch(0.696 0.17 162.48);
+  --warning: oklch(0.769 0.188 70.08);
+}
+@theme inline {
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+```
+
+## SvelteKit
+
+It works with server rendering, with nothing to set up. Two things to know, both in [On the server](/svelte#on-the-server): the pieces in the table run twice there, and a piece that uses `await` needs `config`.
+
+## Update to the latest version
+
+The files are your own copy, so they do not update by themselves.
+
+1. **Commit your work.** The update replaces files, including your own edits in them.
+2. **Install again** with `-o`, naming every item you use:
+
+   <CliCommandCode action="run" command="shadcn-svelte@latest add -o https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json" />
+
+3. **Read `git diff`** and put back your own edits, also in `components/ui`.
+4. **Check the [changelog](/changelog)** for renames.
