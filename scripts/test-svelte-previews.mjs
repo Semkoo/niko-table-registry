@@ -68,6 +68,8 @@ const FEATURES = {
   "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
+  "row-dnd": ["row-drag"],
+  "column-dnd": ["search", "column-drag"],
 }
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */
@@ -147,6 +149,8 @@ async function checkNoJump(page, stage) {
   }
 }
 
+const rowsIn = html => html.match(/data-row-id=/g)?.length ?? 0
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -156,24 +160,35 @@ async function visit(browser, url, path, viewport, script) {
       waitUntil: "load",
       timeout: TIMEOUT,
     })
-    const inHtml = (await response.text()).match(/data-row-id=/g)?.length ?? 0
+    const html = await response.text()
     await checkSidebar(page)
     const root = page.locator("[data-svelte-preview]").first()
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
     if (LOADS_ROWS.has(path)) {
-      assert.equal(inHtml, 0, "no rows in the HTML of a page that loads them")
+      assert.equal(
+        rowsIn(html),
+        0,
+        "no rows in the HTML of a page that loads them",
+      )
       await rowsOf(root).first().waitFor()
     }
-    // The first of very many: how many are in view, only the browser knows.
-    else if (path.includes("virtualization"))
-      assert.ok(inHtml > 5 && inHtml < 60, `${inHtml} rows in the HTML`)
     // Of every preview on the page.
     else
-      assert.equal(
-        await rowsOf(page.locator("[data-svelte-preview]")).count(),
-        inHtml,
-        "rows, and in the HTML",
-      )
+      for (const [i, preview] of (
+        await page.locator("[data-svelte-preview]").all()
+      ).entries()) {
+        const demo = await preview.getAttribute("data-svelte-preview")
+        const sent = rowsIn(html.split("data-svelte-preview=")[i + 1])
+        // The first of very many: how many are in view, only the browser knows.
+        if (demo.startsWith("virtuali"))
+          assert.ok(sent > 5 && sent < 60, `${sent} rows in the HTML`)
+        else
+          assert.equal(
+            await rowsOf(preview).count(),
+            sent,
+            "rows, and in the HTML",
+          )
+      }
     await root.scrollIntoViewIfNeeded()
     if (script) {
       await page.addScriptTag({ content: script })

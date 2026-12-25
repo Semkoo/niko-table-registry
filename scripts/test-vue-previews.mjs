@@ -573,7 +573,7 @@ async function exerciseFeatures(page, root, features, script) {
     await exerciseGrid(page, root, features[0])
 
   if (features.includes("row-drag")) {
-    for (const demo of await page.locator("[data-vue-preview]").all()) {
+    for (const demo of await page.locator(PREVIEWS).all()) {
       await demo.locator("thead").scrollIntoViewIfNeeded()
       await exerciseDrag(
         page,
@@ -588,7 +588,7 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("column-drag")) {
-    for (const demo of await page.locator("[data-vue-preview]").all()) {
+    for (const demo of await page.locator(PREVIEWS).all()) {
       const heads = demo.locator("thead th:not([data-dnd-placeholder])")
       const order = () => idsOf(heads, "colId")
       await heads.first().scrollIntoViewIfNeeded()
@@ -930,6 +930,9 @@ const orderOf = list =>
         item => item.querySelector("button[aria-haspopup=dialog]").textContent,
       ),
     )
+
+/** Every preview on a page: Svelte's pages use this file too. */
+const PREVIEWS = "[data-vue-preview], [data-svelte-preview]"
 
 /**
  * What browsers say by themselves: there is no GPU here; the page draws only
