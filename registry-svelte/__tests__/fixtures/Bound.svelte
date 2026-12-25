@@ -7,11 +7,15 @@
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import type { DataTableInitialState } from "#lib/components/niko-table/types.js"
   import { columns, people } from "../helpers"
   import Capture from "./Capture.svelte"
   import Marker from "./Marker.svelte"
 
-  let { start }: { start?: SortingState } = $props()
+  let {
+    start,
+    initialState,
+  }: { start?: SortingState; initialState?: DataTableInitialState } = $props()
 
   // svelte-ignore state_referenced_locally
   let sorting = $state(start)
@@ -30,7 +34,13 @@
   }
 </script>
 
-<DataTableRoot data={people(25)} {columns} bind:sorting bind:columnVisibility>
+<DataTableRoot
+  data={people(25)}
+  {columns}
+  {initialState}
+  bind:sorting
+  bind:columnVisibility
+>
   <Capture />
   <Marker needs={{ enableSorting: true, enablePagination: true }} />
   <DataTable><DataTableBody /></DataTable>

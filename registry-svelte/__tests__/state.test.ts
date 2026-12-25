@@ -86,6 +86,71 @@ describe("state", () => {
     )
   })
 
+  describe("a bound variable set to undefined", () => {
+    const byName = [{ id: "name", desc: true }]
+    const byAge = [{ id: "age", desc: true }]
+    const sorting = () => captured.table.atoms.sorting.get()
+
+    it("goes back to initialState after the page's own value", async () => {
+      const { component } = render(Bound, { initialState: { sorting: byAge } })
+      captured.table.setSorting(byName)
+      await tick()
+      component.page.sorting = [{ id: "age", desc: false }]
+      await tick()
+      component.page.sorting = undefined
+      await tick()
+      expect(sorting()).toEqual(byAge)
+    })
+
+    it("also when the page edited the table's value in place", async () => {
+      const { component } = render(Bound, { initialState: { sorting: byAge } })
+      captured.table.setSorting(byName)
+      await tick()
+      component.page.sorting![0]!.desc = false
+      await tick()
+      component.page.sorting = undefined
+      await tick()
+      expect(sorting()).toEqual(byAge)
+    })
+
+    it("and when the page refused what the table set", async () => {
+      const { component } = render(Held, {
+        decide: () => undefined,
+        initialState: { pagination: { pageIndex: 1, pageSize: 5 } },
+      })
+      captured.table.setPageIndex(2)
+      await tick()
+      component.clear()
+      await tick()
+      expect(captured.table.atoms.pagination.get()).toEqual({
+        pageIndex: 1,
+        pageSize: 5,
+      })
+    })
+
+    // Svelte shows the root the same thing here as when a spread changes.
+    it("keeps the table's value when the table set it last", async () => {
+      const { component } = render(Bound, { initialState: { sorting: byAge } })
+      captured.table.setSorting(byName)
+      await tick()
+      component.page.sorting = undefined
+      await tick()
+      expect(sorting()).toEqual(byName)
+    })
+  })
+
+  it("a prop that is not bound is only a start: refusing takes a function binding", async () => {
+    const pagination = { pageIndex: 0, pageSize: 10 }
+    const { container } = render(Table, {
+      // A callback that keeps the old value changes nothing.
+      root: { ...base, pagination, onPaginationChange: () => {} },
+      needs,
+    })
+    captured.table.setPageIndex(1)
+    await tick()
+    expect(firstCells(container)[0]).toBe("Person 10")
+  })
+
   it("tells a listener the new value and still works alone", async () => {
     const onSortingChange = vi.fn()
     const { container } = render(Table, {

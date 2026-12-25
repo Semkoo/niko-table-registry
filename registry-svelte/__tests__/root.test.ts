@@ -108,6 +108,43 @@ describe("options", () => {
     expect(captured.table.getRowModel().rows[0]!.id).toBe("named-p0")
   })
 
+  it("an option that is removed goes back to TanStack's default", async () => {
+    const root = { data: people(1), columns }
+    const { rerender } = render(Table, {
+      root: {
+        ...root,
+        options: {
+          meta: { disableFlexFill: true },
+          isMultiSortEvent: () => true,
+        },
+      },
+    })
+    const { table } = captured
+    expect(table.options.isMultiSortEvent!({})).toBe(true)
+    await rerender({ root })
+    expect(table.options.meta).toBeUndefined()
+    expect(table.options.isMultiSortEvent!({ shiftKey: true })).toBe(true)
+    expect(table.options.isMultiSortEvent!({ shiftKey: false })).toBe(false)
+  })
+
+  it("the checkbox column follows a pinned nested column", () => {
+    render(Table, {
+      root: {
+        data: people(1),
+        columns: [
+          { id: "select", header: "Select" },
+          { accessorKey: "name.length", header: "Length" },
+          { accessorKey: "age", header: "Age" },
+        ],
+        initialState: { columnPinning: { start: ["name_length"], end: [] } },
+      },
+    })
+    expect(captured.table.atoms.columnPinning.get().start).toEqual([
+      "select",
+      "name_length",
+    ])
+  })
+
   it("uses a ready-made table, and says that another one needs a key", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const { container } = render(Table, { root: { data: people(2), columns } })

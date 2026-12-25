@@ -1,6 +1,10 @@
 <script lang="ts" module>
-  /** One message, not one for every visitor. */
-  let hasWarnedAboutAwait = false
+  /**
+   * The tables that got their message about `await`: one each, not one for every
+   * visitor.
+   * shortcut: the first 100 tables, more when an app has that many with `await`.
+   */
+  const warnedTables = new Set<string>()
 
   /** Header tooltips open only on a considered hover, not while scanning. */
   const TABLE_TOOLTIP_DELAY_MS = 1000
@@ -39,6 +43,7 @@
     type RowData,
     type RowSelectionState,
     type SortingState,
+    type TableFeature,
     type TableOptions,
   } from "@tanstack/svelte-table"
   import { BROWSER, DEV } from "esm-env"
@@ -51,6 +56,7 @@
     type FeatureRequirements,
   } from "../config/feature-detection.js"
   import {
+    idOf,
     unusedSnippets,
     withColumnSnippets,
     type DataTableColumnSnippets,
@@ -116,6 +122,10 @@
     options?: Partial<TableOptions<DataTableFeatures, TData>>
     class?: ClassValue
 
+    // State. The table keeps what it sets, so a callback cannot refuse it: to
+    // refuse or change an update, use `bind:sorting={get, set}`.
+    // To clear a bound one, give it an empty value (`[]`, `{}`). `undefined`
+    // goes back to `initialState`, but not right after the table itself set it.
     sorting?: SortingState
     pagination?: PaginationState
     columnFilters?: ColumnFiltersState
@@ -290,12 +300,23 @@
     try {
       void render(TooltipProvider, { props: { children }, context }).body
     } catch (error) {
-      // Anything else is thrown again when the children are drawn for real.
-      if (!String(error).includes("await_invalid") || hasWarnedAboutAwait)
+      if (!String(error).includes("await_invalid")) {
+        // Most throw again when the children are drawn for real, not all.
+        if (DEV)
+          console.warn(
+            "DataTableRoot: a component failed while the server looked for the " +
+              "features the table needs.",
+            error,
+          )
         return
-      hasWarnedAboutAwait = true
+      }
+      const ids = (columns ?? []).map(idOf).join(", ")
+      const name = `${uid} ${ids}`
+      if (warnedTables.has(name) || warnedTables.size >= 100) return
+      warnedTables.add(name)
       console.warn(
-        "DataTableRoot: a component in the table uses `await`, so the server " +
+        `DataTableRoot (columns: ${ids}): a component in the table uses ` +
+          "`await`, so the server " +
           "cannot see which features the pieces after it need. Say it in " +
           "`config`, such as `config={{ enablePagination: true }}`.",
       )
@@ -390,7 +411,7 @@
     // the first column with data is pinned.
     const pinned = $derived.by((): ColumnPinningState => {
       const { start = [], end = [] } = slices.columnPinning.current
-      const ids = (columns ?? []).map(columnId)
+      const ids = (columns ?? []).map(idOf)
       const system = SYSTEM_COLUMN_ID_LIST.filter(id => ids.includes(id))
       const first = ids.find(id => id && !SYSTEM_COLUMN_ID_LIST.includes(id))
       const others = (list: string[]) => list.filter(id => !system.includes(id))
@@ -534,13 +555,27 @@
         Object.assign(Object.create(null), old, next),
     } as TableOptions<DataTableFeatures, TData>)
 
+    const defaults: Record<string, unknown> = Object.assign(
+      {},
+      ...(Object.values(created._features) as TableFeature[]).map(feature =>
+        feature.getDefaultTableOptions?.(created),
+      ),
+    )
     $effect.pre(() => {
       const next = tableOptions
       untrack(() => {
         // An inline `config={{ … }}` may be a new object for no reason.
         if (isSameValue(next, last, 2)) return
+        // An option that is gone goes back to TanStack's own default.
+        const gone = Object.keys(last)
+          .filter(key => !(key in next))
+          .map(key => [key, defaults[key]])
         last = next
-        created.setOptions(old => ({ ...old, ...next }))
+        created.setOptions(old => ({
+          ...old,
+          ...Object.fromEntries(gone),
+          ...next,
+        }))
       })
     })
 
@@ -555,8 +590,8 @@
     const atoms = created.baseAtoms as Partial<
       Record<SliceName, { get: () => unknown; set: (value: unknown) => void }>
     >
-    /** What changed before the page listened to the table: see `onMount`. */
-    const early = new Set<SliceName>()
+    /** What changed before mount, with the value before it: see `onMount`. */
+    const early = new Map<SliceName, unknown>()
     let isMounted = false
 
     /** Gives the table the state, one part at a time. */
@@ -565,9 +600,10 @@
         const value = name === "columnPinning" ? pinned : slices[name].current
         untrack(() => {
           const atom = atoms[name]
-          if (!atom || atom.get() === value) return
+          const before = atom?.get()
+          if (!atom || before === value) return
           atom.set(() => value)
-          if (!isMounted) early.add(name)
+          if (!isMounted) early.set(name, before)
         })
       }
     }
@@ -575,13 +611,15 @@
     early.clear()
     $effect.pre(sync)
 
-    // TanStack starts to listen for changes when the root mounts, after what is
-    // in it. A page size that a pagination bar set by then would not show.
+    // @tanstack/svelte-table 9.3.7 starts to listen for changes when the root
+    // mounts, after what is in it, so a page size that a pagination bar set by
+    // then would not show. Make such a change once more. After an upgrade, see
+    // if the `$effect` in its `createReadonlyAtom` still makes this needed.
     onMount(() => {
       isMounted = true
-      for (const name of early) {
+      for (const [name, before] of early) {
         const value = atoms[name]!.get()
-        atoms[name]!.set(() => undefined)
+        atoms[name]!.set(() => before)
         atoms[name]!.set(() => value)
       }
     })
@@ -648,12 +686,6 @@
     const { id } = row as { id?: string | number | null }
     if (id !== undefined && id !== null) return String(id)
     return parent ? `${parent.id}.${index}` : String(index)
-  }
-
-  /** The id the table gives a column. */
-  function columnId(column: DataTableColumnDef<TData>) {
-    if (column.id) return column.id
-    return "accessorKey" in column ? String(column.accessorKey) : undefined
   }
 
   /** The column with its snippets, and a range filter for numbers and dates. */

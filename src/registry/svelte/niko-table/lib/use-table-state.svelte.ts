@@ -6,7 +6,10 @@ import type { Updater } from "@tanstack/svelte-table"
  *
  * - Bound with `bind:`: the page's value, also when it is changed in place.
  *   The page has the last word: a function binding may keep its own value.
- * - Not bound, or `undefined`: the table's own, which starts at `initial`.
+ * - Not bound, or `undefined`: the table's own, which starts at `initial`, and
+ *   goes back there when the page had a value of its own before `undefined`.
+ *   After a value that the table set, it stays: Svelte also shows `undefined`
+ *   when a spread changes, and the two cannot be told apart.
  *
  * `onSet` runs after each set, with the value that was asked for.
  */
@@ -25,6 +28,19 @@ export function useTableState<T>(
     const value = bound()
     return value === undefined ? own : ($state.snapshot(value) as T)
   })
+  /** The last value the prop had. */
+  let seen: T | undefined
+  const look = () => {
+    if (bound() !== undefined) seen = current
+    else {
+      if (seen !== undefined && !isSame(seen, own)) own = initial
+      seen = undefined
+    }
+  }
+  $effect.pre(() => {
+    void current
+    untrack(look)
+  })
   return {
     get current() {
       return current
@@ -38,7 +54,21 @@ export function useTableState<T>(
       if (next === last) return
       own = next
       assign(next)
+      seen = untrack(() => (bound() === undefined ? undefined : current))
       onSet(next)
     },
   }
+}
+
+/** The same content: a bound `$state` hands back a proxy, not what was set. */
+function isSame(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false
+  if (a instanceof Date && b instanceof Date) return +a === +b
+  const [from, to] = [a, b] as Record<string, unknown>[]
+  const keys = Object.keys(from!)
+  return (
+    keys.length === Object.keys(to!).length &&
+    keys.every(key => isSame(from![key], to![key]))
+  )
 }

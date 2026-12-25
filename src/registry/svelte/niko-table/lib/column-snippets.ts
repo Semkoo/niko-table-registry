@@ -18,8 +18,10 @@ export interface DataTableColumnSnippets<TData extends RowData> {
     Snippet<[DataTableHeaderContext<TData>]> | undefined
 }
 
-/** TanStack's own id for a nested key: `user.city` is `user_city`. */
-const idOf = <TData extends RowData>(column: DataTableColumnDef<TData>) =>
+/** The id the table gives a column: `user_city` for the key `user.city`. */
+export const idOf = <TData extends RowData>(
+  column: DataTableColumnDef<TData>,
+) =>
   column.id ??
   (column as { accessorKey?: string }).accessorKey?.replaceAll(".", "_")
 

@@ -1,8 +1,10 @@
+import type { PaginationState } from "@tanstack/svelte-table"
 import { fireEvent, render } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import { tick } from "svelte"
 import { describe, expect, it, vi } from "vitest"
 import Held from "./fixtures/Held.svelte"
+import Listens from "./fixtures/Listens.svelte"
 import Paged from "./fixtures/Paged.svelte"
 import TwoPaged from "./fixtures/TwoPaged.svelte"
 import { captured, columns, firstCells, people } from "./helpers"
@@ -135,6 +137,15 @@ describe("DataTablePagination", () => {
     })
     expect(pageOf().pageSize).toBe(20)
     expect(firstCells(second.container)).toHaveLength(20)
+  })
+
+  it("a change made while a piece is set up shows, and no listener hears undefined", () => {
+    const heard: PaginationState[] = []
+    const { container } = render(Listens, { heard })
+    expect(firstCells(container)).toHaveLength(5)
+    expect(heard.length).toBeGreaterThan(0)
+    expect(heard).not.toContain(undefined)
+    expect(heard.at(-1)).toEqual({ pageIndex: 0, pageSize: 5 })
   })
 
   it("shares no id between two tables on a page", () => {

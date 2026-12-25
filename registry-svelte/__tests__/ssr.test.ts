@@ -92,7 +92,8 @@ describe("a piece that uses Svelte's experimental await", () => {
     )
     const html = await asyncServer.html("./fixtures/Awaits.svelte", { Child })
     expect(html).toContain("waited")
-    expect(rowsIn(html)).toBeGreaterThan(0)
+    // The pagination bar comes after the await: the server never saw it.
+    expect(rowsIn(html)).toBe(25)
     expect(warn).toHaveBeenCalledTimes(1)
     expect(String(warn.mock.calls[0])).toMatch(/DataTableRoot.*`config`/s)
 
@@ -104,4 +105,25 @@ describe("a piece that uses Svelte's experimental await", () => {
     expect(rowsIn(withConfig)).toBe(10)
     expect(warn).toHaveBeenCalledTimes(1)
   })
+
+  it("each table gets its message, once", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    const Child = await asyncServer.component(
+      "./fixtures/async/AwaitsChild.svelte",
+    )
+    const other = { Child, columns: [{ accessorKey: "age" }] }
+    await asyncServer.html("./fixtures/Awaits.svelte", other)
+    await asyncServer.html("./fixtures/Awaits.svelte", other)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0])).toContain("(columns: age)")
+  })
+})
+
+it("logs a piece that fails only while features are looked for", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const html = await server.html("./fixtures/FailsFirst.svelte")
+  expect(rowsIn(html)).toBe(3)
+  expect(warn).toHaveBeenCalledTimes(1)
+  expect(warn.mock.calls[0]![0]).toMatch(/DataTableRoot.*features/s)
+  expect(String(warn.mock.calls[0]![1])).toContain("not ready")
 })
