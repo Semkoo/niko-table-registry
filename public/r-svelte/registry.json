@@ -712,6 +712,148 @@
           "target": "niko-table/lib/use-data-table-aside.svelte.ts"
         }
       ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "popover",
+        "separator",
+        "slider"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableSliderFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableSliderFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableSliderFilterFields.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-slider-filter.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnSliderFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnSliderFilterOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnSliderFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnSliderFilterOptions.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "calendar",
+        "popover",
+        "range-calendar",
+        "select",
+        "separator"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableDateFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableDateCalendar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableDateFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/date-filter.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "button",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnDateFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnDateFilterOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnDateFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnDateFilterOptions.svelte"
+        }
+      ]
     }
   ]
 }

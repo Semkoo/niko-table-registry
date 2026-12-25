@@ -4,13 +4,16 @@
   import UserSearch from "@lucide/svelte/icons/user-search"
   import DataTableClearFilter from "#lib/components/niko-table/components/DataTableClearFilter.svelte"
   import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
+  import DataTableColumnDateFilterMenu from "#lib/components/niko-table/components/DataTableColumnDateFilterMenu.svelte"
   import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
   import DataTableColumnFilter from "#lib/components/niko-table/components/DataTableColumnFilter.svelte"
   import DataTableColumnFilterTrigger from "#lib/components/niko-table/components/DataTableColumnFilterTrigger.svelte"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
+  import DataTableColumnSliderFilterMenu from "#lib/components/niko-table/components/DataTableColumnSliderFilterMenu.svelte"
   import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
   import DataTableColumnSortOptions from "#lib/components/niko-table/components/DataTableColumnSortOptions.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
+  import DataTableDateFilter from "#lib/components/niko-table/components/DataTableDateFilter.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
   import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
@@ -19,6 +22,7 @@
   import DataTableFacetedFilter from "#lib/components/niko-table/components/DataTableFacetedFilter.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
   import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableSliderFilter from "#lib/components/niko-table/components/DataTableSliderFilter.svelte"
   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
   import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
@@ -285,6 +289,10 @@
         <DataTableColumnSortMenu />
         {#if column.id === "category" || column.id === "inStock"}
           <DataTableColumnFacetedFilterMenu />
+        {:else if column.id === "price"}
+          <DataTableColumnSliderFilterMenu />
+        {:else if column.id === "releaseDate"}
+          <DataTableColumnDateFilterMenu />
         {/if}
       {/if}
     </DataTableColumnHeader>
@@ -319,6 +327,12 @@
       <DataTableFacetedFilter accessorKey="brand" />
       <DataTableFacetedFilter accessorKey="rating" />
       <DataTableFacetedFilter accessorKey="inStock" />
+      <DataTableSliderFilter accessorKey="price" />
+      <DataTableDateFilter
+        accessorKey="releaseDate"
+        multiple
+        options={[{ label: "No date set", value: "empty" }]}
+      />
       <DataTableClearFilter />
     </DataTableToolbarSection>
   </DataTableToolbarSection>

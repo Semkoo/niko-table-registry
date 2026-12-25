@@ -407,6 +407,33 @@ export interface FacetedFilterProps extends FacetedOptionsProps {
   onValueChange?: (value: string[] | undefined) => void
 }
 
+export interface SliderFilterProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /**
+   * The slider's ends. Left out: `min` and `max`, then the column's
+   * `meta.range`, then the smallest and largest value in the rows.
+   */
+  range?: [number, number]
+  /** Only together with `max`. */
+  min?: number
+  /** Only together with `min`. */
+  max?: number
+  /** Left out: picked from the size of the range. */
+  step?: number
+  /** Such as "$" or "km". Left out: the column's `meta.unit`. */
+  unit?: string
+  /** The new range, or `undefined` when the filter is cleared. */
+  onValueChange?: (value: [number, number] | undefined) => void
+}
+
+export interface DateFilterProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /** Pick a first and a last day, in place of one day. */
+  multiple?: boolean
+}
+
 // ============================================================================
 // CONVENIENCE TYPE HELPERS
 // ============================================================================

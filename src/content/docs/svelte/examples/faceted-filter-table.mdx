@@ -1,18 +1,18 @@
 ---
 title: Faceted Filter Table for Svelte
-description: "Filter a shadcn-svelte data table by picking values with live counts, in the toolbar or the column header, built on TanStack Table. Live Svelte example."
+description: "Filter a shadcn-svelte data table by picking values with live counts, by a price slider or by dates, in the toolbar or the column header. Live Svelte example."
 ---
 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Filter by picking from a column's values, with a count beside each. The Svelte version is **experimental**.
+Filter by picking from a column's values, with a count beside each. Numbers get a slider, and dates a calendar. The Svelte version is **experimental**.
 
 <SveltePreview demo="faceted" />
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-clear-filter.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-date-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json https://niko-table.com/r-svelte/data-table-clear-filter.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/installation#prerequisites).
 
@@ -56,6 +56,30 @@ meta: {
 }
 ```
 
+## Numbers and dates
+
+```svelte
+<DataTableSliderFilter accessorKey="price" />
+<DataTableDateFilter
+  accessorKey="releaseDate"
+  multiple
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+- **The slider's ends** come from the rows. Set them with `min` and `max`.
+- **`multiple`** on the date filter picks a first and a last day.
+- **`options`** adds other choices, such as rows with no date.
+
+Both need the column's `meta.variant`:
+
+```ts
+{ accessorKey: "price", meta: { unit: "$", variant: "range" } },
+{ accessorKey: "releaseDate", meta: { variant: "dateRange" } },
+```
+
+In a header, use `DataTableColumnSliderFilterMenu` and `DataTableColumnDateFilterMenu`.
+
 ## Filter on your server
 
 Set `config={{ manualFiltering: true }}` on the root, and pass `options` with a `count` for each. Your counts are shown as they are.
@@ -63,4 +87,5 @@ Set `config={{ manualFiltering: true }}` on the root, and pass `options` with a 
 ## Next steps
 
 - [Faceted filters](/svelte/components#faceted-filters): every prop and column setting.
+- [Slider filter](/svelte/components#slider-filter) and [date filter](/svelte/components#date-filter)
 - [Search Table](/svelte/examples/search-table): one box over every column.

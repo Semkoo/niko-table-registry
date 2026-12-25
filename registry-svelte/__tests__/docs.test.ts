@@ -133,8 +133,10 @@ const INTERNAL: Record<string, string> = {
   DataTableGroupedRow: "DataTableBody",
   DataTableReady: "DataTableRoot",
   TableColumnOptionsLabel: "the `*Options` pieces",
+  TableDateCalendar: "the date filters",
   TableFacetedFilterContent: "DataTableFacetedFilter",
   TableFilterButton: "the filters in the toolbar",
+  TableSliderFilterFields: "the slider filters",
   TableViewMenuItem: "DataTableViewMenu",
 }
 /** True of most pieces, and said once at the top of the page. */

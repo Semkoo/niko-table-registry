@@ -211,6 +211,50 @@
         "components/DataTableAsideTrigger.svelte",
         "lib/use-data-table-aside.svelte.ts"
       ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "files": [
+        "components/DataTableSliderFilter.svelte",
+        "filters/TableSliderFilter.svelte",
+        "filters/TableSliderFilterFields.svelte",
+        "lib/use-slider-filter.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnSliderFilterMenu.svelte",
+        "components/DataTableColumnSliderFilterOptions.svelte",
+        "filters/TableColumnSliderFilterMenu.svelte",
+        "filters/TableColumnSliderFilterOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "files": [
+        "components/DataTableDateFilter.svelte",
+        "filters/TableDateCalendar.svelte",
+        "filters/TableDateFilter.svelte",
+        "lib/date-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnDateFilterMenu.svelte",
+        "components/DataTableColumnDateFilterOptions.svelte",
+        "filters/TableColumnDateFilterMenu.svelte",
+        "filters/TableColumnDateFilterOptions.svelte"
+      ]
     }
   ]
 }

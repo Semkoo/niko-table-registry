@@ -22,6 +22,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-search-filter`         | A search box over every column.                                       |
 | `data-table-view-menu`             | A menu to show and hide columns.                                      |
 | `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
+| `data-table-slider-filter`         | Filter a column of numbers with a slider.                             |
+| `data-table-date-filter`           | Filter a column of dates with a calendar.                             |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
 | `data-table-export-button`         | Download the rows as a CSV file.                                      |
@@ -29,6 +31,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
+| `data-table-column-slider-filter`  | The slider filter, in a column's header.                              |
+| `data-table-column-date-filter`    | The date filter, in a column's header.                                |
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -333,7 +337,7 @@ Draw them in snippets of `DataTableRoot`, named after the column's id:
 {/snippet}
 ```
 
-Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `withSeparator={false}`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `withSeparator={false}`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnFacetedFilterOptions`, `DataTableColumnSliderFilterOptions` and `DataTableColumnDateFilterOptions`.
 
 For a filter of your own in a header:
 
@@ -472,6 +476,65 @@ All three take:
 - `formatOptionLabel` gives the label for a value from the rows.
 
 See the [faceted filter example](/svelte/examples/faceted-filter-table).
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```svelte
+<DataTableSliderFilter accessorKey="price" unit="$" />
+<DataTableSliderFilter accessorKey="rating" min={1} max={5} step={0.5} />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessorKey`, shows how many rows match, and takes your own button in its `trigger` snippet.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`onValueChange`** gets `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so filter rules understand the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-date-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```svelte
+<DataTableDateFilter
+  accessorKey="releaseDate"
+  multiple
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessorKey`, and takes your own button in its `trigger` snippet.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `multiple={false}` there for one day. |
+| `title`    | Defaults to the column's title.                                                                              |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                            |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
 
 ## DataTableClearFilter
 
