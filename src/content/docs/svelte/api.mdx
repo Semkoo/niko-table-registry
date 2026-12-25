@@ -334,6 +334,9 @@ You rarely need these, but you will meet them in the source:
 - **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
 - **`useFlashAndScroll`** is behind `useDataTableFlash` and `useDataTableScroll`.
 - **`useBodyScroll`** gives a table body `onScroll`, `onScrolledTop` and `onScrolledBottom`.
+- **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
+- **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.
+- **`fixColumns`**, from `useDataTable()`, is for the same body: it keeps the columns as wide as they are now, or they would change with the rows.
 
 ## Types
 

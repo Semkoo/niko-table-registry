@@ -1,9 +1,10 @@
 <script lang="ts" generics="TData extends RowData">
   /**
    * One row, for every kind of body. It reads its own state, so selecting one
-   * row redraws nothing in the others.
+   * row redraws nothing in the others. Other attributes go on the `<tr>`, for a
+   * body that measures or marks it.
    */
-  import type { ClassValue } from "svelte/elements"
+  import type { ClassValue, HTMLAttributes } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import { TableCell, TableRow } from "#lib/components/ui/table/index.js"
   import { cn } from "#lib/utils.js"
@@ -19,7 +20,8 @@
     isClickable = false,
     class: className,
     cellClass,
-  }: {
+    ...rest
+  }: Omit<HTMLAttributes<HTMLTableRowElement>, "class"> & {
     row: DataTableRow<TData>
     /** Its place among the rows shown. */
     displayIndex: number
@@ -43,6 +45,7 @@
 </script>
 
 <TableRow
+  {...rest}
   data-row-index={displayIndex}
   data-row-id={row.id}
   data-row-type={(row.original as { rowType?: string }).rowType}

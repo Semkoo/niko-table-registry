@@ -20,9 +20,13 @@ export const columns: DataTableColumns<Person> = [
   { accessorKey: "age", header: "Age" },
 ]
 
-/** `Capture.svelte` puts the root's table here. */
-export const captured: { table: DataTableInstance<Person> } = {
+/** `Capture.svelte` puts the root's table here, and all that the pieces share. */
+export const captured: {
+  table: DataTableInstance<Person>
+  context: DataTableContext<Person>
+} = {
   table: undefined as never,
+  context: undefined as never,
 }
 
 /** `RootApi.svelte` puts what the last table's hooks give here. */
@@ -112,4 +116,18 @@ export function watchRows() {
     note(observer.takeRecords())
     return [...seen]
   }
+}
+
+/** jsdom has no layout: now a table's box is 400px tall, and a row 40px. */
+export function fakeLayout() {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return this.dataset.slot === "table-container" ? 400 : 0
+    },
+  )
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: Element) {
+      return new DOMRect(0, 0, 0, this.tagName === "TR" ? 40 : 0)
+    },
+  )
 }

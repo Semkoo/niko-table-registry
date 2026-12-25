@@ -61,6 +61,8 @@ const FEATURES = {
   "row-context-menu": ["row-menu"],
   "inline-edit": ["sort", "search", "edit"],
   "infinite-scroll-table": ["search", "load-more", "expand", "product"],
+  "infinite-scroll-virtualized-table": ["search", "expand", "near-end"],
+  "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
 }
@@ -69,6 +71,7 @@ const FEATURES = {
 const LOADS_ROWS = new Set([
   "/svelte/examples/search-table",
   "/svelte/examples/infinite-scroll-table",
+  "/svelte/examples/infinite-scroll-virtualized-table",
 ])
 
 /** Words that only this framework's table, or its runtime, has in its code. */
@@ -79,13 +82,22 @@ const MARKS = {
   "svelte/server": "svelte.dev/e/html_deprecated",
 }
 
+/**
+ * What browsers say by themselves: the page draws only the rows in view
+ * (Firefox); rows are measured a frame later, or the page took a few seconds to
+ * load (WebKit). The Vue pages have the same.
+ */
+const BROWSER_NOTICE =
+  /scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+
 /** Watches for errors and warnings, but for the browsers' own. */
 function watch(page) {
   const errors = []
-  page.on("pageerror", error => errors.push(error.message))
+  page.on("pageerror", error => {
+    if (!BROWSER_NOTICE.test(error.message)) errors.push(error.message)
+  })
   page.on("console", message => {
-    // WebKit's, for a page that takes a few seconds to load.
-    if (/was preloaded using link preload/.test(message.text())) return
+    if (BROWSER_NOTICE.test(message.text())) return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
@@ -148,11 +160,17 @@ async function visit(browser, url, path, viewport, script) {
     if (LOADS_ROWS.has(path)) {
       assert.equal(inHtml, 0, "no rows in the HTML of a page that loads them")
       await rowsOf(root).first().waitFor()
-    } else {
-      // Of every preview on the page.
-      const rows = rowsOf(page.locator("[data-svelte-preview]"))
-      assert.equal(await rows.count(), inHtml, "rows, and in the HTML")
     }
+    // The first of very many: how many are in view, only the browser knows.
+    else if (path.includes("virtualization"))
+      assert.ok(inHtml > 5 && inHtml < 60, `${inHtml} rows in the HTML`)
+    // Of every preview on the page.
+    else
+      assert.equal(
+        await rowsOf(page.locator("[data-svelte-preview]")).count(),
+        inHtml,
+        "rows, and in the HTML",
+      )
     await root.scrollIntoViewIfNeeded()
     if (script) {
       await page.addScriptTag({ content: script })

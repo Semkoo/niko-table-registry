@@ -18,8 +18,10 @@ const SHARED = [
   "filter-rows",
   "flex-columns",
   "format",
+  "measure-row-with-expansion",
   "row-click",
   "row-models",
+  "scaled-scroll",
   "slider-range",
 ]
 
@@ -29,8 +31,6 @@ const TO_COME = [
   "filter-prompt-models",
   "filter-prompt-web-llm",
   "filter-prompt-web-llm.worker",
-  "measure-row-with-expansion",
-  "scaled-scroll",
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",
@@ -61,9 +61,13 @@ const asSvelte = (source: string) =>
 
 describe("logic shared with the Vue tree", () => {
   it.each(SHARED)("%s is the same code in both trees", name => {
-    expect(codeOf(read("svelte", name))).toBe(
-      codeOf(asSvelte(read("vue", name))),
+    // Firefox lets a sticky header go past 8.9 million pixels. Vue and React
+    // still have the taller box.
+    const vue = asSvelte(read("vue", name)).replace(
+      "MAX_SCROLL_HEIGHT = 15_000_000",
+      "MAX_SCROLL_HEIGHT = 8_900_000",
     )
+    expect(codeOf(read("svelte", name))).toBe(codeOf(vue))
   })
 
   it.each(TO_COME)("%s is still to come", name => {

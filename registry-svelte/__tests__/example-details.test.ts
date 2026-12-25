@@ -8,12 +8,17 @@ import FacetedTable from "../../src/registry/svelte/examples/niko-table/faceted.
 import RowSelectionTable from "../../src/registry/svelte/examples/niko-table/row-selection.svelte"
 import GroupingTable from "../../src/registry/svelte/examples/niko-table/grouping.svelte"
 import InfiniteScrollTable from "../../src/registry/svelte/examples/niko-table/infinite-scroll-table.svelte"
+import InfiniteScrollVirtualizedTable from "../../src/registry/svelte/examples/niko-table/infinite-scroll-virtualized-table.svelte"
 import InlineEditTable from "../../src/registry/svelte/examples/niko-table/inline-edit.svelte"
 import RowExpansionTable from "../../src/registry/svelte/examples/niko-table/row-expansion.svelte"
 import TreeTable from "../../src/registry/svelte/examples/niko-table/tree-table.svelte"
-import { cellsOf, firstCells, rowOf } from "./helpers"
+import VirtualizationTable from "../../src/registry/svelte/examples/niko-table/virtualization-table.svelte"
+import { cellsOf, fakeLayout, firstCells, rowOf } from "./helpers"
 
-afterEach(() => void vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
 
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }))
@@ -25,9 +30,11 @@ it.each(
   Object.entries({
     GroupingTable,
     InfiniteScrollTable,
+    InfiniteScrollVirtualizedTable,
     InlineEditTable,
     RowExpansionTable,
     TreeTable,
+    VirtualizationTable,
   }),
 )("%s says that nothing matches, and starts over", async (_, example) => {
   const { container } = render(example as Component)
@@ -39,6 +46,22 @@ it.each(
   await screen.findByText("No matches found")
   await click("Reset All State")
   await expect.poll(() => firstCells(container)).toEqual(before)
+})
+
+it("the virtualized infinite scroll table filters by status", async () => {
+  fakeLayout()
+  const { container } = render(InfiniteScrollVirtualizedTable)
+  await expect
+    .poll(() => cellsOf(container, "name"), { timeout: 3000 })
+    .toContain("Product 1")
+  expect(new Set(cellsOf(container, "status")).size).toBeGreaterThan(1)
+  await click("Status")
+  await userEvent.click(
+    await screen.findByRole("option", { name: /Low Stock/ }),
+  )
+  await expect
+    .poll(() => new Set(cellsOf(container, "status")))
+    .toEqual(new Set(["Low Stock"]))
 })
 
 describe("the tree table", () => {
@@ -183,6 +206,7 @@ describe("the inline edit table", () => {
 })
 
 it("filters the products by status", async () => {
+  fakeLayout()
   const { container } = render(InfiniteScrollTable)
   await screen.findByText(/Loaded 20 of 500/, {}, { timeout: 3000 })
   await click("Status")

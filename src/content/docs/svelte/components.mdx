@@ -22,6 +22,7 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-search-filter`             | A search box over every column.                                       |
 | `data-table-view-menu`                 | A menu to show and hide columns.                                      |
 | `data-table-faceted-filter`            | Filter a column by picking from its values.                           |
+| `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
 | `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`             | Says how many rows are selected.                                      |
 | `data-table-export-button`             | Download the rows as a CSV file.                                      |
@@ -39,7 +40,7 @@ All pieces take `class` where it makes sense, and `children` where something goe
 
 **Where the files are.** Import each piece from its own file, such as `#lib/components/niko-table/core/DataTable.svelte`:
 
-- `core/` has `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary`.
+- `core/` has `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableVirtualizedBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary`.
 - `components/` has every other `DataTable*` piece.
 - `filters/` has the `Table*` pieces.
 
@@ -196,6 +197,34 @@ Tell the root what the server does ([every `config` option](/svelte/api#table-co
 
 The body cannot know your row type, so write it in the function: `onRowClick={(user: User) => open(user)}`. The same goes for `rowClass`, `cellClass` and `enabledFor`.
 
+### Long tables
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized.json" />
+
+**`DataTableVirtualizedBody`** draws only the rows in view, so a table with 100,000 rows scrolls like a short one. Put it where `DataTableBody` was, and give `DataTable` a `height`:
+
+```svelte
+<DataTable height={600}>
+  <DataTableHeader />
+  <DataTableVirtualizedBody onNearEnd={loadMore}>
+    <DataTableSkeleton />
+    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+The header, and everything you nest in a `DataTableBody`, stays the same. It takes every prop of `DataTableBody`, and these:
+
+| Prop                | What it does                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimateSize`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                    |
+| `fixedRowHeight`    | Every row is exactly `estimateSize` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.      |
+| `overscan`          | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                    |
+| `onNearEnd`         | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/svelte/examples/infinite-scroll-virtualized-table). |
+| `prefetchThreshold` | How many rows before the last one `onNearEnd` comes (10).                                                                                            |
+
+See the [example with 100,000 rows](/svelte/examples/virtualization-table).
+
 ### Rows that open
 
 The root's `expandedRow` snippet lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`:
@@ -232,7 +261,7 @@ See the [row menu example](/svelte/examples/row-context-menu-table).
 
 ### Loading and empty states
 
-These go inside `DataTableBody`, and show only when it is their turn:
+These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn:
 
 - **`DataTableSkeleton`** and **`DataTableLoading`** show while the root has `isLoading`. Set `rows` on the skeleton to your page size.
 - **`DataTableLoadingMore`** is a row at the end, for infinite scroll. Set `isFetching`.

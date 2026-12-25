@@ -24,6 +24,8 @@ const FIRST_ROW: Record<string, string> = {
   "column-resize": "ORD-001",
   "column-resize-autofit": "Fountain Valley Hornets",
   "column-resize-persisted": "ORD-001",
+  "infinite-scroll-virtualized-table": "Product 1",
+  "virtualization-table": "Product 1",
 }
 
 beforeEach(() => void vi.useFakeTimers())

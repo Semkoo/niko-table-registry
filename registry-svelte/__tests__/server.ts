@@ -89,7 +89,7 @@ export async function startServer({ async = false } = {}) {
       // After whatever the pieces themselves wait for.
       await new Promise(done => setTimeout(done))
       const said = [...warn.mock.calls, ...error.mock.calls]
-      const kept = rows().filter((row, i) => row === before[i])
+      const kept = before.filter(row => target.contains(row))
       const lost = elements.filter(element => !target.contains(element))
       const after = target.innerHTML
       const focused = document.activeElement

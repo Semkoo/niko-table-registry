@@ -1,0 +1,75 @@
+---
+title: Virtualized Infinite Scroll for Svelte
+description: "Load pages of rows while people scroll a shadcn-svelte data table that draws only the rows in view, however many are loaded. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+More rows load as you near the end, and only the ones in view are on the page. The Svelte version is **experimental**.
+
+<SveltePreview demo="infinite-scroll-virtualized-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Load more near the end
+
+```svelte
+<DataTable height={600}>
+  <DataTableHeader />
+  <DataTableVirtualizedBody prefetchThreshold={15} onNearEnd={loadMore}>
+    <DataTableSkeleton rows={15} />
+    <DataTableLoadingMore {isFetching} />
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+- **`onNearEnd`** goes by rows, not pixels. It comes when the last rows are near, also when the first page is too short to scroll.
+- **`prefetchThreshold`** is how many rows before the last one it comes. Set it higher for a slow server.
+- **`height`** is needed. Without it every row is in view.
+
+## One request at a time
+
+A filter can bring the end near while a page is on its way. Ignore that one:
+
+```ts
+let products = $state.raw<Product[]>([])
+let isFetching = $state(false)
+let hasMore = $state(true)
+
+async function loadMore() {
+  if (isFetching || !hasMore) return
+  isFetching = true
+  try {
+    const response = await fetch(`/api/products?offset=${products.length}`)
+    if (!response.ok) throw new Error(`Products: ${response.status}`)
+    const page: Product[] = await response.json()
+    products = [...products, ...page]
+    hasMore = page.length > 0
+  } finally {
+    isFetching = false
+  }
+}
+onMount(() => void loadMore())
+```
+
+`$state.raw` keeps Svelte from following every field of thousands of rows.
+
+## Which infinite scroll?
+
+- **This one** for thousands of rows. It stays fast however many are loaded.
+- **[The plain one](/svelte/examples/infinite-scroll-table)** for some hundred. It needs one package less.
+
+## Good to know
+
+- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
+- **Sorting, search and filters see loaded rows only.** To search all of them, [leave it to your server](/svelte/components#leave-the-work-to-your-server).
+
+## Next steps
+
+- [Every prop of the body](/svelte/components#long-tables)
+- [100,000 rows, all loaded](/svelte/examples/virtualization-table)

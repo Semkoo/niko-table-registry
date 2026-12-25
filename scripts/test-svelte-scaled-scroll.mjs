@@ -1,0 +1,223 @@
+#!/usr/bin/env node
+/**
+ * What test-scaled-scroll.mjs checks for React, for Svelte: a table of
+ * 1,000,000 rows in Chromium, Firefox and WebKit, with fixed and with measured
+ * rows. The docs have no Svelte page that long, so this builds
+ * `registry-svelte/million` into a temporary folder.
+ *
+ * - the box is no taller than a browser allows, and holds few rows;
+ * - a jump of the scrollbar to the middle and to the end shows a gapless run
+ *   of rows (at the end up to row 1,000,000);
+ * - the header is still in view there;
+ * - End and Home on the keyboard reach the last and the first row, also when the
+ *   rows are taller than thought;
+ * - PageDown goes on when the button with the focus is out of view, also in a
+ *   list of 1,000 rows;
+ * - `scrollRowIntoView` reaches any row, from anywhere;
+ * - the last row can be selected, right-clicked and opened;
+ * - wheel steps move the rows as far as they say, slow and fast.
+ *
+ * Not a timing test. Usage: pnpm test:scaled-scroll:svelte
+ *   [--browsers chromium,firefox,webkit]
+ */
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
+import tailwindcss from "@tailwindcss/vite"
+import * as playwright from "playwright"
+import { expect } from "playwright/test"
+import { build, preview } from "vite"
+import { svelteAliases } from "../registry-svelte/aliases.ts"
+import { onScroller, visibleRows, wheelCheck } from "./test-scaled-scroll.mjs"
+
+const ROWS = 1_000_000
+const at = process.argv.indexOf("--browsers")
+const names = (
+  at === -1 ? "chromium,firefox,webkit" : process.argv[at + 1]
+).split(",")
+
+/** The button with the focus leaves the view, and the keys still scroll. */
+async function checkFocus(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(url)
+  const button = page.getByRole("button", { name: "Select row 3", exact: true })
+  await button.focus()
+  const box = page.locator("[data-slot=table-container]")
+  let last = 0
+  for (let i = 1; i <= 15; i++) {
+    await page.keyboard.press("PageDown")
+    await page.waitForTimeout(200)
+    const top = await box.evaluate(el => el.scrollTop)
+    const isFocused = await page.evaluate(
+      () => document.activeElement?.ariaLabel === "Select row 3",
+    )
+    if (!isFocused || top <= last)
+      return [
+        `PageDown ${i}: at ${top}px, focus ${isFocused ? "kept" : "lost"}`,
+      ]
+    last = top
+  }
+  await page.close()
+  return []
+}
+
+async function check(browser, url) {
+  const failures = []
+  const errors = []
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  page.on("pageerror", ({ message }) => {
+    // WebKit's, for rows that are measured a frame later.
+    if (!message.includes("ResizeObserver loop")) errors.push(message)
+  })
+  await page.goto(url)
+  await page
+    .getByRole("button", { name: "Select row 1", exact: true })
+    .waitFor()
+
+  /** The rows on screen are the right ones, with none left out. */
+  const shows = async (what, isRight) => {
+    let rows = []
+    const isDone = async () => {
+      rows = await visibleRows(page)
+      const isGapless = rows.every((row, i) => !i || row === rows[i - 1] + 1)
+      return rows.length > 5 && isGapless && isRight(rows)
+    }
+    await expect
+      .poll(isDone, { timeout: 5000 })
+      .toBe(true)
+      .catch(() =>
+        failures.push(
+          `${what}: rows ${rows[0]} to ${rows.at(-1)} (${rows.length})`,
+        ),
+      )
+  }
+  const isFirst = rows => rows[0] === 1
+  const isLast = rows => rows.at(-1) === ROWS
+
+  const { height, drawn } = await onScroller(page, scroller => ({
+    height: scroller.scrollHeight,
+    drawn: scroller.querySelectorAll("tr").length,
+  }))
+  if (height > 9_000_000 || drawn > 60)
+    failures.push(`${height}px tall, with ${drawn} rows in it`)
+
+  const jump = part =>
+    onScroller(
+      page,
+      (scroller, part) => {
+        scroller.scrollTop =
+          (scroller.scrollHeight - scroller.clientHeight) * part
+      },
+      part,
+    )
+  await jump(0.5)
+  await shows(
+    "scrollbar to the middle",
+    rows => Math.abs(rows[0] - ROWS / 2) < 100,
+  )
+  // Twice: the rows it finds there may be taller than it thought.
+  await jump(1)
+  await page.waitForTimeout(300)
+  await jump(1)
+  await shows("scrollbar to the end", isLast)
+  const below = await onScroller(
+    page,
+    scroller =>
+      scroller.querySelector("thead").getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top,
+  )
+  if (Math.abs(below) > 2)
+    failures.push(`the header is ${below}px off its place`)
+
+  await onScroller(page, scroller => scroller.focus())
+  await page.keyboard.press("Home")
+  await shows("Home", isFirst)
+  await page.keyboard.press("End")
+  await shows("End", isLast)
+
+  for (const row of [400_000, 1, 400_000, ROWS]) {
+    await page
+      .getByRole("button", { name: `Go to ${row}`, exact: true })
+      .click()
+    await shows(`go to ${row}`, rows => rows.includes(row))
+    const button = page.getByRole("button", {
+      name: `Select row ${row}`,
+      exact: true,
+    })
+    await expect(button)
+      .toBeInViewport({ ratio: 0.95, timeout: 5000 })
+      .catch(() => failures.push(`go to ${row}: not all of the row is in view`))
+  }
+
+  try {
+    const timeout = 5000
+    const last = page.getByRole("button", { name: `Select row ${ROWS}` })
+    await last.click({ timeout })
+    await expect(last).toHaveAttribute("aria-pressed", "true")
+    await last.click({ button: "right", timeout })
+    await page.getByRole("menuitem", { name: "Edit" }).click({ timeout })
+    if (url.includes("measured")) {
+      await page.getByRole("button", { name: "Open the last" }).click()
+      await onScroller(page, scroller => scroller.focus())
+      await page.keyboard.press("End")
+      const about = page.getByText(`About Person ${ROWS}`)
+      // Not 1: Firefox can stop a pixel short.
+      await expect(about).toBeInViewport({ ratio: 0.95 })
+    }
+  } catch (error) {
+    failures.push(`the last row: ${error.message}`)
+  }
+
+  for (const gap of [300, 40]) {
+    // Tried twice, for the reason test-scaled-scroll.mjs gives.
+    const failure =
+      (await wheelCheck(page, gap)) && (await wheelCheck(page, gap))
+    if (failure) failures.push(failure)
+  }
+  await page.close()
+  return [...failures, ...errors]
+}
+
+const outDir = mkdtempSync(join(tmpdir(), "niko-table-million-"))
+const config = {
+  configFile: false,
+  root: resolve(import.meta.dirname, "../registry-svelte/million"),
+  logLevel: "warn",
+  resolve: { alias: svelteAliases },
+  build: { outDir, emptyOutDir: true, chunkSizeWarningLimit: 2000 },
+}
+let server
+let failed = false
+try {
+  await build({
+    ...config,
+    plugins: [tailwindcss(), svelte({ configFile: false })],
+  })
+  server = await preview({ ...config, preview: { port: 4380 } })
+  const url = server.resolvedUrls.local[0]
+  await Promise.all(
+    names.map(async name => {
+      const browser = await playwright[name].launch()
+      try {
+        for (const query of ["", "?measured", "?small"]) {
+          const failures = [
+            ...(query === "?small" ? [] : await check(browser, url + query)),
+            ...(await checkFocus(browser, url + query)),
+          ]
+          console.log(
+            `${failures.length ? "FAIL" : "pass"}  ${name}, ${{ "": "fixed", "?measured": "measured", "?small": "1,000" }[query]} rows`,
+          )
+          for (const failure of failures) console.log(`  - ${failure}`)
+          failed ||= failures.length > 0
+        }
+      } finally {
+        await browser.close()
+      }
+    }),
+  )
+} finally {
+  await server?.close()
+  rmSync(outDir, { recursive: true, force: true })
+}
+process.exit(failed ? 1 : 0)

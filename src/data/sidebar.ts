@@ -323,6 +323,11 @@ export const sidebar = [
         label: "Infinite Scroll",
         slug: "svelte/examples/infinite-scroll-table",
       },
+      { label: "Virtualization", slug: "svelte/examples/virtualization-table" },
+      {
+        label: "Infinite Scroll (Virtualized)",
+        slug: "svelte/examples/infinite-scroll-virtualized-table",
+      },
       {
         label: "Column Pinning",
         slug: "svelte/examples/column-pinning-table",
