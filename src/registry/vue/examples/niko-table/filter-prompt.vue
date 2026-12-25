@@ -328,7 +328,10 @@ const data: Product[] = [
         </TableFilterPromptSetup>
         <TableFilterPromptStatus />
       </DataTableFilterPrompt>
-      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableSearchFilter
+        placeholder="Search products..."
+        class="max-sm:basis-full"
+      />
       <DataTableClearFilter />
       <DataTableViewMenu />
     </DataTableToolbarSection>

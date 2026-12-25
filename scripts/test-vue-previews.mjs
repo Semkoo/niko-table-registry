@@ -174,7 +174,7 @@ async function exerciseFeatures(page, root, features, script) {
     await box.press("Enter")
     await root
       .getByRole("status")
-      .filter({ hasText: "Category is any of Electronics; Price is less than" })
+      .filter({ hasText: "Category is Electronics; Price is less than 1500" })
       .waitFor({ timeout: WAIT })
     await root.getByText(total).waitFor({ state: "detached", timeout: WAIT })
     await root.getByRole("button", { name: "Undo" }).click()
@@ -290,6 +290,8 @@ async function visit(browser, url, path, viewport, script) {
   const errors = []
   page.on("pageerror", error => errors.push(error.message))
   page.on("console", message => {
+    // Chromium's own, when a page asks for a GPU where there is none.
+    if (message.text() === "No available adapters.") return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
