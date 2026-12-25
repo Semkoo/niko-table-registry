@@ -130,3 +130,93 @@ describe("customers-table", () => {
     expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("")
   })
 })
+
+describe("orders-table", () => {
+  const toShip = () =>
+    Number(screen.getByText("To ship").nextElementSibling!.textContent)
+
+  it("opens a row to show its line items", async () => {
+    await mount("orders-table")
+    expect(screen.queryByText("Subtotal")).toBeNull()
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /show items/i })[0]!,
+    )
+    expect(screen.getByText("Subtotal")).toBeTruthy()
+    expect(button(/hide items/i)).toBeTruthy()
+  })
+
+  it("ships the paid ones of the selection, and says how many", async () => {
+    await mount("orders-table")
+    const before = toShip()
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /select all orders/i }),
+    )
+    await click(`Mark ${before} as shipped`)
+    expect(toShip()).toBe(0)
+    expect(screen.getByText(`${before} orders marked as shipped`)).toBeTruthy()
+  })
+
+  it("refunds from the row menu", async () => {
+    await mount("orders-table")
+    await pick(rows()[0]!, "Refund order")
+    expect(rows()[0]!.textContent).toContain("refunded")
+    expect(screen.getByText("Refunded $443.88 for #4868")).toBeTruthy()
+  })
+})
+
+describe("invoices-table", () => {
+  const groups = () =>
+    screen
+      .queryAllByRole("button", { name: /^(Collapse|Expand) the .* group$/ })
+      .map(toggle => ({
+        status: toggle.getAttribute("aria-label")!.split(" ")[2],
+        text: toggle.closest("tr")!.textContent!,
+      }))
+  const stat = (name: string) =>
+    screen.getByRole("group", { name }).textContent!
+
+  it("groups by what needs attention first, with counts and totals", async () => {
+    await mount("invoices-table")
+    expect(groups().map(({ status }) => status)).toEqual([
+      "overdue",
+      "sent",
+      "draft",
+      "paid",
+      "void",
+    ])
+    expect(groups()[0]!.text).toMatch(/· 5 invoices.*\$60,314\.00/)
+    expect(screen.queryByRole("columnheader", { name: /status/i })).toBeNull()
+    // The Status filter stays, though its column is hidden.
+    expect(button(/^status/i)).toBeTruthy()
+
+    await click("Group by status")
+    expect(groups()).toEqual([])
+    expect(screen.getByRole("columnheader", { name: /status/i })).toBeTruthy()
+    expect(rows()).toHaveLength(40)
+  })
+
+  it("keeps the group rows whole when Amount is hidden", async () => {
+    await mount("invoices-table")
+    await userEvent.click(
+      screen.getByRole("combobox", { name: "Toggle columns" }),
+    )
+    await userEvent.click(await screen.findByRole("option", { name: "Amount" }))
+    await settle()
+    expect(groups()[0]!.text).not.toContain("$")
+    const cells = document.querySelectorAll("tbody tr:first-child td")
+    expect(cells).toHaveLength(1)
+    expect(cells[0]!.getAttribute("colspan")).toBe("5")
+  })
+
+  it("moves a paid invoice to its group, and the totals follow", async () => {
+    await mount("invoices-table")
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: "Select invoice INV-2026-0104" }),
+    )
+    await click("Mark as paid")
+    expect(groups()[0]!.text).toContain("· 4 invoices")
+    expect(stat("Overdue")).toContain("4 invoices")
+    expect(stat("Paid this month")).toContain("6 invoices")
+    expect(screen.getByText("INV-2026-0104 marked as paid")).toBeTruthy()
+  })
+})

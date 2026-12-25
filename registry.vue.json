@@ -396,6 +396,37 @@
         "blocks/customers-table/customers-data.ts",
         "blocks/customers-table/customers-format.ts"
       ]
+    },
+    {
+      "name": "orders-table",
+      "title": "Orders Table for Vue",
+      "description": "An orders screen for shadcn-vue: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "files": [
+        "blocks/orders-table/OrdersTable.vue",
+        "blocks/orders-table/OrdersSummary.vue",
+        "blocks/orders-table/OrdersSelectionBar.vue",
+        "blocks/orders-table/OrderRowMenu.vue",
+        "blocks/orders-table/OrderDetails.vue",
+        "blocks/orders-table/orders-columns.ts",
+        "blocks/orders-table/orders-data.ts",
+        "blocks/orders-table/orders-format.ts"
+      ]
+    },
+    {
+      "name": "invoices-table",
+      "title": "Invoices Table for Vue",
+      "description": "An invoices screen for shadcn-vue: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "files": [
+        "blocks/invoices-table/InvoicesTable.vue",
+        "blocks/invoices-table/InvoicesSummary.vue",
+        "blocks/invoices-table/InvoicesGroupToggle.vue",
+        "blocks/invoices-table/InvoicesSelectionBar.vue",
+        "blocks/invoices-table/InvoiceGroupRow.vue",
+        "blocks/invoices-table/InvoiceRowMenu.vue",
+        "blocks/invoices-table/invoices-columns.ts",
+        "blocks/invoices-table/invoices-data.ts",
+        "blocks/invoices-table/invoices-format.ts"
+      ]
     }
   ]
 }

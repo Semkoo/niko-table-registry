@@ -28,8 +28,6 @@ const NOT_YET = {
     "data-table-virtualized-column-dnd",
     "data-table-virtualized-row-dnd",
     "inventory-grid",
-    "invoices-table",
-    "orders-table",
     "request-logs-table",
     "shipments-table",
     "team-table",

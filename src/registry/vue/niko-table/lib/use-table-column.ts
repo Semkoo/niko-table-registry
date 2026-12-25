@@ -7,8 +7,9 @@ export function useTableColumn<TData extends RowData>(
   accessorKey: () => string,
 ) {
   const { table } = useDataTable<TData>()
+  // Not the leaf columns: a grouped one that the table hides is still a column.
   const column = computed(() =>
-    table.getAllLeafColumns().find(({ id }) => id === accessorKey()),
+    table.getAllFlatColumns().find(({ id }) => id === accessorKey()),
   )
   watchEffect(() => {
     if (!column.value) {

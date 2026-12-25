@@ -351,7 +351,7 @@
     {
       "path": "components/niko-table/lib/use-table-column.ts",
       "type": "registry:component",
-      "content": "import { computed, watchEffect } from \"vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { useDataTable } from \"./use-data-table\"\n\n/** The table, and its column with this `accessorKey` or `id`. Warns without one. */\nexport function useTableColumn<TData extends RowData>(\n  accessorKey: () => string,\n) {\n  const { table } = useDataTable<TData>()\n  const column = computed(() =>\n    table.getAllLeafColumns().find(({ id }) => id === accessorKey()),\n  )\n  watchEffect(() => {\n    if (!column.value) {\n      console.warn(\n        `Column with accessorKey \"${accessorKey()}\" not found in table columns`,\n      )\n    }\n  })\n  return { table, column }\n}\n"
+      "content": "import { computed, watchEffect } from \"vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { useDataTable } from \"./use-data-table\"\n\n/** The table, and its column with this `accessorKey` or `id`. Warns without one. */\nexport function useTableColumn<TData extends RowData>(\n  accessorKey: () => string,\n) {\n  const { table } = useDataTable<TData>()\n  // Not the leaf columns: a grouped one that the table hides is still a column.\n  const column = computed(() =>\n    table.getAllFlatColumns().find(({ id }) => id === accessorKey()),\n  )\n  watchEffect(() => {\n    if (!column.value) {\n      console.warn(\n        `Column with accessorKey \"${accessorKey()}\" not found in table columns`,\n      )\n    }\n  })\n  return { table, column }\n}\n"
     },
     {
       "path": "components/niko-table/lib/use-table-feature.ts",

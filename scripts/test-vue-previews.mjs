@@ -104,7 +104,8 @@ async function exercisePopups(page, root, script) {
   const triggers = root.locator("button[aria-haspopup], button[role=combobox]")
   const count = await triggers.count()
   for (let i = 0; i < count; i++) {
-    const trigger = triggers.nth(i)
+    // This very button: an action may move its row, and `nth` would follow.
+    const trigger = await triggers.nth(i).elementHandle()
     const name = await trigger.evaluate(
       el => el.getAttribute("aria-label") ?? el.textContent.trim(),
     )
@@ -120,7 +121,7 @@ async function exercisePopups(page, root, script) {
         .waitFor({ timeout: WAIT })
         .catch(() => assert.fail(`"${name}" did not open by ${how}`))
       if (how === "click") {
-        await checkAnchored(page, await trigger.elementHandle(), name)
+        await checkAnchored(page, trigger, name)
         if (script) await checkAria(page, name)
       }
       if (await popupOf(page).count()) await page.keyboard.press("Escape")
@@ -135,11 +136,9 @@ async function exercisePopups(page, root, script) {
         )
         .catch(() => assert.fail(`"${name}" did not close on Escape`))
       await page
-        .waitForFunction(
-          el => document.activeElement === el,
-          await trigger.elementHandle(),
-          { timeout: WAIT },
-        )
+        .waitForFunction(el => document.activeElement === el, trigger, {
+          timeout: WAIT,
+        })
         .catch(() => assert.fail(`"${name}" did not get focus back`))
     }
   }
