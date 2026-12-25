@@ -49,7 +49,9 @@ async function checkFocus(browser, url) {
     await page.keyboard.press("PageDown")
     await page.waitForTimeout(200)
     const top = await box.evaluate(el => el.scrollTop)
-    const isFocused = await button.evaluate(el => el === document.activeElement)
+    const isFocused = await page.evaluate(
+      () => document.activeElement?.ariaLabel === "Select row 3",
+    )
     if (!isFocused || top <= last)
       return [
         `PageDown ${i}: at ${top}px, focus ${isFocused ? "kept" : "lost"}`,
