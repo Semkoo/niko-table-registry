@@ -126,6 +126,11 @@ const components = files.filter(
 /** Drawn by another piece, not nested by a user. Say by which. */
 const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
+  DataTableColumnResizeHandle: "DataTableHeader",
+  DataTableColumnResizeLine: "DataTable",
+  DataTableExpandedRow: "DataTableBody",
+  DataTableGroupedCell: "DataTableBodyRow",
+  DataTableGroupedRow: "DataTableBody",
   DataTableReady: "DataTableRoot",
   TableColumnOptionsLabel: "the `*Options` pieces",
   TableFacetedFilterContent: "DataTableFacetedFilter",

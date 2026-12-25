@@ -73,9 +73,9 @@ const context = useDataTable<User>()
 
 - **`table`** is the TanStack table. Read state with `table.atoms.sorting.get()`, and change it with `table.setSorting(…)`. It never changes, so `const { table } = useDataTable<User>()` is fine.
 - **`columns`** and **`isLoading`** are what the root got.
-- **`layout`** has each column's width and pinned place, for a row you draw yourself: `context.layout.columns.get("price")?.cellStyle`.
+- **`layout`** has each column's width and pinned place, for a row you draw yourself: `context.layout.columns.get("price")?.cellStyle`. Draw what goes in a cell with `<DataTableCellContent {cell} />`, from `core/`. With `isAggregated`, it draws a group's total.
 - **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
-- **`isReady`**, **`expandedRow`** and **`scrollContainer`** are for a table body of your own: whether the table knows its features, the root's snippet, and the box the rows scroll in.
+- **`isReady`**, **`expandedRow`** and **`scrollContainer`** are for a table body of your own: whether the table knows its features, the root's snippet, and the box the rows scroll in. So are **`groupedRows`**, what the nested `DataTableGroupedRows` asks for, and **`registerRowScroller`**, for a body that does not draw every row: say how to bring one into view.
 
 **Read everything but `table` where you use it:** `context.isLoading`, not `const { isLoading } = context`. Taken off, it stops following the table.
 
@@ -135,6 +135,87 @@ The column a header piece is in. For your own piece in a header snippet:
 - **Read `header.column` where you use it,** so it follows new columns.
 - **`useOptionalColumnHeader`** gives `undefined` outside a header, where `useColumnHeader` throws.
 - **In a header of your own table markup,** put `DataTableColumnHeaderRoot` around the pieces, with the `column`.
+
+## useDataTableRow
+
+The row a row menu is for, as you gave it to the table:
+
+```svelte title="EditOrderItem.svelte"
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+
+  let { onSelect }: { onSelect: (order: Order) => void } = $props()
+
+  const order = useDataTableRow<Order>()
+</script>
+
+<RowMenuItem onSelect={() => onSelect(order.current)}>
+  Edit {order.current.id}
+</RowMenuItem>
+```
+
+- **Read `order.current` where you use it,** so it follows new data.
+- **It throws** outside a row menu.
+- **`useRowMenuSurface()`**, from the same file, says which menu you are in: its `current` is `"dropdown"` or `"context"`.
+
+See [Row menus](/svelte/components#row-menus).
+
+## useDataTableGroupRow
+
+The group, in a component of yours inside `DataTableGroupedRows`. In a snippet, you get the same: `{#snippet children({ groupLabel, count })}`.
+
+```ts
+import { useDataTableGroupRow } from "#lib/components/niko-table/lib/grouped-rows.svelte.js"
+
+const group = useDataTableGroupRow<Order>()
+```
+
+It has `row`, `groupValue`, `groupLabel` (the value as text), `count` (rows in the group), `isExpanded`, `displayIndex` and `toggle()`. Read them as `group.count`: taken off `group`, they stop following the table. See [your own group row](/svelte/examples/grouping-table#your-own-group-row).
+
+## useDataTableFlash
+
+Highlights rows or cells for a moment, such as the ones a save changed. It scrolls to the first one.
+
+```ts
+import { useDataTableFlash } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+
+const { flashRows, flashCells } = useDataTableFlash()
+
+flashRows([order.id])
+flashCells([{ rowId: order.id, columnId: "status" }], { durationMs: 2000 })
+```
+
+The highlight lasts 1400 ms. Pass `scrollIntoView: false` to stay where you are.
+
+## useDataTableScroll
+
+Scrolls to a row by its place among the rows shown, after sorting and filters:
+
+```ts
+import { useDataTableScroll } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+
+const { scrollRowIntoView } = useDataTableScroll()
+
+scrollRowIntoView(42, { align: "center" })
+```
+
+`align` is `"auto"` (the default: only as far as needed), `"start"`, `"center"` or `"end"`. Call this and `useDataTableFlash` in a component inside `DataTableRoot`.
+
+## useKeyboardShortcuts
+
+Keys for the whole page. They do nothing while someone types in a field or is in a menu.
+
+```ts
+import { useKeyboardShortcuts } from "#lib/components/niko-table/lib/use-keyboard-shortcuts.js"
+
+useKeyboardShortcuts(() => [
+  { key: "f", onTrigger: () => (isOpen = true) },
+  { key: "f", requireShift: true, onTrigger: clearFilters },
+])
+```
+
+Each takes `requireShift`, `requireCtrl` (Ctrl, or Cmd on a Mac), `requireAlt`, and a `condition` that must hold. The first one that fits runs.
 
 ## useTableFeature
 
@@ -224,7 +305,8 @@ You rarely need these, but you will meet them in the source:
 - **`useTableState`** keeps one part of the table's state, bound or not.
 - **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
 - **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
-- **`useColumnLayout`** works out each column's width and pinned place, once for the whole table.
+- **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
+- **`useFlashAndScroll`** is behind `useDataTableFlash` and `useDataTableScroll`.
 - **`useBodyScroll`** gives a table body `onScroll`, `onScrolledTop` and `onScrolledBottom`.
 
 ## Types

@@ -189,7 +189,7 @@ Tell the root what the server does ([every `config` option](/svelte/api#table-co
 
 `rowClass` and `cellClass` give a row or a cell a class: `(row) => string` and `(row, columnId) => string`.
 
-The body cannot know your row type, so write it in the function: `onRowClick={(user: User) => open(user)}`. The same goes for `rowClass` and `cellClass`.
+The body cannot know your row type, so write it in the function: `onRowClick={(user: User) => open(user)}`. The same goes for `rowClass`, `cellClass` and `enabledFor`.
 
 ### Rows that open
 
@@ -201,7 +201,29 @@ The root's `expandedRow` snippet lets a row open and show more under itself. You
 {/snippet}
 ```
 
-For rows inside rows, such as files in folders, give the root `getSubRows`.
+See the [row expansion example](/svelte/examples/row-expansion-table).
+
+For rows inside rows, such as files in folders, give the root `getSubRows`. See the [tree example](/svelte/examples/tree-table).
+
+### Groups
+
+- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `[id]Aggregated` snippet.
+- **Your own group row** goes in its `children` snippet, which gets `row`, `groupValue`, `groupLabel`, `count`, `isExpanded`, `displayIndex` and `toggle`. A component inside can read the same with [`useDataTableGroupRow`](/svelte/api#usedatatablegrouprow). `enabledFor={row => …}` picks which groups get yours; the others keep the built-in one.
+- **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
+
+See the [grouping example](/svelte/examples/grouping-table).
+
+### Row menus
+
+Write each action as a small component made of these pieces, and [put them together once](/svelte/examples/row-context-menu-table#put-them-together-once). The same menu then works behind a "…" button and on right-click:
+
+`RowMenuItem`, `RowMenuSeparator`, `RowMenuGroup`, `RowMenuLabel`, `RowMenuSub`, `RowMenuSubTrigger` and `RowMenuSubContent`. They take what shadcn-svelte's menu pieces take: `onSelect`, `variant`, `disabled`, `inset`.
+
+- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `enabledFor={(order: Order) => !order.isLocked}` leaves the other rows without one.
+- **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.
+- **`DataTableRowContextMenu`** is for one record outside a table, such as a card. Give it the `row`, and nest shadcn-svelte's own `ContextMenuTrigger` and `ContextMenuContent`.
+
+See the [row menu example](/svelte/examples/row-context-menu-table).
 
 ### Loading and empty states
 
@@ -284,7 +306,7 @@ Draw them in snippets of `DataTableRoot`, named after the column's id:
 | `[id]Cell`       | The cells of one column, such as `statusCell`                                      | `row`, `getValue`, `column`, `table`, `cell` |
 | `[id]Header`     | The header of one column, such as `statusHeader`                                   | `column`, `header`, `table`                  |
 | `header`         | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
-| `[id]Aggregated` | The column's cell in a group's row, such as a sum                                  | `getValue`, `row`, `column`, `table`         |
+| `[id]Aggregated` | The column's cell in a group's row, such as a sum. See [groups](#groups)           | `getValue`, `row`, `column`, `table`         |
 | `expandedRow`    | What an open row shows under itself. See [rows that open](#rows-that-open)         | `row`                                        |
 
 - **`row` has your own type.** A wrong field name is a type error.
@@ -333,6 +355,14 @@ For a filter of your own in a header:
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-hide.json" />
 
 `DataTableColumnHideMenu` and `DataTableColumnHideOptions` hide their column. Neither shows on a column with `enableHiding: false`. Add a [view menu](#datatableviewmenu), so people can bring the column back.
+
+### Resizing
+
+`config={{ enableColumnResizing: true }}` on the root lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
+
+- **One column fills** the space the others leave. Choose it with [`meta.flex`](/svelte/api#column-settings).
+- **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
+- **The widths** are in `bind:columnSizing`.
 
 ## Toolbar
 
