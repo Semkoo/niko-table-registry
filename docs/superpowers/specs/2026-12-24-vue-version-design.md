@@ -1,6 +1,6 @@
 # Niko Table for Vue: design
 
-Status: draft, waiting for approval. Branch: `feat/vue` (from `main`).
+Status: approved 2026-12-24. Branch: `feat/vue` (from `main`).
 
 Marks: **[owner]** = decided by the repo owner. **[call]** = decided while writing, open to correction.
 
@@ -95,7 +95,7 @@ Same names, same nesting, same two layers (`components/` reads context, `filters
 
 - **Context:** `provide` / `inject`. `useDataTable()` throws a clear error outside `DataTableRoot`.
 - **State:** each slice is a `v-model`: `sorting`, `pagination`, `columnFilters`, `globalFilter`, `rowSelection`, `columnVisibility`, `columnOrder`. Unbound, the table keeps its own state. Bound, it follows the ref. `@update:sorting` alone only listens. Handlers get the new value, never TanStack's updater function. This replaces React's `state` plus `on…Change` pair.
-- **Changing data:** adding, removing or replacing rows in a reactive array (`push`, `splice`, `rows[0] = {...}`) updates the table, as does assigning a new array. Changing one field inside a row (`rows[0].price = 5`) does not reliably update sorting, filters or cells: replace the row object, or assign a copy of the array (`rows = [...rows]`) after the edit. The shared `row-models` caches each row's values, and watching every field would slow down big tables. Documented on the installation and introduction pages, with a test and an example. **[needs owner's OK]**
+- **Changing data:** adding, removing or replacing rows in a reactive array (`push`, `splice`, `rows[0] = {...}`) updates the table, as does assigning a new array. Changing one field inside a row (`rows[0].price = 5`) does not reliably update sorting, filters or cells: replace the row object, or assign a copy of the array (`rows = [...rows]`) after the edit. The shared `row-models` caches each row's values, and watching every field would slow down big tables. Documented on the installation and introduction pages, with a test and an example. **[owner]**
 - **Any other TanStack option** (`meta`, `getSubRows`, `enableMultiSort`...) goes in one `options` prop. React takes these as loose props, but Vue components must declare theirs. The named props and `v-model`s win over `options`. **[call]**
 - **Other root props** keep their React names and defaults: `config`, `getRowId`, `isLoading`, `enableRowSelection`, `initialState`, `globalFilterFn`, and a ready-made `table`. `autoResetPageIndex` stays `false` by default. `onRowSelection` becomes the `row-selection` event.
 - **Custom UI is slots,** never props. Column `header` and `cell` in column definitions are TanStack's own contract: they return a string, `h(...)` or a component, as shadcn-vue's docs do.
@@ -109,7 +109,7 @@ Same names, same nesting, same two layers (`components/` reads context, `filters
 - **In:** the error boundary, row click, scroll callbacks, multi-row column group headers, and the column actions menu that holds the sort and hide items.
 - **Later:** scroll-to-row and flash hooks.
 - **Dropped:** `getRowMemoKey`, which exists for React's re-rendering.
-- A feature piece hidden inside a user's own wrapper component follows React's detection rules, including its warning.
+- **Better than React:** a feature piece inside a user's own wrapper component also turns its feature on, once it mounts. On the server only pieces placed directly in the root are seen, so set `config` for the rest.
 
 ### Behaviour to match
 
