@@ -3,6 +3,9 @@ import {
   buildOrderBy,
   buildWhere,
 } from "../../src/registry/svelte/examples/niko-table/shared/drizzle/build-where"
+import { fetchProducts } from "../../src/registry/svelte/examples/niko-table/shared/mock-server"
+import { columnIds } from "../../src/registry/svelte/examples/niko-table/shared/products"
+import { readUrlTableState } from "../../src/registry/svelte/examples/niko-table/shared/use-url-table-state.svelte"
 
 const request = {
   page: 0,
@@ -36,6 +39,50 @@ it("leaves out what Postgres would refuse", () => {
   expect(
     buildOrderBy({ ...request, sorting: [{ id: "constructor", desc: false }] }),
   ).toEqual([])
+})
+
+it("knows no column and no value by a name that every object has", async () => {
+  for (const name of [
+    "constructor",
+    "__proto__",
+    "toString",
+    "valueOf",
+    "hasOwnProperty",
+  ]) {
+    for (const id of ["inStock", "price", "releaseDate"]) {
+      expect(where(id, [name]), `${id} ${name}`).toBeUndefined()
+      for (const operator of ["eq", "neq", "gt", "in", "not.in"])
+        expect(rule(id, operator, name), `${id} ${name}`).toBeUndefined()
+      expect(rule(id, "in", [name]), `${id} ${name}`).toBeUndefined()
+    }
+    expect(where(name, "x"), name).toBeUndefined()
+    expect(rule(name, "eq", "x"), name).toBeUndefined()
+    expect(rule("name", name, "x"), name).toBeUndefined()
+    const sorting = [{ id: name, desc: false }]
+    expect(buildOrderBy({ ...request, sorting }), name).toEqual([])
+
+    // From a link, only the table's own columns get to a server.
+    const params = new URLSearchParams({
+      sort: JSON.stringify(sorting),
+      filters: JSON.stringify([{ id: name, value: "x" }]),
+      global: JSON.stringify({ filters: [{ id: name, operator: "eq" }] }),
+      cols: `{"${name}":false}`,
+      pin: `{"start":["${name}"]}`,
+    })
+    expect(readUrlTableState(`?${params}`, columnIds), name).toEqual(
+      readUrlTableState("", columnIds),
+    )
+    // The mock server answers such a request too.
+    const answer = await fetchProducts(
+      {
+        ...request,
+        sorting,
+        columnFilters: [{ id: name, value: { id: name, operator: name } }],
+      } as never,
+      new AbortController().signal,
+    )
+    expect(answer.data, name).toHaveLength(10)
+  }
 })
 
 it("keeps the values that fit, as their column holds them", () => {

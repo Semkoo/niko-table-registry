@@ -89,7 +89,7 @@ In SvelteKit, use this one in its place. It reads `page.url` and writes with `go
 
 ```ts title="use-url-query.svelte.ts"
 import { onDestroy } from "svelte"
-import { afterNavigate, beforeNavigate, goto } from "$app/navigation"
+import { afterNavigate, goto } from "$app/navigation"
 import { navigating, page } from "$app/state"
 
 /** Params by name. `null` takes one out of the address. */
@@ -120,9 +120,10 @@ export function useUrlQuery(): { current: string } {
 
   function write() {
     timer = undefined
-    // Another navigation is on its way. `goto` would stop it: wait for it.
-    const next = navigating.to?.url.href
-    if (next && next !== writing) return
+    // Another page of the app is on its way. `goto` would stop it: wait for it.
+    // Not for a link that leaves the app: a download never ends.
+    const { to, willUnload } = navigating
+    if (to && !willUnload && to.url.href !== writing) return
     const url = new URL(page.url.href)
     url.search = current
     written = changes
@@ -132,9 +133,6 @@ export function useUrlQuery(): { current: string } {
     void goto(url, { replace: true, reset: false, state })
   }
 
-  beforeNavigate(({ willUnload }) => {
-    if (willUnload) clearTimeout(timer)
-  })
   afterNavigate(({ type, from, to }) => {
     if (type === "enter") return
     const isOurs =
@@ -182,7 +180,8 @@ export function useUrlQuery(): { current: string } {
 - **It writes only what changed here,** on top of the address of that moment. Your own `goto("?tab=2")` keeps its param, also when it runs while someone types.
 - **A link or the back button wins** over a letter that is not in the address yet.
 - **`reset: false`** keeps the focus in the search box and the page where it is.
-- **In SvelteKit 2,** the options have other names: `goto(url, { replaceState: true, keepFocus: true, noScroll: true })`.
+- **In SvelteKit 2,** the options have other names: `goto(url, { replaceState: true, keepFocus: true, noScroll: true, state })`. Keep `state`: without it, the table does not know its own writes and repeats them.
+- **Does your app cancel navigations,** such as for a form that is not saved? In that `beforeNavigate`, let go when `to?.url.pathname === from?.url.pathname`. If not, the table shows a filter that the address and the rows do not have.
 - **Not on a page with `prerender = true`.** It is made once, for no address, and SvelteKit does not let it read the search params.
 - **Need `useUrlParam`?** Copy it from the demo's file.
 

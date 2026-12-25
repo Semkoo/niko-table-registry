@@ -298,7 +298,8 @@ function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
   // Dates are compared by the day, in the two functions that know the zone.
   if (column.dataType.includes("date")) return undefined
   if (column.dataType.startsWith("boolean")) {
-    return { true: true, false: false }[String(value)]
+    const text = String(value)
+    return text === "true" ? true : text === "false" ? false : undefined
   }
   const number =
     value === "" || typeof value === "boolean" ? NaN : Number(value)

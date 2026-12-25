@@ -137,7 +137,8 @@ export const load: PageServerLoad = async ({
 
   const { pagination, sorting, columnFilters, globalFilter } =
     useUrlTableState(useUrlQuery(), columnIds)
-  const isFetching = $derived(navigating.to !== null)
+  // `null` when nothing loads, `true` for a link that leaves the app.
+  const isFetching = $derived(navigating.willUnload === false)
 </script>
 
 <DataTableRoot
