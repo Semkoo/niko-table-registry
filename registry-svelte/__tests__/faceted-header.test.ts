@@ -128,20 +128,33 @@ describe("hiding a column from its header", () => {
   })
 })
 
+/** The classes that only this look has. */
+const only = (look: Parameters<typeof buttonVariants>[0]) => {
+  const plain = new Set(buttonVariants().split(" "))
+  return buttonVariants(look)
+    .split(" ")
+    .filter(name => !plain.has(name) && /^(bg|border|text|h|px)-/.test(name))
+}
+const buttonLooks = () =>
+  ["column", "toolbar"].map(id => screen.getByTestId(id).className.split(" "))
+
 it("the buttons of filters take a look of your own", async () => {
-  /** The classes that only this look has. */
-  const only = (look: Parameters<typeof buttonVariants>[0]) => {
-    const plain = new Set(buttonVariants().split(" "))
-    return buttonVariants(look)
-      .split(" ")
-      .filter(name => !plain.has(name) && /^(bg|border|text|h|px)-/.test(name))
-  }
-  const looks = () =>
-    ["column", "toolbar"].map(id => screen.getByTestId(id).className.split(" "))
   const { rerender } = render(FilterButtons)
   const wanted = only({ variant: "destructive" })
   expect(wanted.length).toBeGreaterThan(0)
   await rerender({ variant: "destructive" })
-  for (const look of looks())
+  for (const look of buttonLooks())
     expect(look).toEqual(expect.arrayContaining(wanted))
+})
+
+it("the buttons of filters take a size of your own", async () => {
+  const { rerender } = render(FilterButtons)
+  const [column, toolbar] = buttonLooks()
+  expect(column).toContain("size-7")
+  expect(toolbar).toContain("h-8")
+  await rerender({ size: "lg" })
+  for (const look of buttonLooks()) {
+    expect(look).toContain("h-10")
+    expect(look).not.toContain("size-7")
+  }
 })

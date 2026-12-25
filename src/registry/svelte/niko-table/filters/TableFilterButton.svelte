@@ -44,9 +44,10 @@
   {variant}
   {size}
   class={cn(
+    size === "sm" && "h-8",
     isActive
-      ? "h-8 max-w-full border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10"
-      : "h-8 border-dashed",
+      ? "max-w-full border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10"
+      : "border-dashed",
     className,
   )}
 >
