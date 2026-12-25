@@ -271,6 +271,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/use-filter-rules.svelte.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/use-table-column.svelte.ts"
         },
         {
@@ -288,6 +292,10 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/use-table-feature.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-table-state.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -360,10 +368,6 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/column-snippets.ts"
-        },
-        {
-          "type": "registry:component",
-          "target": "niko-table/lib/use-table-state.svelte.ts"
         }
       ]
     },
@@ -947,6 +951,123 @@
         {
           "type": "registry:component",
           "target": "niko-table/filters/TableSortMenuItem.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "type": "registry:block",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "badge",
+        "button",
+        "input",
+        "popover",
+        "select"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRangeFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleDate.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleField.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleJoin.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleOperator.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableRuleValue.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-rule-editor.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "type": "registry:block",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-filter-rules.json",
+        "badge",
+        "button",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableFilterMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterMenu.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "type": "registry:block",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "https://niko-table.com/r-svelte/data-table-filter-rules.json",
+        "button",
+        "input",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableInlineFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableInlineFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableInlineFilterAdd.svelte"
         }
       ]
     }

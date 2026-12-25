@@ -25,7 +25,7 @@
   const description = $derived(props.column.columnDef.meta?.description)
 
   // What the fields show: the range, or what is being typed until it is one.
-  const typed = $state<(number | "")[]>([...slider.range])
+  const typed = $state<(number | null)[]>([...slider.range])
   let last = [...slider.range, !slider.filter]
   $effect.pre(() => {
     const isOff = !slider.filter
@@ -38,10 +38,13 @@
     last = next
   })
 
-  /** A number field gives a number, or nothing while its text is none. */
-  function type(end: number, value: number | "" | null | undefined) {
-    typed[end] = value ?? ""
-    if (value == null || value === "") return
+  /**
+   * A number field gives a number, or `null` while its text is none. Give it
+   * `null` back: any other value wipes a "-" that is only the start of one.
+   */
+  function type(end: number, value: number | null) {
+    typed[end] = value
+    if (value === null) return
     const next: [number, number] = [...slider.range]
     next[end] = value
     const isInRange =
@@ -103,7 +106,7 @@
           max={limits.max}
           step="any"
           placeholder={String(end === 0 ? limits.min : limits.max)}
-          bind:value={() => typed[end], value => type(end, value)}
+          bind:value={() => typed[end], value => type(end, value ?? null)}
           class={cn("h-8 w-full", slider.unit && "pr-8")}
         />
         {#if slider.unit}
