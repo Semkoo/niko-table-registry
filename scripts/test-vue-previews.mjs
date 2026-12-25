@@ -1001,6 +1001,8 @@ async function exerciseDrag(page, handles, order, axis = "y") {
       await byKeys(forth, "Space")
     },
   }
+  // Playwright's own clicks before this may have scrolled the list out of view.
+  await handles.first().scrollIntoViewIfNeeded()
   for (const [how, drag] of Object.entries(drags)) {
     const [first, second, ...rest] = await order()
     await drag()
@@ -1020,7 +1022,9 @@ async function exerciseDrag(page, handles, order, axis = "y") {
 
 /** Type a number with a decimal, key by key, as a person does. */
 async function typeNumber(field, text) {
-  await field.click({ clickCount: 3 })
+  // By key: Firefox may take the first of three quick clicks for the only one.
+  await field.click()
+  await field.press("ControlOrMeta+a")
   // Slowly: a rewrite of the field between two keys has to show.
   await field.pressSequentially(text, { delay: 60 })
   assert.equal(await field.inputValue(), text)
