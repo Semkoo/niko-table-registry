@@ -24,7 +24,7 @@ export interface GridColumns {
   /** The columns in order. Make the table's columns from these. */
   readonly columns: readonly GridColumnSpec[]
   /** Their ids, for `useDataGrid({ columnIds: () => columns.columnIds })`. */
-  readonly columnIds: readonly string[]
+  readonly columnIds: string[]
   /** Add a column at the end or at a place. Returns it. */
   addColumn: (
     spec?: Partial<GridColumnSpec>,

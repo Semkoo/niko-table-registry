@@ -4,7 +4,7 @@
  * the `trigger` slot to replace the default one.
  */
 import { computed, useId, type HTMLAttributes } from "vue"
-import { Check, ChevronsUpDown, RotateCcw, Settings2 } from "@lucide/vue"
+import { ChevronsUpDown, RotateCcw, Settings2 } from "@lucide/vue"
 import type { RowData } from "@tanstack/vue-table"
 import { Button } from "@/components/ui/button"
 import {
@@ -12,7 +12,6 @@ import {
   CommandEmpty,
   CommandGroup,
   CommandInput,
-  CommandItem,
   CommandList,
 } from "@/components/ui/command"
 import {
@@ -21,12 +20,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
-import { columnTitle } from "../lib/column-title"
 import type {
   DataTableInstance,
   TableViewMenuEmits,
   TableViewMenuProps,
 } from "../types"
+import TableViewMenuItem from "./TableViewMenuItem.vue"
 
 const props = defineProps<
   TableViewMenuProps & {
@@ -94,35 +93,21 @@ function toggle(id: string) {
           <CommandEmpty>No columns found.</CommandEmpty>
           <!-- `aria-labelledby`: without a heading, shadcn-vue's group names one that is not there. -->
           <CommandGroup :aria-labelledby="undefined">
-            <CommandItem
-              v-for="column in columns"
-              :key="column.id"
-              :value="column.id"
-              :disabled="isLocked(column.id)"
-              @select.prevent="toggle(column.id)"
+            <!-- The drag menu puts these in a list of its own. -->
+            <slot
+              name="columns"
+              :columns="columns"
+              :is-locked="isLocked"
+              :toggle="toggle"
             >
-              <span
-                :class="
-                  cn('truncate', isLocked(column.id) && 'text-muted-foreground')
-                "
-              >
-                {{ columnTitle(column, column.id) }}
-              </span>
-              <Check
-                :class="
-                  cn(
-                    'ml-auto size-4 shrink-0',
-                    isLocked(column.id)
-                      ? 'opacity-50'
-                      : column.getIsVisible()
-                        ? 'opacity-100'
-                        : 'opacity-0',
-                  )
-                "
+              <TableViewMenuItem
+                v-for="column in columns"
+                :key="column.id"
+                :column="column"
+                :is-locked="isLocked(column.id)"
+                @toggle="toggle(column.id)"
               />
-              <!-- Hides the item's own check. -->
-              <span data-slot="command-shortcut" hidden />
-            </CommandItem>
+            </slot>
           </CommandGroup>
         </CommandList>
       </Command>

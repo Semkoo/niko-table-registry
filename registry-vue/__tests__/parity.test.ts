@@ -20,11 +20,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-column-dnd",
-    "data-table-row-dnd",
-    "data-table-view-dnd-menu",
-    "data-table-virtualized-column-dnd",
-    "data-table-virtualized-row-dnd",
     "inventory-grid",
     "invoices-table",
     "orders-table",
@@ -36,10 +31,8 @@ const NOT_YET = {
   ],
   examples: [
     "advanced-nuqs-table",
-    "column-dnd-table",
     "drizzle-orm",
     "drizzle-orm-nuqs",
-    "row-dnd-table",
     "server-side-nuqs-table",
     "server-side-table",
   ],

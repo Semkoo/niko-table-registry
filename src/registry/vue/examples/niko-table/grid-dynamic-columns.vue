@@ -6,7 +6,7 @@ import DataTableColumnHideOptions from "@/components/niko-table/components/DataT
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
 import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
 import DataTableRowContextMenuSlot from "@/components/niko-table/components/DataTableRowContextMenuSlot.vue"
-import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTableViewDndMenu from "@/components/niko-table/components/DataTableViewDndMenu.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
@@ -76,7 +76,12 @@ const cellClass = () =>
 </script>
 
 <template>
-  <DataTableRoot :data="grid.rows" :columns="columns">
+  <DataTableRoot
+    :data="grid.rows"
+    :columns="columns"
+    :column-order="gridColumns.columnIds"
+    @update:column-order="gridColumns.reorderColumns"
+  >
     <template #header>
       <DataTableColumnHeader>
         <DataTableColumnTitle />
@@ -103,7 +108,7 @@ const cellClass = () =>
         <DataGridToolbar>
           <DataGridAddRows :count="3" />
           <DataGridAddColumnButton />
-          <DataTableViewMenu />
+          <DataTableViewDndMenu />
         </DataGridToolbar>
         <DataTable :max-height="360">
           <DataTableHeader />

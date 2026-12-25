@@ -139,6 +139,9 @@ provide(requireFeaturesKey, requirements => {
   Object.assign(found, requirements)
 })
 
+/** The column order while one is dragged. The parent hears of the drop only. */
+const columnDrag = shallowRef<ColumnOrderState>()
+
 const table = props.table ?? createTable()
 
 function createTable(): DataTableInstance<TData> {
@@ -272,7 +275,7 @@ function createTable(): DataTableInstance<TData> {
       return columnVisibility.value
     },
     get columnOrder() {
-      return columnOrder.value
+      return columnDrag.value ?? columnOrder.value
     },
     get columnPinning() {
       return pinned.value
@@ -569,6 +572,7 @@ const context: DataTableContext<TData> = {
   ...useColumnLayout(table, flashAndScroll.scrollContainer),
   flexResize: shallowRef(),
   activeCell: shallowRef(null),
+  columnDrag,
   toggleRowSelection,
 }
 provide(dataTableKey, context)

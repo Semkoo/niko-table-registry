@@ -17,7 +17,7 @@ People change the columns themselves, as in a spreadsheet. The Vue version is **
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid @niko-table/data-table-column-hide @niko-table/data-table-view-menu card collapsible" />
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid @niko-table/data-table-column-hide @niko-table/data-table-view-dnd-menu card collapsible" />
 
 > First time? [Set up the registry](/vue/installation#configure-the-registry).
 
@@ -88,6 +88,19 @@ Put `DataGridColumns` around the toolbar and the table. The button and the menu 
     </DataGridColumns>
   </DataGrid>
 </DataTableRoot>
+```
+
+## Drag columns in the view menu
+
+`DataTableViewDndMenu` shows, hides and moves columns. Give the table the order, and hand a new one back:
+
+```vue
+<DataTableRoot
+  :data="grid.rows"
+  :columns="columns"
+  :column-order="gridColumns.columnIds"
+  @update:column-order="gridColumns.reorderColumns"
+>
 ```
 
 ## Change a column's type

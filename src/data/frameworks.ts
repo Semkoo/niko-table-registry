@@ -25,6 +25,8 @@ export const vuePages: Record<string, string> = {
   "/examples/virtualization-table": "/vue/examples/virtualization-table",
   "/examples/infinite-scroll-virtualized-table":
     "/vue/examples/infinite-scroll-virtualized-table",
+  "/examples/row-dnd-table": "/vue/examples/row-dnd-table",
+  "/examples/column-dnd-table": "/vue/examples/column-dnd-table",
   "/examples/column-pinning-table": "/vue/examples/column-pinning-table",
   "/examples/column-resize-table": "/vue/examples/column-resize-table",
   "/examples/aside-table": "/vue/examples/aside-table",

@@ -15,7 +15,7 @@ import DataTableRowContextMenuSlot from "@/components/niko-table/components/Data
 import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
 import DataTableSortMenu from "@/components/niko-table/components/DataTableSortMenu.vue"
 import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
-import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTableViewDndMenu from "@/components/niko-table/components/DataTableViewDndMenu.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
@@ -277,7 +277,9 @@ function regenerate(count: number) {
   <DataTableRoot
     :data="grid.rows"
     :columns="columns"
+    :column-order="gridColumns.columnIds"
     :initial-state="{ columnPinning: { start: ['select'], end: [] } }"
+    @update:column-order="gridColumns.reorderColumns"
   >
     <template #select-header="{ table }">
       <Checkbox
@@ -384,7 +386,7 @@ function regenerate(count: number) {
               <DataGridRedo />
               <DataGridAddRows :count="5" />
               <DataGridAddColumnButton />
-              <DataTableViewMenu class="ml-0" />
+              <DataTableViewDndMenu class="ml-0" />
               <DataGridClearAll />
             </DataGridToolbar>
             <DataGridToolbar>

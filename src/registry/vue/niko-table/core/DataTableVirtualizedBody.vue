@@ -21,12 +21,11 @@ import type { RowData } from "@tanstack/vue-table"
 import { TableBody } from "@/components/ui/table"
 import { useGroupedRows } from "../lib/grouped-rows"
 import { resolveRowFromClick } from "../lib/row-click"
+import { useBodyRows } from "../lib/use-body-rows"
 import { useBodyScroll } from "../lib/use-body-scroll"
 import { useDataTable } from "../lib/use-data-table"
 import { useRowVirtualizer } from "../lib/use-row-virtualizer"
 import type { ScrollEvent } from "../lib/create-scroll-handler"
-import type { DataTableRow } from "../types"
-import DataTableBodyRow from "./DataTableBodyRow.vue"
 import DataTableExpandedRow from "./DataTableExpandedRow.vue"
 import DataTableGroupedRow from "./DataTableGroupedRow.vue"
 
@@ -69,7 +68,6 @@ const props = withDefaults(
 
 const {
   table,
-  isLoading,
   layout,
   fixColumns,
   scrollContainer,
@@ -78,9 +76,7 @@ const {
 } = useDataTable<TData>()
 useBodyScroll(props)
 
-const rows = computed(() =>
-  isLoading.value ? [] : (table.getRowModel().rows as DataTableRow<RowData>[]),
-)
+const { rows, BodyRow, draggedIndex } = useBodyRows()
 const data = computed(() => table.options.data)
 const groupedRows = useGroupedRows()
 
@@ -94,11 +90,12 @@ const {
   estimateSize: props.estimateSize,
   overscan: props.overscan,
   isFixedHeight: props.fixedRowHeight,
+  keep: draggedIndex.value,
 }))
 const drawnRows = computed(() =>
-  drawn.value.indexes.flatMap(index => {
+  drawn.value.items.flatMap(({ index, gap }) => {
     const row = rows.value[index]
-    return row ? [{ row, index }] : []
+    return row ? [{ row, index, gap }] : []
   }),
 )
 // Not before the columns keep their width: text that wraps until then would
@@ -122,8 +119,7 @@ watch(
 const isNearEnd = computed(
   () =>
     isReady.value &&
-    (drawn.value.indexes.at(-1) ?? -Infinity) >=
-      rows.value.length - 1 - props.prefetchThreshold,
+    drawn.value.lastInView >= rows.value.length - 1 - props.prefetchThreshold,
 )
 watch(
   // Again when rows came and the end is still near.
@@ -157,7 +153,14 @@ function handleClick(event: MouseEvent) {
         :style="{ height: `${drawn.before}px`, padding: 0, border: 'none' }"
       />
     </tr>
-    <template v-for="{ row, index } in drawnRows" :key="row.id">
+    <template v-for="{ row, index, gap } in drawnRows" :key="row.id">
+      <!-- Only next to a dragged row that is out of view. -->
+      <tr v-if="gap > 0" aria-hidden="true">
+        <td
+          :colspan="layout.columns.size"
+          :style="{ height: `${gap}px`, padding: 0, border: 'none' }"
+        />
+      </tr>
       <DataTableGroupedRow
         v-if="groupedRows && row.getIsGrouped?.()"
         :ref="rowRef"
@@ -167,7 +170,7 @@ function handleClick(event: MouseEvent) {
         :setup="groupedRows"
       />
       <template v-else>
-        <DataTableBodyRow
+        <BodyRow
           :ref="rowRef"
           :row="row"
           :display-index="index"

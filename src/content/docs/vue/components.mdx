@@ -31,6 +31,11 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-selection-bar`             | Says how many rows are selected.                                      |
 | `data-table-export-button`             | Download the rows as a CSV file.                                      |
 | `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
+| `data-table-row-dnd`                   | Drag rows into another order.                                         |
+| `data-table-column-dnd`                | Drag headers to put the columns in another order.                     |
+| `data-table-view-dnd-menu`             | The view menu, with a grip to reorder the columns.                    |
+| `data-table-virtualized-row-dnd`       | `data-table-virtualized` and `data-table-row-dnd` in one.             |
+| `data-table-virtualized-column-dnd`    | `data-table-virtualized` and `data-table-column-dnd` in one.          |
 | `data-table-aside`                     | A panel beside the table.                                             |
 | `data-table-column-sort`               | Sort from a column's header.                                          |
 | `data-table-column-hide`               | Hide a column from its header.                                        |
@@ -175,6 +180,38 @@ The header, and everything you nest in a `DataTableBody`, stays the same. It has
 | `cell-class`         | `(row, columnId) => string`: a class for one cell.                                                                                                |
 
 See the [example with 100,000 rows](/vue/examples/virtualization-table).
+
+### Dragging rows
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-row-dnd" />
+
+- **`DataTableRowDndProvider`** goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
+- **`DataTableRowDragHandle`** goes in a cell. Its slot takes your own icon.
+
+```vue
+<DataTableRoot :data="tasks" :columns="columns">
+  <template #drag-cell><DataTableRowDragHandle /></template>
+  <DataTableRowDndProvider v-model="tasks">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRowDndProvider>
+</DataTableRoot>
+```
+
+- **`@reorder`** comes after a drop, with the new array and `{ activeId, overId }`.
+- **`modifiers`** are the dnd-kit modifiers. Left out, a row moves up and down only.
+
+See the [example](/vue/examples/row-dnd-table).
+
+### Dragging columns
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-dnd" />
+
+**`DataTableColumnDndProvider`** goes around `DataTable`, and people drag its headers. The order is the root's `v-model:column-order`. `modifiers` are the dnd-kit modifiers. Left out, a header moves sideways only.
+
+See the [example](/vue/examples/column-dnd-table).
 
 ### Rows that open
 
@@ -390,6 +427,18 @@ Lists the columns that have data and can hide.
   </template>
 </DataTableViewMenu>
 ```
+
+## DataTableViewDndMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-view-dnd-menu" />
+
+`DataTableViewMenu` with a grip on each column, to reorder them. The order is the root's `v-model:column-order`.
+
+```vue
+<DataTableViewDndMenu @reset="columnOrder = []" />
+```
+
+It takes the same `locked-column-ids`, `reset-label`, `@reset`, `@column-visibility-change` and `trigger` slot.
 
 ## Faceted filters
 
