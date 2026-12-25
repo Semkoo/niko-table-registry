@@ -318,6 +318,10 @@ export const sidebar = [
         label: "Inline Filters",
         slug: "svelte/examples/advanced-inline-table",
       },
+      {
+        label: "AI Filter Prompt",
+        slug: "svelte/examples/filter-prompt-table",
+      },
       { label: "Aside Table", slug: "svelte/examples/aside-table" },
       { label: "Row Expansion", slug: "svelte/examples/row-expansion-table" },
       { label: "Tree Table", slug: "svelte/examples/tree-table" },

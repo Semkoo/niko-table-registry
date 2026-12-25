@@ -15,6 +15,7 @@ const FIRST_ROW: Record<string, string> = {
   faceted: "iPhone 15 Pro",
   advanced: "iPhone 15 Pro",
   "advanced-inline": "iPhone 15 Pro",
+  "filter-prompt": "iPhone 15 Pro",
   aside: "John Doe",
   "row-expansion": "ORD-001",
   "tree-table": "Website Redesign",
