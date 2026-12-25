@@ -48,7 +48,7 @@ The table, in any component of yours inside `DataTableRoot`. It throws outside o
 | `toggleRowSelection`                    | Selects a row or drops it: `toggleRowSelection(rowId, shiftKey)`. With Shift, every row from the last one to this one.                       |
 | `flashRows`, `flashCells`               | Highlight what changed. See [`useDataTableFlash`](#usedatatableflash).                                                                       |
 | `scrollRowIntoView`                     | Scrolls to a row. See [`useDataTableScroll`](#usedatatablescroll).                                                                           |
-| `layout`                                | Each column's width and pinned place, for a row you draw yourself: `context.layout.columns.get("price")?.cellStyle`.                         |
+| `layout`                                | Each column's width and pinned place, for a row you draw yourself.                                                                           |
 | `scrollContainer`                       | The box the rows scroll in.                                                                                                                  |
 | `activeCell`                            | The columns and rows a grid has selected. See [below](#usedatatableactivecell).                                                              |
 | `columnDrag`                            | The order the columns are shown in while one is dragged. The root's `bind:columnOrder` gets it on the drop.                                  |
@@ -56,7 +56,7 @@ The table, in any component of yours inside `DataTableRoot`. It throws outside o
 | `isReady`, `expandedRow`, `groupedRows` | For a table body of your own: whether the table knows its features, the root's snippet, and what the nested `DataTableGroupedRows` asks for. |
 | `registerRowScroller`, `fixColumns`     | For a body that does not draw every row: say how to bring one into view, and keep the columns as wide as they are.                           |
 
-Draw what goes in a cell with `<DataTableCellContent {cell} />`, from `core/`. With `isAggregated`, it draws a group's total.
+The style of one cell is `context.layout.columns.get("price")?.cellStyle`. Draw what goes in it with `<DataTableCellContent {cell} />`, from `core/`. With `isAggregated`, it draws a group's total.
 
 A checkbox that selects a range with Shift, by mouse or with <kbd>Shift</kbd> <kbd>Space</kbd>:
 
