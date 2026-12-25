@@ -24,11 +24,12 @@
  *
  * Usage: pnpm build, then `node scripts/test-vue-previews.mjs`, or with
  *   --url http://localhost:4321 [--only <text>]
+ *     [--browser firefox|webkit]
  */
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import { chromium } from "playwright"
+import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
 import { BLOCKS } from "./test-vue-blocks.mjs"
@@ -641,11 +642,10 @@ async function exerciseGrid(page, root, feature) {
   /** As Excel and Google Sheets put it on the clipboard. */
   const paste = text =>
     page.evaluate(text => {
-      const clipboardData = new DataTransfer()
-      clipboardData.setData("text/plain", text)
-      document.activeElement.dispatchEvent(
-        new ClipboardEvent("paste", { clipboardData, bubbles: true }),
-      )
+      // Not a ClipboardEvent: Firefox empties one that a script made.
+      const event = new Event("paste", { bubbles: true, cancelable: true })
+      Object.assign(event, { clipboardData: { getData: () => text } })
+      document.activeElement.dispatchEvent(event)
     }, text)
   const shows = (row, column, text) =>
     expect(cell(row, column)).toContainText(text)
@@ -929,7 +929,9 @@ async function exerciseDrag(page, handles, order, axis = "y") {
     const box = await handles.nth(i).boundingBox()
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   }
-  const touch = await page.context().newCDPSession(page)
+  // Only Chromium can be told to touch.
+  const canTouch = page.context().browser().browserType() === chromium
+  const touch = canTouch && (await page.context().newCDPSession(page))
   const finger = (type, point) =>
     touch.send("Input.dispatchTouchEvent", {
       type,
@@ -983,6 +985,7 @@ async function exerciseDrag(page, handles, order, axis = "y") {
     },
   }
   for (const [how, drag] of Object.entries(drags)) {
+    if (how === "touch" && !canTouch) continue
     const [first, second, ...rest] = await order()
     await drag()
     await isDragging(false)
@@ -1295,6 +1298,8 @@ async function visit(browser, url, path, viewport, script) {
   page.on("console", message => {
     // Chromium's own, when a page asks for a GPU where there is none.
     if (message.text() === "No available adapters.") return
+    // Firefox's own, on every page that draws only the rows in view.
+    if (message.text().includes("scroll-linked positioning effect")) return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
@@ -1393,7 +1398,7 @@ async function checkNoVue(browser, url) {
   const page = await browser.newPage()
   const files = []
   page.on("response", async response => {
-    if (response.url().endsWith(".js"))
+    if (response.ok() && response.url().endsWith(".js"))
       files.push(response.text().then(text => [response.url(), text]))
   })
   await page.goto(`${url}/examples/basic-table`, { waitUntil: "networkidle" })
@@ -1416,7 +1421,9 @@ async function main() {
   let browser
   let failed = false
   try {
-    browser = await chromium.launch()
+    browser = await { chromium, firefox, webkit }[
+      arg("browser") ?? "chromium"
+    ].launch()
     const script = await bundle()
     const run = async (name, test) => {
       try {

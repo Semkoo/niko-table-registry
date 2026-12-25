@@ -43,6 +43,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history, to see what changed.
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
 
@@ -51,11 +54,22 @@ jobs:
           node-version: "lts/*"
           cache: "pnpm"
 
+      - name: Which browser tests this change needs
+        # Vue's files do not run React's browser tests, or the other way round.
+        # Shared files run both. The lists are in the script.
+        id: parts
+        run: node scripts/changed-parts.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
       - name: Install dependencies
+        if: steps.parts.outputs.vue != 'false'
         run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browser
+        if: steps.parts.outputs.vue != 'false'
         run: pnpm exec playwright install --with-deps --only-shell chromium
 
       - name: Vue items install, type-check, build and run in fresh Vite and Nuxt apps
+        if: steps.parts.outputs.vue != 'false'
         run: pnpm test:install:vue

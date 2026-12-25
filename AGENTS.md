@@ -64,6 +64,7 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - **`registry.vue.json` lists files only.** `scripts/build-vue-registry.mjs` works out the dependencies.
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
+- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files are Vue only and React only; a file in neither list runs both. Put a new framework-only folder or script in its list.
 - A new Vue page goes in `src/data/sidebar.ts` and, when React has the same page, in `src/data/frameworks.ts`.
 
 ## Design Rules

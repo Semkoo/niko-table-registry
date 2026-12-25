@@ -16,9 +16,15 @@ const says = (page, text) =>
 
 /** Right-click a row, then go through its menu by name. */
 async function pick(page, row, ...path) {
-  // A sheet that is still closing would take the click.
-  await expect(page.locator("[data-slot$=-overlay]")).toHaveCount(0)
-  await row.scrollIntoViewIfNeeded()
+  // A sheet that is still closing would take the click, and Playwright's next
+  // tries scroll the wide row sideways for good.
+  await expect(
+    page.locator("[data-slot$=-overlay], [role=dialog]"),
+  ).toHaveCount(0)
+  // Not under the sticky header, and with its left edge in view.
+  await row.evaluate(el =>
+    el.scrollIntoView({ block: "center", inline: "start" }),
+  )
   await row.click({ button: "right", position: { x: 60, y: 10 } })
   for (const name of path)
     await page.getByRole("menuitem", { name, exact: true }).click()
