@@ -73,18 +73,21 @@ JSON has no dates: `releaseDate` arrives as text. Make it a `Date` again if your
 In SvelteKit, the other end is a `+server.ts`:
 
 ```ts title="src/routes/api/products/+server.ts"
-import { json } from "@sveltejs/kit"
+import { error, json } from "@sveltejs/kit"
 import { findProducts } from "#lib/server/products/find-products.js"
 import { readQuery } from "#lib/server/products/read-query.js"
 import type { RequestHandler } from "./$types"
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
+  if (!locals.user) error(401)
   const body: unknown = await request.json().catch(() => undefined)
-  return json(await findProducts(readQuery(body)))
+  return json(await findProducts(readQuery(body), locals.user.organizationId))
 }
 ```
 
-[The Drizzle guide](/svelte/examples/drizzle-orm) has both functions in full: `readQuery` checks the request, and `findProducts` asks the database.
+**A route is open to everyone** until you check who asks. `locals.user` comes from your own sign-in, and so does the organization. Never take either from the request.
+
+[The Drizzle guide](/svelte/examples/drizzle-orm) has both functions in full: `readQuery` checks the request, and `findProducts` asks the database for that organization's rows only.
 
 ### What arrives in `columnFilters`
 
@@ -242,7 +245,7 @@ const answer = useLatest(() => query, fetchProducts)
 
 - **`query` is a `$derived`,** so a change asks again.
 - **Do not destructure `answer`.** `const { data } = answer` reads it once, and never again.
-- **Typing** is one request per pause.
+- **While someone types,** the first letter asks at once. The letters after it are one request, when they pause.
 - **For a cache,** or a refresh in the background, use [TanStack Query for Svelte](https://tanstack.com/query/latest/docs/framework/svelte/overview) in place of `useLatest`. Pass its `signal` to `fetchProducts`.
 
 `useLatest` asks in the browser, so the first HTML has a skeleton and no rows. To send the rows with the page, use a [SvelteKit `load`](/svelte/examples/server-side-url-table#with-sveltekit).

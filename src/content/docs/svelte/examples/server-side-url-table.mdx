@@ -73,14 +73,22 @@ Let `load` get the rows. The first HTML then has the right rows for any link, an
 First take the [`useUrlQuery` for SvelteKit](/svelte/examples/advanced-url-table#with-sveltekit). A change then goes to the address, and `load` runs again because it reads `url`:
 
 ```ts title="src/routes/products/+page.server.ts"
-import { redirect } from "@sveltejs/kit"
+import { error, redirect } from "@sveltejs/kit"
 import { columnIds } from "#lib/products/products.js"
 import { readUrlTableState } from "#lib/products/use-url-table-state.svelte.js"
 import { findProducts } from "#lib/server/products/find-products.js"
 import { readQuery } from "#lib/server/products/read-query.js"
 import type { PageServerLoad } from "./$types"
 
-export const load: PageServerLoad = async ({ url, cookies }) => {
+export const load: PageServerLoad = async ({
+  url,
+  locals,
+  cookies,
+  depends,
+}) => {
+  if (!locals.user) error(401)
+  depends("app:time-zone")
+
   const state = readUrlTableState(url.search, columnIds)
   const { pageIndex, pageSize } = state.pagination
   const page = await findProducts(
@@ -92,6 +100,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
       columnFilters: state.columnFilters,
       timeZone: cookies.get("time-zone"),
     }),
+    locals.user.organizationId,
   )
 
   // An old link can name a page that is gone: go to the last one.
@@ -104,6 +113,8 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
   return page
 }
 ```
+
+**Check who asks in `load` itself.** A check in a layout is not enough, since SvelteKit can run a page's `load` without it. `locals.user` comes from [your own sign-in](/svelte/examples/drizzle-orm#6-whose-rows).
 
 `readUrlTableState` is in `use-url-table-state.svelte.ts`. It reads the same params as the table, with the same checks. `readQuery` and `findProducts` are in the [Drizzle guide](/svelte/examples/drizzle-orm).
 
@@ -157,6 +168,7 @@ export const load: PageServerLoad = async ({ url, cookies }) => {
 
 - **A slow answer never replaces a newer one.** SvelteKit drops a `load` that a newer one overtakes, and the old rows stay until then.
 - **Dates stay dates.** `load` can send a `Date`, which JSON cannot.
+- **A link with a date** means a day where the reader is, and the server does not know that on a first visit. It uses UTC, then [the layout](/svelte/examples/drizzle-orm#8-connect-the-table) saves the time zone in a cookie and `load` runs once more. The rows can change a moment after the page opens.
 - **An error** in `load` shows your `+error.svelte`. The address keeps the state, so a button with `onclick={() => location.reload()}` tries again.
 
 ## When to use it

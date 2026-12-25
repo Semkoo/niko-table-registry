@@ -25,7 +25,7 @@ On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzl
 
 <CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
 
-The code below is for SvelteKit 3. Any other server works too: only step 7 is SvelteKit's.
+The code below is for SvelteKit 3. Any other server works too: only steps 6 and 8 are SvelteKit's.
 
 Everything from the database on is in `src/lib/server`. SvelteKit does not let a page in the browser import from there, so your database code stays on the server.
 
@@ -56,6 +56,8 @@ import {
 
 export const products = pgTable("products", {
   id: text("id").primaryKey(),
+  /** Whose row it is. */
+  organizationId: text("organization_id").notNull(),
   name: text("name").notNull(),
   category: text("category").notNull(),
   brand: text("brand").notNull(),
@@ -78,8 +80,16 @@ export const variables = defineEnvVars({ DATABASE_URL: {} })
 import { drizzle } from "drizzle-orm/node-postgres"
 import { DATABASE_URL } from "$app/env/private"
 
-export const db = drizzle(DATABASE_URL)
+export const db = drizzle({
+  connection: {
+    connectionString: DATABASE_URL,
+    // Postgres stops a query that takes longer, in milliseconds.
+    statement_timeout: 5000,
+  },
+})
 ```
+
+The database stops a query after 5 seconds, so that one request cannot keep it busy.
 
 In SvelteKit 2 there is no `env.ts`: import `DATABASE_URL` from `$env/static/private`.
 
@@ -154,36 +164,49 @@ export type MenuFilter = {
 }
 ```
 
-**Check a request before you use it.** Anyone can send one. This keeps the page size in bounds, and leaves out what does not fit:
+**Check a request before you use it.** Anyone can send one. This keeps the page size in bounds, takes at most 20 rules, and leaves out what does not fit:
 
 ```ts title="src/lib/server/products/read-query.ts"
 import type { MenuFilter, ProductQuery } from "./types.js"
 
-/** More than anyone makes by hand. */
-const MAX_ITEMS = 100
-const MAX_LETTERS = 500
+/** More than anyone makes by hand. Each rule makes the query slower. */
+const MAX_RULES = 20
+const MAX_VALUES = 100
+const MAX_LETTERS = 200
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
-const recordsIn = (value: unknown) =>
-  Array.isArray(value) ? value.slice(0, MAX_ITEMS).filter(isRecord) : []
+const recordsIn = (value: unknown, max: number) =>
+  Array.isArray(value) ? value.filter(isRecord).slice(0, max) : []
 
 /** A whole number between `min` and `max`, whatever was sent. */
 const whole = (value: unknown, min: number, max: number) =>
-  Math.min(Math.max(Math.trunc(Number(value)) || min, min), max)
+  typeof value === "number" && value > min
+    ? Math.min(Math.trunc(value), max)
+    : min
 
 /** Postgres refuses a text with a zero character in it. */
-const clean = (value: unknown) =>
+const readText = (value: unknown) =>
   typeof value === "string"
-    ? value.replaceAll("\0", "").slice(0, MAX_LETTERS)
-    : value
+    ? value.slice(0, MAX_LETTERS).replaceAll("\0", "")
+    : ""
+
+/** A text, a number, yes or no, or `null`. Nothing with parts of its own. */
+const readScalar = (value: unknown) =>
+  typeof value === "string"
+    ? readText(value)
+    : typeof value === "boolean" || Number.isFinite(value)
+      ? value
+      : null
 
 const readValue = (value: unknown) =>
-  Array.isArray(value) ? value.slice(0, MAX_ITEMS).map(clean) : clean(value)
+  Array.isArray(value)
+    ? value.slice(0, MAX_VALUES).map(readScalar)
+    : readScalar(value)
 
 const readRule = (rule: Record<string, unknown>): MenuFilter => ({
-  id: String(rule.id),
-  operator: String(rule.operator),
+  id: readText(rule.id),
+  operator: readText(rule.operator),
   value: readValue(rule.value),
   joinOperator: rule.joinOperator === "or" ? "or" : "and",
 })
@@ -191,8 +214,9 @@ const readRule = (rule: Record<string, unknown>): MenuFilter => ({
 /** UTC when it is not a zone that this server knows. */
 function readTimeZone(value: unknown): string {
   try {
-    new Intl.DateTimeFormat("en-US", { timeZone: String(value) })
-    return String(value)
+    const timeZone = readText(value) || "UTC"
+    new Intl.DateTimeFormat("en-US", { timeZone })
+    return timeZone
   } catch {
     return "UTC"
   }
@@ -202,24 +226,26 @@ function readTimeZone(value: unknown): string {
 export function readQuery(body: unknown): ProductQuery {
   const query = isRecord(body) ? body : {}
   const { search } = query
-  const text = clean(isRecord(search) ? search.search : search)
-  const searchText = typeof text === "string" ? text : ""
+  const columnFilters = recordsIn(query.columnFilters, MAX_RULES)
   return {
     page: whole(query.page, 0, 1_000_000),
     pageSize: whole(query.pageSize, 1, 100),
-    sorting: recordsIn(query.sorting).map(({ id, desc }) => ({
-      id: String(id),
+    sorting: recordsIn(query.sorting, MAX_RULES).map(({ id, desc }) => ({
+      id: readText(id),
       desc: desc === true,
     })),
     search: isRecord(search)
       ? {
-          filters: recordsIn(search.filters).map(readRule),
+          filters: recordsIn(
+            search.filters,
+            MAX_RULES - columnFilters.length,
+          ).map(readRule),
           joinOperator: search.joinOperator === "or" ? "or" : "mixed",
-          search: searchText,
+          search: readText(search.search),
         }
-      : searchText,
-    columnFilters: recordsIn(query.columnFilters).map(({ id, value }) => ({
-      id: String(id),
+      : readText(search),
+    columnFilters: columnFilters.map(({ id, value }) => ({
+      id: readText(id),
       value: isRecord(value) ? readRule(value) : readValue(value),
     })),
     timeZone: readTimeZone(query.timeZone),
@@ -253,6 +279,7 @@ import {
   type SQL,
 } from "drizzle-orm"
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
+import { products } from "../db/schema.js"
 import { findColumn, searchableColumns } from "./column-map.js"
 import type { MenuFilter, ProductQuery } from "./types.js"
 
@@ -268,6 +295,8 @@ function isText(column: AnyPgColumn): boolean {
 function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
   if (value == null || typeof value === "object") return undefined
   if (isText(column)) return String(value)
+  // Dates are compared by the day, in the two functions that know the zone.
+  if (column.dataType.includes("date")) return undefined
   if (column.dataType.startsWith("boolean")) {
     return { true: true, false: false }[String(value)]
   }
@@ -329,10 +358,12 @@ function zoneOffset(time: number, timeZone: string): number {
   return clock - Math.floor(time / 1000) * 1000
 }
 
+const DAY = 86_400_000
+
 /**
- * Midnight that starts the calendar day `time` falls on in the user's
- * `timeZone`, `days` days later. Calendar days, not 24 hours: a day is 23 or
- * 25 hours when the clocks change.
+ * The start of the calendar day `time` falls on in the user's `timeZone`,
+ * `days` days later. Calendar days, not 24 hours: a day is 23 or 25 hours when
+ * the clocks change.
  */
 function startOfDay(time: number, timeZone: string, days = 0): Date {
   const clock = new Date(time + zoneOffset(time, timeZone))
@@ -341,9 +372,13 @@ function startOfDay(time: number, timeZone: string, days = 0): Date {
     clock.getUTCMonth(),
     clock.getUTCDate() + days,
   )
-  // The offset at that midnight: guess with the offset at UTC midnight, then check.
-  const guess = midnight - zoneOffset(midnight, timeZone)
-  return new Date(midnight - zoneOffset(guess, timeZone))
+  // With the clock of the day before, and of the day after. The first that is
+  // not still the day before: some clocks change at midnight itself.
+  const starts = [-DAY, DAY]
+    .map(near => midnight - zoneOffset(midnight + near, timeZone))
+    .sort((a, b) => a - b)
+  const start = starts.find(at => at + zoneOffset(at, timeZone) >= midnight)
+  return new Date(start ?? midnight)
 }
 
 /**
@@ -506,9 +541,14 @@ function columnFilterToSql(
  */
 export function buildWhere(
   query: ProductQuery,
+  /** From the session on your server, never from the request. */
+  organizationId: string,
   excludeColumnId?: string,
 ): SQL | undefined {
-  const conditions: (SQL | undefined)[] = []
+  // Every query goes through here, so none can read another one's rows.
+  const conditions: (SQL | undefined)[] = [
+    eq(products.organizationId, organizationId),
+  ]
 
   // global text search across the searchable columns
   // (next to the OR rules when there are any)
@@ -560,6 +600,8 @@ export function buildOrderBy(query: ProductQuery) {
 }
 ```
 
+The demo runs the same file, without the organization.
+
 - **A value its column cannot hold is left out,** such as text for a price. Anyone can edit a link, and Postgres would refuse the whole query.
 - **Dates arrive as timestamps** in milliseconds, since JSON has no dates. They become a `Date` here.
 - **A picked day is a day where the user is.** The server may be in another time zone, so the request says which one the user has. "Is March 8" is then all of March 8, also when the clocks change and the day has 23 hours.
@@ -580,7 +622,10 @@ import type { ProductQuery } from "./types.js"
 const selectColumns = ["category", "brand"] as const
 const rangeColumns = ["price"] as const
 
-export async function computeFacets(query: ProductQuery) {
+export async function computeFacets(
+  query: ProductQuery,
+  organizationId: string,
+) {
   const select: Record<string, { value: string; count: number }[]> = {}
   const range: Record<string, [number, number]> = {}
 
@@ -589,7 +634,7 @@ export async function computeFacets(query: ProductQuery) {
       select[id] = await db
         .select({ value: products[id], count: count() })
         .from(products)
-        .where(buildWhere(query, id))
+        .where(buildWhere(query, organizationId, id))
         .groupBy(products[id])
         .orderBy(products[id])
     }),
@@ -597,7 +642,7 @@ export async function computeFacets(query: ProductQuery) {
       const [row] = await db
         .select({ min: min(products[id]), max: max(products[id]) })
         .from(products)
-        .where(buildWhere(query, id))
+        .where(buildWhere(query, organizationId, id))
       if (row?.min != null && row.max != null) range[id] = [row.min, row.max]
     }),
   ])
@@ -606,7 +651,28 @@ export async function computeFacets(query: ProductQuery) {
 }
 ```
 
-## 6. The rows
+## 6. Whose rows
+
+**Without this step, everyone can read the whole table.** Tell SvelteKit what a user is:
+
+```ts title="src/app.d.ts"
+declare global {
+  namespace App {
+    interface Locals {
+      /** Who asks, from your own sign-in. Set it in `hooks.server.ts`. */
+      user?: { id: string; organizationId: string }
+    }
+  }
+}
+
+export {}
+```
+
+Set `event.locals.user` in `src/hooks.server.ts`, from the session of your sign-in library. The organization is the one that the user belongs to in your database. What the browser sends does not count.
+
+`buildWhere` takes that organization, and the rows, the total and the counts all go through `buildWhere`. If some members may not see products, check that too, in the route and in `load`.
+
+## 7. The rows
 
 ```ts title="src/lib/server/products/find-products.ts"
 import { asc } from "drizzle-orm"
@@ -617,11 +683,27 @@ import { buildOrderBy, buildWhere } from "./build-where.js"
 import { computeFacets } from "./facets.js"
 import type { ProductQuery } from "./types.js"
 
-export async function findProducts(query: ProductQuery): Promise<ProductPage> {
-  const where = buildWhere(query)
+/** By name, so a column that you add later does not reach the browser. */
+const shownColumns = {
+  id: products.id,
+  name: products.name,
+  category: products.category,
+  brand: products.brand,
+  price: products.price,
+  stock: products.stock,
+  rating: products.rating,
+  inStock: products.inStock,
+  releaseDate: products.releaseDate,
+}
+
+export async function findProducts(
+  query: ProductQuery,
+  organizationId: string,
+): Promise<ProductPage> {
+  const where = buildWhere(query, organizationId)
   const [data, total, facets] = await Promise.all([
     db
-      .select()
+      .select(shownColumns)
       .from(products)
       .where(where)
       // The id last: rows with the same price keep their order on every page.
@@ -629,7 +711,7 @@ export async function findProducts(query: ProductQuery): Promise<ProductPage> {
       .limit(query.pageSize)
       .offset(query.page * query.pageSize),
     db.$count(products, where),
-    computeFacets(query),
+    computeFacets(query, organizationId),
   ])
   return { data, total, facets }
 }
@@ -637,21 +719,22 @@ export async function findProducts(query: ProductQuery): Promise<ProductPage> {
 
 `ProductPage` is the type from the [server-side table](/svelte/examples/server-side-table#what-the-table-asks-and-the-answer).
 
-## 7. Connect the table
+## 8. Connect the table
 
 There are two ways. Take the first for the example on this page.
 
 **A route that the browser asks:**
 
 ```ts title="src/routes/api/products/+server.ts"
-import { json } from "@sveltejs/kit"
+import { error, json } from "@sveltejs/kit"
 import { findProducts } from "#lib/server/products/find-products.js"
 import { readQuery } from "#lib/server/products/read-query.js"
 import type { RequestHandler } from "./$types"
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
+  if (!locals.user) error(401)
   const body: unknown = await request.json().catch(() => undefined)
-  return json(await findProducts(readQuery(body)))
+  return json(await findProducts(readQuery(body), locals.user.organizationId))
 }
 ```
 
@@ -687,6 +770,7 @@ The columns, the toolbar and the counts work as they are.
 ```svelte title="src/routes/+layout.svelte"
 <script lang="ts">
   import { onMount } from "svelte"
+  import { invalidate } from "$app/navigation"
   import type { LayoutProps } from "./$types"
 
   let { children }: LayoutProps = $props()
@@ -694,14 +778,17 @@ The columns, the toolbar and the counts work as they are.
   // For the date filters: a picked day is a day where the user is.
   onMount(() => {
     const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
-    document.cookie = `time-zone=${encodeURIComponent(timeZone)}; path=/; max-age=31536000; samesite=lax`
+    const cookie = `time-zone=${encodeURIComponent(timeZone)}`
+    if (document.cookie.split("; ").includes(cookie)) return
+    document.cookie = `${cookie}; path=/; max-age=31536000; samesite=lax`
+    void invalidate("app:time-zone") // once: ask again with the right zone
   })
 </script>
 
 {@render children()}
 ```
 
-The very first visit has no cookie yet, and `readQuery` then uses UTC.
+The very first visit has no cookie yet, and `readQuery` then uses UTC. `invalidate` runs `load` once more with the right zone, because `load` says `depends("app:time-zone")`.
 
 ## Next steps
 
