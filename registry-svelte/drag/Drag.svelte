@@ -2,7 +2,8 @@
   /**
    * What a page may have next to dragging, for `scripts/test-svelte-drag.mjs`:
    * controls of every kind in headers to drag, and rows that go away.
-   * `?rows` drags rows, `?long` in a virtual table.
+   * `?rows` drags rows, `?long` in a virtual table and `?box` in a plain one that
+   * scrolls. `?count` says how many. `?wide` has more columns than fit.
    */
   import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
   import DataTableColumnDndProvider from "#lib/components/niko-table/components/DataTableColumnDndProvider.svelte"
@@ -23,8 +24,10 @@
 
   const search = new URLSearchParams(location.search)
   const isLong = search.has("long")
-  const hasRows = search.has("rows") || isLong
-  const all = Array.from({ length: isLong ? 500 : 5 }, (_, i): Person => ({
+  const isBox = search.has("box")
+  const hasRows = search.has("rows") || isLong || isBox
+  const count = Number(search.get("count") ?? (isLong || isBox ? 500 : 5))
+  const all = Array.from({ length: count }, (_, i): Person => ({
     id: `${i + 1}`,
     name: `Person ${i + 1}`,
     city: i % 2 ? "Oslo" : "Rome",
@@ -35,6 +38,11 @@
     { accessorKey: "name", size: 200 },
     { accessorKey: "city", size: 200 },
     { accessorKey: "age", size: 200 },
+    ...Array.from({ length: search.has("wide") ? 30 : 0 }, (_, i) => ({
+      id: `extra-${i}`,
+      header: `Extra ${i}`,
+      size: 120,
+    })),
   ]
 
   let data = $state.raw(all)
@@ -59,7 +67,7 @@
 </script>
 
 {#snippet table()}
-  <DataTable height={isLong ? 300 : undefined}>
+  <DataTable height={isLong || isBox ? 300 : undefined}>
     <DataTableHeader />
     {#if isLong}<DataTableVirtualizedBody estimateSize={49} />
     {:else}<DataTableBody />{/if}
