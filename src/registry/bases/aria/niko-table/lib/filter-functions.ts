@@ -323,11 +323,15 @@ const matchesSearchText = (
       text: getSearchText(filterValue).trim().toLowerCase(),
       columnIds: row.table
         .getAllLeafColumns()
-        .filter(
-          column =>
-            (column.columnDef as { enableGlobalFilter?: boolean })
-              .enableGlobalFilter ?? column.getCanFilter(),
-        )
+        .filter(({ accessorFn, columnDef }) => {
+          const { enableGlobalFilter, enableColumnFilter } = columnDef as {
+            enableGlobalFilter?: boolean
+            enableColumnFilter?: boolean
+          }
+          return (
+            accessorFn && (enableGlobalFilter ?? enableColumnFilter ?? true)
+          )
+        })
         .map(column => column.id),
     }
   }

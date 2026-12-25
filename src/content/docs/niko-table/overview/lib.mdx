@@ -445,7 +445,7 @@ const columns = [
 
 ### globalFilter
 
-The search function. It keeps a row when any column that can be filtered contains the text, hidden columns too.
+The search function. It keeps a row when any column with data contains the text, hidden columns too.
 
 - **Leave a column out:** set `enableGlobalFilter: false` on it. Columns with `enableColumnFilter: false` are left out too, unless you set `enableGlobalFilter: true` on them.
 - **Dates** are searched as their day, like `Mon Jan 05 2026`.

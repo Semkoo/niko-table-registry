@@ -110,6 +110,12 @@ describe("a search", () => {
     expect(search("red")).toEqual([])
   })
 
+  it("works with column filters off for the whole table", () => {
+    const { search } = setup({ enableColumnFilters: false })
+    expect(search("ada")).toEqual(["Ada"])
+    expect(search("zebra")).toEqual([])
+  })
+
   it("reads a date as its day, not its time or time zone", () => {
     const { search } = setup()
     expect(search("jul 14")).toEqual(["Bob"])
