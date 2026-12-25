@@ -1,0 +1,22 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-field-list",
+  "type": "registry:block",
+  "title": "Data Table Field List",
+  "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "command"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/filters/TableFieldList.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData\">\n/** A searchable list of columns, to pick one from. */\nimport { useId } from \"vue\"\nimport { Check } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport {\n  Command,\n  CommandEmpty,\n  CommandGroup,\n  CommandInput,\n  CommandItem,\n  CommandList,\n} from \"@/components/ui/command\"\nimport { columnTitle } from \"../lib/column-title\"\nimport type { DataTableColumn } from \"../types\"\n\ndefineProps<{\n  columns: DataTableColumn<TData>[]\n  /** The column with the check mark. */\n  selectedId?: string\n}>()\nconst emit = defineEmits<{ select: [column: DataTableColumn<TData>] }>()\nconst listId = useId()\n</script>\n\n<template>\n  <Command :model-value=\"selectedId\">\n    <CommandInput\n      role=\"combobox\"\n      aria-expanded=\"true\"\n      aria-autocomplete=\"list\"\n      :aria-controls=\"listId\"\n      aria-label=\"Search fields...\"\n      placeholder=\"Search fields...\"\n    />\n    <CommandList :id=\"listId\" aria-label=\"Fields\">\n      <CommandEmpty>No fields found.</CommandEmpty>\n      <!-- `aria-labelledby`: without a heading, shadcn-vue's group names one that is not there. -->\n      <CommandGroup :aria-labelledby=\"undefined\">\n        <CommandItem\n          v-for=\"column in columns\"\n          :key=\"column.id\"\n          :value=\"column.id\"\n          @select.prevent=\"emit('select', column)\"\n        >\n          <component\n            :is=\"column.columnDef.meta?.icon\"\n            v-if=\"column.columnDef.meta?.icon\"\n          />\n          <span class=\"truncate\">{{ columnTitle(column, column.id) }}</span>\n          <Check v-if=\"column.id === selectedId\" class=\"ml-auto\" />\n          <!-- Hides the item's own check. -->\n          <span data-slot=\"command-shortcut\" hidden />\n        </CommandItem>\n      </CommandGroup>\n    </CommandList>\n  </Command>\n</template>\n"
+    }
+  ]
+}
