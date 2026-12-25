@@ -4,7 +4,7 @@
  */
 import { resolve } from "node:path"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
-import { hydrate, unmount, type Component } from "svelte"
+import { hydrate, tick, unmount, type Component } from "svelte"
 import { createServer } from "vite"
 import { expect, vi } from "vitest"
 import { svelteAliases } from "../aliases"
@@ -61,6 +61,7 @@ export async function startServer({ async = false } = {}) {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
       const error = vi.spyOn(console, "error").mockImplementation(() => {})
       const app = hydrate(await fixtures[path]!(), { target, props })
+      await tick()
       expect(warn.mock.calls).toEqual([])
       expect(error.mock.calls).toEqual([])
       const after = target.innerHTML

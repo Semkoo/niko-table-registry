@@ -56,6 +56,31 @@ it("sorts by state for a piece in a closed menu", async () => {
   expect(html.indexOf("Person 02")).toBeLessThan(html.indexOf("Person 00"))
 })
 
+it.each([
+  ["row", "Expand the EU group"],
+  ["snippet", "EU 3 false"],
+  ["component", "EU/3/false"],
+  ["cells", "Expand group"],
+])("server output has group rows drawn by a %s", async (draw, wanted) => {
+  const { html, after } = await server.hydrated("./fixtures/Groups.svelte", {
+    draw,
+  })
+  for (const text of [html, after]) {
+    expect(rowsIn(text)).toBe(2)
+    expect(text.replace(/<!--.*?-->/g, "").replace(/\s+/g, " ")).toContain(
+      wanted,
+    )
+  }
+})
+
+it("server output has the content of open rows", async () => {
+  const { html, after } = await server.hydrated("./fixtures/Openable.svelte", {
+    initialState: { expanded: { p1: true } },
+  })
+  for (const text of [html, after])
+    expect(text.match(/datatable-expanded-row/g)).toHaveLength(1)
+})
+
 it("server output has pinned columns", async () => {
   const { html } = await server.hydrated("./fixtures/Table.svelte", {
     root: {

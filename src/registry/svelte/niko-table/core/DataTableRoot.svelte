@@ -75,11 +75,13 @@
     globalFilter as searchAllColumns,
     isGlobalFilterActive,
   } from "../lib/filter-functions.js"
+  import type { GroupedRowsSetup } from "../lib/grouped-rows.svelte.js"
   import { useColumnLayout } from "../lib/use-column-layout.svelte.js"
   import {
     dataTableKey,
     type DataTableContext,
   } from "../lib/use-data-table.svelte.js"
+  import { useFlashAndScroll } from "../lib/use-flash-and-scroll.svelte.js"
   import {
     requireFeaturesKey,
     type RequireFeatures,
@@ -221,8 +223,19 @@
     }
   }
 
+  // What the pieces tell each other. Above the table: on the server they are
+  // drawn once while it is made.
+  let scrollContainer = $state.raw<HTMLElement | null>(null)
+  let groupedRows = $state.raw<GroupedRowsSetup<TData>>()
+  const flashAndScroll = useFlashAndScroll(
+    () => table,
+    () => scrollContainer,
+  )
+
   // Everything inside keeps the table it started with.
-  const table = untrack(() => given ?? createOwnTable())
+  const table: DataTableInstance<TData> = untrack(
+    () => given ?? createOwnTable(),
+  )
   if (untrack(() => given)) {
     $effect(() => {
       if (given === table) return
@@ -232,7 +245,6 @@
     })
   }
 
-  let scrollContainer = $state.raw<HTMLElement | null>(null)
   setContext(requireFeaturesKey, turnOn)
   setContext(
     dataTableKey,
@@ -244,6 +256,7 @@
     isContextReady: () => boolean,
   ): DataTableContext<TData> {
     return {
+      ...flashAndScroll,
       table: from,
       get columns() {
         return (columns ?? from.options.columns) as DataTableColumns<TData>
@@ -263,6 +276,12 @@
       },
       set scrollContainer(element) {
         scrollContainer = element
+      },
+      get groupedRows() {
+        return groupedRows
+      },
+      set groupedRows(setup) {
+        groupedRows = setup
       },
     }
   }
