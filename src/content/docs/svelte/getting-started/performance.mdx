@@ -1,0 +1,37 @@
+---
+title: Performance for Svelte
+description: "What keeps a Niko Table for Svelte fast with many rows in the browser, how to keep your own table fast, and an example with 100,000 rows to try."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+A table for Svelte can hold up to a million rows in the browser, because it draws only the rows in view. **We have not measured its speed yet,** so this page has no numbers. The [measured numbers](/getting-started/performance) we do have are for the React version.
+
+## Test your own device
+
+Open the [Virtualization Table](/svelte/examples/virtualization-table) with its 100,000 rows, and use it: scroll, sort and search.
+
+The [benchmark that runs by itself](/getting-started/performance#test-your-own-device) tests the React version only, for now.
+
+## Where the speed comes from
+
+- **Virtual scrolling.** Only the rows in view, and 10 past each edge, are on the page. Use [`DataTableVirtualizedBody`](/svelte/niko-table/overview/core#long-tables).
+- **Only what changed is redone.** An edit remakes the row it touched, and a sort looks at each different value once. See [faster rows on big tables](/svelte/niko-table/overview/lib#faster-rows-on-big-tables).
+- **Svelte redraws only the cells that read what changed.** Selecting one row does not redraw the others.
+
+## Keep your own table fast
+
+- **Hold big lists in `$state.raw`,** so Svelte does not watch every field of every row. [Set a new array](/svelte/examples/virtualization-table#keep-the-data-in-raw-state) to change them.
+- **Give rows an `id`,** or set `getRowId`.
+- **Use `fixedRowHeight`** when every row is equally tall.
+- **For more rows than a browser should hold,** load them page by page. See [Leave the work to your server](/svelte/niko-table/overview/core#leave-the-work-to-your-server).
+
+## Related
+
+- [How it is tested](/svelte/getting-started/testing)
+- [Table or Grid?](/svelte/getting-started/table-or-grid)
+- [FAQ](/svelte/getting-started/faq)

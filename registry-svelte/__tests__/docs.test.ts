@@ -245,7 +245,7 @@ describe("the Svelte docs", () => {
     const { items } = JSON.parse(
       read(resolve(root, "public/r-svelte/registry.json")),
     ) as { items: { name: string }[] }
-    const page = read(resolve(docs, "niko-table/overview/components.mdx"))
+    const page = read(resolve(docs, "getting-started/components.mdx"))
     expect(items.filter(({ name }) => !named(page, name))).toEqual([])
   })
 

@@ -1,405 +1,26 @@
 ---
-title: Components for Svelte
-description: "Every Niko Table component for Svelte: what it does, its props and callbacks, and the shadcn-svelte command that installs it. Table, sorting, search, filters."
+title: "Components for Svelte"
+description: "Ready-to-use Niko Table components for Svelte that find the table by themselves: column headers, pagination, menus, export and side panels, with every prop."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-## All items
-
-Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/<name>.json`. Every item that needs `data-table-core` brings it.
-
-| Name                                   | What it does                                                          |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| `data-table`                           | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
-| `data-table-core`                      | Header, body, empty and loading states, types. Comes with the tables. |
-| `data-table-pagination`                | Page size, page number, next and previous.                            |
-| `data-table-search-filter`             | A search box over every column.                                       |
-| `data-table-view-menu`                 | A menu to show and hide columns.                                      |
-| `data-table-faceted-filter`            | Filter a column by picking from its values.                           |
-| `data-table-slider-filter`             | Filter a column of numbers with a slider.                             |
-| `data-table-date-filter`               | Filter a column of dates with a calendar.                             |
-| `data-table-sort-menu`                 | A toolbar menu to sort by several columns.                            |
-| `data-table-filter-menu`               | A toolbar menu of rules, joined by "and" and "or".                    |
-| `data-table-inline-filter`             | The same rules, as chips in the toolbar.                              |
-| `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
-| `data-table-row-dnd`                   | Drag rows into another order.                                         |
-| `data-table-column-dnd`                | Drag headers to put the columns in another order.                     |
-| `data-table-view-dnd-menu`             | The view menu, with a grip to reorder the columns.                    |
-| `data-table-virtualized-row-dnd`       | `data-table-virtualized` and `data-table-row-dnd` in one.             |
-| `data-table-virtualized-column-dnd`    | `data-table-virtualized` and `data-table-column-dnd` in one.          |
-| `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
-| `data-table-selection-bar`             | Says how many rows are selected.                                      |
-| `data-table-export-button`             | Download the rows as a CSV file.                                      |
-| `data-table-aside`                     | A panel beside the table.                                             |
-| `data-table-column-sort`               | Sort from a column's header.                                          |
-| `data-table-column-hide`               | Hide a column from its header.                                        |
-| `data-table-column-pin`                | Pin a column to the left or right from its header.                    |
-| `data-table-column-group`              | Group the rows by a column, from its header.                          |
-| `data-table-column-resize`             | Change column widths by dragging or with the keyboard.                |
-| `data-table-column-auto-fit`           | Shares the width left over between the columns.                       |
-| `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
-| `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
-| `data-table-column-slider-filter`      | The slider filter, in a column's header.                              |
-| `data-table-column-date-filter`        | The date filter, in a column's header.                                |
-| `data-table-filter-prompt`             | Filters from plain language, by an AI model. An add-on.               |
-| `data-table-filter-prompt-web-llm`     | A model for it that people can download.                              |
-
-Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu, inline filter and dragging share.
+The pieces you nest in `DataTableRoot`. Each one finds the table by itself. The root, the table and its body are in [Core](/svelte/niko-table/overview/core), and search and filters are in [Filters](/svelte/niko-table/overview/filters).
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
-**Where the files are.** Import each piece from its own file, such as `#lib/components/niko-table/core/DataTable.svelte`:
-
-- `core/` has `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableVirtualizedBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary`.
-- `components/` has every other `DataTable*` piece.
-- `filters/` has the `Table*` pieces.
-
-With an older setup, `#lib` is `$lib` in your project. The CLI writes the one you use.
-
-## DataTableRoot
-
-Holds the table. Everything else goes inside it.
-
-| Prop                 | Type                                               | What it does                                                                                                       |
-| -------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `data`               | `TData[]`                                          | The rows. See [Change your data](/svelte#change-your-data).                                                        |
-| `columns`            | `DataTableColumns<TData>`                          | TanStack column definitions.                                                                                       |
-| `isLoading`          | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                  |
-| `getRowId`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                                                            |
-| `getSubRows`         | `(row: TData) => TData[]`                          | The rows inside a row. Makes a tree.                                                                               |
-| `getRowCanExpand`    | `(row: DataTableRow<TData>) => boolean`            | Which rows can open. Left out, every row with something to show.                                                   |
-| `enableRowSelection` | `boolean \| (row: DataTableRow<TData>) => boolean` | `false` turns selection off. A function decides per row.                                                           |
-| `initialState`       | `DataTableInitialState`                            | Where sorting, filters, pages and so on start.                                                                     |
-| `config`             | `DataTableConfig`                                  | Turn features on or off, or leave sorting, filters or pages to your server.                                        |
-| `globalFilterFn`     | `DataTableFilterFn`                                | Your own search function.                                                                                          |
-| `options`            | `TableOptions`                                     | Any other TanStack Table option.                                                                                   |
-| `table`              | `DataTableInstance`                                | A table you made yourself, in place of `data` and `columns`. To switch to another one, put the root in a `{#key}`. |
-
-In `getRowCanExpand` and `enableRowSelection`, `row` is TanStack's row: your data is `row.original`.
-
-**State.** Bind each part you want to follow or change. Leave it out, and the table keeps it.
-
-```svelte
-<DataTableRoot
-  bind:sorting
-  bind:pagination
-  bind:columnFilters
-  bind:globalFilter={search}
-  bind:rowSelection
-  bind:columnVisibility
-  bind:columnOrder
-  bind:columnPinning
-  bind:columnSizing
-  bind:expanded
-  bind:grouping
-  {data}
-  {columns}
->
-```
-
-Type them with TanStack's own types:
-
-```ts
-import type { RowSelectionState, SortingState } from "@tanstack/svelte-table"
-
-let sorting = $state<SortingState>([{ id: "name", desc: false }])
-let rowSelection = $state<RowSelectionState>({})
-```
-
-The others are `PaginationState`, `ColumnFiltersState`, `ColumnVisibilityState`, `ColumnOrderState`, `ColumnPinningState`, `ColumnSizingState`, `ExpandedState` and `GroupingState`.
-
-The last four hold:
-
-- **`columnPinning`**: the ids on each side, `{ start: ["id"], end: ["actions"] }`.
-- **`columnSizing`**: widths in pixels, `{ name: 240 }`. Only the columns someone resized.
-- **`expanded`**: the open rows, `{ "42": true }`, or `true` for all.
-- **`grouping`**: column ids, `["region", "status"]` for groups in groups.
-
-**To clear a bound part,** give it an empty value, such as `[]`, `{}` or `""`. `undefined` right after the table itself changed it does nothing.
-
-**Your own controls.** A `bind:` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `config={{ enableFilters: true }}`. The others are `enableSorting`, `enablePagination`, `enableRowSelection`, `enableExpanding`, `enableGrouping` and `enableColumnResizing`.
-
-**Callbacks.** Each gets the new value, never an updater function:
-
-- `onSortingChange`, `onPaginationChange`, `onColumnFiltersChange`, `onGlobalFilterChange`
-- `onRowSelectionChange`, `onExpandedChange`, `onGroupingChange`
-- `onColumnVisibilityChange`, `onColumnOrderChange`, `onColumnPinningChange`, `onColumnSizingChange`
-- **`onRowSelection`** gives the selected rows themselves, each time the selection changes.
-
-A callback cannot refuse a change. For that, bind a getter and a setter: `bind:sorting={() => sorting, next => (sorting = next.slice(0, 1))}`.
-
-### Leave the work to your server
-
-Tell the root what the server does ([every `config` option](/svelte/niko-table/overview/functions#table-config)), and fetch when the state changes:
-
-```svelte
-<script lang="ts">
-  import type { PaginationState } from "@tanstack/svelte-table"
-
-  let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 })
-  let page = $state.raw<{ rows: User[]; total: number; pageCount: number }>()
-  let isLoading = $state(true)
-  let failed = $state(false)
-
-  async function load(
-    { pageIndex, pageSize }: PaginationState,
-    signal: AbortSignal,
-  ) {
-    isLoading = true
-    failed = false
-    try {
-      const response = await fetch(
-        `/api/users?pageIndex=${pageIndex}&pageSize=${pageSize}`,
-        { signal },
-      )
-      if (!response.ok) throw new Error(response.statusText)
-      page = await response.json()
-    } catch {
-      if (signal.aborted) return
-      failed = true
-      page = undefined
-    }
-    isLoading = false
-  }
-
-  $effect(() => {
-    // Stops this request when a newer one starts.
-    const request = new AbortController()
-    load({ ...pagination }, request.signal)
-    return () => request.abort()
-  })
-</script>
-
-<DataTableRoot
-  bind:pagination
-  data={page?.rows ?? []}
-  {columns}
-  {isLoading}
-  config={{ manualPagination: true, pageCount: page?.pageCount }}
->
-  <DataTable>
-    <DataTableHeader />
-    <DataTableBody><DataTableSkeleton rows={10} /></DataTableBody>
-  </DataTable>
-  <DataTablePagination totalCount={page?.total} />
-</DataTableRoot>
-```
-
-`manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states).
-
-## Table
-
-- **`DataTable`** is the scroll box and the `<table>`. Give it a `height` or `maxHeight` to scroll the rows.
-- **`DataTableHeader`** stays in view while the rows scroll. Turn that off with `sticky={false}`.
-- **`DataTableBody`** draws the rows.
-- **`DataTableErrorBoundary`** goes around a table, and shows a message if the table cannot be drawn, or if an `$effect` in it throws. Your own message goes in the `fallback` snippet, which gets `error` and `reset`. Hide the button of the default one with `showResetButton={false}`, or word it with `resetButtonText`. `onError` gives you the error, to log it. An error in a click or another event, or in a promise, such as a request that failed, goes to your app as usual.
-
-`DataTableBody` takes these callbacks:
-
-| Prop               | When                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `onRowClick`       | A click on a row, not on a button, link or field in it. Gets the row and the event. |
-| `onScroll`         | The rows scroll.                                                                    |
-| `onScrolledTop`    | The top is reached.                                                                 |
-| `onScrolledBottom` | The bottom is near. `scrollThreshold` says how near, in pixels (50).                |
-
-`rowClass` and `cellClass` give a row or a cell a class: `(row) => string` and `(row, columnId) => string`.
-
-The body cannot know your row type, so write it in the function: `onRowClick={(user: User) => open(user)}`. The same goes for `rowClass`, `cellClass` and `enabledFor`.
-
-### Long tables
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized.json" />
-
-**`DataTableVirtualizedBody`** draws only the rows in view, so a table with 100,000 rows scrolls like a short one. Put it where `DataTableBody` was, and give `DataTable` a `height`:
-
-```svelte
-<DataTable height={600}>
-  <DataTableHeader />
-  <DataTableVirtualizedBody onNearEnd={loadMore}>
-    <DataTableSkeleton />
-    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
-  </DataTableVirtualizedBody>
-</DataTable>
-```
-
-The header, and everything you nest in a `DataTableBody`, stays the same. It takes every prop of `DataTableBody`, and these:
-
-| Prop                | What it does                                                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `estimateSize`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                    |
-| `fixedRowHeight`    | Every row is exactly `estimateSize` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.      |
-| `overscan`          | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                    |
-| `onNearEnd`         | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/svelte/examples/infinite-scroll-virtualized-table). |
-| `prefetchThreshold` | How many rows before the last one `onNearEnd` comes (10).                                                                                            |
-
-See the [example with 100,000 rows](/svelte/examples/virtualization-table).
-
-### Dragging rows
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
-
-- **`DataTableRowDndProvider`** goes around `DataTable`. Its `bind:data` is the same array as the root's `data`.
-- **`DataTableRowDragHandle`** goes in a cell. A row without one stays where it is. Its `children` take your own icon.
-
-```svelte
-<DataTableRoot data={tasks} {columns}>
-  {#snippet dragCell()}<DataTableRowDragHandle />{/snippet}
-  <DataTableRowDndProvider bind:data={tasks}>
-    <DataTable>
-      <DataTableHeader />
-      <DataTableBody />
-    </DataTable>
-  </DataTableRowDndProvider>
-</DataTableRoot>
-```
-
-- **`onReorder`** comes after a drop, with the new array and `{ activeId, overId }`.
-- **`modifiers`** are the dnd-kit modifiers. Left out, a row moves up and down only.
-
-See the [example](/svelte/examples/row-dnd-table).
-
-### Dragging columns
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-dnd.json" />
-
-**`DataTableColumnDndProvider`** goes around `DataTable`, and people drag its headers. The order is the root's `bind:columnOrder`. `modifiers` are the dnd-kit modifiers. Left out, a header moves sideways only.
-
-See the [example](/svelte/examples/column-dnd-table).
-
-Use one of the two around a table. With both, the inner one takes every drag. To move columns in a table with draggable rows, add the [drag menu](#datatableviewdndmenu).
-
-### Rows that open
-
-The root's `expandedRow` snippet lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`:
-
-```svelte
-{#snippet expandedRow({ row })}
-  <p class="p-4">{row.original.notes}</p>
-{/snippet}
-```
-
-See the [row expansion example](/svelte/examples/row-expansion-table).
-
-For rows inside rows, such as files in folders, give the root `getSubRows`. See the [tree example](/svelte/examples/tree-table).
-
-### Groups
-
-- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `[id]Aggregated` snippet.
-- **Your own group row** goes in its `children` snippet, which gets `row`, `groupValue`, `groupLabel`, `count`, `isExpanded`, `displayIndex` and `toggle`. A component inside can read the same with [`useDataTableGroupRow`](/svelte/niko-table/overview/functions#usedatatablegrouprow). `enabledFor={row => …}` picks which groups get yours; the others keep the built-in one.
-- **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
-
-See the [grouping example](/svelte/examples/grouping-table).
-
-### Row menus
-
-Write each action as a small component made of these pieces, and [put them together once](/svelte/examples/row-context-menu-table#put-them-together-once). The same menu then works behind a "…" button and on right-click:
-
-`RowMenuItem`, `RowMenuSeparator`, `RowMenuGroup`, `RowMenuLabel`, `RowMenuSub`, `RowMenuSubTrigger` and `RowMenuSubContent`. They take what shadcn-svelte's menu pieces take: `onSelect`, `variant`, `disabled`, `inset`.
-
-- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `enabledFor={(order: Order) => !order.isLocked}` leaves the other rows without one.
-- **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.
-- **`DataTableRowContextMenu`** is for one record outside a table, such as a card. Give it the `row`, and nest shadcn-svelte's own `ContextMenuTrigger` and `ContextMenuContent`.
-
-See the [row menu example](/svelte/examples/row-context-menu-table).
-
-### Loading and empty states
-
-These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn:
-
-- **`DataTableSkeleton`** and **`DataTableLoading`** show while the root has `isLoading`. Set `rows` on the skeleton to your page size.
-- **`DataTableLoadingMore`** is a row at the end, for infinite scroll. Set `isFetching`.
-- **`DataTableEmptyBody`** shows when there are no rows. Fill it with these:
-
-```svelte
-<DataTableEmptyBody>
-  <DataTableEmptyMessage>
-    <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
-    <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
-    <DataTableEmptyDescription>Add your first one.</DataTableEmptyDescription>
-  </DataTableEmptyMessage>
-  <DataTableEmptyFilteredMessage>
-    <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
-  </DataTableEmptyFilteredMessage>
-</DataTableEmptyBody>
-```
-
-`DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty. Put buttons under the message in `DataTableEmptyActions`.
-
-**When a request fails,** say so in the same place:
-
-```svelte
-<DataTableEmptyBody>
-  <DataTableEmptyMessage>
-    {#if failed}
-      <DataTableEmptyTitle>Could not load the users</DataTableEmptyTitle>
-      <DataTableEmptyActions>
-        <Button type="button" onclick={tryAgain}>Try again</Button>
-      </DataTableEmptyActions>
-    {:else}
-      <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
-    {/if}
-  </DataTableEmptyMessage>
-</DataTableEmptyBody>
-```
-
-It shows when there are no rows, so empty `data` when a request fails.
-
-All of these take `colSpan`, the number of columns to cover. Left out, it is every visible one. The skeleton also takes `cellClass` and `skeletonClass`.
-
-To show an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `isFiltered` whether a filter is on.
-
-## Cells and headers
-
-Draw them in snippets of `DataTableRoot`, named after the column's id:
-
-```svelte
-<script lang="ts">
-  const columns: DataTableColumns<User> = [
-    { accessorKey: "name", meta: { label: "Full name" } },
-    { accessorKey: "status" },
-  ]
-</script>
-
-<DataTableRoot data={users} {columns}>
-  {#snippet header()}
-    <DataTableColumnHeader>
-      <DataTableColumnTitle />
-      <DataTableColumnSortMenu />
-    </DataTableColumnHeader>
-  {/snippet}
-  {#snippet statusCell({ row })}
-    <Badge>{row.original.status}</Badge>
-  {/snippet}
-
-  <DataTable>
-    <DataTableHeader />
-    <DataTableBody />
-  </DataTable>
-</DataTableRoot>
-```
-
-| Snippet          | What it draws                                                                      | What it gets                                 |
-| ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
-| `[id]Cell`       | The cells of one column, such as `statusCell`                                      | `row`, `getValue`, `column`, `table`, `cell` |
-| `[id]Header`     | The header of one column, such as `statusHeader`                                   | `column`, `header`, `table`                  |
-| `header`         | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
-| `[id]Aggregated` | The column's cell in a group's row, such as a sum. See [groups](#groups)           | `getValue`, `row`, `column`, `table`         |
-| `expandedRow`    | What an open row shows under itself. See [rows that open](#rows-that-open)         | `row`                                        |
-
-- **`row` has your own type.** A wrong field name is a type error.
-- **For `accessorKey: "user.city"`** the id is `user_city`, so the snippet is `user_cityCell`.
-- **To show something only sometimes,** put the `{#if}` inside the snippet, not around it.
-- **`header` and `cell` functions** in a column work too, as in TanStack's docs. A snippet wins over them.
-- **With your own `table`** on the root, use those functions. The snippets need `columns`.
-
-### Pieces for a header
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/components`} external>Source Code ↗</DocsLink>
+</div>
+
+## Column headers
 
 - **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
 - **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted, pinned or filtered, or when you say so with `isActive`. Put the `*Options` pieces in it:
@@ -450,29 +71,18 @@ For a filter of your own in a header:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-group.json" />
 
-`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](#groups) in the body, so each group gets a row.
+`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](/svelte/niko-table/overview/core#groups) in the body, so each group gets a row.
 
 ### Resizing
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
 
 - **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, with bigger steps while Shift is held. A double-click or Enter fits the column to its text.
-- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/niko-table/overview/functions#column-settings). With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all. Choose it with [`meta.flex`](/svelte/niko-table/overview/config#column-settings). With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
 - **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
 - **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/niko-table/overview/functions#usecolumnsizingpersistence).
 
 See the [resizing example](/svelte/examples/column-resize-table).
-
-## Toolbar
-
-**`DataTableToolbarSection`** is a row for the controls above a table. It comes with `data-table`, and takes any attribute of a `<div>`:
-
-```svelte
-<DataTableToolbarSection class="justify-between">
-  <DataTableSearchFilter />
-  <DataTableViewMenu />
-</DataTableToolbarSection>
-```
 
 ## DataTablePagination
 
@@ -494,25 +104,6 @@ Callbacks:
 - `onPaginationReady` comes once, when the starting size is set.
 
 `onPageChange` is for a page number typed in the box only. To follow every move, use `bind:pagination` on the root.
-
-## DataTableSearchFilter
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-search-filter.json" />
-
-```svelte
-<DataTableSearchFilter bind:value={search} placeholder="Search products..." />
-```
-
-It works without `bind:value` too. With it, your variable and the table's search are always the same. Clear it with `""`.
-
-**Starting with a search?** Keep the box above the table, so the server's HTML has the right rows. For a box below it, also set `initialState={{ globalFilter: search }}` on the root.
-
-| Prop              | What it does                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| `debounceMs`      | How long to wait after the last letter, in milliseconds (0). Letters show at once. |
-| `isSearching`     | Shows a spinner while results load.                                                |
-| `showClearButton` | On by default.                                                                     |
-| `onValueChange`   | Gets the text after each search.                                                   |
 
 ## DataTableViewMenu
 
@@ -553,120 +144,6 @@ Lists the columns that have data and can hide.
 
 It takes the same `lockedColumnIds`, `resetLabel`, `onReset`, `onColumnVisibilityChange` and `trigger` snippet.
 
-## Faceted filters
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-faceted-filter.json" />
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-faceted-filter.json" />
-
-- **`DataTableFacetedFilter`** is a toolbar button. It needs `accessorKey`, and takes your own button in its `trigger` snippet, as the view menu does.
-- **`DataTableColumnFacetedFilterMenu`** is a funnel button in the header.
-- **`DataTableColumnFacetedFilterOptions`** is the same list for `DataTableColumnActions`. It picks several values by default.
-
-All three take:
-
-| Prop                  | What it does                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `multiple`            | Pick several values.                                                                                                  |
-| `options`             | Your own options. Left out, they come from the rows.                                                                  |
-| `title`               | Defaults to the column's title.                                                                                       |
-| `showCounts`          | On by default.                                                                                                        |
-| `dynamicCounts`       | Counts follow the other filters. On by default.                                                                       |
-| `limitToFilteredRows` | Only offer values that are left after the other filters. On for one pick, off for several and with `manualFiltering`. |
-
-`onValueChange` gets the picked values, or `undefined` when nothing is picked any more.
-
-**Column settings.** Put these in the column's `meta`, and every filter follows them:
-
-- `options` with `label`, `value` and an optional `icon`. Each `value` must be unique.
-- `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
-- `formatOptionLabel` gives the label for a value from the rows.
-
-See the [faceted filter example](/svelte/examples/faceted-filter-table).
-
-## TableDndList
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-dnd-list.json" />
-
-A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
-
-```svelte
-<TableDndList bind:items={tasks}>
-  {#snippet children({ items })}
-    {#each items as task, index (task.id)}
-      <TableDndListItem rowId={task.id} {index}>
-        {task.name}
-        <TableDndListHandle aria-label={`Reorder ${task.name}`} />
-      </TableDndListItem>
-    {/each}
-  {/snippet}
-</TableDndList>
-```
-
-- **`TableDndList`** holds the array in `bind:items`, and sets it to the new order. Draw the `items` it gives you: during a drag they are already in the new order. `bind:ref` gives its element.
-- **`TableDndListItem`** is one row. It needs `rowId`, the same as its key, and `index`.
-- **`TableDndListHandle`** is the button to drag by. Its children take your own icon.
-- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
-
-## Slider filter
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json" />
-
-Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
-
-```svelte
-<DataTableSliderFilter accessorKey="price" unit="$" />
-<DataTableSliderFilter accessorKey="rating" min={1} max={5} step={0.5} />
-```
-
-- **`DataTableSliderFilter`** is a toolbar button. It needs `accessorKey`, shows how many rows match, and takes your own button in its `trigger` snippet.
-- **`DataTableColumnSliderFilterMenu`** is a button in the header.
-- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
-
-All three take:
-
-| Prop         | What it does                                                      |
-| ------------ | ----------------------------------------------------------------- |
-| `title`      | Defaults to the column's title.                                   |
-| `range`      | The slider's ends, as `[lowest, highest]`.                        |
-| `min`, `max` | The same, as two props. Give both.                                |
-| `step`       | How far one move goes. Left out, it fits the size of the range.   |
-| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
-
-- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
-- **`onValueChange`** gets `[lowest, highest]`, or `undefined` when the filter is cleared.
-- **`meta.description`** puts a line of help above the fields.
-- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
-
-## Date filter
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-date-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
-
-Filters a column of dates by one day, or by a first and a last day. Both days count in full.
-
-```svelte
-<DataTableDateFilter
-  accessorKey="releaseDate"
-  multiple
-  options={[{ label: "No date set", value: "empty" }]}
-/>
-```
-
-- **`DataTableDateFilter`** is a toolbar button. It needs `accessorKey`, and takes your own button in its `trigger` snippet.
-- **`DataTableColumnDateFilterMenu`** is a button in the header.
-- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
-
-| Prop       | What it does                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------ |
-| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `multiple={false}` there for one day. |
-| `title`    | Defaults to the column's title.                                                                              |
-| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                            |
-
-- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
-- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
-- **Values** can be `Date` objects or timestamps in milliseconds.
-- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
-
 ## DataTableSortMenu
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-sort-menu.json" />
@@ -682,80 +159,6 @@ A toolbar menu with every sort in it. People add one, change its column or direc
 - **`onSortingChange`** gets the new sort after a change in this menu. To follow every change, use `bind:sorting` on the root.
 - **Reset** goes back to the root's `initialState`.
 - **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
-
-## Filter rules
-
-Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
-
-- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
-- **`DataTableInlineFilter`** shows them as chips in the toolbar. What you put inside it goes to the right end.
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-menu.json" />
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-inline-filter.json" />
-
-```svelte
-<DataTableFilterMenu mergeStrategy="augment" />
-```
-
-Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
-
-Both take the same props:
-
-| Prop                               | What it does                                                                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `bind:filters`                     | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
-| `autoOptions`                      | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
-| `includeColumns`, `excludeColumns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
-| `limitPerColumn`                   | At most this many values to pick from.                                                                                                     |
-| `limitToFilteredRows`              | Only offer values that are left after the other filters. On by default.                                                                    |
-| `showCounts`                       | Counts beside values from the rows. On by default.                                                                                         |
-| `dynamicCounts`                    | Counts follow the other filters. On by default.                                                                                            |
-| `mergeStrategy`                    | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
-
-A column's own `meta` wins over these.
-
-- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
-- **Filters set elsewhere show up here,** such as a pick in a column's header.
-- **"And" goes before "or",** as in SQL.
-- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules).
-- **Turn a column off** with `enableColumnFilter: false`.
-- **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
-
-## DataTableFilterPrompt
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
-
-An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/svelte/examples/filter-prompt-table).
-
-```svelte
-<DataTableFilterPrompt {models}>
-  <TableFilterPromptInput />
-  <TableFilterPromptSetup />
-  <TableFilterPromptStatus />
-</DataTableFilterPrompt>
-```
-
-- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: other models in it start over. See [the three kinds](/svelte/niko-table/overview/functions#filter-prompt-models).
-- **`bind:filters`** is for filters you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. Its message and Undo go by what your page keeps.
-
-These go inside it:
-
-- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
-- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. What you put inside it shows with it.
-- **`TableFilterPromptStatus`** says what changed, with an Undo button.
-
-Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext).
-
-## DataTableClearFilter
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-clear-filter.json" />
-
-Clears the search, and puts the filters and the sort back to `initialState`. It shows only when there is something to reset. Its text goes inside.
-
-- **Leave a part out** with `enableResetColumnFilters={false}`, `enableResetGlobalFilter={false}` or `enableResetSorting={false}`.
-- **`excludeColumnIds`** lists columns it never clears.
-- **Its style:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `showIcon={false}`.
 
 ## DataTableSelectionBar
 
@@ -795,7 +198,7 @@ Downloads a CSV file with every row that passes the filters, on all pages, in so
 | `variant`, `size` | As on a `Button`. `"outline"` and `"sm"`, if you leave them.              |
 | `showIcon`        | On by default.                                                            |
 
-To export from your own code, call [`exportTableToCSV`](/svelte/niko-table/overview/functions#exporttabletocsv).
+To export from your own code, call [`exportTableToCSV`](/svelte/niko-table/overview/lib#exporttabletocsv).
 
 A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
 
@@ -829,6 +232,30 @@ A panel beside the table, for filters or a row's details. See the [aside example
 
 For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/niko-table/overview/functions#usedatatableaside).
 
+## TableDndList
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-dnd-list.json" />
+
+A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
+
+```svelte
+<TableDndList bind:items={tasks}>
+  {#snippet children({ items })}
+    {#each items as task, index (task.id)}
+      <TableDndListItem rowId={task.id} {index}>
+        {task.name}
+        <TableDndListHandle aria-label={`Reorder ${task.name}`} />
+      </TableDndListItem>
+    {/each}
+  {/snippet}
+</TableDndList>
+```
+
+- **`TableDndList`** holds the array in `bind:items`, and sets it to the new order. Draw the `items` it gives you: during a drag they are already in the new order. `bind:ref` gives its element.
+- **`TableDndListItem`** is one row. It needs `rowId`, the same as its key, and `index`.
+- **`TableDndListHandle`** is the button to drag by. Its children take your own icon.
+- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
+
 ## In your own components
 
-Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions and types](/svelte/niko-table/overview/functions#usedatatable).
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions](/svelte/niko-table/overview/functions#usedatatable).

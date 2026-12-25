@@ -101,19 +101,6 @@ export const svelteNotYet = [
   "/examples/server-side-nuqs-table",
   "/examples/server-side-table",
   "/examples/validation-grid",
-  "/getting-started/components",
-  "/getting-started/faq",
-  "/getting-started/manual-installation",
-  "/getting-started/performance",
-  "/getting-started/skills",
-  "/getting-started/table-or-grid",
-  "/getting-started/testing",
-  "/niko-table/introduction",
-  "/niko-table/overview/config",
-  "/niko-table/overview/core",
-  "/niko-table/overview/filters",
-  "/niko-table/overview/lib",
-  "/niko-table/overview/types",
 ]
 
 /** React page to the Svelte page about the same thing. */
