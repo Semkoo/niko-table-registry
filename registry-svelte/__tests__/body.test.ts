@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 import BodyRows from "./fixtures/BodyRows.svelte"
 import Boundary from "./fixtures/Boundary.svelte"
+import Everything from "./fixtures/Everything.svelte"
 import LateBody from "./fixtures/LateBody.svelte"
 import Nested from "./fixtures/Nested.svelte"
 import Selection from "./fixtures/Selection.svelte"
@@ -16,6 +17,8 @@ import {
   cellsOf,
   columns,
   fakeLayout,
+  firstCells,
+  headsOf,
   people,
   type Person,
 } from "./helpers"
@@ -47,6 +50,36 @@ describe("DataTable", () => {
     expect(boxIn(container).style.height).toBe("200px")
     expect(boxIn(container).style.maxHeight).toBe("200px")
   })
+})
+
+it.each([false, true])(
+  "draws rows with the same id, as overlapping pages give (virtual: %s)",
+  async isVirtual => {
+    const [first, second] = people(2)
+    const { container, rerender } = render(Everything, {
+      data: [first!, second!, first!],
+      isVirtual,
+    })
+    await tick()
+    expect(firstCells(container)).toEqual([
+      "Person 00",
+      "Person 01",
+      "Person 00",
+    ])
+    await rerender({ data: [first!, first!, second!, first!] })
+    expect(firstCells(container)).toHaveLength(4)
+  },
+)
+
+it("draws a column that is pinned twice once", () => {
+  const { container } = render(Table, {
+    root: {
+      ...root,
+      initialState: { columnPinning: { start: ["age", "age"], end: ["age"] } },
+    },
+  })
+  expect(headsOf(container)).toEqual(["Age", "Name"])
+  expect(container.querySelectorAll("tbody tr:first-child td")).toHaveLength(2)
 })
 
 it("DataTableHeader spans column groups", () => {

@@ -161,6 +161,40 @@ describe.each(["menu", "inline"] as const)("%s", piece => {
   }
 
   it.each([
+    ["select", "size", "in"],
+    ["select", "size", "not.in"],
+    ["select", "size", "eq"],
+    ["multiSelect", "size", "eq"],
+    ["text", "name", "in"],
+  ])("draws a %s rule on %s with one pick twice (%s)", async (...args) => {
+    const [variant, id, operator] = args
+    const { user } = setup(piece, {
+      filters: [rule(id, ["s", "s"], { variant, operator })] as Rule[],
+    })
+    await open(user)
+    expect(items()).toHaveLength(1)
+  })
+
+  it("draws rules with repeats in them, as a URL can hold", async () => {
+    const { user } = setup(piece, {
+      filters: [
+        rule("size", ["s", "s"], {
+          variant: "multiSelect",
+          operator: "in",
+          filterId: "x",
+        }),
+        rule("name", "a", { filterId: "x", operator: "ilike" }),
+      ] as Rule[],
+    })
+    await open(user)
+    expect(items()).toHaveLength(2)
+    const field = screen.getByDisplayValue("a")
+    await user.type(field, "li")
+    expect(document.activeElement).toBe(field)
+    expect(screen.getByDisplayValue("ali")).toBe(field)
+  })
+
+  it.each([
     ["", "Select a value..."],
     ["true", "True"],
     ["false", "False"],
@@ -559,6 +593,16 @@ describe("inline filter", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
     expect(shown()).toBe("Cara")
     expect(table.atoms.globalFilter?.get()).toBe("a")
+  })
+
+  it("keeps the spaces around a typed text", async () => {
+    const { user, filters } = setup("inline", { filters: [] })
+    await choose(user, "Name")
+    await screen.findByRole("textbox", { name: "Name" })
+    await user.keyboard("  {Enter}")
+    expect(filters.value).toEqual([])
+    await user.keyboard("{Backspace}ar {Enter}")
+    expect(filters.value).toMatchObject([{ id: "name", value: " ar " }])
   })
 
   it("adds an option, a yes or no, and a day", async () => {

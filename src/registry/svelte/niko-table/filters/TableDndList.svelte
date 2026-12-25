@@ -22,7 +22,7 @@
   } from "@dnd-kit/dom"
   import { DragDropProvider } from "@dnd-kit/svelte"
   import { isSortable } from "@dnd-kit/svelte/sortable"
-  import { onDestroy, type Snippet } from "svelte"
+  import { onDestroy, untrack, type Snippet } from "svelte"
   import type { HTMLAttributes } from "svelte/elements"
   import { dndListPlugins } from "../lib/dnd-list.js"
 
@@ -55,6 +55,13 @@
     releasePage()
   })
 
+  // The rows changed: one was removed, or the page set them. The places of a
+  // drag are no longer true. After a drop there is none left to stop.
+  $effect.pre(() => {
+    void items
+    untrack(() => void manager.actions.stop({ canceled: true }))
+  })
+
   // By key, dnd-kit scrolls the page to the row and then measures it. In a
   // popover it gets the place wrong: the page jumps, and the row lands in the
   // wrong place. The browser knows better, so it does the scrolling.
@@ -72,11 +79,13 @@
     if (typeof document === "undefined") return
     Reflect.deleteProperty(document.documentElement, "scrollTop")
   }
-  function onkeydowncapture() {
-    if (!manager.dragOperation.status.idle) return
+  function onkeydowncapture({ target }: KeyboardEvent) {
+    const { registry, dragOperation } = manager
+    if (!dragOperation.status.idle) return
+    if (![...registry.draggables].some(row => row.handle === target)) return
     holdPage()
     // After the handle had the key.
-    setTimeout(() => manager.dragOperation.status.idle && releasePage())
+    setTimeout(() => dragOperation.status.idle && releasePage())
   }
 
   /** Escape puts the row back, and must not close a popover around the list. */
