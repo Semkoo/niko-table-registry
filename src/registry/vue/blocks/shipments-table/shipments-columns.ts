@@ -27,7 +27,11 @@ export const columns: DataTableColumns<Shipment> = [
   {
     accessorKey: "carrier",
     size: 180,
-    meta: { label: "Carrier", options: carrierOptions },
+    meta: {
+      label: "Carrier",
+      options: carrierOptions,
+      mergeStrategy: "augment",
+    },
   },
   {
     accessorKey: "service",
@@ -37,7 +41,7 @@ export const columns: DataTableColumns<Shipment> = [
   {
     accessorKey: "status",
     size: 160,
-    meta: { label: "Status", options: statusOptions },
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
   },
   {
     accessorKey: "shippedAt",

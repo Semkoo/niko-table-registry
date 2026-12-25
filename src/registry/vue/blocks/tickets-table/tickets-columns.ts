@@ -28,16 +28,27 @@ export const columns: DataTableColumns<Ticket> = [
   { accessorKey: "requester", meta: { label: "Requester" } },
   {
     accessorKey: "priority",
-    meta: { label: "Priority", options: priorityOptions },
+    meta: {
+      label: "Priority",
+      options: priorityOptions,
+      mergeStrategy: "augment",
+    },
     // Most urgent first, not A to Z.
     sortFn: (a, b) =>
       priorityRank[a.original.priority] - priorityRank[b.original.priority],
   },
-  { accessorKey: "status", meta: { label: "Status", options: statusOptions } },
+  {
+    accessorKey: "status",
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
+  },
   {
     id: "assignee",
     accessorFn: ticket => ticket.assignee ?? "Unassigned",
-    meta: { label: "Assignee", options: assigneeOptions },
+    meta: {
+      label: "Assignee",
+      options: assigneeOptions,
+      mergeStrategy: "augment",
+    },
   },
   {
     id: "sla",

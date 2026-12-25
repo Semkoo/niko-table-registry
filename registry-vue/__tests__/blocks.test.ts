@@ -122,6 +122,56 @@ it.each(Object.keys(plain))("%s holds what React's does", path => {
   }
 })
 
+// VueUse's `useClipboard` copies through a hidden textarea when the browser says
+// no. That takes the focus from the menu's button and does not give it back.
+it.each([
+  "customers-table",
+  "invoices-table",
+  "orders-table",
+  "request-logs-table",
+  "shipments-table",
+  "transactions-table",
+])("%s copies without taking the focus", async name => {
+  const writeText = vi.fn(() => Promise.reject(new Error("No")))
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  })
+  Object.assign(document, { execCommand: () => false })
+  await mount(name)
+  const create = vi.spyOn(document, "createElement")
+  await fireEvent.contextMenu(rows().at(-1)!)
+  await fireEvent.click(await screen.findByRole("menuitem", { name: /^copy/i }))
+  await settle()
+  expect(writeText).toHaveBeenCalledTimes(1)
+  expect(create.mock.calls.map(([tag]) => tag)).not.toContain("textarea")
+  create.mockRestore()
+})
+
+it.each([
+  ["backlog-table", ["Type", "Status"]],
+  ["customers-table", ["Plan", "Status"]],
+  ["inventory-grid", ["Category"]],
+  ["invoices-table", ["Status"]],
+  ["orders-table", ["Payment", "Fulfillment"]],
+  ["request-logs-table", ["Method", "Status class", "Region"]],
+  ["shipments-table", ["Status", "Carrier"]],
+  ["team-table", ["Role", "Status"]],
+  ["tickets-table", ["Priority", "Status", "Assignee"]],
+])("%s counts the rows of each choice in a filter", async (name, titles) => {
+  await mount(name)
+  const toolbar = [
+    ...document.querySelectorAll<HTMLElement>("button.border-dashed"),
+  ]
+  for (const title of titles) {
+    await userEvent.click(toolbar.find(b => b.textContent.trim() === title)!)
+    const options = await screen.findAllByRole("option")
+    for (const option of options) expect(option.textContent).toMatch(/\d+\s*$/)
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull())
+  }
+})
+
 describe("customers-table", () => {
   it("counts what the search leaves", async () => {
     await mount("customers-table")

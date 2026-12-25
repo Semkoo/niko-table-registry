@@ -23,7 +23,7 @@ export const columns: DataTableColumns<RequestLog> = [
   {
     accessorKey: "method",
     size: 90,
-    meta: { label: "Method", options: methodOptions },
+    meta: { label: "Method", options: methodOptions, mergeStrategy: "augment" },
     enableGlobalFilter: false,
   },
   { accessorKey: "path", size: 320, meta: { label: "Path" } },
@@ -36,7 +36,11 @@ export const columns: DataTableColumns<RequestLog> = [
   {
     // Never shown: the "Status class" filter needs it.
     accessorKey: "statusClass",
-    meta: { label: "Status class", options: statusClassOptions },
+    meta: {
+      label: "Status class",
+      options: statusClassOptions,
+      mergeStrategy: "augment",
+    },
     enableHiding: false,
     enableGlobalFilter: false,
   },
@@ -49,7 +53,7 @@ export const columns: DataTableColumns<RequestLog> = [
   {
     accessorKey: "region",
     size: 90,
-    meta: { label: "Region", options: regionOptions },
+    meta: { label: "Region", options: regionOptions, mergeStrategy: "augment" },
     enableGlobalFilter: false,
   },
   { id: "actions", size: 56, enableSorting: false, enableHiding: false },
