@@ -16,6 +16,8 @@ const says = (page, text) =>
 
 /** Right-click a row, then go through its menu by name. */
 async function pick(page, row, ...path) {
+  // A sheet that is still closing would take the click.
+  await expect(page.locator("[data-slot$=-overlay]")).toHaveCount(0)
   await row.scrollIntoViewIfNeeded()
   await row.click({ button: "right", position: { x: 60, y: 10 } })
   for (const name of path)
@@ -231,5 +233,62 @@ export const BLOCKS = {
     await says(page, "Solved 3 tickets")
     await button(page, "Solved").click()
     await expect(rows.first()).toContainText("Met")
+  },
+
+  async "request-logs-table"(page) {
+    const rows = rowsOf(page)
+    const box = page.locator("[data-slot=table-container]")
+    const total = page.getByText("Requests", { exact: true }).locator("+ span")
+    await expect(total).toHaveText("5,000")
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await expect(page.locator("tr[data-row-index='4999']")).toBeVisible()
+    expect(await rows.count()).toBeLessThan(60)
+    await box.evaluate(el => el.scrollTo(0, 0))
+    await expect(page.locator("tr[data-row-index='0']")).toBeVisible()
+
+    const first = rows.first()
+    const id = await first.getAttribute("data-row-id")
+    const sheet = page.getByRole("dialog")
+    await first.click({ position: { x: 60, y: 10 } })
+    await expect(sheet).toContainText(`Request ${id}`)
+    await button(sheet, "Copy request ID").click()
+    await page.keyboard.press("Escape")
+    await expect(first.locator("[aria-haspopup=menu]")).toBeFocused()
+
+    await pick(page, first, "Filter by this path")
+    await expect(total).not.toHaveText("5,000")
+    await button(page, "Reset").click()
+    await expect(total).toHaveText("5,000")
+  },
+
+  async "transactions-table"(page) {
+    const rows = rowsOf(page)
+    const box = page.locator("[data-slot=table-container]")
+    const loaded = text => page.getByText(`Loaded ${text}`)
+    await expect(loaded("100 of 20,000")).toBeVisible()
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await expect(loaded("200 of 20,000")).toBeVisible()
+    expect(await rows.count()).toBeLessThan(60)
+
+    // Another list starts at the top.
+    await page.getByPlaceholder("Search description").fill("larkfield")
+    await expect(loaded("100 of 867")).toBeVisible()
+    await expect.poll(() => box.evaluate(el => el.scrollTop)).toBe(0)
+    await button(page, "Reset").click()
+    await expect(loaded("100 of 20,000")).toBeVisible()
+
+    const first = rows.first()
+    const id = await first.getAttribute("data-row-id")
+    const category = await first.locator("[data-col-id=category]").innerText()
+    await pick(page, first, "View details")
+    const sheet = page.getByRole("dialog")
+    await expect(sheet).toContainText(id)
+    await button(sheet, "Copy transaction ID").click()
+    await page.keyboard.press("Escape")
+    await says(page, `Copied ${id}`)
+    await pick(page, first, `Show only ${category}`)
+    await expect(loaded("100 of 20,000")).toHaveCount(0)
+    await button(page, "Reset").click()
+    await expect(loaded("100 of 20,000")).toBeVisible()
   },
 }

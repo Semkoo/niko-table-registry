@@ -31,7 +31,7 @@ function focusRow(event: Event) {
     .querySelector<HTMLElement>(
       `[data-row-id="${props.customer?.id}"] [aria-haspopup=menu]`,
     )
-    ?.focus()
+    ?.focus({ preventScroll: true })
 }
 </script>
 

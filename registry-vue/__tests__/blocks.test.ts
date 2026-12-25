@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/vue"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/vue"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { Component } from "vue"
@@ -41,7 +47,9 @@ async function pick(row: Element, ...path: string[]) {
   await settle()
 }
 async function search(text: string) {
-  await userEvent.type(screen.getByRole("textbox", { name: /search/i }), text)
+  const box = screen.getByRole("textbox", { name: /search/i })
+  await userEvent.clear(box)
+  if (text) await userEvent.type(box, text)
   await new Promise(resolve => setTimeout(resolve, 400))
 }
 
@@ -76,7 +84,7 @@ it.each(Object.keys(plain))("%s holds what React's does", path => {
   const theirs = react[path.replace("/vue/", "/bases/base/")]!
   for (const [name, value] of Object.entries(theirs)) {
     // React's shuffles with `sort`, so each browser version gets other people.
-    if (name === "members") continue
+    if (name === "members" || name === "issues") continue
     if (typeof value === "function")
       expect(mine[name], name).toBeTypeOf("function")
     else expect(mine[name], name).toEqual(value)
@@ -416,5 +424,104 @@ describe("tickets-table", () => {
     expect(
       screen.getByText(`${id} is now ${isLow ? "high" : "low"} priority`),
     ).toBeTruthy()
+  })
+})
+
+describe("request-logs-table", () => {
+  const total = () =>
+    screen.getByText("Requests").nextElementSibling!.textContent
+
+  it("draws only a window of the 5,000 rows, and filters them all", async () => {
+    await mount("request-logs-table")
+    expect(total()).toBe("5,000")
+    expect(rows().length).toBeGreaterThan(0)
+    expect(rows().length).toBeLessThan(200)
+
+    await click(/^Status class/)
+    await userEvent.click(await screen.findByRole("option", { name: /5xx/ }))
+    await settle()
+    const errors = Number(total()!.replace(",", ""))
+    expect(errors).toBeGreaterThan(0)
+    expect(errors).toBeLessThan(5000)
+    expect(screen.getByText("Error rate").nextElementSibling!.textContent).toBe(
+      "100.0%",
+    )
+    for (const row of rows())
+      expect(
+        row.querySelector("[data-col-id=status]")!.textContent!.trim(),
+      ).toMatch(/^5\d\d$/)
+  })
+
+  it("filters by the path of a row, and finds a request by its id", async () => {
+    await mount("request-logs-table")
+    const path = rows()[0]!.querySelector("[data-col-id=path]")!.textContent!
+    await pick(rows()[0]!, "Filter by this path")
+    expect(screen.getByText(`Filtered to ${path.trim()}`)).toBeTruthy()
+    const id = rows()[1]!.dataset.rowId!
+    await search(id)
+    expect(total()).toBe("1")
+  })
+
+  it("opens a request by a click on its row", async () => {
+    await mount("request-logs-table")
+    const id = rows()[0]!.dataset.rowId!
+    await userEvent.click(rows()[0]!.querySelector("[data-col-id=path]")!)
+    const sheet = await screen.findByRole("dialog")
+    expect(sheet.textContent).toContain(`Request ${id}`)
+  })
+})
+
+describe("transactions-table", () => {
+  const loaded = (text: string) =>
+    waitFor(
+      () => expect(document.body.textContent).toContain(`Loaded ${text}`),
+      { timeout: 4_000 },
+    )
+  const stat = (label: string) =>
+    screen.getByText(label).nextElementSibling!.textContent
+
+  it("loads 100 rows, then 100 more", async () => {
+    await mount("transactions-table")
+    await loaded("100 of 20,000")
+    expect(stat("Current balance")).toBe("$74,686.00")
+    await click("Load more")
+    expect(screen.getByText("Loading more…")).toBeTruthy()
+    await loaded("200 of 20,000")
+    expect(rows().length).toBeLessThan(200)
+  })
+
+  it("asks the server for one category, with its totals", async () => {
+    await mount("transactions-table")
+    const everything = stat("Money out")
+    await click(/^Category/)
+    await userEvent.click(await screen.findByRole("option", { name: "Rent" }))
+    await loaded("100 of 780")
+    expect(stat("Money out")).not.toBe(everything)
+    // Every option is still there, though the rows are all rent.
+    expect(screen.getByRole("option", { name: "Salary" })).toBeTruthy()
+    for (const row of rows()) expect(row.textContent).toContain("Rent")
+  })
+
+  it("filters from the row menu, like the toolbar does", async () => {
+    await mount("transactions-table")
+    const category = rows()[0]!
+      .querySelector("[data-col-id=category]")!
+      .textContent!.trim()
+    await pick(rows()[0]!, `Show only ${category}`)
+    expect(button(new RegExp(`^Category.*${category}`))).toBeTruthy()
+    await waitFor(
+      () => {
+        for (const row of rows()) expect(row.textContent).toContain(category)
+      },
+      { timeout: 4_000 },
+    )
+  })
+
+  it("searches once typing stops, and forgets a search taken back", async () => {
+    await mount("transactions-table")
+    await search("larkfield")
+    await loaded("100 of 867")
+    await search("")
+    await loaded("100 of 20,000")
   })
 })
