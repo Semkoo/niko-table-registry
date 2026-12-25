@@ -901,6 +901,7 @@ describe("a table whose page holds the filters", () => {
     answers: string[],
     take?: (set: () => void) => void,
     start: ColumnFiltersState = [],
+    more: object = {},
   ) {
     const held = state<ColumnFiltersState | undefined>(start)
     await show([fake(answers)], {
@@ -908,6 +909,7 @@ describe("a table whose page holds the filters", () => {
         get: () => held.value,
         set: (value: ColumnFiltersState) => take?.(() => (held.value = value)),
       },
+      ...more,
     })
   }
   const refused = () =>
@@ -982,18 +984,29 @@ describe("a table whose page holds the filters", () => {
     expect(shown()).toBe("Shoe,Boot,Phone")
   })
 
-  it("keeps what the user sets after Stop, however often, though the page is late", async () => {
-    // One after the other, as a store that saves first would.
-    await showHeld(["price < 100"], set => void setTimeout(set, 200))
-    await ask("cheap")
-    await userEvent.click(button("Stop"))
-    table.setColumnFilters([{ id: "price", value: [60, 1000] }])
-    await new Promise(resolve => setTimeout(resolve, 100))
-    table.setColumnFilters([{ id: "price", value: [500, 1000] }])
-    await new Promise(resolve => setTimeout(resolve, 1500))
-    expect(shown()).toBe("Phone")
-    expect(status()).toBe("")
-  })
+  it.each([
+    ["", {}],
+    [", with the docs' own filters", { onWrite: () => {} }],
+  ])(
+    "keeps what the user sets after Stop on a late page%s",
+    async (_, more) => {
+      // One after the other, as a store that saves first would.
+      await showHeld(
+        ["price < 100"],
+        set => void setTimeout(set, 200),
+        [],
+        more,
+      )
+      await ask("cheap")
+      await userEvent.click(button("Stop"))
+      table.setColumnFilters([{ id: "price", value: [60, 1000] }])
+      await new Promise(resolve => setTimeout(resolve, 100))
+      table.setColumnFilters([{ id: "price", value: [500, 1000] }])
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      expect(shown()).toBe("Phone")
+      expect(status()).toBe("")
+    },
+  )
 
   it("says what a page made of the change in the table's own state", async () => {
     const held = state<ColumnFiltersState>([])
