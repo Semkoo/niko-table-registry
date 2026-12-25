@@ -13,6 +13,7 @@ export const vuePages: Record<string, string> = {
   "/examples/row-selection-table": "/vue/examples/row-selection-table",
   "/examples/faceted-filter-table": "/vue/examples/faceted-filter-table",
   "/examples/aside-table": "/vue/examples/aside-table",
+  "/examples/filter-prompt-table": "/vue/examples/filter-prompt-table",
 }
 
 export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)

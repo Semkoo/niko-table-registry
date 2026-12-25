@@ -7,8 +7,8 @@
  * - the table shows rows in the server's HTML, and becomes interactive;
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
- * - search, sort, paging, a filter, row selection and the CSV file do what they
- *   say;
+ * - search, sort, paging, a filter, row selection, the CSV file, a side panel
+ *   and the AI prompt (with a fake model) do what they say;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -54,6 +54,28 @@ const FEATURES = {
   "row-selection": ["paging", "sort", "search", "selection", "export"],
   faceted: ["paging", "sort", "search", "facet"],
   aside: ["paging", "sort", "search", "aside"],
+  "filter-prompt": ["prompt", "paging", "sort", "search"],
+}
+
+/**
+ * A stand-in for the browser's own AI, which needs a download first. The real
+ * ones are gigabytes: `MODEL_HOSTS` must never be asked for one.
+ */
+const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
+function fakeModel() {
+  window.__modelStarts = 0
+  const session = {
+    clone: async () => session,
+    prompt: async () => "category in Electronics\nprice < 1500",
+    destroy() {},
+  }
+  window.LanguageModel = {
+    availability: async () => "downloadable",
+    create: async () => {
+      window.__modelStarts++
+      return session
+    },
+  }
 }
 
 /** Every button that opens something. */
@@ -133,6 +155,31 @@ async function checkAria(page, name) {
 async function exerciseFeatures(page, root, features, script) {
   const rows = rowsOf(root)
   const first = () => rows.first().innerText()
+
+  // First: the box starts off, and its focus is part of the check.
+  if (features.includes("prompt")) {
+    const box = root.getByRole("textbox", { name: /^describe the filters/i })
+    const total = await root.getByText(/ of \d+ items/).innerText()
+    assert.equal(await box.isDisabled(), true)
+    assert.equal(await page.evaluate(() => window.__modelStarts), 0)
+    await root
+      .getByRole("button", { name: "Download the model" })
+      .press("Enter")
+    await page.waitForFunction(
+      el => document.activeElement === el,
+      await box.elementHandle(),
+      { timeout: WAIT },
+    )
+    await box.fill("electronics under 1500")
+    await box.press("Enter")
+    await root
+      .getByRole("status")
+      .filter({ hasText: "Category is any of Electronics; Price is less than" })
+      .waitFor({ timeout: WAIT })
+    await root.getByText(total).waitFor({ state: "detached", timeout: WAIT })
+    await root.getByRole("button", { name: "Undo" }).click()
+    await root.getByText(total).waitFor({ timeout: WAIT })
+  }
 
   if (features.includes("paging")) {
     const next = root.getByRole("button", { name: /next page/i })
@@ -246,6 +293,11 @@ async function visit(browser, url, path, viewport, script) {
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
+  page.on("request", request => {
+    if (MODEL_HOSTS.test(new URL(request.url()).host))
+      errors.push(`Asked for a model: ${request.url()}`)
+  })
+  if (path.includes("filter-prompt")) await page.addInitScript(fakeModel)
   try {
     const response = await page.goto(url + path, {
       waitUntil: "load",

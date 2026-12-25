@@ -29,6 +29,8 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
+| `data-table-filter-prompt`         | Filters from plain language, by an AI model. An add-on.               |
+| `data-table-filter-prompt-web-llm` | A model for it that people can download.                              |
 
 Props below are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
 
@@ -261,6 +263,31 @@ All three take:
 - `options` with `label`, `value` and an optional `icon`.
 - `mergeStrategy`: `"preserve"` shows your options as they are, `"augment"` adds counts to them, `"replace"` takes the values from the rows.
 - `formatOptionLabel` words a value from the rows.
+
+## DataTableFilterPrompt
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/vue/examples/filter-prompt-table).
+
+```vue
+<DataTableFilterPrompt :models="models">
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+- **`models`** is a list, best one first. Make it once, in the script.
+- **`v-model:filters`** is for filters you hold yourself. The prompt then changes those, and leaves the table to you. `@update:filters` alone tells you what it changed.
+
+These go inside it:
+
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and hides when no model works here.
+- **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. Its slot shows with it.
+- **`TableFilterPromptStatus`** says what changed, with an Undo button.
+
+`useFilterPromptContext()` from `lib/use-filter-prompt` gives the same state to a piece of your own.
 
 ## DataTableClearFilter
 
