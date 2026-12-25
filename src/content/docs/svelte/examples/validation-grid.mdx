@@ -19,7 +19,7 @@ Wrong cells turn red, say why, and keep what people typed. The Svelte version is
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json badge card collapsible" />
 
-> First time? [See what you need](/svelte/installation#prerequisites).
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
 The example checks with [Zod](https://zod.dev). The grid does not need it: any code that returns a cell will do.
 
@@ -60,6 +60,7 @@ $effect(() => {
 
 - **Return the same row** when nothing about it changed. Otherwise the effect never stops.
 - **`history: false`** keeps the check out of undo.
+- **If you hold the rows yourself,** keep or refuse the change at once in `onRowsChange`. A page that drops it later, each time, is asked again without end.
 - **Check your first rows too,** before you give them to the grid. Effects do not run on the server.
 
 ## Say that a column is needed

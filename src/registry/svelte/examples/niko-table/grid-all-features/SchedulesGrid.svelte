@@ -15,7 +15,7 @@
   import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
   import DataTableSortMenu from "#lib/components/niko-table/components/DataTableSortMenu.svelte"
   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
-  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/DataTableViewDndMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
@@ -416,7 +416,7 @@
             <DataGridRedo />
             <DataGridAddRows count={5} />
             <DataGridAddColumnButton />
-            <DataTableViewMenu class="ml-0" />
+            <DataTableViewDndMenu class="ml-0" />
             <DataGridClearAll />
           </DataGridToolbar>
           <DataGridToolbar>

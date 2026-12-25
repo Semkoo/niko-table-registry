@@ -17,9 +17,9 @@ People change the columns themselves, as in a spreadsheet. The Svelte version is
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json https://niko-table.com/r-svelte/data-table-column-hide.json https://niko-table.com/r-svelte/data-table-view-menu.json card collapsible" />
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json https://niko-table.com/r-svelte/data-table-column-hide.json https://niko-table.com/r-svelte/data-table-view-dnd-menu.json card collapsible" />
 
-> First time? [See what you need](/svelte/installation#prerequisites).
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
 ## Hold the columns
 
@@ -87,9 +87,9 @@ Put `DataGridColumns` around the toolbar and the table. The button and the menu 
 </DataTableRoot>
 ```
 
-## Keep one order
+## Drag columns in the view menu
 
-The table can move columns too. Give it the order, and hand a new one back:
+`DataTableViewDndMenu` shows, hides and moves columns. Give the table the order, and hand a new one back:
 
 ```svelte
 <DataTableRoot
@@ -121,4 +121,4 @@ With `resolveCell` the cells are checked again for the new type. One that does n
 ## Next steps
 
 - [A cell for each type](/svelte/examples/cell-types-grid)
-- [Everything `useGridColumns` gives you](/svelte/data-grid/api#usegridcolumns)
+- [Everything `useGridColumns` gives you](/svelte/data-grid/overview/functions#usegridcolumns)

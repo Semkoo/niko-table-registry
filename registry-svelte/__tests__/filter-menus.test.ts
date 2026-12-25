@@ -542,6 +542,18 @@ describe("filter menu", () => {
     expect(stored()).toEqual([])
   })
 
+  it("leaves a value it cannot show to the app that gives the rules", async () => {
+    const { user, filters } = setup("menu", {
+      filters: [rule("name", "Alice")] as Rule[],
+    })
+    const age = { id: "age", value: [20, 35, "x"] }
+    table.getColumn("age")?.setFilterValue(age.value)
+    await openMenu(user)
+    await user.click(button("Reset filters"))
+    expect(filters.value).toEqual([])
+    expect(stored()).toEqual([age])
+  })
+
   it("takes a header's pick into every OR group", async () => {
     const { user, shown } = setup("menu", {
       initialState: {

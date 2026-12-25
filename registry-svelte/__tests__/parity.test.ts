@@ -1,11 +1,12 @@
 /**
- * What Vue has that Svelte does not. A name in `NOT_YET` that Svelte has by now
- * fails, so the lists only shrink.
+ * What Vue has that Svelte does not: `NOT_YET` for install items, and
+ * `svelteNotYet` for docs pages. A name that Svelte has by now fails, so the
+ * lists only shrink.
  */
 import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, it } from "vitest"
-import { sveltePages, vuePages } from "@/data/frameworks"
+import { svelteNotYet, vuePages } from "@/data/frameworks"
 
 const root = resolve(import.meta.dirname, "../..")
 const itemsOf = (file: string): string[] =>
@@ -17,13 +18,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-column-dnd",
-    "data-table-filter-prompt",
-    "data-table-filter-prompt-web-llm",
-    "data-table-row-dnd",
-    "data-table-view-dnd-menu",
-    "data-table-virtualized-column-dnd",
-    "data-table-virtualized-row-dnd",
     "inventory-grid",
     "invoices-table",
     "orders-table",
@@ -32,18 +26,6 @@ const NOT_YET = {
     "team-table",
     "tickets-table",
     "transactions-table",
-  ],
-  /** React's page, as in `vuePages`. */
-  pages: [
-    "/examples/advanced-nuqs-table",
-    "/examples/column-dnd-table",
-    "/examples/drizzle-orm",
-    "/examples/drizzle-orm-nuqs",
-    "/examples/filter-prompt-table",
-    "/examples/row-dnd-table",
-    "/examples/server-side-nuqs-table",
-    "/examples/server-side-table",
-    "/getting-started/manual-installation",
   ],
 }
 
@@ -57,14 +39,15 @@ it("has every install item Vue has, and no other", () => {
 })
 
 it("has every page Vue has", () => {
-  const missing = Object.keys(vuePages).filter(react => {
-    const page = sveltePages[react]
-    return (
-      !page ||
-      !["", "/index"].some(end =>
-        existsSync(resolve(root, `src/content/docs${page}${end}.mdx`)),
+  const missing = Object.entries(vuePages)
+    .filter(([, page]) => {
+      const twin = page
+        .replace("/vue", "/svelte")
+        .replace("composables", "functions")
+      return !["", "/index"].some(end =>
+        existsSync(resolve(root, `src/content/docs${twin}${end}.mdx`)),
       )
-    )
-  })
-  expect(missing.sort()).toEqual(NOT_YET.pages)
+    })
+    .map(([react]) => react)
+  expect(missing.sort()).toEqual([...svelteNotYet].sort())
 })

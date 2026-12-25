@@ -1,7 +1,10 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { h, nextTick, ref, type VNode } from "vue"
 import { describe, expect, it } from "vitest"
 import { detectFeatures } from "@/components/niko-table/config/feature-detection"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import TableColumnGroupMenu from "@/components/niko-table/filters/TableColumnGroupMenu.vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
 import {
   captured,
   columns,
@@ -58,6 +61,42 @@ describe("detectFeatures", () => {
       enableFilters: true,
     })
   })
+})
+
+it("a Table* piece asks for the features its DataTable* twin does", () => {
+  const root = "src/registry/vue/niko-table"
+  const featuresOf = (file: string) =>
+    /tableFeatures: (\{[^}]*\})/.exec(readFileSync(file, "utf8"))?.[1]
+  const twins = readdirSync(`${root}/components`)
+    .map(name => [
+      `${root}/components/${name}`,
+      `${root}/filters/${name.replace("DataTable", "Table")}`,
+    ])
+    .filter(([piece, twin]) => featuresOf(piece!) && existsSync(twin!))
+  expect(twins.length).toBeGreaterThan(10)
+  for (const [piece, twin] of twins)
+    expect(featuresOf(twin!), twin).toBe(featuresOf(piece!))
+})
+
+it("TableColumnGroupMenu turns grouping on by itself", async () => {
+  const { container } = mountTemplate(
+    `<DataTableRoot :data="data" :columns="columns"><Capture />
+       <GroupMenu /></DataTableRoot>`,
+    () => base,
+    {
+      GroupMenu: {
+        setup() {
+          const { table } = useDataTable()
+          return () =>
+            h(TableColumnGroupMenu as never, {
+              column: table.getColumn("name"),
+            })
+        },
+      },
+    },
+  )
+  await nextTick()
+  expect(container.textContent).toContain("Group column")
 })
 
 describe("features on the root", () => {

@@ -7,7 +7,7 @@
   import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/DataTableViewDndMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
@@ -128,7 +128,7 @@
       <DataGridToolbar>
         <DataGridAddRows count={3} />
         <DataGridAddColumnButton />
-        <DataTableViewMenu />
+        <DataTableViewDndMenu />
       </DataGridToolbar>
       <DataTable maxHeight={360}>
         <DataTableHeader />

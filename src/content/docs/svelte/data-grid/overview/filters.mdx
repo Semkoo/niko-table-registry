@@ -1,0 +1,42 @@
+---
+title: "Niko Grid Filters for Svelte"
+description: "Niko Grid for Svelte uses the search, filters and sorting of Niko Table. Edits stay right with them, because a cell is found by its row id."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Niko Grid has no filters of its own: use those of Niko Table. Edits stay right while rows are sorted or filtered, because a cell is found by its **row id**, not by its place on screen.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href="/svelte/niko-table/overview/filters">Table Filters ↗</DocsLink>
+  <DocsLink href="/svelte/niko-table/overview/components">Table Components ↗</DocsLink>
+</div>
+
+## Add a filter
+
+Put it in `DataTableRoot`, as in any table. The arrow keys and the selection follow the rows as shown.
+
+```svelte
+<DataTableRoot data={grid.rows} {columns}>
+  <DataTableSearchFilter />
+  <DataGrid {grid}>
+    <DataTable maxHeight={360}>…</DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+Give each column an `accessorFn` that returns the cell's text. Search and filters then see that, and not the whole cell:
+
+```ts
+{
+  id: "status",
+  accessorFn: row => (row.status as CellState<string> | undefined)?.raw ?? "",
+}
+```
+
+See search, a faceted filter, filter rules and sorting together in the [Composed Grid](/svelte/examples/composed-grid).

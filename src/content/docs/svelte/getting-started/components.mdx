@@ -1,0 +1,88 @@
+---
+title: "Registry Components for Svelte"
+description: "Every Niko Table registry item for shadcn-svelte: what each table and grid component does, and the shadcn-svelte command that installs it."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+A list of everything you can install. First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## All items
+
+Put an item's name in this command. Every item that needs `data-table-core` brings it.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+### The table
+
+- **`data-table`**: `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here.
+- **`data-table-core`**: header, body, empty and loading states, types. Comes with the tables.
+- **`data-table-pagination`**: page size, page number, next and previous.
+- **`data-table-virtualized`**: a body for long tables. It draws only the rows in view.
+
+### Toolbar
+
+- **`data-table-search-filter`**: a search box over every column.
+- **`data-table-faceted-filter`**: filter a column by picking from its values.
+- **`data-table-slider-filter`**: filter a column of numbers with a slider.
+- **`data-table-date-filter`**: filter a column of dates with a calendar.
+- **`data-table-filter-menu`**: a menu of rules, joined by "and" and "or".
+- **`data-table-inline-filter`**: the same rules, as chips.
+- **`data-table-clear-filter`**: a reset button that shows only when there is something to reset.
+- **`data-table-sort-menu`**: a menu to sort by several columns.
+- **`data-table-view-menu`**: a menu to show and hide columns.
+- **`data-table-export-button`**: download the rows as a CSV file.
+
+### Column headers
+
+- **`data-table-column-sort`**: sort from a column's header.
+- **`data-table-column-hide`**: hide a column from its header.
+- **`data-table-column-pin`**: pin a column to the left or right.
+- **`data-table-column-group`**: group the rows by a column.
+- **`data-table-column-faceted-filter`**: the faceted filter, in a header.
+- **`data-table-column-slider-filter`**: the slider filter, in a header.
+- **`data-table-column-date-filter`**: the date filter, in a header.
+- **`data-table-column-resize`**: change column widths by dragging or with the keyboard.
+- **`data-table-column-auto-fit`**: shares the width left over between the columns.
+- **`data-table-column-sizing-persistence`**: remembers column widths in the browser.
+
+### Drag and drop
+
+- **`data-table-row-dnd`**: drag rows into another order.
+- **`data-table-column-dnd`**: drag headers to put the columns in another order.
+- **`data-table-view-dnd-menu`**: the view menu, with a grip to reorder the columns.
+- **`data-table-virtualized-row-dnd`**: `data-table-virtualized` and `data-table-row-dnd` in one.
+- **`data-table-virtualized-column-dnd`**: `data-table-virtualized` and `data-table-column-dnd` in one.
+
+### Around the table
+
+- **`data-table-selection-bar`**: says how many rows are selected.
+- **`data-table-aside`**: a panel beside the table.
+- **`data-table-filter-prompt`**: filters from plain language, by an AI model. An add-on.
+- **`data-table-filter-prompt-web-llm`**: a model for it that people can download.
+
+### Niko Grid
+
+- **`data-table-grid`**: [Niko Grid](/svelte/data-grid/introduction), to edit like a spreadsheet. Add `data-table` for `DataTableRoot`, and `data-table-virtualized` for many rows.
+- **`data-table-grid-changes`**: `useGridChanges`, which finds the rows of a grid to save.
+
+### Installed automatically
+
+`data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list` hold what the sort menu, filter menu, inline filter and dragging share.
+
+## Where to start
+
+Pick the example closest to what you are building, and copy its install line:
+
+- [Basic Table](/svelte/examples/basic-table): sorting, pages and a view menu
+- [Faceted Filter Table](/svelte/examples/faceted-filter-table): faceted, slider and date filters
+- [Advanced Filter Table](/svelte/examples/advanced-table): filter rules and a sort menu
+- [Virtualization Table](/svelte/examples/virtualization-table): 100,000 rows
+- [Basic Grid](/svelte/examples/basic-grid): edit like a spreadsheet
+
+Row dragging does not go with sorting or filters, because both set the order of the rows. Column dragging goes with everything.

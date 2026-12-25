@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
@@ -15,6 +15,10 @@ const SHARED = [
   "data-table",
   "data-table-features",
   "filter-functions",
+  "filter-prompt",
+  "filter-prompt-models",
+  "filter-prompt-web-llm",
+  "filter-prompt-web-llm.worker",
   "filter-rows",
   "flex-columns",
   "format",
@@ -26,14 +30,6 @@ const SHARED = [
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",
-]
-
-/** Still to be copied: a name moves up when its file arrives. */
-const TO_COME = [
-  "filter-prompt",
-  "filter-prompt-models",
-  "filter-prompt-web-llm",
-  "filter-prompt-web-llm.worker",
 ]
 
 const root = resolve(import.meta.dirname, "../..")
@@ -71,12 +67,6 @@ describe("logic shared with the Vue tree", () => {
     expect(codeOf(read("svelte", name))).toBe(codeOf(vue))
   })
 
-  it.each(TO_COME)("%s is still to come", name => {
-    expect(SHARED).not.toContain(name)
-    expect(existsSync(pathOf("vue", name))).toBe(true)
-    expect(existsSync(pathOf("svelte", name))).toBe(false)
-  })
-
   it("covers every file Vue shares with React", () => {
     const vueTest = readFileSync(
       resolve(root, "registry-vue/__tests__/shared-logic.test.ts"),
@@ -85,8 +75,7 @@ describe("logic shared with the Vue tree", () => {
     const list = /const SHARED = \[([^\]]+)\]/.exec(vueTest)?.[1] ?? ""
     const shared = [...list.matchAll(/"([^"]+)"/g)].map(match => match[1])
     expect(shared.length).toBeGreaterThan(10)
-    const known = [...SHARED, ...TO_COME]
-    expect(shared.filter(name => !known.includes(name!))).toEqual([])
+    expect(shared.filter(name => !SHARED.includes(name!))).toEqual([])
   })
 
   it("ignores comments but not code", () => {

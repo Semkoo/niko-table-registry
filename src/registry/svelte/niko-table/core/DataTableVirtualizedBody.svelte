@@ -10,10 +10,11 @@
    *   <DataTableVirtualizedBody onNearEnd={loadMore} />
    * </DataTable>
    */
-  import { onMount, untrack, type Snippet } from "svelte"
+  import { getContext, onMount, untrack, type Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import { TableBody } from "#lib/components/ui/table/index.js"
+  import { rowDragKey, withDragged, type RowDrag } from "../lib/drag.js"
   import { resolveRowFromClick } from "../lib/row-click.js"
   import { uniqueKeys } from "../lib/unique.js"
   import {
@@ -70,6 +71,8 @@
 
   const context = useDataTable<TData>()
   const { table } = context
+  const drag = getContext<RowDrag<TData> | undefined>(rowDragKey)
+  const BodyRow = drag?.Row ?? DataTableBodyRow
   useBodyScroll(() => ({
     scrollThreshold,
     onScroll,
@@ -78,7 +81,9 @@
   }))
 
   const rows = $derived(
-    context.isReady && !context.isLoading ? table.getRowModel().rows : [],
+    context.isReady && !context.isLoading
+      ? withDragged(table.getRowModel().rows, drag?.dragged)
+      : [],
   )
 
   // The row with the focus stays on the page out of view too: without it the
@@ -86,6 +91,10 @@
   let focusedId = $state<string>()
   const focusedIndex = $derived(
     focusedId === undefined ? -1 : rows.findIndex(row => row.id === focusedId),
+  )
+  // And so does a dragged row, which would go away with the drag.
+  const draggedIndex = $derived(
+    drag?.dragged ? rows.findIndex(row => row.id === drag.dragged?.id) : -1,
   )
   // Firefox and Safari say nothing when the row itself is removed.
   $effect(() => {
@@ -115,7 +124,7 @@
       estimateSize,
       overscan,
       isFixedHeight: fixedRowHeight,
-      keep: focusedIndex < 0 ? [] : [focusedIndex],
+      keep: [focusedIndex, draggedIndex].filter(index => index >= 0),
     }),
   )
   // The list can be shorter than when these places were worked out.
@@ -202,7 +211,7 @@
         {@attach element => measure(element, row)}
       />
     {:else}
-      <DataTableBodyRow
+      <BodyRow
         {row}
         displayIndex={places[i]?.index ?? 0}
         isClickable={!!onRowClick}

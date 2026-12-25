@@ -4,7 +4,8 @@
  *
  * registry.svelte.json says which files each item owns. Everything else comes
  * from the files: a package, a shadcn-svelte component or another item's file
- * that they import becomes a dependency. Deterministic: a second run writes the
+ * that they import becomes a dependency. `needs` is for an item that only brings
+ * other items. Deterministic: a second run writes the
  * same bytes.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -70,13 +71,13 @@ const readIndex = () =>
 export function buildItems() {
   const { items } = readIndex()
   const ownerOf = new Map(
-    items.flatMap(item => item.files.map(file => [file, item.name])),
+    items.flatMap(item => (item.files ?? []).map(file => [file, item.name])),
   )
 
-  return items.map(({ name, title, description, files }) => {
+  return items.map(({ name, title, description, files = [], needs = [] }) => {
     const packages = new Set()
     const components = new Set()
-    const others = new Set()
+    const others = new Set(needs.map(other => `${LIVE}/${other}.json`))
     const built = files.map(file => {
       const source = readFileSync(join(repo, TREE, file), "utf8")
       for (const path of importsOf(source)) {

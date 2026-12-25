@@ -199,6 +199,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/drag.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/data-table.ts"
         },
         {
@@ -1020,6 +1024,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/drag-sensors.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/keep-raised.svelte.ts"
         }
       ]
@@ -1463,6 +1471,186 @@
         {
           "type": "registry:component",
           "target": "niko-table/grid/lib/use-grid-changes.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "progress"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableFilterPrompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPrompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptInput.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptSetup.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFilterPromptStatus.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-models.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-filter-prompt.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "dependencies": [
+        "@mlc-ai/web-llm"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-filter-prompt.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.worker.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/svelte@^0.5",
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9",
+        "esm-env"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowDndProvider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowDragHandle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableDraggableRow.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/svelte@^0.5"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnDndProvider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableDraggableHead.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-row-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-column-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableViewDndMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableViewDndMenu.svelte"
         }
       ]
     }

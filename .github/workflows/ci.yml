@@ -151,7 +151,10 @@ jobs:
         if: steps.parts.outputs.svelte != 'false'
         # Every page with a Svelte preview, at 1280px and 390px, with the same
         # ARIA checks; and each framework's pages load only its own code (~15 s).
-        run: pnpm test:previews:svelte
+        run: |
+          pnpm test:previews:svelte
+          pnpm test:previews:svelte --only dnd --browser firefox
+          pnpm test:previews:svelte --only dnd --browser webkit
 
       - name: The live benchmark finishes on every base
         if: steps.parts.outputs.react != 'false'
@@ -170,3 +173,9 @@ jobs:
         # Every row reachable by scrollbar, wheel, keyboard and from code, with
         # fixed and with measured rows (~1 min).
         run: pnpm test:scaled-scroll:svelte
+
+      - name: Dragging in a Svelte table leaves the rest of the page alone
+        if: steps.parts.outputs.svelte != 'false'
+        # Buttons, inputs and grips in headers to drag, and rows and columns that
+        # go away while dragged, and the wheel, in three browsers (~1 min).
+        run: pnpm test:drag:svelte

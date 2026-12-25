@@ -1,0 +1,577 @@
+---
+title: "Niko Table Composables"
+description: "Composables for your own pieces in a Vue table: reach the table, a header, a row or a group, flash and scroll to rows, save widths and add shortcuts."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+What the React version calls hooks. Call them in the `<script setup>` of a component inside `DataTableRoot`. They are in `lib/`, because the shadcn-vue CLI takes a `composables/` folder for your app's own.
+
+### useDataTable
+
+Gives any component inside `DataTableRoot` the table and its context. It throws outside one.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue title="RowCount.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+
+const { table, isLoading } = useDataTable<Product>()
+
+const rowCount = computed(() => table.getFilteredRowModel().rows.length)
+const page = computed(() => table.atoms.pagination.get().pageIndex + 1)
+</script>
+
+<template>
+  <p v-if="isLoading">Loading…</p>
+  <template v-else>
+    <p>Showing {{ rowCount }} rows</p>
+    <p>Page {{ page }} of {{ table.getPageCount() }}</p>
+  </template>
+</template>
+```
+
+#### Return Values
+
+| Property             | Type                                                                                    | Description                                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `table`              | `DataTableInstance<TData>`                                                              | The TanStack Table instance. Read state with `table.atoms.sorting.get()`, and change it with `table.setSorting(…)`.              |
+| `columns`            | `ComputedRef<DataTableColumns<TData>>`                                                  | Column definitions array.                                                                                                        |
+| `isLoading`          | `ComputedRef<boolean>`                                                                  | The root's `is-loading`.                                                                                                         |
+| `flashRows`          | `(rowIds: string[], options?: FlashOptions) => void`                                    | Briefly highlights rows by id and scrolls the first one into view. Options: `durationMs` (`1400`) and `scrollIntoView` (`true`). |
+| `flashCells`         | `(cells: { rowId: string; columnId: string }[], options?: FlashOptions) => void`        | Briefly highlights single cells. Same options as `flashRows`.                                                                    |
+| `flashing`           | `Map<string, ReadonlyMap<string, symbol>>`                                              | What flashes now, by row id: the column ids, or `""` for the whole row.                                                          |
+| `scrollRowIntoView`  | `(index: number, options?: { align?: "auto" \| "start" \| "center" \| "end" }) => void` | Scrolls to a row by its place among the rows shown. Works on plain and virtualized bodies.                                       |
+| `scrollContainer`    | `ShallowRef<HTMLElement \| null>`                                                       | The table's scroll container, once `DataTable` is mounted.                                                                       |
+| `layout`             | `ComputedRef<ColumnLayout>`                                                             | Each column's width and pinned place, for a row you draw yourself: `layout.value.columns.get("price")?.cellStyle`.               |
+| `activeCell`         | `ShallowRef<ActiveCell>`                                                                | The marked selection of cells. See [below](#usedatatableactivecell).                                                             |
+| `flexResize`         | `ShallowRef<{ columnId: string; offset: number } \| undefined>`                         | How far the edge of the column that fills the table is dragged. See [below](#usecolumnresizeinfo).                               |
+| `columnDrag`         | `ShallowRef<string[] \| undefined>`                                                     | The column order while a header is dragged, or `undefined`.                                                                      |
+| `toggleRowSelection` | `(rowId: string, shiftKey: boolean) => void`                                            | Toggles a row. With Shift, selects every row between the last toggled row and this one.                                          |
+
+`slots`, `registerRowScroller` and `fixColumns` are also there. The bodies use them; you need them only for [a body of your own](#used-inside-the-pieces).
+
+- **Vue follows what you read.** Read the table in a template, a `computed` or a watcher, and it updates.
+- **Call a column's methods on the column:** `column.setFilterValue("x")`. Taken off it (`const { setFilterValue } = column`), they stop working.
+
+### useDataTableActiveCell
+
+Vue has no separate composable for this. The cell selection that the header and body light up is `activeCell` from `useDataTable()`. It is `null` when nothing is active, which is always so in a table without a grid, unless you set it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue title="HeaderMark.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+
+const props = defineProps<{ columnId: string }>()
+const { activeCell } = useDataTable()
+
+const isActive = computed(
+  () => activeCell.value?.columnIds.has(props.columnId) ?? false,
+)
+</script>
+
+<template>
+  <span v-if="isActive" class="sr-only">Selected column</span>
+</template>
+```
+
+#### Returns
+
+`ActiveCell`: `{ columnIds: ReadonlySet<string>; rowRange: { min: number; max: number } } | null`. `rowRange` holds places among the rows shown (in `table.getRowModel().rows`), both ends included. It is not `row.index`.
+
+### useDataTableActiveCellSetter
+
+In Vue, set the same ref. The grid's `DataGridCrossHighlight` does this.
+
+```ts
+const { activeCell } = useDataTable()
+
+activeCell.value = {
+  columnIds: new Set(["name"]),
+  rowRange: { min: 0, max: 2 },
+}
+activeCell.value = null
+```
+
+It gives those headers `data-active-column` and, in a [virtualized body](/vue/niko-table/overview/core#long-tables), those rows `data-active-row`.
+
+### useColumnResizeInfo
+
+In Vue, read the column resize in progress from the table. A guide line that follows the pointer needs it. Widths only change when the drag ends, so nothing else redraws during the drag. `DataTable` draws this line for you.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableColumnResizeLine.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+const { table, flexResize } = useDataTable()
+
+const resizing = computed(() => {
+  if (flexResize.value) return flexResize.value
+  const drag = table.atoms.columnResizing.get()
+  return drag.isResizingColumn
+    ? { columnId: drag.isResizingColumn, offset: drag.deltaOffset ?? 0 }
+    : undefined
+})
+```
+
+#### Returns
+
+| Property   | Type     | Description                          |
+| ---------- | -------- | ------------------------------------ |
+| `columnId` | `string` | Id of the column being dragged.      |
+| `offset`   | `number` | Pixels moved since the drag started. |
+
+With no drag, it is `undefined`. There are two sources because the column that fills the table has no width of its own for TanStack Table to drag.
+
+### useDebounce
+
+Delays a value until the user stops changing it. In Vue, use [`refDebounced`](https://vueuse.org/shared/refDebounced/) from VueUse, which Niko Table already installs.
+
+```vue
+<script setup lang="ts">
+import { ref, watch } from "vue"
+import { refDebounced } from "@vueuse/core"
+import { Input } from "@/components/ui/input"
+
+const search = ref("")
+const debouncedSearch = refDebounced(search, 500)
+
+// Runs once the user stops typing for 500 ms.
+watch(debouncedSearch, text => console.log("Searching for:", text))
+</script>
+
+<template>
+  <Input v-model="search" placeholder="Search..." />
+</template>
+```
+
+#### Parameters
+
+| Name    | Type     | Default | Description                                     |
+| ------- | -------- | ------- | ----------------------------------------------- |
+| `value` | `Ref<T>` | -       | The ref to debounce (required).                 |
+| `ms`    | `number` | `200`   | Delay in milliseconds before the value updates. |
+
+#### Returns
+
+A read-only ref with the debounced value. For the table's own search box, set `debounce-ms` on [`DataTableSearchFilter`](/vue/niko-table/overview/filters#datatablesearchfilter) instead.
+
+### useDerivedColumnTitle
+
+Works out the title for a column filter. In Vue it is a plain function, `columnTitle`. Call it in a template or a `computed`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/column-title.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { columnTitle } from "@/components/niko-table/lib/column-title"
+
+columnTitle(column, "first_name")
+// meta.label when the column has one, else "First Name"
+
+columnTitle(column, "firstName")
+// meta.label when the column has one, else "FirstName"
+
+columnTitle(column, "firstName", "Custom Title")
+// "Custom Title": your own title always wins
+```
+
+#### Parameters
+
+| Name     | Type                                  | Description              |
+| -------- | ------------------------------------- | ------------------------ |
+| `column` | `DataTableColumn<TData> \| undefined` | The table column.        |
+| `id`     | `string`                              | The column's id.         |
+| `title`  | `string`                              | Optional title override. |
+
+#### Returns
+
+The title: `title`, else the column's `meta.label`, else its id in words.
+
+### useGeneratedOptions
+
+Builds options for a column from your table's rows. In Vue it is a plain function for one column, `facetedOptions`. Read it in a `computed`, for it walks every row.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/faceted-options.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue title="FilterPanel.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { facetedOptions } from "@/components/niko-table/lib/faceted-options"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+
+const { table } = useDataTable<Product>()
+
+const optionsByColumn = computed(() =>
+  Object.fromEntries(
+    ["category", "brand"].map(id => [
+      id,
+      facetedOptions(table, id, { limitToFilteredRows: true }),
+    ]),
+  ),
+)
+// optionsByColumn.value.category
+// → [{ value: "electronics", label: "Electronics", count: 42 }, …]
+</script>
+```
+
+#### Parameters
+
+| Name                        | Type                                   | Default         | Description                                                                         |
+| --------------------------- | -------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `table`                     | `DataTableInstance<TData>`             | -               | TanStack Table instance (required).                                                 |
+| `columnId`                  | `string`                               | -               | The column to make options for (required).                                          |
+| `props`                     | `object`                               | -               | The settings below (required, may be `{}`).                                         |
+| `props.options`             | `Option[]`                             | -               | Your own options, in place of the column's or the rows' values.                     |
+| `props.multiple`            | `boolean`                              | `false`         | Whether several values can be picked.                                               |
+| `props.showCounts`          | `boolean`                              | `true`          | Include counts for each option. Left out, `meta.showCounts` decides.                |
+| `props.dynamicCounts`       | `boolean`                              | `true`          | Count the rows that pass the other filters. Left out, `meta.dynamicCounts` decides. |
+| `props.limitToFilteredRows` | `boolean`                              | on for one pick | Options from filtered rows only. Off with `multiple` and with `manualFiltering`.    |
+| `props.mergeStrategy`       | `"preserve" \| "augment" \| "replace"` | `"preserve"`    | What to do with `meta.options`. A column's `meta.mergeStrategy` wins.               |
+
+#### Returns
+
+An array of `Option` objects. To choose columns or to limit how many values each one gets, use `include-columns`, `exclude-columns` and `limit-per-column` on [the filter menu](/vue/niko-table/overview/filters#filter-rules).
+
+### useKeyboardShortcut
+
+For one shortcut, give `useKeyboardShortcuts` a list with one key. There is no separate composable for it.
+
+```ts
+useKeyboardShortcuts(() => [{ key: "f", onTrigger: () => (open.value = true) }])
+```
+
+### useKeyboardShortcuts
+
+Adds page-wide shortcuts with one event listener. They do nothing while someone types in a field or is in a menu.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/lib/use-keyboard-shortcuts.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { useKeyboardShortcuts } from "@/components/niko-table/lib/use-keyboard-shortcuts"
+
+useKeyboardShortcuts(() => [
+  { key: "f", onTrigger: () => (isFilterOpen.value = true) },
+  { key: "s", onTrigger: () => (isSortOpen.value = !isSortOpen.value) },
+  {
+    key: "f",
+    requireShift: true,
+    onTrigger: clearFilters,
+    condition: () => filters.value.length > 0,
+  },
+])
+```
+
+#### Parameters
+
+One function that returns the list. It is called on each key, so it can read refs. Each shortcut takes:
+
+| Name           | Type            | Default | Description                                                   |
+| -------------- | --------------- | ------- | ------------------------------------------------------------- |
+| `key`          | `string`        | -       | The key to listen for, such as `"f"` or `"Enter"` (required). |
+| `onTrigger`    | `() => void`    | -       | Runs when the shortcut fires (required).                      |
+| `requireShift` | `boolean`       | `false` | Whether Shift must be held.                                   |
+| `requireCtrl`  | `boolean`       | `false` | Whether Ctrl must be held, or Cmd on a Mac.                   |
+| `requireAlt`   | `boolean`       | `false` | Whether Alt must be held.                                     |
+| `condition`    | `() => boolean` | -       | Return `false` to skip the shortcut.                          |
+
+- **A key you did not ask for must be up.** `{ key: "f" }` does not fire on Shift+F.
+- **Only the first match runs,** and the browser's own action for that key does not.
+
+### useGeneratedOptionsForColumn
+
+In Vue this is the same `facetedOptions` function, which works on one column:
+
+```ts
+const categoryOptions = computed(() =>
+  facetedOptions(table, "category", { showCounts: true, dynamicCounts: true }),
+)
+```
+
+Its parameters are in the [table above](#usegeneratedoptions).
+
+---
+
+## For pieces of your own
+
+These give a component the part of the table around it, or a job that a ready-made piece does.
+
+### useColumnHeader
+
+The column a header piece is in. For your own piece in a header slot:
+
+```vue title="ClearSortButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useColumnHeader } from "@/components/niko-table/lib/use-column-header"
+
+const header = useColumnHeader()
+</script>
+
+<template>
+  <Button
+    v-if="header.column.getIsSorted()"
+    size="sm"
+    variant="ghost"
+    @click="header.column.clearSorting()"
+  >
+    Clear sort
+  </Button>
+</template>
+```
+
+- **Read `header.column` where you use it,** so it follows new columns.
+- **`useOptionalColumnHeader`** gives `undefined` outside a header, where `useColumnHeader` throws.
+- **In a header of your own table markup,** put `DataTableColumnHeaderRoot` around the pieces, with the `column`.
+
+### useDataTableRow
+
+The row a row menu is for, as you gave it to the table. It is a ref: `order.id` in the template, `order.value.id` in the script.
+
+```vue title="EditOrderItem.vue"
+<script setup lang="ts">
+import RowMenuItem from "@/components/niko-table/components/RowMenuItem.vue"
+import { useDataTableRow } from "@/components/niko-table/lib/row-menu"
+
+const emit = defineEmits<{ select: [order: Order] }>()
+const order = useDataTableRow<Order>()
+</script>
+
+<template>
+  <RowMenuItem @select="emit('select', order)">Edit {{ order.id }}</RowMenuItem>
+</template>
+```
+
+It throws outside a row menu. `useRowMenuSurface()`, from the same file, says which menu you are in: `"dropdown"` or `"context"`. See [Row menus](/vue/niko-table/overview/core#row-menus).
+
+### useDataTableGroupRow
+
+The group, in a component of yours inside `DataTableGroupedRows`. In a template, its slot gives you the same: `v-slot="{ groupLabel, count }"`.
+
+```ts
+import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
+
+const group = useDataTableGroupRow<Order>()
+```
+
+It has `row`, `groupValue`, `groupLabel` (the value as text), `count` (rows in the group), `isExpanded`, `displayIndex` and `toggle()`. Read them as `group.count`: taken off `group`, they stop following the table. See [your own group row](/vue/examples/grouping-table#your-own-group-row).
+
+### useDataTableFlash
+
+Highlights rows or cells for a moment, such as the ones a save changed. It scrolls to the first one.
+
+```ts
+const { flashRows, flashCells } = useDataTableFlash()
+
+flashRows([order.id])
+flashCells([{ rowId: order.id, columnId: "status" }], { durationMs: 2000 })
+```
+
+The highlight lasts 1400 ms. Pass `scrollIntoView: false` to stay where you are.
+
+### useDataTableScroll
+
+Scrolls to a row by its place among the rows shown, after sorting and filters:
+
+```ts
+const { scrollRowIntoView } = useDataTableScroll()
+
+scrollRowIntoView(42, { align: "center" })
+```
+
+`align` is `"auto"` (the default: only as far as needed), `"start"`, `"center"` or `"end"`. Call this and `useDataTableFlash` in a component inside `DataTableRoot`. Both are in `lib/use-data-table.ts`.
+
+### useColumnSizingPersistence
+
+Column widths that this browser remembers, also for other tabs with the same table:
+
+```vue
+<script setup lang="ts">
+import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
+
+const { columnSizing, resetColumnSizing } =
+  useColumnSizingPersistence("orders-table")
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-sizing="columnSizing"
+    :data="data"
+    :columns="columns"
+  >
+    <DataTableColumnResize />
+    …
+  </DataTableRoot>
+</template>
+```
+
+Give each table its own key. The widths are read once the page is mounted, so the server's HTML and the browser agree. It comes with `@niko-table/data-table-column-sizing-persistence`.
+
+### useTableFeature
+
+Lets a component of yours turn a table feature on, as the pagination bar does:
+
+```vue title="MyPager.vue"
+<script setup lang="ts">
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
+
+defineOptions({ tableFeatures: { enablePagination: true } })
+useTableFeature()
+
+const { table } = useDataTable()
+</script>
+
+<template>
+  <button :disabled="!table.getCanNextPage()" @click="table.nextPage()">
+    Next page
+  </button>
+</template>
+```
+
+Placed directly in `DataTableRoot`, it counts for the server's HTML too. Inside another component, set the root's `config` as well.
+
+### useTableFacetedFilter
+
+The picks of one column, for a faceted filter with your own look:
+
+```ts
+import { useTableFacetedFilter } from "@/components/niko-table/lib/use-table-faceted-filter"
+
+const { table } = useDataTable<User>()
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column: () => table.getColumn("role")!,
+  multiple: true,
+})
+```
+
+`selectedValues` is a ref with a `Set`. Call `toggle(option)` to pick or drop one, and `clear()` to drop them all.
+
+### useFilterRules
+
+The rules of a filter menu, for a menu with your own look. Set its `value`, and the table is filtered at once. Rules that have no value yet are skipped.
+
+```ts
+import { useFilterRules } from "@/components/niko-table/lib/use-filter-rules"
+
+const props = defineProps<{ filters?: ExtendedColumnFilter<User>[] }>()
+const emit = defineEmits<{
+  "update:filters": [filters: ExtendedColumnFilter<User>[]]
+}>()
+
+const { table } = useDataTable<User>()
+const rules = useFilterRules<User>(
+  () => table,
+  () => props.filters,
+  filters => emit("update:filters", filters),
+)
+
+const removeLast = () => (rules.value = rules.value.slice(0, -1))
+```
+
+To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.ts`.
+
+### useDataTableAside
+
+The panel around a component of yours. It throws outside `DataTableAside`:
+
+```vue title="ApplyButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useDataTableAside } from "@/components/niko-table/lib/use-data-table-aside"
+
+const { open } = useDataTableAside()
+</script>
+
+<template>
+  <Button @click="open = false">Done</Button>
+</template>
+```
+
+It gives two refs: `open`, which you can set, and `side`.
+
+### useFilterPromptContext
+
+The state of the [filter prompt](/vue/niko-table/overview/filters#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
+
+```vue title="PromptIdea.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useFilterPromptContext } from "@/components/niko-table/lib/use-filter-prompt"
+
+defineProps<{ text: string }>()
+const { ask, isAsking, setup } = useFilterPromptContext()
+</script>
+
+<template>
+  <Button
+    size="sm"
+    variant="outline"
+    :disabled="setup !== 'ready' || isAsking"
+    @click="ask(text)"
+  >
+    {{ text }}
+  </Button>
+</template>
+```
+
+These are refs, unless they are written as a call:
+
+| Name                             | What it is                                                                                         |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `setup`                          | `"checking"`, `"unavailable"`, `"downloadable"`, `"loading"` or `"ready"`.                         |
+| `model`                          | The model in use, or the one on offer.                                                             |
+| `download()`, `cancelDownload()` | Start and stop the download. Call `download` only when someone asks for it.                        |
+| `progress`                       | How far the download is, from 0 to 1.                                                              |
+| `setupError`                     | Why the last download failed.                                                                      |
+| `ask(text)`                      | Asks the model and changes the filters. Resolves to `true` when they changed.                      |
+| `isAsking`, `stop()`             | Whether it is waiting for an answer, and how to end that.                                          |
+| `outcome`                        | What the last request did: a `status`, the filters `added` and `removed` in words, and an `error`. |
+| `canUndo`, `undo()`              | Put the filters back. `canUndo` is `false` once they change again.                                 |
+| `warmUp()`                       | Loads a model that is ready ahead of the first request. The text box does it on focus.             |
+| `input`                          | The text box's element, to focus it.                                                               |
+
+`useFilterPrompt` is what `TableFilterPrompt` calls to make this state. You need it only to replace `TableFilterPrompt` itself.
+
+## Used inside the pieces
+
+You rarely need these, but you will meet them in the source:
+
+- **`useTableState`** keeps one part of the table's state, bound to a `v-model` or not.
+- **`useTableColumn`** gives the table and one of its columns, and warns when the column does not exist. The toolbar filters use it.
+- **`useSliderFilter`** works out a slider filter's ends and its range, and sets it.
+- **`useRuleEditor`** reaches the rules of the filter menu or inline filter around a piece. It throws outside one.
+- **`useEmptyState`** tells the empty state pieces whether a filter is why the table is empty.
+- **`useColumnLayout`** works out each column's width and pinned place, once for the whole table. **`useHeaderMinWidths`** measures the titles for it, so no column starts narrower than its title.
+- **`useColumnAutoFit`** is what `DataTableColumnAutoFit` runs.
+- **`useFlashAndScroll`** is behind `useDataTableFlash` and `useDataTableScroll`.
+
+For a table body of your own:
+
+- **`useBodyScroll`** gives it `@scroll`, `@scrolled-top` and `@scrolled-bottom`.
+- **`useBodyRows`** gives the rows to draw, with a dragged one where it is over, and the component to draw them with.
+- **`useGroupedRows`** finds the `DataTableGroupedRows` nested in it.
+- **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
+- **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.
+- **`fixColumns`**, from `useDataTable()`, is for the same body: it keeps the columns as wide as they are now, or they would change with the rows.
