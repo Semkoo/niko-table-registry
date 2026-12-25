@@ -8,13 +8,20 @@
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
   import DataTableSkeleton from "#lib/components/niko-table/core/DataTableSkeleton.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
   import { columns, type Person } from "../helpers"
   import Capture from "./Capture.svelte"
   import Marker from "./Marker.svelte"
   import PersonMenu from "./PersonMenu.svelte"
   import RootApi from "./RootApi.svelte"
 
-  let { data, isLoading }: { data: Person[]; isLoading?: boolean } = $props()
+  let {
+    data,
+    isLoading,
+    isVirtual,
+  }: { data: Person[]; isLoading?: boolean; isVirtual?: boolean } = $props()
+
+  const Body = $derived(isVirtual ? DataTableVirtualizedBody : DataTableBody)
 </script>
 
 <DataTableRoot
@@ -29,11 +36,11 @@
   <Marker needs={{ enableColumnResizing: true }} />
   <DataTable>
     <DataTableHeader />
-    <DataTableBody onRowClick={() => {}}>
+    <Body onRowClick={() => {}}>
       <DataTableEmptyBody>Nothing yet</DataTableEmptyBody>
       <DataTableSkeleton />
       <DataTableGroupedRows />
       <DataTableRowContextMenuSlot><PersonMenu /></DataTableRowContextMenuSlot>
-    </DataTableBody>
+    </Body>
   </DataTable>
 </DataTableRoot>

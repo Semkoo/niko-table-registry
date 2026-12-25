@@ -308,11 +308,11 @@ export function useRowVirtualizer(
 
   const rows = $derived.by((): RowWindow => {
     const height = Math.min(total, MAX_SCROLL_HEIGHT)
-    // What is in the box, if only in part: a row that opens at the end sticks
-    // out until the next scroll, and must not go away with its focus.
+    // Also one that begins in the box and ends below it: a row that opens at the
+    // end does until the shift follows, and must not go away with its focus.
     const items = current.current
       .getVirtualItems()
-      .filter(item => item.end > shift && item.start - shift < height)
+      .filter(item => item.start >= shift && item.start - shift <= height)
     const [first] = items
     const last = items.at(-1)
     return {
@@ -320,7 +320,7 @@ export function useRowVirtualizer(
         index: item.index,
         gap: i ? item.start - (items[i - 1]?.end ?? item.start) : 0,
       })),
-      before: first ? Math.max(0, first.start - shift) : 0,
+      before: first ? first.start - shift : 0,
       after: Math.max(0, height - (last ? last.end - shift : 0)),
       lastInView: lastDrawn,
     }

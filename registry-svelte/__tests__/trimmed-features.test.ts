@@ -58,11 +58,17 @@ it("finds the groups", () => {
   ])
 })
 
-it.each(SETS)("works with %s", async (_, used) => {
+it.each(
+  SETS.flatMap(([name, used]): [string, object[], boolean][] => [
+    [name, used, false],
+    [`${name}, in a virtual body`, used, true],
+  ]),
+)("works with %s", async (_, used, isVirtual) => {
   current.features = tableFeatures(Object.assign({}, coreFeatures, ...used))
   const warn = vi.spyOn(console, "warn")
   const { container, rerender, getByText } = render(Everything, {
     data: people(2),
+    isVirtual,
   })
   await tick()
   expect(firstCells(container)).toEqual(["Person 00", "Person 01"])
