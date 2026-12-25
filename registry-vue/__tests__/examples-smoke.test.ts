@@ -15,6 +15,8 @@ const FIRST_ROW: Record<string, string> = {
   faceted: "iPhone 15 Pro",
   advanced: "iPhone 15 Pro",
   "advanced-inline": "iPhone 15 Pro",
+  aside: "John Doe",
+  "filter-prompt": "iPhone 15 Pro",
 }
 
 beforeEach(() => void vi.useFakeTimers())

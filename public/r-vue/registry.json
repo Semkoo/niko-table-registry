@@ -255,6 +255,10 @@
         {
           "path": "components/niko-table/filters/TableColumnTitle.vue",
           "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/column-slots.ts",
+          "type": "registry:component"
         }
       ]
     },
@@ -503,6 +507,153 @@
         },
         {
           "path": "components/niko-table/filters/TableColumnFacetedFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "progress"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFilterPrompt.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPrompt.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptInput.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptSetup.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptStatus.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt-models.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-filter-prompt.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "dependencies": [
+        "@mlc-ai/web-llm"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-filter-prompt.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/lib/filter-prompt-web-llm.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt-web-llm.worker.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "type": "registry:block",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/export-csv.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/vue",
+        "reka-ui"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableAside.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideClose.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideDescription.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-data-table-aside.ts",
           "type": "registry:component"
         }
       ]

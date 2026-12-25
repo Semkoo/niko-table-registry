@@ -92,7 +92,7 @@ function toggleChoice(value: string) {
           <template #icon><CalendarIcon class="size-4" /></template>
           <template v-if="text">
             <Separator orientation="vertical" class="mx-0.5 h-4" />
-            {{ text }}
+            <span class="truncate">{{ text }}</span>
           </template>
         </TableFilterButton>
       </slot>

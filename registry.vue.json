@@ -67,7 +67,8 @@
         "core/DataTableErrorBoundary.vue",
         "core/DataTableRoot.vue",
         "filters/TableColumnActions.vue",
-        "filters/TableColumnTitle.vue"
+        "filters/TableColumnTitle.vue",
+        "lib/column-slots.ts"
       ]
     },
     {
@@ -148,6 +149,55 @@
         "components/DataTableColumnFilterTrigger.vue",
         "filters/TableColumnFacetedFilterMenu.vue",
         "filters/TableColumnFacetedFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "files": [
+        "components/DataTableFilterPrompt.vue",
+        "filters/TableFilterPrompt.vue",
+        "filters/TableFilterPromptInput.vue",
+        "filters/TableFilterPromptSetup.vue",
+        "filters/TableFilterPromptStatus.vue",
+        "lib/filter-prompt-models.ts",
+        "lib/filter-prompt.ts",
+        "lib/use-filter-prompt.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "files": [
+        "lib/filter-prompt-web-llm.ts",
+        "lib/filter-prompt-web-llm.worker.ts"
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "files": [
+        "components/DataTableExportButton.vue",
+        "filters/TableExportButton.vue",
+        "lib/export-csv.ts"
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "files": [
+        "components/DataTableAside.vue",
+        "components/DataTableAsideClose.vue",
+        "components/DataTableAsideContent.vue",
+        "components/DataTableAsideDescription.vue",
+        "components/DataTableAsideHeader.vue",
+        "components/DataTableAsideTitle.vue",
+        "components/DataTableAsideTrigger.vue",
+        "lib/use-data-table-aside.ts"
       ]
     },
     {

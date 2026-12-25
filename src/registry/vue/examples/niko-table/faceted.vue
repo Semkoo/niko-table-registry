@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import { SearchX, UserSearch } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
@@ -51,62 +50,29 @@ const categoryOptions = [
   { label: "Books", value: "books" },
 ]
 
-const sortHeader = () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-  ])
-/** The same, with a funnel button that lists the column's values. */
-const filterHeader = (props: { multiple?: boolean }) => () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnSortMenu),
-    h(DataTableColumnFacetedFilterMenu, props),
-  ])
-
 const columns: DataTableColumns<Product> = [
-  { accessorKey: "name", header: sortHeader, meta: { label: "Product Name" } },
+  { accessorKey: "name", meta: { label: "Product Name" } },
   {
     accessorKey: "category",
-    header: filterHeader({ multiple: true }),
     // "augment": your labels, with counts from the rows.
     meta: { options: categoryOptions, mergeStrategy: "augment" },
-    cell: ({ row }) =>
-      categoryOptions.find(({ value }) => value === row.original.category)
-        ?.label,
   },
   // No options: they come from the rows.
-  { accessorKey: "brand", header: filterHeader({}) },
+  { accessorKey: "brand" },
   {
     accessorKey: "price",
-    header: () =>
-      h(DataTableColumnHeader, () => [
-        h(DataTableColumnTitle),
-        h(DataTableColumnSortMenu),
-        h(DataTableColumnSliderFilterMenu),
-      ]),
     meta: { unit: "$", variant: FILTER_VARIANTS.RANGE },
-    cell: ({ row }) =>
-      h("div", { class: "font-medium" }, `$${row.original.price.toFixed(2)}`),
   },
   {
     accessorKey: "stock",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.NUMBER },
   },
   {
     accessorKey: "rating",
-    header: sortHeader,
     meta: { variant: FILTER_VARIANTS.NUMBER },
-    cell: ({ row }) =>
-      h("div", { class: "flex items-center gap-1" }, [
-        h("span", row.original.rating),
-        h("span", { class: "text-warning" }, "★"),
-      ]),
   },
   {
     accessorKey: "inStock",
-    header: filterHeader({}),
     meta: {
       label: "In Stock",
       options: [
@@ -114,24 +80,10 @@ const columns: DataTableColumns<Product> = [
         { label: "Out of Stock", value: "false" },
       ],
     },
-    cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: row.original.inStock ? "default" : "secondary" },
-        () => (row.original.inStock ? "Yes" : "No"),
-      ),
   },
   {
     accessorKey: "releaseDate",
-    header: () =>
-      h(DataTableColumnHeader, () => [
-        h(DataTableColumnTitle),
-        h(DataTableColumnSortMenu),
-        h(DataTableColumnDateFilterMenu),
-      ]),
     meta: { label: "Release Date", variant: FILTER_VARIANTS.DATE_RANGE },
-    cell: ({ row }) =>
-      row.original.releaseDate?.toLocaleDateString("en-US") ?? "No date set",
   },
 ]
 
@@ -306,6 +258,39 @@ const data: Product[] = [
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #header="{ column }">
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+        <DataTableColumnFacetedFilterMenu
+          v-if="['category', 'brand', 'inStock'].includes(column.id)"
+        />
+        <DataTableColumnSliderFilterMenu v-else-if="column.id === 'price'" />
+        <DataTableColumnDateFilterMenu
+          v-else-if="column.id === 'releaseDate'"
+        />
+      </DataTableColumnHeader>
+    </template>
+    <template #category-cell="{ row }">{{
+      categoryOptions.find(({ value }) => value === row.original.category)
+        ?.label
+    }}</template>
+    <template #price-cell="{ row }">
+      <span class="font-medium">${{ row.original.price.toFixed(2) }}</span>
+    </template>
+    <template #rating-cell="{ row }">
+      <span class="flex items-center gap-1">
+        {{ row.original.rating }} <span class="text-warning">★</span>
+      </span>
+    </template>
+    <template #inStock-cell="{ row }">
+      <Badge :variant="row.original.inStock ? 'default' : 'secondary'">
+        {{ row.original.inStock ? "Yes" : "No" }}
+      </Badge>
+    </template>
+    <template #releaseDate-cell="{ row }">{{
+      row.original.releaseDate?.toLocaleDateString("en-US") ?? "No date set"
+    }}</template>
     <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
       <DataTableToolbarSection class="px-0">
         <DataTableSearchFilter placeholder="Search products..." />

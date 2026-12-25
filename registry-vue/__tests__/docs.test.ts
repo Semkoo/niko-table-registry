@@ -19,7 +19,25 @@ const named = (text: string, name: string) =>
 const about = (name: string) =>
   sections.filter(text => named(text, name)).join("\n")
 
+// A `Table*` piece with a `DataTable*` twin is documented there.
+const wrapped = new Set(
+  Object.keys(
+    import.meta.glob(
+      "../../src/registry/vue/niko-table/components/DataTable*.vue",
+    ),
+  ).map(path => path.split("/DataTable").at(-1)),
+)
+const unwrapped = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<Component>(
+      "../../src/registry/vue/niko-table/filters/Table*.vue",
+      { eager: true, import: "default" },
+    ),
+  ).filter(([path]) => !wrapped.has(path.split("/Table").at(-1))),
+)
+
 const components = Object.entries({
+  ...unwrapped,
   ...import.meta.glob<Component>(
     "../../src/registry/vue/niko-table/{components,core,grid}/**/DataTable*.vue",
     { eager: true, import: "default" },
@@ -36,6 +54,22 @@ const components = Object.entries({
 /** Drawn by another piece, not nested by a user. Say by which. */
 const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
+  TableColumnOptionsLabel: "the `*Options` pieces",
+  TableDateCalendar: "the date filters",
+  TableFacetedFilterContent: "DataTableFacetedFilter",
+  TableFieldList:
+    "DataTableSortMenu, DataTableFilterMenu, DataTableInlineFilter",
+  TableFilterButton: "the filters in the toolbar",
+  TableInlineFilterAdd: "DataTableInlineFilter",
+  TableRangeFilter: "TableRuleValue",
+  TableRuleDate: "TableRuleValue",
+  TableRuleField: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleJoin: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleOperator: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleOptions: "TableRuleValue",
+  TableRuleValue: "DataTableFilterMenu, DataTableInlineFilter",
+  TableSliderFilterFields: "the slider filters",
+  TableSortMenuItem: "DataTableSortMenu",
 }
 /** True of every piece, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class"])
@@ -60,7 +94,8 @@ function wordsFor({ props, emits }: (typeof components)[number]["component"]) {
     ...(emits ?? [])
       .filter(name => !name.startsWith("update:"))
       .map(name => `@${hyphenate(name)}`),
-  ].filter(word => !EVERYWHERE.has(word))
+    // `defineModel` adds a `modelModifiers` prop.
+  ].filter(word => !EVERYWHERE.has(word) && !word.endsWith("-modifiers"))
 }
 
 describe("the Vue docs", () => {
@@ -148,6 +183,36 @@ describe("the Vue docs", () => {
     ].map(match => match[1]!)
     const row = sections.join("\n").match(/^\| `variant` .*$/m)![0]
     expect(variants.filter(name => !row.includes(`\`${name}\``))).toEqual([])
+  })
+
+  it("show templates to copy, not render functions", () => {
+    const examples = resolve(docs, "../../../registry/vue/examples/niko-table")
+    const code = [
+      ...sections,
+      ...readdirSync(examples).map(file =>
+        readFileSync(resolve(examples, file), "utf8"),
+      ),
+    ]
+    expect(code.filter(text => /(?<![\w.])h\(/.test(text))).toEqual([])
+  })
+
+  it("name every package and shadcn-vue piece a copy by hand needs", () => {
+    const { items } = JSON.parse(
+      readFileSync(
+        resolve(docs, "../../../../public/r-vue/registry.json"),
+        "utf8",
+      ),
+    ) as {
+      items: { dependencies?: string[]; registryDependencies?: string[] }[]
+    }
+    const needed = items.flatMap(item => [
+      ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
+      ...(item.registryDependencies ?? []).filter(
+        name => !name.startsWith("http"),
+      ),
+    ])
+    const page = readFileSync(resolve(docs, "manual-installation.mdx"), "utf8")
+    expect([...new Set(needed)].filter(name => !named(page, name))).toEqual([])
   })
 
   it("cover the functions a user calls", () => {

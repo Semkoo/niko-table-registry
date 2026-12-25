@@ -31,12 +31,13 @@ Filter by picking from a column's values, with a count beside each. Numbers get 
 
 ## In a column's header
 
-```ts
-header: () =>
-  h(DataTableColumnHeader, () => [
-    h(DataTableColumnTitle),
-    h(DataTableColumnFacetedFilterMenu, { multiple: true }),
-  ])
+```vue
+<template #category-header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnFacetedFilterMenu multiple />
+  </DataTableColumnHeader>
+</template>
 ```
 
 The toolbar and the header show the same filter. Use one or both.

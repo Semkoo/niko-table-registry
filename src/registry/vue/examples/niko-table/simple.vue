@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h } from "vue"
 import { Inbox } from "@lucide/vue"
 import DataTableEmptyDescription from "@/components/niko-table/components/DataTableEmptyDescription.vue"
 import DataTableEmptyIcon from "@/components/niko-table/components/DataTableEmptyIcon.vue"
@@ -23,21 +22,7 @@ type User = {
 const columns: DataTableColumns<User> = [
   { accessorKey: "name", header: "Name" },
   { accessorKey: "email", header: "Email" },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: ({ row }) =>
-      h(
-        "span",
-        {
-          class:
-            row.original.status === "active"
-              ? "text-success"
-              : "text-muted-foreground",
-        },
-        row.original.status,
-      ),
-  },
+  { accessorKey: "status", header: "Status" },
 ]
 
 const data: User[] = [
@@ -54,6 +39,16 @@ const data: User[] = [
 
 <template>
   <DataTableRoot :data="data" :columns="columns">
+    <template #status-cell="{ row }">
+      <span
+        :class="
+          row.original.status === 'active'
+            ? 'text-success'
+            : 'text-muted-foreground'
+        "
+        >{{ row.original.status }}</span
+      >
+    </template>
     <DataTable>
       <DataTableHeader />
       <DataTableBody>

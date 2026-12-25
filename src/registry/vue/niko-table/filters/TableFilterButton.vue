@@ -22,7 +22,7 @@ function clearByKey(event: KeyboardEvent) {
     size="sm"
     :class="
       isActive
-        ? 'h-8 border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10'
+        ? 'h-8 max-w-full border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10'
         : 'h-8 border-dashed'
     "
   >
