@@ -50,7 +50,7 @@ A Vue developer should be able to open niko-table.com, switch to Vue, run one `s
 
 ```
 src/registry/vue/
-  niko-table/{core,components,filters,composables,lib,config}/  + types.ts
+  niko-table/{core,components,filters,lib,config}/  + types.ts
   examples/niko-table/
 src/previews/vue/ui/          stock shadcn-vue components, read-only, for previews and tests
 registry-vue/__tests__/
@@ -102,7 +102,7 @@ Same names, same nesting, same two layers (`components/` reads context, `filters
 - **Feature detection:** adding `<DataTablePagination />` turns pagination on, as in React. It must hold on the first render and in server output, so a paged table never flashes all rows. A feature mounted later (`v-if`) also turns on.
 - **Rendering:** a change to one row's selection must not re-render every row.
 - **shadcn-vue pieces only** for controls. Triggers use Reka's `as-child`.
-- **Table element:** `data-table-ui` ships only if stock shadcn-vue `table` cannot give a single keyboard-focusable scroll box owned by `DataTable`. If it ships, it must not break a user's other tables.
+- **Table element:** `data-table-ui` ships only if stock shadcn-vue `table` cannot give a single keyboard-focusable scroll box owned by `DataTable`. If it ships, it must not break a user's other tables. (Built without it: `DataTable` renders its own scroll box and `<table>`.)
 
 ### Smaller pieces in the mirrored items [call]
 
@@ -117,9 +117,9 @@ The React version is the spec: labels, keyboard use, ARIA, search and filter rul
 
 ## Registry items
 
-Twelve items, same names as React, served from `https://niko-table.com/r-vue/{name}.json`:
+Eleven items, same names as React, served from `https://niko-table.com/r-vue/{name}.json`:
 
-`data-table-ui` (only if needed, see above), `data-table-core`, `data-table`, `data-table-pagination`, `data-table-search-filter`, `data-table-view-menu`, `data-table-faceted-filter`, `data-table-clear-filter`, `data-table-selection-bar`, `data-table-column-sort`, `data-table-column-hide`, `data-table-column-faceted-filter`.
+`data-table-core`, `data-table`, `data-table-pagination`, `data-table-search-filter`, `data-table-view-menu`, `data-table-faceted-filter`, `data-table-clear-filter`, `data-table-selection-bar`, `data-table-column-sort`, `data-table-column-hide`, `data-table-column-faceted-filter`.
 
 - `data-table-core` ships only what this release uses.
 - Users set `"@niko-table": "https://niko-table.com/r-vue/{name}.json"` in `components.json`, then run `npx shadcn-vue@latest add @niko-table/data-table`.

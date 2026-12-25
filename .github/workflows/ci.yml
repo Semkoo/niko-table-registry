@@ -59,8 +59,8 @@ jobs:
       - name: Committed registry output matches a fresh build
         # pnpm build ran registry:build; fail if public/r or a variant build drifted.
         run: |
-          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk
-          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk)"
+          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue
+          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue)"
 
       - name: Playwright version
         id: playwright
@@ -92,6 +92,11 @@ jobs:
         # menu, a faceted filter, the price slider and a row checkbox, on
         # every base; known issues are listed in scripts/test-a11y.mjs.
         run: pnpm test:a11y
+
+      - name: Vue pages work by mouse, keyboard and at phone width
+        # Every page with a Vue preview, at 1280px and 390px, with the same
+        # ARIA checks; and React pages load no Vue code (~20 s).
+        run: pnpm test:previews:vue
 
       - name: The live benchmark finishes on every base
         # Niko Grid on each base and Niko Table on Base UI, at 390px: every

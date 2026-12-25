@@ -9,9 +9,9 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 ## Commands
 
 - `pnpm dev` — Start dev server (http://localhost:4321)
-- `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
+- `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `vue-tsc -p tsconfig.vue.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
 - `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree, and `scripts/build-artifact-skill.mjs` writes the components the `niko-table-artifacts` skill ships
-- `pnpm test` — Vitest (projects `base`, `radix`, `aria`, `ui-sdk`)
+- `pnpm test` — Vitest (projects `base`, `radix`, `aria`, `ui-sdk`, `vue`)
 - `pnpm lint` — ESLint with auto-fix
 - `pnpm format` — Prettier formatting
 
@@ -50,6 +50,20 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - **shadcn imports**: Niko Table's Base UI source is plain Base UI shadcn code. Import every shadcn component from `@/components/ui/<name>`, never an adapters path. Triggers take `render`, never `asChild`. Write at the call site what a base needs: every `CommandInput` gets an `aria-label` (its placeholder), and every `CommandItem` ends with `<span data-slot="command-shortcut" hidden />`. A source file imports only `@/components/ui/*` and files the install ships, so it works copied as is.
 - **One source tree per base (shadcn's `registry/bases/` layout)**: every base has its own hand-kept copy of every file in `src/registry/bases/<base>/{niko-table,blocks,examples}/` (`base` for Base UI, the default; `radix`, `aria`, `ui-sdk`), importing the same paths a user's project has (`@/components/niko-table/*`, `@/components/ui/*`, `@/lib/utils`). Radix's is written for Radix (triggers take `asChild`, `checked="indeterminate"`, `collisionPadding={5}` on popover and dropdown content). React Aria's is written for React Aria (`onPress`, `isSelected`, `placement`, `TooltipTrigger` around its trigger) and imports only `@/components/ui/*`; `registry-aria/` holds its tests (`registry-base/` holds Base UI's). UI SDK's is written for UI SDK (Base UI-shaped, plus: menu items take `onSelect` so Enter runs them too, `checked="indeterminate"`, `Command` `query`/`onQueryChange`, ISO-string `Calendar` `value`/`onValueChange`, `container` on popovers and the row context menu, `delay` on each table tooltip) and imports only `@/components/ui/*`. Apply every change to every tree, adjusting only what must differ for that base; add or remove a file in every tree. Each base's registry (`public/r` for Base UI, `public/r-<base>`), live previews and docs code read its tree; `tsc -p tsconfig.<base>.json` type-checks it against `src/previews/<base>/ui` in `pnpm build`. Inline docs code snippets (not files) get Radix's and UI SDK's code from `scripts/rewrite-for-base.mjs` (UI SDK: only `indeterminate` is folded into `checked`; a snippet in a shape UI SDK writes differently, `hasUiSdkVersion`, shows UI SDK readers the same note as React Aria's); React Aria has no snippet code: a snippet that uses a shadcn component or a row-menu piece, with or without its import line (`usesAriaShapedUi` in `scripts/code-by-base.mjs`), shows React Aria readers a note pointing at the example's Code tab instead (`scripts/remark-base-code.mjs`); a snippet that uses only Niko Table components shows on every base, so keep such snippets to props every base shares. Guarded by `src/registry/__tests__/ui-imports-guard.test.ts` (same file list in every tree, each tree's imports, Radix triggers).
 - **What users import**: their own `@/components/ui/<name>`, on every base. No install has an `adapters/` folder.
+
+## Vue (Experimental)
+
+`src/registry/vue/` holds a Vue 3 version of the core table for shadcn-vue: `niko-table/`, `examples/niko-table/`, tests in `registry-vue/__tests__/`, items in `registry.vue.json`, output in `public/r-vue`, docs in `src/content/docs/vue/`.
+
+- **Outside the four-tree rule.** A React change does not need a Vue one, with one exception: the framework-free `lib/` files that `registry-vue/__tests__/shared-logic.test.ts` compares. Copy a change to one of those into the Vue tree.
+- **Written as Vue.** `<script setup lang="ts">`, one component per file, slots for UI, `v-model` for state. Composables live in `lib/`, because the shadcn-vue CLI takes a `composables/` folder for the app's own.
+- **A piece that needs a feature** declares `defineOptions({ tableFeatures: { … } })`, on the `DataTable*` wrapper and the `Table*` piece, and the `Table*` piece calls `useTableFeature()`.
+- **Listeners the component must know about** are `on…` props, used as `@…` in templates. An optional boolean prop needs `withDefaults(…, { x: undefined })`, since Vue turns a missing one into `false`.
+- **Call column methods on the column** (`column.setFilterValue(…)`): TanStack v9 methods lose `this` when destructured.
+- **`registry.vue.json` lists files only.** `scripts/build-vue-registry.mjs` works out the dependencies.
+- `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
+- **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
+- A new Vue page goes in `src/data/sidebar.ts` and, when React has the same page, in `src/data/frameworks.ts`.
 
 ## Design Rules
 
