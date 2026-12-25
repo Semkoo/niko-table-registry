@@ -60,7 +60,21 @@ const INTERNAL: Record<string, string> = {
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",
   TableColumnOptionsLabel: "the `*Options` pieces",
+  TableDateCalendar: "the date filters",
   TableFacetedFilterContent: "DataTableFacetedFilter",
+  TableFieldList:
+    "DataTableSortMenu, DataTableFilterMenu, DataTableInlineFilter",
+  TableFilterButton: "the filters in the toolbar",
+  TableInlineFilterAdd: "DataTableInlineFilter",
+  TableRangeFilter: "TableRuleValue",
+  TableRuleDate: "TableRuleValue",
+  TableRuleField: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleJoin: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleOperator: "DataTableFilterMenu, DataTableInlineFilter",
+  TableRuleOptions: "TableRuleValue",
+  TableRuleValue: "DataTableFilterMenu, DataTableInlineFilter",
+  TableSliderFilterFields: "the slider filters",
+  TableSortMenuItem: "DataTableSortMenu",
 }
 /** True of every piece, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class"])
@@ -85,7 +99,8 @@ function wordsFor({ props, emits }: (typeof components)[number]["component"]) {
     ...(emits ?? [])
       .filter(name => !name.startsWith("update:"))
       .map(name => `@${hyphenate(name)}`),
-  ].filter(word => !EVERYWHERE.has(word))
+    // `defineModel` adds a `modelModifiers` prop.
+  ].filter(word => !EVERYWHERE.has(word) && !word.endsWith("-modifiers"))
 }
 
 describe("the Vue docs", () => {

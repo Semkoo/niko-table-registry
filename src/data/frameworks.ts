@@ -14,6 +14,8 @@ export const vuePages: Record<string, string> = {
   "/examples/search-table": "/vue/examples/search-table",
   "/examples/row-selection-table": "/vue/examples/row-selection-table",
   "/examples/faceted-filter-table": "/vue/examples/faceted-filter-table",
+  "/examples/advanced-table": "/vue/examples/advanced-table",
+  "/examples/advanced-inline-table": "/vue/examples/advanced-inline-table",
   "/examples/row-expansion-table": "/vue/examples/row-expansion-table",
   "/examples/tree-table": "/vue/examples/tree-table",
   "/examples/grouping-table": "/vue/examples/grouping-table",

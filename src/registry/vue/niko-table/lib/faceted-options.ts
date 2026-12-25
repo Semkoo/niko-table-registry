@@ -10,9 +10,13 @@ import { buildFacetedOptions } from "./build-faceted-options"
 export function facetedOptions<TData extends RowData>(
   table: DataTableInstance<TData>,
   columnId: string,
-  props: FacetedOptionsProps,
+  props: FacetedOptionsProps & {
+    /** For a column without its own `meta.mergeStrategy`. */
+    mergeStrategy?: "preserve" | "augment" | "replace"
+  },
 ): Option[] {
   const meta = table.getColumn(columnId)?.columnDef.meta
+  const mergeStrategy = meta?.mergeStrategy ?? props.mergeStrategy
   const build = (staticOptions?: Option[], showCounts?: boolean) =>
     buildFacetedOptions(
       table,
@@ -36,8 +40,8 @@ export function facetedOptions<TData extends RowData>(
 
   if (props.options) return build(props.options)
   if (meta?.autoOptions === false) return meta.options ?? []
-  if (!meta?.options?.length || meta.mergeStrategy === "replace") return build()
-  if (meta.mergeStrategy === "augment") {
+  if (!meta?.options?.length || mergeStrategy === "replace") return build()
+  if (mergeStrategy === "augment") {
     return build(meta.options.map(option => ({ ...option, count: undefined })))
   }
   // "preserve": your options as they are, without the ones no row has.

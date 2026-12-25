@@ -23,6 +23,8 @@ const FIRST_ROW: Record<string, string> = {
   "column-resize": "ORD-001",
   "column-resize-autofit": "Fountain Valley Hornets",
   "column-resize-persisted": "ORD-001",
+  advanced: "iPhone 15 Pro",
+  "advanced-inline": "iPhone 15 Pro",
   aside: "John Doe",
   "filter-prompt": "iPhone 15 Pro",
 }

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-date-filter",
+  "type": "registry:block",
+  "title": "Data Table Column Date Filter",
+  "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "https://niko-table.com/r-vue/data-table-date-filter.json",
+    "button",
+    "dropdown-menu",
+    "popover"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnDateFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A button in the header that opens a calendar to filter the column. */\nimport TableColumnDateFilterMenu from \"../filters/TableColumnDateFilterMenu.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport type { DateFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(defineProps<DateFilterProps>(), { multiple: true })\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnDateFilterMenu v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnDateFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A calendar to filter the column, for `DataTableColumnActions`. */\nimport TableColumnDateFilterOptions from \"../filters/TableColumnDateFilterOptions.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport type { DateFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<DateFilterProps & { withSeparator?: boolean }>(),\n  { multiple: true, withSeparator: true },\n)\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnDateFilterOptions v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnDateFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A button in a column's header that opens a calendar to filter it. */\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { CalendarIcon, CalendarX2 } from \"@lucide/vue\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\nimport type { DataTableColumn, DateFilterProps } from \"../types\"\nimport TableColumnDateFilterOptions from \"./TableColumnDateFilterOptions.vue\"\nimport TableColumnFilterTrigger from \"./TableColumnFilterTrigger.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<DateFilterProps & { column: DataTableColumn<TData, TValue> }>(),\n  { multiple: true },\n)\n</script>\n\n<template>\n  <Popover>\n    <PopoverTrigger as-child>\n      <TableColumnFilterTrigger :column=\"column\">\n        <component\n          :is=\"column.getIsFiltered() ? CalendarX2 : CalendarIcon\"\n          class=\"size-3.5\"\n        />\n        <span class=\"sr-only\">Filter by date</span>\n      </TableColumnFilterTrigger>\n    </PopoverTrigger>\n    <PopoverContent align=\"end\" class=\"w-auto p-0\">\n      <TableColumnDateFilterOptions v-bind=\"props\" :with-separator=\"false\" />\n    </PopoverContent>\n  </Popover>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnDateFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A calendar to filter a column of dates, for the column actions menu. */\nimport { computed } from \"vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenuGroup,\n  DropdownMenuSeparator,\n} from \"@/components/ui/dropdown-menu\"\nimport { columnTitle } from \"../lib/column-title\"\nimport { toDate } from \"../lib/date-filter\"\nimport { rangeFilterValue } from \"../lib/filter-functions\"\nimport { useTableFeature } from \"../lib/use-table-feature\"\nimport type { DataTableColumn, DateFilterProps } from \"../types\"\nimport TableColumnOptionsLabel from \"./TableColumnOptionsLabel.vue\"\nimport TableDateCalendar from \"./TableDateCalendar.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<\n    DateFilterProps & {\n      column: DataTableColumn<TData, TValue>\n      withSeparator?: boolean\n    }\n  >(),\n  { multiple: true, withSeparator: true },\n)\n\nuseTableFeature()\n\nconst title = computed(() =>\n  columnTitle(props.column, props.column.id, props.title),\n)\nconst dates = computed(() => {\n  const value = rangeFilterValue(props.column.getFilterValue())\n  return (Array.isArray(value) ? value : [value])\n    .slice(0, props.multiple ? 2 : 1)\n    .map(toDate)\n})\nconst setFilter = (days: number[]) =>\n  props.column.setFilterValue(days.length > 0 ? days : undefined)\n</script>\n\n<template>\n  <DropdownMenuSeparator v-if=\"withSeparator\" />\n  <DropdownMenuGroup>\n    <TableColumnOptionsLabel>\n      <span>{{ multiple ? \"Date Range Filter\" : \"Date Filter\" }}</span>\n      <template #help>\n        {{ multiple ? \"Select a date range\" : \"Select a date\" }} to filter -\n        {{ title }}\n      </template>\n    </TableColumnOptionsLabel>\n    <!-- The calendar handles its own keys. Escape still closes the menu. -->\n    <div @keydown=\"$event.key === 'Escape' || $event.stopPropagation()\">\n      <TableDateCalendar\n        :dates=\"dates\"\n        :range=\"multiple\"\n        :label=\"title\"\n        @select=\"setFilter\"\n      />\n      <div class=\"px-2 pb-2\">\n        <Button\n          :aria-label=\"`Clear ${title} filter`\"\n          variant=\"outline\"\n          size=\"sm\"\n          class=\"w-full\"\n          @click=\"setFilter([])\"\n        >\n          Clear\n        </Button>\n      </div>\n    </div>\n  </DropdownMenuGroup>\n</template>\n"
+    }
+  ]
+}

@@ -7,9 +7,10 @@
  * - the table shows rows in the server's HTML, and becomes interactive;
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
- * - search, sort, paging, a filter, row selection, the CSV file, a side panel
- *   and the AI prompt (with a fake model) do what they say, and so do open
- *   rows, groups, row menus, editing, loading more and column widths;
+ * - search, sort, paging, filters, row selection, the CSV file, a side panel and
+ *   the AI prompt (with a fake model) do what they say, and so do open rows,
+ *   groups, row menus, editing, loading more and column widths;
+ * - rows of the sort and filter menus move by mouse, touch and keyboard;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -54,7 +55,6 @@ const FEATURES = {
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection", "export"],
-  faceted: ["paging", "sort", "search", "facet"],
   "row-expansion": ["sort", "search", "expand"],
   "tree-table": ["sort", "search", "tree"],
   grouping: ["search", "group"],
@@ -63,6 +63,9 @@ const FEATURES = {
   "infinite-scroll-table": ["search", "load-more"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
+  faceted: ["paging", "sort", "search", "facet", "slider", "date"],
+  advanced: ["paging", "sort", "search", "slider", "sort-menu", "filter-menu"],
+  "advanced-inline": ["paging", "sort", "search", "slider", "inline"],
   aside: ["paging", "sort", "search", "aside"],
   "filter-prompt": ["prompt", "paging", "sort", "search"],
 }
@@ -145,7 +148,26 @@ async function checkAria(page, name) {
       ? "menu"
       : popup.matches("[role=listbox]")
         ? "listbox"
-        : "combobox"
+        : popup.querySelector("[role=listbox]")
+          ? "combobox"
+          : "dialog"
+    // No list: a calendar, a slider or a form. `checkPattern` knows modal
+    // dialogs only, so look for controls without a name.
+    if (pattern === "dialog") {
+      const unnamed = [
+        ...popup.querySelectorAll("button, input, [role=slider]"),
+      ]
+        .filter(el => el.checkVisibility() && !el.closest("[aria-hidden=true]"))
+        .filter(
+          el =>
+            !el.getAttribute("aria-label") &&
+            (el.matches("input, [role=combobox], [role=slider]") ||
+              !el.textContent.trim()),
+        )
+      return unnamed.length
+        ? `dialog: no name on ${unnamed.map(el => el.outerHTML.slice(0, 120))}`
+        : undefined
+    }
     try {
       await window.__a11y.checkPattern(popup, pattern)
     } catch (error) {
@@ -204,7 +226,10 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("sort")) {
-    const button = root.getByRole("button", { name: /^sort/i }).first()
+    const button = root
+      .locator("thead")
+      .getByRole("button", { name: /^sort/i })
+      .first()
     const cell = await button.evaluate(el => el.closest("th").cellIndex)
     const shown = async () =>
       rows.evaluateAll(
@@ -429,6 +454,239 @@ async function exerciseResize(page, root) {
   await saved.getByText("1 saved").waitFor({ state: "detached", timeout: WAIT })
 }
 
+/** Order of the rows of a sort or filter menu, by the text of their first button. */
+const orderOf = list =>
+  list
+    .getByRole("listitem")
+    .evaluateAll(items =>
+      items.map(
+        item => item.querySelector("button[aria-haspopup=dialog]").textContent,
+      ),
+    )
+
+/** The first row of the menu goes to the second place, in every way there is. */
+async function exerciseDrag(page, list) {
+  const handles = list.getByRole("button", { name: /^Reorder/ })
+  const centre = async i => {
+    const box = await handles.nth(i).boundingBox()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  const touch = await page.context().newCDPSession(page)
+  const finger = (type, point) =>
+    touch.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: point ? [point] : [],
+    })
+  const steps = async move => {
+    const [from, to] = [await centre(0), await centre(1)]
+    for (let i = 1; i <= 10; i++) {
+      await move({
+        x: from.x,
+        y: from.y + ((to.y - from.y + 6) * i) / 10,
+      })
+      await page.waitForTimeout(30)
+    }
+  }
+  /** Until the page shows it: a key pressed before that does nothing. */
+  const isDragging = on =>
+    page
+      .locator("[data-dnd-dragging]")
+      .first()
+      .waitFor({ state: on ? "attached" : "detached", timeout: WAIT })
+  const byKeys = async (arrow, end) => {
+    const top = await page.evaluate(() => scrollY)
+    await page.keyboard.press("Space")
+    await isDragging(true)
+    assert.equal(await page.evaluate(() => scrollY), top, "the page jumped")
+    await page.keyboard.press(arrow)
+    await page.waitForTimeout(300)
+    assert.equal(await page.evaluate(() => scrollY), top, "the page jumped")
+    await page.keyboard.press(end)
+    await isDragging(false)
+  }
+  const drags = {
+    async mouse() {
+      const { x, y } = await centre(0)
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await steps(point => page.mouse.move(point.x, point.y))
+      await page.mouse.up()
+    },
+    async touch() {
+      await finger("touchStart", await centre(0))
+      // A finger has to rest first, or it scrolls.
+      await page.waitForTimeout(400)
+      await steps(point => finger("touchMove", point))
+      await finger("touchEnd")
+    },
+    async keyboard() {
+      await handles.first().focus()
+      await byKeys("ArrowDown", "Space")
+    },
+  }
+  for (const [how, drag] of Object.entries(drags)) {
+    const [first, second, ...rest] = await orderOf(list)
+    await drag()
+    await isDragging(false)
+    await page.waitForTimeout(100)
+    assert.deepEqual(await orderOf(list), [second, first, ...rest], how)
+  }
+  // The keyboard drag keeps focus on its handle, now in the second row.
+  assert.ok(
+    await handles.nth(1).evaluate(el => el === document.activeElement),
+    "focus after a keyboard drag",
+  )
+  const before = await orderOf(list)
+  await byKeys("ArrowUp", "Escape")
+  assert.deepEqual(await orderOf(list), before, "Escape puts the row back")
+}
+
+/** Type a number with a decimal, key by key, as a person does. */
+async function typeNumber(field, text) {
+  await field.click({ clickCount: 3 })
+  // Slowly: a rewrite of the field between two keys has to show.
+  await field.pressSequentially(text, { delay: 60 })
+  assert.equal(await field.inputValue(), text)
+}
+
+/** The sort and filter menus, the slider, the calendar and the inline filter. */
+async function exerciseFilters(page, root, features) {
+  const body = () => root.locator("tbody").innerText()
+  /** Closed, and focus back on its button, before the next key. */
+  const close = async () => {
+    await page.keyboard.press("Escape")
+    await page.getByRole("dialog").waitFor({ state: "detached", timeout: WAIT })
+  }
+  const isChanged = async (before, what) => {
+    for (let i = 0; i < 50; i++) {
+      if ((await body()) !== before) return
+      await page.waitForTimeout(100)
+    }
+    assert.fail(`${what} changed no rows`)
+  }
+
+  if (features.includes("slider")) {
+    const all = await body()
+    const toolbar = root.getByRole("button", { name: "Price", exact: true })
+    await (
+      features.includes("date")
+        ? toolbar
+        : root.getByRole("button", { name: "Filter by range" })
+    ).click()
+    const popup = page.getByRole("dialog")
+    const min = popup.getByLabel("Price minimum value")
+    await typeNumber(min, "499.5")
+    await isChanged(all, "the slider's field")
+    const [low] = await popup.getByRole("slider").all()
+    await low.press("ArrowRight")
+    assert.notEqual(await min.inputValue(), "499.5")
+    await popup.getByRole("button", { name: "Clear Price filter" }).click()
+    await close()
+    assert.equal(await body(), all)
+  }
+
+  if (features.includes("date")) {
+    const all = await body()
+    await root
+      .getByRole("button", { name: "Release Date", exact: true })
+      .click()
+    const calendar = page.getByRole("group", { name: "Release Date" })
+    await calendar.getByRole("combobox", { name: "Year" }).click()
+    await page.getByRole("option", { name: "2020" }).click()
+    await calendar
+      .getByRole("button", { name: /10.*2020/ })
+      .first()
+      .click()
+    await isChanged(all, "a day")
+    await calendar
+      .getByRole("button", { name: /20.*2020/ })
+      .first()
+      .click()
+    await root.getByText(/10, 2020 - .* 20, 2020/).waitFor({ timeout: WAIT })
+    await page.getByRole("button", { name: "No date set" }).click()
+    await root
+      .locator("tbody")
+      .getByText("No date set")
+      .waitFor({ timeout: WAIT })
+    await close()
+    await root
+      .getByRole("button", { name: "Clear Release Date filter", exact: true })
+      .click()
+    assert.equal(await body(), all)
+  }
+
+  if (features.includes("sort-menu")) {
+    const before = await body()
+    await page.keyboard.press("s")
+    const add = page.getByRole("button", { name: "Add sort" })
+    await add.click()
+    await add.click()
+    await add.click()
+    const list = page
+      .getByRole("list")
+      .filter({ has: page.getByRole("button", { name: /^Reorder/ }) })
+    await exerciseDrag(page, list)
+    await isChanged(before, "the sort menu")
+    await page.getByRole("button", { name: "Reset sorting" }).click()
+    await close()
+  }
+
+  if (features.includes("filter-menu")) {
+    const all = await body()
+    await page.keyboard.press("f")
+    const add = page.getByRole("button", { name: "Add filter" })
+    for (const field of ["Price", "Brand", "Release Date"]) {
+      await add.click()
+      await page
+        .getByRole("button", { name: "Product Name", exact: true })
+        .last()
+        .click()
+      const option = page.getByRole("option", { name: field })
+      await option.click()
+      await option.waitFor({ state: "detached", timeout: WAIT })
+    }
+    await typeNumber(page.getByLabel("Price filter value"), "499.5")
+    await page.getByLabel("Price filter value").fill("499")
+    await page.getByRole("button", { name: "Brand filter value" }).click()
+    await page.getByRole("option").first().click()
+    await isChanged(all, "the filter menu")
+    const list = page
+      .getByRole("list")
+      .filter({ has: page.getByRole("button", { name: /^Reorder/ }) })
+    await exerciseDrag(page, list)
+    await page.getByRole("button", { name: "Reset filters" }).click()
+    await close()
+    assert.equal(await body(), all)
+  }
+
+  if (features.includes("inline")) {
+    const all = await body()
+    for (const [field, value] of [
+      ["Price", "499"],
+      ["Brand", null],
+    ]) {
+      await page
+        .getByRole("dialog")
+        .waitFor({ state: "detached", timeout: WAIT })
+      await page.keyboard.press("f")
+      await page.getByRole("option", { name: field }).click()
+      if (value) {
+        await typeNumber(page.getByRole("spinbutton", { name: field }), "499.5")
+        await typeNumber(page.getByRole("spinbutton", { name: field }), value)
+        await page.keyboard.press("Enter")
+      } else {
+        await page.getByRole("option").first().click()
+      }
+      await root
+        .getByRole("button", { name: `Remove ${field} filter` })
+        .waitFor({ timeout: WAIT })
+    }
+    await isChanged(all, "the inline filter")
+    await root.getByRole("button", { name: "Clear all filters" }).click()
+    assert.equal(await body(), all)
+  }
+}
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -489,6 +747,7 @@ async function visit(browser, url, path, viewport, script) {
     const popups = await exercisePopups(page, stage, script)
     const demo = await root.getAttribute("data-vue-preview")
     await exerciseFeatures(page, stage, FEATURES[demo], script)
+    await exerciseFilters(page, stage, FEATURES[demo])
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])
