@@ -175,7 +175,13 @@ Every feature, for a table of your own. `DataTableRoot` passes it for you:
 import { createTable } from "@tanstack/svelte-table"
 import { features } from "#lib/components/niko-table/lib/data-table-features.js"
 
-const table = createTable({ features, columns, data })
+const table = createTable({
+  features,
+  columns,
+  get data() {
+    return data
+  },
+})
 ```
 
 `DataTableFeatures` is its type. The `DataTable*` types already have it in them.

@@ -357,7 +357,13 @@ Build a simple table first. Add features later.
 
 ## Add search, sorting and pages
 
-Nest the pieces you installed. Each one turns its own feature on:
+Install the pieces:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json" />
+
+It says that some files already exist, such as `data-table-core`: the first step added them. If you have not changed them, answer "Yes, overwrite everything".
+
+Then nest them. Each one turns its own feature on:
 
 ```svelte title="UsersTable.svelte"
 <script lang="ts">

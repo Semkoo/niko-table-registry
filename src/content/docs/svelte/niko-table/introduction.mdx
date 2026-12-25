@@ -245,21 +245,21 @@ See the [Components](/svelte/niko-table/overview/components) page for each one.
 
 ### Props
 
-| Prop                 | What it does                                                 | Type                                   |
-| -------------------- | ------------------------------------------------------------ | -------------------------------------- |
-| `data`               | The rows.                                                    | `TData[]`                              |
-| `columns`            | The column definitions.                                      | `DataTableColumns<TData>`              |
-| `table`              | A table you made yourself, in place of `data` and `columns`. | `DataTableInstance<TData>`             |
-| `config`             | Turns features on or off. See [below](#config).              | `DataTableConfig`                      |
-| `initialState`       | Where sorting, filters, pages and so on start.               | `DataTableInitialState`                |
-| `isLoading`          | Shows the loading state.                                     | `boolean`                              |
-| `getRowId`           | A row's id. Left out: the row's `id`, else its place.        | `(row, index, parent) => string`       |
-| `getSubRows`         | The rows inside a row, for a tree.                           | `(row, index) => TData[] \| undefined` |
-| `getRowCanExpand`    | Which rows can open.                                         | `(row) => boolean`                     |
-| `enableRowSelection` | Which rows people can select.                                | `boolean \| (row) => boolean`          |
-| `globalFilterFn`     | Your own search function.                                    | `DataTableFilterFn`                    |
-| `options`            | Any other TanStack Table option, such as `meta`.             | `TableOptions`                         |
-| `class`              | More CSS classes.                                            | `string`                               |
+| Prop                 | What it does                                                                                                      | Type                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `data`               | The rows.                                                                                                         | `TData[]`                              |
+| `columns`            | The column definitions.                                                                                           | `DataTableColumns<TData>`              |
+| `table`              | A table you made yourself, in place of `data` and `columns`.                                                      | `DataTableInstance<TData>`             |
+| `config`             | Turns features on or off. See [below](#config).                                                                   | `DataTableConfig`                      |
+| `initialState`       | Where sorting, filters, pages and so on start.                                                                    | `DataTableInitialState`                |
+| `isLoading`          | Shows the loading state.                                                                                          | `boolean`                              |
+| `getRowId`           | A row's id. Left out: the row's `id`, else its place.                                                             | `(row, index, parent) => string`       |
+| `getSubRows`         | The rows inside a row, for a tree. Set `config={{ enableExpanding: true }}` too.                                  | `(row, index) => TData[] \| undefined` |
+| `getRowCanExpand`    | Which rows can open.                                                                                              | `(row) => boolean`                     |
+| `enableRowSelection` | Which rows people can select. `true` alone does not turn selection on: see `enableRowSelection` [below](#config). | `boolean \| (row) => boolean`          |
+| `globalFilterFn`     | Your own search function.                                                                                         | `DataTableFilterFn`                    |
+| `options`            | Any other TanStack Table option, such as `meta`.                                                                  | `TableOptions`                         |
+| `class`              | More CSS classes.                                                                                                 | `string`                               |
 
 Bind a part of the state, to read it or set it yourself:
 
@@ -347,7 +347,7 @@ Bind a part of the state to hold it yourself. Leave it out, and the table keeps 
 </DataTableRoot>
 ```
 
-A `bind:` alone does not turn a feature on. Nest its piece, or set it in `config`.
+A bound `pagination` does not turn pages on by itself. Nest `DataTablePagination`, or set `config={{ enablePagination: true }}`.
 
 ## Server-Side Data
 
@@ -385,10 +385,7 @@ When your server makes the pages, say so in `config`, and fetch when the state c
       <DataTableEmptyBody>No users found</DataTableEmptyBody>
     </DataTableBody>
   </DataTable>
-  <DataTablePagination
-    totalCount={query.data?.total}
-    isFetching={query.isFetching}
-  />
+  <DataTablePagination totalCount={query.data?.total} />
 </DataTableRoot>
 ```
 

@@ -58,20 +58,20 @@ Gives every piece inside it the table. Always put your table in one.
 
 #### Props
 
-| Prop                 | What it does                                                                                        | Type                                                                  | Default                          |
-| -------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------- |
-| `data`               | The rows. See [Change your data](/svelte#change-your-data).                                         | `TData[]`                                                             | -                                |
-| `columns`            | TanStack column definitions.                                                                        | `DataTableColumns<TData>`                                             | -                                |
-| `table`              | A table you made yourself, in place of `data` and `columns`. See [your own table](#your-own-table). | `DataTableInstance<TData>`                                            | -                                |
-| `isLoading`          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                   | `boolean`                                                             | `false`                          |
-| `getRowId`           | A row's id.                                                                                         | `(row: TData, index: number, parent?: DataTableRow<TData>) => string` | The row's `id`, else its place   |
-| `getSubRows`         | The rows inside a row. Makes a tree.                                                                | `(row: TData, index: number) => TData[] \| undefined`                 | -                                |
-| `getRowCanExpand`    | Which rows can open.                                                                                | `(row: DataTableRow<TData>) => boolean`                               | Every row with something to show |
-| `enableRowSelection` | `false` turns selection off. A function decides per row.                                            | `boolean \| (row: DataTableRow<TData>) => boolean`                    | -                                |
-| `initialState`       | Where sorting, filters, pages and so on start.                                                      | `DataTableInitialState`                                               | -                                |
-| `config`             | Turns features on or off, or leaves work to your server. See [below](#config-object).               | `DataTableConfig`                                                     | `{}`                             |
-| `globalFilterFn`     | Your own search function.                                                                           | `DataTableFilterFn`                                                   | Looks in every column            |
-| `options`            | Any other TanStack Table option.                                                                    | `Partial<TableOptions>`                                               | -                                |
+| Prop                 | What it does                                                                                                                                                                                                     | Type                                                                  | Default                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| `data`               | The rows. See [Change your data](/svelte#change-your-data).                                                                                                                                                      | `TData[]`                                                             | -                                |
+| `columns`            | TanStack column definitions.                                                                                                                                                                                     | `DataTableColumns<TData>`                                             | -                                |
+| `table`              | A table you made yourself, in place of `data` and `columns`. See [your own table](#your-own-table).                                                                                                              | `DataTableInstance<TData>`                                            | -                                |
+| `isLoading`          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                                                                                                                | `boolean`                                                             | `false`                          |
+| `getRowId`           | A row's id.                                                                                                                                                                                                      | `(row: TData, index: number, parent?: DataTableRow<TData>) => string` | The row's `id`, else its place   |
+| `getSubRows`         | The rows inside a row, for a tree. To open them, set `config={{ enableExpanding: true }}` too.                                                                                                                   | `(row: TData, index: number) => TData[] \| undefined`                 | -                                |
+| `getRowCanExpand`    | Which rows can open.                                                                                                                                                                                             | `(row: DataTableRow<TData>) => boolean`                               | Every row with something to show |
+| `enableRowSelection` | Which rows people can select: `false` for none, or a function per row, which also turns selection on. `true` alone does not: nest `DataTableSelectionBar`, give a column the id `select`, or set it in `config`. | `boolean \| (row: DataTableRow<TData>) => boolean`                    | -                                |
+| `initialState`       | Where sorting, filters, pages and so on start.                                                                                                                                                                   | `DataTableInitialState`                                               | -                                |
+| `config`             | Turns features on or off, or leaves work to your server. See [below](#config-object).                                                                                                                            | `DataTableConfig`                                                     | `{}`                             |
+| `globalFilterFn`     | Your own search function.                                                                                                                                                                                        | `DataTableFilterFn`                                                   | Looks in every column            |
+| `options`            | Any other TanStack Table option.                                                                                                                                                                                 | `Partial<TableOptions>`                                               | -                                |
 
 In `getRowCanExpand` and `enableRowSelection`, `row` is TanStack's row: your data is `row.original`. `config` and the other props win over `options`.
 
@@ -124,7 +124,7 @@ let rowSelection = $state<RowSelectionState>({})
 
 **To clear a bound part,** give it an empty value, such as `[]`, `{}` or `""`. `undefined` right after the table itself changed it does nothing.
 
-**Your own controls.** A `bind:` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `config={{ enableFilters: true }}`.
+**Your own controls.** A bound page does nothing until pages are on. With your own page buttons in place of `DataTablePagination`, set `config={{ enablePagination: true }}`. A bound sort or search works by itself.
 
 **Callbacks.** Each gets the new value, never an updater function:
 
@@ -195,7 +195,7 @@ Tell the root what the server does, and fetch when the state changes:
   bind:pagination
   data={page?.rows ?? []}
   {columns}
-  {isLoading}
+  isLoading={isLoading && !page}
   config={{ manualPagination: true, pageCount: page?.pageCount }}
 >
   <DataTable>
@@ -206,7 +206,7 @@ Tell the root what the server does, and fetch when the state changes:
 </DataTableRoot>
 ```
 
-`manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states).
+The grey rows show for the first page only. After that, the old page stays until the new one is here, and so does the keyboard focus on the page button. `manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states).
 
 ### Your own table
 
@@ -224,6 +224,7 @@ Made a table with TanStack's `createTable`? Give it to the root as `table`, and 
     get data() {
       return users
     },
+    defaultColumn: { filterFn: "extended" },
   })
 </script>
 
@@ -236,7 +237,9 @@ Made a table with TanStack's `createTable`? Give it to the root as `table`, and 
 ```
 
 - **`get data()`** makes the table follow your rows. A plain `data: users` keeps the first ones.
-- **Set everything on your table.** TanStack's own defaults apply to it. The root's `config`, `initialState` and `bind:` do nothing here.
+- **It shows 10 rows a page,** TanStack's own default. Nest `DataTablePagination` to reach the rest, or set `manualPagination: true` on your table to show all rows.
+- **For Niko Table's search and filters,** your table needs [a few more settings](/svelte/niko-table/overview/filters#with-a-table-of-your-own).
+- **Set everything on your table.** The root's `config`, `initialState` and `bind:` do nothing here.
 - **Draw cells with `cell` and `header` functions** in the columns. The root's snippets need its `columns`.
 - **To switch to another table,** put the root in `{#key table}`.
 
@@ -648,7 +651,7 @@ The root's `expandedRow` snippet lets a row open and show more under itself. You
 
 See the [row expansion example](/svelte/examples/row-expansion-table).
 
-For rows inside rows, such as files in folders, give the root `getSubRows`. See the [tree example](/svelte/examples/tree-table).
+For rows inside rows, such as files in folders, give the root `getSubRows` and `config={{ enableExpanding: true }}`. See the [tree example](/svelte/examples/tree-table).
 
 ## Grouped Rows
 
