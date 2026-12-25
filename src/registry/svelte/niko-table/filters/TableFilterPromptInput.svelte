@@ -7,15 +7,15 @@
   import { Button } from "#lib/components/ui/button/index.js"
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
-  import { useFilterPromptContext } from "../lib/use-filter-prompt.svelte.js"
+  import {
+    MAX_PROMPT_LENGTH,
+    useFilterPromptContext,
+  } from "../lib/use-filter-prompt.svelte.js"
 
   let {
     class: className,
     placeholder = "Describe the rows you want, e.g. price under 100",
   }: { class?: ClassValue; placeholder?: string } = $props()
-
-  /** The longest request: more would not fit a small model. */
-  const MAX_PROMPT_LENGTH = 300
 
   const prompt = useFilterPromptContext()
   let text = $state("")

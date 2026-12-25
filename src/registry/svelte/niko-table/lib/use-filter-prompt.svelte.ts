@@ -150,21 +150,62 @@ function describeColumns<TData extends RowData>(
 const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : String(error)
 
+/** The longest request: more would not fit a small model. */
+export const MAX_PROMPT_LENGTH = 300
+
 /** Longer than any answer that is read, thoughts aside. */
 const MAX_ANSWER = 20_000
+/** Choices named, times choices to look through: more would block the page. */
+const MAX_LOOKUPS = 200_000
 
 /**
  * A model's answer, ready to be checked. Nobody checked it yet, so it may be
  * anything: very long text or a long run of spaces would take the check
  * minutes.
  */
-function readAnswer(answer: unknown, name: string) {
+function readAnswer(
+  answer: unknown,
+  name: string,
+  columns: FilterPromptColumn[],
+) {
   if (typeof answer !== "string") throw new Error(`${name} sent no answer.`)
-  return answer
+  const text = answer
     .split("</think>")
     .at(-1)!
     .replace(/[^\S\n]{20,}/g, " ")
     .slice(0, MAX_ANSWER)
+  const named = text.split(/[|,\n]|\sor\s/i).length
+  const choices = Math.max(0, ...columns.map(c => c.options?.length ?? 0))
+  // Nothing: not understood.
+  return named * choices > MAX_LOOKUPS ? "" : text
+}
+
+/** A free text longer than any request is the model rambling, not a filter. */
+const isRambling = <TData extends RowData>(
+  { id, value }: ExtendedColumnFilter<TData>,
+  columns: FilterPromptColumn[],
+) =>
+  !columns.find(c => c.id === id)?.options?.length &&
+  [value].flat().some(text => String(text).length > MAX_PROMPT_LENGTH)
+
+/** Why the model gave no answer, and what to do when trying again can help. */
+function explain(error: unknown, name: string) {
+  const text = messageOf(error)
+  // `chatApiModel` on a reply that is not an answer: an error page, or `null`.
+  const isUnreadable =
+    error instanceof SyntaxError ||
+    (error instanceof TypeError && text.includes("choices"))
+  const why = isUnreadable
+    ? `${name} sent no answer.`
+    : text.replace(/[.!?]?\s*$/, ".")
+  const status = Number(/ answered (\d{3})\.$/.exec(why)?.[1])
+  // Each browser has its own words for a failed request.
+  const isNetwork =
+    error instanceof TypeError &&
+    /fetch|network|load failed|connection/i.test(text)
+  return isNetwork || status === 429 || status >= 500
+    ? `${why} Try again in a moment.`
+    : why
 }
 
 /** The two states that hold a table's filters. */
@@ -246,48 +287,143 @@ function stateKeys({ columnFilters, globalFilter }: FilterState) {
 
 /** How long a page that holds the filter state may take to pass it back. */
 const WRITE_TIMEOUT = 2000
+/** How long a value that is not ours must stay to be the page's answer. */
+const SETTLED = 100
+
+const pause = () => new Promise(resolve => setTimeout(resolve, 20))
+
+/** One place that holds filters, which its page may change or pass back late. */
+interface Cell {
+  read: () => unknown
+  set: (value: unknown) => void
+  /** What the value matches. */
+  key: (value: unknown) => string
+  /** Each filter in it. */
+  parts: (value: unknown) => string[]
+}
+
+/** Is `now` what a page made of `wanted`, all of it or a part? */
+function isFrom(cell: Cell, now: unknown, old: unknown, wanted: unknown) {
+  if (cell.key(now) === cell.key(old)) return false
+  const [is, was, asked] = [now, old, wanted].map(
+    value => new Set(cell.parts(value)),
+  ) as [Set<string>, Set<string>, Set<string>]
+  return (
+    [...is].every(part => was.has(part) || asked.has(part)) &&
+    [...was].every(part => is.has(part) || !asked.has(part))
+  )
+}
 
 /**
- * Writes the filters and waits until the table has them. A page that keeps
- * `bind:columnFilters={() => mine, () => {}}` as they are does not say so. Then,
- * or on Stop, it takes back what it wrote and returns false. What it did not
- * write, or the user has changed since, stays.
+ * Sets a value and waits until the page has it. A page that is late can pass
+ * back a change the user made before this one, and then lose it to this one: so
+ * that one is set again.
  */
-async function writeFilters<TData extends RowData>(
-  table: () => DataTableInstance<TData>,
-  filters: ExtendedColumnFilter<TData>[],
-  signal: AbortSignal,
-) {
-  const before = readState(table())
-  const written = setTableFilters(table(), filters)
-  const old = stateKeys(before)
-  const wanted = stateKeys(written)
-  const changed = (["columnFilters", "globalFilter"] as const).filter(
-    slice => wanted[slice] !== old[slice],
-  )
+async function putBack(cell: Cell, value: unknown) {
   const end = Date.now() + WRITE_TIMEOUT
-  const toTakeBack = new Set(changed)
+  let shown = cell.key(cell.read())
+  for (;;) {
+    let theirs: { value: unknown } | undefined
+    cell.set(value)
+    await tick()
+    while (cell.key(cell.read()) !== cell.key(value)) {
+      if (Date.now() >= end) return
+      const now = cell.read()
+      if (cell.key(now) !== shown) theirs = { value: now }
+      await pause()
+    }
+    if (!theirs) return
+    shown = cell.key(value)
+    value = theirs.value
+  }
+}
+
+/**
+ * Writes the filters and waits until the page has them. A page that keeps
+ * `bind:columnFilters={() => mine, () => {}}` as they are does not say so. Then,
+ * or on Stop, it takes back what it wrote and answers `refused`. What it did
+ * not write, or the user has changed since, stays. `changed`: the page made
+ * something else of it.
+ */
+async function writeFilters(
+  cells: Cell[],
+  write: () => unknown[],
+  signal: AbortSignal,
+): Promise<"written" | "changed" | "refused"> {
+  const before = cells.map(cell => cell.read())
+  const wanted = write()
+  const waiting = cells
+    .map((cell, i) => ({ cell, old: before[i], wanted: wanted[i] }))
+    .filter(({ cell, old, wanted }) => cell.key(old) !== cell.key(wanted))
+  const end = Date.now() + WRITE_TIMEOUT
+  let last = ""
+  let since = Date.now()
   // A set shows at once. By the next tick a page's value is back in its place.
   await tick()
   for (;;) {
-    const now = stateKeys(readState(table()))
+    const now = waiting.map(({ cell }) => cell.key(cell.read()))
+    const isAll = (
+      test: (each: (typeof waiting)[number], i: number) => boolean,
+    ) => waiting.every(test)
+    if (now.join("\n") !== last) {
+      last = now.join("\n")
+      since = Date.now()
+    }
     const isLate = Date.now() >= end
     if (!signal.aborted && !isLate) {
-      if (changed.every(slice => now[slice] === wanted[slice])) return true
+      if (isAll(({ cell, wanted }, i) => now[i] === cell.key(wanted)))
+        return "written"
+      if (
+        Date.now() - since >= SETTLED &&
+        isAll(({ cell, old }, i) => now[i] !== cell.key(old))
+      )
+        return "changed"
     } else {
-      for (const slice of toTakeBack) {
+      let isKept = false
+      for (const each of [...waiting]) {
+        const { cell, old, wanted } = each
+        const value = cell.read()
         // The page may still be about to take the new value. Setting the old one
         // now would do nothing: the table shows it already. So wait.
-        if (now[slice] === old[slice]) continue
-        toTakeBack.delete(slice)
-        if (now[slice] !== wanted[slice]) continue
-        if (slice === "globalFilter") table().setGlobalFilter(before[slice])
-        else table().setColumnFilters(before[slice])
+        if (cell.key(value) === cell.key(old)) continue
+        const isWhole = cell.key(value) === cell.key(wanted)
+        if (isWhole || (signal.aborted && isFrom(cell, value, old, wanted))) {
+          waiting.splice(waiting.indexOf(each), 1)
+          await putBack(cell, old)
+        } else if (signal.aborted) {
+          // The user's own. Ours may still come over it.
+          each.old = value
+        } else isKept = true
       }
-      if (isLate || toTakeBack.size === 0) return false
+      if (isKept) return "changed"
+      if (isLate || waiting.length === 0) return "refused"
     }
-    await new Promise(resolve => setTimeout(resolve, 20))
+    await pause()
   }
+}
+
+/** The table's two filter states, to write to. */
+function tableCells<TData extends RowData>(
+  table: () => DataTableInstance<TData>,
+): [Cell, Cell] {
+  const keyOf = (slice: keyof FilterState) => (value: unknown) =>
+    stateKeys({ columnFilters: [], [slice]: value })[slice]
+  const columnKey = keyOf("columnFilters")
+  const globalKey = keyOf("globalFilter")
+  return [
+    {
+      read: () => readState(table()).columnFilters,
+      set: value => table().setColumnFilters(value as ColumnFilter[]),
+      key: columnKey,
+      parts: value => (value as ColumnFilter[]).map(each => columnKey([each])),
+    },
+    {
+      read: () => readState(table()).globalFilter,
+      set: value => table().setGlobalFilter(value),
+      key: globalKey,
+      parts: value => [globalKey(value)],
+    },
+  ]
 }
 
 /**
@@ -317,10 +453,16 @@ export function useFilterPrompt<TData extends RowData>(
   // it is set to, and hide the table's own filters from then on.
   const isHeld = () => bound() !== undefined
   // A copy: the page may change its array in place, and Undo needs the old one.
-  const readFilters = () =>
-    isHeld()
-      ? ($state.snapshot(bound()) as ExtendedColumnFilter<TData>[])
-      : filtersFromTable(table())
+  const readHeld = () =>
+    $state.snapshot(bound() ?? []) as ExtendedColumnFilter<TData>[]
+  const readFilters = () => (isHeld() ? readHeld() : filtersFromTable(table()))
+  const heldCell: Cell = {
+    read: readHeld,
+    set: value => assign(value as ExtendedColumnFilter<TData>[]),
+    key: value => filtersKey(value as ExtendedColumnFilter<TData>[]),
+    parts: value =>
+      (value as ExtendedColumnFilter<TData>[]).map(each => filtersKey([each])),
+  }
   /** What the filters match now, with all that a change of ours could undo. */
   const filterKey = () =>
     filtersKey(readFilters()) + (isHeld() ? "" : readOtherFilters(table()))
@@ -349,20 +491,20 @@ export function useFilterPrompt<TData extends RowData>(
   /** Ends when the last question no longer touches the filters. */
   let answering: Promise<unknown> = Promise.resolve()
 
+  /** In order, so that a ready model keeps the ones after it untouched. */
   async function pick() {
-    const usable = list.filter(m => !failed.has(m))
-    const states = await Promise.all(
-      usable.map(async m => {
-        try {
-          return await m.availability()
-        } catch {
-          return "unavailable"
-        }
-      }),
-    )
-    const ready = states.indexOf("ready")
-    const next = ready >= 0 ? ready : states.indexOf("downloadable")
-    return next < 0 ? undefined : { model: usable[next]!, state: states[next]! }
+    let next: FilterPromptModel | undefined
+    for (const each of list.filter(m => !failed.has(m))) {
+      let state
+      try {
+        state = await each.availability()
+      } catch {
+        continue
+      }
+      if (state === "ready") return { model: each, state }
+      if (state === "downloadable") next ??= each
+    }
+    return next && { model: next, state: "downloadable" as const }
   }
 
   function stopModel() {
@@ -549,11 +691,11 @@ export function useFilterPrompt<TData extends RowData>(
         return readAnswer(
           await target.generate(messages, { signal }),
           target.name,
+          columns,
         )
       }
       const text = await Promise.race([askModel(), stopped]).catch(error => {
-        const why = messageOf(error).replace(/[.!?]?\s*$/, ".")
-        throw new Error(`${why} Try again in a moment.`)
+        throw new Error(explain(error, target.name))
       })
       signal.throwIfAborted()
       // The answer is the whole list, so it must not undo a change the user
@@ -566,35 +708,59 @@ export function useFilterPrompt<TData extends RowData>(
         filters: before,
         today,
       })
-      if (result.status !== "applied") {
-        finish({ status: result.status })
+      const isRefused = diffFilters(before, result.filters).added.some(filter =>
+        isRambling(filter, columns),
+      )
+      if (result.status !== "applied" || isRefused) {
+        finish({ status: isRefused ? "not-understood" : result.status })
         return false
       }
+      const held = isHeld()
       const { columnFilters, globalFilter } = readState(table())
       // Rows still waiting for a value never reach the table.
       const ready = getValidFilters(result.filters)
-      const after = isHeld()
-        ? filtersKey(result.filters)
-        : filtersKey(ready) +
-          otherFiltersKey(
-            getSearchText(globalFilter),
-            columnFiltersWithoutRow(table(), new Set(ready.map(f => f.id))),
+      const expected =
+        filtersKey(ready) +
+        otherFiltersKey(
+          getSearchText(globalFilter),
+          columnFiltersWithoutRow(table(), new Set(ready.map(f => f.id))),
+        )
+      const written = await (held
+        ? writeFilters(
+            [heldCell],
+            () => {
+              assign(result.filters)
+              return [result.filters]
+            },
+            signal,
           )
-      if (isHeld()) assign(result.filters)
-      else if (!(await writeFilters(table, result.filters, signal))) {
-        signal.throwIfAborted()
-        throw new Error("This table does not let its filters change.")
-      }
-      const { added, removed } = diffFilters(before, result.filters)
+        : writeFilters(
+            tableCells(table),
+            () => {
+              const next = setTableFilters(table(), result.filters)
+              return [next.columnFilters, next.globalFilter]
+            },
+            signal,
+          ))
+      signal.throwIfAborted()
+      if (written === "refused")
+        throw new Error(
+          held
+            ? "The page kept its filters as they were."
+            : "This table does not let its filters change.",
+        )
+      // What the page made of it, not what the model asked for.
+      const now = written === "changed" ? readFilters() : result.filters
+      const { added, removed } = diffFilters(before, now)
       finish({
         status: "applied",
         added: added.map(filter => formatFilter(filter, columns)),
         removed: removed.map(filter => formatFilter(filter, columns)),
       })
       undoStep = {
-        after,
+        after: held || written === "changed" ? filterKey() : expected,
         run: () => {
-          if (isHeld()) return assign(before)
+          if (held) return assign(before)
           table().setColumnFilters(columnFilters)
           table().setGlobalFilter(globalFilter)
         },

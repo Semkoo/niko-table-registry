@@ -204,11 +204,13 @@ describe("asking", () => {
 
   it("reports a model that fails, says what to do, and keeps the text", async () => {
     await show([
-      fake([], { generate: () => Promise.reject(new Error("offline")) }),
+      fake([], {
+        generate: () => Promise.reject(new TypeError("Failed to fetch")),
+      }),
     ])
     await ask("x")
     expect(status()).toBe(
-      "Something went wrong: offline. Try again in a moment.",
+      "Something went wrong: Failed to fetch. Try again in a moment.",
     )
     expect(box().value).toBe("x")
     expect(document.activeElement).toBe(box())
@@ -412,16 +414,72 @@ describe("an answer nobody can trust", () => {
     expect(shown()).toBe("Shoe")
   })
 
-  it("says so when a server sends an error page in place of an answer", async () => {
-    vi.stubGlobal("fetch", async () => new Response("<html>Oops</html>"))
+  it.each([
+    ["<html>Oops</html>", 200, "AI sent no answer."],
+    ["null", 200, "AI sent no answer."],
+    ["{}", 200, "AI sent no answer."],
+    ["", 401, "AI answered 401."],
+    ["", 400, "AI answered 400."],
+    ["", 429, "AI answered 429. Try again in a moment."],
+    ["", 502, "AI answered 502. Try again in a moment."],
+  ])("says what a server's %s with %i means", async (body, code, message) => {
+    vi.stubGlobal("fetch", async () => new Response(body, { status: code }))
     await show([chatApiModel({ url: "/api/filter-prompt" })])
     await ask("nike")
-    expect(status()).toMatch(
-      /^Something went wrong: .*Try again in a moment\.$/,
-    )
+    expect(status()).toBe(`Something went wrong: ${message}`)
     expect(box().value).toBe("nike")
     expect(shown()).toBe("Shoe,Boot,Phone")
   })
+
+  it("refuses a text longer than a request can be, and keeps one the user made", async () => {
+    const long = "I can not help with that. ".repeat(20)
+    await show([fake([`name contains ${long}`, "price < 100"])])
+    await ask("x")
+    expect(status()).toContain("Could not turn that")
+    expect(shown()).toBe("Shoe,Boot,Phone")
+    setTableFilters(table, [
+      {
+        id: "name",
+        value: long,
+        operator: "not.ilike",
+        variant: "text",
+        filterId: "a",
+        joinOperator: "and",
+      },
+    ])
+    await tick()
+    await ask("cheap")
+    expect(shown()).toBe("Shoe,Boot")
+  })
+
+  it("does not block the page on a long list of wrong choices", async () => {
+    let reads = 0
+    const options = Array.from({ length: 5000 }, (_, i) => ({
+      get label() {
+        reads++
+        return `Brand number ${i}`
+      },
+      value: `b${i}`,
+    }))
+    const wrong = "Brand numbxr 1 | ".repeat(580)
+    await show([fake([`brand in ${wrong}x`, "brand in Brand number 7"])], {
+      columns: [
+        columns[0]!,
+        {
+          accessorKey: "brand",
+          meta: { label: "Brand", variant: "select", options },
+        } as DataTableColumns<Row>[number],
+      ],
+    })
+    await ask("x")
+    await waitFor(() => expect(status()).toContain("Could not turn that"), {
+      timeout: 20_000,
+    })
+    // Counted, not timed: 9 million without the limit, which takes seconds.
+    expect(reads).toBeLessThan(100_000)
+    await ask("seven")
+    expect(status()).toBe("Added: Brand is Brand number 7.")
+  }, 30_000)
 })
 
 describe("columns and dates", () => {
@@ -543,6 +601,94 @@ describe("filters you hold yourself", () => {
     expect(onWrite).toHaveBeenCalledTimes(2)
   })
 
+  type Mine = ExtendedColumnFilter<Row>[]
+  /** A page that makes `change` of what it gets, now or `late` ms later. */
+  async function showMine(
+    answers: string[],
+    change: (next: Mine, old: Mine) => Mine,
+    late?: number,
+  ) {
+    const held = state<Mine>([])
+    const set = (next: Mine) => (held.value = change(next, held.value))
+    await show([fake(answers)], {
+      mine: {
+        get value() {
+          return held.value
+        },
+        set value(next: Mine) {
+          if (late === undefined) set(next)
+          else setTimeout(() => set(next), late)
+        },
+      },
+    })
+    return held
+  }
+  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+  const withoutPrice = (next: Mine) => next.filter(({ id }) => id !== "price")
+
+  it.each([undefined, 300])(
+    "says what the page made of the change, and undoes that (%s ms late)",
+    async late => {
+      const held = await showMine(
+        ["brand in Nike\nprice < 100"],
+        withoutPrice,
+        late,
+      )
+      await ask("x")
+      await waitFor(() => expect(status()).toBe("Added: Brand is Nike."), {
+        timeout: 2000,
+      })
+      expect(box().value).toBe("")
+      await userEvent.click(undo()!)
+      await waitFor(() => expect(held.value).toEqual([]))
+    },
+  )
+
+  it("says so when the page refuses the change, and keeps the text", async () => {
+    await showMine(["price < 100"], (_, old) => old)
+    await ask("cheap")
+    await waitFor(
+      () =>
+        expect(status()).toBe(
+          "Something went wrong: The page kept its filters as they were.",
+        ),
+      { timeout: 4000 },
+    )
+    expect(box().value).toBe("cheap")
+    expect(undo()).toBeNull()
+  })
+
+  it.each([
+    ["all of it", (next: Mine) => next],
+    ["a part", withoutPrice],
+  ])("takes %s back when stopped before the page has it", async (_, change) => {
+    const held = await showMine(["brand in Nike\nprice < 100"], change, 200)
+    await ask("x")
+    await userEvent.click(button("Stop"))
+    await wait(700)
+    expect(held.value).toEqual([])
+    expect(status()).toBe("")
+  })
+
+  it("keeps what the user sets after Stop, though the page is late", async () => {
+    const held = await showMine(["price < 100"], next => next, 200)
+    await ask("x")
+    await userEvent.click(button("Stop"))
+    const own: Mine = [
+      {
+        id: "name",
+        value: "oo",
+        operator: "ilike",
+        variant: "text",
+        filterId: "own",
+        joinOperator: "and",
+      },
+    ]
+    held.value = own
+    await wait(700)
+    expect(held.value).toEqual(own)
+  })
+
   it("filters the table while the page has none of its own", async () => {
     const mine = state<ExtendedColumnFilter<Row>[] | undefined>(undefined)
     await show([fake(["price < 100", "price < 60"])], { mine })
@@ -564,6 +710,13 @@ describe("picking a model", () => {
     ])
     await ask("cheap")
     expect(shown()).toBe("Shoe,Boot")
+  })
+
+  it("leaves the models after a ready one alone", async () => {
+    const availability = vi.fn(downloadable)
+    await show([fake([]), fake([], { availability })])
+    expect(box().disabled).toBe(false)
+    expect(availability).not.toHaveBeenCalled()
   })
 
   it("passes over a model that cannot even say whether it works", async () => {
@@ -826,6 +979,36 @@ describe("a table whose page holds the filters", () => {
     await waitFor(() => expect(finish).not.toBe(taken))
     finish()
     await tick()
+    expect(shown()).toBe("Shoe,Boot,Phone")
+  })
+
+  it("keeps what the user sets after Stop, however often, though the page is late", async () => {
+    // One after the other, as a store that saves first would.
+    await showHeld(["price < 100"], set => void setTimeout(set, 200))
+    await ask("cheap")
+    await userEvent.click(button("Stop"))
+    table.setColumnFilters([{ id: "price", value: [60, 1000] }])
+    await new Promise(resolve => setTimeout(resolve, 100))
+    table.setColumnFilters([{ id: "price", value: [500, 1000] }])
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    expect(shown()).toBe("Phone")
+    expect(status()).toBe("")
+  })
+
+  it("says what a page made of the change in the table's own state", async () => {
+    const held = state<ColumnFiltersState>([])
+    await show([fake(["brand in Nike\nprice < 100"])], {
+      held: {
+        get: () => held.value,
+        set: (value: ColumnFiltersState) =>
+          (held.value = value.filter(({ id }) => id !== "price")),
+      },
+    })
+    await ask("x")
+    await waitFor(() => expect(status()).toBe("Added: Brand is Nike."), {
+      timeout: 4000,
+    })
+    await userEvent.click(undo()!)
     expect(shown()).toBe("Shoe,Boot,Phone")
   })
 
