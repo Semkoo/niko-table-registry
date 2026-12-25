@@ -47,7 +47,7 @@ const OWN = {
     /^src\/(registry|previews|content\/docs)\/svelte\//,
     /^src\/components\/markdown\/svelte-preview\//,
     /^(registry\.svelte|tsconfig\.svelte)\.json$/,
-    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|vite-svelte-tree)\.mjs$/,
+    /^scripts\/(build-svelte-registry|test-install-svelte|test-svelte-previews|test-svelte-scaled-scroll|vite-svelte-tree)\.mjs$/,
   ],
 }
 const PARTS = /** @type {const} */ (["react", "vue", "svelte"])

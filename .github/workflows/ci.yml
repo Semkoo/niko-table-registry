@@ -165,3 +165,9 @@ jobs:
         # Scaled virtual scrolling: last row reachable and editable, scrollbar
         # jumps, slow and fast wheel steps (~1 min).
         run: pnpm test:scaled-scroll
+
+      - name: A Svelte table of 1M rows scrolls in Chromium, Firefox and WebKit
+        if: steps.parts.outputs.svelte != 'false'
+        # Every row reachable by scrollbar, wheel, keyboard and from code, with
+        # fixed and with measured rows (~1 min).
+        run: pnpm test:scaled-scroll:svelte
