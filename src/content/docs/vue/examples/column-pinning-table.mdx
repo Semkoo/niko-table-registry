@@ -1,0 +1,67 @@
+---
+title: Column Pinning Table for Vue
+description: "Keep columns in view at the left or right while a shadcn-vue data table scrolls sideways, and let people choose. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Pinned columns stay in view while the others scroll sideways. The Vue version is **experimental**.
+
+<VuePreview demo="column-pinning" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-pin @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button dropdown-menu" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Pin columns
+
+Name them by id. `start` is the left side, `end` the right:
+
+```vue
+<script setup lang="ts">
+const columnPinning = ref<ColumnPinningState>({
+  start: ["id"],
+  end: ["actions"],
+})
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-pinning="columnPinning"
+    :data="data"
+    :columns="columns"
+  >
+    …
+  </DataTableRoot>
+</template>
+```
+
+If you do not need to follow it, `:initial-state="{ columnPinning: { start: ['id'], end: [] } }"` is enough.
+
+**Give your columns a `size`.** Each pinned column stands at the sum of the widths before it.
+
+## Let people choose
+
+Put `DataTableColumnPinOptions` in a column's menu, or `DataTableColumnPinMenu` in its header for a button of its own:
+
+```ts
+header: () =>
+  h(DataTableColumnHeader, () => [
+    h(DataTableColumnTitle),
+    h(DataTableColumnActions, () => h(DataTableColumnPinOptions)),
+  ])
+```
+
+A column opts out with `enablePinning: false`.
+
+## The checkbox column
+
+The `select` and `expand` columns follow the first column with data. Pin that one, and they go along.
+
+## Next steps
+
+- [Let people resize columns](/vue/examples/column-resize-table)
+- [A menu for each row](/vue/examples/row-context-menu-table)

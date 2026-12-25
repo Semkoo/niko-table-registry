@@ -28,6 +28,12 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
 
+| `data-table-column-pin` | Pin a column to the left or right from its header. |
+| `data-table-column-group` | Group the rows by a column from its header. |
+| `data-table-column-resize` | Change column widths by dragging or with the keyboard. |
+| `data-table-column-auto-fit` | Shares the width left over between the columns. |
+| `data-table-column-sizing-persistence` | Remembers column widths in the browser. |
+
 Props below are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
 
 ## DataTableRoot
@@ -40,6 +46,8 @@ Holds the table. Everything else goes inside it.
 | `columns`              | `DataTableColumns<TData>`     | TanStack column definitions.                                                |
 | `is-loading`           | `boolean`                     | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.           |
 | `get-row-id`           | `(row) => string`             | A row's id. Defaults to the row's `id`, else its place.                     |
+| `get-sub-rows`         | `(row) => TData[]`            | The rows inside a row. Makes a [tree](/vue/examples/tree-table).            |
+| `get-row-can-expand`   | `(row) => boolean`            | Which rows can open. Left out, every row with something to show.            |
 | `enable-row-selection` | `boolean \| (row) => boolean` | `false` turns selection off. A function decides per row.                    |
 | `initial-state`        | `DataTableInitialState`       | Where sorting, filters, pages and so on start.                              |
 | `config`               | `DataTableConfig`             | Turn features on or off, or leave sorting, filters or pages to your server. |
@@ -58,12 +66,23 @@ Holds the table. Everything else goes inside it.
   v-model:row-selection="rowSelection"
   v-model:column-visibility="columnVisibility"
   v-model:column-order="columnOrder"
+  v-model:column-pinning="columnPinning"
+  v-model:column-sizing="columnSizing"
+  v-model:expanded="expanded"
+  v-model:grouping="grouping"
   :data="data"
   :columns="columns"
 >
 ```
 
-**Your own controls.** A `v-model` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `:config="{ enableFilters: true }"`. The others are `enableSorting`, `enablePagination` and `enableRowSelection`.
+The last four hold:
+
+- **`columnPinning`**: the ids on each side, `{ start: ["id"], end: ["actions"] }`.
+- **`columnSizing`**: widths in pixels, `{ name: 240 }`. Only the columns someone resized.
+- **`expanded`**: the open rows, `{ "42": true }`, or `true` for all.
+- **`grouping`**: column ids, `["region", "status"]` for groups in groups.
+
+**Your own controls.** A `v-model` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `:config="{ enableFilters: true }"`. The others are `enableSorting`, `enablePagination`, `enableRowSelection`, `enableExpanding`, `enableGrouping` and `enableColumnResizing`.
 
 **Event.** `@row-selection` gives the selected rows each time the selection changes.
 
@@ -111,6 +130,32 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 | `@scroll`          | The rows scroll.                                                                     |
 | `@scrolled-top`    | The top is reached.                                                                  |
 | `@scrolled-bottom` | The bottom is near. `scroll-threshold` says how near, in pixels (50).                |
+
+### Rows that open
+
+A column with `meta.expandedContent` lets a row open and show more under itself. You make the button that opens it. See the [row expansion example](/vue/examples/row-expansion-table).
+
+For rows inside rows, such as files in folders, give the root `get-sub-rows`. See the [tree example](/vue/examples/tree-table).
+
+### Groups
+
+- **`DataTableGroupedRows`**, inside `DataTableBody`, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's `aggregatedCell`.
+- **Your own group row** goes in its slot. It reads its group with [`useDataTableGroupRow`](/vue/api#usedatatablegrouprow). `:enabled-for="row => …"` picks which groups get yours; the others keep the built-in one.
+- **`DataTableGroupedRowCells`** are the built-in cells, to use inside your own row.
+
+See the [grouping example](/vue/examples/grouping-table).
+
+### Row menus
+
+Write the actions once, as one component made of these pieces. The same component then works behind a "…" button and on right-click:
+
+`RowMenuItem`, `RowMenuSeparator`, `RowMenuGroup`, `RowMenuLabel`, `RowMenuSub`, `RowMenuSubTrigger` and `RowMenuSubContent`. They take what shadcn-vue's menu pieces take: `@select`, `variant`, `disabled`, `inset`.
+
+- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `:enabled-for="order => !order.isLocked"` leaves the other rows without one.
+- **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.
+- **`DataTableRowContextMenu`** is for one record outside a table, such as a card. Give it the `row`, and nest shadcn-vue's own `ContextMenuTrigger` and `ContextMenuContent`.
+
+See the [row menu example](/vue/examples/row-context-menu-table).
 
 ### Loading and empty states
 
@@ -170,7 +215,7 @@ h(DataTableColumnActions, () => [
 ])
 ```
 
-Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnPinOptions`, `DataTableColumnGroupOptions` and `DataTableColumnFacetedFilterOptions`.
 
 For a filter of your own in a header:
 
@@ -192,6 +237,28 @@ For a filter of your own in a header:
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-hide" />
 
 `DataTableColumnHideMenu` and `DataTableColumnHideOptions` hide their column. Neither shows on a column with `enableHiding: false`. Add a [view menu](#datatableviewmenu), so people can bring the column back.
+
+### Pinning
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-pin" />
+
+`DataTableColumnPinMenu` is a button that pins its column to the left or right. `DataTableColumnPinOptions` are the same choices for `DataTableColumnActions`. Neither shows on a column with `enablePinning: false`. Give pinned columns a `size`. See the [pinning example](/vue/examples/column-pinning-table).
+
+### Grouping
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-group" />
+
+`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](#groups) in the body, so each group gets a row.
+
+### Resizing
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-resize @niko-table/data-table-column-auto-fit" />
+
+- **`DataTableColumnResize`**, anywhere in the root, lets people drag the edge of a header. It also works with the arrow keys, and a double-click fits the column to its text. A column opts out with `enableResizing: false`.
+- **`DataTableColumnAutoFit`**, next to it, shares the width that is left over between all columns. Without it, one column takes it all.
+- **To save the widths**, use [`useColumnSizingPersistence`](/vue/api#usecolumnsizingpersistence).
+
+See the [resizing example](/vue/examples/column-resize-table).
 
 ## DataTablePagination
 

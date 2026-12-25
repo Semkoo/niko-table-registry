@@ -55,11 +55,11 @@ function handleClick(event: MouseEvent) {
   >
     <template v-for="(row, index) in rows" :key="row.id">
       <DataTableGroupedRow
-        v-if="row.getIsGrouped?.() && groupedRows()"
+        v-if="groupedRows && row.getIsGrouped?.()"
         :row="row"
         :display-index="index"
         :is-expanded="row.getIsExpanded()"
-        :setup="groupedRows()!"
+        :setup="groupedRows"
       />
       <template v-else>
         <DataTableBodyRow

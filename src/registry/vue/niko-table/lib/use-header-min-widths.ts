@@ -1,4 +1,4 @@
-import { shallowRef, watch, type Ref } from "vue"
+import { computed, type ComputedRef, type Ref } from "vue"
 import type { RowData } from "@tanstack/vue-table"
 import type { DataTableColumn, DataTableInstance } from "../types"
 import { formatLabel } from "./format"
@@ -25,52 +25,35 @@ function headerLabel<TData extends RowData>(column: DataTableColumn<TData>) {
 export function useHeaderMinWidths<TData extends RowData>(
   table: DataTableInstance<TData>,
   scrollContainer: Ref<HTMLElement | null>,
-): Ref<ReadonlyMap<string, number>> {
-  const minWidths = shallowRef<ReadonlyMap<string, number>>(new Map())
+): ComputedRef<ReadonlyMap<string, number>> {
+  // Read from the page once, when the table is mounted.
+  const canvas = computed(() => {
+    const box = scrollContainer.value
+    const title =
+      box?.querySelector('thead [data-slot="column-title"]') ??
+      box?.querySelector("thead th[data-col-id]")
+    const context = title && document.createElement("canvas").getContext("2d")
+    if (context) {
+      const { fontStyle, fontWeight, fontSize, fontFamily } =
+        getComputedStyle(title)
+      context.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`
+    }
+    return context
+  })
 
-  // A string, so it changes only when a header to measure does.
-  const signature = () =>
-    table.options.enableColumnResizing
-      ? JSON.stringify(
-          table
-            .getVisibleLeafColumns()
-            // The others keep their size, and often have no title to fit.
-            .filter(column => column.getCanResize())
-            .map(column => [
-              column.id,
-              headerLabel(column),
-              column.getCanSort?.() ?? false,
-            ]),
-        )
-      : "[]"
-
-  watch(
-    [scrollContainer, signature] as const,
-    ([box, headers]) => {
-      const columns = JSON.parse(headers) as [string, string, boolean][]
-      if (!columns.length && !minWidths.value.size) return
-      const title =
-        box?.querySelector('thead [data-slot="column-title"]') ??
-        box?.querySelector("thead th[data-col-id]")
-      const canvas = title && document.createElement("canvas").getContext("2d")
-      const next = new Map<string, number>()
-      if (canvas) {
-        const { fontStyle, fontWeight, fontSize, fontFamily } =
-          getComputedStyle(title)
-        canvas.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`
-        for (const [id, label, canSort] of columns) {
-          next.set(
-            id,
-            Math.ceil(canvas.measureText(label).width) +
-              HEADER_CHROME +
-              (canSort ? SORT_BUTTON : 0),
-          )
-        }
-      }
-      minWidths.value = next
-    },
-    { flush: "post" },
-  )
-
-  return minWidths
+  return computed(() => {
+    const widths = new Map<string, number>()
+    if (!table.options.enableColumnResizing || !canvas.value) return widths
+    for (const column of table.getVisibleLeafColumns()) {
+      // The others keep their size, and often have no title to fit.
+      if (!column.getCanResize()) continue
+      widths.set(
+        column.id,
+        Math.ceil(canvas.value.measureText(headerLabel(column)).width) +
+          HEADER_CHROME +
+          (column.getCanSort?.() ? SORT_BUTTON : 0),
+      )
+    }
+    return widths
+  })
 }

@@ -12,5 +12,7 @@ const { table, scrollContainer } = useDataTable()
 useColumnAutoFit(table, scrollContainer)
 </script>
 
-<!-- eslint-disable-next-line vue/valid-template-root -->
-<template></template>
+<template>
+  <!-- Not an empty template: the server and the browser disagree on one. -->
+  <template v-if="false" />
+</template>

@@ -23,6 +23,9 @@ Niko Table for Vue is a set of data table components for [shadcn-vue](https://ww
 - [Pagination](/vue/components#datatablepagination)
 - [Show and hide columns](/vue/components#datatableviewmenu)
 - [Row selection](/vue/examples/row-selection-table)
+- [Rows that open](/vue/examples/row-expansion-table), [trees](/vue/examples/tree-table) and [groups](/vue/examples/grouping-table)
+- [One row menu](/vue/examples/row-context-menu-table) for the "…" button and for right-click
+- [Pinned](/vue/examples/column-pinning-table) and [resizable](/vue/examples/column-resize-table) columns
 - Loading, empty and error states
 
 It works in Vite and in Nuxt, where the server sends the right rows in the first HTML.
@@ -32,7 +35,6 @@ It works in Vite and in Nuxt, where the server sends the right rows in the first
 These are in the React version only, for now:
 
 - Slider, date and rule-based filters, the inline filter and the sort menu
-- Row expansion, row menus, grouping, pinning and column resizing
 - Virtualized tables and drag and drop
 - [Niko Grid](/data-grid/introduction), the editable grid
 - CSV export, [blocks](/blocks), and the [agent skills](/getting-started/skills)
@@ -75,6 +77,8 @@ The names and the nesting are the same. These parts are different:
 - **State is `v-model`.** `v-model:sorting="sorting"` replaces `state` and `onSortingChange`. You get the new value, never an updater function.
 - **Callbacks are events:** `@row-click`, `@row-selection`, `@page-change`.
 - **Other TanStack options** go in one `options` prop.
+- **A menu's row is a ref.** `useDataTableRow()` gives `order.value.id` in a script.
+- **There is no `getRowMemoKey`.** Vue tracks what each cell reads.
 - **Your own trigger button** goes in the `trigger` slot.
 - **The search box's `v-model` works both ways.** `debounce-ms` applies to it too.
 - **Counts in a header filter** ignore that filter's own picks, as in the toolbar. Picking one value does not hide the others.

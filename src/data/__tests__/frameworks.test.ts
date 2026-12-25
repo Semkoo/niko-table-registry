@@ -18,7 +18,7 @@ it("pairs a page with the same page for the other framework", () => {
 })
 
 it("goes to the introduction when there is no such page", () => {
-  expect(counterpart("/examples/tree-table").vue).toBe("/vue")
+  expect(counterpart("/getting-started/skills").vue).toBe("/vue")
   expect(counterpart("/vue/nope").react).toBe("/getting-started/introduction")
 })
 

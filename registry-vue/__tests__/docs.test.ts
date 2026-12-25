@@ -36,6 +36,11 @@ const components = Object.entries({
 /** Drawn by another piece, not nested by a user. Say by which. */
 const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
+  DataTableColumnResizeHandle: "DataTableHeader",
+  DataTableColumnResizeLine: "DataTable",
+  DataTableExpandedRow: "DataTableBody",
+  DataTableGroupedCell: "DataTableBodyRow",
+  DataTableGroupedRow: "DataTableBody",
 }
 /** True of every piece, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class"])

@@ -1,0 +1,113 @@
+---
+title: Grouping Table for Vue
+description: "Group rows by a column in a shadcn-vue data table, open and close the groups, and show sums for each one. Live Vue example on TanStack Table."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Rows that share a value go in one group, with its own row and totals. The Vue version is **experimental**.
+
+<VuePreview demo="grouping" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-group @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Group rows
+
+Nest `DataTableGroupedRows` in the body, and say which column to group by:
+
+```vue
+<DataTableRoot
+  :data="orders"
+  :columns="columns"
+  :initial-state="{ grouping: ['region'], expanded: true }"
+>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableGroupedRows />
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+Two columns, `["region", "status"]`, make groups inside groups.
+
+## Let people choose
+
+Put `DataTableColumnGroupOptions` in a column's menu. A column opts out with `enableGrouping: false`:
+
+```ts
+header: () =>
+  h(DataTableColumnHeader, () => [
+    h(DataTableColumnTitle),
+    h(DataTableColumnActions, () => h(DataTableColumnGroupOptions)),
+  ])
+```
+
+To follow the choice, or keep it in the address, bind `v-model:grouping`.
+
+## Totals
+
+Give a column an `aggregationFn`, such as `"sum"`, `"mean"`, `"min"`, `"max"` or `"count"`, and say how to show it:
+
+```ts
+{
+  accessorKey: "amount",
+  aggregationFn: "sum",
+  aggregatedCell: ({ getValue }) => usd.format(getValue<number>()),
+}
+```
+
+## Group by month
+
+`getGroupingValue` decides what counts as the same:
+
+```ts
+{ accessorKey: "date", getGroupingValue: order => order.date.slice(0, 7) }
+```
+
+## Your own group row
+
+Put a component inside `DataTableGroupedRows`. It draws the row's cells:
+
+```vue title="RegionRow.vue"
+<script setup lang="ts">
+import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
+import { Button } from "@/components/ui/button"
+import { TableCell } from "@/components/ui/table"
+
+const group = useDataTableGroupRow()
+</script>
+
+<template>
+  <TableCell :colspan="group.row.getVisibleCells().length">
+    <Button
+      variant="ghost"
+      size="sm"
+      :aria-expanded="group.isExpanded"
+      @click="group.toggle()"
+    >
+      {{ group.groupLabel }}: {{ group.count }} orders
+    </Button>
+  </TableCell>
+</template>
+```
+
+```vue
+<DataTableGroupedRows><RegionRow /></DataTableGroupedRows>
+```
+
+## Good to know
+
+- **Pages count what you see:** group rows and open rows together.
+- **Groups are made in the browser.** With pages from your server, a group only holds the rows of that page.
+
+## Next steps
+
+- [Group pieces](/vue/components#groups)
+- [Rows inside rows](/vue/examples/tree-table)

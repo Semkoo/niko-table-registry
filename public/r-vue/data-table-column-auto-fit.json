@@ -15,7 +15,7 @@
     {
       "path": "components/niko-table/components/DataTableColumnAutoFit.vue",
       "type": "registry:component",
-      "content": "<script setup lang=\"ts\">\n/**\n * Shares the width that is left over between all columns that can be resized,\n * instead of giving it to one. Put it next to `DataTableColumnResize`; it draws\n * nothing itself. It stops once someone resizes a column, and leaves saved\n * widths alone.\n */\nimport { useColumnAutoFit } from \"../lib/use-column-auto-fit\"\nimport { useDataTable } from \"../lib/use-data-table\"\n\nconst { table, scrollContainer } = useDataTable()\nuseColumnAutoFit(table, scrollContainer)\n</script>\n\n<!-- eslint-disable-next-line vue/valid-template-root -->\n<template></template>\n"
+      "content": "<script setup lang=\"ts\">\n/**\n * Shares the width that is left over between all columns that can be resized,\n * instead of giving it to one. Put it next to `DataTableColumnResize`; it draws\n * nothing itself. It stops once someone resizes a column, and leaves saved\n * widths alone.\n */\nimport { useColumnAutoFit } from \"../lib/use-column-auto-fit\"\nimport { useDataTable } from \"../lib/use-data-table\"\n\nconst { table, scrollContainer } = useDataTable()\nuseColumnAutoFit(table, scrollContainer)\n</script>\n\n<template>\n  <!-- Not an empty template: the server and the browser disagree on one. -->\n  <template v-if=\"false\" />\n</template>\n"
     },
     {
       "path": "components/niko-table/lib/use-column-auto-fit.ts",

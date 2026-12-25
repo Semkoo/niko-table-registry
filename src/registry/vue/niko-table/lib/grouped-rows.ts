@@ -1,8 +1,9 @@
 import {
+  computed,
   inject,
   isVNode,
-  onBeforeUpdate,
   useSlots,
+  type ComputedRef,
   type InjectionKey,
   type VNode,
 } from "vue"
@@ -78,20 +79,11 @@ function findGroupedRows(nodes: unknown): GroupedRowsSetup | undefined {
 }
 
 /**
- * For a body: the `DataTableGroupedRows` nested in it. Call what it returns in
- * the template. Looked up and not registered when it mounts, so the first
- * render (and the server's) has it. One search serves all rows of a render.
+ * For a body: the `DataTableGroupedRows` nested in it, if any. Looked up in the
+ * slot and not registered when it mounts, so the first render (and the
+ * server's) has it.
  */
-export function useGroupedRows(): () => GroupedRowsSetup | undefined {
+export function useGroupedRows(): ComputedRef<GroupedRowsSetup | undefined> {
   const slots = useSlots()
-  let found: GroupedRowsSetup | undefined
-  let isStale = true
-  onBeforeUpdate(() => {
-    isStale = true
-  })
-  return () => {
-    if (isStale) found = findGroupedRows(slots.default?.())
-    isStale = false
-    return found
-  }
+  return computed(() => findGroupedRows(slots.default?.()))
 }

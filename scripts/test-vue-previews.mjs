@@ -7,7 +7,8 @@
  * - the table shows rows in the server's HTML, and becomes interactive;
  * - every popup opens by mouse and by keyboard, sits by its trigger, closes on
  *   Escape and gives focus back to its trigger;
- * - search, sort, paging, a filter and row selection do what they say;
+ * - search, sort, paging, a filter and row selection do what they say, and so
+ *   do open rows, groups, row menus, editing, loading more and column widths;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -19,6 +20,7 @@
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
 import { chromium } from "playwright"
+import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
 import {
   DESKTOP,
@@ -51,6 +53,14 @@ const FEATURES = {
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection"],
   faceted: ["paging", "sort", "search", "facet"],
+  "row-expansion": ["sort", "search", "expand"],
+  "tree-table": ["sort", "search", "tree"],
+  grouping: ["search", "group"],
+  "row-context-menu": ["row-menu"],
+  "inline-edit": ["sort", "edit"],
+  "infinite-scroll-table": ["search", "load-more"],
+  "column-pinning": ["search", "pin"],
+  "column-resize": ["search", "resize"],
 }
 
 /** Every button that opens something. */
@@ -118,11 +128,11 @@ async function checkAria(page, name) {
     }
   }, POPUP)
   const problems = problem?.split("\n").filter(line => line.startsWith("- "))
-  const { expect } = commandInPopover
+  const { expect: allowed } = commandInPopover
   const isByDesign =
     problem?.startsWith("combobox") &&
-    problems.length === expect.length &&
-    expect.every(want => problems.some(line => line.includes(want)))
+    problems.length === allowed.length &&
+    allowed.every(want => problems.some(line => line.includes(want)))
   if (problem && !isByDesign) throw new Error(`"${name}" ${problem}`)
 }
 
@@ -206,6 +216,141 @@ async function exerciseFeatures(page, root, features, script) {
     await root.getByText(total).waitFor({ timeout: WAIT })
     await reset.waitFor({ state: "detached", timeout: WAIT })
   }
+
+  if (features.includes("expand")) {
+    const open = root.getByRole("button", { name: /^Details of/ }).first()
+    const details = root.getByText("Order Items")
+    await open.click()
+    await details.waitFor({ timeout: WAIT })
+    assert.equal(await open.getAttribute("aria-expanded"), "true")
+    await open.press("Enter")
+    await details.waitFor({ state: "detached", timeout: WAIT })
+  }
+
+  if (features.includes("tree")) {
+    await root.getByRole("button", { name: "Collapse All" }).click()
+    await expect(root.locator("tbody [aria-expanded=true]")).toHaveCount(0)
+    const top = await rows.count()
+    await root
+      .getByRole("button", { name: /^Open / })
+      .first()
+      .click()
+    await expect.poll(() => rows.count()).toBeGreaterThan(top)
+    // Picking a project picks what is under it.
+    await rows.first().getByRole("checkbox").click()
+    await expect(rows.nth(1).getByRole("checkbox")).toBeChecked()
+    await rows.nth(1).getByRole("checkbox").click()
+    await expect(rows.first().getByRole("checkbox")).not.toBeChecked()
+  }
+
+  if (features.includes("group")) {
+    const groups = root.locator("tr[data-row-type=grouped]")
+    const all = await rows.count()
+    await root.getByRole("button", { name: "Collapse All" }).click()
+    await expect(rows).toHaveCount(await groups.count())
+    // A click anywhere on a group's row opens it.
+    await groups.first().click({ position: { x: 5, y: 5 } })
+    await expect.poll(() => rows.count()).toBeGreaterThan(await groups.count())
+    await root.getByRole("button", { name: "Expand All" }).click()
+    await expect(rows).toHaveCount(all)
+  }
+
+  if (features.includes("row-menu")) {
+    const row = rows.nth(1)
+    const item = page.getByRole("menuitem", { name: "View profile" })
+    await row.click({ button: "right" })
+    await item.click({ timeout: WAIT })
+    await root.getByText("Viewing Jordan Lee").waitFor({ timeout: WAIT })
+    await item.waitFor({ state: "detached", timeout: WAIT })
+    await rows.first().getByRole("button").click()
+    await page.getByRole("menuitem", { name: "Remove player" }).click()
+    await root.getByText("Removed Alex Morgan").waitFor({ timeout: WAIT })
+  }
+
+  if (features.includes("edit")) {
+    const edit = rows.first().getByRole("button", { name: /^Edit / })
+    await edit.click()
+    const name = root.getByRole("textbox", { name: "Name", exact: true })
+    await expect(name).toBeFocused()
+    await name.fill("")
+    await name.press("Enter")
+    await root.getByText("Name is required").waitFor({ timeout: WAIT })
+    await name.fill("A new name")
+    await expect(name).toBeFocused()
+    await name.press("Enter")
+    await name.waitFor({ state: "detached", timeout: WAIT })
+    await root.getByText("A new name").waitFor({ timeout: WAIT })
+  }
+
+  if (features.includes("load-more")) {
+    const box = root.locator("[data-slot=table-container]")
+    await root.getByText("Loaded 20 of 500").waitFor({ timeout: WAIT })
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
+    await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
+    await expect(rows).toHaveCount(40)
+  }
+
+  if (features.includes("pin")) {
+    const cell = id => root.locator(`tbody tr:first-child [data-col-id=${id}]`)
+    const left = id => cell(id).evaluate(el => el.getBoundingClientRect().x)
+    const header = root.locator("th[data-col-id=customer]")
+    await header.scrollIntoViewIfNeeded()
+    await header.getByRole("button").click()
+    await page.getByRole("menuitem", { name: "Pin to Left" }).click()
+    const box = root.locator("[data-slot=table-container]")
+    const at = [await left("id"), await left("customer")]
+    await box.evaluate(el => el.scrollTo(300, 0))
+    assert.deepEqual([await left("id"), await left("customer")], at)
+    assert.ok(at[1] > at[0])
+  }
+
+  if (features.includes("resize")) await exerciseResize(page, root)
+}
+
+/** The three demos on the resizing page. */
+async function exerciseResize(page, root) {
+  const widthOf = (scope, id) =>
+    scope
+      .locator(`th[data-col-id=${id}]`)
+      .evaluate(el => Math.round(el.getBoundingClientRect().width))
+  const handleOf = (scope, id) =>
+    scope.locator(`th[data-col-id=${id}] [role=separator]`)
+
+  await handleOf(root, "id").scrollIntoViewIfNeeded()
+  // The first column fills, so drag the next.
+  const { x, y, height } = await handleOf(root, "customer").boundingBox()
+  const before = await widthOf(root, "customer")
+  await page.mouse.move(x + 4, y + height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x + 24, y + height / 2, { steps: 4 })
+  await root
+    .locator("[data-slot=column-resize-preview]")
+    .waitFor({ timeout: WAIT })
+  assert.equal(await widthOf(root, "customer"), before)
+  await page.mouse.up()
+  await expect.poll(() => widthOf(root, "customer")).toBe(before + 20)
+  await handleOf(root, "customer").press("ArrowRight")
+  await expect.poll(() => widthOf(root, "customer")).toBe(before + 28)
+  await handleOf(root, "customer").dblclick()
+  await expect.poll(() => widthOf(root, "customer")).not.toBe(before + 28)
+
+  const demo = name => page.locator(`[data-vue-preview=${name}]`)
+  const fitted = demo("column-resize-autofit")
+  await fitted.scrollIntoViewIfNeeded()
+  if (page.viewportSize().width === DESKTOP.width) {
+    await expect.poll(() => widthOf(fitted, "wins")).toBeGreaterThan(80)
+  }
+
+  const saved = demo("column-resize-persisted")
+  await saved.scrollIntoViewIfNeeded()
+  await handleOf(saved, "customer").press("ArrowRight")
+  const width = await widthOf(saved, "customer")
+  await page.reload()
+  await saved.getByText("1 saved").waitFor({ timeout: WAIT })
+  assert.equal(await widthOf(saved, "customer"), width)
+  await saved.getByRole("button", { name: "Reset widths" }).click()
+  await saved.getByText("1 saved").waitFor({ state: "detached", timeout: WAIT })
 }
 
 async function visit(browser, url, path, viewport, script) {
