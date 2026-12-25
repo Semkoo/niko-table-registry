@@ -1,12 +1,12 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import GroupingTable from "../../src/registry/svelte/examples/niko-table/grouping.svelte"
 import InfiniteScrollTable from "../../src/registry/svelte/examples/niko-table/infinite-scroll-table.svelte"
 import InlineEditTable from "../../src/registry/svelte/examples/niko-table/inline-edit.svelte"
 import RowExpansionTable from "../../src/registry/svelte/examples/niko-table/row-expansion.svelte"
 import TreeTable from "../../src/registry/svelte/examples/niko-table/tree-table.svelte"
-import { firstCells } from "./helpers"
+import { firstCells, rowOf } from "./helpers"
 
 afterEach(() => void vi.useRealTimers())
 
@@ -83,6 +83,23 @@ describe("the inline edit table", () => {
     await user.clear(name)
     return { user, name, container }
   }
+
+  it.each([
+    ["Enter", (user: UserEvent) => user.keyboard("Trail Shoes{Enter}")],
+    ["Escape", (user: UserEvent) => user.keyboard("{Escape}")],
+    [
+      "Save",
+      (user: UserEvent) => user.keyboard("Shoe").then(() => click("Save")),
+    ],
+    ["Cancel", () => click("Cancel")],
+  ])("gives the focus back to the row's Edit button: %s", async (_, end) => {
+    const { user, container } = await start()
+    await end(user)
+    expect(screen.queryByLabelText("Name")).toBeNull()
+    const focused = document.activeElement!
+    expect(focused.getAttribute("aria-label")).toMatch(/^Edit /)
+    expect(focused.closest("tr")).toBe(rowOf(container, "2"))
+  })
 
   it("saves with Enter", async () => {
     const { user, name, container } = await start()
