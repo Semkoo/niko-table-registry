@@ -69,6 +69,18 @@ export async function checkBlock(page, url, name, viewport, script) {
     "a row's action lost the focus",
   )
 
+  // The mouse still moves over the menu while it fades out.
+  await open(page, view)
+  const button = root.getByRole("button", { name: /^Open actions/ }).nth(1)
+  await button.press("Enter")
+  const item = page.locator("[role=menuitem]:not([data-disabled])").first()
+  await item.hover()
+  const { x, y } = await item.boundingBox()
+  await page.keyboard.press("Escape")
+  await page.mouse.move(x + 9, y + 9)
+  await page.getByRole("menu").waitFor({ state: "detached" })
+  await expect(button).toBeFocused()
+
   await open(page, view)
   await BLOCKS[name](page)
   if (viewport === PHONE) await checkPhoneWidth(page)

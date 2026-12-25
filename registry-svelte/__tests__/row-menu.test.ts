@@ -212,6 +212,34 @@ it("keeps the focus in the table when a row with it moves or goes away", async (
   expect(document.activeElement).toBe(document.body)
 })
 
+it("leaves the focus alone when the mouse moves over a menu that fades out", async () => {
+  const { getAllByText } = render(RowMenus)
+  getAllByText("Actions")[0]!.focus()
+  await fireEvent.keyDown(document.activeElement!, { key: "Enter" })
+  await waitFor(() =>
+    expect(menu()?.contains(document.activeElement)).toBe(true),
+  )
+  const other = items()[1]!
+  const hover = (type: string) =>
+    other.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: type === "pointermove",
+        cancelable: true,
+        pointerType: "mouse",
+      }),
+    )
+  // jsdom has no animations: say by hand that the menu is on its way out.
+  menu()!.setAttribute("data-state", "closed")
+  const focus = vi.spyOn(HTMLElement.prototype, "focus")
+  hover("pointermove")
+  hover("pointerleave")
+  expect(focus).not.toHaveBeenCalled()
+  menu()!.setAttribute("data-state", "open")
+  hover("pointermove")
+  expect(document.activeElement).toBe(other)
+  focus.mockRestore()
+})
+
 it("gives a card the same menu, which follows its record", async () => {
   const [first, second] = people(2)
   const { getByText, rerender } = render(CardMenu, { person: first! })

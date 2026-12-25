@@ -294,6 +294,18 @@
       (element as HTMLElement).focus({ preventScroll: true })
   }
 
+  // bits-ui moves the focus to the menu item under the mouse, also in a menu
+  // that is fading out: the focus is gone with it.
+  // shortcut: until bits-ui looks at the menu's state itself.
+  function ignoreClosing(event: PointerEvent) {
+    const { target } = event
+    if (
+      target instanceof Element &&
+      target.closest("[role=menu][data-state=closed]")
+    )
+      event.stopPropagation()
+  }
+
   setContext(requireFeaturesKey, turnOn)
   setContext(
     dataTableKey,
@@ -858,6 +870,10 @@
   }
 </script>
 
+<svelte:document
+  onpointermovecapture={ignoreClosing}
+  onpointerleavecapture={ignoreClosing}
+/>
 <TooltipProvider delayDuration={TABLE_TOOLTIP_DELAY_MS}>
   <div
     data-niko-table={uid}
