@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate } from "@vueuse/core"
 import { ArrowRight, MoreHorizontal, PackageX, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
@@ -56,7 +56,6 @@ import { useShipmentsLayout } from "./use-shipments-layout"
 
 const shipments = ref([...sampleShipments])
 const lastAction = ref("")
-const { copy } = useClipboard()
 const { columnSizing, columnPinning, columnVisibility, resetLayout } =
   useShipmentsLayout()
 
@@ -67,7 +66,8 @@ function update(id: string, change: Partial<Shipment>) {
 }
 
 function copyId({ id }: Shipment) {
-  copy(id)
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(id).catch(() => {})
   lastAction.value = `Copied ${id}`
 }
 

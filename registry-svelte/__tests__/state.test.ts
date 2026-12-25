@@ -77,6 +77,30 @@ describe("state", () => {
     expect(firstCells(container)[0]).toBe("Person 00")
   })
 
+  it("follows a rule added in place to a bound global filter", async () => {
+    const rule = (value: string) => ({
+      id: "name",
+      value,
+      operator: "ilike" as const,
+      variant: "text" as const,
+      filterId: value,
+      joinOperator: "or" as const,
+    })
+    const { container, component } = render(Bound)
+    component.page.globalFilter = {
+      filters: [rule("01")],
+      joinOperator: "or",
+    }
+    await tick()
+    expect(firstCells(container)).toEqual(["Person 01"])
+    const bound = component.page.globalFilter as {
+      filters: ReturnType<typeof rule>[]
+    }
+    bound.filters.push(rule("02"))
+    await tick()
+    expect(firstCells(container)).toEqual(["Person 01", "Person 02"])
+  })
+
   it("follows a bound variable changed in place", async () => {
     const { container, component } = render(Bound)
     component.page.columnVisibility.name = false

@@ -482,7 +482,8 @@ describe("@near-end", () => {
   })
 })
 
-describe("a list taller than the browser allows", () => {
+// Each test builds a million rows: 3 seconds on CI, and more when it is busy.
+describe("a list taller than the browser allows", { timeout: 20_000 }, () => {
   // Plain strings: a million people take a while.
   const COUNT = 1_000_000
   const data = Array.from({ length: COUNT }, (_, i) => ({ id: `p${i}` }))

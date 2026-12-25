@@ -56,7 +56,7 @@ export const columns: DataTableColumns<Invoice> = [
   },
   {
     accessorKey: "status",
-    meta: { label: "Status", options: statusOptions },
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
     // By what needs attention first, not A to Z. A group row has no `original`.
     sortFn: (a, b) =>
       statusRank[a.getValue<InvoiceStatus>("status")] -

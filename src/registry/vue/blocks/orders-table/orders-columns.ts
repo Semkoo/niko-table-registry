@@ -23,11 +23,19 @@ export const columns: DataTableColumns<Order> = [
   },
   {
     accessorKey: "payment",
-    meta: { label: "Payment", options: paymentOptions },
+    meta: {
+      label: "Payment",
+      options: paymentOptions,
+      mergeStrategy: "augment",
+    },
   },
   {
     accessorKey: "fulfillment",
-    meta: { label: "Fulfillment", options: fulfillmentOptions },
+    meta: {
+      label: "Fulfillment",
+      options: fulfillmentOptions,
+      mergeStrategy: "augment",
+    },
   },
   {
     id: "items",

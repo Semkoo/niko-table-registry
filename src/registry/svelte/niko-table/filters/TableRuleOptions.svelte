@@ -34,7 +34,6 @@
   let open = $state(false)
 
   const multiple = $derived(rule.variant === FILTER_VARIANTS.MULTI_SELECT)
-  // Each once: a rule from a link may name one twice.
   const values = $derived([...new Set([rule.value].flat().filter(Boolean))])
   const picked = $derived(values.map(value => editor.optionOf(rule.id, value)))
 

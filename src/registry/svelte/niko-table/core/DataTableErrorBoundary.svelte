@@ -1,7 +1,8 @@
 <script lang="ts">
   /**
-   * Shows a message instead of a broken page when something in the table throws.
-   * Put your own in the `fallback` snippet.
+   * Shows a message instead of a broken page when the table cannot be drawn, or
+   * an `$effect` in it throws. An error in a click or another event, or in a
+   * promise, goes to your app. Put your own message in the `fallback` snippet.
    */
   import type { Snippet } from "svelte"
   import CircleAlert from "@lucide/svelte/icons/circle-alert"

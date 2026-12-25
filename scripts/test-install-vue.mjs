@@ -28,6 +28,7 @@ import os from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium } from "playwright"
+import { freePort } from "./free-port.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const built = join(repo, "public", "r-vue")
@@ -121,17 +122,6 @@ function serveRegistry() {
       )
   })
   return new Promise(done => server.listen(0, "127.0.0.1", () => done(server)))
-}
-
-/** A port nothing uses, so the test never opens another project's server. */
-function freePort() {
-  const server = createServer()
-  return new Promise(done =>
-    server.listen(0, "localhost", () => {
-      const { port } = server.address()
-      server.close(() => done(port))
-    }),
-  )
 }
 
 async function waitFor(url) {

@@ -4,6 +4,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { TableBody } from "#lib/components/ui/table/index.js"
   import { resolveRowFromClick } from "../lib/row-click.js"
+  import { uniqueKeys } from "../lib/unique.js"
   import {
     useBodyScroll,
     type BodyScrollProps,
@@ -45,15 +46,20 @@
   const rows = $derived(
     context.isReady && !context.isLoading ? table.getRowModel().rows : [],
   )
+  const keys = $derived(uniqueKeys(rows.map(row => row.id)))
 
   function handleClick(event: MouseEvent) {
-    const row = resolveRowFromClick(event.target as HTMLElement, table)
+    const target = event.target as HTMLElement
+    // Not a row of a table inside one of these rows.
+    const body = target.closest("tr[data-row-id]")?.closest("tbody")
+    if (body !== event.currentTarget) return
+    const row = resolveRowFromClick(target, table)
     if (row) onRowClick?.(row.original, event)
   }
 </script>
 
 <TableBody class={className} onclick={onRowClick && handleClick}>
-  {#each rows as row, index (row.id)}
+  {#each rows as row, index (keys[index])}
     {#if context.groupedRows && row.getIsGrouped?.()}
       <DataTableGroupedRow {row} displayIndex={index} />
     {:else}

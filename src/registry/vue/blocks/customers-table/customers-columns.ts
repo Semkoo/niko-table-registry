@@ -7,8 +7,14 @@ export const columns: DataTableColumns<Customer> = [
   { accessorKey: "name", meta: { label: "Customer" } },
   // Searched and exported, but shown under the name instead.
   { accessorKey: "email", meta: { label: "Email" }, enableHiding: false },
-  { accessorKey: "plan", meta: { label: "Plan", options: planOptions } },
-  { accessorKey: "status", meta: { label: "Status", options: statusOptions } },
+  {
+    accessorKey: "plan",
+    meta: { label: "Plan", options: planOptions, mergeStrategy: "augment" },
+  },
+  {
+    accessorKey: "status",
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
+  },
   { accessorKey: "mrr", meta: { label: "MRR" } },
   { accessorKey: "seatsUsed", meta: { label: "Seats" } },
   { accessorKey: "signedUp", meta: { label: "Signed up" } },

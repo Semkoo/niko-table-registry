@@ -13,6 +13,7 @@
   } from "#lib/components/ui/command/index.js"
   import { cn } from "#lib/utils.js"
   import { matchesSearch } from "../lib/matches-search.js"
+  import { uniqueBy } from "../lib/unique.js"
   import type { Option } from "../types.js"
 
   const CLEAR = "Clear filters"
@@ -44,7 +45,9 @@
   const listId = `${uid}-list`
 
   const found = $derived(
-    options.filter(({ label }) => matchesSearch(label, search)),
+    uniqueBy(options, ({ value }) => value).filter(({ label }) =>
+      matchesSearch(label, search),
+    ),
   )
   const canClear = $derived(hasFilter && matchesSearch(CLEAR, search))
 </script>

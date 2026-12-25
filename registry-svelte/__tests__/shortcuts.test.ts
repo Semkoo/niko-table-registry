@@ -1,7 +1,9 @@
-import { fireEvent, render } from "@testing-library/svelte"
+import { fireEvent, render, screen } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import { expect, it, vi } from "vitest"
 import Keys from "./fixtures/Keys.svelte"
+import Paged from "./fixtures/Paged.svelte"
+import { columns, people } from "./helpers"
 
 const setup = () => {
   const onF = vi.fn()
@@ -46,4 +48,22 @@ it("follows its condition and its handler", async () => {
   expect(next).toHaveBeenCalledTimes(1)
   expect(onF).not.toHaveBeenCalled()
   expect(onShiftF).not.toHaveBeenCalled()
+})
+
+it("leaves a letter to the list or the select it is typed in", async () => {
+  const onTrigger = vi.fn()
+  const user = userEvent.setup()
+  render(Keys, { onF: onTrigger, onShiftF: () => {} })
+  render(Paged, { root: { data: people(25), columns } })
+  // Bits UI's own select, closed and then open.
+  const trigger = document.querySelector<HTMLElement>(
+    '[data-slot="select-trigger"]',
+  )!
+  trigger.focus()
+  await fireEvent.keyDown(trigger, { key: "f" })
+  await user.click(trigger)
+  await fireEvent.keyDown(await screen.findByRole("option", { name: "25" }), {
+    key: "f",
+  })
+  expect(onTrigger).not.toHaveBeenCalled()
 })

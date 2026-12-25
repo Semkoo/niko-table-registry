@@ -12,12 +12,12 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 
 ## All items
 
-Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/<name>.json`. Every item brings `data-table-core`.
+Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/<name>.json`. Every item that needs `data-table-core` brings it.
 
 | Name                                   | What it does                                                          |
 | -------------------------------------- | --------------------------------------------------------------------- |
 | `data-table`                           | `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here. |
-| `data-table-core`                      | Header, body, empty and loading states, types. Comes with every item. |
+| `data-table-core`                      | Header, body, empty and loading states, types. Comes with the tables. |
 | `data-table-pagination`                | Page size, page number, next and previous.                            |
 | `data-table-search-filter`             | A search box over every column.                                       |
 | `data-table-view-menu`                 | A menu to show and hide columns.                                      |
@@ -191,7 +191,7 @@ Tell the root what the server does ([every `config` option](/svelte/api#table-co
 - **`DataTable`** is the scroll box and the `<table>`. Give it a `height` or `maxHeight` to scroll the rows.
 - **`DataTableHeader`** stays in view while the rows scroll. Turn that off with `sticky={false}`.
 - **`DataTableBody`** draws the rows.
-- **`DataTableErrorBoundary`** goes around a table, and shows a message if something in it throws. Your own message goes in the `fallback` snippet, which gets `error` and `reset`. Hide the button of the default one with `showResetButton={false}`, or word it with `resetButtonText`. `onError` gives you the error, to log it. It does not see a request that failed.
+- **`DataTableErrorBoundary`** goes around a table, and shows a message if the table cannot be drawn, or if an `$effect` in it throws. Your own message goes in the `fallback` snippet, which gets `error` and `reset`. Hide the button of the default one with `showResetButton={false}`, or word it with `resetButtonText`. `onError` gives you the error, to log it. An error in a click or another event, or in a promise, such as a request that failed, goes to your app as usual.
 
 `DataTableBody` takes these callbacks:
 
@@ -667,6 +667,7 @@ A column's own `meta` wins over these.
 - **"And" goes before "or",** as in SQL.
 - **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/api#usefilterrules).
 - **Turn a column off** with `enableColumnFilter: false`.
+- **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
 
 ## DataTableClearFilter
 
