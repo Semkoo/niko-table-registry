@@ -16,26 +16,18 @@
  */
 import { provide, toRef } from "vue"
 import { dataTableAsideKey } from "../lib/use-data-table-aside"
-import { useTableState } from "../lib/use-table-state"
 
 const props = withDefaults(
   defineProps<{
-    /** `v-model:open`. Left out, the panel keeps it itself. */
-    open?: boolean
-    defaultOpen?: boolean
     /** The side it slides in from. */
     side?: "left" | "right"
   }>(),
-  { open: undefined, side: "right" },
+  { side: "right" },
 )
-const emit = defineEmits<{ "update:open": [open: boolean] }>()
+/** Without `v-model`, the panel starts as `open` says and keeps it itself. */
+const open = defineModel<boolean>("open", { default: false })
 
-const [open, setOpen] = useTableState(
-  () => props.open,
-  value => emit("update:open", value),
-  props.defaultOpen,
-)
-provide(dataTableAsideKey, { open, setOpen, side: toRef(() => props.side) })
+provide(dataTableAsideKey, { open, side: toRef(() => props.side) })
 </script>
 
 <template>

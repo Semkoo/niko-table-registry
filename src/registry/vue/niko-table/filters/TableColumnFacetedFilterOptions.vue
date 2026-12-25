@@ -13,6 +13,7 @@ import { useTableFeature } from "../lib/use-table-feature"
 import type {
   DataTableColumn,
   DataTableInstance,
+  FacetedFilterEmits,
   FacetedFilterProps,
 } from "../types"
 import TableColumnOptionsLabel from "./TableColumnOptionsLabel.vue"
@@ -37,6 +38,8 @@ const props = withDefaults(
   },
 )
 
+const emit = defineEmits<FacetedFilterEmits>()
+
 useTableFeature()
 
 const title = computed(() =>
@@ -45,12 +48,11 @@ const title = computed(() =>
 const options = computed(() =>
   facetedOptions(props.table, props.column.id, props),
 )
-const { selectedValues, hasFilter, onItemSelect, onReset } =
-  useTableFacetedFilter({
-    column: () => props.column,
-    multiple: () => props.multiple,
-    onValueChange: value => props.onValueChange?.(value),
-  })
+const { selectedValues, hasFilter, toggle, clear } = useTableFacetedFilter({
+  column: () => props.column,
+  multiple: () => props.multiple,
+  onChange: value => emit("valueChange", value),
+})
 
 // The list handles its own keys. The menu blocks Tab, so Tab moves to the
 // menu's first choice.
@@ -86,8 +88,8 @@ function onKeydown(event: KeyboardEvent) {
       :selected-values="selectedValues"
       :has-filter="hasFilter"
       :multiple="multiple"
-      @select="onItemSelect"
-      @reset="onReset"
+      @select="toggle"
+      @reset="clear"
       @keydown="onKeydown"
     />
   </DropdownMenuGroup>

@@ -14,7 +14,11 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useTableFeature } from "../lib/use-table-feature"
-import type { DataTableInstance, TablePaginationProps } from "../types"
+import type {
+  DataTableInstance,
+  TablePaginationEmits,
+  TablePaginationProps,
+} from "../types"
 
 defineOptions({ tableFeatures: { enablePagination: true } })
 
@@ -22,6 +26,8 @@ const props = withDefaults(
   defineProps<TablePaginationProps & { table: DataTableInstance<TData> }>(),
   { pageSizeOptions: () => [10, 25, 50, 100] },
 )
+
+const emit = defineEmits<TablePaginationEmits>()
 
 useTableFeature()
 
@@ -88,7 +94,7 @@ onMounted(() => {
     },
     { immediate: true },
   )
-  props.onPaginationReady?.()
+  emit("paginationReady")
 })
 
 function changePageSize(value: unknown) {
@@ -96,7 +102,7 @@ function changePageSize(value: unknown) {
   if (!size) return
   const index = Math.floor((pageIndex.value * pageSize.value) / size)
   props.table.setPageSize(size)
-  props.onPageSizeChange?.(size, index)
+  emit("pageSizeChange", size, index)
 }
 
 /** What is being typed, until it is left. */
@@ -106,7 +112,7 @@ function leavePageInput() {
   const page = Number.parseInt(typed.value ?? "", 10)
   if (page >= 1 && page <= totalPages.value) {
     props.table.setPageIndex(page - 1)
-    props.onPageChange?.(page - 1)
+    emit("pageChange", page - 1)
   }
   typed.value = undefined
 }
@@ -114,13 +120,13 @@ function leavePageInput() {
 function goPrevious() {
   const index = pageIndex.value - 1
   props.table.previousPage()
-  props.onPreviousPage?.(index)
+  emit("previousPage", index)
 }
 
 function goNext() {
   const index = pageIndex.value + 1
   props.table.nextPage()
-  props.onNextPage?.(index)
+  emit("nextPage", index)
 }
 </script>
 

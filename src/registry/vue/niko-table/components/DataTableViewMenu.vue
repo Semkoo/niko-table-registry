@@ -10,16 +10,23 @@
 import type { HTMLAttributes } from "vue"
 import TableViewMenu from "../filters/TableViewMenu.vue"
 import { useDataTable } from "../lib/use-data-table"
-import type { TableViewMenuProps } from "../types"
+import type { TableViewMenuEmits, TableViewMenuProps } from "../types"
 
 const props = defineProps<
   TableViewMenuProps & { class?: HTMLAttributes["class"] }
 >()
+const emit = defineEmits<TableViewMenuEmits>()
 const { table } = useDataTable()
 </script>
 
 <template>
-  <TableViewMenu v-bind="props" :table="table">
+  <TableViewMenu
+    v-bind="props"
+    :table="table"
+    @column-visibility-change="
+      (id, isVisible) => emit('columnVisibilityChange', id, isVisible)
+    "
+  >
     <template v-if="$slots.trigger" #trigger><slot name="trigger" /></template>
   </TableViewMenu>
 </template>

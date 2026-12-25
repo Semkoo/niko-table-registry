@@ -2,7 +2,7 @@
 /** Page size, page number and next/previous. Turns pagination on. */
 import { useDataTable } from "../lib/use-data-table"
 import TablePagination from "../filters/TablePagination.vue"
-import type { TablePaginationProps } from "../types"
+import type { TablePaginationEmits, TablePaginationProps } from "../types"
 
 defineOptions({ tableFeatures: { enablePagination: true } })
 
@@ -12,6 +12,8 @@ const props = withDefaults(defineProps<TablePaginationProps>(), {
   pageSizeOptions: undefined,
 })
 
+const emit = defineEmits<TablePaginationEmits>()
+
 const { table, isLoading: rootIsLoading } = useDataTable()
 </script>
 
@@ -20,5 +22,10 @@ const { table, isLoading: rootIsLoading } = useDataTable()
     v-bind="props"
     :table="table"
     :is-loading="isLoading ?? rootIsLoading"
+    @page-size-change="(size, index) => emit('pageSizeChange', size, index)"
+    @page-change="emit('pageChange', $event)"
+    @next-page="emit('nextPage', $event)"
+    @previous-page="emit('previousPage', $event)"
+    @pagination-ready="emit('paginationReady')"
   />
 </template>

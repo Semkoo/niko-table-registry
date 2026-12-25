@@ -22,7 +22,11 @@ import {
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { columnTitle } from "../lib/column-title"
-import type { DataTableInstance, TableViewMenuProps } from "../types"
+import type {
+  DataTableInstance,
+  TableViewMenuEmits,
+  TableViewMenuProps,
+} from "../types"
 
 const props = defineProps<
   TableViewMenuProps & {
@@ -30,6 +34,8 @@ const props = defineProps<
     table: DataTableInstance<TData>
   }
 >()
+
+const emit = defineEmits<TableViewMenuEmits>()
 
 const listId = useId()
 const isLocked = (id: string) => props.lockedColumnIds?.includes(id) ?? false
@@ -52,7 +58,7 @@ function toggle(id: string) {
   if (!column) return
   const isVisible = !column.getIsVisible()
   column.toggleVisibility(isVisible)
-  props.onColumnVisibilityChange?.(id, isVisible)
+  emit("columnVisibilityChange", id, isVisible)
 }
 </script>
 
