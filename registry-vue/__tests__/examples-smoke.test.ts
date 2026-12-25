@@ -51,7 +51,9 @@ it.each(Object.entries(FIRST_ROW))("%s shows its rows", async (name, first) => {
   const warn = vi.spyOn(console, "warn")
   const path = Object.keys(examples).find(key => key.endsWith(`/${name}.vue`))!
   const { container } = render(examples[path]!)
-  await vi.runAllTimersAsync()
+  // Not `runAll`: with no layout every row is in view, so the next page loads
+  // again and again.
+  await vi.advanceTimersByTimeAsync(1500)
   expect(firstCells(container).length).toBeGreaterThan(0)
   expect(container.querySelector("tbody")!.textContent).toContain(first)
   expect(warn).not.toHaveBeenCalled()

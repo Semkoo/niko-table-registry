@@ -218,7 +218,11 @@ const columns: DataTableColumns<Product> = [
     <!-- It needs a height: without one there is nothing to scroll. -->
     <DataTable :height="600">
       <DataTableHeader />
-      <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
+      <DataTableVirtualizedBody
+        :estimate-size="42"
+        :prefetch-threshold="15"
+        @near-end="loadMore"
+      >
         <DataTableSkeleton :rows="15" />
         <DataTableEmptyBody>
           <DataTableEmptyMessage>
