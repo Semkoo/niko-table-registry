@@ -11,18 +11,15 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Two jobs at the same time: neither needs the other's result.
 jobs:
   test:
-    name: test · lint · build
+    name: test · lint
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          # Full history: the sitemap's <lastmod> comes from git log
-          # (scripts/sitemap-lastmod.mjs) and test:seo checks it.
-          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -47,6 +44,33 @@ jobs:
 
       - name: Test (vitest)
         run: pnpm test
+
+  build:
+    name: build · browser checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history: the sitemap's <lastmod> comes from git log
+          # (scripts/sitemap-lastmod.mjs) and test:seo checks it.
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          # Track the current Node LTS automatically so we don't have to
+          # bump this file each release cycle. package.json engines require
+          # Node >= 24; LTS is past that floor.
+          node-version: "lts/*"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Build (sidebar check · astro check · tsc per base · registry build · astro build)
         run: pnpm build
@@ -75,12 +99,18 @@ jobs:
 
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps --only-shell chromium firefox webkit
+        run: pnpm exec playwright install --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
-        # The cache holds the browser only; its system libraries come from apt.
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium firefox webkit
+        # The cache holds the browsers only; their system libraries come from
+        # apt, which sometimes hangs: stop it after 3 minutes and try once more.
+        # Under sudo, so that timeout can stop apt too.
+        run: |
+          install() {
+            sudo timeout -k 10 180 env "PATH=$PATH" \
+              node_modules/.bin/playwright install-deps chromium firefox webkit
+          }
+          install || { sudo dpkg --configure -a; install; }
 
       - name: Live previews run on every base
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
