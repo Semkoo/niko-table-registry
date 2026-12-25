@@ -16,10 +16,6 @@
         "components/DataTableEmptyMessage.vue",
         "components/DataTableEmptyState.vue",
         "components/DataTableEmptyTitle.vue",
-        "lib/use-column-header.ts",
-        "lib/use-data-table.ts",
-        "lib/use-empty-state.ts",
-        "lib/use-table-feature.ts",
         "config/data-table.ts",
         "config/feature-detection.ts",
         "core/DataTableBody.vue",
@@ -30,7 +26,9 @@
         "core/DataTableLoadingMore.vue",
         "core/DataTableSkeleton.vue",
         "core/data-table-cell.ts",
+        "filters/TableColumnOptionsLabel.vue",
         "lib/build-faceted-options.ts",
+        "lib/column-title.ts",
         "lib/constants.ts",
         "lib/create-scroll-handler.ts",
         "lib/data-table-features.ts",
@@ -41,6 +39,10 @@
         "lib/row-click.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
+        "lib/use-column-header.ts",
+        "lib/use-data-table.ts",
+        "lib/use-empty-state.ts",
+        "lib/use-table-feature.ts",
         "types.ts"
       ]
     },
@@ -49,10 +51,15 @@
       "title": "Data Table",
       "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
       "files": [
-        "core/DataTable.vue",
-        "core/DataTableRoot.vue",
-        "core/DataTableErrorBoundary.vue",
+        "components/DataTableColumnActions.vue",
+        "components/DataTableColumnFilter.vue",
+        "components/DataTableColumnTitle.vue",
         "components/DataTableToolbarSection.vue",
+        "core/DataTable.vue",
+        "core/DataTableErrorBoundary.vue",
+        "core/DataTableRoot.vue",
+        "filters/TableColumnActions.vue",
+        "filters/TableColumnTitle.vue",
         "lib/use-table-state.ts"
       ]
     },
@@ -63,6 +70,29 @@
       "files": [
         "components/DataTablePagination.vue",
         "filters/TablePagination.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "files": [
+        "components/DataTableColumnSortMenu.vue",
+        "components/DataTableColumnSortOptions.vue",
+        "components/DataTableSortHint.vue",
+        "filters/TableColumnSortMenu.vue",
+        "filters/TableColumnSortOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "files": [
+        "components/DataTableColumnHideMenu.vue",
+        "components/DataTableColumnHideOptions.vue",
+        "filters/TableColumnHideMenu.vue",
+        "filters/TableColumnHideOptions.vue"
       ]
     }
   ]
