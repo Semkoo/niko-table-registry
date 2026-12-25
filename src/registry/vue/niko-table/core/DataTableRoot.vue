@@ -566,8 +566,9 @@ const context: DataTableContext<TData> = {
   ),
   isLoading: computed(() => props.isLoading),
   slots,
-  layout: useColumnLayout(table, flashAndScroll.scrollContainer),
+  ...useColumnLayout(table, flashAndScroll.scrollContainer),
   flexResize: shallowRef(),
+  activeCell: shallowRef(null),
   toggleRowSelection,
 }
 provide(dataTableKey, context)

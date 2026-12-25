@@ -20,6 +20,7 @@ const props = defineProps<{
   isSelected: boolean
   isExpanded: boolean
   isClickable: boolean
+  cellClass?(row: RowData, columnId: string): string | undefined
 }>()
 
 const { layout, flashing } = useDataTable()
@@ -43,6 +44,7 @@ const flashingCells = computed(() => flashing.get(props.row.id))
       v-for="cell in row.getVisibleCells()"
       :key="cell.id"
       v-bind="bodyCellAttrs(cell, layout, flashingCells)"
+      :class="cellClass?.(row.original, cell.column.id)"
     >
       <DataTableCell :cell="cell" :data="data" />
     </TableCell>
