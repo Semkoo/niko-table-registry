@@ -51,7 +51,7 @@ import { columns } from "./customers-columns"
 import { customers as sampleCustomers, type Customer } from "./customers-data"
 import { formatDate, initials, money, statusDot } from "./customers-format"
 
-const customers = ref(sampleCustomers)
+const customers = ref([...sampleCustomers])
 const adding = ref(false)
 const lastAction = ref("")
 const { copy } = useClipboard()

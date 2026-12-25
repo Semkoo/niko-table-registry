@@ -56,7 +56,7 @@ import {
   paymentDot,
 } from "./orders-format"
 
-const orders = ref(sampleOrders)
+const orders = ref([...sampleOrders])
 const lastAction = ref("")
 const { copy } = useClipboard()
 

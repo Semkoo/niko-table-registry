@@ -75,6 +75,8 @@ it.each(Object.keys(plain))("%s holds what React's does", path => {
   const mine = plain[path]!
   const theirs = react[path.replace("/vue/", "/bases/base/")]!
   for (const [name, value] of Object.entries(theirs)) {
+    // React's shuffles with `sort`, so each browser version gets other people.
+    if (name === "members") continue
     if (typeof value === "function")
       expect(mine[name], name).toBeTypeOf("function")
     else expect(mine[name], name).toEqual(value)
@@ -218,5 +220,201 @@ describe("invoices-table", () => {
     expect(stat("Overdue")).toContain("4 invoices")
     expect(stat("Paid this month")).toContain("6 invoices")
     expect(screen.getByText("INV-2026-0104 marked as paid")).toBeTruthy()
+  })
+})
+
+describe("shipments-table", () => {
+  const LAYOUT = "shipments-table:layout"
+  const SIZING = "shipments-table:sizing"
+  const header = (label: string) =>
+    [...document.querySelectorAll<HTMLElement>("th")].find(th =>
+      th.textContent!.trim().startsWith(label),
+    )
+  const saved = () => JSON.parse(localStorage.getItem(LAYOUT) ?? "null")
+  async function pickFromHeader(label: string, name: RegExp) {
+    await fireEvent.keyDown(header(label)!.querySelector("button")!, {
+      key: "Enter",
+    })
+    await settle()
+    await userEvent.click(await screen.findByRole("menuitem", { name }))
+    await settle()
+  }
+  function expectDefaults() {
+    expect(header("Tracking ID")!.style.position).toBe("sticky")
+    expect(header("Reference")).toBeTruthy()
+    expect(header("Actions")!.style.right).toBe("0px")
+  }
+
+  it("stores nothing until something changes", async () => {
+    await mount("shipments-table")
+    expectDefaults()
+    expect(header("Carrier")!.style.position).toBe("")
+    expect(localStorage.getItem(LAYOUT)).toBeNull()
+  })
+
+  it("hides and unpins, remembers it, and resets", async () => {
+    localStorage.setItem(SIZING, JSON.stringify({ route: 400 }))
+    await mount("shipments-table")
+    expect(header("Route")!.style.width).toBe("400px")
+    await pickFromHeader("Reference", /hide/i)
+    await pickFromHeader("Tracking ID", /unpin/i)
+    expect(saved()).toEqual({
+      pinning: { start: [], end: ["actions"] },
+      visibility: { reference: false },
+    })
+
+    cleanup()
+    await mount("shipments-table")
+    expect(header("Reference")).toBeUndefined()
+    expect(header("Tracking ID")!.style.position).toBe("")
+
+    await click("Reset layout")
+    expectDefaults()
+    expect(header("Route")!.style.width).not.toBe("400px")
+    expect(localStorage.getItem(LAYOUT)).toBeNull()
+  })
+
+  it.each([
+    ["not json", "{not json"],
+    ["an empty object", "{}"],
+    ["wrong types", '{"pinning":{"start":"x","end":5},"visibility":[1]}'],
+    ["a hidden row menu", '{"visibility":{"actions":false,"nope":false}}'],
+  ])("falls back to the defaults for %s", async (_name, stored) => {
+    localStorage.setItem(LAYOUT, stored)
+    await mount("shipments-table")
+    expectDefaults()
+  })
+
+  it("keeps the order of the pins, without what it does not know", async () => {
+    localStorage.setItem(
+      LAYOUT,
+      '{"pinning":{"start":["status","nope","tracking","status"]}}',
+    )
+    await mount("shipments-table")
+    const pinned = [...document.querySelectorAll("th")].slice(0, 2)
+    expect(pinned.map(th => th.dataset.colId)).toEqual(["status", "tracking"])
+  })
+
+  it("counts, and follows the row menu", async () => {
+    const container = await mount("shipments-table")
+    expect(container.textContent).toMatch(
+      /16 in transit · 4 delivered today · 2 exceptions/,
+    )
+    const row = rows().find(row => row.textContent!.includes("In transit"))!
+    await pick(row, "Mark delivered")
+    expect(container.textContent).toMatch(/15 in transit · 5 delivered today/)
+  })
+})
+
+describe("team-table", () => {
+  const pending = () =>
+    Number(document.body.textContent!.match(/(\d+) pending invite/)![1])
+
+  it("gives a member another role, and leaves the owner alone", async () => {
+    await mount("team-table")
+    const row = rows()[1]!
+    const name = row.querySelector(".font-medium")!.textContent!
+    const role = row.querySelectorAll("td")[2]!.textContent!.trim()
+    const other = role === "admin" ? "Viewer" : "Admin"
+    await pick(row, "Role", other)
+    expect(document.body.textContent).toContain(
+      `${name} is now ${other.toLowerCase()}`,
+    )
+    await fireEvent.contextMenu(rows()[0]!)
+    for (const name of ["Role", "Suspend", "Remove member"])
+      expect(
+        (await screen.findByRole("menuitem", { name })).hasAttribute(
+          "data-disabled",
+        ),
+      ).toBe(true)
+  })
+
+  it("sorts roles by rank, not A to Z", async () => {
+    await mount("team-table")
+    const sort = screen
+      .getByRole("columnheader", { name: /^role/i })
+      .querySelector("button")!
+    await fireEvent.keyDown(sort, { key: "Enter" })
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Asc" }))
+    const ranked = ["owner", "admin", "member", "viewer"]
+    const ranks = rows().map(row =>
+      ranked.indexOf(row.querySelectorAll("td")[2]!.textContent!.trim()),
+    )
+    expect(ranks[0]).toBe(0)
+    expect(ranks).toEqual(ranks.toSorted((a, b) => a - b))
+  })
+
+  it("removes the selection, but never the owner", async () => {
+    await mount("team-table")
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /select all members/i }),
+    )
+    await click("Remove selected")
+    expect(screen.getByText("Removed 9 members")).toBeTruthy()
+    expect(rows()[0]!.textContent).toContain("owner")
+  })
+
+  it("invites through the dialog, and again after a remount", async () => {
+    await mount("team-table")
+    const before = pending()
+    await click("Invite member")
+    await userEvent.type(screen.getByLabelText("Name"), "Robin Example")
+    await userEvent.type(
+      screen.getByLabelText("Work email"),
+      "robin@example.com",
+    )
+    await click("Send invite")
+    expect(pending()).toBe(before + 1)
+    expect(document.body.textContent).toContain("Robin Example")
+    cleanup()
+    await mount("team-table")
+    expect(pending()).toBe(before)
+  })
+})
+
+describe("tickets-table", () => {
+  it("shows a view, and the toolbar's filter says the same", async () => {
+    await mount("tickets-table")
+    const pressed = () =>
+      screen
+        .getAllByRole("button", { pressed: true })
+        .map(view => view.textContent!.trim())
+    expect(pressed()).toEqual(["All"])
+    await click("Unassigned")
+    expect(pressed()).toEqual(["Unassigned"])
+    for (const row of rows()) expect(row.textContent).toContain("Unassigned")
+    expect(button(/^Assignee.*Unassigned/)).toBeTruthy()
+    await click("Reset")
+    expect(pressed()).toEqual(["All"])
+    await click("At risk")
+    for (const row of rows()) expect(row.textContent).toMatch(/Breached|Due in/)
+  })
+
+  it("solves and assigns the selection", async () => {
+    const container = await mount("tickets-table")
+    const open = () => Number(container.textContent!.match(/(\d+) open ·/)![1])
+    const before = open()
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /select all tickets/i }),
+    )
+    await click("Assign to me")
+    expect(screen.getByText("Assigned 10 tickets to Riley Park")).toBeTruthy()
+    for (const row of rows()) expect(row.textContent).toContain("Riley Park")
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: /select all tickets/i }),
+    )
+    await click("Mark solved")
+    expect(screen.getByText("Solved 10 tickets")).toBeTruthy()
+    expect(open()).toBe(before - 10)
+  })
+
+  it("changes the priority from the submenu", async () => {
+    await mount("tickets-table")
+    const id = rows()[0]!.dataset.rowId!
+    const isLow = /low/.test(rows()[0]!.textContent!)
+    await pick(rows()[0]!, "Priority", isLow ? "High" : "Low")
+    expect(
+      screen.getByText(`${id} is now ${isLow ? "high" : "low"} priority`),
+    ).toBeTruthy()
   })
 })

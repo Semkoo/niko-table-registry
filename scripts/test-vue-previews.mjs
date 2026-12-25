@@ -118,7 +118,10 @@ async function exercisePopups(page, root, script) {
     await page.evaluate(sel => {
       window.__prePopups = new Set(document.querySelectorAll(sel))
     }, POPUP)
-    await trigger.scrollIntoViewIfNeeded()
+    // To the middle: at the edge a pinned column may lie over it.
+    await trigger.evaluate(el =>
+      el.scrollIntoView({ block: "center", inline: "center" }),
+    )
     for (const how of ["click", "Enter"]) {
       if (how === "click") await trigger.click({ timeout: WAIT })
       else await trigger.press("Enter")
@@ -127,7 +130,9 @@ async function exercisePopups(page, root, script) {
         .waitFor({ timeout: WAIT })
         .catch(() => assert.fail(`"${name}" did not open by ${how}`))
       if (how === "click") {
-        await checkAnchored(page, trigger, name)
+        // A dialog is in the middle of the page, not at its button.
+        if (!(await page.locator("[data-slot=dialog-content]").count()))
+          await checkAnchored(page, trigger, name)
         if (script) await checkAria(page, name)
       }
       if (await popupOf(page).count()) await page.keyboard.press("Escape")
@@ -157,6 +162,13 @@ async function checkAria(page, name) {
     const popup = [...document.querySelectorAll(sel)].find(
       el => !window.__prePopups.has(el) && el.checkVisibility(),
     )
+    // Nothing to move to: a menu of which every item is off.
+    if (
+      popup.matches(
+        "[role=menu]:not(:has([role^=menuitem]:not([data-disabled])))",
+      )
+    )
+      return
     const pattern = popup.matches("[role=menu]")
       ? "menu"
       : popup.matches("[role=listbox]")
@@ -174,6 +186,7 @@ async function checkAria(page, name) {
         .filter(
           el =>
             !el.getAttribute("aria-label") &&
+            !el.labels?.length &&
             (el.matches("input, [role=combobox], [role=slider]") ||
               !el.textContent.trim()),
         )

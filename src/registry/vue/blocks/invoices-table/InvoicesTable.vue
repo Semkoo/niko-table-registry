@@ -56,7 +56,7 @@ import {
   statusStyle,
 } from "./invoices-format"
 
-const invoices = ref(sampleInvoices)
+const invoices = ref([...sampleInvoices])
 const lastAction = ref("")
 const { copy } = useClipboard()
 

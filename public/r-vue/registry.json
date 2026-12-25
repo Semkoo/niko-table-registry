@@ -1642,6 +1642,233 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "shipments-table",
+      "type": "registry:block",
+      "title": "Shipments Table for Vue",
+      "description": "A shipments screen for shadcn-vue whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-hide.json",
+        "https://niko-table.com/r-vue/data-table-column-pin.json",
+        "https://niko-table.com/r-vue/data-table-column-resize.json",
+        "https://niko-table.com/r-vue/data-table-column-sizing-persistence.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/shipments-table/ShipmentsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/ShipmentsHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/ShipmentRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/use-shipments-layout.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "team-table",
+      "type": "registry:block",
+      "title": "Team Table for Vue",
+      "description": "A team members screen for shadcn-vue: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dialog",
+        "dropdown-menu",
+        "field",
+        "input",
+        "select"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/team-table/TeamTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/TeamHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/TeamSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/MemberRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/InviteMemberDialog.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tickets-table",
+      "type": "registry:block",
+      "title": "Tickets Table for Vue",
+      "description": "A support inbox for shadcn-vue: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "dependencies": [
+        "@lucide/vue"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "button-group",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/tickets-table/TicketsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketsHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketViews.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketsSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketPerson.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-format.ts",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

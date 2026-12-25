@@ -23,9 +23,6 @@ const NOT_YET = {
     "data-table-grid-changes",
     "inventory-grid",
     "request-logs-table",
-    "shipments-table",
-    "team-table",
-    "tickets-table",
     "transactions-table",
   ],
   examples: [

@@ -20,7 +20,7 @@ async function pick(page, row, ...path) {
   await row.click({ button: "right", position: { x: 60, y: 10 } })
   for (const name of path)
     await page.getByRole("menuitem", { name, exact: true }).click()
-  await page.getByRole("menu").waitFor({ state: "detached", timeout: WAIT })
+  await expect(page.getByRole("menu")).toHaveCount(0)
 }
 /** Tick the first `count` rows, by keyboard. */
 async function select(page, count) {
@@ -126,5 +126,110 @@ export const BLOCKS = {
       .click()
     await page.getByRole("menuitem", { name: "Group by" }).click()
     await expect(group).toHaveAttribute("aria-pressed", "true")
+  },
+
+  async "shipments-table"(page) {
+    const rows = rowsOf(page)
+    const header = name => page.getByRole("columnheader", { name })
+    const fromMenu = async (name, item) => {
+      await header(name).scrollIntoViewIfNeeded()
+      await header(name).getByRole("button").first().click()
+      await page.getByRole("menuitem", { name: item }).click()
+    }
+    const handle = header("Tracking ID").getByRole("separator")
+    const width = () =>
+      header("Tracking ID").evaluate(el => el.getBoundingClientRect().width)
+    const before = await width()
+    await handle.press("ArrowRight")
+    await expect.poll(width).toBeGreaterThan(before)
+
+    // The first and the last column stay in view while the rest scrolls.
+    const box = page.locator("[data-slot=table-container]")
+    const left = id =>
+      rows
+        .first()
+        .locator(`[data-col-id=${id}]`)
+        .evaluate(el => Math.round(el.getBoundingClientRect().x))
+    const pinned = [await left("tracking"), await left("actions")]
+    await box.evaluate(el => el.scrollTo(300, 0))
+    expect([await left("tracking"), await left("actions")]).toEqual(pinned)
+
+    await fromMenu("Reference", "Hide")
+    await expect(header("Reference")).toHaveCount(0)
+    await fromMenu("Carrier", "Pin to Left")
+    await page.reload()
+    await expect(header("Reference")).toHaveCount(0)
+    await expect(header("Carrier")).toHaveCSS("position", "sticky")
+    await expect.poll(width).toBeGreaterThan(before)
+    await button(page, "Reset layout").click()
+    await expect(header("Reference")).toHaveCount(1)
+    await expect.poll(width).toBe(before)
+
+    const row = rows.filter({ hasText: "In transit" }).first()
+    const id = await row.getAttribute("data-row-id")
+    await pick(page, row, "Flag exception")
+    await says(page, `${id} flagged as an exception`)
+    await expect(page.getByText("3 exceptions")).toBeVisible()
+  },
+
+  async "team-table"(page) {
+    const rows = rowsOf(page)
+    const name = await rows.nth(1).locator(".truncate.font-medium").innerText()
+    const isAdmin = /admin/i.test(await rows.nth(1).innerText())
+    await pick(page, rows.nth(1), "Role", isAdmin ? "Viewer" : "Admin")
+    await says(page, `${name} is now ${isAdmin ? "viewer" : "admin"}`)
+    await pick(page, rows.nth(1), "Suspend")
+    await says(page, `${name} suspended`)
+    await pick(page, rows.nth(1), "Reactivate")
+    await says(page, `${name} reactivated`)
+
+    const invite = button(page, "Invite member")
+    await invite.press("Enter")
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("Name").fill("Robin Example")
+    await dialog.getByLabel("Work email").fill("not an address")
+    await button(dialog, "Send invite").click()
+    await expect(dialog.getByLabel("Work email")).toBeFocused()
+    await dialog.getByLabel("Work email").fill("robin@example.com")
+    await choose(page, "Role", "Viewer")
+    await button(dialog, "Send invite").click()
+    await dialog.waitFor({ state: "detached", timeout: WAIT })
+    await expect(invite).toBeFocused()
+    await expect(rows.first()).toContainText("Robin Example")
+    await expect(rows.first()).toContainText("Pending invite")
+    await expect(page.getByText("4 pending invites")).toBeVisible()
+
+    // The second is the owner, who stays.
+    await select(page, 2)
+    await button(page, "Remove selected").click()
+    await says(page, "Removed Robin Example")
+    await expect(rows.first()).toContainText("owner")
+  },
+
+  async "tickets-table"(page) {
+    const rows = rowsOf(page)
+    const view = button(page, "Unassigned").first()
+    await view.press("Enter")
+    await expect(view).toHaveAttribute("aria-pressed", "true")
+    // The toolbar's filter shows it, and clears it.
+    await button(page, "Clear Assignee filter").click()
+    await expect(button(page, "All")).toHaveAttribute("aria-pressed", "true")
+
+    const row = rows.first()
+    const id = await row.getAttribute("data-row-id")
+    const isLow = /low/i.test(await row.innerText())
+    await pick(page, row, "Priority", isLow ? "High" : "Low")
+    await says(page, `${id} is now ${isLow ? "high" : "low"} priority`)
+    await pick(page, row, "Mark as solved")
+    await says(page, `Solved ${id}`)
+
+    await select(page, 3)
+    await button(page, "Assign to me").click()
+    await says(page, "Assigned 3 tickets to Riley Park")
+    await select(page, 3)
+    await button(page, "Mark solved").click()
+    await says(page, "Solved 3 tickets")
+    await button(page, "Solved").click()
+    await expect(rows.first()).toContainText("Met")
   },
 }
