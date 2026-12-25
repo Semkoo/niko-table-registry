@@ -17,7 +17,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-aside",
     "data-table-column-auto-fit",
     "data-table-column-date-filter",
     "data-table-column-dnd",

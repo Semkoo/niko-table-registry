@@ -170,6 +170,21 @@
         "filters/TableExportButton.svelte",
         "lib/export-csv.ts"
       ]
+    },
+    {
+      "name": "data-table-aside",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "files": [
+        "components/DataTableAside.svelte",
+        "components/DataTableAsideClose.svelte",
+        "components/DataTableAsideContent.svelte",
+        "components/DataTableAsideDescription.svelte",
+        "components/DataTableAsideHeader.svelte",
+        "components/DataTableAsideTitle.svelte",
+        "components/DataTableAsideTrigger.svelte",
+        "lib/use-data-table-aside.svelte.ts"
+      ]
     }
   ]
 }

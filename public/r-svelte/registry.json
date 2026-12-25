@@ -561,6 +561,52 @@
           "target": "niko-table/lib/export-csv.ts"
         }
       ]
+    },
+    {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAside.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideClose.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideContent.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideDescription.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideTitle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableAsideTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-data-table-aside.svelte.ts"
+        }
+      ]
     }
   ]
 }
