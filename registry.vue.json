@@ -143,6 +143,12 @@
         "filters/TableColumnFacetedFilterOptions.vue",
         "filters/TableColumnFilterTrigger.vue"
       ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "files": ["components/DataTableSelectionBar.vue"]
     }
   ]
 }

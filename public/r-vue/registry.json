@@ -483,6 +483,24 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "type": "registry:block",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "badge",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSelectionBar.vue",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }
