@@ -140,7 +140,12 @@ onMounted(load)
       </Button>
     </div>
 
-    <DataTableRoot :data="data" :columns="columns" :is-loading="isLoading">
+    <DataTableRoot
+      :data="data"
+      :columns="columns"
+      :config="{ initialPageSize: 5 }"
+      :is-loading="isLoading"
+    >
       <DataTableToolbarSection class="justify-between">
         <DataTableSearchFilter placeholder="Search anything..." />
         <DataTableViewMenu />
@@ -173,10 +178,7 @@ onMounted(load)
           </DataTableEmptyBody>
         </DataTableBody>
       </DataTable>
-      <DataTablePagination
-        :page-size-options="[5, 10, 20]"
-        :default-page-size="5"
-      />
+      <DataTablePagination :page-size-options="[5, 10, 20]" />
     </DataTableRoot>
   </div>
 </template>

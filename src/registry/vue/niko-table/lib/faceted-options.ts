@@ -23,7 +23,10 @@ export function facetedOptions<TData extends RowData>(
       {
         staticOptions,
         // Several picks: show every choice, also ones without rows now.
-        limitToFilteredRows: props.limitToFilteredRows ?? !props.multiple,
+        // So does a server's table: its rows are one page of many.
+        limitToFilteredRows:
+          props.limitToFilteredRows ??
+          (!props.multiple && !table.options.manualFiltering),
         showCounts: showCounts ?? props.showCounts ?? meta?.showCounts ?? true,
         dynamicCounts: props.dynamicCounts ?? meta?.dynamicCounts ?? true,
         autoOptionsFormat: meta?.autoOptionsFormat ?? true,

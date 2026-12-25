@@ -154,6 +154,7 @@ function deleteSelected() {
     v-model:row-selection="rowSelection"
     :data="data"
     :columns="columns"
+    :config="{ initialPageSize: 5 }"
   >
     <DataTableToolbarSection class="justify-between">
       <DataTableSearchFilter placeholder="Search anything..." />
@@ -193,9 +194,6 @@ function deleteSelected() {
         </DataTableEmptyBody>
       </DataTableBody>
     </DataTable>
-    <DataTablePagination
-      :page-size-options="[5, 10, 20]"
-      :default-page-size="5"
-    />
+    <DataTablePagination :page-size-options="[5, 10, 20]" />
   </DataTableRoot>
 </template>

@@ -30,7 +30,12 @@ export function useTableState<T>(
   watch(
     bound,
     value => {
-      if (value === undefined) return
+      // Not bound, or no longer: `undefined` clears it.
+      if (value === undefined) {
+        if (seen !== undefined) state.value = initial
+        seen = undefined
+        return
+      }
       const next = toRaw(value)
       state.value = next === seen ? copy(next) : next
       seen = next

@@ -124,7 +124,7 @@ function createTable(): DataTableInstance<TData> {
   Object.assign(found, detectFeatures(slots?.default?.(), props.columns))
 
   // ---- State ----
-  const start = props.initialState ?? {}
+  const start = props.initialState ?? props.options?.initialState ?? {}
   const [sorting, setSorting] = useTableState<SortingState>(
     () => props.sorting,
     value => emit("update:sorting", value),
@@ -199,18 +199,26 @@ function createTable(): DataTableInstance<TData> {
   const columns = computed(() => (props.columns ?? []).map(withAutoFilterFn))
 
   const options = computed<TableOptions<DataTableFeatures, TData>>(() => {
+    // `config` wins over the same option in `options`.
+    const own = props.options ?? {}
     const config = props.config ?? {}
-    const rule = props.enableRowSelection
+    const rule = props.enableRowSelection ?? own.enableRowSelection
     const enableRowSelection =
       config.enableRowSelection ??
       (typeof rule === "function" ||
         props.columns?.some(column => column.id === SYSTEM_COLUMN_IDS.SELECT) ||
         found.enableRowSelection ||
         false)
-    const enableFilters = config.enableFilters ?? found.enableFilters ?? false
-    const enableSorting = config.enableSorting ?? found.enableSorting ?? false
+    const enableFilters =
+      config.enableFilters ?? own.enableFilters ?? found.enableFilters ?? false
+    const enableSorting =
+      config.enableSorting ?? own.enableSorting ?? found.enableSorting ?? false
     const enablePagination =
       config.enablePagination ?? found.enablePagination ?? false
+
+    const manualPagination = config.manualPagination ?? own.manualPagination
+    // -1: unknown. With a `rowCount`, the table works it out.
+    const unknownPages = own.rowCount === undefined ? -1 : undefined
 
     return {
       getColumnCanGlobalFilter: canSearchColumn,
@@ -224,26 +232,36 @@ function createTable(): DataTableInstance<TData> {
             Object.getOwnPropertyDescriptors(state),
           )
         : state,
-      initialState: props.initialState,
+      initialState: start,
       defaultColumn: {
         // Follow the table: no sort chrome on a table that does not sort.
         enableSorting,
         filterFn: "extended",
+        // As wide as its content, not TanStack's 150px.
+        size: undefined,
         ...props.options?.defaultColumn,
       },
-      enableRowSelection: enableRowSelection && (rule ?? true),
+      enableRowSelection:
+        enableRowSelection &&
+        (typeof rule === "function" ? canSelectRow : (rule ?? true)),
       enableFilters,
       enableSorting,
-      enableMultiSort: config.enableMultiSort ?? true,
+      enableMultiSort: config.enableMultiSort ?? own.enableMultiSort ?? true,
       // A feature that is off skips its row model.
-      manualSorting: config.manualSorting || !enableSorting,
-      manualPagination: config.manualPagination || !enablePagination,
-      manualFiltering: config.manualFiltering || !enableFilters,
+      manualSorting:
+        (config.manualSorting ?? own.manualSorting) || !enableSorting,
+      manualPagination: manualPagination || !enablePagination,
+      manualFiltering:
+        (config.manualFiltering ?? own.manualFiltering) || !enableFilters,
       // Keeps the page when a filter changes (better for server data).
-      autoResetPageIndex: config.autoResetPageIndex ?? false,
-      pageCount: config.manualPagination ? (config.pageCount ?? -1) : undefined,
-      globalFilterFn: props.globalFilterFn ?? searchAllColumns,
-      getRowId: props.getRowId ?? rowId,
+      autoResetPageIndex:
+        config.autoResetPageIndex ?? own.autoResetPageIndex ?? false,
+      pageCount: manualPagination
+        ? (config.pageCount ?? own.pageCount ?? unknownPages)
+        : undefined,
+      globalFilterFn:
+        props.globalFilterFn ?? own.globalFilterFn ?? searchAllColumns,
+      getRowId: idOfRow,
       onSortingChange: setSorting,
       onPaginationChange: setPagination,
       onColumnFiltersChange: setColumnFilters,
@@ -263,7 +281,11 @@ function createTable(): DataTableInstance<TData> {
   const apply = (next: TableOptions<DataTableFeatures, TData>) =>
     created.setOptions(old => ({ ...old, ...next }))
   apply(options.value)
-  watch(options, apply)
+  // An inline `:config="{ … }"` is a new object each time the parent renders,
+  // also after a click on one row. New options redraw every cell.
+  watch(options, (next, last) => {
+    if (!isSameValue(next, last, 2)) apply(next)
+  })
 
   watch(rowSelection, (selected, previous) => {
     // The parent handing back the same rows in a new object is no change.
@@ -280,6 +302,38 @@ function createTable(): DataTableInstance<TData> {
   })
 
   return created
+}
+
+// The latest rule and id function, under a name that stays the same: an inline
+// one is new on every render of the parent.
+function canSelectRow(row: DataTableRow<TData>) {
+  const rule = props.enableRowSelection ?? props.options?.enableRowSelection
+  return typeof rule === "function" ? rule(row) : (rule ?? true)
+}
+function idOfRow(row: TData, index: number, parent?: DataTableRow<TData>) {
+  return (props.getRowId ?? props.options?.getRowId ?? rowId)(
+    row,
+    index,
+    parent,
+  )
+}
+
+/** The same, or plain objects with the same in them, `depth` levels down. */
+function isSameValue(a: unknown, b: unknown, depth: number): boolean {
+  if (Object.is(a, b)) return true
+  if (!depth || !isPlainObject(a) || !isPlainObject(b)) return false
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every(key => key in b && isSameValue(a[key], b[key], depth - 1))
+  )
+}
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    Object.getPrototypeOf(value) === Object.prototype
+  )
 }
 
 /** The `id` of the item, else its place (`0.2` for a sub-row). */

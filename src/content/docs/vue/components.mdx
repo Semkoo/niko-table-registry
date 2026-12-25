@@ -63,6 +63,8 @@ Holds the table. Everything else goes inside it.
 >
 ```
 
+**Your own controls.** A `v-model` alone does not turn its feature on. With your own search box in place of `DataTableSearchFilter`, set `:config="{ enableFilters: true }"`. The others are `enableSorting`, `enablePagination` and `enableRowSelection`.
+
 **Event.** `@row-selection` gives the selected rows each time the selection changes.
 
 ### Leave the work to your server
@@ -182,15 +184,17 @@ h(DataTableColumnActions, () => [
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-pagination" />
 
-| Prop                                         | What it does                                                            |
-| -------------------------------------------- | ----------------------------------------------------------------------- |
-| `page-size-options`                          | The sizes to pick from.                                                 |
-| `default-page-size`                          | The size to start with. With a `v-model`, use `config.initialPageSize`. |
-| `total-count`                                | All rows on your server.                                                |
-| `is-fetching`                                | A page is on its way: the buttons wait.                                 |
-| `disable-next-page`, `disable-previous-page` | Turn a button off yourself.                                             |
+| Prop                                         | What it does                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `page-size-options`                          | The sizes to pick from.                                                                                                         |
+| `default-page-size`                          | Switches to this size once the page has loaded. To start with it, also on the server, set `config.initialPageSize` on the root. |
+| `total-count`                                | All rows on your server.                                                                                                        |
+| `is-fetching`                                | A page is on its way: the buttons wait.                                                                                         |
+| `disable-next-page`, `disable-previous-page` | Turn a button off yourself.                                                                                                     |
 
 Events: `@page-change`, `@page-size-change`, `@next-page`, `@previous-page` and `@pagination-ready`.
+
+`@page-change` is for a page number typed in the box only. To follow every move, use `v-model:pagination` on the root.
 
 ## DataTableSearchFilter
 
@@ -239,14 +243,14 @@ Lists the columns that have data and can hide.
 
 All three take:
 
-| Prop                     | What it does                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------ |
-| `multiple`               | Pick several values.                                                                       |
-| `options`                | Your own options. Left out, they come from the rows.                                       |
-| `title`                  | Defaults to the column's title.                                                            |
-| `show-counts`            | On by default.                                                                             |
-| `dynamic-counts`         | Counts follow the other filters. On by default.                                            |
-| `limit-to-filtered-rows` | Only offer values that are left after the other filters. On for one pick, off for several. |
+| Prop                     | What it does                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `multiple`               | Pick several values.                                                                                                  |
+| `options`                | Your own options. Left out, they come from the rows.                                                                  |
+| `title`                  | Defaults to the column's title.                                                                                       |
+| `show-counts`            | On by default.                                                                                                        |
+| `dynamic-counts`         | Counts follow the other filters. On by default.                                                                       |
+| `limit-to-filtered-rows` | Only offer values that are left after the other filters. On for one pick, off for several and with `manualFiltering`. |
 
 `@value-change` gives the picked values, or `undefined` when nothing is picked any more.
 

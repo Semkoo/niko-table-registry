@@ -3,7 +3,14 @@
  * The search box. The table holds the search; `v-model` keeps a ref of yours
  * equal to it, both ways.
  */
-import { computed, onUnmounted, ref, watch, type HTMLAttributes } from "vue"
+import {
+  computed,
+  nextTick,
+  onUnmounted,
+  ref,
+  watch,
+  type HTMLAttributes,
+} from "vue"
 import { LoaderCircle, Search, X } from "@lucide/vue"
 import type { RowData } from "@tanstack/vue-table"
 import { Button } from "@/components/ui/button"
@@ -70,13 +77,18 @@ function clear() {
   search("")
 }
 
+function follow(owner = "") {
+  typed.value = undefined
+  search(owner)
+}
+
 // The owner's text, at the start and when it changes.
 watch(
   () => props.modelValue,
-  value => {
-    if (value === undefined || value === tableText.value) return
-    typed.value = undefined
-    search(value)
+  (value, last) => {
+    // Never bound. Once bound, `undefined` is no search.
+    if (value === undefined && last === undefined) return
+    if ((value ?? "") !== tableText.value) follow(value)
   },
   { immediate: true },
 )
@@ -84,7 +96,16 @@ watch(
 // The table has a new search: show it, also when it was set elsewhere (the URL,
 // a reset button). Not when it is our last one and a letter came since.
 watch(tableText, value => {
-  if (value !== props.modelValue) emit("update:modelValue", value)
+  if (value !== (props.modelValue ?? "")) {
+    emit("update:modelValue", value)
+    // An owner that keeps another text wins. Not over a letter typed since:
+    // that one is sent, and compared, next.
+    void nextTick(() => {
+      const kept = props.modelValue
+      if (kept === undefined || timer !== undefined) return
+      if (value === tableText.value && kept !== value) follow(kept)
+    })
+  }
   if (timer !== undefined && value === sent) return
   stopWaiting()
   typed.value = undefined
