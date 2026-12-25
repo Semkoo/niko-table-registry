@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
@@ -27,6 +27,9 @@ const SHARED = [
   "row-models",
   "scaled-scroll",
   "slider-range",
+  "../grid/types/grid-cell",
+  "../grid/lib/grid-clipboard",
+  "../grid/cells/cell-styles",
 ]
 
 /** The server of the server-side examples: what the table asks, and the SQL. */
@@ -58,13 +61,6 @@ const alike = (source: string) =>
       .replace(/ +return (\{ true: true|text === "true").*\n/, ""),
   )
 
-/** Still to be copied: a name moves up when its file arrives. */
-const TO_COME = [
-  "../grid/types/grid-cell",
-  "../grid/lib/grid-clipboard",
-  "../grid/cells/cell-styles",
-]
-
 const root = resolve(import.meta.dirname, "../..")
 const pathOf = (tree: string, name: string) =>
   resolve(root, `src/registry/${tree}/niko-table/lib/${name}.ts`)
@@ -86,6 +82,7 @@ function codeOf(source: string) {
 const asSvelte = (source: string) =>
   source
     .replaceAll("@tanstack/vue-table", "@tanstack/svelte-table")
+    .replaceAll("@/lib/utils", "#lib/utils")
     .replaceAll('from "@/components/', 'from "#lib/components/')
     .replace(/(from "(?:\.|#lib\/)[^"]+)"/g, '$1.js"')
 
@@ -112,12 +109,6 @@ describe("logic shared with the Vue tree", () => {
     expect(alike(source("svelte"))).toBe(alike(asSvelte(source("vue"))))
   })
 
-  it.each(TO_COME)("%s is still to come", name => {
-    expect(SHARED).not.toContain(name)
-    expect(existsSync(pathOf("vue", name))).toBe(true)
-    expect(existsSync(pathOf("svelte", name))).toBe(false)
-  })
-
   it("covers every file Vue shares with React", () => {
     const vueTest = readFileSync(
       resolve(root, "registry-vue/__tests__/shared-logic.test.ts"),
@@ -126,8 +117,7 @@ describe("logic shared with the Vue tree", () => {
     const list = /const SHARED = \[([^\]]+)\]/.exec(vueTest)?.[1] ?? ""
     const shared = [...list.matchAll(/"([^"]+)"/g)].map(match => match[1])
     expect(shared.length).toBeGreaterThan(10)
-    const known = [...SHARED, ...TO_COME]
-    expect(shared.filter(name => !known.includes(name!))).toEqual([])
+    expect(shared.filter(name => !SHARED.includes(name!))).toEqual([])
   })
 
   it("ignores comments but not code", () => {
