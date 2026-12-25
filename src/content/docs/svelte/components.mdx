@@ -35,6 +35,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-auto-fit`           | Shares the width left over between the columns.                       |
 | `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
 | `data-table-column-faceted-filter`     | The faceted filter, in a column's header.                             |
+| `data-table-grid`                      | [Niko Grid](/svelte/data-grid/introduction): edit like a spreadsheet. |
+| `data-table-grid-changes`              | Finds the rows of a grid to save.                                     |
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -43,6 +45,7 @@ All pieces take `class` where it makes sense, and `children` where something goe
 - `core/` has `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableVirtualizedBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary`.
 - `components/` has every other `DataTable*` piece.
 - `filters/` has the `Table*` pieces.
+- `grid/` has [Niko Grid](/svelte/data-grid/components).
 
 With an older setup, `#lib` is `$lib` in your project. The CLI writes the one you use.
 

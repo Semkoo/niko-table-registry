@@ -1,0 +1,100 @@
+---
+title: Validation Grid for Svelte
+description: "Check the cells of an editable shadcn-svelte grid with Zod, also when people paste: wrong cells turn red and say why. Live Svelte example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+Wrong cells turn red, say why, and keep what people typed. The Svelte version is **experimental**.
+
+<SveltePreview demo="grid-validation" />
+
+<CollapsiblePreview>
+  <SveltePreview demo="grid-validation-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json badge card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+The example checks with [Zod](https://zod.dev). The grid does not need it: any code that returns a cell will do.
+
+<CliCommandCode action="install" command="zod" />
+
+## Check one cell
+
+`resolveCell` gets the text and says if it is right:
+
+```ts
+const schemas: Record<string, z.ZodType<string>> = {
+  date: z.iso.date("Use a real date, as YYYY-MM-DD"),
+  email: z.email("This is no email address"),
+}
+
+function resolveCell(columnId: string, raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  const { success, error } = (schemas[columnId] ?? z.string()).safeParse(text)
+  return success
+    ? { raw, value: text, status: "valid" }
+    : { raw, value: null, status: "invalid", error: error.issues[0]?.message }
+}
+```
+
+Give it to the cells and to `DataGridClipboard`. Pasted text is then checked too.
+
+## Check cells against each other
+
+An end time must be after the start time. Look at the rows after each change, in an effect:
+
+```ts
+$effect(() => {
+  void grid.lastCommit
+  grid.updateRows(rows => rows.map(checkEnd), { history: false })
+})
+```
+
+- **Return the same row** when nothing about it changed. Otherwise the effect never stops.
+- **`history: false`** keeps the check out of undo.
+- **Check your first rows too,** before you give them to the grid. Effects do not run on the server.
+
+## Say that a column is needed
+
+Add `required` for screen readers, and a star for everyone:
+
+```svelte
+{#snippet dateHeader()}
+  Date <span aria-hidden="true" class="text-destructive">*</span>
+{/snippet}
+{#snippet dateCell({ row })}
+  <DataGridCell row={row.original} columnId="date" required>
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
+```
+
+`required` does not check anything by itself.
+
+## Count what needs fixing
+
+```ts
+const invalidCount = $derived(
+  grid.rows.filter(row =>
+    Object.values(row).some(
+      cell => typeof cell === "object" && cell.status === "invalid",
+    ),
+  ).length,
+)
+```
+
+Use it to keep the Save button off until all rows are right. Check again on your server.
+
+## Next steps
+
+- [Save the rows](/svelte/examples/persistence-grid)
+- [Load and save with a server](/svelte/examples/server-side-grid)
+- [Other kinds of cell](/svelte/examples/cell-types-grid)

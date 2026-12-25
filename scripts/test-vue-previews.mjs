@@ -141,7 +141,7 @@ const FEATURES = {
   "grid-basic": ["grid"],
   "grid-cell-types": ["grid-cells"],
   "grid-all-features": ["grid-all"],
-  "grid-dynamic-columns": ["grid-columns"],
+  "grid-dynamic-columns": ["grid-columns", "grid-columns-drag"],
   "grid-save": ["grid-save"],
   "grid-server-side-state": ["grid-server"],
   "grid-validation": ["grid-validation"],
@@ -569,8 +569,8 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("resize")) await exerciseResize(page, root)
-  if (features.some(name => name.startsWith("grid")))
-    await exerciseGrid(page, root, features[0])
+  for (const name of features)
+    if (name.startsWith("grid")) await exerciseGrid(page, root, name)
 
   if (features.includes("row-drag")) {
     for (const demo of await page.locator("[data-vue-preview]").all()) {
@@ -659,7 +659,9 @@ async function exerciseGrid(page, root, feature) {
     expect(cell(row, column)).toContainText(text)
   /** Another demo on the page, opened if it is in a closed box. */
   const demo = async name => {
-    const box = page.locator(`[data-vue-preview=${name}]`)
+    const box = page.locator(
+      `[data-vue-preview=${name}], [data-svelte-preview=${name}]`,
+    )
     const details = page.locator("details", { has: box })
     if (await details.count()) await details.locator("summary").first().click()
     await box.scrollIntoViewIfNeeded()
@@ -815,6 +817,10 @@ async function exerciseGrid(page, root, feature) {
     await headers.last().getByRole("button").last().click()
     await page.getByRole("menuitem", { name: /^Delete/ }).click()
     await expect(headers).toHaveCount(count)
+  }
+
+  if (feature === "grid-columns-drag") {
+    const headers = root.locator("thead th")
     // The columns move with their names in the view menu.
     const names = () => headers.allInnerTexts()
     const before = await names()

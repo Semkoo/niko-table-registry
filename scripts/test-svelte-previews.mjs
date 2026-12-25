@@ -42,6 +42,7 @@ import {
 
 const paths = [
   "/svelte",
+  "/svelte/data-grid/introduction",
   ...readdirSync("src/content/docs/svelte/examples").map(
     file => `/svelte/examples/${file.replace(".mdx", "")}`,
   ),
@@ -65,6 +66,13 @@ const FEATURES = {
   "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
+  "grid-basic": ["grid"],
+  "grid-cell-types": ["grid-cells"],
+  "grid-all-features": ["grid-all"],
+  "grid-dynamic-columns": ["grid-columns"],
+  "grid-save": ["grid-save"],
+  "grid-server-side-state": ["grid-server"],
+  "grid-validation": ["grid-validation"],
 }
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */
@@ -72,6 +80,7 @@ const LOADS_ROWS = new Set([
   "/svelte/examples/search-table",
   "/svelte/examples/infinite-scroll-table",
   "/svelte/examples/infinite-scroll-virtualized-table",
+  "/svelte/examples/server-side-grid",
 ])
 
 /** Words that only this framework's table, or its runtime, has in its code. */
@@ -162,7 +171,7 @@ async function visit(browser, url, path, viewport, script) {
       await rowsOf(root).first().waitFor()
     }
     // The first of very many: how many are in view, only the browser knows.
-    else if (path.includes("virtualization"))
+    else if (/virtualization|composed/.test(path))
       assert.ok(inHtml > 5 && inHtml < 60, `${inHtml} rows in the HTML`)
     // Of every preview on the page.
     else
@@ -362,10 +371,14 @@ async function main() {
         `header of ${path}`,
         () => checkHeader(browser, server.url, path),
       ]),
-      [
-        "/svelte/installation at 390px",
-        () => checkTextPage(browser, server.url, "/svelte/installation"),
-      ],
+      ...[
+        "/svelte/installation",
+        "/svelte/data-grid/components",
+        "/svelte/data-grid/api",
+      ].map(path => [
+        `${path} at 390px`,
+        () => checkTextPage(browser, server.url, path),
+      ]),
       ...[DESKTOP, PHONE].flatMap(viewport =>
         paths.flatMap(path => [
           [

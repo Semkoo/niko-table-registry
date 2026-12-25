@@ -120,6 +120,7 @@ const twins = new Set(files.map(nameOf))
 const components = files.filter(
   file =>
     /\/DataTable\w*\.svelte$/.test(file) ||
+    /^grid\/.*\.svelte$/.test(file) ||
     (/\/Table\w*\.svelte$/.test(file) && !twins.has(`Data${nameOf(file)}`)),
 )
 
@@ -132,6 +133,12 @@ const INTERNAL: Record<string, string> = {
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",
   DataTableReady: "DataTableRoot",
+  GridCellButton: "GridCellDisplay",
+  GridColumnRename: "DataGridColumns",
+  GridComboboxEditor: "GridComboboxCell, GridSelectCell",
+  GridDateEditor: "GridDateCell",
+  GridEditorTrigger: "GridComboboxEditor, GridDateEditor",
+  GridTextEditor: "GridTextCell, GridNumberCell",
   TableColumnOptionsLabel: "the `*Options` pieces",
   TableFacetedFilterContent: "DataTableFacetedFilter",
   TableFilterButton: "the filters in the toolbar",
@@ -201,9 +208,9 @@ describe("the Svelte docs", () => {
       ].map(match => match[1]!),
     ])
     const text = sections.join("\n")
-    const names = [...text.matchAll(/(?<![\w-])(DataTable\w*)/g)].map(
-      match => match[1]!,
-    )
+    const names = [
+      ...text.matchAll(/(?<![\w-])((?:DataTable|DataGrid)\w*)/g),
+    ].map(match => match[1]!)
     expect([...new Set(names)].filter(name => !known.has(name))).toEqual([])
 
     const paths = [

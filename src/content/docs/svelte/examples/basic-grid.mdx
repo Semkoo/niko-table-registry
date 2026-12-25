@@ -1,0 +1,118 @@
+---
+title: Basic Grid for Svelte
+description: "The smallest editable grid for Svelte and shadcn-svelte: text cells, keyboard, copy and paste with Excel, fill and undo. Live example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+An editable table with the least code. Click a cell and type, or paste a block from a spreadsheet. The Svelte version is **experimental**.
+
+<SveltePreview demo="grid-basic" />
+
+<CollapsiblePreview>
+  <SveltePreview demo="grid-basic-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+The `card` and `collapsible` pieces are only for the demo that shows the state.
+
+## Make a grid
+
+`useDataGrid()` holds the rows and what people do with them. Give `grid.rows` to the table, and `grid` to `DataGrid`:
+
+```svelte
+<script lang="ts">
+  const grid = useDataGrid<GridRow>({
+    columnIds: ["task", "status"],
+    createEmptyRow: id => ({ id }),
+    initialRows,
+  })
+</script>
+
+<DataTableRoot data={grid.rows} {columns}>
+  <DataGrid {grid}>
+    <DataTable maxHeight={360}>
+      <DataTableHeader />
+      <DataTableVirtualizedBody
+        estimateSize={37}
+        fixedRowHeight
+        cellClass={() => "p-0"}
+      />
+    </DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+## Make a cell
+
+Each cell is a snippet in `DataTableRoot`. Put the kind of cell you want in a `DataGridCell`:
+
+```svelte
+{#snippet taskCell({ row })}
+  <DataGridCell row={row.original} columnId="task">
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
+```
+
+`resolveCell` turns typed or pasted text into a cell. A cell keeps the text, the value, and whether it is fine:
+
+```ts
+const resolveCell = (columnId: string, raw: string): CellState<string> => ({
+  raw,
+  value: raw || null,
+  status: raw ? "valid" : "empty",
+})
+```
+
+When many columns have the same cell, write one snippet at the top of your file and give it to each column. The example above does this:
+
+```ts
+import { renderSnippet } from "@tanstack/svelte-table"
+
+const columns: DataTableColumns<GridRow> = FIELDS.map(({ id, label }) => ({
+  id,
+  header: label,
+  cell: context => renderSnippet(gridCell, context),
+}))
+```
+
+```svelte
+{#snippet gridCell({ row, column }: DataTableCellContext<GridRow>)}
+  <DataGridCell row={row.original} columnId={column.id}>
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
+```
+
+## Let columns read the text
+
+Give each column an `accessorFn` that returns the text of the cell. Sorting, search and the CSV file then work:
+
+```ts
+const columns: DataTableColumns<GridRow> = [
+  {
+    id: "task",
+    accessorFn: row => (row.task as CellState<string> | undefined)?.raw ?? "",
+    header: "Task",
+  },
+]
+```
+
+## Add only what you need
+
+Copy and paste, the fill handle, the toolbar and the row menu are pieces inside `DataGrid`. Leave one out, and it adds nothing to your page. The keyboard, selection, editing and undo are always there.
+
+## Next steps
+
+- [All pieces in one grid](/svelte/examples/composed-grid)
+- [Numbers, dates, lists and your own cells](/svelte/examples/cell-types-grid)
+- [Save the changes](/svelte/examples/persistence-grid)
+- [Every prop of every piece](/svelte/data-grid/components)

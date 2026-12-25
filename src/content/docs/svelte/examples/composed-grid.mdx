@@ -1,0 +1,82 @@
+---
+title: Composed Grid for Svelte
+description: "A full spreadsheet for Svelte and shadcn-svelte: fill, move, filters, changing columns, row menus and up to a million rows. Live example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Every piece of the grid at once. Use it to see what there is, then keep the pieces you need. The Svelte version is **experimental**.
+
+<SveltePreview demo="grid-all-features" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-grid.json https://niko-table.com/r-svelte/data-table-clear-filter.json https://niko-table.com/r-svelte/data-table-column-hide.json https://niko-table.com/r-svelte/data-table-column-pin.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-export-button.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-selection-bar.json https://niko-table.com/r-svelte/data-table-view-menu.json card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## What is in it
+
+| Part           | Pieces                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------- |
+| The grid       | `useDataGrid`, `DataGrid`, `DataGridCell`                                               |
+| Cells          | Text, number, checkbox, date and select                                                 |
+| With the mouse | `DataGridFillHandle`, `DataGridMove`, `DataGridRowReorder`                              |
+| Copy and paste | `DataGridClipboard`, also from Excel and Google Sheets                                  |
+| To look at     | `DataGridCrossHighlight`, `DataGridStatusBar`                                           |
+| Columns        | `useGridColumns`, `DataGridColumns`, `DataGridAddColumnButton`, `GridColumnMenuOptions` |
+| From the table | Search, filters, view menu, CSV file, pinning, column widths and the row menu           |
+
+## Mix table and grid pieces
+
+- **Pieces of the table** (search, filters, view menu) go anywhere in `DataTableRoot`.
+- **Pieces of the grid** (undo, add rows, copy and paste) go in `DataGrid`.
+
+```svelte
+<DataTableRoot data={grid.rows} {columns}>
+  <DataTableSearchFilter />
+  <DataGrid {grid}>
+    <DataGridUndo />
+    <DataTable maxHeight={520}>…</DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+The grid finds rows by their id. Editing, copying and filling stay right while the table is sorted or filtered.
+
+## Row numbers that select
+
+`useDataGridContext()` gives your own cells the grid. This one selects its row:
+
+```svelte title="RowNumber.svelte"
+<script lang="ts">
+  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+
+  let { rowId }: { rowId: string } = $props()
+  const { selectRow, displayIndexOf } = useDataGridContext()
+  const number = $derived((displayIndexOf(rowId) ?? 0) + 1)
+</script>
+
+<button
+  type="button"
+  aria-label="Select row {number}"
+  onclick={() => selectRow(rowId)}
+>
+  {number}
+</button>
+```
+
+The demo's `GutterCell` adds a checkbox and a grip to drag the row.
+
+## Good to know
+
+- **Moving rows and sorting do not go together.** A drag moves the rows of your data, and the sort puts them back.
+- **`maxRows`** is 200 unless you set it. The demo sets a million.
+- **The rows keep their height,** so the body has `fixedRowHeight`.
+
+## Next steps
+
+- [Start small instead](/svelte/examples/basic-grid)
+- [Save the changes](/svelte/examples/persistence-grid)
+- [Every prop of every piece](/svelte/data-grid/components)

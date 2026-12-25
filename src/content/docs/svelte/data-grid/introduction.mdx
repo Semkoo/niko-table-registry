@@ -1,0 +1,145 @@
+---
+title: "Niko Grid for Svelte"
+description: "An editable data grid for Svelte and shadcn-svelte: type, paste from Excel, fill, undo and scroll a million rows. The files are in your project, yours to change."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Niko Grid makes a Niko Table editable, like a spreadsheet. People click a cell to type, move with the keyboard, paste from Excel, fill down and undo.
+
+Use it when people enter or fix data. Use [the table](/svelte) when they mostly read, filter and act on rows.
+
+<SveltePreview demo="grid-basic" />
+
+## What it has
+
+- **Cells** for text, numbers, money, dates, checkboxes and lists, and [your own](/svelte/examples/cell-types-grid#write-your-own-cell)
+- **Copy, cut and paste,** also from and to Excel and Google Sheets
+- **Fill** by dragging a corner, and **move** cells by dragging their border
+- **Undo and redo** for every change
+- **[Checks](/svelte/examples/validation-grid)** that turn a wrong cell red and keep its text
+- **[Columns](/svelte/examples/dynamic-columns-grid)** people can add, rename, move and delete
+- **[Saving](/svelte/examples/persistence-grid):** which rows to create, update and delete
+- **Everything of the table:** sorting, search, filters, pinning, column widths and the row menu
+- **Long lists.** Only the rows in view are drawn, and an edit redraws only its own cells.
+
+## Installation
+
+[See what you need](/svelte/installation#prerequisites) first. Then:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-grid.json" />
+
+`data-table-virtualized` is the body for long lists. A short grid works with `DataTableBody` too.
+
+## Your first grid
+
+```svelte title="TasksGrid.svelte"
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
+  import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
+  import DataGridFillHandle from "#lib/components/niko-table/grid/components/DataGridFillHandle.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
+  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import type {
+    CellState,
+    GridRow,
+  } from "#lib/components/niko-table/grid/types/grid-cell.js"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  const resolveCell = (_columnId: string, raw: string): CellState<string> => ({
+    raw,
+    value: raw || null,
+    status: raw ? "valid" : "empty",
+  })
+
+  const grid = useDataGrid<GridRow>({
+    columnIds: ["task"],
+    createEmptyRow: id => ({ id }),
+    initialRows: [{ id: "1", task: resolveCell("task", "Ship it") }],
+  })
+
+  const columns: DataTableColumns<GridRow> = [
+    {
+      id: "task",
+      accessorFn: row => (row.task as CellState<string> | undefined)?.raw ?? "",
+      header: "Task",
+    },
+  ]
+</script>
+
+<DataTableRoot data={grid.rows} {columns}>
+  {#snippet taskCell({ row })}
+    <DataGridCell row={row.original} columnId="task">
+      <GridTextCell {resolveCell} placeholder="Task" />
+    </DataGridCell>
+  {/snippet}
+
+  <DataGrid {grid}>
+    <DataGridClipboard {resolveCell} />
+    <DataGridFillHandle />
+    <DataTable maxHeight={360}>
+      <DataTableHeader />
+      <DataTableVirtualizedBody
+        estimateSize={37}
+        fixedRowHeight
+        cellClass={() => "border-r p-0 last:border-r-0"}
+      />
+    </DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+## How it works
+
+1. **`useDataGrid()`** holds the rows, the active cell, the selection and undo.
+2. **`DataGrid`** goes in `DataTableRoot`, around `DataTable`. It listens to the mouse and the keyboard.
+3. **`DataGridCell`** goes in each cell's snippet, with the kind of cell inside it.
+4. **Everything else** is a piece you put in `DataGrid`, such as `DataGridClipboard`.
+
+A cell is three things: `raw` is the text, `value` is what it means, and `status` says if it is `valid`, `invalid` or `empty`. So a wrong value stays on screen, and people can fix it.
+
+## Keys
+
+| Keys                                 | What they do                                           |
+| ------------------------------------ | ------------------------------------------------------ |
+| Arrows, Tab, Home, End, Page Up/Down | Move. With Cmd or Ctrl: to the edge.                   |
+| Shift with arrows                    | Stretch the selection.                                 |
+| Enter, F2, or any letter             | Edit the cell. Enter again saves and moves down.       |
+| Escape                               | Close the editor without saving. Cancel the copy.      |
+| Delete                               | Empty the selected cells.                              |
+| Cmd/Ctrl + A                         | Select all.                                            |
+| Cmd/Ctrl + C, X, V                   | Copy, cut and paste.                                   |
+| Cmd/Ctrl + Enter                     | Put the value in every selected cell.                  |
+| Cmd/Ctrl + Z, and with Shift         | Undo and redo.                                         |
+| ?                                    | Open the list of keys, with `DataGridShortcutsButton`. |
+
+On a phone, tap a cell to select it and double-tap to edit.
+
+Tab stays in the grid once a cell is active. Press Tab on the grid before that, and it goes on to the next control.
+
+## If you know the React version
+
+- **Cells are snippets,** and take one `resolveCell` for the whole grid: `(columnId, raw)`.
+- **A cell takes no state.** Your own cell calls `useGridCell()` in place of reading props.
+- **Your own rows:** pass `rows: () => rows` and `onRowsChange`. The grid hands every edit to it.
+- **`columnIds` may be a function,** so the grid follows columns people add.
+- **There is one context,** `useDataGridContext()`. The state is on its `grid`.
+- **`DataGridColumns` takes `columns`,** not `value`.
+- **`isDateDisabled`** gets a `DateValue` of `@internationalized/date`, as shadcn-svelte's calendar does.
+
+## Next steps
+
+- [The basic grid](/svelte/examples/basic-grid), or [every piece at once](/svelte/examples/composed-grid)
+- [Components](/svelte/data-grid/components)
+- [Functions and types](/svelte/data-grid/api)

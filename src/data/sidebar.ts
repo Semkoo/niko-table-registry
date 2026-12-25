@@ -303,6 +303,9 @@ export const sidebar = [
       { label: "Installation", slug: "svelte/installation" },
       { label: "Components", slug: "svelte/components" },
       { label: "Functions and Types", slug: "svelte/api" },
+      { label: "Niko Grid", slug: "svelte/data-grid/introduction" },
+      { label: "Grid Components", slug: "svelte/data-grid/components" },
+      { label: "Grid Functions and Types", slug: "svelte/data-grid/api" },
     ],
   },
   {
@@ -333,6 +336,16 @@ export const sidebar = [
         slug: "svelte/examples/column-pinning-table",
       },
       { label: "Column Resize", slug: "svelte/examples/column-resize-table" },
+      { label: "Basic Grid", slug: "svelte/examples/basic-grid" },
+      { label: "Cell Types", slug: "svelte/examples/cell-types-grid" },
+      { label: "Composed Grid", slug: "svelte/examples/composed-grid" },
+      {
+        label: "Dynamic Columns",
+        slug: "svelte/examples/dynamic-columns-grid",
+      },
+      { label: "Persistence", slug: "svelte/examples/persistence-grid" },
+      { label: "Server-Side Grid", slug: "svelte/examples/server-side-grid" },
+      { label: "Validation Grid", slug: "svelte/examples/validation-grid" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>
