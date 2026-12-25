@@ -65,7 +65,12 @@
   }
 </script>
 
-<Popover onOpenChange={() => (search = "")}>
+<Popover
+  onOpenChange={open => {
+    // Not on close: the whole list would come back while it fades out.
+    if (open) search = ""
+  }}
+>
   <PopoverTrigger onmousedown={focusTrigger}>
     {#snippet child({ props })}
       {#if trigger}

@@ -2,7 +2,9 @@ import { render, screen, waitFor } from "@testing-library/svelte"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { tick } from "svelte"
 import { describe, expect, it } from "vitest"
+import { buttonVariants } from "#lib/components/ui/button/index.js"
 import FacetedHeader from "./fixtures/FacetedHeader.svelte"
+import FilterButtons from "./fixtures/FilterButtons.svelte"
 import {
   captured,
   expectFocusOnPress,
@@ -124,4 +126,22 @@ describe("hiding a column from its header", () => {
     )
     expect(captured.table.atoms.columnVisibility.get()).toEqual({ name: false })
   })
+})
+
+it("the buttons of filters take a look of your own", async () => {
+  /** The classes that only this look has. */
+  const only = (look: Parameters<typeof buttonVariants>[0]) => {
+    const plain = new Set(buttonVariants().split(" "))
+    return buttonVariants(look)
+      .split(" ")
+      .filter(name => !plain.has(name) && /^(bg|border|text|h|px)-/.test(name))
+  }
+  const looks = () =>
+    ["column", "toolbar"].map(id => screen.getByTestId(id).className.split(" "))
+  const { rerender } = render(FilterButtons)
+  const wanted = only({ variant: "destructive" })
+  expect(wanted.length).toBeGreaterThan(0)
+  await rerender({ variant: "destructive" })
+  for (const look of looks())
+    expect(look).toEqual(expect.arrayContaining(wanted))
 })

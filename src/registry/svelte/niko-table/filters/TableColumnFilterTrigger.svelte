@@ -11,6 +11,8 @@
   let {
     class: className,
     column,
+    variant = "ghost",
+    size = "icon",
     children,
     ...props
   }: ComponentProps<typeof Button> & {
@@ -24,8 +26,8 @@
 <Button
   {...props}
   type="button"
-  variant="ghost"
-  size="icon"
+  {variant}
+  {size}
   class={cn(
     "size-7 transition-opacity dark:text-muted-foreground",
     isFiltered && "text-primary",

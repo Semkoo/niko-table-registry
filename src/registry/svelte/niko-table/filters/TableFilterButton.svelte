@@ -15,6 +15,8 @@
     isActive,
     onClear,
     icon,
+    variant = "outline",
+    size = "sm",
     children,
     ...props
   }: Omit<ComponentProps<typeof Button>, "title"> & {
@@ -39,8 +41,8 @@
 <Button
   {...props}
   type="button"
-  variant="outline"
-  size="sm"
+  {variant}
+  {size}
   class={cn(
     isActive
       ? "h-8 max-w-full border-primary/60 bg-primary/5 dark:border-primary/60 dark:bg-primary/10"

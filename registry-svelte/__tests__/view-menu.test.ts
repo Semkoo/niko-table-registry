@@ -142,6 +142,27 @@ describe("the view menu", () => {
     expect(options()).toEqual(["Full name"])
   })
 
+  it("keeps the found columns while it closes", async () => {
+    const user = userEvent.setup()
+    mount()
+    await open(user)
+    await user.type(search(), "age")
+    expect(options()).toEqual(["Age"])
+    const list = screen.getByRole("listbox")
+    const added: string[] = []
+    const observer = new MutationObserver(records => {
+      for (const { addedNodes } of records)
+        for (const node of addedNodes) added.push(node.textContent ?? "")
+    })
+    observer.observe(list, { childList: true, subtree: true })
+    await user.keyboard("{Escape}")
+    for (let i = 0; i < 5; i++) await tick()
+    expect(added.join("")).not.toContain("Full name")
+    observer.disconnect()
+    await open(user)
+    expect(options()).toEqual(["Full name", "Age"])
+  })
+
   it("keeps the highlighted choice when new rows arrive", async () => {
     const user = userEvent.setup()
     const { rerender } = mount()
