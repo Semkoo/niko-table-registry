@@ -8,7 +8,7 @@ import {
   FILTER_VARIANTS,
 } from "@/components/niko-table/lib/constants"
 import type { DataTableColumns } from "@/components/niko-table/types"
-import { Capture, mountTemplate } from "./helpers"
+import { Capture, expectNamedList, mountTemplate } from "./helpers"
 import { useDataTable } from "@/components/niko-table/lib/use-data-table"
 import type { DataTableInstance } from "@/components/niko-table/types"
 
@@ -152,6 +152,12 @@ describe("the faceted filter's options", () => {
 })
 
 describe("picking", () => {
+  it("tells a screen reader which list the search box drives", async () => {
+    mountFilter()
+    await open(userEvent.setup())
+    expectNamedList(screen.getByPlaceholderText("Brand"))
+  })
+
   it("one value filters and closes the list", async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()

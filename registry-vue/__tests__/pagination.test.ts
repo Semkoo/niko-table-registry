@@ -77,6 +77,7 @@ describe("DataTablePagination", () => {
     getByRole("combobox").focus()
     await user.keyboard("{Enter}")
     await findByRole("option", { name: "5" })
+    getByRole("listbox", { name: "Select page size" })
     await user.keyboard("{ArrowUp}{Enter}")
     await tick()
     expect(getByText("21-25 of 25 items")).toBeTruthy()

@@ -47,6 +47,7 @@
     "test:install:ui-sdk": "node scripts/test-install-local.mjs --base ui-sdk",
     "test:install:vue": "node scripts/test-install-vue.mjs",
     "test:previews": "node scripts/test-previews.mjs",
+    "test:previews:vue": "node scripts/test-vue-previews.mjs",
     "test:a11y": "node scripts/test-a11y.mjs",
     "test:benchmark": "node scripts/test-benchmark.mjs",
     "test:seo": "node scripts/test-seo.mjs",

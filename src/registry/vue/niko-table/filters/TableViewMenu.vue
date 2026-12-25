@@ -3,7 +3,7 @@
  * A menu of the table's columns, to show and hide them. Put your own button in
  * the `trigger` slot to replace the default one.
  */
-import { computed, type HTMLAttributes } from "vue"
+import { computed, useId, type HTMLAttributes } from "vue"
 import { Check, ChevronsUpDown, RotateCcw, Settings2 } from "@lucide/vue"
 import type { RowData } from "@tanstack/vue-table"
 import { Button } from "@/components/ui/button"
@@ -31,6 +31,7 @@ const props = defineProps<
   }
 >()
 
+const listId = useId()
 const isLocked = (id: string) => props.lockedColumnIds?.includes(id) ?? false
 
 const columns = computed(() =>
@@ -76,12 +77,17 @@ function toggle(id: string) {
       <!-- The table holds what is on; the list only shows it. -->
       <Command multiple :model-value="visibleIds">
         <CommandInput
+          role="combobox"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          :aria-controls="listId"
           aria-label="Search columns..."
           placeholder="Search columns..."
         />
-        <CommandList aria-label="Columns">
+        <CommandList :id="listId" aria-label="Columns">
           <CommandEmpty>No columns found.</CommandEmpty>
-          <CommandGroup>
+          <!-- `aria-labelledby`: without a heading, shadcn-vue's group names one that is not there. -->
+          <CommandGroup :aria-labelledby="undefined">
             <CommandItem
               v-for="column in columns"
               :key="column.id"

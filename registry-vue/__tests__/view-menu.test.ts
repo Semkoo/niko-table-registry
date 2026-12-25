@@ -4,7 +4,13 @@ import { screen } from "@testing-library/vue"
 import userEvent from "@testing-library/user-event"
 import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
-import { captured, mountTemplate, people, type Person } from "./helpers"
+import {
+  captured,
+  expectNamedList,
+  mountTemplate,
+  people,
+  type Person,
+} from "./helpers"
 
 const columns: DataTableColumns<Person> = [
   { id: "actions", header: "Actions" },
@@ -66,6 +72,12 @@ describe("the view menu", () => {
     await user.click(option("Id"))
     expect(isOn("Id")).toBe("true")
     expect(captured.table.getColumn("id")!.getIsVisible()).toBe(true)
+  })
+
+  it("tells a screen reader which list the search box drives", async () => {
+    mountMenu()
+    await open(userEvent.setup())
+    expectNamedList(screen.getByPlaceholderText("Search columns..."))
   })
 
   it("searches its list", async () => {

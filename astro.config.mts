@@ -1,11 +1,13 @@
 import { defineConfig, envField } from "astro/config"
 import starlight from "@astrojs/starlight"
 import react from "@astrojs/react"
+import vue from "@astrojs/vue"
 import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import starlightThemeBlack from "starlight-theme-black"
 import { loadEnv } from "vite"
 import { baseVariants } from "./scripts/vite-base-variants.mjs"
+import { vueTree } from "./scripts/vite-vue-tree.mjs"
 import { buildBundle } from "./scripts/build-ai-bundle.mjs"
 import { cleanUrls } from "./scripts/clean-urls.mjs"
 import { remarkBaseCode } from "./scripts/remark-base-code.mjs"
@@ -70,6 +72,7 @@ export default defineConfig({
         ContentPanel: "./src/components/overrides/content-panel.astro",
         PageTitle: "./src/components/overrides/page-title.astro",
         Sidebar: "./src/components/overrides/sidebar.astro",
+        MobileMenuToggle: "./src/components/overrides/mobile-menu-toggle.astro",
         SocialIcons: "./src/components/overrides/social-icons.astro",
         Footer: "./src/components/overrides/footer.astro",
       },
@@ -191,6 +194,8 @@ export default defineConfig({
       ],
     }),
     react(),
+    // The live previews on the Vue pages.
+    vue(),
     cleanUrls(),
     // Replaces Starlight's built-in sitemap so the noindex /view/ preview
     // frames stay out of it.
@@ -208,6 +213,7 @@ export default defineConfig({
     // own tree (scripts/vite-base-variants.mjs).
     plugins: [
       baseVariants({ repo: import.meta.dirname }),
+      vueTree({ repo: import.meta.dirname }),
       tailwindcss(),
       {
         // `pnpm dev` has no build step, so serve the docs index /ask needs from source.

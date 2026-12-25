@@ -1,0 +1,371 @@
+<script setup lang="ts">
+import { h } from "vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { FILTER_VARIANTS } from "@/components/niko-table/lib/constants"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  stock: number
+  rating: number
+  revenue: number
+  releaseDate: Date
+}
+
+const sortHeader = () =>
+  h(DataTableColumnHeader, () => [
+    h(DataTableColumnTitle),
+    h(DataTableColumnSortMenu),
+  ])
+
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: sortHeader, meta: { label: "Product" } },
+  { accessorKey: "category", header: sortHeader },
+  {
+    accessorKey: "price",
+    header: sortHeader,
+    // The variant words the sort choices: "Low to High".
+    meta: { variant: FILTER_VARIANTS.NUMBER },
+    cell: ({ row }) =>
+      h("div", { class: "font-medium" }, `$${row.original.price.toFixed(2)}`),
+  },
+  {
+    accessorKey: "stock",
+    header: sortHeader,
+    meta: { variant: FILTER_VARIANTS.NUMBER },
+  },
+  { accessorKey: "brand", header: sortHeader },
+  {
+    accessorKey: "rating",
+    header: sortHeader,
+    meta: { variant: FILTER_VARIANTS.NUMBER },
+    cell: ({ row }) =>
+      h("div", { class: "flex items-center gap-1" }, [
+        h("span", row.original.rating),
+        h("span", { class: "text-warning" }, "★"),
+      ]),
+  },
+  {
+    accessorKey: "revenue",
+    header: sortHeader,
+    meta: { variant: FILTER_VARIANTS.NUMBER },
+    cell: ({ row }) =>
+      h(
+        "div",
+        { class: "font-mono" },
+        `$${row.original.revenue.toLocaleString("en-US")}`,
+      ),
+  },
+  {
+    accessorKey: "releaseDate",
+    header: sortHeader,
+    meta: { variant: FILTER_VARIANTS.DATE },
+    cell: ({ row }) => row.original.releaseDate.toLocaleDateString("en-US"),
+  },
+]
+
+const data: Product[] = [
+  {
+    id: "1",
+    name: "Laptop",
+    category: "Electronics",
+    brand: "Apple",
+    price: 999,
+    stock: 50,
+    rating: 1,
+    revenue: 49950,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "2",
+    name: "Mouse",
+    category: "Electronics",
+    brand: "Samsung",
+    price: 29,
+    stock: 150,
+    rating: 3,
+    revenue: 4350,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "3",
+    name: "Keyboard",
+    category: "Electronics",
+    brand: "Nike",
+    price: 79,
+    stock: 80,
+    rating: 5,
+    revenue: 6320,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "4",
+    name: "Monitor",
+    category: "Electronics",
+    brand: "Adidas",
+    price: 299,
+    stock: 40,
+    rating: 2,
+    revenue: 11960,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "5",
+    name: "Headphones",
+    category: "Electronics",
+    brand: "Sony",
+    price: 149,
+    stock: 70,
+    rating: 4,
+    revenue: 10430,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "6",
+    name: "Tablet",
+    category: "Electronics",
+    brand: "LG",
+    price: 599,
+    stock: 30,
+    rating: 1,
+    revenue: 17970,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "7",
+    name: "Smartphone",
+    category: "Electronics",
+    brand: "Dell",
+    price: 799,
+    stock: 25,
+    rating: 3,
+    revenue: 19975,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "8",
+    name: "Webcam",
+    category: "Electronics",
+    brand: "HP",
+    price: 89,
+    stock: 60,
+    rating: 5,
+    revenue: 5340,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "9",
+    name: "Speaker",
+    category: "Electronics",
+    brand: "Apple",
+    price: 199,
+    stock: 45,
+    rating: 2,
+    revenue: 8955,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "10",
+    name: "Printer",
+    category: "Electronics",
+    brand: "Samsung",
+    price: 159,
+    stock: 20,
+    rating: 4,
+    revenue: 3180,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "11",
+    name: "Router",
+    category: "Electronics",
+    brand: "Nike",
+    price: 119,
+    stock: 35,
+    rating: 1,
+    revenue: 4165,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "12",
+    name: "Hard Drive",
+    category: "Electronics",
+    brand: "Adidas",
+    price: 129,
+    stock: 55,
+    rating: 3,
+    revenue: 7095,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "13",
+    name: "Graphics Card",
+    category: "Electronics",
+    brand: "Sony",
+    price: 699,
+    stock: 15,
+    rating: 5,
+    revenue: 10485,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "14",
+    name: "RAM",
+    category: "Electronics",
+    brand: "LG",
+    price: 99,
+    stock: 90,
+    rating: 2,
+    revenue: 8910,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "15",
+    name: "SSD",
+    category: "Electronics",
+    brand: "Dell",
+    price: 179,
+    stock: 75,
+    rating: 4,
+    revenue: 13425,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "16",
+    name: "Motherboard",
+    category: "Electronics",
+    brand: "HP",
+    price: 249,
+    stock: 25,
+    rating: 1,
+    revenue: 6225,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "17",
+    name: "Power Supply",
+    category: "Electronics",
+    brand: "Apple",
+    price: 89,
+    stock: 40,
+    rating: 3,
+    revenue: 3560,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "18",
+    name: "CPU Cooler",
+    category: "Electronics",
+    brand: "Samsung",
+    price: 59,
+    stock: 65,
+    rating: 5,
+    revenue: 3835,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "19",
+    name: "Case",
+    category: "Electronics",
+    brand: "Nike",
+    price: 79,
+    stock: 30,
+    rating: 2,
+    revenue: 2370,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "20",
+    name: "Optical Drive",
+    category: "Electronics",
+    brand: "Adidas",
+    price: 39,
+    stock: 20,
+    rating: 4,
+    revenue: 780,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "21",
+    name: "Network Card",
+    category: "Electronics",
+    brand: "Sony",
+    price: 49,
+    stock: 85,
+    rating: 1,
+    revenue: 4165,
+    releaseDate: new Date(2024, 0, 1),
+  },
+  {
+    id: "22",
+    name: "Sound Card",
+    category: "Electronics",
+    brand: "LG",
+    price: 69,
+    stock: 45,
+    rating: 3,
+    revenue: 3105,
+    releaseDate: new Date(2024, 3, 8),
+  },
+  {
+    id: "23",
+    name: "TV",
+    category: "Electronics",
+    brand: "Dell",
+    price: 899,
+    stock: 12,
+    rating: 5,
+    revenue: 10788,
+    releaseDate: new Date(2024, 6, 15),
+  },
+  {
+    id: "24",
+    name: "Projector",
+    category: "Electronics",
+    brand: "HP",
+    price: 599,
+    stock: 8,
+    rating: 2,
+    revenue: 4792,
+    releaseDate: new Date(2024, 9, 22),
+  },
+  {
+    id: "25",
+    name: "Gaming Chair",
+    category: "Furniture",
+    brand: "Apple",
+    price: 299,
+    stock: 18,
+    rating: 4,
+    revenue: 5382,
+    releaseDate: new Date(2024, 0, 1),
+  },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <DataTableToolbarSection class="justify-between">
+      <h2 class="text-lg font-semibold">Products</h2>
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+    <DataTablePagination />
+  </DataTableRoot>
+</template>

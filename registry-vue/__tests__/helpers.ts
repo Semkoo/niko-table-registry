@@ -1,3 +1,4 @@
+import { expect } from "vitest"
 import { render } from "@testing-library/vue"
 import { defineComponent, type Component } from "vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
@@ -85,3 +86,15 @@ export const firstCells = (container: Element) =>
   [...container.querySelectorAll("tbody tr[data-row-id]")].map(
     row => row.querySelector("td")?.textContent,
   )
+
+/** The search box says which list it drives, and every id it names is there. */
+export function expectNamedList(input: HTMLElement) {
+  expect(input.getAttribute("role")).toBe("combobox")
+  expect(input.getAttribute("aria-expanded")).toBe("true")
+  const list = document.getElementById(input.getAttribute("aria-controls")!)
+  expect(list?.getAttribute("role")).toBe("listbox")
+  for (const el of list!.querySelectorAll("[aria-labelledby]"))
+    expect(
+      document.getElementById(el.getAttribute("aria-labelledby")!),
+    ).not.toBeNull()
+}

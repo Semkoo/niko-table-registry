@@ -1,13 +1,18 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["src/registry/vue", "src/previews/vue", "registry-vue"],
+  "include": [
+    "src/registry/vue",
+    "src/previews/vue",
+    "src/components/markdown/vue-preview",
+    "registry-vue"
+  ],
   "exclude": [],
   "compilerOptions": {
     "noEmit": true,
     "noUncheckedIndexedAccess": true,
     "jsx": "preserve",
     "jsxImportSource": "vue",
-    "types": ["vitest/globals", "node"],
+    "types": ["vite/client", "vitest/globals", "node"],
     "paths": {
       "@/components/ui/*": ["./src/previews/vue/ui/*"],
       "@/components/niko-table/*": ["./src/registry/vue/niko-table/*"],

@@ -215,6 +215,11 @@ export default defineConfig([
     },
   },
   {
+    // Named after their page, as the React examples are.
+    files: ["src/registry/vue/examples/**/*.vue"],
+    rules: { "vue/multi-word-component-names": "off" },
+  },
+  {
     files: ["src/registry/vue/niko-table/**/*.ts"],
     rules: { "@typescript-eslint/no-non-null-assertion": "off" },
   },

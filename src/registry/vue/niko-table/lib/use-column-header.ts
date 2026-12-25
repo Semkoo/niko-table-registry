@@ -7,15 +7,17 @@ export interface ColumnHeaderContext<TData extends RowData, TValue> {
   readonly column: DataTableColumn<TData, TValue>
 }
 
+// The context is generic, an injection key is not: `useColumnHeader<TData>()`
+// puts the row type back.
 export const columnHeaderKey: InjectionKey<
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic context, untyped key
-  ColumnHeaderContext<any, any>
+  ColumnHeaderContext<RowData, unknown>
 > = Symbol("niko-table-column-header")
 
 /** The column of the header this component is in, or `undefined` outside one. */
 export function useOptionalColumnHeader<TData extends RowData, TValue>():
   ColumnHeaderContext<TData, TValue> | undefined {
-  return inject(columnHeaderKey, undefined)
+  return inject(columnHeaderKey, undefined) as unknown as
+    ColumnHeaderContext<TData, TValue> | undefined
 }
 
 /** The column of the header this component is in. */

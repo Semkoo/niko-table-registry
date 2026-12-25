@@ -20,7 +20,7 @@
  *   node scripts/test-a11y.mjs --url http://localhost:4321 [--only <text>]
  */
 import { dirname } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { build } from "esbuild"
 import { chromium } from "playwright"
 import {
@@ -90,7 +90,7 @@ const CHECKS = [
  * passes all fail the run, and this list stays true.
  */
 const commandInPopover = {
-  // Base UI, Radix UI and UI SDK: cmdk-style command list in a popover.
+  // Base UI, Radix UI, UI SDK and Vue: cmdk-style command list in a popover.
   expect: ["Escape should close its popup", "focus stays here when Escape"],
   reason:
     "a command list inside a popover: the search input is a combobox whose " +
@@ -337,7 +337,11 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+// Run only as a script: `test-vue-previews.mjs` imports these.
+if (import.meta.url === pathToFileURL(process.argv[1]).href)
+  main().catch(error => {
+    console.error(error)
+    process.exit(1)
+  })
+
+export { bundle, commandInPopover }

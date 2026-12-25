@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The searchable list of a faceted filter. */
+import { useId } from "vue"
 import { Check } from "@lucide/vue"
 import {
   Command,
@@ -21,6 +22,7 @@ defineProps<{
   /** Shows "Select one or more" under the list. */
   multiple?: boolean
 }>()
+const listId = useId()
 const emit = defineEmits<{ select: [option: Option]; reset: [] }>()
 </script>
 
@@ -28,10 +30,22 @@ const emit = defineEmits<{ select: [option: Option]; reset: [] }>()
   <div>
     <!-- The table holds the picks; the list only shows them. -->
     <Command multiple :model-value="[...selectedValues]" class="h-auto">
-      <CommandInput :aria-label="title" :placeholder="title" class="pl-2" />
-      <CommandList class="max-h-full" :aria-label="title">
+      <CommandInput
+        role="combobox"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        :aria-controls="listId"
+        :aria-label="title"
+        :placeholder="title"
+        class="pl-2"
+      />
+      <CommandList :id="listId" class="max-h-full" :aria-label="title">
         <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup class="max-h-75 overflow-x-hidden overflow-y-auto">
+        <!-- `aria-labelledby`: without a heading, shadcn-vue's group names one that is not there. -->
+        <CommandGroup
+          :aria-labelledby="undefined"
+          class="max-h-75 overflow-x-hidden overflow-y-auto"
+        >
           <CommandItem
             v-for="option in options"
             :key="option.value"
@@ -68,7 +82,7 @@ const emit = defineEmits<{ select: [option: Option]; reset: [] }>()
         </CommandGroup>
         <template v-if="hasFilter">
           <CommandSeparator />
-          <CommandGroup>
+          <CommandGroup :aria-labelledby="undefined">
             <CommandItem
               value="Clear filters"
               class="justify-center text-center"

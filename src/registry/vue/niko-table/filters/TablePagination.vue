@@ -170,7 +170,7 @@ function goNext() {
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent aria-label="Select page size">
           <SelectItem
             v-for="size in pageSizeOptions"
             :key="size"
