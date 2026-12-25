@@ -28,7 +28,7 @@ import {
   type RowContextMenu,
 } from "../hooks/use-row-context-menu"
 import { resolveRowFromClick } from "../lib/row-click"
-import { renderCellContent } from "../lib/render-cell-content"
+import { freshContext, renderCellContent } from "../lib/render-cell-content"
 import { getCommonPinningStyles } from "../lib/styles"
 import {
   TableDraggableHeader,
@@ -92,6 +92,8 @@ const DndColumnBodyRow = React.memo(function DndColumnBodyRow({
   flashingCellKeys,
   rowContextMenu,
 }: DndColumnBodyRowProps) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const expandCell =
     isExpanded && expandColumnId
       ? row.getAllCells().find(c => c.column.id === expandColumnId)
@@ -232,10 +234,12 @@ export const DataTableDndHeader = React.memo(function DataTableDndHeader({
                 }}
               >
                 {header.isPlaceholder ? null : (
-                  <DataTableColumnHeaderRoot column={header.column}>
+                  <DataTableColumnHeaderRoot
+                    column={freshContext(header.getContext()).column}
+                  >
                     {flexRender(
                       header.column.columnDef.header,
-                      header.getContext(),
+                      freshContext(header.getContext()),
                     )}
                   </DataTableColumnHeaderRoot>
                 )}

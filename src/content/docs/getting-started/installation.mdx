@@ -116,6 +116,37 @@ The files are your own copy, so they do not update by themselves. Install them a
 5. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
 6. **Check the [changelog](/changelog)** for renames, then try your tables.
 
+## React Compiler
+
+Niko Table works in apps that use the [React Compiler](https://react.dev/learn/react-compiler). There is nothing to set up.
+
+The cells and headers you write need nothing either. Read the `row`, `column` and `table` they get as usual:
+
+```tsx
+function SelectedBadge({ row }: { row: DataTableRow<Order> }) {
+  return row.getIsSelected() ? <Badge>Selected</Badge> : null
+}
+```
+
+TanStack Table changes these objects in place, so the compiler can keep showing an old value in two cases:
+
+- a component **outside** the table, such as a toolbar button that gets a `column`
+- a row or column you **look up yourself**, such as `row.getParentRow()`, also in a cell
+
+Read those with [`useTableValue`](/niko-table/overview/core#usetablevalue):
+
+```tsx
+function SortedBadge({ column }: { column: DataTableColumn<Order> }) {
+  const isSorted = useTableValue(column, c => c.getIsSorted())
+  return isSorted ? <Badge>Sorted</Badge> : null
+}
+```
+
+Two more things to know:
+
+- **Effects in cells and headers:** depend on `row.id` or `column.id`, not `row` or `column`. Those are new objects on every draw.
+- **Headers:** write `header: ({ column }) => <MyHeader column={column} />`. React logs an error for `header: MyHeader`.
+
 ## Pointer cursor on buttons
 
 Tailwind v4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:

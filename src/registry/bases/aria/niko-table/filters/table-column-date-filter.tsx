@@ -28,6 +28,7 @@ import { Tooltip, TooltipTrigger } from "@/components/ui/tooltip"
 import { Popover, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar, RangeCalendar } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
+import { useTableValue } from "../core/data-table-context"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
 import { formatDate } from "../lib/format"
 import { cn } from "@/lib/utils"
@@ -108,7 +109,9 @@ export function TableColumnDateFilterOptions<TData extends RowData, TValue>({
   withSeparator?: boolean
 }) {
   const [showValueSelector, setShowValueSelector] = React.useState(false)
-  const columnFilterValue = rangeFilterValue(column.getFilterValue())
+  const columnFilterValue = rangeFilterValue(
+    useTableValue(column, c => c.getFilterValue()),
+  )
 
   const selectedDates = React.useMemo<DateSelection>(() => {
     if (!columnFilterValue) {
@@ -281,6 +284,7 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
+  const isFiltered = useTableValue(column, c => c.getIsFiltered())
   return (
     <PopoverTrigger>
       <Button
@@ -288,11 +292,11 @@ export function TableColumnDateFilterMenu<TData extends RowData, TValue>({
         size="icon"
         className={cn(
           "size-7 transition-opacity dark:text-muted-foreground",
-          column.getIsFiltered() && "text-primary",
+          isFiltered && "text-primary",
           className,
         )}
       >
-        {column.getIsFiltered() ? (
+        {isFiltered ? (
           <CalendarX2 className="size-3.5" />
         ) : (
           <CalendarIcon className="size-3.5" />

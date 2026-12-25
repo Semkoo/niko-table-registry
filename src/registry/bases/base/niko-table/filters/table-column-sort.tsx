@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
+import { useTableValue } from "../core/data-table-context"
 import { SORT_ICONS, SORT_LABELS } from "../config/data-table"
 import type { SortIconVariant } from "../config/data-table"
 import { FILTER_VARIANTS } from "../lib/constants"
@@ -61,7 +62,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
   /** Whether to render a separator before the options. @default true */
   withSeparator?: boolean
 }) {
-  const sortState = column.getIsSorted()
+  const sortState = useTableValue(column, c => c.getIsSorted())
 
   const variant: FilterVariant =
     propVariant || column.columnDef.meta?.variant || FILTER_VARIANTS.TEXT
@@ -69,7 +70,7 @@ export function TableColumnSortOptions<TData extends RowData, TValue>({
   const icons = SORT_ICONS[variant] || SORT_ICONS[FILTER_VARIANTS.TEXT]
   const labels = SORT_LABELS[variant] || SORT_LABELS[FILTER_VARIANTS.TEXT]
 
-  const sortIndex = column.getSortIndex()
+  const sortIndex = useTableValue(column, c => c.getSortIndex())
   const isMultiSort = (table?.state.sorting.length ?? 0) > 1
   const showSortBadge = isMultiSort && sortIndex !== -1
 
@@ -220,8 +221,9 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
   variant?: SortIconVariant
   className?: string
 }) {
-  const canSort = column.getCanSort()
-  const sortState = column.getIsSorted()
+  const canSort = useTableValue(column, c => c.getCanSort())
+  const sortState = useTableValue(column, c => c.getIsSorted())
+  const sortIndex = useTableValue(column, c => c.getSortIndex())
 
   const variant: FilterVariant =
     propVariant || column.columnDef.meta?.variant || FILTER_VARIANTS.TEXT
@@ -237,7 +239,6 @@ export function TableColumnSortMenu<TData extends RowData, TValue>({
         ? icons.desc
         : icons.unsorted
 
-  const sortIndex = column.getSortIndex()
   const isMultiSort = (table?.state.sorting.length ?? 0) > 1
   const showSortBadge = isMultiSort && sortIndex !== -1
 
