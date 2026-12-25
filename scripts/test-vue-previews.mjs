@@ -53,6 +53,7 @@ const FEATURES = {
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection", "export"],
   faceted: ["paging", "sort", "search", "facet"],
+  aside: ["paging", "sort", "search", "aside"],
 }
 
 /** Every button that opens something. */
@@ -213,6 +214,26 @@ async function exerciseFeatures(page, root, features, script) {
     await reset.click()
     await root.getByText(total).waitFor({ timeout: WAIT })
     await reset.waitFor({ state: "detached", timeout: WAIT })
+  }
+
+  if (features.includes("aside")) {
+    const filters = root.getByRole("complementary", { name: "Filters" })
+    const customer = root.getByRole("complementary", { name: "Customer" })
+    const open = root.getByRole("button", { name: "Filters" })
+    await open.press("Enter")
+    assert.equal(await open.getAttribute("aria-expanded"), "true")
+    await filters.getByText("TechCo", { exact: true }).click()
+    await root.getByText("John Doe").waitFor({ state: "detached" })
+    assert.equal(await rows.count(), 1)
+    // The other panel takes its place.
+    await rows.first().getByText("Jane Smith").click()
+    await customer.getByText("jane@techco.com").waitFor({ timeout: WAIT })
+    assert.equal(await filters.count(), 0)
+    await customer.getByRole("button", { name: "Close" }).press("Enter")
+    await customer.waitFor({ state: "detached", timeout: WAIT })
+    await root.getByRole("button", { name: /^View Jane/ }).press("Enter")
+    await customer.waitFor({ timeout: WAIT })
+    // Open for the check of the page's width.
   }
 }
 

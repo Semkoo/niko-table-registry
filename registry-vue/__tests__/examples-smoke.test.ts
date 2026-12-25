@@ -13,6 +13,7 @@ const FIRST_ROW: Record<string, string> = {
   search: "John Doe",
   "row-selection": "John Doe",
   faceted: "iPhone 15 Pro",
+  aside: "John Doe",
 }
 
 beforeEach(() => void vi.useFakeTimers())

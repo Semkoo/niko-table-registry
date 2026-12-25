@@ -159,6 +159,21 @@
       ]
     },
     {
+      "name": "data-table-aside",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "files": [
+        "components/DataTableAside.vue",
+        "components/DataTableAsideClose.vue",
+        "components/DataTableAsideContent.vue",
+        "components/DataTableAsideDescription.vue",
+        "components/DataTableAsideHeader.vue",
+        "components/DataTableAsideTitle.vue",
+        "components/DataTableAsideTrigger.vue",
+        "lib/use-data-table-aside.ts"
+      ]
+    },
+    {
       "name": "data-table-selection-bar",
       "title": "Data Table Selection Bar",
       "description": "Says how many rows are selected, with a Clear button and room for your actions.",

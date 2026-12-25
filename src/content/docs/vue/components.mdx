@@ -25,6 +25,7 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
 | `data-table-export-button`         | Download the rows as a CSV file.                                      |
+| `data-table-aside`                 | A panel beside the table.                                             |
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
@@ -306,6 +307,20 @@ Downloads a CSV file with every row that passes the filters, on all pages, in so
 **From your own code**, call `exportTableToCSV(table, options)` from `lib/export-csv`. It takes the first four, in camel case.
 
 A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
+
+## DataTableAside
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-aside" />
+
+A panel beside the table, for filters or a row's details. See the [aside example](/vue/examples/aside-table).
+
+- **`DataTableAside`** holds whether it is open. It takes `v-model:open`, `default-open` and `side` (`"left"` or `"right"`), and draws nothing itself.
+- **`DataTableAsideTrigger`** opens and closes it. With `as-child`, the button inside it does that.
+- **`DataTableAsideContent`** is the panel. `width` is a Tailwind width (`w-1/2`), and `sticky` keeps it in view while the page scrolls.
+- **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
+- **`DataTableAsideClose`** closes it. Your own text goes in its slot. Turn the icon off with `:show-icon="false"`.
+
+`useDataTableAside()` from `lib/use-data-table-aside` gives a piece of your own `open`, `setOpen` and `side`.
 
 ## useDataTable
 

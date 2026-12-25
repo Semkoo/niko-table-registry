@@ -530,6 +530,53 @@
       ]
     },
     {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/vue",
+        "reka-ui"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableAside.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideClose.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideDescription.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-data-table-aside.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-selection-bar",
       "type": "registry:block",
       "title": "Data Table Selection Bar",

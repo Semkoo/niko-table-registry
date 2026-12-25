@@ -20,7 +20,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-aside",
     "data-table-column-auto-fit",
     "data-table-column-date-filter",
     "data-table-column-dnd",
@@ -56,7 +55,6 @@ const NOT_YET = {
     "advanced-inline-table",
     "advanced-nuqs-table",
     "advanced-table",
-    "aside-table",
     "basic-grid",
     "cell-types-grid",
     "column-dnd-table",

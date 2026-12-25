@@ -1,0 +1,56 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-aside",
+  "type": "registry:block",
+  "title": "Data Table Aside",
+  "description": "A panel beside the table, for filters or a row's details.",
+  "dependencies": [
+    "@lucide/vue",
+    "reka-ui"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableAside.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * A panel beside the table, for filters or a row's details. It draws nothing\n * itself. A button far from its panel gets its own `DataTableAside`: give both\n * the same `v-model:open`.\n *\n * @example\n * <DataTableAside v-model:open=\"open\" side=\"left\">\n *   <DataTableAsideContent width=\"w-80\">\n *     <DataTableAsideHeader>\n *       <DataTableAsideTitle>Filters</DataTableAsideTitle>\n *       <DataTableAsideClose />\n *     </DataTableAsideHeader>\n *   </DataTableAsideContent>\n * </DataTableAside>\n */\nimport { provide, toRef } from \"vue\"\nimport { dataTableAsideKey } from \"../lib/use-data-table-aside\"\nimport { useTableState } from \"../lib/use-table-state\"\n\nconst props = withDefaults(\n  defineProps<{\n    /** `v-model:open`. Left out, the panel keeps it itself. */\n    open?: boolean\n    defaultOpen?: boolean\n    /** The side it slides in from. */\n    side?: \"left\" | \"right\"\n  }>(),\n  { open: undefined, side: \"right\" },\n)\nconst emit = defineEmits<{ \"update:open\": [open: boolean] }>()\n\nconst [open, setOpen] = useTableState(\n  () => props.open,\n  value => emit(\"update:open\", value),\n  props.defaultOpen,\n)\nprovide(dataTableAsideKey, { open, setOpen, side: toRef(() => props.side) })\n</script>\n\n<template>\n  <slot />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideClose.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** Closes the panel. Text of your own goes in the slot, beside the icon. */\nimport type { HTMLAttributes } from \"vue\"\nimport { X } from \"@lucide/vue\"\nimport { cn } from \"@/lib/utils\"\nimport { useDataTableAside } from \"../lib/use-data-table-aside\"\n\nconst props = withDefaults(\n  defineProps<{ class?: HTMLAttributes[\"class\"]; showIcon?: boolean }>(),\n  { showIcon: true },\n)\nconst { setOpen } = useDataTableAside()\n</script>\n\n<template>\n  <button\n    data-slot=\"aside-close\"\n    type=\"button\"\n    :class=\"\n      cn(\n        'rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none',\n        props.class,\n      )\n    \"\n    @click=\"setOpen(false)\"\n  >\n    <X v-if=\"showIcon\" class=\"size-4\" aria-hidden=\"true\" />\n    <slot><span class=\"sr-only\">Close</span></slot>\n  </button>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideContent.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The panel. Not in the page while it is closed. */\nimport type { HTMLAttributes } from \"vue\"\nimport { cn } from \"@/lib/utils\"\nimport { useDataTableAside } from \"../lib/use-data-table-aside\"\n\nconst props = withDefaults(\n  defineProps<{\n    class?: HTMLAttributes[\"class\"]\n    /** A Tailwind width. */\n    width?: string\n    /** Stays in view while the page scrolls. */\n    sticky?: boolean\n  }>(),\n  { width: \"w-1/2\" },\n)\nconst { open, side } = useDataTableAside()\n</script>\n\n<template>\n  <aside\n    v-if=\"open\"\n    data-slot=\"aside-content\"\n    :class=\"\n      cn(\n        'shrink-0 animate-in',\n        width,\n        side === 'left' ? 'slide-in-from-left' : 'slide-in-from-right',\n        sticky && 'sticky top-0',\n        props.class,\n      )\n    \"\n  >\n    <slot />\n  </aside>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideDescription.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A line under the title. */\nimport type { HTMLAttributes } from \"vue\"\nimport { cn } from \"@/lib/utils\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\n</script>\n\n<template>\n  <p\n    data-slot=\"aside-description\"\n    :class=\"cn('text-sm text-muted-foreground', props.class)\"\n  >\n    <slot />\n  </p>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideHeader.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The top of the panel: its title and close button. */\nimport type { HTMLAttributes } from \"vue\"\nimport { cn } from \"@/lib/utils\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\n</script>\n\n<template>\n  <div data-slot=\"aside-header\" :class=\"cn('flex flex-col gap-2', props.class)\">\n    <slot />\n  </div>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideTitle.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** What the panel is about. */\nimport type { HTMLAttributes } from \"vue\"\nimport { cn } from \"@/lib/utils\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\n</script>\n\n<template>\n  <h3\n    data-slot=\"aside-title\"\n    :class=\"cn('text-lg leading-none font-semibold', props.class)\"\n  >\n    <slot />\n  </h3>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableAsideTrigger.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * Opens and closes the panel.\n *\n * @example\n * <DataTableAsideTrigger as-child><Button>Filters</Button></DataTableAsideTrigger>\n */\nimport { Primitive } from \"reka-ui\"\nimport { useDataTableAside } from \"../lib/use-data-table-aside\"\n\ndefineProps<{\n  /** Makes your own button the trigger. */\n  asChild?: boolean\n}>()\nconst { open, setOpen } = useDataTableAside()\n</script>\n\n<template>\n  <Primitive\n    as=\"button\"\n    :as-child=\"asChild\"\n    data-slot=\"aside-trigger\"\n    type=\"button\"\n    :aria-expanded=\"open\"\n    @click=\"setOpen(!open)\"\n  >\n    <slot />\n  </Primitive>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/lib/use-data-table-aside.ts",
+      "type": "registry:component",
+      "content": "import { inject, type InjectionKey, type Ref } from \"vue\"\n\nexport interface DataTableAsideContext {\n  open: Readonly<Ref<boolean>>\n  setOpen: (open: boolean) => void\n  side: Readonly<Ref<\"left\" | \"right\">>\n}\n\nexport const dataTableAsideKey: InjectionKey<DataTableAsideContext> =\n  Symbol(\"niko-table-aside\")\n\n/** The `DataTableAside` around this component. */\nexport function useDataTableAside(): DataTableAsideContext {\n  const context = inject(dataTableAsideKey, undefined)\n  if (!context) {\n    throw new Error(\n      \"DataTableAside components must be used within DataTableAside\",\n    )\n  }\n  return context\n}\n"
+    }
+  ]
+}
