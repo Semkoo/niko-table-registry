@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/svelte"
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+  waitFor,
+} from "@testing-library/svelte"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
 import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
