@@ -83,8 +83,9 @@ export function readLastmod() {
       execFileSync("git", args, { encoding: "utf8" }).trim()
     if (git("rev-parse", "--is-shallow-repository") !== "false")
       git("fetch", "--unshallow", "--quiet")
+    // --cc: also files that only a merge commit added or changed.
     return lastmodFromLog(
-      git("log", "--format=@%cI", "--name-only", "--", ...SOURCES),
+      git("log", "--format=@%cI", "--name-only", "--cc", "--", ...SOURCES),
     )
   } catch {
     // No git (e.g. a tarball build) or no remote to deepen from.
