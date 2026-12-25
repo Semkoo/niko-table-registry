@@ -854,6 +854,101 @@
           "target": "niko-table/filters/TableColumnDateFilterOptions.svelte"
         }
       ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "type": "registry:block",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/svelte@^0.5",
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableDndList.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableDndListHandle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableDndListItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/dnd-collision.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/dnd-list.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/keep-raised.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "type": "registry:block",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "command"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableFieldList.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "type": "registry:block",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "badge",
+        "button",
+        "popover",
+        "select",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableSortMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableSortMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableSortMenuItem.svelte"
+        }
+      ]
     }
   ]
 }

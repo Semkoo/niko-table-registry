@@ -255,6 +255,35 @@
         "filters/TableColumnDateFilterMenu.svelte",
         "filters/TableColumnDateFilterOptions.svelte"
       ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "files": [
+        "filters/TableDndList.svelte",
+        "filters/TableDndListHandle.svelte",
+        "filters/TableDndListItem.svelte",
+        "lib/dnd-collision.ts",
+        "lib/dnd-list.ts",
+        "lib/keep-raised.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "files": ["filters/TableFieldList.svelte"]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "files": [
+        "components/DataTableSortMenu.svelte",
+        "filters/TableSortMenu.svelte",
+        "filters/TableSortMenuItem.svelte"
+      ]
     }
   ]
 }

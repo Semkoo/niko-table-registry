@@ -127,6 +127,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@babel/core": "^7.29.17",
+    "@dnd-kit/svelte": "^0.5.4",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@eslint/json": "^2.1.2",

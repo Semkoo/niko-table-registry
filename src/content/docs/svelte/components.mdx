@@ -24,6 +24,7 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
 | `data-table-slider-filter`         | Filter a column of numbers with a slider.                             |
 | `data-table-date-filter`           | Filter a column of dates with a calendar.                             |
+| `data-table-sort-menu`             | A toolbar menu to sort by several columns.                            |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
 | `data-table-export-button`         | Download the rows as a CSV file.                                      |
@@ -33,6 +34,8 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
 | `data-table-column-slider-filter`  | The slider filter, in a column's header.                              |
 | `data-table-column-date-filter`    | The date filter, in a column's header.                                |
+
+Two more are installed automatically: `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu needs.
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -477,6 +480,30 @@ All three take:
 
 See the [faceted filter example](/svelte/examples/faceted-filter-table).
 
+## TableDndList
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-dnd-list.json" />
+
+A list whose rows people drag into another order. The sort menu uses it. It needs no table, so you can use it anywhere:
+
+```svelte
+<TableDndList bind:items={tasks}>
+  {#snippet children({ items })}
+    {#each items as task, index (task.id)}
+      <TableDndListItem rowId={task.id} {index}>
+        {task.name}
+        <TableDndListHandle aria-label={`Reorder ${task.name}`} />
+      </TableDndListItem>
+    {/each}
+  {/snippet}
+</TableDndList>
+```
+
+- **`TableDndList`** holds the array in `bind:items`, and sets it to the new order. Draw the `items` it gives you: during a drag they are already in the new order. `bind:ref` gives its element.
+- **`TableDndListItem`** is one row. It needs `rowId`, the same as its key, and `index`.
+- **`TableDndListHandle`** is the button to drag by. Its children take your own icon.
+- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
+
 ## Slider filter
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json" />
@@ -535,6 +562,22 @@ Filters a column of dates by one day, or by a first and a last day. Both days co
 - **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
 - **Values** can be `Date` objects or timestamps in milliseconds.
 - **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## DataTableSortMenu
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-sort-menu.json" />
+
+A toolbar menu with every sort in it. People add one, change its column or direction, and drag to set which comes first.
+
+```svelte
+<DataTableSortMenu class="ml-auto" />
+```
+
+- **Keys:** <kbd>S</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>S</kbd> resets the sort. <kbd>Delete</kbd> on a sort removes it.
+- **To drag by keyboard,** press <kbd>Space</kbd> on the handle, use the arrow keys, and press <kbd>Space</kbd> again.
+- **`onSortingChange`** gets the new sort after a change in this menu. To follow every change, use `bind:sorting` on the root.
+- **Reset** goes back to the root's `initialState`.
+- **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
 
 ## DataTableClearFilter
 

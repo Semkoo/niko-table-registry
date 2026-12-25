@@ -135,8 +135,10 @@ const INTERNAL: Record<string, string> = {
   TableColumnOptionsLabel: "the `*Options` pieces",
   TableDateCalendar: "the date filters",
   TableFacetedFilterContent: "DataTableFacetedFilter",
+  TableFieldList: "DataTableSortMenu",
   TableFilterButton: "the filters in the toolbar",
   TableSliderFilterFields: "the slider filters",
+  TableSortMenuItem: "DataTableSortMenu",
   TableViewMenuItem: "DataTableViewMenu",
 }
 /** True of most pieces, and said once at the top of the page. */
