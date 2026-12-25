@@ -28,6 +28,11 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-filter-menu`               | A toolbar menu of rules, joined by "and" and "or".                    |
 | `data-table-inline-filter`             | The same rules, as chips in the toolbar.                              |
 | `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
+| `data-table-row-dnd`                   | Drag rows into another order.                                         |
+| `data-table-column-dnd`                | Drag headers to put the columns in another order.                     |
+| `data-table-view-dnd-menu`             | The view menu, with a grip to reorder the columns.                    |
+| `data-table-virtualized-row-dnd`       | `data-table-virtualized` and `data-table-row-dnd` in one.             |
+| `data-table-virtualized-column-dnd`    | `data-table-virtualized` and `data-table-column-dnd` in one.          |
 | `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`             | Says how many rows are selected.                                      |
 | `data-table-export-button`             | Download the rows as a CSV file.                                      |
@@ -43,7 +48,7 @@ Install each with `npx shadcn-svelte@latest add https://niko-table.com/r-svelte/
 | `data-table-column-slider-filter`      | The slider filter, in a column's header.                              |
 | `data-table-column-date-filter`        | The date filter, in a column's header.                                |
 
-Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
+Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu, inline filter and dragging share.
 
 All pieces take `class` where it makes sense, and `children` where something goes inside.
 
@@ -233,6 +238,40 @@ The header, and everything you nest in a `DataTableBody`, stays the same. It tak
 | `prefetchThreshold` | How many rows before the last one `onNearEnd` comes (10).                                                                                            |
 
 See the [example with 100,000 rows](/svelte/examples/virtualization-table).
+
+### Dragging rows
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
+
+- **`DataTableRowDndProvider`** goes around `DataTable`. Its `bind:data` is the same array as the root's `data`.
+- **`DataTableRowDragHandle`** goes in a cell. A row without one stays where it is. Its `children` take your own icon.
+
+```svelte
+<DataTableRoot data={tasks} {columns}>
+  {#snippet dragCell()}<DataTableRowDragHandle />{/snippet}
+  <DataTableRowDndProvider bind:data={tasks}>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRowDndProvider>
+</DataTableRoot>
+```
+
+- **`onReorder`** comes after a drop, with the new array and `{ activeId, overId }`.
+- **`modifiers`** are the dnd-kit modifiers. Left out, a row moves up and down only.
+
+See the [example](/svelte/examples/row-dnd-table).
+
+### Dragging columns
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-dnd.json" />
+
+**`DataTableColumnDndProvider`** goes around `DataTable`, and people drag its headers. The order is the root's `bind:columnOrder`. `modifiers` are the dnd-kit modifiers. Left out, a header moves sideways only.
+
+See the [example](/svelte/examples/column-dnd-table).
+
+Use one of the two around a table. With both, the inner one takes every drag. To move columns in a table with draggable rows, add the [drag menu](#datatableviewdndmenu).
 
 ### Rows that open
 
@@ -499,6 +538,18 @@ Lists the columns that have data and can hide.
   {/snippet}
 </DataTableViewMenu>
 ```
+
+## DataTableViewDndMenu
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-view-dnd-menu.json" />
+
+`DataTableViewMenu` with a grip on each column, to reorder them. The order is the root's `bind:columnOrder`.
+
+```svelte
+<DataTableViewDndMenu onReset={() => (columnOrder = [])} />
+```
+
+It takes the same `lockedColumnIds`, `resetLabel`, `onReset`, `onColumnVisibilityChange` and `trigger` snippet.
 
 ## Faceted filters
 
