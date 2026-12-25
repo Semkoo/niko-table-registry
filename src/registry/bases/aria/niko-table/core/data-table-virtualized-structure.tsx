@@ -40,7 +40,7 @@ import {
 } from "../lib/create-scroll-handler"
 import { measureRowWithExpansion } from "../lib/measure-row-with-expansion"
 import { MAX_SCROLL_HEIGHT, useScaledScroll } from "../lib/scaled-scroll"
-import { renderCellContent } from "../lib/render-cell-content"
+import { freshContext, renderCellContent } from "../lib/render-cell-content"
 import { resolveColumnWidth, resolveFlexColumnIds } from "../lib/flex-columns"
 import { isInteractiveClickTarget } from "../lib/row-click"
 import { getCommonPinningStyles } from "../lib/styles"
@@ -168,7 +168,9 @@ export const DataTableVirtualizedHeader = React.memo(
                     }}
                   >
                     {header.isPlaceholder ? null : (
-                      <DataTableColumnHeaderRoot column={header.column}>
+                      <DataTableColumnHeaderRoot
+                        column={freshContext(header.getContext()).column}
+                      >
                         {resizing &&
                         typeof header.column.columnDef.header === "string" ? (
                           <span className="inline-block max-w-full truncate">
@@ -177,7 +179,7 @@ export const DataTableVirtualizedHeader = React.memo(
                         ) : (
                           flexRender(
                             header.column.columnDef.header,
-                            header.getContext(),
+                            freshContext(header.getContext()),
                           )
                         )}
                       </DataTableColumnHeaderRoot>
@@ -298,7 +300,9 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                   }}
                 >
                   {header.isPlaceholder ? null : (
-                    <DataTableColumnHeaderRoot column={header.column}>
+                    <DataTableColumnHeaderRoot
+                      column={freshContext(header.getContext()).column}
+                    >
                       {resizing &&
                       typeof header.column.columnDef.header === "string" ? (
                         <span className="inline-block max-w-full truncate">
@@ -307,7 +311,7 @@ export const DataTableVirtualizedFlexHeader = React.memo(
                       ) : (
                         flexRender(
                           header.column.columnDef.header,
-                          header.getContext(),
+                          freshContext(header.getContext()),
                         )
                       )}
                     </DataTableColumnHeaderRoot>

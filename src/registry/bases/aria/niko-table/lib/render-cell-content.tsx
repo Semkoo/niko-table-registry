@@ -19,6 +19,33 @@ import { cn } from "@/lib/utils"
 import type { DataTableCell } from "../types"
 
 /**
+ * The same context with a new `row`, `column`, `cell`, `header` and `table`.
+ *
+ * TanStack changes these in place, so with the React Compiler on, a component
+ * that gets one would keep showing what it read before. Each stand-in passes
+ * every read and write on to the real object, and runs its methods on it:
+ * TanStack finds a row's position by identity.
+ */
+export function freshContext<TContext extends object>(
+  context: TContext,
+): TContext {
+  const fresh = new Map<PropertyKey, unknown>()
+  for (const [key, source] of Object.entries(context)) {
+    if (!/^(row|column|cell|header|table)$/.test(key)) continue
+    fresh.set(
+      key,
+      new Proxy(source as object, {
+        get(target, name) {
+          const value = fresh.get(name) ?? Reflect.get(target, name)
+          return typeof value === "function" ? value.bind(target) : value
+        },
+      }),
+    )
+  }
+  return { ...context, ...Object.fromEntries(fresh) }
+}
+
+/**
  * Renders a body cell with TanStack grouping / aggregation awareness.
  *
  * - Grouped column cell: expand/collapse control + value + leaf count
@@ -32,7 +59,7 @@ import type { DataTableCell } from "../types"
 export function renderCellContent<TData extends RowData, TValue>(
   cell: DataTableCell<TData, TValue>,
 ): ReactNode {
-  const context = cell.getContext()
+  const context = freshContext(cell.getContext())
 
   // Cell context holds the core table, where React `useTable`'s `.state` isn't
   // attached. `atoms.<slice>.get()` is the snapshot read that works on both,

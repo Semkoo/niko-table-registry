@@ -26,6 +26,7 @@ import {
   type DataTableGroupRowContextValue,
   type DataTableGroupedRowsProps,
 } from "../components/data-table-grouped-rows"
+import { freshContext } from "../lib/render-cell-content"
 import { isInteractiveClickTarget } from "../lib/row-click"
 import { getCommonPinningStyles } from "../lib/styles"
 import type { DataTableRow } from "../types"
@@ -85,7 +86,10 @@ export function DataTableGroupedRowCells() {
                 className="truncate font-medium"
                 title={groupLabel || undefined}
               >
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                {flexRender(
+                  cell.column.columnDef.cell,
+                  freshContext(cell.getContext()),
+                )}
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {`· ${countLabel}`}
@@ -95,7 +99,7 @@ export function DataTableGroupedRowCells() {
         } else if (cell.getIsAggregated()) {
           content = flexRender(
             cell.column.columnDef.aggregatedCell ?? cell.column.columnDef.cell,
-            cell.getContext(),
+            freshContext(cell.getContext()),
           )
         }
 
@@ -201,7 +205,7 @@ export const GroupedBodyRow = React.memo(function GroupedBodyRow<
 
   const contextValue = React.useMemo<DataTableGroupRowContextValue<TData>>(
     () => ({
-      row,
+      ...freshContext({ row }),
       groupValue,
       groupLabel,
       count: countGroupRows(row),

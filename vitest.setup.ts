@@ -40,6 +40,7 @@ if (typeof window !== "undefined") {
     }) as MediaQueryList
 
   Element.prototype.scrollIntoView ??= () => {}
+  Element.prototype.scrollTo ??= () => {}
   Element.prototype.releasePointerCapture ??= () => {}
   Element.prototype.hasPointerCapture ??= () => false
   Element.prototype.setPointerCapture ??= () => {}

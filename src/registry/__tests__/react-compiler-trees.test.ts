@@ -17,7 +17,7 @@ function compilerSpots(base: string) {
     .filter(file => /\.tsx?$/.test(file))
     .map(file => {
       const text = readFileSync(join(BASES, base, file), "utf8")
-      return `${file} ${text.match(/useTableValue\(|"use no memo"/g)?.length ?? 0}`
+      return `${file} ${text.match(/useTableValue\(|freshContext\(|"use no memo"/g)?.length ?? 0}`
     })
     .filter(line => !line.endsWith(" 0"))
     .sort()

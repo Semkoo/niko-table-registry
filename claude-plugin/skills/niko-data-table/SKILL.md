@@ -275,6 +275,7 @@ function UserRowMenu({ onEdit }: { onEdit: (user: User) => void }) {
 - **A render error breaks the page:** wrap the table in `DataTableErrorBoundary` (`core/data-table-error-boundary`).
 - **State that never changes:** `state.x` without its handler is read-only. Use `initialState`.
 - **An old value stays on screen:** give a changed row a new object, `{ ...row, name }`. Do not edit the row in place.
-- **An old value stays in your own component with the React Compiler on:** read it with `useTableValue` (`core/data-table-context`): `const isSelected = useTableValue(row, r => r.getIsSelected())`. It reads a `row`, `column`, `cell` or `header`. For the `table` a column definition gets, use `useTableValue(column, c => c.table.getIsAllRowsSelected())`. With your own `useTable`, wrap the components in `DataTableProvider`.
+- **An old value stays in a component outside the table with the React Compiler on:** a toolbar button that gets a `column` must read it with `useTableValue` (`core/data-table-context`): `const isSorted = useTableValue(column, c => c.getIsSorted())`. So must a row or column you look up yourself (`row.getParentRow()`). Cells and headers read what they get directly. With your own `useTable`, wrap the components in `DataTableProvider`.
+- **An effect in a cell or header runs on every draw:** depend on `row.id` or `column.id`, not `row` or `column`.
 - **Wrong rows selected, open or moved:** pass `getRowId={row => row.id}`. The default id is the row's position.
 - **Colours:** use theme tokens such as `text-success`, not fixed Tailwind colours.

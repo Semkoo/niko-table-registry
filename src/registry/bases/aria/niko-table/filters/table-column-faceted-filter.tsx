@@ -260,11 +260,14 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
   // header fallback until #314. When you add or change a setting, change all three
   // and test each. Goal: one shared builder with these differences as settings;
   // pin each filter's current output with tests first, then swap it in.
+  // Not `column`: in a header it is a new object on every draw, and the memos
+  // below would count every row again.
+  const { id: columnId, columnDef } = column
   const needsFallback = !options && generatedOptions.length === 0
   const fallbackOptions = React.useMemo((): Option[] => {
     if (!needsFallback || !coreRows || !filteredRows) return []
 
-    const meta = column.columnDef.meta
+    const meta = columnDef.meta
     const autoOptionsFormat =
       (meta as Record<string, unknown>)?.autoOptionsFormat ?? true
     const showCounts = (meta as Record<string, unknown>)?.showCounts ?? true
@@ -273,7 +276,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
 
     // An empty text is not an option.
     const countValues = (rows: typeof coreRows) => {
-      const counts = countRowValues(rows, column.id)
+      const counts = countRowValues(rows, columnId)
       counts.delete("")
       return counts
     }
@@ -331,7 +334,8 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
       .sort((a, b) => a.label.localeCompare(b.label))
   }, [
     needsFallback,
-    column,
+    columnDef,
+    columnId,
     limitToFilteredRows,
     dynamicCounts,
     coreRows,
@@ -350,10 +354,10 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
     if (!options) return null
     // Preserve the original `options ?? ...` semantics: an explicit empty
     // array still wins over generated/fallback options.
-    if (options.length === 0 || !coreRows || !column) return options
+    if (options.length === 0 || !coreRows) return options
 
     const showCounts =
-      (column.columnDef.meta as Record<string, unknown>)?.showCounts ?? true
+      (columnDef.meta as Record<string, unknown>)?.showCounts ?? true
 
     // Caller-supplied options are never narrowed — the caller is the source
     // of truth for which values can ever appear (e.g. server-side tables
@@ -365,7 +369,7 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
 
     const countRows = dynamicCounts ? filteredRows : coreRows
     const valueCounts = countRows
-      ? countRowValues(countRows, column.id)
+      ? countRowValues(countRows, columnId)
       : new Map<string, number>()
 
     /**
@@ -385,7 +389,15 @@ export function TableColumnFacetedFilterMenu<TData extends RowData, TValue>({
         count: opt.count ?? valueCounts.get(opt.value) ?? 0,
       }))
       .filter(opt => opt.count !== 0 || selectedValues.has(opt.value))
-  }, [options, column, dynamicCounts, coreRows, filteredRows, selectedValues])
+  }, [
+    options,
+    columnDef,
+    columnId,
+    dynamicCounts,
+    coreRows,
+    filteredRows,
+    selectedValues,
+  ])
 
   const resolvedOptions =
     enrichedCallerOptions ??

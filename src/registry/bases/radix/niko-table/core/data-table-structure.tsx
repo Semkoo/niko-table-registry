@@ -36,7 +36,7 @@ import {
   createScrollHandler,
   type ScrollEvent,
 } from "../lib/create-scroll-handler"
-import { renderCellContent } from "../lib/render-cell-content"
+import { freshContext, renderCellContent } from "../lib/render-cell-content"
 import { resolveColumnWidth, resolveFlexColumnIds } from "../lib/flex-columns"
 import { resolveRowFromClick } from "../lib/row-click"
 import { getCommonPinningStyles } from "../lib/styles"
@@ -144,7 +144,9 @@ export const DataTableHeader = React.memo(function DataTableHeader({
                   )}
                 >
                   {header.isPlaceholder ? null : (
-                    <DataTableColumnHeaderRoot column={header.column}>
+                    <DataTableColumnHeaderRoot
+                      column={freshContext(header.getContext()).column}
+                    >
                       {resizing &&
                       typeof header.column.columnDef.header === "string" ? (
                         <span className="inline-block max-w-full truncate">
@@ -153,7 +155,7 @@ export const DataTableHeader = React.memo(function DataTableHeader({
                       ) : (
                         flexRender(
                           header.column.columnDef.header,
-                          header.getContext(),
+                          freshContext(header.getContext()),
                         )
                       )}
                     </DataTableColumnHeaderRoot>

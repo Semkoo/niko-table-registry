@@ -120,32 +120,32 @@ The files are your own copy, so they do not update by themselves. Install them a
 
 Niko Table works in apps that use the [React Compiler](https://react.dev/learn/react-compiler). There is nothing to set up.
 
-Your own components need one thing. TanStack Table changes `row`, `column`, `cell` and `header` in place, so the compiler can keep showing an old value. Read the value with [`useTableValue`](/niko-table/overview/core#usetablevalue):
+The cells and headers you write need nothing either. Read the `row`, `column` and `table` they get as usual:
 
 ```tsx
 function SelectedBadge({ row }: { row: DataTableRow<Order> }) {
-  const isSelected = useTableValue(row, r => r.getIsSelected())
-  return isSelected ? <Badge>Selected</Badge> : null
+  return row.getIsSelected() ? <Badge>Selected</Badge> : null
 }
 ```
 
-The `table` that a column's `header` and `cell` get also stays the same object. In your own component, read it through the column:
+TanStack Table changes these objects in place, so the compiler can keep showing an old value in two cases:
+
+- a component **outside** the table, such as a toolbar button that gets a `column`
+- a row or column you **look up yourself**, such as `row.getParentRow()`, also in a cell
+
+Read those with [`useTableValue`](/niko-table/overview/core#usetablevalue):
 
 ```tsx
-function SelectAll({ column }: { column: DataTableColumn<Order, unknown> }) {
-  const isAllSelected = useTableValue(column, c => c.table.getIsAllRowsSelected())
-  return (
-    <Checkbox
-      aria-label="Select all"
-      checked={isAllSelected}
-      onCheckedChange={value => column.table.toggleAllRowsSelected(!!value)}
-    />
-  )
+function SortedBadge({ column }: { column: DataTableColumn<Order> }) {
+  const isSorted = useTableValue(column, c => c.getIsSorted())
+  return isSorted ? <Badge>Sorted</Badge> : null
 }
-
-// In the column. Do not write `header: SelectAll`: React logs an error.
-header: ({ column }) => <SelectAll column={column} />
 ```
+
+Two more things to know:
+
+- **Effects in cells and headers:** depend on `row.id` or `column.id`, not `row` or `column`. Those are new objects on every draw.
+- **Headers:** write `header: ({ column }) => <MyHeader column={column} />`. React logs an error for `header: MyHeader`.
 
 ## Pointer cursor on buttons
 
