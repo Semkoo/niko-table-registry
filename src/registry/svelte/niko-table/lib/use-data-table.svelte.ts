@@ -1,0 +1,45 @@
+import { getContext, type Snippet } from "svelte"
+import type { RowData } from "@tanstack/svelte-table"
+import type {
+  DataTableColumns,
+  DataTableInstance,
+  DataTableRow,
+} from "../types.js"
+import type { ColumnLayout } from "./use-column-layout.svelte.js"
+
+/**
+ * What the pieces share. Read a property where you use it (`context.isLoading`,
+ * not `const { isLoading } = context`): it is a getter, and Svelte tracks it.
+ * `table` never changes, so that one may be destructured.
+ */
+export interface DataTableContext<TData extends RowData> {
+  /**
+   * The TanStack table. Read it in markup, a `$derived` or an `$effect` and
+   * Svelte tracks what you read; a state slice is `table.atoms.sorting.get()`.
+   */
+  readonly table: DataTableInstance<TData>
+  readonly columns: DataTableColumns<TData>
+  readonly isLoading: boolean
+  /**
+   * Whether the features are known. Until then a body draws no rows, only its
+   * children, or every row of a paged table would show first.
+   */
+  readonly isReady: boolean
+  /** What an open row shows. The cells and headers are in the columns. */
+  readonly expandedRow: Snippet<[{ row: DataTableRow<TData> }]> | undefined
+  /** Each column's width and pin offset, the same in every row. */
+  readonly layout: ColumnLayout
+  /** The box the rows scroll in. `DataTable` sets it. */
+  scrollContainer: HTMLElement | null
+}
+
+export const dataTableKey = Symbol("niko-table")
+
+/** The table of the `DataTableRoot` around this component. */
+export function useDataTable<TData extends RowData>(): DataTableContext<TData> {
+  const context = getContext<DataTableContext<TData> | undefined>(dataTableKey)
+  if (!context) {
+    throw new Error("useDataTable must be used within DataTableRoot")
+  }
+  return context
+}

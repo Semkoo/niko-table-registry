@@ -1,0 +1,307 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "niko-table-svelte",
+  "homepage": "https://niko-table.com/svelte",
+  "items": [
+    {
+      "name": "data-table-core",
+      "type": "registry:block",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Svelte piece shares: context, header, body, empty and loading states, types and table logic.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "dropdown-menu",
+        "skeleton",
+        "table",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnHeaderRoot.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyActions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyDescription.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyFilteredMessage.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyIcon.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyMessage.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyState.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableEmptyTitle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/config/data-table.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/config/feature-detection.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableBody.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableBodyRow.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableEmptyBody.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableLoading.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableLoadingMore.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableSkeleton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnOptionsLabel.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/column-title.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/constants.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/create-scroll-handler.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/data-table-features.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/data-table.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-functions.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/format.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-click.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-models.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/slider-range.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/styles.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-body-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-column-header.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-column-layout.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-data-table.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-empty-state.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-table-feature.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9",
+        "esm-env"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "alert",
+        "button",
+        "dropdown-menu",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnActions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnFilter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnTitle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableToolbarSection.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableErrorBoundary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableReady.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableRoot.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnActions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnTitle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/column-snippets.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/use-table-state.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "type": "registry:block",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "select",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTablePagination.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TablePagination.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "type": "registry:block",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu",
+        "kbd",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnSortMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnSortOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableSortHint.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnSortMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableColumnSortOptions.svelte"
+        }
+      ]
+    }
+  ]
+}

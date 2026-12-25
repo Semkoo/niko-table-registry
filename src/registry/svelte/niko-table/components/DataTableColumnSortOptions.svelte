@@ -1,0 +1,14 @@
+<script lang="ts">
+  /** Sort choices, for `DataTableColumnActions`. */
+  import type { SortIconVariant } from "../config/data-table.js"
+  import TableColumnSortOptions from "../filters/TableColumnSortOptions.svelte"
+  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useDataTable } from "../lib/use-data-table.svelte.js"
+
+  let props: { variant?: SortIconVariant; withSeparator?: boolean } = $props()
+
+  const header = useColumnHeader()
+  const { table } = useDataTable()
+</script>
+
+<TableColumnSortOptions {...props} column={header.column} {table} />

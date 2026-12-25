@@ -1,0 +1,91 @@
+import { existsSync, readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import ts from "typescript"
+import { describe, expect, it } from "vitest"
+
+/**
+ * Framework-free logic the Svelte tree copies from the Vue tree, whose own test
+ * compares it with React's. Only the TanStack package name, `.js` in imports
+ * and comments may differ, so a fix on one side has to reach the other.
+ */
+const SHARED = [
+  "constants",
+  "create-scroll-handler",
+  "data-table",
+  "data-table-features",
+  "filter-functions",
+  "format",
+  "row-click",
+  "row-models",
+  "slider-range",
+]
+
+/** Still to be copied: a name moves up when its file arrives. */
+const TO_COME = [
+  "build-faceted-options",
+  "filter-prompt",
+  "filter-prompt-models",
+  "filter-prompt-web-llm",
+  "filter-prompt-web-llm.worker",
+  "filter-rows",
+  "flex-columns",
+  "measure-row-with-expansion",
+  "scaled-scroll",
+  "../grid/types/grid-cell",
+  "../grid/lib/grid-clipboard",
+  "../grid/cells/cell-styles",
+]
+
+const root = resolve(import.meta.dirname, "../..")
+const pathOf = (tree: string, name: string) =>
+  resolve(root, `src/registry/${tree}/niko-table/lib/${name}.ts`)
+const read = (tree: string, name: string) =>
+  readFileSync(pathOf(tree, name), "utf8")
+
+/** The code alone: comments dropped, layout normalized. */
+function codeOf(source: string) {
+  const file = ts.createSourceFile("x.ts", source, ts.ScriptTarget.Latest, true)
+  return (
+    ts
+      .createPrinter({ removeComments: true })
+      .printFile(file)
+      // A longer import breaks over lines, and gets a last comma.
+      .replace(/,(\s*[}\])])/g, "$1")
+  )
+}
+
+const asSvelte = (source: string) =>
+  source
+    .replaceAll("@tanstack/vue-table", "@tanstack/svelte-table")
+    .replace(/(from "\.[^"]+)"/g, '$1.js"')
+
+describe("logic shared with the Vue tree", () => {
+  it.each(SHARED)("%s is the same code in both trees", name => {
+    expect(codeOf(read("svelte", name))).toBe(
+      codeOf(asSvelte(read("vue", name))),
+    )
+  })
+
+  it.each(TO_COME)("%s is still to come", name => {
+    expect(SHARED).not.toContain(name)
+    expect(existsSync(pathOf("vue", name))).toBe(true)
+    expect(existsSync(pathOf("svelte", name))).toBe(false)
+  })
+
+  it("covers every file Vue shares with React", () => {
+    const vueTest = readFileSync(
+      resolve(root, "registry-vue/__tests__/shared-logic.test.ts"),
+      "utf8",
+    )
+    const list = /const SHARED = \[([^\]]+)\]/.exec(vueTest)?.[1] ?? ""
+    const shared = [...list.matchAll(/"([^"]+)"/g)].map(match => match[1])
+    expect(shared.length).toBeGreaterThan(10)
+    const known = [...SHARED, ...TO_COME]
+    expect(shared.filter(name => !known.includes(name!))).toEqual([])
+  })
+
+  it("ignores comments but not code", () => {
+    expect(codeOf("// a\nconst x = 1")).toBe(codeOf("const x = 1 // b"))
+    expect(codeOf("const x = 1")).not.toBe(codeOf("const x = 2"))
+  })
+})

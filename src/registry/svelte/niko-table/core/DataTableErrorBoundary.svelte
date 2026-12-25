@@ -1,0 +1,68 @@
+<script lang="ts">
+  /**
+   * Shows a message instead of a broken page when something in the table throws.
+   * Put your own in the `fallback` snippet.
+   */
+  import type { Snippet } from "svelte"
+  import CircleAlert from "@lucide/svelte/icons/circle-alert"
+  import {
+    Alert,
+    AlertDescription,
+    AlertTitle,
+  } from "#lib/components/ui/alert/index.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  let {
+    showResetButton = true,
+    resetButtonText = "Try Again",
+    onError,
+    children,
+    fallback,
+  }: {
+    showResetButton?: boolean
+    resetButtonText?: string
+    onError?: (error: Error) => void
+    children?: Snippet
+    fallback?: Snippet<[{ error: Error; reset: () => void }]>
+  } = $props()
+
+  const toError = (caught: unknown) =>
+    caught instanceof Error ? caught : new Error(String(caught))
+
+  function report(caught: unknown) {
+    const error = toError(caught)
+    console.error("DataTable Error Boundary caught an error:", error)
+    onError?.(error)
+  }
+</script>
+
+<svelte:boundary onerror={report}>
+  {@render children?.()}
+  {#snippet failed(caught, reset)}
+    {#if fallback}
+      {@render fallback({ error: toError(caught), reset })}
+    {:else}
+      <Alert variant="destructive" class="my-4">
+        <CircleAlert class="h-4 w-4" />
+        <AlertTitle>Table Error</AlertTitle>
+        <AlertDescription class="mt-2 flex flex-col gap-2">
+          <p>
+            {toError(caught).message ||
+              "Something went wrong while displaying the table."}
+          </p>
+          {#if showResetButton}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              class="mt-2 w-fit"
+              onclick={reset}
+            >
+              {resetButtonText}
+            </Button>
+          {/if}
+        </AlertDescription>
+      </Alert>
+    {/if}
+  {/snippet}
+</svelte:boundary>

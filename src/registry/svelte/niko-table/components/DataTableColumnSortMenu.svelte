@@ -1,0 +1,15 @@
+<script lang="ts">
+  /** A button in the header with the column's sort choices. */
+  import type { ClassValue } from "svelte/elements"
+  import type { SortIconVariant } from "../config/data-table.js"
+  import TableColumnSortMenu from "../filters/TableColumnSortMenu.svelte"
+  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useDataTable } from "../lib/use-data-table.svelte.js"
+
+  let props: { class?: ClassValue; variant?: SortIconVariant } = $props()
+
+  const header = useColumnHeader()
+  const { table } = useDataTable()
+</script>
+
+<TableColumnSortMenu {...props} column={header.column} {table} />

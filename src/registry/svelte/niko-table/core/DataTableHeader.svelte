@@ -1,0 +1,68 @@
+<script lang="ts">
+  import type { ClassValue } from "svelte/elements"
+  import { FlexRender } from "@tanstack/svelte-table"
+  import {
+    TableHead,
+    TableHeader,
+    TableRow,
+  } from "#lib/components/ui/table/index.js"
+  import { cn } from "#lib/utils.js"
+  import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.svelte"
+  import { useDataTable } from "../lib/use-data-table.svelte.js"
+
+  let {
+    class: className,
+    sticky = true,
+  }: {
+    class?: ClassValue
+    /** Keep the header in view while the rows scroll. */
+    sticky?: boolean
+  } = $props()
+
+  const context = useDataTable()
+  const headerGroups = $derived(context.table.getHeaderGroups())
+
+  // With group headers on top, the widths come from the row of real columns.
+  const leafHeaders = $derived(
+    headerGroups.length > 1 ? (headerGroups.at(-1)?.headers ?? []) : [],
+  )
+
+  // A group header has no box of its own: it is as wide as the columns under
+  // it, and never sticks, for some of them may be pinned and some not.
+  const boxOf = (id: string) => context.layout.columns.get(id)
+</script>
+
+{#if headerGroups.length > 0}
+  {#if leafHeaders.length > 0}
+    <colgroup>
+      {#each leafHeaders as header (header.id)}
+        <col style:width={boxOf(header.column.id)?.width} />
+      {/each}
+    </colgroup>
+  {/if}
+  <TableHeader
+    class={cn(
+      sticky &&
+        "sticky top-0 z-30 bg-background after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:bg-border",
+      className,
+    )}
+  >
+    {#each headerGroups as group (group.id)}
+      <TableRow>
+        {#each group.headers as header (header.id)}
+          <TableHead
+            colspan={header.colSpan > 1 ? header.colSpan : undefined}
+            data-col-id={header.column.id}
+            style={boxOf(header.column.id)?.headerStyle}
+          >
+            {#if !header.isPlaceholder}
+              <DataTableColumnHeaderRoot column={header.column}>
+                <FlexRender {header} />
+              </DataTableColumnHeaderRoot>
+            {/if}
+          </TableHead>
+        {/each}
+      </TableRow>
+    {/each}
+  </TableHeader>
+{/if}

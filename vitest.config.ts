@@ -1,9 +1,12 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
+import { svelte } from "@sveltejs/vite-plugin-svelte"
+import { svelteTesting } from "@testing-library/svelte/vite"
 import vue from "@vitejs/plugin-vue"
 import { transformAsync } from "@babel/core"
 import path from "node:path"
 import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
+import { svelteAliases } from "./registry-svelte/aliases.ts"
 
 const src = path.resolve(import.meta.dirname, "./src")
 const radix = path.resolve(import.meta.dirname, "./registry-radix")
@@ -177,6 +180,21 @@ export default defineConfig({
             },
             { find: "@", replacement: src },
           ],
+        },
+      },
+      {
+        // The Svelte tree on stock shadcn-svelte components
+        // (src/previews/svelte/ui). Its own root config, as Vue's.
+        plugins: [svelte({ configFile: false }), svelteTesting()],
+        test: {
+          name: "svelte",
+          environment: "jsdom",
+          globals: true,
+          setupFiles: ["./registry-svelte/__tests__/setup.ts"],
+          include: ["registry-svelte/__tests__/**/*.test.ts"],
+        },
+        resolve: {
+          alias: [...svelteAliases, { find: "@", replacement: src }],
         },
       },
     ],
