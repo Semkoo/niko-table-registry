@@ -167,6 +167,8 @@ Imports: import shadcn components from \`@/components/ui/\`, on every base. No i
 
 The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: each example's Code tab shows your base's code. On React Aria, and on UI SDK where its code differs, short snippets inside a page are Base UI only.
 
+Pages whose URL starts with ${origin}/vue are for Vue and shadcn-vue. All others are for React.
+
 ---
 
 ${pages.join("\n\n---\n\n")}

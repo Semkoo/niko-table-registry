@@ -1,0 +1,65 @@
+---
+title: Faceted Filter Table for Vue
+description: "Filter a shadcn-vue data table by picking from each column's values, with live counts, in the toolbar or in the column header. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Filter by picking from a column's values, with a count beside each. The Vue version is **experimental**.
+
+<VuePreview demo="faceted" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter @niko-table/data-table-clear-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## In the toolbar
+
+```vue
+<DataTableToolbarSection>
+  <DataTableFacetedFilter accessor-key="category" multiple />
+  <DataTableFacetedFilter accessor-key="brand" />
+  <DataTableClearFilter />
+</DataTableToolbarSection>
+```
+
+- **`multiple`** lets people pick several values. The list stays open.
+- **Without `multiple`**, it closes after one pick.
+
+## In a column's header
+
+```ts
+header: () =>
+  h(DataTableColumnHeader, () => [
+    h(DataTableColumnTitle),
+    h(DataTableColumnFacetedFilterMenu, { multiple: true }),
+  ])
+```
+
+The toolbar and the header show the same filter. Use one or both.
+
+## Your own options
+
+Without `options`, the values come from the rows. To word them yourself, add icons or set the order, put them on the column:
+
+```ts
+meta: {
+  options: [
+    { label: "Electronics", value: "electronics" },
+    { label: "Home & Garden", value: "home-garden" },
+  ],
+  mergeStrategy: "augment", // your labels, with counts from the rows
+}
+```
+
+## Filter on your server
+
+Set `:config="{ manualFiltering: true }"` on the root, and pass `options` with a `count` for each. Your counts are shown as they are.
+
+## Next steps
+
+- [Faceted filters](/vue/components#faceted-filters): every prop and column setting.
+- [Search Table](/vue/examples/search-table)

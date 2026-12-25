@@ -1,0 +1,46 @@
+---
+title: Simple Table for Vue
+description: "The smallest shadcn-vue data table on TanStack Table: columns and rows, with no pages or filters. For short lists in Vue and Nuxt apps."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+The smallest table: columns and rows, nothing else. Use it for short lists. The Vue version is **experimental**.
+
+<VuePreview demo="simple" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Format a cell
+
+A column's `cell` returns text, or an element made with `h`:
+
+```ts
+import { h } from "vue"
+
+const columns: DataTableColumns<User> = [
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) =>
+      h("span", { class: "text-success" }, row.original.status),
+  },
+]
+```
+
+For more than an element or two, write a component and return `h(StatusCell, { status: row.original.status })`.
+
+## Loading and empty states
+
+- **Loading:** set `is-loading` on `DataTableRoot`, and `DataTableSkeleton` shows.
+- **Empty:** with no rows, `DataTableEmptyBody` shows.
+
+## Next steps
+
+- [Basic Table](/vue/examples/basic-table) adds sorting and pages.
+- [All components](/vue/components)

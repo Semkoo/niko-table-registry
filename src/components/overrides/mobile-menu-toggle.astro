@@ -1,0 +1,18 @@
+---
+/** The phone header's menu button, with the React | Vue switch beside it. */
+import ThemeMobileMenuToggle from "starlight-theme-black/overrides/MobileMenuToggle.astro"
+import FrameworkSwitch from "./framework-switch.astro"
+---
+
+<div class="phone-switch">
+  <FrameworkSwitch />
+</div>
+<ThemeMobileMenuToggle />
+
+<style>
+  @media (min-width: 50rem) {
+    .phone-switch {
+      display: none;
+    }
+  }
+</style>

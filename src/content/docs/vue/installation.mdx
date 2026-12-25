@@ -1,0 +1,112 @@
+---
+title: Installation for Vue
+description: "Install Niko Table in a Vue or Nuxt project with the shadcn-vue CLI: add the registry to components.json, then add the table and the pieces you need."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+## Prerequisites
+
+1. **A Vue 3 project,** such as Vite or Nuxt, with TypeScript
+2. **shadcn-vue** set up in it ([installation guide](https://www.shadcn-vue.com/docs/installation)), on Tailwind CSS 4 and Reka UI
+
+The CLI adds `@tanstack/vue-table` version 9 for you.
+
+## Configure the registry
+
+Add `registries` to your `components.json`:
+
+```json title="components.json"
+{
+  // ... your existing config
+  "registries": {
+    "@niko-table": "https://niko-table.com/r-vue/{name}.json"
+  }
+}
+```
+
+The address has `r-vue` in it. The one in the React docs installs React files.
+
+## Install the table
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
+
+Then add the pieces you need:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+
+See [all pieces](/vue/components#all-items).
+
+The files go to `components/niko-table/`. They use your own `components/ui`, so the table follows your theme.
+
+<Aside title="Your components alias">
+  The files import each other from `@/components/niko-table`. The `components`
+  alias in your `components.json` must end in `components`, as it does by
+  default.
+</Aside>
+
+## Your first table
+
+```vue title="UsersTable.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type User = { id: string; name: string; email: string }
+
+defineProps<{ users: User[] }>()
+
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+Import each piece from its own file. Before you change rows in your own code, read [Change your data](/vue#change-your-data).
+
+## Nuxt
+
+It works with server rendering, with nothing to set up. Two things to know:
+
+- **Nuxt can find components by itself.** The explicit imports above always work, whatever your auto-import settings are.
+- **A piece inside your own component** turns its feature on only when it mounts. The server cannot see it. Say so on the root, so the first HTML is right:
+
+  ```vue
+  <DataTableRoot
+    :data="users"
+    :columns="columns"
+    :config="{ enablePagination: true }"
+  >
+    <MyTableFooter />
+  </DataTableRoot>
+  ```
+
+## Update to the latest version
+
+The files are your own copy, so they do not update by themselves.
+
+1. **Commit your work.** The update replaces files, including your own edits in them.
+2. **Install again** with `--overwrite`, naming every item you use:
+
+   <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite" />
+
+3. **Read `git diff`** and put back your own edits.
+4. **Check the [changelog](/changelog)** for renames.

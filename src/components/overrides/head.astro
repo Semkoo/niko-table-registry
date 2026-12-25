@@ -19,7 +19,9 @@ const seoTitle =
     ? "Niko Table: shadcn/ui Data Table Components for React"
     : pathname.startsWith("/examples/") && title?.endsWith(" Table")
       ? `${title} for shadcn/ui | Niko Table`
-      : undefined
+      : pathname.startsWith("/vue")
+        ? `${title.replace(" for Vue", "")} for Vue and shadcn-vue | Niko Table`
+        : undefined
 const ogImageUrl = new URL(ogImagePath(pathname), Astro.site).href
 const ogImageKeys = ["og:image", "og:image:secure_url", "twitter:image"]
 

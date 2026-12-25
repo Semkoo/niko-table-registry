@@ -1,0 +1,86 @@
+---
+title: Niko Table for Vue
+description: "Data table components for Vue and shadcn-vue, built on TanStack Table: sorting, search, filters, pagination and row selection, as code you own."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Niko Table for Vue is a set of data table components for [shadcn-vue](https://www.shadcn-vue.com), built on TanStack Table. The shadcn-vue CLI copies the source into your project, so there is no package to update and you can change any line.
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new. It has fewer features than the [React
+  version](/getting-started/introduction), and its parts may still change.
+</Aside>
+
+<VuePreview demo="basic" />
+
+## What it has
+
+- [Sorting](/vue/components#sorting), also by several columns
+- [Search](/vue/components#datatablesearchfilter) over every column
+- [Faceted filters](/vue/components#faceted-filters) with counts, in the toolbar or in a column's header
+- [Pagination](/vue/components#datatablepagination)
+- [Show and hide columns](/vue/components#datatableviewmenu)
+- [Row selection](/vue/examples/row-selection-table)
+- Loading, empty and error states
+
+It works in Vite and in Nuxt, where the server sends the right rows in the first HTML.
+
+## What is missing
+
+These are in the React version only, for now:
+
+- Slider, date and rule-based filters, the inline filter and the sort menu
+- Row expansion, row menus, grouping, pinning and column resizing
+- Virtualized tables and drag and drop
+- [Niko Grid](/data-grid/introduction), the editable grid
+- CSV export, [blocks](/blocks), and the [agent skills](/getting-started/skills)
+
+## How it works
+
+You nest small pieces inside `DataTableRoot`. Each one finds the table by itself:
+
+```vue
+<template>
+  <DataTableRoot :data="products" :columns="columns">
+    <DataTableToolbarSection>
+      <DataTableSearchFilter />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+Adding a piece turns its feature on. With `DataTablePagination` the table has pages. Without it, it shows every row.
+
+Every `DataTable*` control has a `Table*` twin in `filters/`. It takes a `table` prop, for a TanStack table you made yourself.
+
+## Change your data
+
+- **Add, remove or replace rows** in place, and the table follows: `rows.value.push(row)`, `rows.value[0] = { ...rows.value[0], price: 5 }`. A new array works too.
+- **After changing one field inside a row** (`rows.value[0].price = 5`), copy the array: `rows.value = [...rows.value]`. Without it, sorting and filters may still use the old value.
+
+The table does not watch every field of every row. That would make large tables slow.
+
+## If you know the React version
+
+The names and the nesting are the same. These parts are different:
+
+- **State is `v-model`.** `v-model:sorting="sorting"` replaces `state` and `onSortingChange`. You get the new value, never an updater function.
+- **Callbacks are events:** `@row-click`, `@row-selection`, `@page-change`.
+- **Other TanStack options** go in one `options` prop.
+- **Your own trigger button** goes in the `trigger` slot.
+- **The search box's `v-model` works both ways.** `debounce-ms` applies to it too.
+- **Counts in a header filter** ignore that filter's own picks, as in the toolbar. Picking one value does not hide the others.
+
+## Next steps
+
+- [Install it](/vue/installation)
+- [See every component](/vue/components)
+- [Start from the simplest example](/vue/examples/simple-table)

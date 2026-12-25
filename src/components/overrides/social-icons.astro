@@ -1,17 +1,19 @@
 ---
 /**
- * Replaces Starlight's SocialIcons: the GitHub link also shows the repo's
+ * Replaces Starlight's SocialIcons: the React | Vue switch, and the GitHub link also shows the repo's
  * star count (fetched at build time; just the icon if the fetch fails).
  * shortcut: renders only the GitHub link (the site's one social link); render
  * the others too if `social` in astro.config.mts ever grows.
  */
 import { Icon } from "@astrojs/starlight/components"
 import { GITHUB_REPO_URL } from "@/data/env"
+import FrameworkSwitch from "./framework-switch.astro"
 import { formatStars, getGitHubStars } from "@/lib/github-stars"
 
 const stars = await getGitHubStars(GITHUB_REPO_URL)
 ---
 
+<FrameworkSwitch />
 <a
   href={GITHUB_REPO_URL}
   rel="me"

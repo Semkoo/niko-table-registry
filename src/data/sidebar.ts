@@ -3,6 +3,7 @@ import type { StarlightUserConfig } from "@astrojs/starlight/types"
 /**
  * The docs sidebar. Read by Starlight (astro.config.mts), by the generated
  * llms.txt (src/pages/llms.txt.ts) and by scripts/check-sidebar-slugs.mjs.
+ * A page shows its own framework's groups only (src/route-data.ts).
  */
 export const sidebar = [
   {
@@ -226,6 +227,24 @@ export const sidebar = [
         label: "Documentation Guidelines",
         slug: "contributing/documentation-guidelines",
       },
+    ],
+  },
+  {
+    label: "Vue",
+    items: [
+      { label: "Introduction", slug: "vue" },
+      { label: "Installation", slug: "vue/installation" },
+      { label: "Components", slug: "vue/components" },
+    ],
+  },
+  {
+    label: "Vue Examples",
+    items: [
+      { label: "Simple Table", slug: "vue/examples/simple-table" },
+      { label: "Basic Table", slug: "vue/examples/basic-table" },
+      { label: "Search Table", slug: "vue/examples/search-table" },
+      { label: "Row Selection", slug: "vue/examples/row-selection-table" },
+      { label: "Faceted Filter", slug: "vue/examples/faceted-filter-table" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

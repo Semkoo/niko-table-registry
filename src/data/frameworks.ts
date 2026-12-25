@@ -1,0 +1,26 @@
+/** The docs' two frameworks. The address decides which one a page is for. */
+const REACT_HOME = "/getting-started/introduction"
+const VUE_HOME = "/vue"
+
+/** React page to the Vue page about the same thing. */
+export const vuePages: Record<string, string> = {
+  [REACT_HOME]: VUE_HOME,
+  "/getting-started/installation": "/vue/installation",
+  "/niko-table/overview/components": "/vue/components",
+  "/examples/simple-table": "/vue/examples/simple-table",
+  "/examples/basic-table": "/vue/examples/basic-table",
+  "/examples/search-table": "/vue/examples/search-table",
+  "/examples/row-selection-table": "/vue/examples/row-selection-table",
+  "/examples/faceted-filter-table": "/vue/examples/faceted-filter-table",
+}
+
+export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
+
+/** Where the React | Vue switch goes from a page. */
+export function counterpart(path: string): { react: string; vue: string } {
+  if (isVuePage(path)) {
+    const react = Object.keys(vuePages).find(key => vuePages[key] === path)
+    return { react: react ?? REACT_HOME, vue: path }
+  }
+  return { react: path, vue: vuePages[path] ?? VUE_HOME }
+}

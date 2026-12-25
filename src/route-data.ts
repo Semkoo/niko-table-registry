@@ -1,5 +1,26 @@
 import { defineRouteMiddleware } from "@astrojs/starlight/route-data"
 import { faq, faqSlug } from "@/data/faq"
+import { isVuePage } from "@/data/frameworks"
+import { pagePath } from "@/lib/page-path"
+
+type Route = Parameters<
+  Parameters<typeof defineRouteMiddleware>[0]
+>[0]["locals"]["starlightRoute"]
+
+/** React pages list and lead to React pages, Vue pages to Vue pages. */
+function keepFramework(route: Route, path: string) {
+  const isVue = isVuePage(path)
+  const isOwn = ({ href }: { href: string }) =>
+    isVuePage(pagePath(href)) === isVue
+  route.sidebar = route.sidebar.filter(entry =>
+    entry.type === "link"
+      ? isOwn(entry)
+      : entry.entries.some(child => child.type === "link" && isOwn(child)),
+  )
+  const { prev, next } = route.pagination
+  if (prev && !isOwn(prev)) route.pagination.prev = undefined
+  if (next && !isOwn(next)) route.pagination.next = undefined
+}
 
 /**
  * The FAQ page renders its questions from data (faq.astro), so Starlight finds
@@ -7,6 +28,7 @@ import { faq, faqSlug } from "@/data/faq"
  */
 export const onRequest = defineRouteMiddleware(context => {
   const route = context.locals.starlightRoute
+  keepFramework(route, pagePath(context.url.pathname))
   if (route.id !== "getting-started/faq") return
   route.toc?.items.push(
     ...faq.map(({ question }) => ({

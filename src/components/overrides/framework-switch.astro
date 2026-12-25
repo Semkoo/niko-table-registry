@@ -1,0 +1,50 @@
+---
+/** React | Vue, in the header: links to the same page for the other one. */
+import { counterpart, isVuePage } from "@/data/frameworks"
+import { pagePath } from "@/lib/page-path"
+
+const path = pagePath(Astro.url.pathname)
+const isVue = isVuePage(path)
+const { react, vue } = counterpart(path)
+---
+
+<nav class="framework-switch" aria-label="Framework">
+  <a href={react} aria-current={isVue ? undefined : "true"}>
+    React
+  </a>
+  <a href={vue} aria-current={isVue ? "true" : undefined}>
+    Vue
+  </a>
+</nav>
+
+<style>
+  .framework-switch {
+    display: inline-flex;
+    flex: none;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border-radius: 0.5rem;
+    background: var(--muted);
+  }
+  a {
+    padding: 0.1875rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--foreground);
+  }
+  a[aria-current] {
+    color: var(--foreground);
+    background: var(--background);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+</style>
