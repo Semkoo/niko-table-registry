@@ -213,6 +213,10 @@ describe("date", () => {
       )
     await vi.waitFor(() => expect(day("2026-07-21")).not.toBeNull())
     expect(day("2026-07-20")!.hasAttribute("data-disabled")).toBe(true)
+    // The arrow keys go from day to day at once.
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(day("2026-07-10")),
+    )
     await fireEvent.click(day("2026-07-21")!)
     await vi.waitFor(() => expect(grid.rows[0]!.a).toEqual(valid("2026-07-21")))
     expect(grid.editingCell).toBe(null)

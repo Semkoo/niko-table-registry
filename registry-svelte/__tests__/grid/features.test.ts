@@ -212,13 +212,17 @@ describe("moving rows", () => {
       cell: piece(GridGrip),
     })
     ;[...container.querySelectorAll("tr[data-row-id]")].forEach((tr, i) => {
-      tr.getBoundingClientRect = () => new DOMRect(0, i * 20, 100, 20)
+      tr.getBoundingClientRect = () => new DOMRect(-30, i * 20, 500, 20)
     })
+    probe.table.scrollContainer!.getBoundingClientRect = () =>
+      new DOMRect(10, 0, 100, 60)
     const grip = container.querySelector<HTMLElement>("[data-grip=r0]")!
     await fireEvent.mouseDown(grip, { button: 0 })
     await fireEvent.mouseMove(window, { clientY: 55 })
     await new Promise(done => setTimeout(done, 40))
-    const line = document.querySelector("[data-grid-drop-line]")
+    const line = document.querySelector<HTMLElement>("[data-grid-drop-line]")
+    // No wider than the box a wide table scrolls in.
+    expect([line?.style.left, line?.style.width]).toEqual(["10px", "100px"])
     expect(line?.parentElement).toBe(document.body)
     expect(grip.dataset.dragging).toBe("true")
     await fireEvent.mouseUp(window, { clientY: 55 })
@@ -363,6 +367,18 @@ describe("the row menu", () => {
     const { grid } = await open()
     await pick("Cut")
     expect(rawOf(grid.rows[0], "a")).toBe("a0")
+  })
+
+  it("cuts what it copied, also when the selection changes meanwhile", async () => {
+    let allow = () => {}
+    const writeText = () => new Promise<void>(done => (allow = done))
+    Object.assign(navigator, { clipboard: { writeText } })
+    const { grid, click } = await open()
+    await pick("Cut")
+    await click("r2:a")
+    allow()
+    await vi.waitFor(() => expect(rawOf(grid.rows[0], "a")).toBe(""))
+    expect(grid.rows.map(row => rawOf(row, "a"))).toEqual(["", "", "a2"])
   })
 
   it("has no Copy without DataGridClipboard", async () => {

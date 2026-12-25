@@ -424,6 +424,18 @@ describe("the focus", () => {
     expect(cell("r1:a").querySelector("button")).toBe(document.activeElement)
   })
 
+  it("stays on the control when one clicks beside it", async () => {
+    // The browser would give it to the scroll box around the table.
+    const { cell } = mountGrid()
+    for (const _ of [1, 2]) {
+      expect(await fireEvent.mouseDown(cell("r1:a"), { button: 0 })).toBe(false)
+      expect(cell("r1:a").querySelector("button")).toBe(document.activeElement)
+      ;(document.activeElement as HTMLElement).blur()
+    }
+    const button = cell("r2:a").querySelector("button")!
+    expect(await fireEvent.mouseDown(button, { button: 0 })).toBe(true)
+  })
+
   it("goes where a click takes it out of the editor", async () => {
     const { edit, input, cell, root, text } = mountGrid()
     const search = document.createElement("input")

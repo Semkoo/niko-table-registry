@@ -1,6 +1,6 @@
 <script lang="ts">
   /** The open calendar of `GridDateCell`. */
-  import { untrack } from "svelte"
+  import { tick, untrack } from "svelte"
   import { parseDate, type DateValue } from "@internationalized/date"
   import { Calendar } from "#lib/components/ui/calendar/index.js"
   import { Popover, PopoverContent } from "#lib/components/ui/popover/index.js"
@@ -27,6 +27,8 @@
   }
   const picked = untrack(() => dateOf(grid.cell.raw))
 
+  let content = $state<HTMLElement | null>(null)
+
   function pick(date: DateValue | undefined) {
     const raw = date?.toString()
     // The same day again is no edit, and no undo step.
@@ -39,13 +41,26 @@
 
 <Popover bind:open={() => true, open => open || grid.stopEditing()}>
   <GridEditorTrigger>{grid.cell.raw || placeholder}</GridEditorTrigger>
-  <PopoverContent data-grid-cell-editor align="start" class="w-auto p-0">
+  <PopoverContent
+    bind:ref={content}
+    data-grid-cell-editor
+    align="start"
+    class="w-auto p-0"
+    onOpenAutoFocus={async event => {
+      // To the day, not to the first button. The arrow keys go on from there.
+      event.preventDefault()
+      // Bits UI draws the days a second time.
+      await tick()
+      content
+        ?.querySelector<HTMLElement>('[data-bits-day][tabindex="0"]')
+        ?.focus({ preventScroll: true })
+    }}
+  >
     <Calendar
       type="single"
       value={picked}
       placeholder={picked}
       {isDateDisabled}
-      initialFocus
       onValueChange={pick}
     />
   </PopoverContent>

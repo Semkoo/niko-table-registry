@@ -159,10 +159,12 @@
   /** A click outside the cells takes the focus out of the open editor. */
   let isLeaving = false
 
-  function takeFocus() {
-    const control = root.querySelector<HTMLElement>(
+  const findControl = () =>
+    root.querySelector<HTMLElement>(
       'input, textarea, select, button, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])',
     )
+  function takeFocus() {
+    const control = findControl()
     if (control && !control.contains(document.activeElement)) {
       control.focus({ preventScroll: true })
     }
@@ -202,7 +204,13 @@
   }
   function handleMouseDown(event: MouseEvent) {
     // A click in the open editor puts the caret there.
-    if (!isEditing) context.onCellMouseDown(position(), event)
+    if (isEditing) return
+    context.onCellMouseDown(position(), event)
+    // Beside the control the browser would give the focus to the scroll box.
+    if (!findControl()?.contains(event.target as Node)) {
+      event.preventDefault()
+      takeFocus()
+    }
   }
 </script>
 

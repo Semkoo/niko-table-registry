@@ -40,10 +40,12 @@
   function dropPlaceAt(y: number): DropPlace | null {
     let nearest = Infinity
     let place: DropPlace | null = null
-    const rows =
-      table.scrollContainer?.querySelectorAll<HTMLElement>("tr[data-row-id]")
-    for (const row of rows ?? []) {
-      const { top, bottom, left, width } = row.getBoundingClientRect()
+    const box = table.scrollContainer
+    if (!box) return null
+    // A wide row reaches out of the box it scrolls in.
+    const { left, width } = box.getBoundingClientRect()
+    for (const row of box.querySelectorAll<HTMLElement>("tr[data-row-id]")) {
+      const { top, bottom } = row.getBoundingClientRect()
       const middle = (top + bottom) / 2
       const distance = Math.abs(y - middle)
       if (distance >= nearest) continue
