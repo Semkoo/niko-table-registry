@@ -44,15 +44,22 @@ it.each(
     VirtualizationTable,
   }),
 )("%s says that nothing matches, and starts over", async (_, example) => {
+  // Without a layout, a virtual body draws the last rows there are.
+  fakeLayout()
   const { container } = render(example as Component)
   await expect
     .poll(() => firstCells(container).length, { timeout: 3000 })
     .toBeGreaterThan(3)
-  const before = firstCells(container)
+  // Only the first ones: later pages may still be loading.
+  const start = () =>
+    [...container.querySelectorAll<HTMLElement>("tbody tr[data-row-id]")]
+      .slice(0, 4)
+      .map(row => row.dataset.rowId)
+  const before = start()
   await search("zzzz")
   await screen.findByText("No matches found")
   await click("Reset All State")
-  await expect.poll(() => firstCells(container)).toEqual(before)
+  await expect.poll(start).toEqual(before)
 })
 
 it("the virtualized infinite scroll table filters by status", async () => {

@@ -162,7 +162,7 @@
           {pageSize}
         </SelectTrigger>
         <SelectContent aria-label="Select page size">
-          {#each pageSizeOptions as size (size)}
+          {#each new Set(pageSizeOptions) as size (size)}
             <SelectItem value={String(size)} label={String(size)} />
           {/each}
         </SelectContent>

@@ -669,6 +669,7 @@ A column's own `meta` wins over these.
 - **"And" goes before "or",** as in SQL.
 - **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/api#usefilterrules).
 - **Turn a column off** with `enableColumnFilter: false`.
+- **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
 
 ## DataTableFilterPrompt
 

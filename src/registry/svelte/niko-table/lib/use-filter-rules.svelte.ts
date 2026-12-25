@@ -18,6 +18,7 @@ import {
   withSearchText,
 } from "./data-table.js"
 import { isDateChoice } from "./filter-functions.js"
+import { uniqueKeys } from "./unique.js"
 import { useTableState } from "./use-table-state.svelte.js"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */
@@ -243,6 +244,27 @@ function filterStateKey(columnFilters: unknown, globalFilter: unknown) {
   })
 }
 
+/** With these, an array is a list of picks. Else it may be a range. */
+const PICK_OPERATORS: readonly string[] = [
+  FILTER_OPERATORS.IN,
+  FILTER_OPERATORS.NOT_IN,
+]
+
+/** Rules as a menu can draw them: each under its own id, each pick once. */
+function withoutRepeats<TData>(
+  rules: ExtendedColumnFilter<TData>[],
+): ExtendedColumnFilter<TData>[] {
+  const ids = uniqueKeys(rules.map(rule => rule.filterId))
+  return rules.map((rule, i) => ({
+    ...rule,
+    filterId: ids[i]!,
+    value:
+      PICK_OPERATORS.includes(rule.operator) && Array.isArray(rule.value)
+        ? [...new Set(rule.value)]
+        : rule.value,
+  }))
+}
+
 /**
  * The rules a menu shows. Set `current` and the table is filtered too.
  *
@@ -259,7 +281,7 @@ export function useFilterRules<TData extends RowData>(
   bound: () => ExtendedColumnFilter<TData>[] | undefined,
   assign: (filters: ExtendedColumnFilter<TData>[]) => void,
 ) {
-  const rules = useTableState(
+  const stored = useTableState(
     () => {
       const filters = bound()
       return filters && normalizeFiltersFromUrl<TData>(filters)
@@ -268,31 +290,32 @@ export function useFilterRules<TData extends RowData>(
     untrack(() => filtersFromTable(table())),
     () => {},
   )
+  const rules = $derived(withoutRepeats(stored.current))
   const tableKey = $derived(
     filterStateKey(
       table().atoms.columnFilters?.get(),
       table().atoms.globalFilter?.get(),
     ),
   )
-  const rulesKey = $derived(JSON.stringify(rules.current))
+  const rulesKey = $derived(JSON.stringify(rules))
   /** The two as they were when they last agreed. */
   let seenTable = untrack(() => tableKey)
   let seenRules = untrack(() => rulesKey)
 
   function write() {
-    const next = toTableState(table(), processFiltersForLogic(rules.current))
+    const next = toTableState(table(), processFiltersForLogic(rules))
     seenTable = filterStateKey(next.columnFilters, next.rows)
     seenRules = rulesKey
     writeTableState(table(), next)
   }
   function follow() {
     seenTable = tableKey
-    const ready = new Set(getValidFilters(rules.current).map(f => f.filterId))
-    const next = [
+    const ready = new Set(getValidFilters(rules).map(f => f.filterId))
+    const next = withoutRepeats([
       ...filtersFromTable(table()),
-      ...rules.current.filter(f => !ready.has(f.filterId)),
-    ]
-    rules.set(next)
+      ...rules.filter(f => !ready.has(f.filterId)),
+    ])
+    stored.set(next)
     seenRules = rulesKey
     // The page kept rules of its own: they hold for the table too.
     if (seenRules !== JSON.stringify(next)) write()
@@ -311,10 +334,10 @@ export function useFilterRules<TData extends RowData>(
 
   return {
     get current() {
-      return rules.current
+      return rules
     },
     set current(next) {
-      rules.set(next)
+      stored.set(next)
       // At once, so the table never shows a frame of the old filters.
       untrack(write)
     },

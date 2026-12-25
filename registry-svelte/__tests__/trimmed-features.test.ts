@@ -9,6 +9,8 @@ import { tick } from "svelte"
 import { afterEach, expect, it, vi } from "vitest"
 import * as registered from "#lib/components/niko-table/lib/data-table-features.js"
 import Everything from "./fixtures/Everything.svelte"
+import FilterMenus from "./fixtures/FilterMenus.svelte"
+import SliderDate from "./fixtures/SliderDate.svelte"
 import { captured, firstCells, people, rootApi, rowOf } from "./helpers"
 
 const current = vi.hoisted(() => ({ features: undefined as unknown }))
@@ -107,4 +109,47 @@ it("takes the group away for real", () => {
   render(Everything, { data: people(1) })
   expect(captured.table.atoms).not.toHaveProperty("rowSelection")
   expect(captured.table.atoms).not.toHaveProperty("sorting")
+})
+
+it('the slider and an "is between" rule work without faceting', async () => {
+  const { columnFacetingFeature: _, ...filtering } =
+    registered.filteringFeatures as Record<string, unknown>
+  current.features = tableFeatures({ ...coreFeatures, ...filtering } as never)
+  const slider = render(SliderDate, {
+    data: [{ id: "a", price: 5 }],
+    columns: [{ accessorKey: "price", meta: { label: "Price" } }],
+    slider: {},
+  })
+  await fireEvent.click(slider.getByRole("button", { name: "Price" }))
+  await waitFor(() =>
+    expect(slider.getByLabelText("Price maximum value")).toHaveProperty(
+      "value",
+      "100",
+    ),
+  )
+  slider.unmount()
+
+  const rule = render(FilterMenus, {
+    root: {
+      data: [],
+      columns: [
+        { accessorKey: "age", meta: { label: "Age", variant: "number" } },
+      ],
+    },
+    piece: "inline",
+    filters: [
+      {
+        id: "age",
+        value: ["5", ""],
+        operator: "between",
+        variant: "number",
+        filterId: "x",
+        joinOperator: "and",
+      },
+    ],
+  })
+  expect(rule.getByLabelText("Age maximum value")).toHaveProperty(
+    "placeholder",
+    "100",
+  )
 })
