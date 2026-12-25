@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { changedParts, partsSince } from "../../../scripts/changed-parts.mjs"
 
@@ -16,6 +17,18 @@ it("runs only the tests of the framework that changed", () => {
   const react = files.filter(file => file.startsWith("src/registry/bases/"))
   expect(react.length).toBeGreaterThan(300)
   expect(react.filter(file => changedParts([file]).vue)).toEqual([])
+})
+
+it("runs the Vue tests when a script they import changes", () => {
+  const dir = "scripts/"
+  const imported = files
+    .filter(file => /^scripts\/test-(vue|install-vue)/.test(file))
+    .flatMap(file => [
+      ...readFileSync(file, "utf8").matchAll(/from "\.\/([^"]+)"/g),
+    ])
+    .map(match => dir + match[1])
+  expect(imported).toContain("scripts/test-previews.mjs")
+  expect(imported.filter(file => !changedParts([file]).vue)).toEqual([])
 })
 
 it("counts a new Vue page, with its sidebar and changelog lines, as Vue", () => {

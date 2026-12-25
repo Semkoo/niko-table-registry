@@ -855,6 +855,9 @@ async function exerciseGrid(page, root, feature) {
     await expect(root.getByText("All changes saved")).toBeVisible()
     await box.evaluate(el => el.scrollTo(0, 0))
     await shows(0, "name", "Edited")
+    // A new row is at the end, so the next page loads: the row must stay.
+    await root.getByRole("button", { name: "Add row" }).click()
+    await root.getByText("151 of 400 rows loaded").waitFor({ timeout: WAIT })
   }
 
   if (feature === "grid-validation") {

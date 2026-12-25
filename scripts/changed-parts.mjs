@@ -30,6 +30,7 @@ const VUE = [
   /^scripts\/(build-vue-registry|test-install-vue|test-vue-blocks|test-vue-previews|vite-vue-tree)\.mjs$/,
 ]
 
+// Not test-previews.mjs and test-a11y.mjs: the Vue browser test uses parts of them.
 const REACT = [
   /^registry-(base|radix|aria|ui-sdk)\//,
   /^public\/r(-radix|-aria|-ui-sdk)?\//,
@@ -38,7 +39,7 @@ const REACT = [
   /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
   /^src\/components\/benchmark\//,
   /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
-  /^scripts\/(build-registry-variants|test-previews|test-a11y|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
+  /^scripts\/(build-registry-variants|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
 ]
 
 const isIn = (list, file) => list.some(pattern => pattern.test(file))
