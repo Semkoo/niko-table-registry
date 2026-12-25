@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
@@ -27,14 +27,39 @@ const SHARED = [
   "row-models",
   "scaled-scroll",
   "slider-range",
-]
-
-/** Still to be copied: a name moves up when its file arrives. */
-const TO_COME = [
   "../grid/types/grid-cell",
   "../grid/lib/grid-clipboard",
   "../grid/cells/cell-styles",
 ]
+
+/** The server of the server-side examples: what the table asks, and the SQL. */
+const SHARED_EXAMPLES = [
+  "mock-server",
+  "products-api",
+  "products",
+  "server-columns",
+  "drizzle-server",
+  "drizzle/build-where",
+  "drizzle/column-map",
+  "drizzle/mock-drizzle",
+  "drizzle/types",
+]
+
+/**
+ * `build-where` without the three things that only Svelte's has, tested in
+ * bad-requests.test.ts: a day starts right where clocks change at midnight,
+ * and a date in another shape and a yes or no called "constructor" are left
+ * out, where Postgres gave an error.
+ */
+const alike = (source: string) =>
+  codeOf(
+    source
+      .replace("const DAY = 86_400_000\n", "")
+      .replace(/function startOfDay\([^]*?\n}\n/, "")
+      .replace(/ +if \(column\.dataType\.includes\("date"\)\).*\n/, "")
+      .replace(/ +const text = String\(value\)\n(?= +return text ===)/, "")
+      .replace(/ +return (\{ true: true|text === "true").*\n/, ""),
+  )
 
 const root = resolve(import.meta.dirname, "../..")
 const pathOf = (tree: string, name: string) =>
@@ -57,7 +82,9 @@ function codeOf(source: string) {
 const asSvelte = (source: string) =>
   source
     .replaceAll("@tanstack/vue-table", "@tanstack/svelte-table")
-    .replace(/(from "\.[^"]+)"/g, '$1.js"')
+    .replaceAll("@/lib/utils", "#lib/utils")
+    .replaceAll('from "@/components/', 'from "#lib/components/')
+    .replace(/(from "(?:\.|#lib\/)[^"]+)"/g, '$1.js"')
 
 describe("logic shared with the Vue tree", () => {
   it.each(SHARED)("%s is the same code in both trees", name => {
@@ -70,10 +97,16 @@ describe("logic shared with the Vue tree", () => {
     expect(codeOf(read("svelte", name))).toBe(codeOf(vue))
   })
 
-  it.each(TO_COME)("%s is still to come", name => {
-    expect(SHARED).not.toContain(name)
-    expect(existsSync(pathOf("vue", name))).toBe(true)
-    expect(existsSync(pathOf("svelte", name))).toBe(false)
+  it.each(SHARED_EXAMPLES)("%s is the same code in both examples", name => {
+    const source = (tree: string) =>
+      readFileSync(
+        resolve(
+          root,
+          `src/registry/${tree}/examples/niko-table/shared/${name}.ts`,
+        ),
+        "utf8",
+      )
+    expect(alike(source("svelte"))).toBe(alike(asSvelte(source("vue"))))
   })
 
   it("covers every file Vue shares with React", () => {
@@ -84,8 +117,7 @@ describe("logic shared with the Vue tree", () => {
     const list = /const SHARED = \[([^\]]+)\]/.exec(vueTest)?.[1] ?? ""
     const shared = [...list.matchAll(/"([^"]+)"/g)].map(match => match[1])
     expect(shared.length).toBeGreaterThan(10)
-    const known = [...SHARED, ...TO_COME]
-    expect(shared.filter(name => !known.includes(name!))).toEqual([])
+    expect(shared.filter(name => !SHARED.includes(name!))).toEqual([])
   })
 
   it("ignores comments but not code", () => {

@@ -1,6 +1,6 @@
 ---
 title: "Registry Components for Svelte"
-description: "Every Niko Table registry item for shadcn-svelte: what each table component does, and the shadcn-svelte command that installs it."
+description: "Every Niko Table registry item for shadcn-svelte: what each table and grid component does, and the shadcn-svelte command that installs it."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -66,6 +66,11 @@ Put an item's name in this command. Every item that needs `data-table-core` brin
 - **`data-table-filter-prompt`**: filters from plain language, by an AI model. An add-on.
 - **`data-table-filter-prompt-web-llm`**: a model for it that people can download.
 
+### Niko Grid
+
+- **`data-table-grid`**: [Niko Grid](/svelte/data-grid/introduction), to edit like a spreadsheet. Add `data-table` for `DataTableRoot`, and `data-table-virtualized` for many rows.
+- **`data-table-grid-changes`**: `useGridChanges`, which finds the rows of a grid to save.
+
 ### Installed automatically
 
 `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list` hold what the sort menu, filter menu, inline filter and dragging share.
@@ -78,5 +83,6 @@ Pick the example closest to what you are building, and copy its install line:
 - [Faceted Filter Table](/svelte/examples/faceted-filter-table): faceted, slider and date filters
 - [Advanced Filter Table](/svelte/examples/advanced-table): filter rules and a sort menu
 - [Virtualization Table](/svelte/examples/virtualization-table): 100,000 rows
+- [Basic Grid](/svelte/examples/basic-grid): edit like a spreadsheet
 
 Row dragging does not go with sorting or filters, because both set the order of the rows. Column dragging goes with everything.

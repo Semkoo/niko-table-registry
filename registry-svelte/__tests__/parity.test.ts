@@ -18,8 +18,6 @@ const NOT_YET = {
   items: [
     "backlog-table",
     "customers-table",
-    "data-table-grid",
-    "data-table-grid-changes",
     "inventory-grid",
     "invoices-table",
     "orders-table",

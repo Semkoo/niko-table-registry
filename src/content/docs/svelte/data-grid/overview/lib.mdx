@@ -1,0 +1,27 @@
+---
+title: "Niko Grid Library for Svelte"
+description: "The small helper functions of Niko Grid for Svelte: a blank cell, reading text from a spreadsheet, and the look of a cell for an editor of your own."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Small functions for cells of your own. Import each from the file named beside it, such as `#lib/components/niko-table/grid/types/grid-cell.js`.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/grid/lib`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/svelte/data-grid/overview/functions">Functions ↗</DocsLink>
+</div>
+
+## Helpers
+
+- **`emptyCell()`** gives a blank cell. From `types/grid-cell`.
+- **`parseTsv(text)`** reads text copied from a spreadsheet. From `lib/grid-clipboard`.
+- **`cellTriggerClass()`** and **`CELL_HEIGHT`** make the button in your own editor look like the other cells. From `cells/cell-styles`.
+
+To write one, see [Write your own cell](/svelte/examples/cell-types-grid#write-your-own-cell). For filters, dates and text, see the [Niko Table Library](/svelte/niko-table/overview/lib).

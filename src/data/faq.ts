@@ -140,7 +140,7 @@ export const svelteFaq = [
   {
     question: "Is the Svelte version ready to use?",
     answer:
-      'It is experimental: it has the same table as the React version and passes its own tests, but its parts may still change, and Niko Grid is not in it yet. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
+      'It is experimental: it has the same table and grid as the React version and passes its own tests, but its parts may still change. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
   },
   {
     question: "Which component library does it use?",
@@ -155,17 +155,17 @@ export const svelteFaq = [
   {
     question: "Does it support server-side pagination, sorting and filtering?",
     answer:
-      'Yes, with any API or database. There is no full example for Svelte yet. See <a href="/svelte/niko-table/overview/core#leave-the-work-to-your-server">Leave the work to your server</a>.',
+      'Yes, with any API or database. See the <a href="/svelte/examples/server-side-table">Server-Side Table</a> and <a href="/svelte/examples/drizzle-orm">Drizzle ORM</a>.',
   },
   {
     question: "Can I keep filters and sorting in the URL?",
     answer:
-      'Yes, with your own code: hold the state with <code>bind:</code>, and write it to the address when it changes. There is no Svelte example yet. See <a href="/svelte/niko-table/introduction#your-own-state">Your own state</a>.',
+      'Yes, with a small file you copy, and one for SvelteKit. See <a href="/svelte/examples/advanced-url-table">Advanced URL Table</a> and <a href="/svelte/examples/server-side-url-table">Server-Side URL Table</a>.',
   },
   {
     question: "Should I use Niko Table or Niko Grid?",
     answer:
-      'Use Niko Table when people read, filter and act on rows. Niko Grid is for people who type into cells like a spreadsheet, and it is not in the Svelte version yet. See <a href="/svelte/getting-started/table-or-grid">Table or Grid?</a>.',
+      'Use Niko Table when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/svelte/getting-started/table-or-grid">Table or Grid?</a>.',
   },
   {
     question: "Does it work with SvelteKit?",

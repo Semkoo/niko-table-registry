@@ -1237,6 +1237,245 @@
       ]
     },
     {
+      "name": "data-table-grid",
+      "type": "registry:block",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "calendar",
+        "checkbox",
+        "command",
+        "dialog",
+        "dropdown-menu",
+        "input",
+        "kbd",
+        "popover",
+        "separator",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridCellButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridCellDisplay.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridCheckboxCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridComboboxCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridComboboxEditor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridDateCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridDateEditor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridEditorTrigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridMarchingAnts.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridNumberCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridSelectCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridTextCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/GridTextEditor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/cell-styles.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-option.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridAddColumnButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridAddRows.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridClearAll.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridClipboard.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridCrossHighlight.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridFillHandle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridMove.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridPasteHint.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridRedo.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridRowReorder.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridShortcutsButton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridStatusBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridToolbar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/DataGridUndo.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/GridColumnMenuOptions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/GridRowMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/GridShortcutsList.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/config/grid-shortcuts.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/DataGrid.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/DataGridCell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/DataGridColumns.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/GridColumnRename.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/grid-clipboard.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-data-grid-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-data-grid-context.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-data-grid.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-cell.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-columns.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-drag.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-keyboard.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-navigation.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-selection.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/types/grid-cell.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "type": "registry:block",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-grid.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/use-grid-changes.svelte.ts"
+        }
+      ]
+    },
+    {
       "name": "data-table-filter-prompt",
       "type": "registry:block",
       "title": "Data Table Filter Prompt",
