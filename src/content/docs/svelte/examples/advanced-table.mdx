@@ -1,0 +1,75 @@
+---
+title: Advanced Filter Table for Svelte
+description: "Let people write their own filter rules and sorts for a shadcn-svelte data table, joined by and and or, from two toolbar menus. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+People stack filter rules and join them with "and" or "or". A second menu does the same for sorting. The Svelte version is **experimental**.
+
+<SveltePreview demo="advanced" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json badge button card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Add the menus
+
+```svelte
+<DataTableToolbarSection>
+  <DataTableSortMenu class="ml-auto" />
+  <DataTableFilterMenu />
+</DataTableToolbarSection>
+```
+
+Press <kbd>F</kbd> for the filters and <kbd>S</kbd> for the sort. Drag a rule or a sort by its handle, or press <kbd>Space</kbd> on the handle and use the arrow keys.
+
+## Tell each column what it holds
+
+`meta.variant` decides which comparisons a rule offers, and how its value is entered:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  { accessorKey: "brand", meta: { variant: "select" } },
+  { accessorKey: "price", meta: { variant: "number", unit: "$" } },
+  { accessorKey: "inStock", meta: { variant: "boolean" } },
+  { accessorKey: "releaseDate", meta: { variant: "date" } },
+]
+```
+
+A `select` column lists the values in the rows. For your own wording, set `meta.options`.
+
+## How "and", "or" and search work together
+
+| The user asks for                                                       | The table shows                                   |
+| ----------------------------------------------------------------------- | ------------------------------------------------- |
+| Brand is Apple **and** price is over 1000                               | Rows that match both.                             |
+| Brand is Apple **or** category is Sports                                | Rows that match at least one.                     |
+| Category is Electronics **and** price is over 1000 **or** brand is Nike | Expensive electronics, plus everything from Nike. |
+| Brand is Nike **and** brand is Adidas                                   | Nothing. Use "or" for this.                       |
+| Any rules, plus "pro" in the search box                                 | Rows that match the rules and contain "pro".      |
+
+"And" goes before "or", as in SQL.
+
+## Keep the rules yourself
+
+Bind them to save them, or to start with some:
+
+```svelte
+<script lang="ts">
+  let filters = $state<ExtendedColumnFilter<Product>[]>([])
+</script>
+
+<DataTableFilterMenu bind:filters />
+```
+
+A rule without a value is in the list too, but does not filter yet.
+
+## Next steps
+
+- [Filter rules](/svelte/components#filter-rules) and [the sort menu](/svelte/components#datatablesortmenu): every prop.
+- [Inline Filter Table](/svelte/examples/advanced-inline-table): the same rules, always in view.

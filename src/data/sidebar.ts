@@ -313,6 +313,11 @@ export const sidebar = [
       { label: "Search Table", slug: "svelte/examples/search-table" },
       { label: "Row Selection", slug: "svelte/examples/row-selection-table" },
       { label: "Faceted Filter", slug: "svelte/examples/faceted-filter-table" },
+      { label: "Advanced Filters", slug: "svelte/examples/advanced-table" },
+      {
+        label: "Inline Filters",
+        slug: "svelte/examples/advanced-inline-table",
+      },
       { label: "Aside Table", slug: "svelte/examples/aside-table" },
       { label: "Row Expansion", slug: "svelte/examples/row-expansion-table" },
       { label: "Tree Table", slug: "svelte/examples/tree-table" },

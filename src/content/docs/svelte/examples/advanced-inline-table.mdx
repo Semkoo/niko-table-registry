@@ -1,0 +1,54 @@
+---
+title: Inline Filter Table for Svelte
+description: "Show filter rules as chips in the toolbar of a shadcn-svelte data table, always in view and edited in place, joined by and and or. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Each filter rule is a chip in the toolbar, so people always see what is filtered. The Svelte version is **experimental**.
+
+<SveltePreview demo="advanced-inline" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-inline-filter.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json badge button card collapsible" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Add the filter
+
+```svelte
+<DataTableToolbarSection>
+  <DataTableInlineFilter />
+</DataTableToolbarSection>
+```
+
+- **Add a rule:** press <kbd>F</kbd>, pick a column, then a value. <kbd>Backspace</kbd> in the empty field goes back to the columns.
+- **Change it:** click any part of the chip.
+- **Remove it:** use its cross, or press <kbd>Delete</kbd> on it. <kbd>Shift</kbd> <kbd>F</kbd> removes the last one.
+
+Your own pieces go inside it, and sit at the right end:
+
+```svelte
+<DataTableInlineFilter>
+  <DataTableViewMenu />
+</DataTableInlineFilter>
+```
+
+## Tell each column what it holds
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  { accessorKey: "brand", meta: { variant: "select" } },
+  { accessorKey: "price", meta: { variant: "number", unit: "$" } },
+]
+```
+
+`meta.icon` puts an icon on the column's chips and in the list of columns.
+
+## Next steps
+
+- [Filter rules](/svelte/components#filter-rules): every prop, and how "and" and "or" work.
+- [Advanced Filter Table](/svelte/examples/advanced-table): the same rules in a menu, with a sort menu.
