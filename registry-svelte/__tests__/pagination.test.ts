@@ -137,6 +137,15 @@ describe("DataTablePagination", () => {
     expect(firstCells(second.container)).toHaveLength(20)
   })
 
+  it("gives the page size button the focus when clicked, as Safari does not", async () => {
+    const { getByRole } = render(Paged, { root })
+    const button = getByRole("combobox")
+    const wentOn = await fireEvent.mouseDown(button)
+    expect(document.activeElement).toBe(button)
+    // Safari would take the focus away again.
+    expect(wentOn).toBe(false)
+  })
+
   it("shares no id between two tables on a page", () => {
     const { container } = render(TwoPaged)
     const ids = [...container.querySelectorAll("[id]")].map(el => el.id)

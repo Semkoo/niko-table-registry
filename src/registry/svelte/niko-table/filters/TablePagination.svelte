@@ -53,6 +53,12 @@
     return `${first}-${last} of ${totalRows} items`
   })
 
+  /** Safari does not focus a clicked button, and the list gets its keys there. */
+  function focusTrigger(event: MouseEvent & { currentTarget: HTMLElement }) {
+    event.preventDefault()
+    event.currentTarget.focus()
+  }
+
   // No moving while a page is on its way.
   const isBusy = $derived(isLoading || isFetching)
   const canGoNext = $derived(
@@ -160,6 +166,7 @@
           size="sm"
           class="w-auto min-w-16 focus:ring-0"
           aria-labelledby={pageSizeLabelId}
+          onmousedown={focusTrigger}
         >
           {pageSize}
         </SelectTrigger>
