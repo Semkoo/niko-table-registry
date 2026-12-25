@@ -1,6 +1,7 @@
-import { expect } from "vitest"
+import { renderToString } from "@vue/server-renderer"
+import { expect, vi } from "vitest"
 import { render } from "@testing-library/vue"
-import { defineComponent, type Component } from "vue"
+import { createSSRApp, defineComponent, type Component } from "vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
@@ -97,4 +98,20 @@ export function expectNamedList(input: HTMLElement) {
     expect(
       document.getElementById(el.getAttribute("aria-labelledby")!),
     ).not.toBeNull()
+}
+
+/** The server's HTML, after checking that the browser agrees with it. */
+export async function serverHtml(App: Component) {
+  const html = await renderToString(createSSRApp(App))
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  const error = vi.spyOn(console, "error").mockImplementation(() => {})
+  const host = document.createElement("div")
+  host.innerHTML = html
+  const app = createSSRApp(App)
+  app.mount(host)
+  expect(warn).not.toHaveBeenCalled()
+  expect(error).not.toHaveBeenCalled()
+  app.unmount()
+  vi.restoreAllMocks()
+  return html
 }

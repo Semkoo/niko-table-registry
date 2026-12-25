@@ -379,6 +379,23 @@
         "filters/TableInlineFilter.vue",
         "filters/TableInlineFilterAdd.vue"
       ]
+    },
+    {
+      "name": "customers-table",
+      "title": "Customers Table for Vue",
+      "description": "A customers screen for shadcn-vue: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "files": [
+        "blocks/customers-table/CustomersTable.vue",
+        "blocks/customers-table/CustomersHeader.vue",
+        "blocks/customers-table/CustomersSelectionBar.vue",
+        "blocks/customers-table/CustomerRowMenu.vue",
+        "blocks/customers-table/CustomerSheet.vue",
+        "blocks/customers-table/CustomerDetail.vue",
+        "blocks/customers-table/AddCustomerSheet.vue",
+        "blocks/customers-table/customers-columns.ts",
+        "blocks/customers-table/customers-data.ts",
+        "blocks/customers-table/customers-format.ts"
+      ]
     }
   ]
 }

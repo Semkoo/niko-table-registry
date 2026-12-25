@@ -83,6 +83,9 @@ describe("getBreadcrumbs", () => {
       "Docs /getting-started/introduction",
       "Blocks /blocks",
     ])
+    expect(
+      trail("/vue/blocks/customers-table", "Customers Table for Vue").at(-1),
+    ).toBe("Blocks /vue/blocks")
   })
 })
 

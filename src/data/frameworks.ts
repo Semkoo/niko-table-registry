@@ -1,3 +1,5 @@
+import { vueBlocks } from "./vue-blocks"
+
 /** The docs' two frameworks. The address decides which one a page is for. */
 const REACT_HOME = "/getting-started/introduction"
 const VUE_HOME = "/vue"
@@ -28,13 +30,25 @@ export const vuePages: Record<string, string> = {
   "/examples/filter-prompt-table": "/vue/examples/filter-prompt-table",
 }
 
+/** The blocks, by themselves: they are no docs pages, and not in the sidebar. */
+const VUE_BLOCKS = "/vue/blocks"
+const pages: Record<string, string> = {
+  ...vuePages,
+  "/blocks": VUE_BLOCKS,
+  ...Object.fromEntries(
+    vueBlocks.map(({ name }) => [`/blocks/${name}`, `${VUE_BLOCKS}/${name}`]),
+  ),
+}
+
 export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
 
 /** Where the React | Vue switch goes from a page. */
 export function counterpart(path: string): { react: string; vue: string } {
   if (isVuePage(path)) {
-    const react = Object.keys(vuePages).find(key => vuePages[key] === path)
+    const react = Object.keys(pages).find(key => pages[key] === path)
     return { react: react ?? REACT_HOME, vue: path }
   }
-  return { react: path, vue: vuePages[path] ?? VUE_HOME }
+  // A block Vue does not have yet leads to the ones it has.
+  const home = path.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
+  return { react: path, vue: pages[path] ?? home }
 }

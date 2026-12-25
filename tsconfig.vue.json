@@ -4,6 +4,7 @@
     "src/registry/vue",
     "src/previews/vue",
     "src/components/markdown/vue-preview",
+    "src/components/blocks/*.vue",
     "registry-vue"
   ],
   "exclude": [],

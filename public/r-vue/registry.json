@@ -1245,6 +1245,94 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "customers-table",
+      "type": "registry:block",
+      "title": "Customers Table for Vue",
+      "description": "A customers screen for shadcn-vue: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-export-button.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "field",
+        "input",
+        "progress",
+        "select",
+        "sheet"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/customers-table/CustomersTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomersHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomersSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomerRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomerSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomerDetail.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/AddCustomerSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-format.ts",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

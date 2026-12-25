@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
+import { vueBlocks } from "@/data/vue-blocks"
 import { sidebar } from "@/data/sidebar"
 import { type LlmsPage, pageLines, sidebarSections, slugPath } from "@/lib/llms"
 
@@ -24,6 +25,16 @@ export const GET: APIRoute = async ({ site }) => {
     ...blocks.map(({ name, title, description }) => ({
       path: `/blocks/${name}`,
       title,
+      description,
+    })),
+    {
+      path: "/vue/blocks",
+      title: "Blocks for Vue",
+      description: "Full, ready-to-copy screens for shadcn-vue.",
+    },
+    ...vueBlocks.map(({ name, title, description }) => ({
+      path: `/vue/blocks/${name}`,
+      title: `${title} for Vue`,
       description,
     })),
   ]

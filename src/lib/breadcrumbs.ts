@@ -53,7 +53,7 @@ function groupTrail(entries: SidebarEntry[]): SidebarGroup[] {
 /**
  * Breadcrumb trail for a docs page, excluding the page itself:
  * Docs › <sidebar groups holding the page> (each linking to its landing page
- * or first page). /blocks/<name>/ pages aren't in the sidebar and get Blocks.
+ * or first page). /blocks/<name>/ and /vue/blocks/<name>/ pages aren't in the sidebar and get Blocks.
  * Used by the visible breadcrumb and the BreadcrumbList JSON-LD.
  */
 export function getBreadcrumbs(
@@ -62,8 +62,9 @@ export function getBreadcrumbs(
   title: string,
 ): Crumb[] {
   const path = pagePath(pathname)
-  const sections: Crumb[] = path.startsWith("/blocks/")
-    ? [{ label: "Blocks", href: "/blocks" }]
+  const blocks = /^(?:\/vue)?\/blocks(?=\/)/.exec(path)?.[0]
+  const sections: Crumb[] = blocks
+    ? [{ label: "Blocks", href: blocks }]
     : groupTrail(sidebar).reduce<Crumb[]>((trail, group) => {
         const landing = groupPages[group.label]
         const parent = trail.at(-1)

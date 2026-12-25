@@ -19,7 +19,6 @@ const NEVER: Record<string, string> = {
 const NOT_YET = {
   items: [
     "backlog-table",
-    "customers-table",
     "data-table-column-dnd",
     "data-table-grid",
     "data-table-grid-changes",

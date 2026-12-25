@@ -1,24 +1,76 @@
-import { readdirSync } from "node:fs"
-import { resolve } from "node:path"
+import { readdirSync, readFileSync } from "node:fs"
+import { dirname, posix, resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { buildItems } from "../../scripts/build-vue-registry.mjs"
 
-const tree = resolve(import.meta.dirname, "../../src/registry/vue/niko-table")
+const root = resolve(import.meta.dirname, "../..")
+const tree = resolve(root, "src/registry/vue/niko-table")
+const blocksTree = resolve(root, "src/registry/vue/blocks")
 const items = buildItems()
 const byName = new Map(items.map(item => [item.name, item]))
 const LIVE = "https://niko-table.com/r-vue/"
 
 describe("the r-vue registry", () => {
-  it("ships every file of the tree, once", () => {
-    const files = readdirSync(tree, { recursive: true, withFileTypes: true })
-      .filter(entry => entry.isFile())
-      .map(entry =>
-        resolve(entry.parentPath, entry.name).slice(tree.length + 1),
-      )
-    const shipped = items.flatMap(item =>
-      item.files.map(file => file.path.replace("components/niko-table/", "")),
+  it("ships every file of the trees, once, in components/", () => {
+    const filesIn = (dir: string, folder: string) =>
+      readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(
+          entry =>
+            folder + resolve(entry.parentPath, entry.name).slice(dir.length),
+        )
+    const shipped = items.flatMap(item => item.files.map(file => file.path))
+    expect(shipped.toSorted()).toEqual(
+      [
+        ...filesIn(tree, "components/niko-table"),
+        ...filesIn(blocksTree, "components"),
+      ].toSorted(),
     )
-    expect(shipped.toSorted()).toEqual(files.toSorted())
+  })
+
+  it("puts a block where React puts it, with the same colours", () => {
+    const react = JSON.parse(
+      readFileSync(resolve(root, "registry.json"), "utf8"),
+    ).items as {
+      name: string
+      cssVars?: object
+      files: { path: string; target: string }[]
+    }[]
+    const blocks = items.filter(item =>
+      item.files.some(({ path }) => !path.includes("/niko-table/")),
+    )
+    expect(blocks.map(({ name }) => name)).toContain("customers-table")
+    for (const block of blocks) {
+      const twin = react.find(({ name }) => name === block.name)!
+      const folder = `${dirname(twin.files[0]!.target)}/`
+      for (const { path } of block.files)
+        expect(path.startsWith(folder), path).toBe(true)
+      expect(block.cssVars).toEqual(twin.cssVars)
+    }
+  })
+
+  it("imports only what an install has, by a path the CLI leaves alone", () => {
+    const owner = new Map(
+      items.flatMap(item => item.files.map(({ path }) => [path, item.name])),
+    )
+    const needs = (name: string): string[] => [
+      name,
+      ...byName
+        .get(name)!
+        .registryDependencies.filter(dep => dep.startsWith(LIVE))
+        .flatMap(dep => needs(dep.slice(LIVE.length, -".json".length))),
+    ]
+    for (const item of items) {
+      const installed = new Set(needs(item.name))
+      for (const { path, content } of item.files) {
+        expect(content, path).not.toContain('"@/components/niko-table/')
+        for (const [, from] of content.matchAll(/ from "(\.[^"]+)"/g)) {
+          const target = posix.join(posix.dirname(path), from!)
+          const ships = owner.get(target) ?? owner.get(`${target}.ts`)
+          expect(installed.has(ships!), `${path}: ${from}`).toBe(true)
+        }
+      }
+    }
   })
 
   it("has no folder the CLI would take for one of the app's own", () => {

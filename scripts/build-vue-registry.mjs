@@ -4,15 +4,17 @@
  *
  * registry.vue.json says which files each item owns. Everything else comes
  * from the files: a package, a shadcn-vue component or another item's file
- * that they import becomes a dependency. Deterministic: a second run writes
- * the same bytes.
+ * that they import becomes a dependency. A block's files are listed as
+ * `blocks/<name>/…`; its colours are those of React's block. Deterministic: a
+ * second run writes the same bytes.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const TREE = "src/registry/vue/niko-table"
+const TREE = "src/registry/vue"
+const PIECES = "@/components/niko-table/"
 const LIVE = "https://niko-table.com/r-vue"
 /** Packages that need a version, and `vue`, which every app has. */
 const VERSIONS = {
@@ -33,6 +35,14 @@ const importsOf = source => [
   ),
 ]
 
+const isBlockFile = file => file.startsWith("blocks/")
+/** Where a listed file is in the tree. */
+const inTree = file => (isBlockFile(file) ? file : `niko-table/${file}`)
+
+/** React's items, for what the two versions of a block share. */
+const reactItems = () =>
+  JSON.parse(readFileSync(join(repo, "registry.json"), "utf8")).items
+
 /**
  * Every item with its content and dependencies.
  *
@@ -40,6 +50,7 @@ const importsOf = source => [
  *   name: string
  *   dependencies: string[]
  *   registryDependencies: string[]
+ *   cssVars?: object
  *   files: { path: string, type: string, content: string }[]
  * }[]}
  */
@@ -55,13 +66,21 @@ export function buildItems() {
     const packages = new Set()
     const components = new Set()
     const others = new Set()
+    const isBlock = files.some(isBlockFile)
     const built = files.map(file => {
-      const content = readFileSync(join(repo, TREE, file), "utf8")
-      for (const path of importsOf(content)) {
+      const source = readFileSync(join(repo, TREE, inTree(file)), "utf8")
+      // Relative, because the CLI rewrites `@/`: to it, the last `components/`
+      // of `@/components/niko-table/components/…` is the app's own folder.
+      const content = isBlock
+        ? source.replaceAll(`"${PIECES}`, '"../niko-table/')
+        : source
+      for (const path of importsOf(source)) {
         if (path.startsWith("@/components/ui/")) {
           components.add(path.split("/")[3])
-        } else if (path.startsWith(".")) {
-          const target = posix.join(posix.dirname(file), path)
+        } else if (path.startsWith(".") || path.startsWith(PIECES)) {
+          const target = path.startsWith(PIECES)
+            ? path.slice(PIECES.length)
+            : posix.join(posix.dirname(file), path)
           const owner = [target, `${target}.ts`]
             .map(candidate => ownerOf.get(candidate))
             .find(Boolean)
@@ -83,7 +102,7 @@ export function buildItems() {
         // after `components/` in the app's own components folder. That works
         // while no folder here is named like another shadcn-vue alias
         // (`composables`).
-        path: `components/niko-table/${file}`,
+        path: `components/${inTree(file).replace(/^blocks\//, "")}`,
         type: "registry:component",
         content,
       }
@@ -96,6 +115,9 @@ export function buildItems() {
       description,
       dependencies: [...packages].sort(),
       registryDependencies: [...others].sort().concat([...components].sort()),
+      ...(isBlock && {
+        cssVars: reactItems().find(item => item.name === name)?.cssVars,
+      }),
       files: built,
     }
   })

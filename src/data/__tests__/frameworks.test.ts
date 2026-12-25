@@ -22,6 +22,18 @@ it("goes to the introduction when there is no such page", () => {
   expect(counterpart("/vue/nope").react).toBe("/getting-started/introduction")
 })
 
+it("pairs a block with its twin, and one without a twin with the Vue blocks", () => {
+  const pair = {
+    react: "/blocks/customers-table",
+    vue: "/vue/blocks/customers-table",
+  }
+  expect(counterpart(pair.react)).toEqual(pair)
+  expect(counterpart(pair.vue)).toEqual(pair)
+  expect(counterpart("/blocks").vue).toBe("/vue/blocks")
+  expect(counterpart("/vue/blocks").react).toBe("/blocks")
+  expect(counterpart("/blocks/not-in-vue").vue).toBe("/vue/blocks")
+})
+
 it("only pairs pages that exist, and every Vue page in the sidebar", () => {
   for (const path of Object.entries(vuePages).flat())
     expect(hasPage(path), path).toBe(true)

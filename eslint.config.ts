@@ -170,7 +170,7 @@ export default defineConfig([
   },
   {
     // The Vue tree: single-file components, and its tests.
-    files: ["src/registry/vue/**/*.vue", "src/components/markdown/**/*.vue"],
+    files: ["src/registry/vue/**/*.vue", "src/components/**/*.vue"],
     extends: vue.configs["flat/recommended"] as any[],
     languageOptions: {
       parser: vueParser,

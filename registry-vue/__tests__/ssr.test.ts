@@ -1,29 +1,12 @@
-import { createSSRApp, defineComponent, type Component } from "vue"
-import { renderToString } from "@vue/server-renderer"
-import { expect, it, vi } from "vitest"
+import { defineComponent, type Component } from "vue"
+import { expect, it } from "vitest"
 import DataTableColumnAutoFit from "@/components/niko-table/components/DataTableColumnAutoFit.vue"
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
 import DataTableGroupedRows from "@/components/niko-table/components/DataTableGroupedRows.vue"
 import DataTableRowContextMenuSlot from "@/components/niko-table/components/DataTableRowContextMenuSlot.vue"
 import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
 import type { DataTableColumns } from "@/components/niko-table/types"
-import { columns, people, pieces, type Person } from "./helpers"
-
-/** The server's HTML, after checking that the browser agrees with it. */
-async function serverHtml(App: Component) {
-  const html = await renderToString(createSSRApp(App))
-  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
-  const error = vi.spyOn(console, "error").mockImplementation(() => {})
-  const host = document.createElement("div")
-  host.innerHTML = html
-  const app = createSSRApp(App)
-  app.mount(host)
-  expect(warn).not.toHaveBeenCalled()
-  expect(error).not.toHaveBeenCalled()
-  app.unmount()
-  vi.restoreAllMocks()
-  return html
-}
+import { columns, people, pieces, serverHtml, type Person } from "./helpers"
 
 it("server output already has the first page, and hydrates without a mismatch", async () => {
   const html = await serverHtml(

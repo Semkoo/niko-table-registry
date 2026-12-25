@@ -14,6 +14,10 @@
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
+ * Every Vue block is opened by itself (`/view/vue/<name>`) and gets the same
+ * checks, plus its own from test-vue-blocks.mjs. On its page the preview, the
+ * code, the install command and the React | Vue switch work.
+ *
  * And React pages load no Vue code.
  *
  * Usage: pnpm build, then `node scripts/test-vue-previews.mjs`, or with
@@ -25,6 +29,7 @@ import { readFile } from "node:fs/promises"
 import { chromium } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
+import { BLOCKS } from "./test-vue-blocks.mjs"
 import {
   DESKTOP,
   PHONE,
@@ -45,6 +50,9 @@ const paths = [
     file => EXAMPLES + file.replace(".mdx", ""),
   ),
 ]
+
+const VIEW = "/view/vue/"
+const blocks = readdirSync("src/registry/vue/blocks")
 
 const rowsOf = root => root.locator("tbody tr:not(:has([data-slot=skeleton]))")
 const popupOf = page => page.locator(POPUP).filter({ visible: true })
@@ -180,7 +188,13 @@ async function checkAria(page, name) {
     problem?.startsWith("combobox") &&
     problems.length === allowed.length &&
     allowed.every(want => problems.some(line => line.includes(want)))
-  if (problem && !isByDesign) throw new Error(`"${name}" ${problem}`)
+  // An item that opens a panel gives it the focus, not the menu's button.
+  const isPanelOpen =
+    problems?.length === 1 &&
+    problems[0].includes("focus should return here") &&
+    (await page.locator("[data-slot=sheet-content]").count()) > 0
+  if (problem && !isByDesign && !isPanelOpen)
+    throw new Error(`"${name}" ${problem}`)
 }
 
 /** Use each feature the demo has, and look at the rows. */
@@ -687,6 +701,29 @@ async function exerciseFilters(page, root, features) {
   }
 }
 
+/** Vue has put a listener on something in the table, or nothing can be pressed. */
+const isInteractive = page =>
+  page.waitForFunction(
+    () => {
+      const stage =
+        document.querySelector(
+          "[data-vue-preview] [data-code-preview-panel=preview]",
+        ) ?? document.body
+      const buttons = [...stage.querySelectorAll("button")]
+      return (
+        !stage.querySelector("astro-island[ssr]") &&
+        (!buttons.length ||
+          buttons.some(button =>
+            Object.getOwnPropertySymbols(button).some(
+              key => key.description === "_vei",
+            ),
+          ))
+      )
+    },
+    null,
+    { timeout: 15_000 },
+  )
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -711,31 +748,14 @@ async function visit(browser, url, path, viewport, script) {
     // The search example loads its rows in the browser.
     if (!path.includes("search"))
       assert.match(await response.text(), /<td[^>]*data-slot="table-cell"/)
-    await checkSidebar(page)
-    const root = page.locator("[data-vue-preview]").first()
+    const block = path.startsWith(VIEW) && path.slice(VIEW.length)
+    if (!block) await checkSidebar(page)
+    const root = block
+      ? page.locator("astro-island")
+      : page.locator("[data-vue-preview]").first()
     await rowsOf(root).first().waitFor({ timeout: TIMEOUT })
-    // Interactive: Vue has put a listener on something in the table, or there
-    // is nothing to press.
     await root.scrollIntoViewIfNeeded()
-    await page.waitForFunction(
-      () => {
-        const stage = document.querySelector(
-          "[data-vue-preview] [data-code-preview-panel=preview]",
-        )
-        const buttons = [...stage.querySelectorAll("button")]
-        return (
-          !stage.querySelector("astro-island[ssr]") &&
-          (!buttons.length ||
-            buttons.some(button =>
-              Object.getOwnPropertySymbols(button).some(
-                key => key.description === "_vei",
-              ),
-            ))
-        )
-      },
-      null,
-      { timeout: 15_000 },
-    )
+    await isInteractive(page)
     if (script) {
       await page.addScriptTag({ content: script })
       await page.addStyleTag({
@@ -743,17 +763,62 @@ async function visit(browser, url, path, viewport, script) {
           "*,*::before,*::after{animation:none!important;transition:none!important}",
       })
     }
-    const stage = root.locator("[data-code-preview-panel=preview]")
+    const stage = block
+      ? root
+      : root.locator("[data-code-preview-panel=preview]")
     const popups = await exercisePopups(page, stage, script)
-    const demo = await root.getAttribute("data-vue-preview")
-    await exerciseFeatures(page, stage, FEATURES[demo], script)
-    await exerciseFilters(page, stage, FEATURES[demo])
+    if (block) {
+      // As it was: a menu's check picks an item, which may sort the table.
+      await page.reload()
+      await isInteractive(page)
+      await BLOCKS[block](page)
+    } else {
+      const demo = await root.getAttribute("data-vue-preview")
+      await exerciseFeatures(page, stage, FEATURES[demo], script)
+      await exerciseFilters(page, stage, FEATURES[demo])
+    }
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])
     return `${popups} popups`
   } finally {
     await context.close()
+  }
+}
+
+/** A block's page: the live view, the files, the command and the switch. */
+async function checkBlockPage(browser, url, name) {
+  const page = await browser.newPage({ viewport: PHONE })
+  try {
+    await page.goto(`${url}/vue/blocks/${name}`, { timeout: TIMEOUT })
+    await page.locator("[data-block-preview]").scrollIntoViewIfNeeded()
+    await page.locator("[data-block-stage][data-ready]").waitFor()
+    await checkPhoneWidth(page)
+    const files = page.locator(".block-code-panel figure")
+    const { length } = readdirSync(`src/registry/vue/blocks/${name}`)
+    await expect(files).toHaveCount(length)
+    // Again until it works: the toolbar is not interactive at once.
+    await expect(async () => {
+      await page.getByRole("tab", { name: "Code" }).click()
+      await expect(files.first()).toBeVisible({ timeout: 500 })
+    }).toPass({ timeout: WAIT })
+    await checkPhoneWidth(page)
+    assert.ok(
+      (await page.locator("main").innerText()).includes(
+        `shadcn-vue@latest add @niko-table/${name}`,
+      ),
+    )
+    const links = await page.evaluate(() =>
+      [...document.querySelectorAll("a")].map(a => a.getAttribute("href")),
+    )
+    assert.ok(links.includes(`/blocks/${name}`), "no link to React's block")
+    await page.goto(`${url}/blocks/${name}`, { timeout: TIMEOUT })
+    await page.locator(`a[href="/vue/blocks/${name}"]`).first().waitFor({
+      state: "attached",
+    })
+    return `${length} files`
+  } finally {
+    await page.close()
   }
 }
 
@@ -797,7 +862,11 @@ async function main() {
     }
     const jobs = [
       ["/examples/basic-table", () => checkNoVue(browser, server.url)],
-      ...paths.flatMap(path => [
+      ...blocks.map(name => [
+        `/vue/blocks/${name}`,
+        () => checkBlockPage(browser, server.url, name),
+      ]),
+      ...[...paths, ...blocks.map(name => VIEW + name)].flatMap(path => [
         [
           `${path} at ${DESKTOP.width}px`,
           () => visit(browser, server.url, path, DESKTOP, script),

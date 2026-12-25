@@ -1,6 +1,7 @@
 import type { GetStaticPaths } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
+import { vueBlocks } from "@/data/vue-blocks"
 import { generateOpenGraphImage } from "@/lib/generateOpenGraphImage"
 import { ogSection } from "@/lib/og-image"
 
@@ -16,6 +17,11 @@ export const getStaticPaths = (async () => {
     ...blocks.map(block => ({
       slug: `blocks/${block.name}`,
       title: block.title,
+    })),
+    { slug: "vue/blocks", title: "Blocks for Vue" },
+    ...vueBlocks.map(block => ({
+      slug: `vue/blocks/${block.name}`,
+      title: `${block.title} for Vue`,
     })),
   ]
   return pages.map(({ slug, title }) => ({
