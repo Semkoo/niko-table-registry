@@ -10,7 +10,7 @@
  * https://github.com/Semkoo/niko-table-registry
  */
 
-import type { Component } from "vue"
+import type { Component, VNodeChild } from "vue"
 import {
   type Cell,
   type CellContext,
@@ -95,6 +95,14 @@ declare module "@tanstack/vue-table" {
     // Formatting
     unit?: string
     icon?: Component
+
+    /**
+     * What to show under a row while it is open. Turns row expansion on.
+     *
+     * @example
+     * expandedContent: order => h(OrderDetails, { order })
+     */
+    expandedContent?: (row: TData) => VNodeChild
   }
 
   interface TableMeta<TFeatures extends TableFeatures, TData extends RowData> {
@@ -279,6 +287,14 @@ export interface DataTableConfig {
   enableSorting?: boolean
   enableRowSelection?: boolean
   enableMultiSort?: boolean
+  enableGrouping?: boolean
+  enableExpanding?: boolean
+  enableColumnResizing?: boolean
+  /**
+   * Where a grouped column goes: to the front (`"reorder"`, the default),
+   * nowhere (`"remove"`), or it stays (`false`).
+   */
+  groupedColumnMode?: false | "reorder" | "remove"
 
   // The server does it: the table only holds the state.
   manualSorting?: boolean
@@ -291,6 +307,8 @@ export interface DataTableConfig {
 
   /** Go back to the first page when filters or sorting change. */
   autoResetPageIndex?: boolean
+  /** Close every row when the rows change. */
+  autoResetExpanded?: boolean
 }
 
 // ============================================================================

@@ -7,6 +7,9 @@ export interface FeatureRequirements {
   enableRowSelection?: boolean
   enableSorting?: boolean
   enableMultiSort?: boolean
+  enableGrouping?: boolean
+  enableExpanding?: boolean
+  enableColumnResizing?: boolean
 }
 
 declare module "vue" {
@@ -43,6 +46,12 @@ const mockColumn = {
   getCanHide: () => true,
   getIsVisible: () => true,
   toggleVisibility: () => {},
+  getCanPin: () => true,
+  getIsPinned: () => false,
+  pin: () => {},
+  getCanGroup: () => true,
+  getIsGrouped: () => false,
+  toggleGrouping: () => {},
 }
 
 /** The result of a slot or header function, or nothing if it needs more. */

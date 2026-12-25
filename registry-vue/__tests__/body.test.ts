@@ -111,6 +111,7 @@ describe("DataTableBody", () => {
       () => ({ ...base, onScroll, onBottom }),
     )
     const box = container.querySelector('[data-slot="table-container"]')!
+    await nextTick()
     Object.defineProperty(box, "scrollHeight", { value: 2000 })
     box.scrollTop = 100
     await fireEvent.scroll(box)

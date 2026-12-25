@@ -1,14 +1,18 @@
 <script setup lang="ts">
 /**
- * One row. It gets its state as plain props, so a selection change redraws
- * only the rows whose own state changed.
+ * One row, for every kind of body. It gets its state as plain props, so a
+ * change redraws only the rows whose own state changed. Attributes go on the
+ * `<tr>`, and `$el` is that `<tr>`, so a body can measure or move it.
  */
+import { computed } from "vue"
 import { TableCell, TableRow } from "@/components/ui/table"
 import type { RowData } from "@tanstack/vue-table"
+import { bodyCellAttrs } from "../lib/body-cell"
+import { useDataTable } from "../lib/use-data-table"
 import type { DataTableRow } from "../types"
 import { DataTableCell } from "./data-table-cell"
 
-defineProps<{
+const props = defineProps<{
   row: DataTableRow<RowData>
   /** Place among the rows shown, after sorting and filtering. */
   displayIndex: number
@@ -17,6 +21,9 @@ defineProps<{
   isExpanded: boolean
   isClickable: boolean
 }>()
+
+const { layout, flashing } = useDataTable()
+const flashingCells = computed(() => flashing.get(props.row.id))
 </script>
 
 <template>
@@ -27,20 +34,28 @@ defineProps<{
     :data-parity="displayIndex % 2 === 0 ? 'even' : 'odd'"
     :data-expanded="isExpanded ? 'true' : undefined"
     :data-state="isSelected ? 'selected' : undefined"
-    :class="isClickable ? 'group cursor-pointer' : 'group'"
+    :class="[
+      'group data-[context-menu-open]:bg-muted/50',
+      isClickable ? 'cursor-pointer' : '',
+    ]"
   >
     <TableCell
       v-for="cell in row.getVisibleCells()"
       :key="cell.id"
-      :data-col-id="cell.column.id"
-      :style="
-        cell.column.columnDef.size
-          ? { width: `${cell.column.columnDef.size}px` }
-          : undefined
-      "
-      class="truncate"
+      v-bind="bodyCellAttrs(cell, layout, flashingCells)"
     >
       <DataTableCell :cell="cell" :data="data" />
     </TableCell>
   </TableRow>
 </template>
+
+<style>
+@keyframes niko-row-flash {
+  from {
+    background-color: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+</style>

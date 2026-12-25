@@ -5,6 +5,7 @@ import { TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.vue"
 import { useDataTable } from "../lib/use-data-table"
+import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.vue"
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +16,7 @@ const props = withDefaults(
   { sticky: true },
 )
 
-const { table } = useDataTable()
+const { table, layout } = useDataTable()
 
 const headerGroups = computed(() => table.getHeaderGroups())
 
@@ -26,8 +27,9 @@ const leafHeaders = computed(() =>
     : [],
 )
 
-const widthOf = (size: number | undefined) =>
-  size ? { width: `${size}px` } : undefined
+// A group header has no box of its own: it is as wide as the columns under it,
+// and never sticks, for some of them may be pinned and some not.
+const boxOf = (id: string) => layout.value.columns.get(id)
 </script>
 
 <template>
@@ -36,7 +38,7 @@ const widthOf = (size: number | undefined) =>
       <col
         v-for="header in leafHeaders"
         :key="header.id"
-        :style="widthOf(header.column.columnDef.size)"
+        :style="{ width: boxOf(header.column.id)?.width }"
       />
     </colgroup>
     <TableHeader
@@ -54,18 +56,27 @@ const widthOf = (size: number | undefined) =>
           :key="header.id"
           :colspan="header.colSpan > 1 ? header.colSpan : undefined"
           :data-col-id="header.column.id"
-          :style="
-            header.subHeaders.length
-              ? undefined
-              : widthOf(header.column.columnDef.size)
-          "
+          :style="boxOf(header.column.id)?.headerStyle"
+          :class="layout.isResizable ? 'relative overflow-hidden' : undefined"
         >
-          <DataTableColumnHeaderRoot
-            v-if="!header.isPlaceholder"
-            :column="header.column"
-          >
-            <FlexRender :header="header" />
-          </DataTableColumnHeaderRoot>
+          <template v-if="!header.isPlaceholder">
+            <DataTableColumnHeaderRoot :column="header.column">
+              <span
+                v-if="
+                  layout.isResizable &&
+                  typeof header.column.columnDef.header === 'string'
+                "
+                class="inline-block max-w-full truncate"
+                >{{ header.column.columnDef.header }}</span
+              >
+              <FlexRender v-else :header="header" />
+            </DataTableColumnHeaderRoot>
+            <DataTableColumnResizeHandle
+              v-if="layout.isResizable && header.column.getCanResize()"
+              :header="header"
+              :is-flex="boxOf(header.column.id)?.isFlex"
+            />
+          </template>
         </TableHead>
       </TableRow>
     </TableHeader>

@@ -11,6 +11,7 @@ import {
   getCurrentInstance,
   provide,
   shallowReactive,
+  shallowRef,
   watch,
   type HTMLAttributes,
 } from "vue"
@@ -18,7 +19,11 @@ import {
   useTable,
   type ColumnFiltersState,
   type ColumnOrderState,
+  type ColumnPinningState,
+  type ColumnSizingState,
   type ColumnVisibilityState,
+  type ExpandedState,
+  type GroupingState,
   type PaginationState,
   type RowData,
   type RowSelectionState,
@@ -27,14 +32,21 @@ import {
 } from "@tanstack/vue-table"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
+import { useColumnLayout } from "../lib/use-column-layout"
 import { dataTableKey, type DataTableContext } from "../lib/use-data-table"
+import { useFlashAndScroll } from "../lib/use-flash-and-scroll"
 import { requireFeaturesKey } from "../lib/use-table-feature"
 import { useTableState } from "../lib/use-table-state"
 import {
   detectFeatures,
   type FeatureRequirements,
 } from "../config/feature-detection"
-import { FILTER_VARIANTS, SYSTEM_COLUMN_IDS } from "../lib/constants"
+import {
+  DEFAULT_MIN_COLUMN_SIZE,
+  FILTER_VARIANTS,
+  SYSTEM_COLUMN_ID_LIST,
+  SYSTEM_COLUMN_IDS,
+} from "../lib/constants"
 import { features, type DataTableFeatures } from "../lib/data-table-features"
 import {
   canSearchColumn,
@@ -66,6 +78,10 @@ const props = withDefaults(
       index: number,
       parent?: DataTableRow<TData>,
     ) => string
+    /** The rows inside a row, for a tree. */
+    getSubRows?: (row: TData, index: number) => TData[] | undefined
+    /** Left out: rows with sub-rows can open. */
+    getRowCanExpand?: (row: DataTableRow<TData>) => boolean
     isLoading?: boolean
     /** `false` turns selection off; a function decides per row. */
     enableRowSelection?: boolean | ((row: DataTableRow<TData>) => boolean)
@@ -83,9 +99,14 @@ const props = withDefaults(
     rowSelection?: RowSelectionState
     columnVisibility?: ColumnVisibilityState
     columnOrder?: ColumnOrderState
+    columnPinning?: ColumnPinningState
+    columnSizing?: ColumnSizingState
+    /** Open rows by id, or `true` for all. */
+    expanded?: ExpandedState
+    grouping?: GroupingState
   }>(),
   // Vue turns an absent boolean prop into `false`, which means "off" here.
-  { enableRowSelection: undefined },
+  { enableRowSelection: undefined, expanded: undefined },
 )
 
 const emit = defineEmits<{
@@ -96,6 +117,10 @@ const emit = defineEmits<{
   "update:rowSelection": [value: RowSelectionState]
   "update:columnVisibility": [value: ColumnVisibilityState]
   "update:columnOrder": [value: ColumnOrderState]
+  "update:columnPinning": [value: ColumnPinningState]
+  "update:columnSizing": [value: ColumnSizingState]
+  "update:expanded": [value: ExpandedState]
+  "update:grouping": [value: GroupingState]
   /** The selected rows, each time the selection changes. */
   "row-selection": [rows: TData[]]
 }>()
@@ -166,6 +191,55 @@ function createTable(): DataTableInstance<TData> {
     value => emit("update:columnOrder", value),
     start.columnOrder ?? [],
   )
+  const [columnPinning, setColumnPinning] = useTableState<ColumnPinningState>(
+    () => props.columnPinning,
+    value => emit("update:columnPinning", value),
+    { start: [], end: [], ...start.columnPinning },
+  )
+  const [columnSizing, setColumnSizing] = useTableState<ColumnSizingState>(
+    () => props.columnSizing,
+    value => emit("update:columnSizing", value),
+    start.columnSizing ?? {},
+  )
+  const [expanded, setExpanded] = useTableState<ExpandedState>(
+    () => props.expanded,
+    value => emit("update:expanded", value),
+    start.expanded ?? {},
+  )
+  const [grouping, setGrouping] = useTableState<GroupingState>(
+    () => props.grouping,
+    value => emit("update:grouping", value),
+    start.grouping ?? [],
+  )
+
+  const systemColumnIds = computed(() =>
+    SYSTEM_COLUMN_ID_LIST.filter(id =>
+      props.columns?.some(column => column.id === id),
+    ),
+  )
+  const hasExpandColumn = computed(() =>
+    props.columns?.some(
+      ({ id, meta }) =>
+        id === SYSTEM_COLUMN_IDS.EXPAND || !!meta?.expandedContent,
+    ),
+  )
+  // The checkbox and the open button are the start of the row: they go where
+  // the first column with data is pinned.
+  const pinned = computed<ColumnPinningState>(() => {
+    const { start = [], end = [] } = columnPinning.value
+    const system = systemColumnIds.value
+    const first = props.columns
+      ?.map(columnId)
+      .find(id => id && !SYSTEM_COLUMN_ID_LIST.includes(id))
+    const others = (ids: string[]) => ids.filter(id => !system.includes(id))
+    if (first && start.includes(first)) {
+      return { start: [...system, ...others(start)], end: others(end) }
+    }
+    if (first && end.includes(first)) {
+      return { start: others(start), end: [...system, ...others(end)] }
+    }
+    return { start, end }
+  })
 
   // Getters, so the table reads the live refs: a change shows at once.
   const state = {
@@ -189,6 +263,18 @@ function createTable(): DataTableInstance<TData> {
     },
     get columnOrder() {
       return columnOrder.value
+    },
+    get columnPinning() {
+      return pinned.value
+    },
+    get columnSizing() {
+      return columnSizing.value
+    },
+    get expanded() {
+      return expanded.value
+    },
+    get grouping() {
+      return grouping.value
     },
   }
 
@@ -215,6 +301,22 @@ function createTable(): DataTableInstance<TData> {
       config.enableSorting ?? own.enableSorting ?? found.enableSorting ?? false
     const enablePagination =
       config.enablePagination ?? found.enablePagination ?? false
+    const enableGrouping =
+      config.enableGrouping ??
+      own.enableGrouping ??
+      found.enableGrouping ??
+      false
+    // Groups open too.
+    const enableExpanding =
+      enableGrouping ||
+      (config.enableExpanding ??
+        own.enableExpanding ??
+        (hasExpandColumn.value || (found.enableExpanding ?? false)))
+    const enableColumnResizing =
+      config.enableColumnResizing ??
+      own.enableColumnResizing ??
+      found.enableColumnResizing ??
+      false
 
     const manualPagination = config.manualPagination ?? own.manualPagination
     // -1: unknown. With a `rowCount`, the table works it out.
@@ -239,6 +341,7 @@ function createTable(): DataTableInstance<TData> {
         filterFn: "extended",
         // As wide as its content, not TanStack's 150px.
         size: undefined,
+        ...(enableColumnResizing && { minSize: DEFAULT_MIN_COLUMN_SIZE }),
         ...props.options?.defaultColumn,
       },
       enableRowSelection:
@@ -247,21 +350,36 @@ function createTable(): DataTableInstance<TData> {
       enableFilters,
       enableSorting,
       enableMultiSort: config.enableMultiSort ?? own.enableMultiSort ?? true,
+      enableGrouping,
+      enableExpanding,
+      enableColumnResizing,
+      // The columns move when the drag ends, not on every step of it: a guide
+      // line shows where the edge will go.
+      columnResizeMode: "onEnd",
+      groupedColumnMode:
+        config.groupedColumnMode ?? own.groupedColumnMode ?? "reorder",
       // A feature that is off skips its row model.
       manualSorting:
         (config.manualSorting ?? own.manualSorting) || !enableSorting,
       manualPagination: manualPagination || !enablePagination,
       manualFiltering:
         (config.manualFiltering ?? own.manualFiltering) || !enableFilters,
+      manualGrouping: own.manualGrouping ?? !enableGrouping,
+      manualExpanding: own.manualExpanding ?? !enableExpanding,
       // Keeps the page when a filter changes (better for server data).
       autoResetPageIndex:
         config.autoResetPageIndex ?? own.autoResetPageIndex ?? false,
+      autoResetExpanded:
+        config.autoResetExpanded ?? own.autoResetExpanded ?? false,
       pageCount: manualPagination
         ? (config.pageCount ?? own.pageCount ?? unknownPages)
         : undefined,
       globalFilterFn:
         props.globalFilterFn ?? own.globalFilterFn ?? searchAllColumns,
       getRowId: idOfRow,
+      getSubRows: props.getSubRows || own.getSubRows ? subRowsOf : undefined,
+      getRowCanExpand:
+        props.getRowCanExpand || own.getRowCanExpand ? canExpandRow : undefined,
       onSortingChange: setSorting,
       onPaginationChange: setPagination,
       onColumnFiltersChange: setColumnFilters,
@@ -269,6 +387,10 @@ function createTable(): DataTableInstance<TData> {
       onRowSelectionChange: setRowSelection,
       onColumnVisibilityChange: setColumnVisibility,
       onColumnOrderChange: setColumnOrder,
+      onColumnPinningChange: setColumnPinning,
+      onColumnSizingChange: setColumnSizing,
+      onExpandedChange: setExpanded,
+      onGroupingChange: setGrouping,
     } as TableOptions<DataTableFeatures, TData>
   })
 
@@ -304,7 +426,7 @@ function createTable(): DataTableInstance<TData> {
   return created
 }
 
-// The latest rule and id function, under a name that stays the same: an inline
+// The latest of the functions given, under a name that stays the same: an inline
 // one is new on every render of the parent.
 function canSelectRow(row: DataTableRow<TData>) {
   const rule = props.enableRowSelection ?? props.options?.enableRowSelection
@@ -316,6 +438,14 @@ function idOfRow(row: TData, index: number, parent?: DataTableRow<TData>) {
     index,
     parent,
   )
+}
+
+function subRowsOf(row: TData, index: number) {
+  return (props.getSubRows ?? props.options?.getSubRows)?.(row, index)
+}
+function canExpandRow(row: DataTableRow<TData>) {
+  const rule = props.getRowCanExpand ?? props.options?.getRowCanExpand
+  return rule?.(row) ?? !!row.subRows.length
 }
 
 /** The same, or plain objects with the same in them, `depth` levels down. */
@@ -341,6 +471,12 @@ function rowId(row: TData, index: number, parent?: DataTableRow<TData>) {
   const { id } = row as { id?: string | number | null }
   if (id !== undefined && id !== null) return String(id)
   return parent ? `${parent.id}.${index}` : String(index)
+}
+
+/** The id the table gives a column. */
+function columnId(column: DataTableColumnDef<TData>) {
+  if (column.id) return column.id
+  return "accessorKey" in column ? String(column.accessorKey) : undefined
 }
 
 /** Number and date variants get their range filter, unless a column sets one. */
@@ -401,12 +537,17 @@ function toggleRowSelection(id: string, shiftKey: boolean) {
   anchorId = id
 }
 
+const flashAndScroll = useFlashAndScroll(table)
+
 const context: DataTableContext<TData> = {
+  ...flashAndScroll,
   table,
   columns: computed(
     () => (props.columns ?? table.options.columns) as DataTableColumns<TData>,
   ),
   isLoading: computed(() => props.isLoading),
+  layout: useColumnLayout(table, flashAndScroll.scrollContainer),
+  flexResize: shallowRef(),
   toggleRowSelection,
 }
 provide(dataTableKey, context)

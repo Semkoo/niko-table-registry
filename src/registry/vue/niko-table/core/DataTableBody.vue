@@ -1,21 +1,16 @@
 <script setup lang="ts" generic="TData extends RowData">
-import {
-  computed,
-  getCurrentInstance,
-  onMounted,
-  watch,
-  type HTMLAttributes,
-} from "vue"
+import { computed, type HTMLAttributes } from "vue"
 import type { RowData } from "@tanstack/vue-table"
 import { TableBody } from "@/components/ui/table"
-import { useDataTable } from "../lib/use-data-table"
-import {
-  createScrollHandler,
-  type ScrollEvent,
-} from "../lib/create-scroll-handler"
+import { useGroupedRows } from "../lib/grouped-rows"
 import { resolveRowFromClick } from "../lib/row-click"
+import { useBodyScroll } from "../lib/use-body-scroll"
+import { useDataTable } from "../lib/use-data-table"
+import type { ScrollEvent } from "../lib/create-scroll-handler"
 import type { DataTableRow } from "../types"
 import DataTableBodyRow from "./DataTableBodyRow.vue"
+import DataTableExpandedRow from "./DataTableExpandedRow.vue"
+import DataTableGroupedRow from "./DataTableGroupedRow.vue"
 
 const props = withDefaults(
   defineProps<{
@@ -39,40 +34,18 @@ const props = withDefaults(
 )
 
 const { table, isLoading } = useDataTable<TData>()
+useBodyScroll(props)
 
 const rows = computed(() =>
-  isLoading.value ? [] : (table.getRowModel().rows as DataTableRow<TData>[]),
+  isLoading.value ? [] : (table.getRowModel().rows as DataTableRow<RowData>[]),
 )
 const data = computed(() => table.options.data)
+const groupedRows = useGroupedRows()
 
 function handleClick(event: MouseEvent) {
   const row = resolveRowFromClick(event.target as HTMLElement, table)
   if (row) props.onRowClick?.(row.original, event)
 }
-
-// The scroll box is `DataTable`'s, around this body.
-const instance = getCurrentInstance()
-onMounted(() => {
-  const box = (instance?.proxy?.$el as HTMLElement).closest(
-    '[data-slot="table-container"]',
-  )
-  watch(
-    () => ({
-      onScroll: props.onScroll,
-      onScrolledTop: props.onScrolledTop,
-      onScrolledBottom: props.onScrolledBottom,
-      scrollThreshold: props.scrollThreshold,
-    }),
-    (options, _, onStop) => {
-      const { onScroll, onScrolledTop, onScrolledBottom } = options
-      if (!box || !(onScroll || onScrolledTop || onScrolledBottom)) return
-      const handler = createScrollHandler(options)
-      box.addEventListener("scroll", handler, { passive: true })
-      onStop(() => box.removeEventListener("scroll", handler))
-    },
-    { immediate: true },
-  )
-})
 </script>
 
 <template>
@@ -80,16 +53,26 @@ onMounted(() => {
     :class="props.class"
     v-bind="onRowClick ? { onClick: handleClick } : {}"
   >
-    <DataTableBodyRow
-      v-for="(row, index) in rows"
-      :key="row.id"
-      :row="row as unknown as DataTableRow<RowData>"
-      :display-index="index"
-      :data="data"
-      :is-selected="row.getIsSelected?.() ?? false"
-      :is-expanded="row.getIsExpanded?.() ?? false"
-      :is-clickable="!!onRowClick"
-    />
+    <template v-for="(row, index) in rows" :key="row.id">
+      <DataTableGroupedRow
+        v-if="row.getIsGrouped?.() && groupedRows()"
+        :row="row"
+        :display-index="index"
+        :is-expanded="row.getIsExpanded()"
+        :setup="groupedRows()!"
+      />
+      <template v-else>
+        <DataTableBodyRow
+          :row="row"
+          :display-index="index"
+          :data="data as readonly RowData[]"
+          :is-selected="row.getIsSelected?.() ?? false"
+          :is-expanded="row.getIsExpanded?.() ?? false"
+          :is-clickable="!!onRowClick"
+        />
+        <DataTableExpandedRow v-if="row.getIsExpanded?.()" :row="row" />
+      </template>
+    </template>
     <slot />
   </TableBody>
 </template>

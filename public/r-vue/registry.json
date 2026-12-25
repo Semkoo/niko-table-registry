@@ -11,9 +11,13 @@
       "dependencies": [
         "@lucide/vue",
         "@tanstack/vue-table@^9",
-        "@vueuse/core"
+        "@vueuse/core",
+        "dropdown",
+        "niko-table-row-menu"
       ],
       "registryDependencies": [
+        "button",
+        "context-menu",
         "dropdown-menu",
         "skeleton",
         "table",
@@ -57,6 +61,50 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/components/DataTableGroupedRows.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowContextMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowContextMenuSlot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowMenuScope.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuGroup.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuLabel.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSeparator.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSubContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSubTrigger.vue",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/config/data-table.ts",
           "type": "registry:component"
         },
@@ -73,7 +121,27 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/core/DataTableColumnResizeHandle.vue",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/core/DataTableEmptyBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableExpandedRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedRowCells.vue",
           "type": "registry:component"
         },
         {
@@ -98,6 +166,14 @@
         },
         {
           "path": "components/niko-table/filters/TableColumnOptionsLabel.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/autosize-column.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/body-cell.ts",
           "type": "registry:component"
         },
         {
@@ -141,11 +217,19 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/lib/grouped-rows.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/lib/measure-row-with-expansion.ts",
           "type": "registry:component"
         },
         {
           "path": "components/niko-table/lib/row-click.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-menu.ts",
           "type": "registry:component"
         },
         {
@@ -157,7 +241,19 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/lib/styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-body-scroll.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/lib/use-column-header.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-layout.ts",
           "type": "registry:component"
         },
         {
@@ -170,6 +266,14 @@
         },
         {
           "path": "components/niko-table/lib/use-filter-rules.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-flash-and-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-header-min-widths.ts",
           "type": "registry:component"
         },
         {
@@ -225,6 +329,10 @@
         },
         {
           "path": "components/niko-table/core/DataTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableColumnResizeLine.vue",
           "type": "registry:component"
         },
         {
@@ -515,6 +623,128 @@
       "files": [
         {
           "path": "components/niko-table/components/DataTableSelectionBar.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-pin",
+      "type": "registry:block",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnPinMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnPinOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnPinMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnPinOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "type": "registry:block",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnGroupMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnGroupOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnGroupMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnGroupOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "type": "registry:block",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnResize.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "type": "registry:block",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnAutoFit.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-auto-fit.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "type": "registry:block",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/niko-table/lib/use-column-sizing-persistence.ts",
           "type": "registry:component"
         }
       ]

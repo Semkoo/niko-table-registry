@@ -229,6 +229,7 @@ export default defineConfig([
     rules: {
       "react-hooks/rules-of-hooks": "off",
       "react-hooks/exhaustive-deps": "off",
+      "react-hooks/immutability": "off",
     },
   },
   {
