@@ -325,9 +325,8 @@ const matchesSearchText = (
         .getAllLeafColumns()
         .filter(
           column =>
-            column.getCanFilter() &&
             (column.columnDef as { enableGlobalFilter?: boolean })
-              .enableGlobalFilter !== false,
+              .enableGlobalFilter ?? column.getCanFilter(),
         )
         .map(column => column.id),
     }

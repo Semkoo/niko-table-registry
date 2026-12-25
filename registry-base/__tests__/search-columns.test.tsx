@@ -93,6 +93,23 @@ describe("a search", () => {
     expect(search("ada")).toEqual(["Ada"])
   })
 
+  it("reads a column with no filter only when enableGlobalFilter is true", () => {
+    const { search, rerender } = setup()
+    const noFilter = (extra?: object) =>
+      columns.map(column => ({
+        ...column,
+        enableColumnFilter: false,
+        ...("accessorKey" in column && column.accessorKey === "name"
+          ? extra
+          : undefined),
+      }))
+    rerender({ columns: noFilter() })
+    expect(search("ada")).toEqual([])
+    rerender({ columns: noFilter({ enableGlobalFilter: true }) })
+    expect(search("bob")).toEqual(["Bob"])
+    expect(search("red")).toEqual([])
+  })
+
   it("reads a date as its day, not its time or time zone", () => {
     const { search } = setup()
     expect(search("jul 14")).toEqual(["Bob"])
