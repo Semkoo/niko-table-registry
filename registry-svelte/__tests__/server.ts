@@ -22,6 +22,8 @@ export async function startServer({ async = false } = {}) {
     configFile: false,
     root: resolve(import.meta.dirname, "../.."),
     logLevel: "error",
+    // Its own: two servers that bundle Svelte into one folder break each other.
+    cacheDir: `node_modules/.vite/svelte-server-${process.env.VITEST_POOL_ID}${async}`,
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
     appType: "custom",
