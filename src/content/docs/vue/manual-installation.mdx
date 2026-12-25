@@ -24,7 +24,34 @@ The [CLI](/vue/installation) does all of this for you. Copy by hand if you canno
    <CliCommandCode action="run" command="shadcn-vue@latest add alert badge button command dropdown-menu input kbd popover progress select separator skeleton table tooltip" />
 
 3. **Copy [the files](#all-files)** to `src/components/niko-table/`, in the same folders. In Nuxt 4, that is `app/components/niko-table/`.
-4. **Try it** with [your first table](/vue/installation#your-first-table).
+4. **Try it:**
+
+   ```vue title="TestTable.vue"
+   <script setup lang="ts">
+   import DataTable from "@/components/niko-table/core/DataTable.vue"
+   import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+   import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+   import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+
+   const columns = [
+     { accessorKey: "name", header: "Name" },
+     { accessorKey: "email", header: "Email" },
+   ]
+   const users = [
+     { id: "1", name: "John Doe", email: "john@example.com" },
+     { id: "2", name: "Jane Smith", email: "jane@example.com" },
+   ]
+   </script>
+
+   <template>
+     <DataTableRoot :data="users" :columns="columns">
+       <DataTable>
+         <DataTableHeader />
+         <DataTableBody />
+       </DataTable>
+     </DataTableRoot>
+   </template>
+   ```
 
 The files use only your `@/components/ui`, your `@/lib/utils` and each other. Nothing needs editing, unless your `@/` alias is a different one.
 
