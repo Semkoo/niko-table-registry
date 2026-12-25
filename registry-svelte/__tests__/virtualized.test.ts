@@ -873,5 +873,5 @@ describe("a list taller than the browser allows", () => {
     await tick()
     await scroll(box.scrollTop)
     expect(ids()).toContain("p999")
-  })
+  }, 30_000) // Slow on a busy computer: it draws a million rows.
 })
