@@ -9,9 +9,11 @@ import {
 } from "@/components/ui/popover"
 import type { DataTableColumn, DateFilterProps } from "../types"
 import TableColumnDateFilterOptions from "./TableColumnDateFilterOptions.vue"
+import { useTableFeature } from "../lib/use-table-feature"
 import TableColumnFilterTrigger from "./TableColumnFilterTrigger.vue"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
+useTableFeature()
 
 const props = withDefaults(
   defineProps<DateFilterProps & { column: DataTableColumn<TData, TValue> }>(),

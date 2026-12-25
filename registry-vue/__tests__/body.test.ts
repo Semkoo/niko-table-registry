@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, ref, shallowRef } from "vue"
 import { describe, expect, it, vi } from "vitest"
-import { fireEvent } from "@testing-library/vue"
+import { fireEvent, render } from "@testing-library/vue"
 import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
 import DataTableErrorBoundary from "@/components/niko-table/core/DataTableErrorBoundary.vue"
 import DataTableLoading from "@/components/niko-table/core/DataTableLoading.vue"
@@ -116,6 +116,26 @@ describe("DataTableBody", () => {
     expect(container.querySelector("tbody tr")!.className).toContain(
       "cursor-pointer",
     )
+  })
+
+  it("does not take a click on a row of a table inside it", async () => {
+    const onRow = vi.fn()
+    const inner = [{ id: "p0", name: "Inside", age: 1 }]
+    const { getByText } = mountTemplate(
+      `<DataTableRoot :data="data" :columns="columns">
+         <template #age-cell>
+           <DataTableRoot :data="inner" :columns="columns">
+             <DataTable><DataTableBody /></DataTable>
+           </DataTableRoot>
+         </template>
+         <DataTable><DataTableBody @row-click="onRow" /></DataTable>
+       </DataTableRoot>`,
+      () => ({ ...base, data: people(1), inner, onRow }),
+    )
+    await fireEvent.click(getByText("Inside"))
+    expect(onRow).not.toHaveBeenCalled()
+    await fireEvent.click(getByText("Person 00"))
+    expect(onRow).toHaveBeenCalledTimes(1)
   })
 
   it("reports scrolling and reaching the bottom", async () => {
@@ -254,6 +274,28 @@ describe("DataTableErrorBoundary", () => {
     expect(queryByText("Table Error")).toBeNull()
     vi.restoreAllMocks()
   })
+})
+
+it("DataTableErrorBoundary leaves a failed click to the app", async () => {
+  const onError = vi.fn()
+  const errorHandler = vi.fn()
+  const SaveButton = {
+    setup: () => ({ save: () => Promise.reject(new Error("500")) }),
+    template: `<button @click="save">Save</button>`,
+  }
+  const { getByText, queryByText } = render(
+    {
+      components: { ...extra, SaveButton },
+      setup: () => ({ onError }),
+      template: `<DataTableErrorBoundary @error="onError"><SaveButton /></DataTableErrorBoundary>`,
+    },
+    { global: { config: { errorHandler } } },
+  )
+  await fireEvent.click(getByText("Save"))
+  await vi.waitFor(() => expect(errorHandler).toHaveBeenCalledTimes(1))
+  expect(queryByText("Table Error")).toBeNull()
+  expect(getByText("Save")).toBeTruthy()
+  expect(onError).not.toHaveBeenCalled()
 })
 
 describe("DataTableToolbarSection", () => {

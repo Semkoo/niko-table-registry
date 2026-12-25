@@ -42,7 +42,11 @@ const data = computed(() => table.options.data)
 const groupedRows = useGroupedRows()
 
 function handleClick(event: MouseEvent) {
-  const row = resolveRowFromClick(event.target as HTMLElement, table)
+  const target = event.target as HTMLElement
+  // Not a row of a table inside one of these rows.
+  const body = target.closest("tr[data-row-id]")?.closest("tbody")
+  if (body !== event.currentTarget) return
+  const row = resolveRowFromClick(target, table)
   if (row) props.onRowClick?.(row.original, event)
 }
 </script>

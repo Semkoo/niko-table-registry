@@ -409,6 +409,18 @@ describe("the row menu", () => {
     expect(rawOf(grid.rows[0], "a")).toBe("a0")
   })
 
+  it("cuts what it copied, also when the selection changes meanwhile", async () => {
+    let allow = () => {}
+    const writeText = () => new Promise<void>(done => (allow = done))
+    Object.assign(navigator, { clipboard: { writeText } })
+    const { grid, click } = await open()
+    await pick("Cut")
+    await click("r2:a")
+    allow()
+    await vi.waitFor(() => expect(rawOf(grid.rows[0], "a")).toBe(""))
+    expect(grid.rows.map(row => rawOf(row, "a"))).toEqual(["", "", "a2"])
+  })
+
   it("has no Copy without DataGridClipboard", async () => {
     await open("")
     expect(screen.queryByRole("menuitem", { name: "Copy" })).toBeNull()

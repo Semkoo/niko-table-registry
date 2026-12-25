@@ -59,7 +59,7 @@ People edit while the next page loads. So do not just replace the rows:
 
 1. Take the unsaved ids from `changes.dirtyRowIds`.
 2. Call `changes.reset(rows)` with what the server has now.
-3. Call `grid.updateRows()` and keep the edited version of the unsaved rows. Use `{ history: false }`: loading is no undo step.
+3. Call `grid.updateRows()` and keep the edited version of the unsaved rows. Also keep new rows that are still empty: they are not in `dirtyRowIds`. Use `{ history: false }`: loading is no undo step.
 
 The demo's `showSaved()` does this. Copy it as it is.
 
