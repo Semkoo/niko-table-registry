@@ -168,8 +168,8 @@ const rowClass = (row: GridRow) =>
         </DataTableVirtualizedBody>
       </DataTable>
     </DataGrid>
-  </DataTableRoot>
 
-  <!-- For the demo below this one, which shows the state. Not needed. -->
-  <slot :grid="grid" :changes="changes" />
+    <!-- For the demo below this one, which shows the state. Not needed. -->
+    <slot :grid="grid" :changes="changes" />
+  </DataTableRoot>
 </template>

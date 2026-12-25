@@ -193,8 +193,8 @@ const cellClass = () =>
         />
       </DataTable>
     </DataGrid>
-  </DataTableRoot>
 
-  <!-- For the demo below this one, which shows the state. Not needed. -->
-  <slot :grid="grid" :invalid-count="invalidCount" />
+    <!-- For the demo below this one, which shows the state. Not needed. -->
+    <slot :grid="grid" :invalid-count="invalidCount" />
+  </DataTableRoot>
 </template>

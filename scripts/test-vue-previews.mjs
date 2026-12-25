@@ -10,6 +10,7 @@
  * - search, sort, paging, filters, row selection, the CSV file, a side panel and
  *   the AI prompt (with a fake model) do what they say, and so do open rows,
  *   groups, row menus, editing, loading more and column widths;
+ * - Niko Grid: typing, paste, fill, undo, each kind of cell, saving, checks;
  * - rows of the sort and filter menus move by mouse, touch and keyboard;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
@@ -71,6 +72,13 @@ const FEATURES = {
   "advanced-inline": ["paging", "sort", "search", "slider", "inline"],
   aside: ["paging", "sort", "search", "aside"],
   "filter-prompt": ["prompt", "paging", "sort", "search"],
+  "grid-basic": ["grid"],
+  "grid-cell-types": ["grid-cells"],
+  "grid-all-features": ["grid-all"],
+  "grid-dynamic-columns": ["grid-columns"],
+  "grid-save": ["grid-save"],
+  "grid-server-side-state": ["grid-server"],
+  "grid-validation": ["grid-validation"],
 }
 
 /**
@@ -116,7 +124,12 @@ async function exercisePopups(page, root, script) {
         .catch(() => assert.fail(`"${name}" did not open by ${how}`))
       if (how === "click") {
         await checkAnchored(page, await trigger.elementHandle(), name)
-        if (script) await checkAria(page, name)
+        // The check runs the first choice. "Hide Column" takes this button away.
+        const hides = popupOf(page)
+          .getByRole("menuitem")
+          .first()
+          .filter({ hasText: "Hide Column" })
+        if (script && !(await hides.count())) await checkAria(page, name)
       }
       if (await popupOf(page).count()) await page.keyboard.press("Escape")
       await page
@@ -421,6 +434,8 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("resize")) await exerciseResize(page, root)
+  if (features.some(name => name.startsWith("grid")))
+    await exerciseGrid(page, root, features[0])
 
   if (features.includes("aside")) {
     const filters = root.getByRole("complementary", { name: "Filters" })
@@ -440,6 +455,226 @@ async function exerciseFeatures(page, root, features, script) {
     await root.getByRole("button", { name: /^View Jane/ }).press("Enter")
     await customer.waitFor({ timeout: WAIT })
     // Open for the check of the page's width.
+  }
+}
+
+/** Niko Grid: each of its pages has its own part of it. */
+async function exerciseGrid(page, root, feature) {
+  const cell = (row, column, scope = root) =>
+    scope
+      .locator("tbody tr:not([aria-hidden])")
+      .nth(row)
+      .locator(`[data-cell-column="${column}"]`)
+  const press = key => page.keyboard.press(key)
+  /** As Excel and Google Sheets put it on the clipboard. */
+  const paste = text =>
+    page.evaluate(text => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData("text/plain", text)
+      document.activeElement.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData, bubbles: true }),
+      )
+    }, text)
+  const shows = (row, column, text) =>
+    expect(cell(row, column)).toContainText(text)
+  /** Another demo on the page, opened if it is in a closed box. */
+  const demo = async name => {
+    const box = page.locator(`[data-vue-preview=${name}]`)
+    const details = page.locator("details", { has: box })
+    if (await details.count()) await details.locator("summary").first().click()
+    await box.scrollIntoViewIfNeeded()
+    await box.locator("[data-cell-column]").first().waitFor({ timeout: WAIT })
+    return box
+  }
+
+  if (feature === "grid") {
+    // Click, type, Enter: saved, and one cell down. Then undo.
+    await cell(0, "task").click()
+    await page.keyboard.type("New text")
+    await press("Enter")
+    await shows(0, "task", "New text")
+    await expect(
+      cell(1, "task").locator("[data-grid-outline=active]"),
+    ).toBeVisible()
+    await press("ControlOrMeta+z")
+    await shows(0, "task", "Draft proposal")
+    // Escape saves nothing.
+    await cell(0, "task").click()
+    await press("Enter")
+    await page.keyboard.type(" and more")
+    await press("Escape")
+    await shows(0, "task", "Draft proposal")
+
+    await paste("A\tB\nC\tD")
+    await shows(1, "assignee", "D")
+    await press("ControlOrMeta+z")
+    await shows(1, "assignee", "Noah")
+
+    // Fill the first cell down over the two below it.
+    await cell(0, "status").click()
+    const from = await cell(0, "status").boundingBox()
+    const to = await cell(2, "status").boundingBox()
+    await page.mouse.move(from.x + from.width - 3, from.y + from.height - 3)
+    await page.mouse.down()
+    await page.mouse.move(to.x + 20, to.y + to.height / 2, { steps: 5 })
+    await page.mouse.up()
+    await shows(2, "status", "In progress")
+    await press("ControlOrMeta+z")
+    await shows(2, "status", "Todo")
+
+    // The right-click menu is for the selected cells.
+    await cell(0, "task").click()
+    await cell(1, "assignee").click({ modifiers: ["Shift"] })
+    await cell(1, "task").click({ button: "right" })
+    await page.getByRole("menuitem", { name: /^Clear/ }).click()
+    await expect(cell(1, "assignee")).not.toContainText("Noah")
+    await expect(page.getByRole("menu")).toHaveCount(0)
+
+    const state = await demo("grid-basic-state")
+    await cell(0, "task", state).click()
+    await state.getByText("r1 / task").first().waitFor({ timeout: WAIT })
+    await state.getByRole("button", { name: "Add 3 rows" }).click()
+    await state.getByRole("button", { name: "Reset All State" }).click()
+    await expect(state.getByText("r1 / task")).toHaveCount(0)
+  }
+
+  if (feature === "grid-cells") {
+    // One cell of each kind that opens something, by keyboard.
+    const opens = root.locator("tbody tr:not([aria-hidden])").first()
+    const columns = await opens
+      .locator("[data-cell-column]")
+      .evaluateAll(all => all.map(el => el.dataset.cellColumn))
+    let popups = 0
+    for (const column of columns) {
+      await cell(0, column).scrollIntoViewIfNeeded()
+      if (await cell(0, column).getByRole("checkbox").count()) {
+        const box = cell(0, column).getByRole("checkbox")
+        const was = await box.isChecked()
+        await box.click()
+        await expect(box).toBeChecked({ checked: !was })
+        continue
+      }
+      await cell(0, column).click()
+      await press("Enter")
+      const popup = page.locator("[data-grid-cell-editor]")
+      const input = cell(0, column).locator("input")
+      await expect(popup.or(input).first()).toBeVisible()
+      popups += await popup.filter({ visible: true }).count()
+      await press("Escape")
+      await expect(input).toHaveCount(0)
+      await expect(popup.filter({ visible: true })).toHaveCount(0)
+    }
+    assert.ok(popups >= 2, "no calendar or list opened")
+
+    const colors = await demo("grid-portaled-cell")
+    await cell(0, "color", colors).dblclick()
+    await page.getByRole("button", { name: "Pink" }).click()
+    await expect(cell(0, "color", colors)).toContainText("Pink")
+  }
+
+  if (feature === "grid-all") {
+    const box = root.locator("[data-slot=table-container]")
+    // The menus above were used: start over.
+    await root.getByRole("button", { name: "Reset All State" }).click()
+    await expect(cell(1, "firstName")).toContainText("Olivia")
+    await root.getByPlaceholder("Search rows...").fill("bailey")
+    await expect(cell(1, "firstName")).toContainText("Bailey")
+    await root.getByPlaceholder("Search rows...").fill("")
+    await expect(cell(1, "firstName")).toContainText("Olivia")
+
+    // Beside the checkbox, which is over its middle.
+    await root
+      .getByRole("button", { name: "Select row 1", exact: true })
+      .click({ position: { x: 58, y: 5 } })
+    await expect(root.getByText(/Count/).first()).toBeVisible()
+    await root.getByRole("button", { name: "1M rows" }).click()
+    await expect(root.getByText(/built 1,000,000 rows/)).toBeVisible({
+      timeout: 30_000,
+    })
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await root
+      .getByRole("button", { name: "Select row 1000000", exact: true })
+      .waitFor({ timeout: WAIT })
+    assert.ok((await rowsOf(root).count()) < 60, "too many rows on the page")
+    await root.getByRole("button", { name: "500 rows" }).click()
+    await root
+      .getByRole("button", { name: "Select row 1", exact: true })
+      .waitFor({ timeout: WAIT })
+    // `f` and `s` open menus, but in a cell they are text.
+    await cell(0, "firstName").click()
+    await page.keyboard.type("fs")
+    await press("Enter")
+    await shows(0, "firstName", "fs")
+    // `?` opens the keys.
+    await cell(0, "firstName").click()
+    await press("?")
+    await page.getByRole("dialog").waitFor({ timeout: WAIT })
+    await press("Escape")
+    await page.getByRole("dialog").waitFor({ state: "detached", timeout: WAIT })
+  }
+
+  if (feature === "grid-columns") {
+    const headers = root.locator("thead th")
+    const count = await headers.count()
+    await root.getByRole("button", { name: "Add column" }).click()
+    const name = page.getByRole("dialog").getByRole("textbox")
+    await expect(name).toBeFocused()
+    await name.fill("Notes")
+    await press("Enter")
+    await expect(headers).toHaveCount(count + 1)
+    await expect(headers.last()).toContainText("Notes")
+    // From the header's menu the dialog keeps focus too.
+    await headers.last().getByRole("button").last().click()
+    await page.getByRole("menuitem", { name: /^Rename/ }).click()
+    await expect(name).toBeFocused()
+    await page.waitForTimeout(300)
+    await expect(name).toBeFocused()
+    await name.fill("Remarks")
+    await press("Enter")
+    await expect(headers.last()).toContainText("Remarks")
+    await headers.last().getByRole("button").last().click()
+    await page.getByRole("menuitem", { name: /^Delete/ }).click()
+    await expect(headers).toHaveCount(count)
+  }
+
+  if (feature === "grid-save") {
+    const save = root.getByRole("button", { name: /^Save/ })
+    await expect(save).toBeDisabled()
+    await cell(0, "role").click()
+    await page.keyboard.type("Owner")
+    await press("Enter")
+    await save.click()
+    await expect(root.getByText(/1 updated/)).toBeVisible()
+    await expect(save).toBeDisabled()
+  }
+
+  if (feature === "grid-server") {
+    const box = root.locator("[data-slot=table-container]")
+    await root.getByText("50 of 400 rows loaded").waitFor({ timeout: WAIT })
+    await cell(0, "name").click()
+    await page.keyboard.type("Edited")
+    await press("Enter")
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await root.getByText("100 of 400 rows loaded").waitFor({ timeout: WAIT })
+    // The page that came in left the edit alone.
+    await expect(root.getByText("1 unsaved row")).toBeVisible()
+    await root.getByRole("button", { name: "Save" }).click()
+    await expect(root.getByText("Saved 1 change to the server")).toBeVisible()
+    await expect(root.getByText("All changes saved")).toBeVisible()
+    await box.evaluate(el => el.scrollTo(0, 0))
+    await shows(0, "name", "Edited")
+  }
+
+  if (feature === "grid-validation") {
+    await expect(root.getByText(/2\s+rows need/)).toBeVisible()
+    await cell(1, "date").click()
+    await paste("2026-08-01")
+    await expect(root.getByText(/1\s+row needs/)).toBeVisible()
+    // The rule between two cells.
+    await cell(2, "end").click()
+    await page.keyboard.type("21:00")
+    await press("Enter")
+    await expect(root.getByText("All rows valid")).toBeVisible()
   }
 }
 

@@ -171,12 +171,15 @@ describe("keyboard shortcuts", () => {
         { key: "f", requireShift: true, onTrigger: onShiftF },
       ]
       useKeyboardShortcuts(list)
-      return () => h("input")
+      return () => [
+        h("input"),
+        h("ul", { role: "menu" }, h("li", { tabindex: 0, role: "menuitem" })),
+      ]
     },
   })
   afterEach(() => void vi.clearAllMocks())
 
-  it("run on their exact keys, not while typing, and stop on unmount", async () => {
+  it("run on their exact keys, not while typing or in a menu, and stop on unmount", async () => {
     const user = userEvent.setup()
     const { unmount } = mountTemplate("<Keys />", undefined, { Keys })
     await user.keyboard("f")
@@ -188,6 +191,9 @@ describe("keyboard shortcuts", () => {
     await user.keyboard("f")
     isOpen.value = false
     await user.click(screen.getByRole("textbox"))
+    await user.keyboard("f")
+    // A menu goes to the choice with this letter.
+    screen.getByRole("menuitem").focus()
     await user.keyboard("f")
     unmount()
     await user.keyboard("f")

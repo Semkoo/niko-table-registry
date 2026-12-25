@@ -37,7 +37,7 @@ let hasShift = false
       @click="selectRow(rowId)"
     >
       <span
-        class="group-focus-within:invisible group-hover:invisible group-data-[state=selected]:invisible"
+        class="group-hover:invisible group-has-[[role=checkbox]:focus-visible]:invisible group-data-[state=selected]:invisible"
         >{{ number }}</span
       >
     </button>
@@ -51,8 +51,9 @@ let hasShift = false
     >
       <GripVertical class="size-3.5" />
     </button>
+    <!-- `after:inset-0`: only the box itself takes clicks, not the number. -->
     <Checkbox
-      class="absolute top-1/2 left-1/2 ms-2 -translate-1/2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=checked]:opacity-100"
+      class="absolute top-1/2 left-1/2 ms-2 -translate-1/2 opacity-0 group-hover:opacity-100 after:inset-0 focus-visible:opacity-100 data-[state=checked]:opacity-100"
       :model-value="isSelected"
       :aria-label="`Toggle row ${number}`"
       @pointerdown="hasShift = $event.shiftKey"

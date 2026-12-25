@@ -1,6 +1,7 @@
 ---
 import { Code } from "@astrojs/starlight/components"
 import fs from "node:fs/promises"
+import { posix } from "node:path"
 import LogoMark from "@/components/brand/logo-mark.astro"
 import { CodePreviewTabBar } from "@/components/markdown/code-preview/_code-preview-internal"
 import VuePreviewLoader from "./VuePreviewLoader.vue"
@@ -10,14 +11,17 @@ type Props = { demo: string }
 
 const { demo } = Astro.props
 const folder = "./src/registry/vue/examples/niko-table"
-// The demo, then the components it keeps in a folder with its own name.
-const parts = await fs.readdir(`${folder}/${demo}`).catch(() => [])
-const files = await Promise.all(
-  [`${demo}.vue`, ...parts.map(part => `${demo}/${part}`)].map(async name => ({
-    name,
-    code: await fs.readFile(`${folder}/${name}`, "utf-8"),
-  })),
-)
+// The demo, then the files next to it that it imports, and that those import.
+const names = [`${demo}.vue`]
+const files: { name: string; code: string }[] = []
+for (const name of names) {
+  const code = await fs.readFile(`${folder}/${name}`, "utf-8")
+  files.push({ name, code })
+  for (const [, path] of code.matchAll(/from "(\.[^"]+\.vue)"/g)) {
+    const next = posix.join(posix.dirname(name), path ?? "")
+    if (!names.includes(next)) names.push(next)
+  }
+}
 ---
 
 {/* `Code` stays outside client islands: see code-preview.astro. */}

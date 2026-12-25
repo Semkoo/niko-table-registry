@@ -392,21 +392,21 @@ const rowClass = (row: GridRow) =>
         </span>
       </div>
     </DataGrid>
-  </DataTableRoot>
 
-  <!-- For this demo: what goes to the server. -->
-  <Card class="mt-4">
-    <CardHeader>
-      <CardTitle>Server Changeset</CardTitle>
-      <CardDescription>
-        Rows come in from <code>fetchEmployees</code> as you scroll. Save sends
-        this to <code>saveEmployees</code>. Remove the @ from an email to see it
-        turn red at once. Clear a name and press Save to see the server refuse
-        the row.
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="text-xs">
-      <pre class="overflow-auto rounded bg-muted p-2">{{ payload }}</pre>
-    </CardContent>
-  </Card>
+    <!-- For this demo: what goes to the server. -->
+    <Card>
+      <CardHeader>
+        <CardTitle>Server Changeset</CardTitle>
+        <CardDescription>
+          Rows come in from <code>fetchEmployees</code> as you scroll. Save
+          sends this to <code>saveEmployees</code>. Remove the @ from an email
+          to see it turn red at once. Clear a name and press Save to see the
+          server refuse the row.
+        </CardDescription>
+      </CardHeader>
+      <CardContent class="text-xs">
+        <pre class="overflow-auto rounded bg-muted p-2">{{ payload }}</pre>
+      </CardContent>
+    </Card>
+  </DataTableRoot>
 </template>

@@ -57,7 +57,7 @@ What you get (`DataGridState`). Read it in a template or a `computed`. Do not ta
 | `insertRows(rowId, "above", count)`      | Add empty rows next to one.                                                                           |
 | `removeRow(rowId)`, `removeRows(rowIds)` | Remove rows. The last one left turns blank.                                                           |
 | `clearAll()`                             | Make every row blank.                                                                                 |
-| `undo()`, `redo()`                       | Up to 100 steps.                                                                                      |
+| `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                            |
 
 A cell is named by its row and column: `{ rowId, columnId }`. So sorting and filtering do not matter.
 

@@ -71,7 +71,7 @@ const all = computed(() => {
 </script>
 
 <template>
-  <Card class="mt-4">
+  <Card>
     <CardHeader>
       <CardTitle>Current Grid State</CardTitle>
       <CardDescription>What the grid holds, as it changes</CardDescription>

@@ -274,26 +274,6 @@ function regenerate(count: number) {
 </script>
 
 <template>
-  <div class="mb-4 flex flex-wrap items-center gap-2">
-    <span class="text-sm text-muted-foreground">Stress test:</span>
-    <Button
-      v-for="count in ROW_COUNTS"
-      :key="count"
-      size="sm"
-      :variant="count === grid.rows.length ? 'default' : 'outline'"
-      @click="regenerate(count)"
-    >
-      {{ compact.format(count) }} rows
-    </Button>
-    <span
-      v-if="buildMs !== undefined"
-      class="text-xs text-muted-foreground tabular-nums"
-    >
-      built {{ grid.rows.length.toLocaleString("en-US") }} rows in
-      {{ buildMs }}ms
-    </span>
-  </div>
-
   <DataTableRoot
     :data="grid.rows"
     :columns="columns"
@@ -348,6 +328,26 @@ function regenerate(count: number) {
       </DataGridCell>
     </template>
 
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm text-muted-foreground">Stress test:</span>
+      <Button
+        v-for="count in ROW_COUNTS"
+        :key="count"
+        size="sm"
+        :variant="count === grid.rows.length ? 'default' : 'outline'"
+        @click="regenerate(count)"
+      >
+        {{ compact.format(count) }} rows
+      </Button>
+      <span
+        v-if="buildMs !== undefined"
+        class="text-xs text-muted-foreground tabular-nums"
+      >
+        built {{ grid.rows.length.toLocaleString("en-US") }} rows in
+        {{ buildMs }}ms
+      </span>
+    </div>
+
     <DataGrid :grid="grid" @request-shortcuts="areShortcutsOpen = true">
       <!-- Leave out what you do not need. -->
       <DataGridClipboard :resolve-cell="resolveCell" />
@@ -384,7 +384,7 @@ function regenerate(count: number) {
               <DataGridRedo />
               <DataGridAddRows :count="5" />
               <DataGridAddColumnButton />
-              <DataTableViewMenu />
+              <DataTableViewMenu class="ml-0" />
               <DataGridClearAll />
             </DataGridToolbar>
             <DataGridToolbar>

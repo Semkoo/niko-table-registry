@@ -96,8 +96,8 @@ const cellClass = () =>
         </DataTableVirtualizedBody>
       </DataTable>
     </DataGrid>
-  </DataTableRoot>
 
-  <!-- For the demo below this one, which shows the state. Not needed. -->
-  <slot :grid="grid" />
+    <!-- For the demo below this one, which shows the state. Not needed. -->
+    <slot :grid="grid" />
+  </DataTableRoot>
 </template>

@@ -136,6 +136,14 @@ describe("checkbox", () => {
     expect(grid.editingCell).toBe(null)
   })
 
+  it("is as it was after a double-click", async () => {
+    const { grid } = mountOne("<GridCheckboxCell />", "true")
+    await fireEvent.click(screen.getByRole("checkbox"))
+    await fireEvent.click(screen.getByRole("checkbox"))
+    await fireEvent.dblClick(screen.getByRole("checkbox"))
+    expect(rawOf(grid.rows[0], "a")).toBe("true")
+  })
+
   it("says it is required", () => {
     mountOne(required("<GridCheckboxCell label='Paid' />"), "true")
     const box = screen.getByRole("checkbox", { name: "Paid" })

@@ -119,8 +119,8 @@ const cellClass = () =>
         </DataTable>
       </DataGridColumns>
     </DataGrid>
-  </DataTableRoot>
 
-  <!-- For the demo below this one, which shows the state. Not needed. -->
-  <slot :grid="grid" :columns="gridColumns" />
+    <!-- For the demo below this one, which shows the state. Not needed. -->
+    <slot :grid="grid" :columns="gridColumns" />
+  </DataTableRoot>
 </template>

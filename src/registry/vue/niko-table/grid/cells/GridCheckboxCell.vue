@@ -62,12 +62,14 @@ watch(
       )
     "
   >
+    <!-- A double-click is two changes: without `.stop` the cell adds a third. -->
     <Checkbox
       tabindex="-1"
       :model-value="isChecked"
       :aria-label="label ?? (isChecked ? 'Checked' : 'Unchecked')"
       :required="required"
       @update:model-value="toggle"
+      @dblclick.stop
     />
   </div>
 </template>
