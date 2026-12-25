@@ -14,6 +14,7 @@
         "@vueuse/core"
       ],
       "registryDependencies": [
+        "button",
         "dropdown-menu",
         "skeleton",
         "table",
@@ -97,7 +98,15 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/filters/TableColumnFilterTrigger.vue",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/filters/TableColumnOptionsLabel.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterButton.vue",
           "type": "registry:component"
         },
         {
@@ -174,6 +183,10 @@
         },
         {
           "path": "components/niko-table/lib/use-keyboard-shortcuts.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-column.ts",
           "type": "registry:component"
         },
         {
@@ -431,7 +444,6 @@
       "registryDependencies": [
         "https://niko-table.com/r-vue/data-table-core.json",
         "badge",
-        "button",
         "command",
         "popover",
         "separator"
@@ -465,13 +477,11 @@
       "title": "Data Table Column Faceted Filter",
       "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
       "dependencies": [
-        "@lucide/vue",
         "@tanstack/vue-table@^9"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-vue/data-table-core.json",
         "https://niko-table.com/r-vue/data-table-faceted-filter.json",
-        "button",
         "dropdown-menu"
       ],
       "files": [
@@ -494,10 +504,6 @@
         {
           "path": "components/niko-table/filters/TableColumnFacetedFilterOptions.vue",
           "type": "registry:component"
-        },
-        {
-          "path": "components/niko-table/filters/TableColumnFilterTrigger.vue",
-          "type": "registry:component"
         }
       ]
     },
@@ -515,6 +521,351 @@
       "files": [
         {
           "path": "components/niko-table/components/DataTableSelectionBar.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "dependencies": [
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "popover",
+        "separator",
+        "slider"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSliderFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSliderFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSliderFilterFields.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-slider-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-slider-filter.json",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnSliderFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnSliderFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSliderFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSliderFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "calendar",
+        "popover",
+        "range-calendar",
+        "select",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableDateFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDateCalendar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDateFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/date-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "button",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnDateFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnDateFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnDateFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnDateFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "type": "registry:block",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "dependencies": [
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5",
+        "@lucide/vue"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableDndList.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDndListHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDndListItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/dnd-list.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "type": "registry:block",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "command"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableFieldList.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "type": "registry:block",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "badge",
+        "button",
+        "popover",
+        "select",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSortMenuItem.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "type": "registry:block",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "badge",
+        "button",
+        "input",
+        "popover",
+        "select"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableRangeFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleDate.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleField.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleJoin.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleOperator.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleValue.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-rule-editor.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "type": "registry:block",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-filter-rules.json",
+        "badge",
+        "button",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterMenu.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "type": "registry:block",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "https://niko-table.com/r-vue/data-table-filter-rules.json",
+        "button",
+        "input",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableInlineFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableInlineFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableInlineFilterAdd.vue",
           "type": "registry:component"
         }
       ]

@@ -1,0 +1,33 @@
+<script setup lang="ts" generic="TData extends RowData, TValue">
+/** A button in a column's header that opens a slider for its range. */
+import type { RowData } from "@tanstack/vue-table"
+import { SlidersHorizontal } from "@lucide/vue"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import type { DataTableColumn, SliderFilterProps } from "../types"
+import TableColumnFilterTrigger from "./TableColumnFilterTrigger.vue"
+import TableColumnSliderFilterOptions from "./TableColumnSliderFilterOptions.vue"
+
+defineOptions({ tableFeatures: { enableFilters: true } })
+
+const props = defineProps<
+  SliderFilterProps & { column: DataTableColumn<TData, TValue> }
+>()
+</script>
+
+<template>
+  <Popover>
+    <PopoverTrigger as-child>
+      <TableColumnFilterTrigger :column="column">
+        <SlidersHorizontal class="size-3.5" />
+        <span class="sr-only">Filter by range</span>
+      </TableColumnFilterTrigger>
+    </PopoverTrigger>
+    <PopoverContent align="end" class="w-56 p-0">
+      <TableColumnSliderFilterOptions v-bind="props" :with-separator="false" />
+    </PopoverContent>
+  </Popover>
+</template>
