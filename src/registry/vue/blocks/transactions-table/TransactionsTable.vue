@@ -289,13 +289,13 @@ function isFirstOfDay(index: number) {
         >
           <p aria-live="polite">{{ progress }}</p>
           <Button
-            v-if="!isAtEnd && !loading"
+            v-if="(!isAtEnd || hasFailed) && !loading"
             type="button"
             variant="ghost"
             size="sm"
             @click="loadMore"
           >
-            Load more
+            {{ hasFailed ? "Try again" : "Load more" }}
           </Button>
         </div>
         <p

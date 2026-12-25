@@ -56,10 +56,21 @@ export function useTransactions(filters: () => Filters) {
     }
   }
 
+  function loadFilters(wanted: string) {
+    load("filters", ask(wanted, 0), next => {
+      shownQuery = wanted
+      rows.value = next.rows
+    })
+  }
+
   function loadMore() {
     const { nextCursor } = page.value
     // One at a time: the end of the list can be near more than once.
-    if (loading.value || nextCursor === null) return
+    if (loading.value) return
+    // The filters failed: ask again, and not for more rows of the old ones.
+    if (settledQuery.value !== shownQuery)
+      return loadFilters(settledQuery.value)
+    if (nextCursor === null) return
     load("more", ask(shownQuery, nextCursor), next => {
       rows.value = [...rows.value, ...next.rows]
     })
@@ -70,12 +81,10 @@ export function useTransactions(filters: () => Filters) {
       // Back to what is on screen: forget the request on its way.
       request++
       loading.value = undefined
+      hasFailed.value = false
       return
     }
-    load("filters", ask(wanted, 0), next => {
-      shownQuery = wanted
-      rows.value = next.rows
-    })
+    loadFilters(wanted)
   })
 
   return { page, rows, loading, hasFailed, loadMore }
