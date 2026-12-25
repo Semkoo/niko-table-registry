@@ -1,0 +1,52 @@
+---
+title: "AI Assistants and Niko Table for Svelte"
+description: "How to make an AI coding assistant build Niko Table for Svelte the right way today, while the installable agent skills still cover React only."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+An **agent skill** is a small package of instructions that your AI assistant loads when you work on Niko Table. The [skills we have](/getting-started/skills) are for React. **There is none for Svelte yet,** and installing those in a Svelte project makes an assistant write React code.
+
+## What to do now
+
+Give your assistant these docs. They are written to be read by one:
+
+1. **One page:** press **Copy Page** at the top of any page here, and paste it in your chat.
+2. **All pages:** point it at [niko-table.com/llms.txt](https://niko-table.com/llms.txt). The Svelte pages are listed under "Svelte".
+3. **Your own files:** the components are in your project, in `src/lib/components/niko-table`. Tell it to read them.
+
+## What to tell it
+
+Paste this into your assistant's instructions, such as `AGENTS.md`:
+
+```md
+Tables use Niko Table for Svelte, in src/lib/components/niko-table.
+
+- Docs: https://niko-table.com/svelte. Never use the React or Vue pages.
+- Install pieces with the shadcn-svelte CLI, by address:
+  `https://niko-table.com/r-svelte/<name>.json`.
+- Import each component from its own .svelte file. There are no index files.
+- Draw cells and headers in snippets of DataTableRoot
+  (`{#snippet statusCell({ row })}`), not with `cell` functions.
+- Write Svelte 5: hold state with `bind:` (`bind:sorting`), and listen with
+  callbacks (`onSortingChange`), which get the new value.
+- Write each row action as a small component, and put them together once.
+- Dragging rows does not go with sorting or filters.
+```
+
+## What to ask
+
+- _“Add a Niko Table with search and pages.”_
+- _“Add faceted filters for category and brand.”_
+- _“Load the rows from our API, page by page.”_
+- _“Give every row a menu with Edit and Delete.”_
+
+## Next steps
+
+- [Installation](/svelte/getting-started/installation)
+- [All components](/svelte/getting-started/components)
+- [Examples](/svelte/examples)

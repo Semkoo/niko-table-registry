@@ -39,7 +39,7 @@ const OWN = {
   vue: [
     /^(registry-vue|public\/r-vue)\//,
     /^src\/(registry|previews|content\/docs|pages|pages\/view)\/vue\//,
-    /^src\/components\/markdown\/vue-preview\//,
+    /^src\/components\/markdown\/vue-(preview\/|example-gallery\.)/,
     /^src\/components\/blocks\/VueBlockView\.vue$/,
     /^src\/data\/vue-blocks\.ts$/,
     /^(registry\.vue|tsconfig\.vue)\.json$/,
@@ -48,7 +48,7 @@ const OWN = {
   svelte: [
     /^(registry-svelte|public\/r-svelte)\//,
     /^src\/(registry|previews|content\/docs|pages|pages\/view)\/svelte\//,
-    /^src\/components\/markdown\/svelte-preview\//,
+    /^src\/components\/markdown\/svelte-(preview\/|example-gallery\.)/,
     /^src\/components\/blocks\/svelte-block-view\.astro$/,
     /^src\/data\/svelte-blocks\.ts$/,
     /^(registry\.svelte|tsconfig\.svelte)\.json$/,

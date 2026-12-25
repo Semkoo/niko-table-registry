@@ -1,0 +1,55 @@
+---
+title: "How It Is Tested for Svelte"
+description: "How each promise of Niko Table for Svelte is checked: types, keyboard use, phone width, every live example, and fresh installs in SvelteKit and Vite."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Every change that touches the Svelte version runs these checks. You can read each one, and run it yourself.
+
+See the [latest runs on GitHub](https://github.com/Semkoo/niko-table-registry/actions/workflows/ci.yml).
+
+## What we promise and how we check it
+
+| Promise                     | How it is checked                                                                                                                                                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type-safe                   | `svelte-check` checks all code against shadcn-svelte's own components, in [the build](https://github.com/Semkoo/niko-table-registry/blob/main/package.json).                                                                                                                                                |
+| Accessible                  | A browser opens every menu and list [with the mouse and with the keyboard](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-svelte-previews.mjs). Focus must come back to the button, and every control must have a name.                                                               |
+| Works on a phone            | Every page with a live example opens [at phone width too](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-svelte-previews.mjs), and must not scroll sideways.                                                                                                                          |
+| Every example works         | [Every live example](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-svelte-previews.mjs) is used as a person would: search, sort, filter, edit, drag. It must log no error or warning.                                                                                                |
+| Long tables scroll          | In a table of [1,000,000 rows](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-svelte-scaled-scroll.mjs), the scrollbar, the wheel, the keyboard and your code must all reach the last row.                                                                                            |
+| Works in SvelteKit and Vite | [Every item is installed](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-install-svelte.mjs) into a new app of each, type-checked, built and opened. SvelteKit must send the right rows in its first HTML.                                                                            |
+| Same logic as Vue and React | The filter, sort and format code must be [the same as Vue's](https://github.com/Semkoo/niko-table-registry/blob/main/registry-svelte/__tests__/shared-logic.test.ts), and Vue's [the same as React's](https://github.com/Semkoo/niko-table-registry/blob/main/registry-vue/__tests__/shared-logic.test.ts). |
+| Complete docs               | Every component, prop, callback and `use…` function must be [in these docs](https://github.com/Semkoo/niko-table-registry/blob/main/registry-svelte/__tests__/docs.test.ts).                                                                                                                                |
+
+## What we do not promise
+
+- **It is experimental.** It passes these tests, but its parts may still change.
+- **No accessibility certificate.** Test complex tables in your own app, with a screen reader.
+- **Phones are simulated.** The tests use a phone-sized browser window, not a real phone.
+- **Mostly Chromium.** Firefox and WebKit (Safari's engine) run the drag and drop and the long table tests only.
+
+## Run it yourself
+
+```bash
+git clone https://github.com/Semkoo/niko-table-registry.git
+cd niko-table-registry
+pnpm install
+pnpm exec playwright install
+pnpm test
+pnpm build
+pnpm test:previews:svelte
+pnpm test:scaled-scroll:svelte
+pnpm test:drag:svelte
+pnpm test:install:svelte
+```
+
+## Related
+
+- [Performance](/svelte/getting-started/performance)
+- [FAQ](/svelte/getting-started/faq)
+- [Changelog](/changelog)

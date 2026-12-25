@@ -1,0 +1,28 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import BlockGallery from "@/components/blocks/block-gallery.astro"
+import { svelteBlocks } from "@/data/svelte-blocks"
+import { blockGroups } from "@/lib/block-groups"
+
+const groups = blockGroups(svelteBlocks)
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Blocks for Svelte",
+    description:
+      "Full, ready-to-copy screens for Svelte and SvelteKit, built from Niko Table for shadcn-svelte: customers, orders, invoices, logs, transactions and more.",
+  }}
+  headings={groups.map(group => ({
+    depth: 2,
+    slug: group.id,
+    text: group.category,
+  }))}
+>
+  <p>
+    Each block is a complete screen you install with one command and own the
+    code, like everything else in Niko Table. The previews below are the real
+    blocks running live. The Svelte version is <strong>experimental</strong>.
+  </p>
+  <BlockGallery {groups} base="/svelte" />
+</StarlightPage>

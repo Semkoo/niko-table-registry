@@ -45,6 +45,7 @@ describe("buildGraph", () => {
     "/examples",
     "/blocks",
     "/vue/blocks",
+    "/svelte/blocks",
   ])("resolves every @id inside the graph on %s", path => {
     const graph = build(path)
     const ids = new Set(graph.map(node => node["@id"]))

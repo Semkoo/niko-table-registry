@@ -7,10 +7,14 @@
  * - focus is back in the page after a row's action, never lost;
  * - nothing scrolls the page sideways or logs an error or a warning.
  *
+ * On its page (`/svelte/blocks/<name>`) the preview, the code and the install
+ * command work, and the switch leads to React's and Vue's.
+ *
  * Run by test-svelte-previews.mjs.
  */
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
+import { expect } from "playwright/test"
 import { PHONE, TIMEOUT, checkPhoneWidth } from "./test-previews.mjs"
 import { BLOCKS } from "./test-vue-blocks.mjs"
 import { exercisePopups, rowsOf } from "./test-vue-previews.mjs"
@@ -69,4 +73,29 @@ export async function checkBlock(page, url, name, viewport, script) {
   await BLOCKS[name](page)
   if (viewport === PHONE) await checkPhoneWidth(page)
   return `${popups} popups`
+}
+
+/** A block's page: the live view, the files, the command and the switch. */
+export async function checkBlockPage(page, url, name) {
+  await page.goto(`${url}/svelte/blocks/${name}`, { timeout: TIMEOUT })
+  await page.locator("[data-block-preview]").scrollIntoViewIfNeeded()
+  await page.locator("[data-block-stage][data-ready]").waitFor()
+  await checkPhoneWidth(page)
+  const files = page.locator(".block-code-panel figure")
+  const { length } = readdirSync(`src/registry/svelte/blocks/${name}`, {
+    recursive: true,
+  }).filter(file => /\.\w+$/.test(file))
+  await expect(files).toHaveCount(length)
+  // Again until it works: the toolbar is not interactive at once.
+  await expect(async () => {
+    await page.getByRole("tab", { name: "Code" }).click()
+    await expect(files.first()).toBeVisible({ timeout: 500 })
+  }).toPass({ timeout: 5_000 })
+  await checkPhoneWidth(page)
+  await expect(page.locator("main")).toContainText(
+    `shadcn-svelte@latest add https://niko-table.com/r-svelte/${name}.json`,
+  )
+  for (const twin of [`/blocks/${name}`, `/vue/blocks/${name}`])
+    await expect(page.locator(`a[href="${twin}"]`).first()).toBeAttached()
+  return `${length} files`
 }

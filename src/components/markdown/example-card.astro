@@ -1,0 +1,33 @@
+---
+/** One example in a gallery: its live demo (the slot) and what it shows. */
+type Props = { href: string; title: string; description?: string }
+
+const { href, title, description } = Astro.props
+---
+
+<li class="m-0 flex">
+  <a
+    href={href}
+    class="group flex w-full flex-col overflow-hidden rounded-[0.875rem] border bg-card text-card-foreground no-underline transition-colors hover:border-foreground/30"
+  >
+    {/* Live demo shown at half size as a thumbnail; inert so the whole card is one link. */}
+    <div
+      class="relative h-56 overflow-hidden border-b bg-background"
+      inert
+      aria-hidden="true"
+    >
+      <div class="pointer-events-none w-[200%] p-4 [zoom:0.5]">
+        <slot />
+      </div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-background to-transparent" />
+    </div>
+    <div class="flex flex-col gap-1 p-4">
+      <span class="font-medium text-foreground group-hover:underline">
+        {title}
+      </span>
+      {description && (
+        <span class="text-sm text-muted-foreground">{description}</span>
+      )}
+    </div>
+  </a>
+</li>

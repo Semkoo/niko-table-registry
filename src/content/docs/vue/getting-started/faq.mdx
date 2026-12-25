@@ -1,0 +1,16 @@
+---
+title: "Frequently Asked Questions for Vue"
+description: "Short answers about Niko Table for Vue: license, install, Nuxt, shadcn-vue, how many rows it takes, server data, URL state and accessibility."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import Faq from "@/components/markdown/faq.astro"
+import { vueFaq } from "@/data/faq"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Quick answers to the questions people ask most. For a full walkthrough, start with the [Introduction](/vue).
+
+<Faq items={vueFaq} />

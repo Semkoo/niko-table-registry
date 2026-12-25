@@ -4,9 +4,8 @@ description: "Data table components for Vue and shadcn-vue, built on TanStack Ta
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import { GITHUB_REPO_URL } from "@/data/env"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
-
-Niko Table for Vue is a set of data table components for [shadcn-vue](https://www.shadcn-vue.com), built on TanStack Table. The shadcn-vue CLI copies the source into your project, so there is no package to update and you can change any line.
 
 <Aside type="caution" title="Experimental">
   The Vue version is new, and its parts may still change. It has the same table
@@ -15,19 +14,35 @@ Niko Table for Vue is a set of data table components for [shadcn-vue](https://ww
 
 <VuePreview demo="basic" />
 
-## What it has
+## What is Niko Table?
 
-- [Sorting](/vue/components#sorting), also by several columns
-- [Search](/vue/components#datatablesearchfilter) over every column
-- [Faceted filters](/vue/components#faceted-filters) with counts, in the toolbar or in a column's header
-- [Slider](/vue/components#slider-filter) and [date](/vue/components#date-filter) filters
-- [A sort menu](/vue/components#datatablesortmenu) and [filter rules](/vue/components#filter-rules) with "and" and "or"
-- [Pagination](/vue/components#datatablepagination)
-- [Show and hide columns](/vue/components#datatableviewmenu)
+Niko Table for Vue is a free, MIT-licensed registry of data table and data grid components for [shadcn-vue](https://www.shadcn-vue.com), built on TanStack Table. The shadcn-vue CLI copies the source into your project, so there is no package to update and you can change any line. It works in Vite and in Nuxt.
+
+_Nobody's table, everyone's solution._
+
+Like shadcn-vue, this is **not a component library**. It is a registry of **`DataTable*` components**, plus [Niko Grid](/vue/data-grid/introduction) for spreadsheet-style editing. Not sure which one you need? See [Table or Grid?](/vue/getting-started/table-or-grid)
+
+- **Built with:** TanStack Table and shadcn-vue, on Reka UI. Every component uses the shadcn-vue components in your project, so it matches your theme.
+- **Registry name:** `niko-table` (`@niko-table/...`).
+- **What you use:** `DataTable`, `DataTableRoot` and related components.
+
+## Why Use Niko Table?
+
+### Production-Ready
+
+Features for real apps:
+
+- [Sorting](/vue/niko-table/overview/components#sorting), also by several columns
+- [Search](/vue/niko-table/overview/filters#datatablesearchfilter) over every column
+- [Faceted filters](/vue/niko-table/overview/filters#faceted-filters) with counts, in the toolbar or in a column's header
+- [Slider](/vue/niko-table/overview/filters#slider-filter) and [date](/vue/niko-table/overview/filters#date-filter) filters
+- [A sort menu](/vue/niko-table/overview/components#datatablesortmenu) and [filter rules](/vue/niko-table/overview/filters#filter-rules) with "and" and "or"
+- [Pagination](/vue/niko-table/overview/components#datatablepagination)
+- [Show and hide columns](/vue/niko-table/overview/components#datatableviewmenu)
 - [Rows that open](/vue/examples/row-expansion-table), [trees](/vue/examples/tree-table) and [groups](/vue/examples/grouping-table)
 - [One row menu](/vue/examples/row-context-menu-table) for the "…" button and for right-click
 - [Pinned](/vue/examples/column-pinning-table) and [resizable](/vue/examples/column-resize-table) columns
-- [Row selection](/vue/examples/row-selection-table), and [CSV export](/vue/components#datatableexportbutton)
+- [Row selection](/vue/examples/row-selection-table), and [CSV export](/vue/niko-table/overview/components#datatableexportbutton)
 - [Hundreds of thousands of rows](/vue/examples/virtualization-table), drawing only the ones in view
 - [Rows](/vue/examples/row-dnd-table) and [columns](/vue/examples/column-dnd-table) people drag into their own order
 - [Side panels](/vue/examples/aside-table)
@@ -37,23 +52,67 @@ Niko Table for Vue is a set of data table components for [shadcn-vue](https://ww
 - Loading, empty and error states
 - [Niko Grid](/vue/data-grid/introduction), to edit the rows as in a spreadsheet
 
-It works in Vite and in Nuxt, where the server sends the right rows in the first HTML.
+### Progressive Complexity
 
-## What is missing
+Start simple. Add features when you need them:
 
-The [agent skills](/getting-started/skills) and [Ask AI](/ask) know the React version only, for now.
+1. **[Simple Table](/vue/examples/simple-table):** just show the rows
+2. **[Basic Table](/vue/examples/basic-table):** add pages and sorting
+3. **[Search Table](/vue/examples/search-table):** add a search box
+4. **[Faceted Filter Table](/vue/examples/faceted-filter-table):** add column filters
+5. **[Advanced Table](/vue/examples/advanced-table):** add filter rules and a sort menu
 
-## How it works
+### Fully Customizable
 
-You nest small pieces inside `DataTableRoot`. Each one finds the table by itself:
+You own the code, so you can:
+
+- Change any component
+- Add your own features
+- Change the styling
+- Connect it to your backend
+- Stay free of version lock-in
+
+### Accessible by Default
+
+It is built on Reka UI, the base of shadcn-vue, with real table elements:
+
+- Menus, filters and the toolbar work with the keyboard alone
+- Filter buttons, sliders and clear buttons have names for screen readers
+- The scroll box takes focus, so the arrow keys can scroll it
+- A browser test [uses the examples with the keyboard](/vue/getting-started/testing)
+
+We do not claim WCAG certification from a third party. Long tables, dragging and pinned columns are custom UI, so check them against your own accessibility list.
+
+### Responsive layout
+
+- `DataTable` is a full-width **`overflow-auto`** box, so a wide table scrolls inside itself on a small screen.
+- Popovers and filter panels fit the width of the screen.
+- **`DataTableAside`** (optional) adds a panel beside the table. See [Aside Table](/vue/examples/aside-table).
+- `DataTableToolbarSection` wraps its controls onto a new line. Hide some on a phone with your own classes.
+
+## How It Works
+
+Niko Table has **two layers**:
+
+**Components** (`DataTable*.vue` in `components/`): they find the table of the `DataTableRoot` around them with `useDataTable()`. You do not pass props down. This is the recommended layer:
+
+- `DataTableSearchFilter`, `DataTableFilterMenu`, `DataTableSortMenu`, `DataTablePagination` and so on.
+
+**Filters** (`Table*.vue` in `filters/`): the core pieces. They take a `table` prop, for a TanStack table you made yourself:
+
+- `TableSearchFilter`, `TableFilterMenu`, `TableSortMenu` and so on.
+
+**Why two layers?**
+
+- **`DataTable*` components:** import each from its own file, such as `@/components/niko-table/components/DataTablePagination.vue`. They work with no setup.
+- **`Table*` filters:** use them to build your own components, or when you manage the table yourself.
+- **Your control:** both read and change the same TanStack Table state.
 
 ```vue
+<!-- Recommended: each piece finds the table by itself. -->
 <template>
   <DataTableRoot :data="products" :columns="columns">
-    <DataTableToolbarSection>
-      <DataTableSearchFilter />
-      <DataTableViewMenu />
-    </DataTableToolbarSection>
+    <DataTableSearchFilter />
     <DataTable>
       <DataTableHeader />
       <DataTableBody />
@@ -63,9 +122,42 @@ You nest small pieces inside `DataTableRoot`. Each one finds the table by itself
 </template>
 ```
 
-Adding a piece turns its feature on. With `DataTablePagination` the table has pages. Without it, it shows every row.
+```vue
+<!-- With a table of your own: pass it to each piece. -->
+<script setup lang="ts">
+import { useTable } from "@tanstack/vue-table"
+import TableSearchFilter from "@/components/niko-table/filters/TableSearchFilter.vue"
+import { features } from "@/components/niko-table/lib/data-table-features"
 
-Every `DataTable*` control has a `Table*` twin in `filters/`. It takes a `table` prop, for a TanStack table you made yourself.
+const table = useTable({ features, data: products, columns })
+</script>
+
+<template>
+  <TableSearchFilter :table="table" />
+</template>
+```
+
+See [With a table of your own](/vue/niko-table/overview/filters#with-a-table-of-your-own).
+
+Build a table by nesting components. Adding a piece turns its feature on. With `DataTablePagination` the table has pages. Without it, it shows every row:
+
+```vue
+<template>
+  <DataTableRoot :data="products" :columns="columns">
+    <DataTableToolbarSection>
+      <DataTableSearchFilter />
+      <DataTableFilterMenu />
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
 
 ## Change your data
 
@@ -73,6 +165,163 @@ Every `DataTable*` control has a `Table*` twin in `filters/`. It takes a `table`
 - **After changing one field inside a row** (`rows.value[0].price = 5`), copy the array: `rows.value = [...rows.value]`. Without it, sorting and filters may still use the old value.
 
 The table does not watch every field of every row. That would make large tables slow.
+
+## Composability map
+
+`DataTable` is **mix-and-match**:
+
+- Install only the registry items you need.
+- Nest only the pieces you want.
+- Swap the body without rewriting your columns.
+
+TanStack Table v9 works the same way. It has each feature on its own, and `lib/data-table-features.ts` lists the ones you use. Trim that file after you install, like skipping components you never use.
+
+| Layer              | What you choose                                                                               | Notes                                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Root**           | `DataTableRoot`                                                                               | Needed. You can add `v-model` for its state, `config`, and `get-row-id` for selection, dragging and open rows |
+| **Cells, headers** | The root's slots: `#[id]-cell`, `#[id]-header`, `#header`                                     | Left out, a cell shows its text                                                                               |
+| **Toolbar**        | `DataTableToolbarSection` and any of search, faceted filters, filter menu, view menu, clear   | Leave it out for a small table                                                                                |
+| **Table shell**    | `DataTable`, with a `height` or `max-height` for a long table                                 | A long table needs a box to scroll in                                                                         |
+| **Header, body**   | Usual: `DataTableHeader` and `DataTableBody`                                                  | Start here                                                                                                    |
+|                    | Long tables: `DataTableHeader` and `DataTableVirtualizedBody`                                 | [100,000 rows](/vue/examples/virtualization-table). The header is the same one                                |
+|                    | Dragging rows: `DataTableRowDndProvider` around `DataTable`                                   | Either body. Do **not** combine it with sorting or filters                                                    |
+|                    | Dragging columns: `DataTableColumnDndProvider` around `DataTable`                             | Either body. Goes with everything else                                                                        |
+| **Loading, empty** | `DataTableSkeleton`, `DataTableEmptyBody` and its message pieces                              | They go inside the body                                                                                       |
+| **Footer**         | `DataTablePagination`, `DataTableSelectionBar`                                                | Optional                                                                                                      |
+| **Row actions**    | One menu of `RowMenu*` pieces, behind the "…" button **and** in `DataTableRowContextMenuSlot` | [Row context menu](/vue/examples/row-context-menu-table)                                                      |
+| **Escape hatch**   | `Table*` filters with a `table` of your own                                                   | For a layout without `DataTableRoot`                                                                          |
+
+`DataTableRoot` **detects features** from the pieces nested in it. Pages, filters and sorting turn on when you add their pieces, so you rarely need `config`. A piece [inside a component of your own](/vue/niko-table/overview/components#in-your-own-components) turns its feature on when it mounts. In Nuxt, also set it in `config`, so the first HTML is right.
+
+## What's Included
+
+You get:
+
+- **TanStack Table**, the headless table library underneath
+- **Composable components**, to build a big screen from small pieces
+- **State** that the pieces share, that you can hold yourself with `v-model`
+- **Speed**: only the rows in view are drawn in a long table, and an edit redraws only what changed ([numbers](/vue/getting-started/performance))
+- **Accessibility**: Reka UI components, and filters and menus you can use with the keyboard. Test it in your own app too
+- **TypeScript**: a slot knows the type of its row
+- **[Blocks](/vue/blocks)**: full screens to install and make your own
+
+The [agent skills](/vue/getting-started/skills) and [Ask AI](/ask) know the React version only, for now.
+
+## Philosophy
+
+This project follows the shadcn approach:
+
+### Copy, Don't Install
+
+You copy the Niko Table code into your project. It is not a package. You still install what it needs, and the CLI does that for you:
+
+**Required Dependencies:**
+
+- `@tanstack/vue-table` version 9, `@vueuse/core` and `@lucide/vue`
+- The shadcn-vue components each piece uses
+- Optional: `@tanstack/vue-virtual` for long tables, `@dnd-kit/vue` for dragging, and `@internationalized/date` for the date filter
+
+**What You Copy:**
+
+- The files of each item you pick, into `components/niko-table/`
+- Source code you can read and change
+
+**Benefits:**
+
+- No black box: see how it works
+- Full control: change any component
+- Easy to customize: change styling and behaviour, or add features
+- No version lock-in: you choose when to update
+- Learn by reading the real code
+
+### Composition Over Configuration
+
+Build a complex table from small components:
+
+```vue
+<!-- Start simple. -->
+<DataTableRoot :data="products" :columns="columns">
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+```vue
+<!-- Add search and pages. No config needed. -->
+<DataTableRoot :data="products" :columns="columns">
+  <DataTableToolbarSection>
+    <DataTableSearchFilter />
+  </DataTableToolbarSection>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+```vue
+<!-- Go further: menus, a loading state and an empty state. -->
+<DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
+  <DataTableToolbarSection class="justify-between">
+    <div class="flex gap-2">
+      <DataTableSearchFilter />
+      <DataTableFilterMenu />
+    </div>
+    <div class="flex gap-2">
+      <DataTableViewMenu />
+      <DataTableSortMenu />
+    </div>
+  </DataTableToolbarSection>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableSkeleton />
+      <DataTableEmptyBody>No products found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+### Type-Safe by Default
+
+Give the columns your row type, and the slots know it too:
+
+```vue
+<script setup lang="ts">
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type User = { id: string; name: string; email: string }
+
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" }, // a wrong key is a type error
+]
+</script>
+
+<template>
+  <DataTableRoot :data="users" :columns="columns">
+    <!-- `row.original` is a User: your editor completes `email`. -->
+    <template #name-cell="{ row }">{{ row.original.email }}</template>
+    …
+  </DataTableRoot>
+</template>
+```
+
+## At a glance
+
+| Question                     | Answer                                                                                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| How do I install it?         | With the shadcn-vue CLI (`@niko-table/...` items), or by copying the files by hand ([Manual Installation](/vue/getting-started/manual-installation))                 |
+| Where does the code live?    | In your project, in `components/niko-table/`                                                                                                                         |
+| What does it depend on?      | `@tanstack/vue-table` v9, `@vueuse/core`, `@lucide/vue` and your shadcn-vue components. Optional: `@tanstack/vue-virtual`, `@dnd-kit/vue`, `@internationalized/date` |
+| Which frameworks?            | Vue 3 in Vite, and Nuxt with server rendering                                                                                                                        |
+| License                      | MIT                                                                                                                                                                  |
+| Server-side data?            | Yes: pages, sorting and filters through one request to your API ([Server-Side Table](/vue/examples/server-side-table))                                               |
+| How many rows?               | The [Composed Grid](/vue/examples/composed-grid) loads up to 1,000,000 rows in the browser ([Performance](/vue/getting-started/performance))                         |
+| Who decides when it updates? | You. The code in your project only changes when you change it                                                                                                        |
 
 ## If you know the React version
 
@@ -95,9 +344,42 @@ The names and the nesting are the same. These parts are different:
 - **The filter menu's `v-model:filters`** replaces `filters` and `onFiltersChange`. A reset gives you `[]`, not `null`.
 - **The inline filter's "Add filter"** asks for the value in a step of its own, with a field or a list.
 
-## Next steps
+## Next Steps
 
-- [Install it](/vue/installation), or [copy the files by hand](/vue/manual-installation)
-- [See every component](/vue/components)
-- [Functions, column settings and types](/vue/api)
-- [Start from the simplest example](/vue/examples/simple-table)
+Ready to start?
+
+1. **[Installation](/vue/getting-started/installation):** set up your project
+2. **[Simple Table](/vue/examples/simple-table):** your first table
+3. **[Basic Table](/vue/examples/basic-table):** add common features
+4. **[Search Table](/vue/examples/search-table):** add search
+5. **[Faceted Filter Table](/vue/examples/faceted-filter-table):** column filters
+6. **[Advanced Table](/vue/examples/advanced-table):** filter rules and sort menu
+
+Questions first? Read the [FAQ](/vue/getting-started/faq), [Table or Grid?](/vue/getting-started/table-or-grid) and the measured [Performance](/vue/getting-started/performance) numbers.
+
+## Community
+
+Questions, ideas or fixes?
+
+- <a href={GITHUB_REPO_URL}>GitHub Repository</a>: give it a star
+- [Contributing Guide](/contributing): how to help
+- [Feature Requests](/contributing/feature-request): ask for a feature
+- [Component Requests](/contributing/component-request): ask for a component
+
+## Credits
+
+Built on top of:
+
+- [TanStack Table](https://tanstack.com/table) by Tanner Linsley, the headless table library behind it all
+- [shadcn-vue](https://www.shadcn-vue.com) and [Reka UI](https://reka-ui.com), the components it is made of
+- [Shadcn UI](https://ui.shadcn.com) by Shadcn, where the approach comes from
+- [VueUse](https://vueuse.org), for listeners and storage
+- [dnd-kit](https://dndkit.com), for dragging rows and columns
+- [sadmann7's work](https://github.com/sadmann7), the main inspiration for the filters:
+  - [TableCN](https://github.com/sadmann7/tablecn): the filter menu, inline filter, faceted filter and slider filter
+  - [DiceUI Sortable](https://www.diceui.com/docs/components/sortable): dragging in the sort menu
+- [Web Dev Simplified Registry](https://github.com/WebDevSimplified/wds-shadcn-registry) by Kyle Cook, for the registry pattern
+
+## License
+
+MIT License. Use it in your projects.

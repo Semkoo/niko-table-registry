@@ -1,7 +1,9 @@
 import type { GetStaticPaths } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
+import { svelteBlocks } from "@/data/svelte-blocks"
 import { vueBlocks } from "@/data/vue-blocks"
+import { frameworkOf } from "@/data/framework-switch"
 import { generateOpenGraphImage } from "@/lib/generateOpenGraphImage"
 import { ogSection } from "@/lib/og-image"
 
@@ -23,6 +25,11 @@ export const getStaticPaths = (async () => {
       slug: `vue/blocks/${block.name}`,
       title: `${block.title} for Vue`,
     })),
+    { slug: "svelte/blocks", title: "Blocks for Svelte" },
+    ...svelteBlocks.map(block => ({
+      slug: `svelte/blocks/${block.name}`,
+      title: `${block.title} for Svelte`,
+    })),
   ]
   return pages.map(({ slug, title }) => ({
     params: { slug },
@@ -40,5 +47,6 @@ export function GET({
   return generateOpenGraphImage({
     title: props.title,
     section: ogSection(params.slug),
+    framework: frameworkOf(`/${params.slug}`),
   })
 }

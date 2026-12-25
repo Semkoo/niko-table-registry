@@ -27,7 +27,7 @@ it("brings the AI package only with the model that downloads", () => {
 
 it("is not in the install commands of the installation page", () => {
   const page = readFileSync(
-    resolve(root, "src/content/docs/svelte/installation.mdx"),
+    resolve(root, "src/content/docs/svelte/getting-started/installation.mdx"),
     "utf8",
   )
   expect(page).not.toContain(ADD_ON)

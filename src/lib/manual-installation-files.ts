@@ -39,7 +39,7 @@ async function readComponentFiles(
       continue
     }
 
-    if (entry.isFile() && /\.(tsx?|vue)$/.test(entry.name)) {
+    if (entry.isFile() && /\.(tsx?|vue|svelte)$/.test(entry.name)) {
       const id = path.relative(baseDir, fullPath).replace(/\\/g, "/")
       files.unshift({
         id,
@@ -52,8 +52,8 @@ async function readComponentFiles(
   return files
 }
 
-/** What a reader can copy: a base of the React version, or Vue. */
-export type ManualInstallationTree = Base | "vue"
+/** What a reader can copy: a base of the React version, or another framework. */
+export type ManualInstallationTree = Base | "vue" | "svelte"
 
 /** The files one base's users copy, as the CLI installs them for it. */
 export async function getManualInstallationFiles(
@@ -61,8 +61,8 @@ export async function getManualInstallationFiles(
 ): Promise<ManualInstallationFile[]> {
   // Every base installs its own tree.
   const dir =
-    tree === "vue"
-      ? path.resolve("src/registry/vue/niko-table")
+    tree === "vue" || tree === "svelte"
+      ? path.resolve(`src/registry/${tree}/niko-table`)
       : `${BASES_DIR}/${tree}/niko-table`
   return readComponentFiles(dir, dir)
 }
@@ -91,11 +91,8 @@ export function groupFilesByDirectory(
 export async function highlightFile(
   file: Pick<ManualInstallationFile, "path" | "content">,
 ): Promise<string> {
-  const lang = file.path.endsWith(".vue")
-    ? "vue"
-    : file.path.endsWith(".ts")
-      ? "typescript"
-      : "tsx"
+  const extension = path.extname(file.path).slice(1)
+  const lang = extension === "ts" ? "typescript" : extension
   const lines = file.content.split("\n")
 
   try {

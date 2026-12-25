@@ -1,11 +1,15 @@
-import type { StarlightUserConfig } from "@astrojs/starlight/types"
+import { sveltePages, vuePages } from "./frameworks"
+
+type Link = { label: string; slug: string } | { label: string; link: string }
+type Entry = Link | Group
+type Group = { label: string; collapsed?: boolean; items: Entry[] }
 
 /**
  * The docs sidebar. Read by Starlight (astro.config.mts), by the generated
  * llms.txt (src/pages/llms.txt.ts) and by scripts/check-sidebar-slugs.mjs.
  * A page shows its own framework's groups only (src/route-data.ts).
  */
-export const sidebar = [
+export const reactSidebar = [
   {
     label: "Getting Started",
     items: [
@@ -229,121 +233,49 @@ export const sidebar = [
       },
     ],
   },
-  {
-    label: "Vue",
-    items: [
-      { label: "Introduction", slug: "vue" },
-      { label: "Installation", slug: "vue/installation" },
-      { label: "Manual Installation", slug: "vue/manual-installation" },
-      { label: "Components", slug: "vue/components" },
-      { label: "Functions and Types", slug: "vue/api" },
-      { label: "Niko Grid", slug: "vue/data-grid/introduction" },
-      { label: "Grid Components", slug: "vue/data-grid/components" },
-      { label: "Grid Functions and Types", slug: "vue/data-grid/api" },
-      { label: "Blocks", link: "/vue/blocks" },
-    ],
-  },
-  {
-    label: "Vue Examples",
-    items: [
-      { label: "Simple Table", slug: "vue/examples/simple-table" },
-      { label: "Basic Table", slug: "vue/examples/basic-table" },
-      { label: "Search Table", slug: "vue/examples/search-table" },
-      { label: "Row Selection", slug: "vue/examples/row-selection-table" },
-      { label: "Faceted Filter", slug: "vue/examples/faceted-filter-table" },
-      { label: "Advanced Filters", slug: "vue/examples/advanced-table" },
-      {
-        label: "Inline Filters",
-        slug: "vue/examples/advanced-inline-table",
-      },
-      { label: "Row Expansion", slug: "vue/examples/row-expansion-table" },
-      { label: "Tree Table", slug: "vue/examples/tree-table" },
-      { label: "Grouping", slug: "vue/examples/grouping-table" },
-      { label: "Row Menu", slug: "vue/examples/row-context-menu-table" },
-      { label: "Inline Edit", slug: "vue/examples/inline-edit-table" },
-      { label: "Infinite Scroll", slug: "vue/examples/infinite-scroll-table" },
-      { label: "Virtualization", slug: "vue/examples/virtualization-table" },
-      {
-        label: "Infinite Scroll (Virtualized)",
-        slug: "vue/examples/infinite-scroll-virtualized-table",
-      },
-      { label: "Row DnD", slug: "vue/examples/row-dnd-table" },
-      { label: "Column DnD", slug: "vue/examples/column-dnd-table" },
-      { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
-      { label: "Column Resize", slug: "vue/examples/column-resize-table" },
-      { label: "Aside Table", slug: "vue/examples/aside-table" },
-      { label: "Server-Side", slug: "vue/examples/server-side-table" },
-      { label: "URL State", slug: "vue/examples/advanced-url-table" },
-      {
-        label: "Server-Side and URL",
-        slug: "vue/examples/server-side-url-table",
-      },
-      { label: "Drizzle ORM", slug: "vue/examples/drizzle-orm" },
-      {
-        label: "Drizzle ORM and URL",
-        slug: "vue/examples/drizzle-orm-url",
-      },
-      {
-        label: "AI Filter Prompt",
-        slug: "vue/examples/filter-prompt-table",
-      },
-      { label: "Basic Grid", slug: "vue/examples/basic-grid" },
-      { label: "Cell Types", slug: "vue/examples/cell-types-grid" },
-      { label: "Composed Grid", slug: "vue/examples/composed-grid" },
-      { label: "Dynamic Columns", slug: "vue/examples/dynamic-columns-grid" },
-      { label: "Persistence", slug: "vue/examples/persistence-grid" },
-      { label: "Server-Side Grid", slug: "vue/examples/server-side-grid" },
-      { label: "Validation Grid", slug: "vue/examples/validation-grid" },
-    ],
-  },
-  {
-    label: "Svelte",
-    items: [
-      { label: "Introduction", slug: "svelte" },
-      { label: "Installation", slug: "svelte/installation" },
-      { label: "Components", slug: "svelte/components" },
-      { label: "Functions and Types", slug: "svelte/api" },
-    ],
-  },
-  {
-    label: "Svelte Examples",
-    items: [
-      { label: "Simple Table", slug: "svelte/examples/simple-table" },
-      { label: "Basic Table", slug: "svelte/examples/basic-table" },
-      { label: "Search Table", slug: "svelte/examples/search-table" },
-      { label: "Row Selection", slug: "svelte/examples/row-selection-table" },
-      { label: "Faceted Filter", slug: "svelte/examples/faceted-filter-table" },
-      { label: "Advanced Filters", slug: "svelte/examples/advanced-table" },
-      {
-        label: "Inline Filters",
-        slug: "svelte/examples/advanced-inline-table",
-      },
-      {
-        label: "AI Filter Prompt",
-        slug: "svelte/examples/filter-prompt-table",
-      },
-      { label: "Aside Table", slug: "svelte/examples/aside-table" },
-      { label: "Row Expansion", slug: "svelte/examples/row-expansion-table" },
-      { label: "Tree Table", slug: "svelte/examples/tree-table" },
-      { label: "Grouping", slug: "svelte/examples/grouping-table" },
-      { label: "Row Menu", slug: "svelte/examples/row-context-menu-table" },
-      { label: "Inline Edit", slug: "svelte/examples/inline-edit-table" },
-      {
-        label: "Infinite Scroll",
-        slug: "svelte/examples/infinite-scroll-table",
-      },
-      { label: "Virtualization", slug: "svelte/examples/virtualization-table" },
-      {
-        label: "Infinite Scroll (Virtualized)",
-        slug: "svelte/examples/infinite-scroll-virtualized-table",
-      },
-      {
-        label: "Column Pinning",
-        slug: "svelte/examples/column-pinning-table",
-      },
-      { label: "Column Resize", slug: "svelte/examples/column-resize-table" },
-      { label: "Row DnD", slug: "svelte/examples/row-dnd-table" },
-      { label: "Column DnD", slug: "svelte/examples/column-dnd-table" },
-    ],
-  },
-] satisfies NonNullable<StarlightUserConfig["sidebar"]>
+] satisfies Group[]
+
+/** The pages for all frameworks: every page lists them last. */
+const isShared = ({ label }: Group) => label === "Contributing"
+
+/**
+ * React's menu with another framework's pages, so all list the same ones in
+ * one order. A page it does not have yet is left out.
+ */
+function menuFor(
+  pages: Record<string, string>,
+  rename: (label: string) => string,
+) {
+  const own = ({ items, ...group }: Group): Group => ({
+    ...group,
+    items: items.flatMap<Entry>(entry => {
+      if ("items" in entry) {
+        const inner = own(entry)
+        return inner.items.length ? [inner] : []
+      }
+      if (!("slug" in entry)) return [entry]
+      // One changelog for all.
+      if (entry.slug === "changelog") return [entry]
+      const page = pages[`/${entry.slug}`]
+      return page ? [{ label: rename(entry.label), slug: page.slice(1) }] : []
+    }),
+  })
+  return reactSidebar
+    .filter(group => !isShared(group))
+    .map(own)
+    .filter(group => group.items.length > 0)
+}
+
+export const vueSidebar = menuFor(vuePages, label =>
+  label.replace("Nuqs", "URL").replace(/^Hooks$/, "Composables"),
+)
+export const svelteSidebar = menuFor(sveltePages, label =>
+  label.replace("Nuqs", "URL").replace(/^Hooks$/, "Functions"),
+)
+
+export const sidebar: Group[] = [
+  ...reactSidebar.filter(group => !isShared(group)),
+  ...vueSidebar,
+  ...svelteSidebar,
+  ...reactSidebar.filter(isShared),
+]

@@ -1,0 +1,16 @@
+---
+title: "Frequently Asked Questions for Svelte"
+description: "Short answers about Niko Table for Svelte: license, install, SvelteKit, shadcn-svelte, how many rows it takes, server data, URL state and accessibility."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import Faq from "@/components/markdown/faq.astro"
+import { svelteFaq } from "@/data/faq"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Quick answers to the questions people ask most. For a full walkthrough, start with the [Introduction](/svelte).
+
+<Faq items={svelteFaq} />

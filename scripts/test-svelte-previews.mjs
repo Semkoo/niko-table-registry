@@ -36,7 +36,7 @@ import {
   checkSidebar,
   startPreview,
 } from "./test-previews.mjs"
-import { blocks, checkBlock } from "./test-svelte-blocks.mjs"
+import { blocks, checkBlock, checkBlockPage } from "./test-svelte-blocks.mjs"
 import {
   MODEL_HOSTS,
   exerciseFeatures,
@@ -49,9 +49,9 @@ import {
 
 const paths = [
   "/svelte",
-  ...readdirSync("src/content/docs/svelte/examples").map(
-    file => `/svelte/examples/${file.replace(".mdx", "")}`,
-  ),
+  ...readdirSync("src/content/docs/svelte/examples")
+    .filter(file => file !== "index.mdx")
+    .map(file => `/svelte/examples/${file.replace(".mdx", "")}`),
 ]
 
 /** What each demo has, in the words of test-vue-previews.mjs. */
@@ -230,12 +230,12 @@ async function visit(browser, url, path, viewport, script) {
   }
 }
 
-async function visitBlock(browser, url, name, viewport, script) {
+async function visitBlock(browser, viewport, check) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
   const errors = watch(page)
   try {
-    const result = await checkBlock(page, url, name, viewport, script)
+    const result = await check(page)
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])
     return result
@@ -494,8 +494,13 @@ async function main() {
         () => checkHeader(browser, server.url, path),
       ]),
       [
-        "/svelte/installation at 390px",
-        () => checkTextPage(browser, server.url, "/svelte/installation"),
+        "/svelte/getting-started/installation at 390px",
+        () =>
+          checkTextPage(
+            browser,
+            server.url,
+            "/svelte/getting-started/installation",
+          ),
       ],
       [
         "opt-in of /svelte/examples/filter-prompt-table",
@@ -525,16 +530,29 @@ async function main() {
           ],
         ]),
       ),
+      [
+        "/svelte/blocks at 390px",
+        () => checkTextPage(browser, server.url, "/svelte/blocks"),
+      ],
+      ...blocks.map(name => [
+        `/svelte/blocks/${name}`,
+        () =>
+          visitBlock(browser, PHONE, page =>
+            checkBlockPage(page, server.url, name),
+          ),
+      ]),
       ...[DESKTOP, PHONE].flatMap(viewport =>
         blocks.map(name => [
           `/view/svelte/${name} at ${viewport.width}px`,
           () =>
-            visitBlock(
-              browser,
-              server.url,
-              name,
-              viewport,
-              viewport === DESKTOP && script,
+            visitBlock(browser, viewport, page =>
+              checkBlock(
+                page,
+                server.url,
+                name,
+                viewport,
+                viewport === DESKTOP && script,
+              ),
             ),
         ]),
       ),

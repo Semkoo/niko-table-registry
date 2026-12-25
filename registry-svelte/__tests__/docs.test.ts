@@ -154,6 +154,10 @@ const INTERNAL: Record<string, string> = {
 /** True of most pieces, and said once at the top of the page. */
 const EVERYWHERE = new Set(["class", "children"])
 
+/** The blocks are full screens, with a page each. */
+const isBlock = (name: string) =>
+  existsSync(resolve(root, "src/registry/svelte/blocks", name))
+
 describe("the Svelte docs", () => {
   it("read the props from the source", () => {
     expect(propsOf("components/DataTableSearchFilter.svelte")).toEqual(
@@ -245,10 +249,7 @@ describe("the Svelte docs", () => {
     const { items } = JSON.parse(
       read(resolve(root, "public/r-svelte/registry.json")),
     ) as { items: { name: string }[] }
-    const page = read(resolve(docs, "components.mdx"))
-    // The blocks have a page each.
-    const isBlock = (name: string) =>
-      existsSync(resolve(root, "src/registry/svelte/blocks", name))
+    const page = read(resolve(docs, "getting-started/components.mdx"))
     expect(
       items.filter(({ name }) => !isBlock(name) && !named(page, name)),
     ).toEqual([])
@@ -279,24 +280,26 @@ describe("the Svelte docs", () => {
   })
 
   // Task 11 writes the page.
-  it.runIf(existsSync(resolve(docs, "manual-installation.mdx")))(
-    "name every package and shadcn-svelte piece a copy by hand needs",
-    () => {
-      const { items } = JSON.parse(
-        read(resolve(root, "public/r-svelte/registry.json")),
-      ) as {
-        items: { dependencies?: string[]; registryDependencies?: string[] }[]
-      }
-      const needed = items.flatMap(item => [
-        ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
-        ...(item.registryDependencies ?? []).filter(
-          name => !name.startsWith("http"),
-        ),
-      ])
-      const page = read(resolve(docs, "manual-installation.mdx"))
-      expect([...new Set(needed)].filter(name => !named(page, name))).toEqual(
-        [],
-      )
-    },
-  )
+  it.runIf(
+    existsSync(resolve(docs, "getting-started/manual-installation.mdx")),
+  )("name every package and shadcn-svelte piece a copy by hand needs", () => {
+    const { items } = JSON.parse(
+      read(resolve(root, "public/r-svelte/registry.json")),
+    ) as {
+      items: {
+        name: string
+        dependencies?: string[]
+        registryDependencies?: string[]
+      }[]
+    }
+    const pieces = items.filter(({ name }) => !isBlock(name))
+    const needed = pieces.flatMap(item => [
+      ...(item.dependencies ?? []).map(name => name.replace(/@\^.*$/, "")),
+      ...(item.registryDependencies ?? []).filter(
+        name => !name.startsWith("http"),
+      ),
+    ])
+    const page = read(resolve(docs, "getting-started/manual-installation.mdx"))
+    expect([...new Set(needed)].filter(name => !named(page, name))).toEqual([])
+  })
 })

@@ -493,7 +493,7 @@ html[data-base="ui-sdk"] [data-bases]:not([data-bases~="ui-sdk"]) {
 
 /* The header's links stay on one line beside the framework switch. */
 @media (min-width: 72rem) and (max-width: 85rem) {
-  header site-search button {
+  header site-search button[data-open-modal] {
     width: 13rem;
   }
 }
