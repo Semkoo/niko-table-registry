@@ -67,13 +67,22 @@ const MARKS = {
   "svelte/server": "svelte.dev/e/html_deprecated",
 }
 
+/**
+ * What browsers say by themselves: the page draws only the rows in view
+ * (Firefox); rows are measured a frame later, or the page took a few seconds to
+ * load (WebKit). The Vue pages have the same.
+ */
+const BROWSER_NOTICE =
+  /scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+
 /** Watches for errors and warnings, but for the browsers' own. */
 function watch(page) {
   const errors = []
-  page.on("pageerror", error => errors.push(error.message))
+  page.on("pageerror", error => {
+    if (!BROWSER_NOTICE.test(error.message)) errors.push(error.message)
+  })
   page.on("console", message => {
-    // WebKit's, for a page that takes a few seconds to load.
-    if (/was preloaded using link preload/.test(message.text())) return
+    if (BROWSER_NOTICE.test(message.text())) return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
@@ -135,6 +144,9 @@ async function visit(browser, url, path, viewport, script) {
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
     // This one loads its rows in the browser.
     if (path.includes("infinite-scroll")) await rowsOf(root).first().waitFor()
+    // The first of very many: how many are in view, only the browser knows.
+    else if (path.includes("virtualization"))
+      assert.ok(inHtml > 5 && inHtml < 60, `${inHtml} rows in the HTML`)
     else
       assert.equal(await rowsOf(root).count(), inHtml, "rows, and in the HTML")
     await root.scrollIntoViewIfNeeded()
