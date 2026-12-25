@@ -55,6 +55,8 @@ A table you make yourself needs two settings that `DataTableRoot` makes for you:
 <TableFacetedFilter {table} column={table.getColumn("role")!} multiple />
 ```
 
+A column with a date filter also needs `filterFn: "dateRange"`. In a root, its `meta.variant` sets that.
+
 Every piece that draws something takes `class`, so the lists below leave it out.
 
 ### TableSearchFilter
