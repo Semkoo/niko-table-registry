@@ -73,7 +73,7 @@ Holds the table. Everything else goes inside it.
 
 ### Leave the work to your server
 
-Tell the root what the server does, and fetch when the state changes:
+Tell the root what the server does ([every `config` option](/vue/api#table-config)), and fetch when the state changes:
 
 ```vue
 <script setup lang="ts">
@@ -105,7 +105,7 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 - **`DataTable`** is the scroll box and the `<table>`. Give it a `height` or `max-height` to scroll the rows.
 - **`DataTableHeader`** stays in view while the rows scroll. Turn that off with `:sticky="false"`.
 - **`DataTableBody`** draws the rows.
-- **`DataTableErrorBoundary`** goes around a table, and shows a message if something in it throws. Your own message goes in the `fallback` slot, which gets `error` and `reset`.
+- **`DataTableErrorBoundary`** goes around a table, and shows a message if something in it throws. Your own message goes in the `fallback` slot, which gets `error` and `reset`. Hide the button of the default one with `:show-reset-button="false"`, or word it with `reset-button-text`. `@error` gives you the error, to log it.
 
 `DataTableBody` has these events:
 
@@ -137,7 +137,11 @@ These go inside `DataTableBody`, and show only when it is their turn:
 </DataTableEmptyBody>
 ```
 
-`DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty.
+`DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty. Put buttons under the message in `DataTableEmptyActions`.
+
+All of these take `:col-span`, the number of columns to cover. Left out, it is every visible one. The skeleton also takes `cell-class` and `skeleton-class`.
+
+To show an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `:is-filtered` whether a filter is on.
 
 ## Column headers
 
@@ -160,7 +164,7 @@ const columns: DataTableColumns<User> = [
 ```
 
 - **`DataTableColumnTitle`** shows `title`, else `meta.label`, else the column's id in words.
-- **`DataTableColumnActions`** is one menu for several actions. Put the `*Options` pieces in it:
+- **`DataTableColumnActions`** is one menu for several actions. `label` names it, `align` places it, and its button shows as on while the column is sorted or filtered, or when you say so with `:is-active`. Put the `*Options` pieces in it:
 
 ```ts
 h(DataTableColumnActions, () => [
@@ -169,6 +173,15 @@ h(DataTableColumnActions, () => [
   h(DataTableColumnHideOptions),
 ])
 ```
+
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
+
+For a filter of your own in a header:
+
+- **`DataTableColumnFilterTrigger`** is the funnel button. It shows as on while the column is filtered.
+- **`DataTableColumnFilter`** holds plain content, such as an input, inside `DataTableColumnActions`.
+
+`DataTableColumnHeaderRoot` tells these pieces their `column`. `DataTableHeader` adds it for you.
 
 ### Sorting
 
@@ -278,16 +291,16 @@ An add-on that turns "under $100, in stock" into filters, with an AI model. See 
 </DataTableFilterPrompt>
 ```
 
-- **`models`** is a list, best one first. Make it once, in the script.
+- **`models`** is a list, best one first. The first that is ready runs, else the first that can be downloaded is offered. Make the list once, in the script: a new one starts over. See [the three kinds](/vue/api#filter-prompt-models).
 - **`v-model:filters`** is for filters you hold yourself. The prompt then changes those, and leaves the table to you. `@update:filters` alone tells you what it changed.
 
 These go inside it:
 
-- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and hides when no model works here.
+- **`TableFilterPromptInput`** is the text box. It takes a `placeholder`, and up to 300 characters. It is off until a model is ready, and hides when none works here.
 - **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. Its slot shows with it.
 - **`TableFilterPromptStatus`** says what changed, with an Undo button.
 
-`useFilterPromptContext()` from `lib/use-filter-prompt` gives the same state to a piece of your own.
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/vue/api#usefilterpromptcontext).
 
 ## DataTableClearFilter
 
@@ -297,6 +310,7 @@ Resets the search, the filters and the sort. Its text goes in the slot.
 
 - **Leave a part out** with `:enable-reset-column-filters="false"`, `:enable-reset-global-filter="false"` or `:enable-reset-sorting="false"`.
 - **`exclude-column-ids`** lists columns it never clears.
+- **Its look:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `:show-icon="false"`.
 
 ## DataTableSelectionBar
 
@@ -322,16 +336,16 @@ Downloads a CSV file with every row that passes the filters, on all pages, in so
 </DataTableExportButton>
 ```
 
-| Prop                | What it does                                                 |
-| ------------------- | ------------------------------------------------------------ |
-| `filename`          | The file's name, without `.csv` (`table`).                   |
-| `only-selected`     | Only the selected rows.                                      |
-| `exclude-columns`   | Ids of columns to leave out.                                 |
-| `use-header-labels` | Names the columns by their `meta.label`, not by their id.    |
-| `variant`, `size`   | As on a `Button`. `"outline"` and `"sm"`, if you leave them. |
-| `show-icon`         | On by default.                                               |
+| Prop                | What it does                                                              |
+| ------------------- | ------------------------------------------------------------------------- |
+| `filename`          | The file's name, without `.csv` (`table`).                                |
+| `only-selected`     | Only the selected rows. Off by default.                                   |
+| `exclude-columns`   | Ids of columns to leave out.                                              |
+| `use-header-labels` | Names the columns by their `meta.label`, not by their id. Off by default. |
+| `variant`, `size`   | As on a `Button`. `"outline"` and `"sm"`, if you leave them.              |
+| `show-icon`         | On by default.                                                            |
 
-**From your own code**, call `exportTableToCSV(table, options)` from `lib/export-csv`. It takes the first four, in camel case.
+To export from your own code, call [`exportTableToCSV`](/vue/api#exporttabletocsv).
 
 A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
 
@@ -341,29 +355,17 @@ A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in
 
 A panel beside the table, for filters or a row's details. See the [aside example](/vue/examples/aside-table).
 
-- **`DataTableAside`** holds whether it is open. It takes `v-model:open`, `default-open` and `side` (`"left"` or `"right"`), and draws nothing itself.
-- **`DataTableAsideTrigger`** opens and closes it. With `as-child`, the button inside it does that.
-- **`DataTableAsideContent`** is the panel. `width` is a Tailwind width (`w-1/2`), and `sticky` keeps it in view while the page scrolls.
+- **`DataTableAside`** goes around the others and draws nothing itself. These are its props:
+  - `v-model:open` says whether the panel is open. Bind it when a row click opens the panel, or when the button and the panel sit apart. Left out, the panel keeps this itself.
+  - `default-open` starts it open, when you do not bind `open`. Off by default.
+  - `side` is the side it slides in from: `"left"` or `"right"` (`"right"`). It does not move the panel: put the panel before or after the table.
+- **`DataTableAsideTrigger`** is a plain button that opens and closes it. With `as-child`, your own button inside it does that.
+- **`DataTableAsideContent`** is the panel. `width` takes Tailwind width classes (`w-1/2`), and `sticky` keeps it in view while the page scrolls (off by default). Give it an `aria-label`, so screen readers can name it.
 - **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
 - **`DataTableAsideClose`** closes it. Your own text goes in its slot. Turn the icon off with `:show-icon="false"`.
 
-`useDataTableAside()` from `lib/use-data-table-aside` gives a piece of your own `open`, `setOpen` and `side`.
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/vue/api#usedatatableaside).
 
-## useDataTable
+## In your own components
 
-Reach the table from your own component, anywhere inside `DataTableRoot`:
-
-```vue
-<script setup lang="ts">
-import { computed } from "vue"
-import { useDataTable } from "@/components/niko-table/lib/use-data-table"
-import type { User } from "./types"
-
-const { table } = useDataTable<User>()
-const count = computed(() => table.getFilteredRowModel().rows.length)
-</script>
-
-<template>{{ count }} users</template>
-```
-
-Read state with `table.atoms.sorting.get()`. In a template or a `computed`, it stays up to date.
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions and types](/vue/api#usedatatable).

@@ -79,10 +79,13 @@ The names and the nesting are the same. These parts are different:
 - **Other TanStack options** go in one `options` prop.
 - **Your own trigger button** goes in the `trigger` slot.
 - **The search box's `v-model` works both ways.** `debounce-ms` applies to it too.
+- **The export button's text** goes in its slot, in place of `label`.
+- **The filter prompt** leaves the table to you only when you bind `v-model:filters`. `@update:filters` alone just tells you.
 - **Counts in a header filter** ignore that filter's own picks, as in the toolbar. Picking one value does not hide the others.
 
 ## Next steps
 
 - [Install it](/vue/installation)
 - [See every component](/vue/components)
+- [Functions, column settings and types](/vue/api)
 - [Start from the simplest example](/vue/examples/simple-table)
