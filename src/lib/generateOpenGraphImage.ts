@@ -2,6 +2,7 @@ import satori, { type SatoriOptions } from "satori"
 import fs from "fs/promises"
 import path from "path"
 import sharp from "sharp"
+import { reactLogo, vueLogo } from "@/lib/framework-logos"
 import { ogTitleSize } from "@/lib/og-image"
 import { box, miniTable } from "@/lib/og-mini-table"
 import registry from "../../registry.json"
@@ -23,18 +24,49 @@ const satoriOptions = {
 
 const BASES = "Base UI · Radix · React Aria · UI SDK"
 
+/** A framework's logo, name and shadcn port. */
+const badge = (svg: string, name: string, port: string) =>
+  box(
+    {
+      alignItems: "center",
+      gap: 16,
+      padding: "14px 22px 14px 18px",
+      border: "2px solid #2e2e2e",
+      borderRadius: 16,
+      background: "#141414",
+    },
+    {
+      type: "img",
+      props: {
+        src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+        width: 48,
+        height: 44,
+      },
+    },
+    box(
+      { flexDirection: "column" },
+      box({ fontSize: 30, fontWeight: 600, lineHeight: 1.1 }, name),
+      box({ fontSize: 20, color: "#a1a1a1" }, port),
+    ),
+  )
+const react = badge(reactLogo, "React", "shadcn/ui")
+const vue = badge(vueLogo, "Vue", "shadcn-vue")
+
 /**
- * A 1200×630 share image: brand, headline and supported bases on the left,
+ * A 1200×630 share image: brand, headline and supported frameworks or bases on the left,
  * a drawn data table on the right. `section` labels a docs page's card.
+ * A page for one `framework` names what that one supports; others show both.
  */
 export async function generateOpenGraphImage({
   title,
   section,
   tagline,
+  framework,
 }: {
   title: string
   section?: string
   tagline?: string
+  framework?: "react" | "vue"
 }) {
   const svg = await satori(
     box(
@@ -87,7 +119,9 @@ export async function generateOpenGraphImage({
           ...(tagline
             ? [box({ fontSize: 28, color: "#d4d4d4" }, tagline)]
             : []),
-          box({ fontSize: 24, color: "#a1a1a1" }, BASES),
+          framework === "react"
+            ? box({ fontSize: 24, color: "#a1a1a1" }, BASES)
+            : box({ gap: 14 }, ...(framework === "vue" ? [vue] : [react, vue])),
         ),
         box(
           { gap: 14, fontSize: 24, color: "#a1a1a1" },

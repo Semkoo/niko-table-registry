@@ -70,6 +70,7 @@ export default defineConfig({
       components: {
         Head: "./src/components/overrides/head.astro",
         ContentPanel: "./src/components/overrides/content-panel.astro",
+        Hero: "./src/components/overrides/hero.astro",
         PageTitle: "./src/components/overrides/page-title.astro",
         SiteTitle: "./src/components/overrides/site-title.astro",
         Sidebar: "./src/components/overrides/sidebar.astro",
