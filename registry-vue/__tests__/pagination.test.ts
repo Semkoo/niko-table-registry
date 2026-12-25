@@ -94,6 +94,17 @@ describe("DataTablePagination", () => {
     expect(getByText("11-12 of 12 items")).toBeTruthy()
   })
 
+  it("does not name a page past the last one when nothing is found", async () => {
+    const data = shallowRef(people(25))
+    const { getByRole, getByText } = mountPaged("", () => ({ data }))
+    captured.table.setPageIndex(1)
+    data.value = []
+    await tick()
+    const box = getByRole("spinbutton") as HTMLInputElement
+    expect(box.value).toBe("1")
+    expect(getByText("of 1 pages")).toBeTruthy()
+  })
+
   it("asks a parent that holds the page once, not in a loop", async () => {
     const onPage = vi.fn()
     mountPaged(

@@ -23,7 +23,7 @@ Add a slot to `DataTableRoot`, named after the column's id:
 ```vue
 <DataTableRoot :data="data" :columns="columns">
   <template #status-cell="{ row }">
-    <span class="text-success">{{ row.original.status }}</span>
+    <span class="font-medium">{{ row.original.status }}</span>
   </template>
   <!-- … -->
 </DataTableRoot>
@@ -33,8 +33,17 @@ Add a slot to `DataTableRoot`, named after the column's id:
 
 ## Loading and empty states
 
-- **Loading:** set `is-loading` on `DataTableRoot`, and `DataTableSkeleton` shows.
-- **Empty:** with no rows, `DataTableEmptyBody` shows.
+Put a piece for each in the body. It shows only when it is its turn:
+
+```vue
+<DataTableBody>
+  <DataTableSkeleton />
+  <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+</DataTableBody>
+```
+
+- **Loading:** `DataTableSkeleton` shows while `DataTableRoot` has `is-loading`.
+- **Empty:** `DataTableEmptyBody` shows when there are no rows.
 
 ## Next steps
 

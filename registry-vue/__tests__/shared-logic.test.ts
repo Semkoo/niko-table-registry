@@ -28,10 +28,17 @@ const SHARED = [
   "slider-range",
 ]
 
+/** The same for the grid, where the two trees use other folders. */
+const SHARED_GRID: [vue: string, react: string][] = [
+  ["types/grid-cell", "types/grid-cell"],
+  ["lib/grid-clipboard", "hooks/use-grid-clipboard"],
+  ["cells/cell-styles", "cells/cell-styles"],
+]
+
 const root = resolve(import.meta.dirname, "../..")
-const read = (tree: string, name: string) =>
+const read = (tree: string, name: string, folder = "lib") =>
   readFileSync(
-    resolve(root, `src/registry/${tree}/niko-table/lib/${name}.ts`),
+    resolve(root, `src/registry/${tree}/niko-table/${folder}/${name}.ts`),
     "utf8",
   )
 
@@ -61,6 +68,15 @@ describe("logic shared with the React trees", () => {
       codeOf(asVue(read("bases/base", name))),
     )
   })
+
+  it.each(SHARED_GRID)(
+    "grid/%s is the same code in both trees",
+    (vue, react) => {
+      expect(codeOf(read("vue", vue, "grid"))).toBe(
+        codeOf(read("bases/base", react, "grid")),
+      )
+    },
+  )
 
   // React's file has a hook too. The maths is the same.
   it("scaled-scroll has the same maths", () => {

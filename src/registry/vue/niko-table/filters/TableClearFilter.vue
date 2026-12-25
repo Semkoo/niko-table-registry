@@ -30,18 +30,25 @@ const props = withDefaults(
 
 useTableFeature()
 
+/** Whether the table left the sort or the filters it started with. */
+const differs = (now: unknown[] = [], start: unknown[] = []) =>
+  JSON.stringify(now) !== JSON.stringify(start)
+
 const hasAnythingToReset = computed(() => {
   const { columnFilters, globalFilter, sorting } = props.table.atoms
+  const start = props.table.initialState
   const search = globalFilter?.get()
   return (
     (props.enableResetColumnFilters &&
-      columnFilters
-        ?.get()
-        .some(filter => !props.excludeColumnIds.includes(filter.id))) ||
+      (props.excludeColumnIds.length > 0
+        ? columnFilters
+            ?.get()
+            .some(filter => !props.excludeColumnIds.includes(filter.id))
+        : differs(columnFilters?.get(), start.columnFilters))) ||
     // Spaces alone cannot be seen in the box, so they do not count.
     (props.enableResetGlobalFilter &&
       !!(typeof search === "string" ? search.trim() : search)) ||
-    (props.enableResetSorting && !!sorting?.get().length)
+    (props.enableResetSorting && differs(sorting?.get(), start.sorting))
   )
 })
 

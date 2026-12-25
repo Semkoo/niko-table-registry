@@ -33,6 +33,16 @@ export const vuePages: Record<string, string> = {
   "/examples/column-resize-table": "/vue/examples/column-resize-table",
   "/examples/aside-table": "/vue/examples/aside-table",
   "/examples/filter-prompt-table": "/vue/examples/filter-prompt-table",
+  "/examples/basic-grid": "/vue/examples/basic-grid",
+  "/examples/cell-types-grid": "/vue/examples/cell-types-grid",
+  "/examples/composed-grid": "/vue/examples/composed-grid",
+  "/examples/dynamic-columns-grid": "/vue/examples/dynamic-columns-grid",
+  "/examples/persistence-grid": "/vue/examples/persistence-grid",
+  "/examples/server-side-grid": "/vue/examples/server-side-grid",
+  "/examples/validation-grid": "/vue/examples/validation-grid",
+  "/data-grid/introduction": "/vue/data-grid/introduction",
+  "/data-grid/overview/components": "/vue/data-grid/components",
+  "/data-grid/api": "/vue/data-grid/api",
 }
 
 /** The blocks, by themselves: they are no docs pages, and not in the sidebar. */

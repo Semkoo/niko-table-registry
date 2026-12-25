@@ -333,4 +333,52 @@ export const BLOCKS = {
       page.getByRole("button", { name: /^Reordering .* is off/ }),
     ).toHaveCount(1)
   },
+
+  async "inventory-grid"(page) {
+    const rows = rowsOf(page)
+    const cell = (column, row = 0) =>
+      rows.nth(row).locator(`[data-cell-column=${column}]`)
+    const bar = text => page.getByText(text, { exact: true })
+    const save = button(page, "Save")
+
+    // Type over a cell, as in a spreadsheet; Enter goes on to the next row.
+    await cell("price").click()
+    await page.keyboard.type("0")
+    await page.keyboard.press("Enter")
+    await expect(bar("Fix 1 invalid cell to save")).toBeVisible()
+    await expect(save).toBeDisabled()
+    await cell("price").click()
+    await page.keyboard.type("12.5")
+    await page.keyboard.press("Enter")
+    await expect(cell("price")).toContainText("$12.50")
+    await expect(bar("1 unsaved change")).toBeVisible()
+    await save.click()
+    await says(page, "Saved 1 change")
+    await expect(bar("1 unsaved change")).toHaveCount(0)
+    expect(
+      await page.evaluate(
+        () => !!document.activeElement.closest("[role=grid]"),
+      ),
+      "focus stays in the grid after a save",
+    ).toBe(true)
+
+    // The checkbox, and the category from its list.
+    await cell("active").getByRole("checkbox").click()
+    await cell("category").dblclick()
+    await page.getByRole("option", { name: "Office" }).click()
+    await expect(cell("category")).toContainText("Office")
+    await expect(bar("1 unsaved change")).toBeVisible()
+    await button(page, "Undo").click()
+    await button(page, "Undo").click()
+    await expect(bar("1 unsaved change")).toHaveCount(0)
+
+    await pick(page, rows.first(), "Duplicate")
+    await expect(rows.nth(1)).toHaveAttribute("data-row-id", "NEW-001")
+    await pick(page, rows.nth(1), "Delete product")
+    await expect(bar("1 unsaved change")).toHaveCount(0)
+    await button(page, "Add product").click()
+    await expect(page.locator("tr[data-row-id=NEW-002]")).toBeVisible()
+    await button(page, "Discard").click()
+    await says(page, "Discarded unsaved changes")
+  },
 }

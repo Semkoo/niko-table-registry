@@ -15,9 +15,14 @@ export interface KeyboardShortcut {
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
-    target.matches("input, textarea, select, [contenteditable=true]"))
+    target.matches("input, textarea, select, [contenteditable=true]") ||
+    // In a menu a letter goes to the choice that starts with it.
+    target.closest("[role=menu]") !== null)
 
-/** Page-wide keys. Only the first match runs, and never while someone types. */
+/**
+ * Page-wide keys. Only the first match runs, and never while someone types or is
+ * in a menu.
+ */
 export function useKeyboardShortcuts(shortcuts: () => KeyboardShortcut[]) {
   useEventListener("keydown", event => {
     if (event.defaultPrevented || isTyping(event.target)) return

@@ -1,0 +1,74 @@
+---
+title: Server-Side Grid for Vue
+description: "An editable shadcn-vue grid on server data: rows load as you scroll, and edits go back as creates, updates and deletes. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Rows come from your server as people scroll, and only their changes go back. The Vue version is **experimental**.
+
+<VuePreview demo="grid-server-side-state" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid-changes badge card" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+The demo has a mock server with 400 employees in the browser. It keeps what you save until you reload the page.
+
+## Write two functions
+
+The grid needs nothing else from your server. They take and give plain JSON, so any database or API will do:
+
+```ts
+type Employee = { id: string; name: string; email: string; role: string }
+
+declare function fetchEmployees(
+  offset: number,
+  limit: number,
+): Promise<{ data: Employee[]; total: number }>
+
+declare function saveEmployees(changes: {
+  created: Employee[]
+  updated: Employee[]
+  deleted: string[]
+}): Promise<{ succeededIds: string[]; failedIds: string[] }>
+```
+
+- **Sort by a column that never changes,** such as `id`. Otherwise a page can repeat or skip rows.
+- **Check every row on the server.** What the grid checks is a help for people, not a guard.
+- **Check on the server that this person may change these rows.**
+
+## Load more near the end
+
+```vue
+<DataTableVirtualizedBody
+  :estimate-size="37"
+  fixed-row-height
+  @near-end="loadMore"
+/>
+```
+
+`@near-end` comes again after new rows, while people are still near the end. Skip it when a page is already loading, or when there are no more.
+
+## Keep edits when rows arrive
+
+People edit while the next page loads. So do not just replace the rows:
+
+1. Take the unsaved ids from `changes.dirtyRowIds`.
+2. Call `changes.reset(rows)` with what the server has now.
+3. Call `grid.updateRows()` and keep the edited version of the unsaved rows. Use `{ history: false }`: loading is no undo step.
+
+The demo's `showSaved()` does this. Copy it as it is.
+
+## Do not load and save at once
+
+A saved delete moves the rows after it up by one. A page that loads at that moment would skip a row. The demo waits: `loadMore` does nothing while a save runs, and runs right after.
+
+## Next steps
+
+- [Saving, step by step](/vue/examples/persistence-grid)
+- [Infinite scroll for a table](/vue/examples/infinite-scroll-virtualized-table)
+- [Everything `useDataGrid` gives you](/vue/data-grid/api#usedatagrid)

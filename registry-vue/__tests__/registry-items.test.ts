@@ -20,11 +20,11 @@ describe("the r-vue registry", () => {
             folder + resolve(entry.parentPath, entry.name).slice(dir.length),
         )
     const shipped = items.flatMap(item => item.files.map(file => file.path))
-    expect(shipped.toSorted()).toEqual(
+    expect(shipped.sort()).toEqual(
       [
         ...filesIn(tree, "components/niko-table"),
         ...filesIn(blocksTree, "components"),
-      ].toSorted(),
+      ].sort(),
     )
   })
 
@@ -81,7 +81,7 @@ describe("the r-vue registry", () => {
 
   it("lists what the files import, and nothing from React", () => {
     const pagination = byName.get("data-table-pagination")!
-    expect(pagination.registryDependencies.toSorted()).toEqual([
+    expect(pagination.registryDependencies.sort()).toEqual([
       "button",
       `${LIVE}data-table-core.json`,
       "input",

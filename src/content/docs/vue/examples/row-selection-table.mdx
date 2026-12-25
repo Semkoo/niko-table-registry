@@ -49,10 +49,31 @@ Ids come from each row's `id`. If yours is called something else, set `get-row-i
 
 ## Act on the selected rows
 
+```ts
+const rowSelection = ref({})
+const selected = shallowRef<Customer[]>([])
+
+function deleteSelected() {
+  const ids = new Set(selected.value.map(({ id }) => id))
+  data.value = data.value.filter(({ id }) => !ids.has(id))
+  // The ids stay selected until you clear them.
+  rowSelection.value = {}
+}
+```
+
+```vue
+<DataTableRoot
+  v-model:row-selection="rowSelection"
+  :data="data"
+  :columns="columns"
+  @row-selection="rows => (selected = rows)"
+>
+```
+
 Put your buttons in the selection bar. It shows only while a row is selected:
 
 ```vue
-<DataTableSelectionBar :selected-count="count" @clear="rowSelection = {}">
+<DataTableSelectionBar :selected-count="selected.length" @clear="rowSelection = {}">
   <DataTableExportButton filename="customers" only-selected>
     Export Selected
   </DataTableExportButton>

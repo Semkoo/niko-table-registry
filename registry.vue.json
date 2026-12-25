@@ -398,6 +398,67 @@
       ]
     },
     {
+      "name": "data-table-grid",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "files": [
+        "grid/cells/GridCellButton.vue",
+        "grid/cells/GridCellDisplay.vue",
+        "grid/cells/GridCheckboxCell.vue",
+        "grid/cells/GridComboboxCell.vue",
+        "grid/cells/GridComboboxEditor.vue",
+        "grid/cells/GridDateCell.vue",
+        "grid/cells/GridDateEditor.vue",
+        "grid/cells/GridMarchingAnts.vue",
+        "grid/cells/GridNumberCell.vue",
+        "grid/cells/GridSelectCell.vue",
+        "grid/cells/GridTextCell.vue",
+        "grid/cells/GridTextEditor.vue",
+        "grid/cells/cell-styles.ts",
+        "grid/cells/grid-option.ts",
+        "grid/components/DataGridAddColumnButton.vue",
+        "grid/components/DataGridAddRows.vue",
+        "grid/components/DataGridClearAll.vue",
+        "grid/components/DataGridClipboard.vue",
+        "grid/components/DataGridCrossHighlight.vue",
+        "grid/components/DataGridFillHandle.vue",
+        "grid/components/DataGridMove.vue",
+        "grid/components/DataGridPasteHint.vue",
+        "grid/components/DataGridRedo.vue",
+        "grid/components/DataGridRowReorder.vue",
+        "grid/components/DataGridShortcutsButton.vue",
+        "grid/components/DataGridStatusBar.vue",
+        "grid/components/DataGridToolbar.vue",
+        "grid/components/DataGridUndo.vue",
+        "grid/components/GridColumnMenuOptions.vue",
+        "grid/components/GridRowMenu.vue",
+        "grid/components/GridShortcutsList.vue",
+        "grid/config/grid-shortcuts.ts",
+        "grid/core/DataGrid.vue",
+        "grid/core/DataGridCell.vue",
+        "grid/core/DataGridColumns.vue",
+        "grid/core/GridColumnRename.vue",
+        "grid/lib/grid-clipboard.ts",
+        "grid/lib/use-data-grid-columns.ts",
+        "grid/lib/use-data-grid-context.ts",
+        "grid/lib/use-data-grid.ts",
+        "grid/lib/use-grid-cell.ts",
+        "grid/lib/use-grid-columns.ts",
+        "grid/lib/use-grid-drag.ts",
+        "grid/lib/use-grid-keyboard.ts",
+        "grid/lib/use-grid-navigation.ts",
+        "grid/lib/use-grid-scroll.ts",
+        "grid/lib/use-grid-selection.ts",
+        "grid/types/grid-cell.ts"
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "files": ["grid/lib/use-grid-changes.ts"]
+    },
+    {
       "name": "data-table-row-dnd",
       "title": "Data Table Row Drag and Drop",
       "description": "Put the rows in another order by mouse, touch or keyboard.",
@@ -574,6 +635,21 @@
         "blocks/backlog-table/backlog-columns.ts",
         "blocks/backlog-table/backlog-data.ts",
         "blocks/backlog-table/backlog-format.ts"
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "title": "Inventory Grid for Vue",
+      "description": "A stock sheet for shadcn-vue: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "files": [
+        "blocks/inventory-grid/InventoryGrid.vue",
+        "blocks/inventory-grid/InventorySummary.vue",
+        "blocks/inventory-grid/InventorySaveBar.vue",
+        "blocks/inventory-grid/ProductRowMenu.vue",
+        "blocks/inventory-grid/inventory-columns.ts",
+        "blocks/inventory-grid/save-products.ts",
+        "blocks/inventory-grid/inventory-data.ts",
+        "blocks/inventory-grid/inventory-format.ts"
       ]
     }
   ]

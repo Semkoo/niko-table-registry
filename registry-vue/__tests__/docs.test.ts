@@ -61,6 +61,11 @@ const INTERNAL: Record<string, string> = {
   DataTableExpandedRow: "DataTableBody",
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",
+  GridCellButton: "GridCellDisplay",
+  GridColumnRename: "DataGridColumns",
+  GridComboboxEditor: "GridComboboxCell, GridSelectCell",
+  GridDateEditor: "GridDateCell",
+  GridTextEditor: "GridTextCell, GridNumberCell",
   TableColumnOptionsLabel: "the `*Options` pieces",
   TableDateCalendar: "the date filters",
   TableFacetedFilterContent: "DataTableFacetedFilter",
@@ -224,16 +229,16 @@ describe("the Vue docs", () => {
   })
 
   it("cover the functions a user calls", () => {
-    const source = readdirSync(
-      resolve(docs, "../../../registry/vue/niko-table/lib"),
-    ).filter(file => file.startsWith("use-"))
-    const names = source.flatMap(file =>
-      [
-        ...readFileSync(
-          resolve(docs, "../../../registry/vue/niko-table/lib", file),
-          "utf8",
-        ).matchAll(/^export (?:async )?function (use\w+)/gm),
-      ].map(match => match[1]!),
+    const tree = resolve(docs, "../../../registry/vue/niko-table")
+    const names = ["lib", "grid/lib"].flatMap(folder =>
+      readdirSync(resolve(tree, folder))
+        .filter(file => file.startsWith("use-"))
+        .flatMap(file => [
+          ...readFileSync(resolve(tree, folder, file), "utf8").matchAll(
+            /^export (?:async )?function (use\w+)/gm,
+          ),
+        ])
+        .map(match => match[1]!),
     )
     expect(names.filter(name => about(name) === "")).toEqual([])
   })

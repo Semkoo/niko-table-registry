@@ -17,20 +17,13 @@ const NEVER: Record<string, string> = {
   "data-table-ui": "DataTable renders its own scroll box and table",
 }
 const NOT_YET = {
-  items: ["data-table-grid", "data-table-grid-changes", "inventory-grid"],
+  items: [],
   examples: [
     "advanced-nuqs-table",
-    "basic-grid",
-    "cell-types-grid",
-    "composed-grid",
     "drizzle-orm",
     "drizzle-orm-nuqs",
-    "dynamic-columns-grid",
-    "persistence-grid",
-    "server-side-grid",
     "server-side-nuqs-table",
     "server-side-table",
-    "validation-grid",
   ],
 }
 
@@ -39,7 +32,7 @@ it("has every install item React has", () => {
   const missing = itemsOf("registry.json").filter(
     name => !vue.has(name) && !(name in NEVER),
   )
-  expect(missing.toSorted()).toEqual(NOT_YET.items)
+  expect(missing.sort()).toEqual(NOT_YET.items)
 })
 
 it("has every example page React has", () => {
@@ -50,5 +43,5 @@ it("has every example page React has", () => {
       const page = vuePages[`/examples/${name}`]
       return !page || !existsSync(resolve(root, `src/content/docs${page}.mdx`))
     })
-  expect(missing.toSorted()).toEqual(NOT_YET.examples)
+  expect(missing.sort()).toEqual(NOT_YET.examples)
 })

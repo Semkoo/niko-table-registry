@@ -1293,6 +1293,241 @@
       ]
     },
     {
+      "name": "data-table-grid",
+      "type": "registry:block",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "calendar",
+        "checkbox",
+        "command",
+        "dialog",
+        "dropdown-menu",
+        "input",
+        "kbd",
+        "popover",
+        "separator",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/grid/cells/GridCellButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridCellDisplay.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridCheckboxCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridComboboxCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridComboboxEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridDateCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridDateEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridMarchingAnts.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridNumberCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridSelectCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridTextCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridTextEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/cell-styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/grid-option.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridAddColumnButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridAddRows.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridClearAll.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridClipboard.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridCrossHighlight.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridFillHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridMove.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridPasteHint.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridRedo.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridRowReorder.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridShortcutsButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridStatusBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridToolbar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridUndo.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridColumnMenuOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridShortcutsList.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/config/grid-shortcuts.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGrid.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGridCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGridColumns.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/GridColumnRename.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/grid-clipboard.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid-context.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-cell.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-drag.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-keyboard.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-navigation.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-selection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/types/grid-cell.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "type": "registry:block",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-grid.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/grid/lib/use-grid-changes.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-row-dnd",
       "type": "registry:block",
       "title": "Data Table Row Drag and Drop",
@@ -2085,6 +2320,76 @@
         },
         {
           "path": "components/backlog-table/backlog-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "type": "registry:block",
+      "title": "Inventory Grid for Vue",
+      "description": "A stock sheet for shadcn-vue: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "dependencies": [
+        "@lucide/vue"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-resize.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-grid-changes.json",
+        "https://niko-table.com/r-vue/data-table-grid.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/inventory-grid/InventoryGrid.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/InventorySummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/InventorySaveBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/ProductRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/save-products.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-format.ts",
           "type": "registry:component"
         }
       ]

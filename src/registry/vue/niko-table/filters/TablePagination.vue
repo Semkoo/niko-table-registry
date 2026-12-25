@@ -41,6 +41,10 @@ const totalRows = computed(
   () => props.totalCount ?? props.table.getFilteredRowModel().rows.length,
 )
 const totalPages = computed(() => props.table.getPageCount())
+/** Not past the last one, such as after a search that finds nothing. */
+const page = computed(() =>
+  Math.min(pageIndex.value + 1, Math.max(1, totalPages.value)),
+)
 const range = computed(() => {
   if (totalRows.value === 0) return "0 items"
   const first = pageIndex.value * pageSize.value + 1
@@ -205,11 +209,11 @@ function goNext() {
           type="number"
           min="1"
           :max="totalPages"
-          :model-value="typed ?? String(pageIndex + 1)"
+          :model-value="typed ?? String(page)"
           class="h-8 min-w-12 text-center"
           :style="{ width: `${Math.max(String(totalPages).length, 2) + 1}ch` }"
           :disabled="totalPages === 0 || isBusy"
-          :aria-label="`Page ${pageIndex + 1} of ${totalPages}`"
+          :aria-label="`Page ${page} of ${Math.max(1, totalPages)}`"
           @update:model-value="typed = String($event)"
           @blur="leavePageInput"
           @keydown.enter="($event.currentTarget as HTMLInputElement).blur()"

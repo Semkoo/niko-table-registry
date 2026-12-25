@@ -256,7 +256,8 @@ export function useRowVirtualizer(
     const isNear =
       !element ||
       !item ||
-      !metrics.extra ||
+      // A list that just got short can still have the shift of the long one.
+      (!metrics.extra && !shift.value) ||
       (item.start >= shift.value &&
         item.end - shift.value <= MAX_SCROLL_HEIGHT &&
         Math.abs(item.start - listTop) < getJumpThreshold(element.clientHeight))

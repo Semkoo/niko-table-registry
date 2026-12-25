@@ -1,0 +1,81 @@
+---
+title: Composed Grid for Vue
+description: "A full spreadsheet for Vue and shadcn-vue: fill, move, filters, changing columns, row menus and up to a million rows. Live example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Every piece of the grid at once. Use it to see what there is, then keep the pieces you need. The Vue version is **experimental**.
+
+<VuePreview demo="grid-all-features" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-grid @niko-table/data-table-clear-filter @niko-table/data-table-column-hide @niko-table/data-table-column-pin @niko-table/data-table-column-resize @niko-table/data-table-column-sort @niko-table/data-table-export-button @niko-table/data-table-faceted-filter @niko-table/data-table-filter-menu @niko-table/data-table-search-filter @niko-table/data-table-selection-bar @niko-table/data-table-sort-menu @niko-table/data-table-view-dnd-menu card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## What is in it
+
+| Part           | Pieces                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| The grid       | `useDataGrid`, `DataGrid`, `DataGridCell`                                                |
+| Cells          | Text, number, checkbox, date and select                                                  |
+| With the mouse | `DataGridFillHandle`, `DataGridMove`, `DataGridRowReorder`                               |
+| Copy and paste | `DataGridClipboard`, also from Excel and Google Sheets                                   |
+| To look at     | `DataGridCrossHighlight`, `DataGridStatusBar`                                            |
+| Columns        | `useGridColumns`, `DataGridColumns`, `DataGridAddColumnButton`, `GridColumnMenuOptions`  |
+| From the table | Search, filters, sort menu, view menu, CSV file, pinning, column widths and the row menu |
+
+## Mix table and grid pieces
+
+- **Pieces of the table** (search, filters, sort menu) go anywhere in `DataTableRoot`.
+- **Pieces of the grid** (undo, add rows, copy and paste) go in `DataGrid`.
+
+```vue
+<DataTableRoot :data="grid.rows" :columns="columns">
+  <DataTableSearchFilter />
+  <DataGrid :grid="grid">
+    <DataGridUndo />
+    <DataTable :max-height="520">…</DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+The grid finds rows by their id. Editing, copying and filling stay right while the table is sorted or filtered.
+
+## Row numbers that select
+
+`useDataGridContext()` gives your own cells the grid. This one selects its row:
+
+```vue title="RowNumber.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataGridContext } from "@/components/niko-table/grid/lib/use-data-grid-context"
+
+const props = defineProps<{ rowId: string }>()
+const { selectRow, displayIndexOf } = useDataGridContext()
+const number = computed(() => (displayIndexOf(props.rowId) ?? 0) + 1)
+</script>
+
+<template>
+  <button :aria-label="`Select row ${number}`" @click="selectRow(rowId)">
+    {{ number }}
+  </button>
+</template>
+```
+
+The demo's `GutterCell` adds a checkbox and a grip to drag the row.
+
+## Good to know
+
+- **Moving rows and sorting do not go together.** A drag moves the rows of your data, and the sort puts them back.
+- **`maxRows`** is 200 unless you set it. The demo sets a million.
+- **The rows keep their height,** so the body has `fixed-row-height`.
+
+## Next steps
+
+- [Start small instead](/vue/examples/basic-grid)
+- [Save the changes](/vue/examples/persistence-grid)
+- [Every prop of every piece](/vue/data-grid/components)

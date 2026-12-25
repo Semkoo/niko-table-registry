@@ -1,0 +1,100 @@
+---
+title: Basic Grid for Vue
+description: "The smallest editable grid for Vue and shadcn-vue: text cells, keyboard, copy and paste with Excel, fill and undo. Live example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+An editable table with the least code. Click a cell and type, or paste a block from a spreadsheet. The Vue version is **experimental**.
+
+<VuePreview demo="grid-basic" />
+
+<CollapsiblePreview>
+  <VuePreview demo="grid-basic-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid card collapsible" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+The `card` and `collapsible` pieces are only for the demo that shows the state.
+
+## Make a grid
+
+`useDataGrid()` holds the rows and what people do with them. Give `grid.rows` to the table, and `grid` to `DataGrid`:
+
+```vue
+<script setup lang="ts">
+const grid = useDataGrid<GridRow>({
+  columnIds: ["task", "status"],
+  createEmptyRow: id => ({ id }),
+  initialRows,
+})
+</script>
+
+<template>
+  <DataTableRoot :data="grid.rows" :columns="columns">
+    <DataGrid :grid="grid">
+      <DataTable :max-height="360">
+        <DataTableHeader />
+        <DataTableVirtualizedBody
+          :estimate-size="37"
+          fixed-row-height
+          :cell-class="() => 'p-0'"
+        />
+      </DataTable>
+    </DataGrid>
+  </DataTableRoot>
+</template>
+```
+
+## Make a cell
+
+Each cell is a slot of `DataTableRoot`. Put the kind of cell you want in a `DataGridCell`:
+
+```vue
+<template #task-cell="{ row }">
+  <DataGridCell :row="row.original" column-id="task">
+    <GridTextCell :resolve-cell="resolveCell" />
+  </DataGridCell>
+</template>
+```
+
+`resolveCell` turns typed or pasted text into a cell. A cell keeps the text, the value, and whether it is fine:
+
+```ts
+const resolveCell = (columnId: string, raw: string): CellState<string> => ({
+  raw,
+  value: raw || null,
+  status: raw ? "valid" : "empty",
+})
+```
+
+## Let columns read the text
+
+Give each column an `accessorFn` that returns the text of the cell. Sorting, search and the CSV file then work:
+
+```ts
+const columns: DataTableColumns<GridRow> = [
+  {
+    id: "task",
+    accessorFn: row => (row.task as CellState<string> | undefined)?.raw ?? "",
+    header: "Task",
+  },
+]
+```
+
+## Add only what you need
+
+Copy and paste, the fill handle, the toolbar and the row menu are pieces inside `DataGrid`. Leave one out, and it adds nothing to your page. The keyboard, selection, editing and undo are always there.
+
+## Next steps
+
+- [All pieces in one grid](/vue/examples/composed-grid)
+- [Numbers, dates, lists and your own cells](/vue/examples/cell-types-grid)
+- [Save the changes](/vue/examples/persistence-grid)
+- [Every prop of every piece](/vue/data-grid/components)

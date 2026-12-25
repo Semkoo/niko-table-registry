@@ -49,31 +49,42 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-column-sizing-persistence` | Remembers column widths in the browser.                               |
 | `data-table-filter-prompt`             | Filters from plain language, by an AI model. An add-on.               |
 | `data-table-filter-prompt-web-llm`     | A model for it that people can download.                              |
+| `data-table-grid`                      | [Niko Grid](/vue/data-grid/introduction): edit like a spreadsheet.    |
+| `data-table-grid-changes`              | Finds the rows of a grid to save.                                     |
 
-Three more come along by themselves: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
+Three more are installed automatically: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
 
 [Blocks](/vue/blocks) install the same way: `@niko-table/customers-table` adds a full screen, and every item it needs.
 
 Props below are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
 
+**Where the files are.** Import each piece from its own file, such as `@/components/niko-table/core/DataTable.vue`:
+
+- `core/` has `DataTable`, `DataTableRoot`, `DataTableHeader`, `DataTableBody`, `DataTableVirtualizedBody`, `DataTableSkeleton`, `DataTableLoading`, `DataTableLoadingMore`, `DataTableEmptyBody` and `DataTableErrorBoundary`.
+- `components/` has every other `DataTable*` piece, and the `RowMenu*` pieces.
+- `filters/` has the `Table*` pieces.
+- `grid/` has [Niko Grid](/vue/data-grid/components).
+
 ## DataTableRoot
 
 Holds the table. Everything else goes inside it.
 
-| Prop                   | Type                          | What it does                                                                |
-| ---------------------- | ----------------------------- | --------------------------------------------------------------------------- |
-| `data`                 | `TData[]`                     | The rows. See [Change your data](/vue#change-your-data).                    |
-| `columns`              | `DataTableColumns<TData>`     | TanStack column definitions.                                                |
-| `is-loading`           | `boolean`                     | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.           |
-| `get-row-id`           | `(row) => string`             | A row's id. Defaults to the row's `id`, else its place.                     |
-| `get-sub-rows`         | `(row) => TData[]`            | The rows inside a row. Makes a [tree](/vue/examples/tree-table).            |
-| `get-row-can-expand`   | `(row) => boolean`            | Which rows can open. Left out, every row with something to show.            |
-| `enable-row-selection` | `boolean \| (row) => boolean` | `false` turns selection off. A function decides per row.                    |
-| `initial-state`        | `DataTableInitialState`       | Where sorting, filters, pages and so on start.                              |
-| `config`               | `DataTableConfig`             | Turn features on or off, or leave sorting, filters or pages to your server. |
-| `global-filter-fn`     | `DataTableFilterFn`           | Your own search function.                                                   |
-| `options`              | `TableOptions`                | Any other TanStack Table option.                                            |
-| `table`                | `DataTableInstance`           | A table you made yourself, in place of `data` and `columns`.                |
+| Prop                   | Type                                               | What it does                                                                |
+| ---------------------- | -------------------------------------------------- | --------------------------------------------------------------------------- |
+| `data`                 | `TData[]`                                          | The rows. See [Change your data](/vue#change-your-data).                    |
+| `columns`              | `DataTableColumns<TData>`                          | TanStack column definitions.                                                |
+| `is-loading`           | `boolean`                                          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.           |
+| `get-row-id`           | `(row: TData) => string`                           | A row's id. Defaults to the row's `id`, else its place.                     |
+| `get-sub-rows`         | `(row: TData) => TData[]`                          | The rows inside a row. Makes a [tree](/vue/examples/tree-table).            |
+| `get-row-can-expand`   | `(row: DataTableRow<TData>) => boolean`            | Which rows can open. Left out, every row with something to show.            |
+| `enable-row-selection` | `boolean \| (row: DataTableRow<TData>) => boolean` | `false` turns selection off. A function decides per row.                    |
+| `initial-state`        | `DataTableInitialState`                            | Where sorting, filters, pages and so on start.                              |
+| `config`               | `DataTableConfig`                                  | Turn features on or off, or leave sorting, filters or pages to your server. |
+| `global-filter-fn`     | `DataTableFilterFn`                                | Your own search function.                                                   |
+| `options`              | `TableOptions`                                     | Any other TanStack Table option.                                            |
+| `table`                | `DataTableInstance`                                | A table you made yourself, in place of `data` and `columns`.                |
+
+In `get-row-can-expand` and `enable-row-selection`, `row` is TanStack's row: your data is `row.original`.
 
 **State.** Each part can be a `v-model`. Leave it out, and the table keeps it.
 
@@ -95,6 +106,17 @@ Holds the table. Everything else goes inside it.
 >
 ```
 
+Type them with TanStack's own types:
+
+```ts
+import type { RowSelectionState, SortingState } from "@tanstack/vue-table"
+
+const sorting = ref<SortingState>([{ id: "name", desc: false }])
+const rowSelection = ref<RowSelectionState>({})
+```
+
+The others are `PaginationState`, `ColumnFiltersState`, `ColumnVisibilityState`, `ColumnOrderState`, `ColumnPinningState`, `ColumnSizingState`, `ExpandedState` and `GroupingState`.
+
 The last four hold:
 
 - **`columnPinning`**: the ids on each side, `{ start: ["id"], end: ["actions"] }`.
@@ -108,7 +130,7 @@ The last four hold:
 
 ### Leave the work to your server
 
-Tell the root what the server does ([every `config` option](/vue/api#table-config)), and fetch when the state changes:
+Tell the root what the server does ([every `config` option](/vue/api#table-config)), and fetch when the state changes. `useFetch` here is Nuxt's:
 
 ```vue
 <script setup lang="ts">
@@ -135,12 +157,45 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 
 `manualSorting` and `manualFiltering` work the same way.
 
+Without Nuxt, load the rows in a `watch`:
+
+```ts
+const pagination = ref({ pageIndex: 0, pageSize: 10 })
+const page = ref<{ rows: User[]; total: number; pageCount: number }>()
+const isLoading = ref(false)
+const failed = ref(false)
+
+async function load() {
+  // Stops this request when a newer one starts.
+  const request = new AbortController()
+  onWatcherCleanup(() => request.abort())
+  const { pageIndex, pageSize } = pagination.value
+  isLoading.value = true
+  failed.value = false
+  try {
+    const response = await fetch(
+      `/api/users?pageIndex=${pageIndex}&pageSize=${pageSize}`,
+      { signal: request.signal },
+    )
+    if (!response.ok) throw new Error(response.statusText)
+    page.value = await response.json()
+  } catch {
+    if (request.signal.aborted) return
+    failed.value = true
+  }
+  isLoading.value = false
+}
+watch(pagination, load, { immediate: true })
+```
+
+To say that it failed, see [loading and empty states](#loading-and-empty-states).
+
 ## Table
 
 - **`DataTable`** is the scroll box and the `<table>`. Give it a `height` or `max-height` to scroll the rows.
 - **`DataTableHeader`** stays in view while the rows scroll. Turn that off with `:sticky="false"`.
 - **`DataTableBody`** draws the rows.
-- **`DataTableErrorBoundary`** goes around a table, and shows a message if something in it throws. Your own message goes in the `fallback` slot, which gets `error` and `reset`. Hide the button of the default one with `:show-reset-button="false"`, or word it with `reset-button-text`. `@error` gives you the error, to log it.
+- **`DataTableErrorBoundary`** goes around a table, and shows a message if something in it throws. Your own message goes in the `fallback` slot, which gets `error` and `reset`. Hide the button of the default one with `:show-reset-button="false"`, or word it with `reset-button-text`. `@error` gives you the error, to log it. It does not see a request that failed.
 
 `DataTableBody` has these events:
 
@@ -150,6 +205,10 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 | `@scroll`          | The rows scroll.                                                                     |
 | `@scrolled-top`    | The top is reached.                                                                  |
 | `@scrolled-bottom` | The bottom is near. `scroll-threshold` says how near, in pixels (50).                |
+
+`row-class` and `cell-class` give a row or a cell a class: `(row) => string` and `(row, columnId) => string`.
+
+The bodies cannot know your row type, so write it in the function: `@row-click="(user: User) => open(user)"`. The same goes for `row-class`, `cell-class` and `enabled-for`.
 
 ### Long tables
 
@@ -235,7 +294,7 @@ Write the actions once, as one component made of these pieces. The same componen
 
 `RowMenuItem`, `RowMenuSeparator`, `RowMenuGroup`, `RowMenuLabel`, `RowMenuSub`, `RowMenuSubTrigger` and `RowMenuSubContent`. They take what shadcn-vue's menu pieces take: `@select`, `variant`, `disabled`, `inset`.
 
-- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `:enabled-for="order => !order.isLocked"` leaves the other rows without one.
+- **`DataTableRowContextMenuSlot`**, inside `DataTableBody`, opens the menu on right-click, or by holding a finger on a row. `:enabled-for="(order: Order) => !order.isLocked"` leaves the other rows without one.
 - **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.
 - **`DataTableRowContextMenu`** is for one record outside a table, such as a card. Give it the `row`, and nest shadcn-vue's own `ContextMenuTrigger` and `ContextMenuContent`.
 
@@ -263,6 +322,24 @@ These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only whe
 ```
 
 `DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty. Put buttons under the message in `DataTableEmptyActions`.
+
+**When a request fails,** say so in the same place:
+
+```vue
+<DataTableEmptyBody>
+  <DataTableEmptyMessage v-if="failed">
+    <DataTableEmptyTitle>Could not load the users</DataTableEmptyTitle>
+    <DataTableEmptyActions>
+      <Button @click="tryAgain">Try again</Button>
+    </DataTableEmptyActions>
+  </DataTableEmptyMessage>
+  <DataTableEmptyMessage v-else>
+    <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
+  </DataTableEmptyMessage>
+</DataTableEmptyBody>
+```
+
+It shows when there are no rows, so empty `data` when a request fails.
 
 All of these take `:col-span`, the number of columns to cover. Left out, it is every visible one. The skeleton also takes `cell-class` and `skeleton-class`.
 
@@ -381,15 +458,20 @@ See the [resizing example](/vue/examples/column-resize-table).
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-pagination" />
 
-| Prop                                         | What it does                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `page-size-options`                          | The sizes to pick from.                                                                                                         |
-| `default-page-size`                          | Switches to this size once the page has loaded. To start with it, also on the server, set `config.initialPageSize` on the root. |
-| `total-count`                                | All rows on your server.                                                                                                        |
-| `is-fetching`                                | A page is on its way: the buttons wait.                                                                                         |
-| `disable-next-page`, `disable-previous-page` | Turn a button off yourself.                                                                                                     |
+| Prop                                         | What it does                                                                                                                                                                                                                  |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page-size-options`                          | The sizes to pick from. `[10, 25, 50, 100]` by default.                                                                                                                                                                       |
+| `default-page-size`                          | Switches to this size once the page has loaded. To start with it, also on the server, set `config.initialPageSize` on the root. Use one of `page-size-options`: with any other size, the table switches to the first of them. |
+| `total-count`                                | All rows on your server.                                                                                                                                                                                                      |
+| `is-fetching`                                | A page is on its way: the buttons wait.                                                                                                                                                                                       |
+| `disable-next-page`, `disable-previous-page` | Turn a button off yourself.                                                                                                                                                                                                   |
+| `is-loading`                                 | Shows a skeleton. Left out, it follows the root's `is-loading`.                                                                                                                                                               |
 
-Events: `@page-change`, `@page-size-change`, `@next-page`, `@previous-page` and `@pagination-ready`.
+Events:
+
+- `@page-change`, `@next-page` and `@previous-page` give the new page, counted from 0.
+- `@page-size-change` gives the new size and the new page.
+- `@pagination-ready` comes once, when the starting size is set.
 
 `@page-change` is for a page number typed in the box only. To follow every move, use `v-model:pagination` on the root.
 
@@ -466,8 +548,8 @@ All three take:
 **Column settings.** Put these in the column's `meta`, and every filter follows them:
 
 - `options` with `label`, `value` and an optional `icon`.
-- `mergeStrategy`: `"preserve"` shows your options as they are, `"augment"` adds counts to them, `"replace"` takes the values from the rows.
-- `formatOptionLabel` words a value from the rows.
+- `mergeStrategy` says what to do with those `options`. `"preserve"`, the default, shows them without counts. `"augment"` adds counts. `"replace"` takes the values from the rows. With one pick, the first two leave out options that no row has.
+- `formatOptionLabel` gives the label for a value from the rows.
 
 ## TableDndList
 
@@ -636,11 +718,11 @@ A column's own `meta` wins over these.
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-clear-filter" />
 
-Resets the search, the filters and the sort. Its text goes in the slot.
+Clears the search, and puts the filters and the sort back to `initial-state`. It shows only when there is something to reset. Its text goes in the slot.
 
 - **Leave a part out** with `:enable-reset-column-filters="false"`, `:enable-reset-global-filter="false"` or `:enable-reset-sorting="false"`.
 - **`exclude-column-ids`** lists columns it never clears.
-- **Its look:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `:show-icon="false"`.
+- **Its style:** `variant` (`default`, `outline` or `ghost`), `size` (`default`, `sm` or `lg`), and `:show-icon="false"`.
 
 ## DataTableSelectionBar
 

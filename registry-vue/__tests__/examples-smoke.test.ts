@@ -34,6 +34,19 @@ const FIRST_ROW: Record<string, string> = {
   "advanced-inline": "iPhone 15 Pro",
   aside: "John Doe",
   "filter-prompt": "iPhone 15 Pro",
+  "grid-basic": "Draft proposal",
+  "grid-basic-state": "Draft proposal",
+  "grid-cell-types": "Design review",
+  "grid-cell-types-state": "Design review",
+  "grid-portaled-cell": "Backlog",
+  "grid-dynamic-columns": "Clipboard",
+  "grid-dynamic-columns-state": "Clipboard",
+  "grid-save": "Bailey Chen",
+  "grid-save-state": "Bailey Chen",
+  "grid-validation": "2026-07-20",
+  "grid-validation-state": "2026-07-20",
+  "grid-server-side-state": "Bailey Chen",
+  "grid-all-features": "Bailey",
 }
 
 beforeEach(() => void vi.useFakeTimers())
