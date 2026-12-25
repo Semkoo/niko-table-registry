@@ -58,7 +58,9 @@ describe("the right-click menu", () => {
     await waitFor(() => expect(menu()?.textContent).toContain("Edit Person 02"))
   })
 
-  it("goes to another row that is right-clicked", async () => {
+  // Browsers send no second `contextmenu` through an open menu: there the click
+  // only closes it. This proves what the slot does when one arrives.
+  it("moves its one menu to the row of the next contextmenu event", async () => {
     const { container } = render(RowMenus)
     await rightClick(rowOf(container, "p0"))
     await rightClick(rowOf(container, "p2"))

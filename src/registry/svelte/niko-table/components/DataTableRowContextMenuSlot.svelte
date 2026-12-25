@@ -8,7 +8,7 @@
    *
    * @example
    * <DataTableBody>
-   *   <DataTableRowContextMenuSlot enabledFor={order => !order.isLocked}>
+   *   <DataTableRowContextMenuSlot enabledFor={(order: Order) => !order.isLocked}>
    *     {@render rowMenu()}
    *   </DataTableRowContextMenuSlot>
    * </DataTableBody>

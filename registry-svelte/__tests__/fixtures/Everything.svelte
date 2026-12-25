@@ -1,5 +1,6 @@
 <script lang="ts">
   /** The shared parts of a table, all at once. */
+  import DataTableGroupedRows from "#lib/components/niko-table/components/DataTableGroupedRows.svelte"
   import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
@@ -22,7 +23,7 @@
   {isLoading}
   initialState={{ columnPinning: { start: ["name"], end: [] } }}
 >
-  {#snippet expandedRow({ row })}{row.id}{/snippet}
+  {#snippet expandedRow({ row })}Details of {row.id}{/snippet}
   <Capture />
   <RootApi />
   <Marker needs={{ enableColumnResizing: true }} />
@@ -31,6 +32,7 @@
     <DataTableBody onRowClick={() => {}}>
       <DataTableEmptyBody>Nothing yet</DataTableEmptyBody>
       <DataTableSkeleton />
+      <DataTableGroupedRows />
       <DataTableRowContextMenuSlot><PersonMenu /></DataTableRowContextMenuSlot>
     </DataTableBody>
   </DataTable>
