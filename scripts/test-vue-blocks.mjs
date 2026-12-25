@@ -291,4 +291,46 @@ export const BLOCKS = {
     await button(page, "Reset").click()
     await expect(loaded("100 of 20,000")).toBeVisible()
   },
+
+  async "backlog-table"(page) {
+    const rows = rowsOf(page)
+    const order = () =>
+      rows.evaluateAll(all => all.map(row => row.dataset.rowId))
+    const handles = button(page, "Drag to reorder")
+    const [first, second, ...rest] = await order()
+
+    // One place down with the keyboard, and back up with the mouse.
+    await handles.first().focus()
+    await page.keyboard.press("Space")
+    await page.locator("[data-dnd-dragging]").first().waitFor()
+    await page.keyboard.press("ArrowDown")
+    await page.waitForTimeout(300)
+    await page.keyboard.press("Space")
+    await says(page, `${first} moved to position 2`)
+    await expect.poll(order).toEqual([second, first, ...rest])
+
+    const [from, to] = [
+      await handles.nth(1).boundingBox(),
+      await handles.first().boundingBox(),
+    ]
+    await page.mouse.move(from.x + 10, from.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(from.x + 10, from.y - 5, { steps: 5 })
+    await page.mouse.move(to.x + 10, to.y + 4, { steps: 10 })
+    await page.waitForTimeout(200)
+    await page.mouse.up()
+    await says(page, `${first} moved to position 1`)
+    await expect.poll(order).toEqual([first, second, ...rest])
+
+    await pick(page, rows.first(), "Status", "In review")
+    await says(page, `${first} is now in review`)
+    await pick(page, rows.first(), "Move to bottom")
+    await says(page, `${first} moved to position 18`)
+
+    await page.getByPlaceholder("Search issues").fill("cart")
+    await expect(handles).toHaveCount(0)
+    await expect(
+      page.getByRole("button", { name: /^Reordering .* is off/ }),
+    ).toHaveCount(1)
+  },
 }

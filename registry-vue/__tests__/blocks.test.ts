@@ -525,3 +525,67 @@ describe("transactions-table", () => {
     await loaded("100 of 20,000")
   })
 })
+
+describe("backlog-table", () => {
+  const keys = () => rows().map(row => row.dataset.rowId!)
+  /** Where the line is: the points of the rows above it fill the sprint. */
+  function expectLine() {
+    let points = 0
+    const first = rows().findIndex(row => {
+      points += parseInt(
+        row.querySelector("[data-col-id=estimate]")!.textContent!,
+      )
+      return points > 40
+    })
+    expect(first).toBeGreaterThan(0)
+    expect(
+      rows().flatMap((row, i) =>
+        row.textContent!.includes("Below the line") ? i : [],
+      ),
+    ).toEqual([first])
+  }
+
+  it("moves issues, and the line with them", async () => {
+    await mount("backlog-table")
+    const before = keys()
+    expect(before).toHaveLength(18)
+    expectLine()
+
+    await pick(rows().at(-1)!, "Move to top")
+    expect(keys()).toEqual([before.at(-1), ...before.slice(0, -1)])
+    expect(
+      screen.getByText(`${before.at(-1)} moved to position 1`),
+    ).toBeTruthy()
+    expectLine()
+
+    await pick(rows()[0]!, "Move to bottom")
+    expect(keys()).toEqual(before)
+    await pick(rows()[0]!, "Remove from sprint")
+    expect(keys()).toEqual(before.slice(1))
+  })
+
+  it("has no move to where an issue already is", async () => {
+    await mount("backlog-table")
+    const isOff = async (name: string) =>
+      (await screen.findByRole("menuitem", { name })).hasAttribute(
+        "data-disabled",
+      )
+    await fireEvent.contextMenu(rows()[0]!)
+    expect(await isOff("Move to top")).toBe(true)
+    expect(await isOff("Move to bottom")).toBe(false)
+  })
+
+  it("cannot be dragged while a search hides rows", async () => {
+    await mount("backlog-table")
+    const handles = (name: RegExp) => screen.queryAllByRole("button", { name })
+    expect(handles(/drag to reorder/i)).toHaveLength(18)
+    await search("cart")
+    expect(rows()).toHaveLength(1)
+    expect(handles(/drag to reorder/i)).toHaveLength(0)
+    expect(handles(/reordering .* is off/i)).toHaveLength(1)
+    // The row stays a row: dnd-kit does not make it the handle.
+    expect(rows()[0]!.getAttribute("role")).toBeNull()
+    await search("")
+    expect(handles(/drag to reorder/i)).toHaveLength(18)
+  })
+})

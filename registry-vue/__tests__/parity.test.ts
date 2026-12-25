@@ -17,12 +17,7 @@ const NEVER: Record<string, string> = {
   "data-table-ui": "DataTable renders its own scroll box and table",
 }
 const NOT_YET = {
-  items: [
-    "backlog-table",
-    "data-table-grid",
-    "data-table-grid-changes",
-    "inventory-grid",
-  ],
+  items: ["data-table-grid", "data-table-grid-changes", "inventory-grid"],
   examples: [
     "advanced-nuqs-table",
     "basic-grid",

@@ -561,6 +561,20 @@
         "blocks/transactions-table/transactions-data.ts",
         "blocks/transactions-table/transactions-format.ts"
       ]
+    },
+    {
+      "name": "backlog-table",
+      "title": "Backlog Table for Vue",
+      "description": "A sprint backlog for shadcn-vue: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "files": [
+        "blocks/backlog-table/BacklogTable.vue",
+        "blocks/backlog-table/BacklogHeader.vue",
+        "blocks/backlog-table/IssueDragHandle.vue",
+        "blocks/backlog-table/IssueRowMenu.vue",
+        "blocks/backlog-table/backlog-columns.ts",
+        "blocks/backlog-table/backlog-data.ts",
+        "blocks/backlog-table/backlog-format.ts"
+      ]
     }
   ]
 }

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 /** A `DataTableBodyRow` to drag by the `DataTableRowDragHandle` in it. */
-import { provide, shallowRef, watch, type ComponentPublicInstance } from "vue"
+import {
+  onBeforeMount,
+  provide,
+  shallowRef,
+  watch,
+  type ComponentPublicInstance,
+} from "vue"
 import { SortableKeyboardPlugin } from "@dnd-kit/dom/sortable"
 import { useSortable } from "@dnd-kit/vue/sortable"
 import { pastTheMiddle } from "../lib/dnd-collision"
@@ -14,17 +20,25 @@ const { scrollContainer } = useDataTable()
 
 const row = shallowRef<ComponentPublicInstance | null>(null)
 const handle = shallowRef<HTMLElement | null>(null)
+/**
+ * Stands in while the row has no handle, on no page. With none at all, dnd-kit
+ * makes a button of the whole row.
+ */
+let noHandle: HTMLElement | null = null
+onBeforeMount(() => {
+  handle.value = noHandle = document.createElement("span")
+})
 provide(dndHandleKey, el => {
   handle.value = ((el as ComponentPublicInstance | null)?.$el ??
-    el) as HTMLElement | null
+    el ??
+    noHandle) as HTMLElement | null
 })
 const { isDragSource } = useSortable({
   id: () => props.row.id,
   index: () => props.displayIndex,
   element: row,
   handle,
-  // Without a handle, all of the row would be one.
-  disabled: () => ({ draggable: !handle.value, droppable: false }),
+  disabled: () => ({ draggable: handle.value === noHandle, droppable: false }),
   // A getter: dnd-kit calls any function it is given here.
   collisionDetector: () => pastTheMiddle("y"),
   // Not the one that moves the elements by itself: the body draws the new order.
