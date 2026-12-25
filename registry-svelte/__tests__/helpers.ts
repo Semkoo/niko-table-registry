@@ -1,3 +1,4 @@
+import { expect } from "vitest"
 import type {
   DataTableColumns,
   DataTableInstance,
@@ -36,3 +37,19 @@ export const cellsOf = (container: Element, id: string) =>
 
 export const headsOf = (container: Element) =>
   [...container.querySelectorAll("th")].map(th => th.textContent?.trim())
+
+/** The search box says which list it drives, and every id it names is there. */
+export function expectNamedList(input: HTMLElement, name: string) {
+  expect(input.getAttribute("role")).toBe("combobox")
+  expect(input.getAttribute("aria-expanded")).toBe("true")
+  const list = document.getElementById(input.getAttribute("aria-controls")!)
+  expect(list?.getAttribute("role")).toBe("listbox")
+  expect(list!.getAttribute("aria-label")).toBeTruthy()
+  // Its name: Bits UI points at a label of its own.
+  const label = document.getElementById(input.getAttribute("aria-labelledby")!)
+  expect(label?.textContent?.trim()).toBe(name)
+  for (const el of list!.querySelectorAll("[aria-labelledby]"))
+    expect(
+      document.getElementById(el.getAttribute("aria-labelledby")!),
+    ).not.toBeNull()
+}

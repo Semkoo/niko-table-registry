@@ -25,14 +25,19 @@
         "core/DataTableLoading.svelte",
         "core/DataTableLoadingMore.svelte",
         "core/DataTableSkeleton.svelte",
+        "filters/TableColumnFilterTrigger.svelte",
         "filters/TableColumnOptionsLabel.svelte",
+        "filters/TableFilterButton.svelte",
+        "lib/build-faceted-options.ts",
         "lib/column-title.ts",
         "lib/constants.ts",
         "lib/create-scroll-handler.ts",
         "lib/data-table-features.ts",
         "lib/data-table.ts",
         "lib/filter-functions.ts",
+        "lib/filter-rows.ts",
         "lib/format.ts",
+        "lib/matches-search.ts",
         "lib/row-click.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
@@ -42,6 +47,7 @@
         "lib/use-column-layout.svelte.ts",
         "lib/use-data-table.svelte.ts",
         "lib/use-empty-state.svelte.ts",
+        "lib/use-table-column.svelte.ts",
         "lib/use-table-feature.svelte.ts",
         "types.ts"
       ]
@@ -84,6 +90,45 @@
         "components/DataTableSortHint.svelte",
         "filters/TableColumnSortMenu.svelte",
         "filters/TableColumnSortOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "files": [
+        "components/DataTableSearchFilter.svelte",
+        "filters/TableSearchFilter.svelte"
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "files": [
+        "components/DataTableViewMenu.svelte",
+        "filters/TableViewMenu.svelte",
+        "filters/TableViewMenuItem.svelte"
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "files": [
+        "components/DataTableClearFilter.svelte",
+        "filters/TableClearFilter.svelte"
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "files": [
+        "components/DataTableColumnHideMenu.svelte",
+        "components/DataTableColumnHideOptions.svelte",
+        "filters/TableColumnHideMenu.svelte",
+        "filters/TableColumnHideOptions.svelte"
       ]
     }
   ]

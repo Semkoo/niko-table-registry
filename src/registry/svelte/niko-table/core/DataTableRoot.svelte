@@ -258,6 +258,8 @@
         return expandedRow
       },
       layout: useColumnLayout(from),
+      toggleRowSelection: (id, shiftKey) =>
+        toggleRowSelection(from, id, shiftKey),
       get scrollContainer() {
         return scrollContainer
       },
@@ -265,6 +267,34 @@
         scrollContainer = element
       },
     }
+  }
+
+  /** Where a Shift-click range starts. */
+  let anchorId: string | undefined
+  function toggleRowSelection(
+    from: DataTableInstance<TData>,
+    id: string,
+    shiftKey: boolean,
+  ) {
+    const model = from.getRowModel()
+    const row = model.rowsById[id]
+    if (!row) return
+    if (shiftKey && anchorId !== undefined && model.rowsById[anchorId]) {
+      // Places in `model.rows`: `row.index` is the place in the source data.
+      const start = model.rows.findIndex(r => r.id === anchorId)
+      const end = model.rows.findIndex(r => r.id === id)
+      if (start === -1 || end === -1) return
+      const next = { ...from.atoms.rowSelection.get() }
+      for (const r of model.rows.slice(
+        Math.min(start, end),
+        Math.max(start, end) + 1,
+      ))
+        if (r.getCanSelect()) next[r.id] = true
+      from.setRowSelection(next)
+      return
+    }
+    row.toggleSelected()
+    anchorId = id
   }
 
   function createOwnTable(): DataTableInstance<TData> {

@@ -29,6 +29,11 @@ export interface DataTableContext<TData extends RowData> {
   readonly expandedRow: Snippet<[{ row: DataTableRow<TData> }]> | undefined
   /** Each column's width and pin offset, the same in every row. */
   readonly layout: ColumnLayout
+  /**
+   * Selects a row or drops it. With Shift: every row from the last one to this
+   * one, in the order shown.
+   */
+  readonly toggleRowSelection: (rowId: string, shiftKey: boolean) => void
   /** The box the rows scroll in. `DataTable` sets it. */
   scrollContainer: HTMLElement | null
 }
