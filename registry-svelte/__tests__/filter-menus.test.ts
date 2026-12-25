@@ -160,6 +160,21 @@ describe.each(["menu", "inline"] as const)("%s", piece => {
     if (piece === "menu") await openMenu(user)
   }
 
+  it.each([
+    ["select", "size", "in"],
+    ["select", "size", "not.in"],
+    ["select", "size", "eq"],
+    ["multiSelect", "size", "eq"],
+    ["text", "name", "in"],
+  ])("draws a %s rule on %s with one pick twice (%s)", async (...args) => {
+    const [variant, id, operator] = args
+    const { user } = setup(piece, {
+      filters: [rule(id, ["s", "s"], { variant, operator })] as Rule[],
+    })
+    await open(user)
+    expect(items()).toHaveLength(1)
+  })
+
   it("draws rules with repeats in them, as a URL can hold", async () => {
     const { user } = setup(piece, {
       filters: [

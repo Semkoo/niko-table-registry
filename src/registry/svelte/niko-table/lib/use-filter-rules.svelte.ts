@@ -244,6 +244,12 @@ function filterStateKey(columnFilters: unknown, globalFilter: unknown) {
   })
 }
 
+/** With these, an array is a list of picks. Else it may be a range. */
+const PICK_OPERATORS: readonly string[] = [
+  FILTER_OPERATORS.IN,
+  FILTER_OPERATORS.NOT_IN,
+]
+
 /** Rules as a menu can draw them: each under its own id, each pick once. */
 function withoutRepeats<TData>(
   rules: ExtendedColumnFilter<TData>[],
@@ -253,7 +259,7 @@ function withoutRepeats<TData>(
     ...rule,
     filterId: ids[i]!,
     value:
-      rule.variant === FILTER_VARIANTS.MULTI_SELECT && Array.isArray(rule.value)
+      PICK_OPERATORS.includes(rule.operator) && Array.isArray(rule.value)
         ? [...new Set(rule.value)]
         : rule.value,
   }))
