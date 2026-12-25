@@ -11,20 +11,205 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-Each piece is one file. All pieces take `class` where it makes sense, and `children` where something goes inside.
+Use this page to find the grid piece you need. Each piece is one file: the pieces are in `grid/components/`, and the cells are in `grid/cells/`. Put only what you need in `DataGrid`. A piece you leave out adds no listeners, and is not in your bundle.
 
-`resolveCell` is the same function everywhere: it turns typed or pasted text into a cell. See [`ResolveCell`](/svelte/data-grid/overview/types).
-
-`DataGrid`, `DataGridCell` and `DataGridColumns` are on the [Core](/svelte/data-grid/overview/core) page.
+- **Every piece that draws something takes `class`.** On a cell, it goes on the text and on the field you edit it with.
+- **`resolveCell` is the same function everywhere:** it turns typed or pasted text into a cell. See [`ResolveCell`](/svelte/data-grid/overview/types).
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/grid`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/svelte/data-grid/overview/functions">Functions ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/grid/components`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/svelte/data-grid/overview/core">Core ↗</DocsLink>
 </div>
 
-## Cells
+## Directory structure
 
-See them live on the [cell types page](/svelte/examples/cell-types-grid).
+- **`grid/components/`**: copy and paste, fill, move, toolbar, status bar, menus
+- **`grid/cells/`**: the kinds of cell (`GridTextCell` and the others)
+- **`grid/core/`**: [Core](/svelte/data-grid/overview/core) (`DataGrid`, `DataGridCell`, `DataGridColumns`)
+- **`grid/lib/`**: [Functions](/svelte/data-grid/overview/functions) and [Library](/svelte/data-grid/overview/lib)
+- **`grid/types/`**: [Types](/svelte/data-grid/overview/types)
+- **`grid/config/`**: [Config](/svelte/data-grid/overview/config)
+
+## Feature children
+
+Put these anywhere in `DataGrid`. They have no buttons of their own.
+
+| Component                | What it does                                                          |
+| ------------------------ | --------------------------------------------------------------------- |
+| `DataGridClipboard`      | Copy, cut and paste. Only pasting needs `resolveCell`                 |
+| `DataGridFillHandle`     | Drag a corner to repeat cells. Double-click fills down                |
+| `DataGridMove`           | Drag the border to move cells. With Ctrl or Cmd, copy them            |
+| `DataGridRowReorder`     | Drag rows. Not while the table is sorted                              |
+| `DataGridCrossHighlight` | Marks the header and the rows of the selection                        |
+| `DataGridStatusBar`      | Count, sum and average of the selection. This one does show something |
+
+### DataGridClipboard
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridClipboard.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataGrid {grid}>
+  <DataGridClipboard {resolveCell} />
+  <DataTable>…</DataTable>
+</DataGrid>
+```
+
+Copy, cut and paste, also from and to Excel and Google Sheets. One copied cell fills the whole selection.
+
+| Prop          | Type          | What it does                                                   |
+| ------------- | ------------- | -------------------------------------------------------------- |
+| `resolveCell` | `ResolveCell` | Checks pasted text. Without it people can copy, but not paste. |
+
+A copied block repeats to fill a larger selection. Pasting past the last row adds rows, up to the grid's `maxRows`.
+
+### DataGridFillHandle / DataGridMove / DataGridRowReorder
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridFillHandle.svelte`} external>Fill ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridMove.svelte`} external>Move ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridRowReorder.svelte`} external>Reorder ↗</DocsLink>
+</div>
+
+Put them in `DataGrid`, next to the table. The first two take no props. All three scroll the table when you drag near its edge.
+
+#### DataGridFillHandle
+
+The small square in the corner of the selection. Drag it to repeat the cells, or double-click it to fill down to the last row. It takes no props.
+
+#### DataGridMove
+
+Drag the border of the selection to move the cells. Hold Cmd or Ctrl to copy them. It takes no props.
+
+#### DataGridRowReorder
+
+Drag rows to another place. Put a grip in a cell of your own:
+
+```svelte title="RowGrip.svelte"
+<script lang="ts">
+  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+
+  let { rowId }: { rowId: string } = $props()
+  const reorder = useDataGridRowReorder()
+</script>
+
+<button
+  type="button"
+  aria-label="Drag to move this row"
+  onmousedown={event => reorder.current?.startRowReorder(event, rowId)}
+>
+  ⠿
+</button>
+```
+
+It moves the rows of your data, so leave the grip out while the table is sorted. The drag needs a mouse. `class` styles the line that shows where the row lands.
+
+### DataGridCrossHighlight / DataGridStatusBar
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridCrossHighlight.svelte`} external>Cross highlight ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridStatusBar.svelte`} external>Status bar ↗</DocsLink>
+</div>
+
+#### DataGridCrossHighlight
+
+Marks the header of the selected columns, and puts `data-active-row` on the selected rows. Use that for your row numbers: `group-data-[active-row=true]:font-semibold`. It takes no props. The rows get it from `DataTableVirtualizedBody`, not from `DataTableBody`.
+
+#### DataGridStatusBar
+
+Count, sum, average, minimum and maximum of the selected cells.
+
+| Prop       | Type     | Default | What it does                               |
+| ---------- | -------- | ------- | ------------------------------------------ |
+| `minCells` | `number` | `2`     | It shows from this many selected cells on. |
+
+Above 20,000 cells it shows the count only.
+
+## Toolbar
+
+`DataGridToolbar` is a row for the buttons below. They work anywhere in `DataGrid`.
+
+| Piece               | What it does                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------- |
+| `DataGridUndo`      | Takes back the last change.                                                         |
+| `DataGridRedo`      | Brings it back.                                                                     |
+| `DataGridAddRows`   | Adds `count` empty rows at the end, 5 by default. Nest your own text to replace it. |
+| `DataGridClearAll`  | Removes every row and starts with blank ones again. Undo brings them back.          |
+| `DataGridPasteHint` | A line that says people can paste a spreadsheet.                                    |
+
+```svelte
+<DataGridToolbar>
+  <DataGridUndo />
+  <DataGridRedo />
+  <DataGridAddRows count={5} />
+  <DataGridAddRows count={1}>One more row</DataGridAddRows>
+  <DataGridClearAll />
+  <DataGridShortcutsButton />
+</DataGridToolbar>
+```
+
+### DataGridShortcutsButton
+
+Shows the grid's keys in a dialog. It opens by itself. Use `bind:open` to open it with the `?` key too:
+
+```svelte
+<DataGrid {grid} onRequestShortcuts={() => (isHelpOpen = true)}>
+  <DataGridShortcutsButton bind:open={isHelpOpen} />
+</DataGrid>
+```
+
+`GridShortcutsList` is the list inside, for a dialog of your own. Its `groups` prop takes another list. The default is `GRID_SHORTCUTS`.
+
+## Dynamic columns UI
+
+Columns people can add, rename, move and delete. Both need [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns) around them. See [Dynamic Columns](/svelte/examples/dynamic-columns-grid).
+
+| Component                 | What it does                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `DataGridAddColumnButton` | Adds a column and asks for its name. Nest your own text to replace "Add column" |
+| `GridColumnMenuOptions`   | Rename, column type, insert, move and delete, in the menu of a header           |
+
+`GridColumnMenuOptions` goes in `DataTableColumnActions`. `withSeparator={false}` takes the line above it away.
+
+## Row menu
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/GridRowMenu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+`GridRowMenu` is the right-click menu for the selected cells: Copy, Cut, Paste, Insert rows above and below, Clear contents, and Delete rows. Copy and Cut show with `DataGridClipboard`, and Paste only when that has `resolveCell`. It takes no props.
+
+```svelte
+<DataTableVirtualizedBody estimateSize={37} fixedRowHeight>
+  <DataTableRowContextMenuSlot><GridRowMenu /></DataTableRowContextMenuSlot>
+</DataTableVirtualizedBody>
+```
+
+To add your own items, put them next to it with [`RowMenuItem`](/svelte/niko-table/overview/core#row-menus).
+
+## Cell editors
+
+A cell shows light text until you edit it. Only then does its editor mount. See [Cell Types](/svelte/examples/cell-types-grid) for a walkthrough.
+
+| Component          | For                                       |
+| ------------------ | ----------------------------------------- |
+| `GridTextCell`     | Text                                      |
+| `GridNumberCell`   | Numbers. `format` can show them as money  |
+| `GridCheckboxCell` | Yes or no. Always ready to click          |
+| `GridDateCell`     | A calendar. Saves `YYYY-MM-DD`            |
+| `GridSelectCell`   | A list to pick from, without a search box |
+| `GridComboboxCell` | A list with a search box                  |
+| `GridCellDisplay`  | The look of a cell, for one of your own   |
+| `GridMarchingAnts` | The outline of copied cells               |
+
+```svelte
+{#snippet nameCell({ row })}
+  <DataGridCell row={row.original} columnId="name">
+    <GridTextCell {resolveCell} placeholder="Name" />
+  </DataGridCell>
+{/snippet}
+```
 
 ### GridTextCell and GridNumberCell
 
@@ -61,7 +246,18 @@ A list to pick from. `GridComboboxCell` has a search box. A pasted text that is 
 
 ### GridDateCell
 
-A calendar. Saves `YYYY-MM-DD`.
+A calendar. Saves `YYYY-MM-DD`. To keep a day out of it, pass `isDateDisabled`:
+
+```svelte
+<script lang="ts">
+  import type { DateValue } from "@internationalized/date"
+
+  const isWeekend = (date: DateValue) =>
+    [0, 6].includes(date.toDate("UTC").getUTCDay())
+</script>
+
+<GridDateCell isDateDisabled={isWeekend} />
+```
 
 | Prop             | Type                           | What it does                                                                   |
 | ---------------- | ------------------------------ | ------------------------------------------------------------------------------ |
@@ -80,100 +276,9 @@ What a cell looks like while nobody edits it. Put your own content in it when yo
 
 The moving dashed outline of copied cells. The grid draws it for you. Use it in a cell of your own that is `relative`. It takes no props.
 
-## Features
+## Related guides
 
-These draw nothing by themselves. Put them anywhere in `DataGrid`, and leave out what you do not need.
-
-### DataGridClipboard
-
-Copy, cut and paste, also from and to Excel and Google Sheets. One copied cell fills the whole selection.
-
-| Prop          | Type          | What it does                                                   |
-| ------------- | ------------- | -------------------------------------------------------------- |
-| `resolveCell` | `ResolveCell` | Checks pasted text. Without it people can copy, but not paste. |
-
-### DataGridFillHandle
-
-The small square in the corner of the selection. Drag it to repeat the cells, or double-click it to fill down to the last row. It takes no props.
-
-### DataGridMove
-
-Drag the border of the selection to move the cells. Hold Cmd or Ctrl to copy them. It takes no props.
-
-### DataGridCrossHighlight
-
-Marks the header of the selected columns, and puts `data-active-row` on the selected rows. Use that for your row numbers: `group-data-[active-row=true]:font-semibold`. It takes no props. The rows get it from `DataTableVirtualizedBody`, not from `DataTableBody`.
-
-### DataGridRowReorder
-
-Drag rows to another place. Put a grip in a cell of your own:
-
-```svelte title="RowGrip.svelte"
-<script lang="ts">
-  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
-
-  let { rowId }: { rowId: string } = $props()
-  const reorder = useDataGridRowReorder()
-</script>
-
-<button
-  type="button"
-  aria-label="Drag to move this row"
-  onmousedown={event => reorder.current?.startRowReorder(event, rowId)}
->
-  ⠿
-</button>
-```
-
-It moves the rows of your data, so leave the grip out while the table is sorted. The drag needs a mouse. `class` styles the line that shows where the row lands.
-
-## Toolbar
-
-### DataGridToolbar
-
-A row for the buttons below. They work anywhere in `DataGrid`.
-
-### Buttons
-
-| Piece                     | What it does                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------- |
-| `DataGridUndo`            | Takes back the last change.                                                                     |
-| `DataGridRedo`            | Brings it back.                                                                                 |
-| `DataGridAddRows`         | Adds `count` empty rows at the end, 5 by default. Nest your own text to replace it.             |
-| `DataGridClearAll`        | Removes every row and starts with blank ones again. Undo brings them back.                      |
-| `DataGridAddColumnButton` | Adds a column and asks for its name. Needs `DataGridColumns`. Nest your own text to replace it. |
-| `DataGridPasteHint`       | A line that says people can paste a spreadsheet.                                                |
-
-### DataGridShortcutsButton
-
-Shows the grid's keys in a dialog. It opens by itself. Use `bind:open` to open it with the `?` key too:
-
-```svelte
-<DataGrid {grid} onRequestShortcuts={() => (isHelpOpen = true)}>
-  <DataGridShortcutsButton bind:open={isHelpOpen} />
-</DataGrid>
-```
-
-`GridShortcutsList` is the list inside, for a dialog of your own. Its `groups` prop takes another list. The default is `GRID_SHORTCUTS`.
-
-## DataGridStatusBar
-
-Count, sum, average, minimum and maximum of the selected cells.
-
-| Prop       | Type     | Default | What it does                               |
-| ---------- | -------- | ------- | ------------------------------------------ |
-| `minCells` | `number` | `2`     | It shows from this many selected cells on. |
-
-Above 20,000 cells it shows the count only.
-
-## GridRowMenu
-
-The right-click menu for the selected cells: cut, copy, paste, clear, insert and delete rows. Copy, Cut and Paste need `DataGridClipboard`.
-
-```svelte
-<DataTableVirtualizedBody estimateSize={37} fixedRowHeight>
-  <DataTableRowContextMenuSlot><GridRowMenu /></DataTableRowContextMenuSlot>
-</DataTableVirtualizedBody>
-```
-
-To add your own items, put them next to it with [`RowMenuItem`](/svelte/niko-table/overview/core#row-menus).
+- [Cell Types](/svelte/examples/cell-types-grid): the cells in depth, and how to write your own
+- [Validation](/svelte/examples/validation-grid): say what is wrong with a cell
+- [Persistence](/svelte/examples/persistence-grid): `useGridChanges`
+- [API Reference](/svelte/data-grid/api): everything on one page
