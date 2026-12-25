@@ -10,7 +10,8 @@
  * - search, sort, paging, filters, row selection, the CSV file, a side panel and
  *   the AI prompt (with a fake model) do what they say, and so do open rows,
  *   groups, row menus, editing, loading more and column widths;
- * - rows of the sort and filter menus move by mouse, touch and keyboard;
+ * - rows, headers and the rows of the sort, filter and view menus move by mouse,
+ *   touch and keyboard;
  * - popups and checkboxes pass `checkPattern` (WAI-ARIA roles, names, keys);
  * - the page does not scroll sideways and logs no error or warning.
  *
@@ -64,6 +65,8 @@ const FEATURES = {
   "infinite-scroll-table": ["search", "load-more"],
   "infinite-scroll-virtualized-table": ["search", "expand", "near-end"],
   "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
+  "row-dnd": ["row-drag"],
+  "column-dnd": ["search", "column-drag"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
   faceted: ["paging", "sort", "search", "facet", "slider", "date"],
@@ -422,6 +425,52 @@ async function exerciseFeatures(page, root, features, script) {
 
   if (features.includes("resize")) await exerciseResize(page, root)
 
+  if (features.includes("row-drag")) {
+    for (const demo of await page.locator("[data-vue-preview]").all()) {
+      await demo.locator("thead").scrollIntoViewIfNeeded()
+      await exerciseDrag(
+        page,
+        demo.getByRole("button", { name: "Drag to reorder" }),
+        () =>
+          idsOf(
+            demo.locator("tbody tr[data-row-id]:not([data-dnd-placeholder])"),
+            "rowId",
+          ),
+      )
+    }
+  }
+
+  if (features.includes("column-drag")) {
+    for (const demo of await page.locator("[data-vue-preview]").all()) {
+      const heads = demo.locator("thead th:not([data-dnd-placeholder])")
+      const order = () => idsOf(heads, "colId")
+      await heads.first().scrollIntoViewIfNeeded()
+      await exerciseDrag(page, heads, order, "x")
+      const cells = demo.locator("tbody tr[data-row-id]").first().locator("td")
+      assert.deepEqual(await idsOf(cells, "colId"), await order())
+
+      const start = await order()
+      await demo.getByRole("combobox", { name: "Toggle columns" }).click()
+      const menu = page.getByRole("dialog")
+      const options = menu.getByRole("option")
+      await exerciseDrag(
+        page,
+        menu.getByRole("button", { name: /^Reorder/ }),
+        () => options.allInnerTexts(),
+      )
+      assert.notDeepEqual(await order(), start, "the menu moved no column")
+      await menu.getByRole("combobox").fill("sta")
+      await expect(options).toHaveCount(1)
+      await expect(menu.getByRole("button", { name: /^Reorder/ })).toHaveCount(
+        1,
+      )
+      await menu.getByRole("button", { name: "Reset to defaults" }).click()
+      await page.keyboard.press("Escape")
+      await menu.waitFor({ state: "detached", timeout: WAIT })
+      assert.deepEqual((await order()).slice(0, 2), ["id", "name"])
+    }
+  }
+
   if (features.includes("aside")) {
     const filters = root.getByRole("complementary", { name: "Filters" })
     const customer = root.getByRole("complementary", { name: "Customer" })
@@ -498,9 +547,13 @@ const orderOf = list =>
       ),
     )
 
-/** The first row of the menu goes to the second place, in every way there is. */
-async function exerciseDrag(page, list) {
-  const handles = list.getByRole("button", { name: /^Reorder/ })
+const idsOf = (elements, key) =>
+  elements.evaluateAll((all, key) => all.map(el => el.dataset[key]), key)
+
+/** The first one goes to the second place, in every way there is. */
+async function exerciseDrag(page, handles, order, axis = "y") {
+  const [back, forth] =
+    axis === "y" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"]
   const centre = async i => {
     const box = await handles.nth(i).boundingBox()
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -515,8 +568,8 @@ async function exerciseDrag(page, list) {
     const [from, to] = [await centre(0), await centre(1)]
     for (let i = 1; i <= 10; i++) {
       await move({
-        x: from.x,
-        y: from.y + ((to.y - from.y + 6) * i) / 10,
+        ...from,
+        [axis]: from[axis] + ((to[axis] - from[axis] + 6) * i) / 10,
       })
       await page.waitForTimeout(30)
     }
@@ -555,24 +608,24 @@ async function exerciseDrag(page, list) {
     },
     async keyboard() {
       await handles.first().focus()
-      await byKeys("ArrowDown", "Space")
+      await byKeys(forth, "Space")
     },
   }
   for (const [how, drag] of Object.entries(drags)) {
-    const [first, second, ...rest] = await orderOf(list)
+    const [first, second, ...rest] = await order()
     await drag()
     await isDragging(false)
     await page.waitForTimeout(100)
-    assert.deepEqual(await orderOf(list), [second, first, ...rest], how)
+    assert.deepEqual(await order(), [second, first, ...rest], how)
   }
   // The keyboard drag keeps focus on its handle, now in the second row.
   assert.ok(
     await handles.nth(1).evaluate(el => el === document.activeElement),
     "focus after a keyboard drag",
   )
-  const before = await orderOf(list)
-  await byKeys("ArrowUp", "Escape")
-  assert.deepEqual(await orderOf(list), before, "Escape puts the row back")
+  const before = await order()
+  await byKeys(back, "Escape")
+  assert.deepEqual(await order(), before, "Escape puts the row back")
 }
 
 /** Type a number with a decimal, key by key, as a person does. */
@@ -659,7 +712,11 @@ async function exerciseFilters(page, root, features) {
     const list = page
       .getByRole("list")
       .filter({ has: page.getByRole("button", { name: /^Reorder/ }) })
-    await exerciseDrag(page, list)
+    await exerciseDrag(
+      page,
+      list.getByRole("button", { name: /^Reorder/ }),
+      () => orderOf(list),
+    )
     await isChanged(before, "the sort menu")
     await page.getByRole("button", { name: "Reset sorting" }).click()
     await close()
@@ -687,7 +744,11 @@ async function exerciseFilters(page, root, features) {
     const list = page
       .getByRole("list")
       .filter({ has: page.getByRole("button", { name: /^Reorder/ }) })
-    await exerciseDrag(page, list)
+    await exerciseDrag(
+      page,
+      list.getByRole("button", { name: /^Reorder/ }),
+      () => orderOf(list),
+    )
     await page.getByRole("button", { name: "Reset filters" }).click()
     await close()
     assert.equal(await body(), all)

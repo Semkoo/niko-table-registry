@@ -1,0 +1,28 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-view-dnd-menu",
+  "type": "registry:block",
+  "title": "Data Table View Menu with Reordering",
+  "description": "A searchable menu to show, hide and reorder columns.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "https://niko-table.com/r-vue/data-table-dnd-list.json",
+    "https://niko-table.com/r-vue/data-table-view-menu.json"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableViewDndMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * `DataTableViewMenu` with a grip on each column, to put the columns in another\n * order. The order is the root's `v-model:column-order`.\n *\n * @example\n * <DataTableViewDndMenu @reset=\"columnOrder = []\" />\n */\nimport type { HTMLAttributes } from \"vue\"\nimport TableViewDndMenu from \"../filters/TableViewDndMenu.vue\"\nimport { useDataTable } from \"../lib/use-data-table\"\nimport type { TableViewMenuEmits, TableViewMenuProps } from \"../types\"\n\nconst props = defineProps<\n  TableViewMenuProps & { class?: HTMLAttributes[\"class\"] }\n>()\nconst emit = defineEmits<TableViewMenuEmits>()\nconst { table } = useDataTable()\n</script>\n\n<template>\n  <TableViewDndMenu\n    v-bind=\"props\"\n    :table=\"table\"\n    @column-visibility-change=\"\n      (id, isVisible) => emit('columnVisibilityChange', id, isVisible)\n    \"\n  >\n    <template v-if=\"$slots.trigger\" #trigger><slot name=\"trigger\" /></template>\n  </TableViewDndMenu>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableViewDndMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData\">\n/**\n * `TableViewMenu` with a grip on each column, to put the columns in another\n * order.\n */\nimport type { HTMLAttributes } from \"vue\"\nimport { GripVertical } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { columnTitle } from \"../lib/column-title\"\nimport type {\n  DataTableColumn,\n  DataTableInstance,\n  TableViewMenuEmits,\n  TableViewMenuProps,\n} from \"../types\"\nimport TableDndList from \"./TableDndList.vue\"\nimport TableDndListHandle from \"./TableDndListHandle.vue\"\nimport TableDndListItem from \"./TableDndListItem.vue\"\nimport TableViewMenu from \"./TableViewMenu.vue\"\nimport TableViewMenuItem from \"./TableViewMenuItem.vue\"\n\nconst props = defineProps<\n  TableViewMenuProps & {\n    class?: HTMLAttributes[\"class\"]\n    table: DataTableInstance<TData>\n  }\n>()\nconst emit = defineEmits<TableViewMenuEmits>()\n\n/** The other columns, such as the checkboxes, keep their place. */\nfunction setOrder(listed: DataTableColumn<TData>[]) {\n  const ids = listed.map(column => column.id)\n  const isListed = new Set(ids)\n  let i = 0\n  props.table.setColumnOrder(\n    props.table\n      .getAllLeafColumns()\n      .map(({ id }) => (isListed.has(id) ? (ids[i++] ?? id) : id)),\n  )\n}\n</script>\n\n<template>\n  <TableViewMenu\n    v-bind=\"props\"\n    @column-visibility-change=\"\n      (id, isVisible) => emit('columnVisibilityChange', id, isVisible)\n    \"\n  >\n    <template v-if=\"$slots.trigger\" #trigger><slot name=\"trigger\" /></template>\n    <template #columns=\"{ columns, isLocked, toggle }\">\n      <!-- `role`: these are options of the menu's list, not a list in it. -->\n      <TableDndList\n        :model-value=\"columns\"\n        role=\"presentation\"\n        @update:model-value=\"setOrder\"\n      >\n        <!-- The search takes away the option. Its grip goes with it. -->\n        <TableDndListItem\n          v-for=\"(column, index) in columns\"\n          :key=\"column.id\"\n          :row-id=\"column.id\"\n          :index=\"index\"\n          role=\"presentation\"\n          class=\"flex items-center not-has-[[role=option]]:hidden *:[[role=option]]:flex-1\"\n        >\n          <TableDndListHandle\n            :aria-label=\"`Reorder ${columnTitle(column, column.id)}`\"\n            class=\"size-7 border-0 bg-transparent text-muted-foreground shadow-none\"\n          >\n            <GripVertical />\n          </TableDndListHandle>\n          <TableViewMenuItem\n            :column=\"column\"\n            :is-locked=\"isLocked(column.id)\"\n            @toggle=\"toggle(column.id)\"\n          />\n        </TableDndListItem>\n      </TableDndList>\n    </template>\n  </TableViewMenu>\n</template>\n"
+    }
+  ]
+}

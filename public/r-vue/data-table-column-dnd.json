@@ -1,0 +1,29 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-dnd",
+  "type": "registry:block",
+  "title": "Data Table Column Drag and Drop",
+  "description": "Drag a header to put the columns in another order.",
+  "dependencies": [
+    "@dnd-kit/abstract@^0.5",
+    "@dnd-kit/dom@^0.5",
+    "@dnd-kit/vue@^0.5"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "https://niko-table.com/r-vue/data-table-dnd-list.json",
+    "table"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnDndProvider.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * Lets people drag the headers of the table in it, to put the columns in\n * another order. For every kind of body. The order is the root's\n * `v-model:column-order`. Pinned columns stay where they are.\n *\n * @example\n * <DataTableRoot v-model:column-order=\"columnOrder\" :data=\"data\" :columns=\"columns\">\n *   <DataTableColumnDndProvider>\n *     <DataTable><DataTableHeader /><DataTableBody /></DataTable>\n *   </DataTableColumnDndProvider>\n * </DataTableRoot>\n */\nimport { provide } from \"vue\"\nimport type { DragDropManagerInput } from \"@dnd-kit/dom\"\nimport { RestrictToHorizontalAxis } from \"@dnd-kit/abstract/modifiers\"\nimport {\n  DragDropProvider,\n  type DragEndEvent,\n  type DragOverEvent,\n} from \"@dnd-kit/vue\"\nimport DataTableDraggableHead from \"../core/DataTableDraggableHead.vue\"\nimport { dndListPlugins } from \"../lib/dnd-list\"\nimport { dragHeadKey, moveItem } from \"../lib/drag\"\nimport { useDataTable } from \"../lib/use-data-table\"\n\nwithDefaults(\n  defineProps<{\n    /** dnd-kit modifiers. Left out, a header moves sideways only. */\n    modifiers?: DragDropManagerInput[\"modifiers\"]\n  }>(),\n  { modifiers: () => [RestrictToHorizontalAxis] },\n)\n\nconst { table, columnDrag } = useDataTable()\nprovide(dragHeadKey, DataTableDraggableHead)\n\nfunction onDragOver({ operation: { source, target } }: DragOverEvent) {\n  if (!source || !target || source.id === target.id) return\n  // Every column, in the order now: also those `columnOrder` leaves out.\n  const columns = table.getAllLeafColumns()\n  const from = columns.findIndex(({ id }) => id === source.id)\n  const to = columns.findIndex(({ id }) => id === target.id)\n  // Pinned columns stay where they are pinned.\n  if (from === -1 || to === -1 || columns[to]?.getIsPinned?.()) return\n  columnDrag.value = moveItem(\n    columns.map(({ id }) => id),\n    from,\n    to,\n  )\n}\n\nfunction onDragEnd({ canceled }: DragEndEvent) {\n  const order = columnDrag.value\n  columnDrag.value = undefined\n  if (!canceled && order) table.setColumnOrder(order)\n}\n</script>\n\n<template>\n  <DragDropProvider\n    :plugins=\"dndListPlugins\"\n    :modifiers=\"modifiers\"\n    @drag-over=\"onDragOver\"\n    @drag-end=\"onDragEnd\"\n  >\n    <slot />\n  </DragDropProvider>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/core/DataTableDraggableHead.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * A `TableHead` to drag to another place among the columns. Not while it is\n * pinned: the pinned columns have an order of their own.\n */\nimport { computed, shallowRef, type ComponentPublicInstance } from \"vue\"\nimport { SortableKeyboardPlugin } from \"@dnd-kit/dom/sortable\"\nimport { useSortable } from \"@dnd-kit/vue/sortable\"\nimport { TableHead } from \"@/components/ui/table\"\nimport { pastTheMiddle } from \"../lib/dnd-collision\"\nimport { useDataTable } from \"../lib/use-data-table\"\n\nconst props = defineProps<{ dataColId: string }>()\nconst { table, layout } = useDataTable()\n\nconst head = shallowRef<ComponentPublicInstance | null>(null)\nconst isFixed = computed(\n  () => !!table.getColumn(props.dataColId)?.getIsPinned?.(),\n)\nconst index = computed(() =>\n  [...layout.value.columns.keys()].indexOf(props.dataColId),\n)\nuseSortable({\n  id: () => props.dataColId,\n  index,\n  element: () => (isFixed.value ? null : head.value),\n  // A getter: dnd-kit calls any function it is given here.\n  collisionDetector: () => pastTheMiddle(\"x\"),\n  // Not the one that moves the elements by itself: the table draws the new order.\n  plugins: [SortableKeyboardPlugin],\n})\n</script>\n\n<!-- `role`: dnd-kit would make it a button, and a button names no column. -->\n<template>\n  <TableHead\n    ref=\"head\"\n    role=\"columnheader\"\n    :data-col-id=\"dataColId\"\n    :tabindex=\"isFixed ? undefined : 0\"\n    :aria-roledescription=\"isFixed ? undefined : 'draggable'\"\n    :class=\"[\n      'whitespace-nowrap',\n      !isFixed &&\n        'cursor-grab focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',\n    ]\"\n    class=\"data-dnd-dragging:grid data-dnd-dragging:content-center data-dnd-dragging:bg-muted data-dnd-dragging:opacity-80\"\n  >\n    <slot />\n  </TableHead>\n</template>\n"
+    }
+  ]
+}

@@ -42,11 +42,12 @@ export function useColumnLayout<TData extends RowData>(
 ): { layout: ComputedRef<ColumnLayout>; fixColumns: () => void } {
   const headerMinWidths = useHeaderMinWidths(table, scrollContainer)
 
-  // Other columns, or another one pinned: measure again.
+  // Other columns, or another one pinned: measure again. Not for their order.
   const shown = computed(() =>
     table
       .getVisibleLeafColumns()
       .map(column => `${column.id}:${column.getIsPinned?.()}`)
+      .sort()
       .join(),
   )
   const measured = shallowRef<{

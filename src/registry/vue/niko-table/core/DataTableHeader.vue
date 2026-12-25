@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, type HTMLAttributes } from "vue"
+import { computed, inject, type HTMLAttributes } from "vue"
 import { FlexRender } from "@tanstack/vue-table"
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.vue"
 import { useDataTable } from "../lib/use-data-table"
+import { dragHeadKey } from "../lib/drag"
 import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.vue"
 
 const props = withDefaults(
@@ -17,6 +18,9 @@ const props = withDefaults(
 )
 
 const { table, layout, activeCell } = useDataTable()
+
+// Only the real columns move, not the group headers above them.
+const DragHead = inject(dragHeadKey, undefined)
 
 const headerGroups = computed(() => table.getHeaderGroups())
 
@@ -52,7 +56,8 @@ const isActive = (id: string) => activeCell.value?.columnIds.has(id)
       "
     >
       <TableRow v-for="group in headerGroups" :key="group.id">
-        <TableHead
+        <component
+          :is="DragHead && !header.subHeaders.length ? DragHead : TableHead"
           v-for="header in group.headers"
           :key="header.id"
           :colspan="header.colSpan > 1 ? header.colSpan : undefined"
@@ -76,7 +81,7 @@ const isActive = (id: string) => activeCell.value?.columnIds.has(id)
               :is-flex="boxOf(header.column.id)?.isFlex"
             />
           </template>
-        </TableHead>
+        </component>
       </TableRow>
     </TableHeader>
   </template>

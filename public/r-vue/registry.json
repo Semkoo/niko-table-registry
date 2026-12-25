@@ -207,6 +207,10 @@
           "type": "registry:component"
         },
         {
+          "path": "components/niko-table/lib/drag.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "components/niko-table/lib/filter-functions.ts",
           "type": "registry:component"
         },
@@ -248,6 +252,10 @@
         },
         {
           "path": "components/niko-table/lib/styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-body-rows.ts",
           "type": "registry:component"
         },
         {
@@ -537,6 +545,10 @@
         },
         {
           "path": "components/niko-table/filters/TableViewMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewMenuItem.vue",
           "type": "registry:component"
         }
       ]
@@ -1078,6 +1090,7 @@
       "title": "Data Table Drag List",
       "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
       "dependencies": [
+        "@dnd-kit/abstract@^0.5",
         "@dnd-kit/dom@^0.5",
         "@dnd-kit/vue@^0.5",
         "@lucide/vue"
@@ -1096,6 +1109,10 @@
         },
         {
           "path": "components/niko-table/filters/TableDndListItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/dnd-collision.ts",
           "type": "registry:component"
         },
         {
@@ -1271,6 +1288,113 @@
         },
         {
           "path": "components/niko-table/filters/TableInlineFilterAdd.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5",
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableRowDndProvider.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowDragHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableDraggableRow.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnDndProvider.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableDraggableHead.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-row-dnd.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-column-dnd.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableViewDndMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewDndMenu.vue",
           "type": "registry:component"
         }
       ]

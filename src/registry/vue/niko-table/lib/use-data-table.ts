@@ -44,6 +44,8 @@ export interface DataTableContext<
   flexResize: ShallowRef<{ columnId: string; offset: number } | undefined>
   /** What a grid has selected, to mark its headers and rows. */
   activeCell: ShallowRef<ActiveCell>
+  /** The column order while a header is dragged, in place of the real one. */
+  columnDrag: ShallowRef<string[] | undefined>
   /**
    * Toggle a row's selection. With `shiftKey`, selects every row between the
    * last toggled one and this one, in the order shown.

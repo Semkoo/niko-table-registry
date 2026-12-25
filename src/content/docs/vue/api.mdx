@@ -73,6 +73,7 @@ const { table, columns, isLoading, toggleRowSelection } = useDataTable<User>()
 - **`columns`** and **`isLoading`** are refs of what the root got.
 - **`layout`** is a ref with each column's width and pinned place, for a row you draw yourself: `layout.value.columns.get("price")?.cellStyle`.
 - **`activeCell`** is a ref you can set to mark a selection of cells: `{ columnIds: new Set(["price"]), rowRange: { min: 2, max: 5 } }`, or `null`. It gives those headers `data-active-column` and, in a [long table](/vue/components#long-tables), those rows `data-active-row`.
+- **`columnDrag`** is a ref with the column order while a header is dragged, or `undefined`.
 - **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
 
 Call a column's methods on the column: `column.setFilterValue("x")`. Taken off it (`const { setFilterValue } = column`), they stop working.
@@ -362,6 +363,7 @@ You rarely need these, but you will meet them in the source:
 For a table body of your own:
 
 - **`useBodyScroll`** gives it `@scroll`, `@scrolled-top` and `@scrolled-bottom`.
+- **`useBodyRows`** gives the rows to draw, with a dragged one where it is over, and the component to draw them with.
 - **`useGroupedRows`** finds the `DataTableGroupedRows` nested in it.
 - **`useRowVirtualizer`** says which rows are in view, how tall the ones above and below them are, and scrolls to any of them. `DataTableVirtualizedBody` uses it.
 - **`registerRowScroller`**, from `useDataTable()`, is for a body that does not draw every row: say how to bring one into view.

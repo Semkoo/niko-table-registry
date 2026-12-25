@@ -29,6 +29,7 @@ Niko Table for Vue is a set of data table components for [shadcn-vue](https://ww
 - [Pinned](/vue/examples/column-pinning-table) and [resizable](/vue/examples/column-resize-table) columns
 - [Row selection](/vue/examples/row-selection-table), and [CSV export](/vue/components#datatableexportbutton)
 - [Hundreds of thousands of rows](/vue/examples/virtualization-table), drawing only the ones in view
+- [Rows](/vue/examples/row-dnd-table) and [columns](/vue/examples/column-dnd-table) people drag into their own order
 - [Side panels](/vue/examples/aside-table)
 - [Filters from plain language](/vue/examples/filter-prompt-table), with an AI model
 - Loading, empty and error states
@@ -39,7 +40,6 @@ It works in Vite and in Nuxt, where the server sends the right rows in the first
 
 These are in the React version only, for now:
 
-- Dragging rows or columns
 - [Niko Grid](/data-grid/introduction), the editable grid
 - [Blocks](/blocks), and the [agent skills](/getting-started/skills)
 
@@ -84,6 +84,8 @@ The names and the nesting are the same. These parts are different:
 - **Other TanStack options** go in one `options` prop.
 - **What an open row shows** is the `#expanded` slot, in place of `meta.expandedContent`. A total is `#[id]-aggregated`, in place of `aggregatedCell`.
 - **A menu's row is a ref.** `useDataTableRow()` gives `order.value.id` in a script.
+- **Dragging has no bodies or headers of its own.** Nest the usual ones in `DataTableRowDndProvider` or `DataTableColumnDndProvider`.
+- **The column order** comes from the root, so the drag pieces do not take it.
 - **There is no `getRowMemoKey`.** Vue tracks what each cell reads.
 - **Your own trigger button** goes in the `trigger` slot.
 - **The search box's `v-model` works both ways.** `debounce-ms` applies to it too.

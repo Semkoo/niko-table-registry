@@ -4,7 +4,8 @@
  *
  * registry.vue.json says which files each item owns. Everything else comes
  * from the files: a package, a shadcn-vue component or another item's file
- * that they import becomes a dependency. Deterministic: a second run writes
+ * that they import becomes a dependency. `needs` is for an item that owns no
+ * file: a React item name whose Vue pieces come with other items. Deterministic: a second run writes
  * the same bytes.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
@@ -16,6 +17,7 @@ const TREE = "src/registry/vue/niko-table"
 const LIVE = "https://niko-table.com/r-vue"
 /** Packages that need a version, and `vue`, which every app has. */
 const VERSIONS = {
+  "@dnd-kit/abstract": "@dnd-kit/abstract@^0.5",
   "@dnd-kit/dom": "@dnd-kit/dom@^0.5",
   "@dnd-kit/vue": "@dnd-kit/vue@^0.5",
   "@tanstack/vue-table": "@tanstack/vue-table@^9",
@@ -48,13 +50,13 @@ export function buildItems() {
     readFileSync(join(repo, "registry.vue.json"), "utf8"),
   )
   const ownerOf = new Map(
-    items.flatMap(item => item.files.map(file => [file, item.name])),
+    items.flatMap(item => (item.files ?? []).map(file => [file, item.name])),
   )
 
-  return items.map(({ name, title, description, files }) => {
+  return items.map(({ name, title, description, files = [], needs = [] }) => {
     const packages = new Set()
     const components = new Set()
-    const others = new Set()
+    const others = new Set(needs.map(other => `${LIVE}/${other}.json`))
     const built = files.map(file => {
       const content = readFileSync(join(repo, TREE, file), "utf8")
       for (const path of importsOf(content)) {

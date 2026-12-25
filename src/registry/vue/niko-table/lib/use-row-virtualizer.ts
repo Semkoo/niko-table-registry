@@ -8,6 +8,7 @@ import {
 } from "vue"
 import { useEventListener, useTimeoutFn } from "@vueuse/core"
 import {
+  defaultRangeExtractor,
   observeElementOffset,
   observeElementRect,
   useVirtualizer,
@@ -35,14 +36,18 @@ export interface RowVirtualizerOptions {
   overscan: number
   /** Every row is exactly `estimateSize` tall: none is measured. */
   isFixedHeight: boolean
+  /** The place of a row to draw also when it is out of view. */
+  keep?: number
 }
 
 export interface RowWindow {
-  /** The places of the rows to draw. */
-  indexes: number[]
+  /** The places of the rows to draw, and the height left out before each. */
+  items: { index: number; gap: number }[]
   /** The height of the rows above and below them. */
   before: number
   after: number
+  /** The place of the last one, not counting a row that is only kept. */
+  lastInView: number
 }
 
 /**
@@ -70,6 +75,7 @@ export function useRowVirtualizer(
   // While each scroll event goes past everything drawn, extra rows would be
   // replaced before anyone sees them.
   const isJumping = shallowRef(false)
+  let lastDrawn = -1
   let lastTop = 0
   let lastOffset = 0
 
@@ -86,11 +92,18 @@ export function useRowVirtualizer(
 
   const virtualizer = useVirtualizer<HTMLElement, HTMLElement>(
     computed(() => {
-      const { count, estimateSize, overscan, isFixedHeight } = options()
+      const { count, estimateSize, overscan, isFixedHeight, keep } = options()
       return {
         count,
         estimateSize: () => estimateSize,
         overscan: isJumping.value ? 0 : overscan,
+        rangeExtractor: range => {
+          const indexes = defaultRangeExtractor(range)
+          lastDrawn = indexes.at(-1) ?? -1
+          return keep === undefined || indexes.includes(keep)
+            ? indexes
+            : [...indexes, keep].sort((a, b) => a - b)
+        },
         // Until the box is known, and on the server: the first rows.
         initialRect: { width: 0, height: estimateSize },
         indexAttribute: "data-row-index",
@@ -281,9 +294,13 @@ export function useRowVirtualizer(
     const [first] = items
     const last = items.at(-1)
     return {
-      indexes: items.map(item => item.index),
+      items: items.map((item, i) => ({
+        index: item.index,
+        gap: i ? item.start - (items[i - 1]?.end ?? item.start) : 0,
+      })),
       before: first ? first.start - shift.value : 0,
       after: height - (last ? last.end - shift.value : 0),
+      lastInView: lastDrawn,
     }
   })
 

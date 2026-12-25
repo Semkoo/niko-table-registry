@@ -263,6 +263,8 @@ export const sidebar = [
         label: "Infinite Scroll (Virtualized)",
         slug: "vue/examples/infinite-scroll-virtualized-table",
       },
+      { label: "Row DnD", slug: "vue/examples/row-dnd-table" },
+      { label: "Column DnD", slug: "vue/examples/column-dnd-table" },
       { label: "Column Pinning", slug: "vue/examples/column-pinning-table" },
       { label: "Column Resize", slug: "vue/examples/column-resize-table" },
       { label: "Aside Table", slug: "vue/examples/aside-table" },

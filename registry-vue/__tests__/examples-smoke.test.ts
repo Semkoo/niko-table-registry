@@ -21,6 +21,11 @@ const FIRST_ROW: Record<string, string> = {
   "infinite-scroll-table": "Product 1",
   "infinite-scroll-virtualized-table": "Product 1",
   "virtualization-table": "Product 1",
+  "row-dnd": "TASK-001",
+  // With no layout, every row is 0 high and the window is somewhere in between.
+  "virtualized-row-dnd": "Set up project repository",
+  "column-dnd": "EMP-001",
+  "virtualized-column-dnd": "Alice Johnson",
   "column-pinning": "ORD-001",
   "column-resize": "ORD-001",
   "column-resize-autofit": "Fountain Valley Hornets",
