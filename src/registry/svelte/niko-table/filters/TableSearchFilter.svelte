@@ -78,7 +78,10 @@
     // Never set, or Svelte shows `undefined` because a spread changed.
     if (value === undefined && given === undefined) return
     given = value === told ? undefined : value
-    if ((value ?? "") !== tableText) follow(value ?? "")
+    // Not `tableText`: read here, before the search is set, it would stay empty
+    // while the page takes over the server's HTML.
+    const current = getSearchText(table.atoms.globalFilter?.get())
+    if ((value ?? "") !== current) follow(value ?? "")
   }
   // Now, so it is in the server's HTML too.
   untrack(followOwner)

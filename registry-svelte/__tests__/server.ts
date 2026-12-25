@@ -66,12 +66,14 @@ export async function startServer({ async = false } = {}) {
     },
     /**
      * The HTML, after checking that the browser agrees with it and keeps its
-     * rows. `focus` picks what has the focus when the browser takes over.
+     * elements. `focus` picks what has the focus when the browser takes over.
      */
     async hydrated(
       path: string,
       props: Record<string, unknown> = {},
       focus?: string,
+      /** Some of it is known only after the rows, and drawn again. */
+      redraws = false,
     ) {
       const body = await html(path, props)
       const target = document.createElement("div")
@@ -79,21 +81,28 @@ export async function startServer({ async = false } = {}) {
       document.body.append(target)
       const rows = () => [...target.querySelectorAll("tr")]
       const before = rows()
+      const elements = [...target.querySelectorAll("*")]
       if (focus) target.querySelector<HTMLElement>(focus)!.focus()
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
       const error = vi.spyOn(console, "error").mockImplementation(() => {})
       const app = hydrate(await fixtures[path]!(), { target, props })
       // After whatever the pieces themselves wait for.
       await new Promise(done => setTimeout(done))
-      expect(warn.mock.calls).toEqual([])
-      expect(error.mock.calls).toEqual([])
+      const said = [...warn.mock.calls, ...error.mock.calls]
       const kept = rows().filter((row, i) => row === before[i])
-      expect(kept, "the server's own rows").toHaveLength(before.length)
+      const lost = elements.filter(element => !target.contains(element))
       const after = target.innerHTML
       const focused = document.activeElement
       await unmount(app)
       target.remove()
       vi.restoreAllMocks()
+      expect(said).toEqual([])
+      expect(kept, "the server's own rows").toHaveLength(before.length)
+      if (!redraws)
+        expect(
+          lost.map(element => element.outerHTML.slice(0, 200)),
+          "the server's own elements",
+        ).toEqual([])
       return { html: body, after, focused }
     },
   }
