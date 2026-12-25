@@ -1,13 +1,17 @@
 import { nextTick, shallowRef, toRaw, watch, type ShallowRef } from "vue"
 import type { Updater } from "@tanstack/vue-table"
 
-/** A new object with the same content, so what is keyed on identity updates. */
-const copy = <T>(value: T): T =>
-  Array.isArray(value)
-    ? ([...value] as T)
-    : value && typeof value === "object"
-      ? { ...value }
-      : value
+/**
+ * A new object with the same content, so what is keyed on identity updates. The
+ * list of rules in a global filter is keyed on too.
+ */
+function copy<T>(value: T): T {
+  if (Array.isArray(value)) return [...value] as T
+  if (!value || typeof value !== "object") return value
+  return "filters" in value && Array.isArray(value.filters)
+    ? { ...value, filters: [...value.filters] }
+    : { ...value }
+}
 
 /**
  * One slice of table state that may be bound with `v-model`.

@@ -179,8 +179,9 @@ provideGridFeature("clipboard", {
     if (bounds) markCopied(bounds)
   },
   async cutSelection() {
-    if (!(await writeFromMenu())) return
-    clearSelection()
+    const bounds = await writeFromMenu()
+    if (!bounds) return
+    clearSelection(bounds)
     clearCopiedRange()
   },
   async pasteFromClipboard() {

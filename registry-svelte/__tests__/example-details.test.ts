@@ -367,6 +367,8 @@ it("unpins a column from outside its header", async () => {
     await screen.findByRole("menuitem", { name: "Pin to Left" }),
   )
   expect(pinned()).toEqual(["id", "customer", "actions"])
+  // The closing menu lets go of the page a moment later.
+  await waitFor(() => expect(document.body.style.pointerEvents).toBe(""))
   await click("Reset pinning")
   expect(pinned()).toEqual(["id", "actions"])
 })

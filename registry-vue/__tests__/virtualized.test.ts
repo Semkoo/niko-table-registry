@@ -393,6 +393,31 @@ describe("column widths", () => {
     expect(widthOf(box)).toEqual(["800px"])
   })
 
+  it("are each column's own when one in the middle is pinned", async () => {
+    const natural: Record<string, number> = { id: 100, name: 300, age: 50 }
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(
+      function (this: HTMLElement) {
+        const width =
+          this.tagName === "TABLE" ? 550 : (natural[this.dataset.colId!] ?? 0)
+        return { width, height: ROW } as DOMRect
+      },
+    )
+    const { box } = await mount({
+      data: people(1000),
+      columns: ["id", "age", "name"].map(id => ({ accessorKey: id })),
+      root: { initialState: { columnPinning: { start: ["age"], end: [] } } },
+    })
+    const widths = [...box.querySelectorAll<HTMLElement>("th")].map(th => [
+      th.dataset.colId,
+      th.style.width,
+    ])
+    expect(widths).toEqual([
+      ["age", "150px"],
+      ["id", "100px"],
+      ["name", "300px"],
+    ])
+  })
+
   it("are the column's own when columns can be resized", async () => {
     const { box } = await mount(
       {

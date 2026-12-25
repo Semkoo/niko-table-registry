@@ -150,6 +150,15 @@ describe("after a save", () => {
     expect(ids()).toEqual({ created: ["r1"], updated: [], deleted: [] })
   })
 
+  it("creates a row again whose delete was undone after it was saved", () => {
+    const { grid, changes, ids } = setup([row("r1", "x"), row("r2", "y")])
+    grid.removeRow("r1")
+    changes.reconcile({ succeededIds: ["r1"], sent: changes.getChangeSet() })
+    expect(changes.isDirty).toBe(false)
+    grid.undo()
+    expect(ids()).toEqual({ created: ["r1"], updated: [], deleted: [] })
+  })
+
   it("wakes a watcher for a row typed in meanwhile, not for a failure", async () => {
     const { grid, changes } = setup([row("r1", "x")])
     const save = vi.fn()

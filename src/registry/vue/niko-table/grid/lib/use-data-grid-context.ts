@@ -76,7 +76,8 @@ export interface DataGridContext<TRow extends GridRow> {
   /** Put this value in every selected cell. */
   fillSelectionWith: (next: CellState<string>) => void
   /** Empty the selected cells. */
-  clearSelection: () => void
+  /** Empties the selected cells, or those of `bounds`. */
+  clearSelection: (bounds?: SelectionBounds) => void
   deleteSelectedRows: () => void
   insertRowsAbove: () => void
   insertRowsBelow: () => void

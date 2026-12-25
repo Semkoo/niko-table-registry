@@ -17,8 +17,10 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable ||
     target.matches("input, textarea, select, [contenteditable=true]") ||
-    // In a menu a letter goes to the choice that starts with it.
-    target.closest("[role=menu]") !== null)
+    // Here a letter goes to the choice that starts with it.
+    target.closest(
+      "[role=menu], [role=listbox], [data-slot=select-trigger]",
+    ) !== null)
 
 /**
  * Page-wide keys. Only the first match runs, and never while someone types or is

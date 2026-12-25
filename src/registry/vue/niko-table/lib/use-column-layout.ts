@@ -67,16 +67,21 @@ export function useColumnLayout<TData extends RowData>(
     const columns = table.getVisibleLeafColumns()
     // The width the columns ask for, or a narrow box would squeeze them.
     element.style.minWidth = `${sum(columns.map(column => column.getSize()))}px`
-    const headers = element.querySelectorAll(
-      "thead tr:last-child [data-slot='table-head']",
+    // By id: a pinned column's header is not at the place the column has.
+    const headers = new Map(
+      [
+        ...element.querySelectorAll<HTMLElement>(
+          "thead tr:last-child [data-col-id]",
+        ),
+      ].map(header => [header.dataset.colId, header]),
     )
     const widths = new Map(
-      columns.map((column, i) => [
+      columns.map(column => [
         column.id,
         column.getIsPinned?.()
           ? column.getSize()
           : Math.max(
-              headers[i]?.getBoundingClientRect().width ?? 0,
+              headers.get(column.id)?.getBoundingClientRect().width ?? 0,
               column.columnDef.size ?? 0,
             ),
       ]),
@@ -96,7 +101,7 @@ export function useColumnLayout<TData extends RowData>(
     measured.value = {
       shown: shown.value,
       // No header, so nothing was measured: leave them to the browser.
-      widths: headers.length && available > 0 ? widths : new Map(),
+      widths: headers.size && available > 0 ? widths : new Map(),
     }
   }
 

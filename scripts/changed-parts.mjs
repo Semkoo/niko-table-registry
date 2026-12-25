@@ -21,7 +21,10 @@ const NO_BROWSER = [
   /^src\/data\/(sidebar|frameworks)\.ts$/,
 ]
 
-/** The files of one framework only. */
+/**
+ * The files of one framework only. A script that another framework's test
+ * imports, such as test-previews.mjs, is in no list.
+ */
 const OWN = {
   react: [
     /^registry-(base|radix|aria|ui-sdk)\//,
@@ -31,7 +34,7 @@ const OWN = {
     /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
     /^src\/components\/benchmark\//,
     /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
-    /^scripts\/(build-registry-variants|test-benchmark|test-scaled-scroll|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
+    /^scripts\/(build-registry-variants|test-benchmark|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
   ],
   vue: [
     /^(registry-vue|public\/r-vue)\//,

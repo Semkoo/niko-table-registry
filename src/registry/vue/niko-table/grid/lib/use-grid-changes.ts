@@ -77,7 +77,10 @@ export function useGridChanges<TRow extends GridRow>(
   /** The rows as the server has them. */
   const saved = shallowRef(byId(initialRows))
   // What a new grid starts with is nothing to save until someone types.
-  const untouched = new Set(grid.rows)
+  // Not the server's own rows: a deleted one that Undo brings back is new.
+  const untouched = new Set(
+    grid.rows.filter(row => !saved.value.has(getRowId(row))),
+  )
   /** A line nobody typed in, or that someone emptied again. */
   const isBlank = (row: TRow) =>
     grid.columnIds.every(

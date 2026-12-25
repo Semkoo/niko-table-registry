@@ -27,3 +27,15 @@ it("rests while KeepAlive keeps its page out of view", async () => {
   await press()
   expect(onTrigger).toHaveBeenCalledTimes(2)
 })
+
+it("leaves a letter to the list or the select it is typed in", async () => {
+  const onTrigger = vi.fn()
+  const { getByRole } = render({
+    setup: () => useKeyboardShortcuts(() => [{ key: "f", onTrigger }]),
+    template: `<button data-slot="select-trigger">Month</button>
+      <div role="listbox"><div role="option" tabindex="-1">February</div></div>`,
+  })
+  await fireEvent.keyDown(getByRole("button"), { key: "f" })
+  await fireEvent.keyDown(getByRole("option"), { key: "f" })
+  expect(onTrigger).not.toHaveBeenCalled()
+})
