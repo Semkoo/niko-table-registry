@@ -24,12 +24,13 @@ async function open(page, url) {
   await page
     .locator("[data-svelte-block][data-ready]")
     .waitFor({ timeout: TIMEOUT })
-  return response.text()
+  return response
 }
 
 export async function checkBlock(page, url, name, viewport, script) {
   const view = `${url}/view/svelte/${name}`
-  const sent = (await open(page, view)).match(/data-row-id=/g)?.length ?? 0
+  const sent =
+    (await (await open(page, view)).text()).match(/data-row-id=/g)?.length ?? 0
   const root = page.locator("[data-svelte-block]")
   // The first of very many: how many are in view, only the browser knows.
   if (await page.locator("[data-slot=table-container][style*=height]").count())
