@@ -9,7 +9,8 @@
  *
  * Every item in the registry is installed. The page (PAGE below) has 25 rows
  * and a pagination bar: it must show 10 rows, in the server's HTML too for
- * Nuxt, move to the next page, and log nothing. Run `pnpm registry:build`
+ * Nuxt, move to the next page, and log nothing. Under it is a block, which
+ * must show its 18 rows. Run `pnpm registry:build`
  * first. Needs the network (npm, shadcn-vue.com) and `npx playwright install
  * chromium` once.
  */
@@ -33,6 +34,7 @@ const built = join(repo, "public", "r-vue")
 const LIVE = "https://niko-table.com/r-vue/"
 
 const PAGE = `<script setup lang="ts">
+import BacklogTable from "@/components/backlog-table/BacklogTable.vue"
 import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
 import DataTable from "@/components/niko-table/core/DataTable.vue"
 import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
@@ -54,13 +56,16 @@ const columns: DataTableColumns<Person> = [
 </script>
 
 <template>
-  <DataTableRoot :data="data" :columns="columns">
-    <DataTable>
-      <DataTableHeader />
-      <DataTableBody @row-click="(row: Person) => row.name" />
-    </DataTable>
-    <DataTablePagination />
-  </DataTableRoot>
+  <main>
+    <DataTableRoot :data="data" :columns="columns">
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody @row-click="(row: Person) => row.name" />
+      </DataTable>
+      <DataTablePagination />
+    </DataTableRoot>
+  </main>
+  <BacklogTable />
 </template>
 `
 
@@ -188,7 +193,7 @@ async function testApp(name, dir, registry, port) {
     const url = `http://localhost:${port}/`
     const html = await waitFor(url)
     if (app.serverRendered) {
-      expect("rows in the HTML", html.match(/data-row-id=/g)?.length, 10)
+      expect("rows in the HTML", html.match(/data-row-id=/g)?.length, 10 + 18)
     }
     const page = await browser.newPage()
     const logged = []
@@ -198,13 +203,18 @@ async function testApp(name, dir, registry, port) {
     })
     page.on("pageerror", error => logged.push(error.message))
     await page.goto(url, { waitUntil: "networkidle" })
-    const rows = page.locator("tbody tr[data-row-id]")
+    const rows = page.locator("main tbody tr[data-row-id]")
     expect("rows", await rows.count(), 10)
     await page.getByRole("button", { name: /next page/ }).click()
     expect(
       "first row on page 2",
       await rows.first().locator("td").first().innerText(),
       "Person 10",
+    )
+    expect(
+      "rows of the block",
+      await page.locator("tr[data-row-id^=ENG]").count(),
+      18,
     )
     expect("console", logged.join("\n"), "")
     say("works in the browser")
