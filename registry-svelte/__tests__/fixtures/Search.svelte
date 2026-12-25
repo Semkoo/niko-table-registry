@@ -1,17 +1,20 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
   import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-  import { columns, people, type Person } from "../helpers"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { columns as allColumns, people, type Person } from "../helpers"
   import Table from "./Table.svelte"
 
   let {
     data = people(3),
+    columns = allColumns,
     box = {},
     start,
     hold,
     initialSearch,
   }: {
     data?: Person[]
+    columns?: DataTableColumns<Person>
     box?: ComponentProps<typeof DataTableSearchFilter>
     /** What the page's own variable starts with. */
     start?: string

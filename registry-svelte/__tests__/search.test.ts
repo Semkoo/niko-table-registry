@@ -10,7 +10,7 @@ import {
   FILTER_VARIANTS,
 } from "#lib/components/niko-table/lib/constants.js"
 import Search from "./fixtures/Search.svelte"
-import { captured, firstCells, type Person } from "./helpers"
+import { captured, columns, firstCells, type Person } from "./helpers"
 
 const data: Person[] = ["Ada", "Abe", "Bob"].map((name, i) => ({
   id: name,
@@ -121,6 +121,25 @@ describe("the search box", () => {
     await type("")
     await wait(0)
     expect(rows()).toBe("Ada,Bob")
+  })
+
+  it("reads a column with no filter only when enableGlobalFilter is true", async () => {
+    const noFilter = (extra = {}) =>
+      columns.map((column, i) => ({
+        ...column,
+        enableColumnFilter: false,
+        ...(i === 0 && extra),
+      }))
+    const { rerender } = mount({ columns: noFilter() })
+    const found = async (text: string) => {
+      await type(text)
+      await wait(0)
+      return rows()
+    }
+    expect(await found("ada")).toBe("")
+    await rerender({ columns: noFilter({ enableGlobalFilter: true }) })
+    expect(await found("ada")).toBe("Ada")
+    expect(await found("31")).toBe("") // an age
   })
 
   it("says when results are loading", () => {
