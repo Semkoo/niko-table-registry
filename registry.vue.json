@@ -320,6 +320,16 @@
       ]
     },
     {
+      "name": "data-table-virtualized",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "files": [
+        "core/DataTableVirtualizedBody.vue",
+        "lib/scaled-scroll.ts",
+        "lib/use-row-virtualizer.ts"
+      ]
+    },
+    {
       "name": "data-table-dnd-list",
       "title": "Data Table Drag List",
       "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",

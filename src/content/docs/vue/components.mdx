@@ -30,6 +30,7 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-clear-filter`              | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`             | Says how many rows are selected.                                      |
 | `data-table-export-button`             | Download the rows as a CSV file.                                      |
+| `data-table-virtualized`               | A body for long tables: draws only the rows in view.                  |
 | `data-table-aside`                     | A panel beside the table.                                             |
 | `data-table-column-sort`               | Sort from a column's header.                                          |
 | `data-table-column-hide`               | Hide a column from its header.                                        |
@@ -143,6 +144,36 @@ const { data, status } = await useFetch("/api/users", { query: pagination })
 | `@scrolled-top`    | The top is reached.                                                                  |
 | `@scrolled-bottom` | The bottom is near. `scroll-threshold` says how near, in pixels (50).                |
 
+### Long tables
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-virtualized" />
+
+**`DataTableVirtualizedBody`** draws only the rows in view, so a table with 100,000 rows scrolls like a short one. Put it where `DataTableBody` was, and give `DataTable` a `height`:
+
+```vue
+<DataTable :height="600">
+  <DataTableHeader />
+  <DataTableVirtualizedBody @near-end="loadMore">
+    <DataTableSkeleton />
+    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+The header, and everything you nest in a `DataTableBody`, stays the same. It has the events above, and these:
+
+| Prop or event        | What it does                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimate-size`      | About how tall a row is, in pixels (34). Rows are measured once drawn, so a rough number is fine.                                                 |
+| `fixed-row-height`   | Every row is exactly `estimate-size` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.  |
+| `overscan`           | How many rows to draw past each edge of the view (10). More makes scrolling heavier, fewer can show a blank edge.                                 |
+| `@near-end`          | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/vue/examples/infinite-scroll-virtualized-table). |
+| `prefetch-threshold` | How many rows before the last one `@near-end` comes (10).                                                                                         |
+| `row-class`          | `(row) => string`: a class for one row.                                                                                                           |
+| `cell-class`         | `(row, columnId) => string`: a class for one cell.                                                                                                |
+
+See the [example with 100,000 rows](/vue/examples/virtualization-table).
+
 ### Rows that open
 
 The root's `#expanded="{ row }"` slot lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`. See the [row expansion example](/vue/examples/row-expansion-table).
@@ -171,7 +202,7 @@ See the [row menu example](/vue/examples/row-context-menu-table).
 
 ### Loading and empty states
 
-These go inside `DataTableBody`, and show only when it is their turn:
+These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn:
 
 - **`DataTableSkeleton`** and **`DataTableLoading`** show while the root has `is-loading`. Set `:rows` on the skeleton to your page size.
 - **`DataTableLoadingMore`** is a row at the end, for infinite scroll. Set `:is-fetching`.

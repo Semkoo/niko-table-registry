@@ -46,7 +46,8 @@ const paths = [
   ),
 ]
 
-const rowsOf = root => root.locator("tbody tr:not(:has([data-slot=skeleton]))")
+const rowsOf = root =>
+  root.locator("tbody tr:not([aria-hidden]):not(:has([data-slot=skeleton]))")
 const popupOf = page => page.locator(POPUP).filter({ visible: true })
 
 /** What each demo has, so a check that finds nothing fails. */
@@ -61,6 +62,8 @@ const FEATURES = {
   "row-context-menu": ["row-menu"],
   "inline-edit": ["sort", "edit"],
   "infinite-scroll-table": ["search", "load-more"],
+  "infinite-scroll-virtualized-table": ["search", "expand", "near-end"],
+  "virtualization-table": ["paging", "sort", "search", "expand", "virtual"],
   "column-pinning": ["search", "pin"],
   "column-resize": ["search", "resize"],
   faceted: ["paging", "sort", "search", "facet", "slider", "date"],
@@ -300,7 +303,7 @@ async function exerciseFeatures(page, root, features, script) {
 
   if (features.includes("expand")) {
     const open = root.getByRole("button", { name: /^Details of/ }).first()
-    const details = root.getByText("Order Items")
+    const details = root.getByText(/^(Order Items|Product Details)$/)
     await open.click()
     await details.waitFor({ timeout: WAIT })
     assert.equal(await open.getAttribute("aria-expanded"), "true")
@@ -370,6 +373,34 @@ async function exerciseFeatures(page, root, features, script) {
     await root.getByText("Loading more products").waitFor({ timeout: WAIT })
     await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
     await expect(rows).toHaveCount(40)
+  }
+
+  if (features.includes("near-end")) {
+    const box = root.locator("[data-slot=table-container]")
+    await root.getByText("Loaded 100 of 5000").waitFor({ timeout: WAIT })
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
+    await root.getByText("Loaded 200 of 5000").waitFor({ timeout: WAIT })
+    assert.ok((await rows.count()) < 60, "too many rows on the page")
+  }
+
+  if (features.includes("virtual")) {
+    const box = root.locator("[data-slot=table-container]")
+    const widths = () =>
+      root
+        .locator("th")
+        .evaluateAll(all => all.map(el => el.getBoundingClientRect().width))
+    const before = await widths()
+    assert.ok((await rows.count()) < 60, "too many rows on the page")
+    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
+    const last = root.getByText("Product 100", { exact: true })
+    await last.waitFor({ timeout: WAIT })
+    const [edge, row] = [await box.boundingBox(), await last.boundingBox()]
+    assert.ok(row.y + row.height <= edge.y + edge.height, "the last row is cut")
+    assert.deepEqual(await widths(), before, "the columns moved")
+    // From here to the row after a jump back: no row is out of place.
+    await box.evaluate(el => el.scrollTo(0, 0))
+    await root.getByText("Product 1", { exact: true }).waitFor()
   }
 
   if (features.includes("pin")) {

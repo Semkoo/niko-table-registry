@@ -5,6 +5,7 @@ import DataTableColumnAutoFit from "@/components/niko-table/components/DataTable
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
 import DataTableGroupedRows from "@/components/niko-table/components/DataTableGroupedRows.vue"
 import DataTableRowContextMenuSlot from "@/components/niko-table/components/DataTableRowContextMenuSlot.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
 import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
 import type { DataTableColumns } from "@/components/niko-table/types"
 import { columns, people, pieces, type Person } from "./helpers"
@@ -115,4 +116,18 @@ it("no component has an empty template", () => {
       /<template>\s*<\/template>/.test(files[path]!),
     ),
   ).toEqual([])
+})
+
+it("server output of a long table has its first rows", async () => {
+  const html = await serverHtml(
+    defineComponent({
+      components: { ...pieces, DataTableVirtualizedBody },
+      setup: () => ({ data: people(1000), columns }),
+      template: `
+      <DataTableRoot :data="data" :columns="columns">
+        <DataTable :height="400"><DataTableHeader /><DataTableVirtualizedBody /></DataTable>
+      </DataTableRoot>`,
+    }),
+  )
+  expect(html.match(/data-row-id=/g)).toHaveLength(11)
 })

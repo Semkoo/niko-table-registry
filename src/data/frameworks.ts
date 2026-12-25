@@ -22,6 +22,9 @@ export const vuePages: Record<string, string> = {
   "/examples/row-context-menu-table": "/vue/examples/row-context-menu-table",
   "/examples/inline-edit-table": "/vue/examples/inline-edit-table",
   "/examples/infinite-scroll-table": "/vue/examples/infinite-scroll-table",
+  "/examples/virtualization-table": "/vue/examples/virtualization-table",
+  "/examples/infinite-scroll-virtualized-table":
+    "/vue/examples/infinite-scroll-virtualized-table",
   "/examples/column-pinning-table": "/vue/examples/column-pinning-table",
   "/examples/column-resize-table": "/vue/examples/column-resize-table",
   "/examples/aside-table": "/vue/examples/aside-table",

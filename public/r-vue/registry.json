@@ -1046,6 +1046,35 @@
       ]
     },
     {
+      "name": "data-table-virtualized",
+      "type": "registry:block",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@tanstack/vue-virtual",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/core/DataTableVirtualizedBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/scaled-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-row-virtualizer.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "data-table-dnd-list",
       "type": "registry:block",
       "title": "Data Table Drag List",

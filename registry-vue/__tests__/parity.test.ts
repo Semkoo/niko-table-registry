@@ -25,7 +25,6 @@ const NOT_YET = {
     "data-table-grid-changes",
     "data-table-row-dnd",
     "data-table-view-dnd-menu",
-    "data-table-virtualized",
     "data-table-virtualized-column-dnd",
     "data-table-virtualized-row-dnd",
     "inventory-grid",
@@ -46,14 +45,12 @@ const NOT_YET = {
     "drizzle-orm",
     "drizzle-orm-nuqs",
     "dynamic-columns-grid",
-    "infinite-scroll-virtualized-table",
     "persistence-grid",
     "row-dnd-table",
     "server-side-grid",
     "server-side-nuqs-table",
     "server-side-table",
     "validation-grid",
-    "virtualization-table",
   ],
 }
 
