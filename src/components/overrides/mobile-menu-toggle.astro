@@ -15,4 +15,16 @@ import FrameworkSwitch from "./framework-switch.astro"
       display: none;
     }
   }
+  /* The header cuts off what does not fit in here: the menu button must fit. */
+  @media (max-width: 49.99rem) {
+    :global(header .title-wrapper) {
+      flex-shrink: 0;
+    }
+  }
+  /* The icon alone: the button keeps its name for screen readers. */
+  @media (max-width: 23rem) {
+    :global(black-menu-button .label) {
+      display: none;
+    }
+  }
 </style>
