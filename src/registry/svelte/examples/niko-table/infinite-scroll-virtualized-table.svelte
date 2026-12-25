@@ -97,7 +97,8 @@
     if (isFetching || !hasMore) return
     isFetching = true
     try {
-      products = [...products, ...(await fetchPage(products.length))]
+      const page = await fetchPage(products.length)
+      products = [...products, ...page]
       isFirstLoad = false
     } finally {
       isFetching = false

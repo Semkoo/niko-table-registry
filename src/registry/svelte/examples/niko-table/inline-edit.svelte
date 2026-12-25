@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte"
   import Check from "@lucide/svelte/icons/check"
   import CircleAlert from "@lucide/svelte/icons/circle-alert"
   import PackageSearch from "@lucide/svelte/icons/package-search"
@@ -91,6 +92,7 @@
     },
   ])
 
+  const uid = $props.id()
   let editingId = $state<string>()
   // Kept next to the table: the row stays as it was until you save.
   const draft = $state<{ name: string; price: number | null }>({
@@ -105,8 +107,12 @@
     Object.assign(errors, { name: "", price: "" })
   }
 
-  function cancel() {
+  async function close() {
+    const button = `${uid}-edit-${editingId}`
     editingId = undefined
+    // The field is gone: keep the focus in its row.
+    await tick()
+    document.getElementById(button)?.focus()
   }
 
   function save() {
@@ -118,12 +124,15 @@
     data = data.map(product =>
       product.id === editingId ? { ...product, name, price } : product,
     )
-    cancel()
+    void close()
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key === "Enter") save()
-    else if (event.key === "Escape") cancel()
+    if (event.key === "Enter") {
+      // Else the same key press also clicks the Edit button it goes back to.
+      event.preventDefault()
+      save()
+    } else if (event.key === "Escape") void close()
   }
 </script>
 
@@ -202,12 +211,13 @@
           size="icon-sm"
           variant="ghost"
           aria-label="Cancel"
-          onclick={cancel}
+          onclick={close}
         >
           <X />
         </Button>
       {:else}
         <Button
+          id={`${uid}-edit-${row.id}`}
           type="button"
           size="icon-sm"
           variant="ghost"

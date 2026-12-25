@@ -3,7 +3,7 @@
  * and TanStack then has none of their methods or state. The shared parts of the
  * table must work without them.
  */
-import { fireEvent, render, waitFor } from "@testing-library/svelte"
+import { fireEvent, render, waitFor, within } from "@testing-library/svelte"
 import { tableFeatures } from "@tanstack/svelte-table"
 import { tick } from "svelte"
 import { afterEach, expect, it, vi } from "vitest"
@@ -74,6 +74,21 @@ it.each(SETS)("works with %s", async (_, used) => {
 
   await fireEvent.contextMenu(rowOf(container, "p1"))
   await waitFor(() => expect(getByText("Edit Person 01")).toBeTruthy())
+
+  const { table } = captured
+  if (table.atoms.expanded) {
+    table.getRow("p1").toggleExpanded()
+    await tick()
+    expect(getByText("Details of p1")).toBeTruthy()
+  }
+  if (table.atoms.grouping) {
+    table.setGrouping(["name"])
+    await tick()
+    const group = rowOf(container, "name:Person 00")
+    expect(group.dataset.rowType).toBe("grouped")
+    await fireEvent.click(within(group).getByRole("button"))
+    expect(rowOf(container, "p0")).toBeTruthy()
+  }
 
   await rerender({ isLoading: true, data: [] })
   await rerender({ isLoading: false })

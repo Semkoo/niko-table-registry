@@ -4,7 +4,7 @@
  */
 import { resolve } from "node:path"
 import { svelte } from "@sveltejs/vite-plugin-svelte"
-import { hydrate, tick, unmount, type Component } from "svelte"
+import { hydrate, unmount, type Component } from "svelte"
 import { createServer } from "vite"
 import { expect, vi } from "vitest"
 import { svelteAliases } from "../aliases"
@@ -54,23 +54,37 @@ export async function startServer({ async = false } = {}) {
       (await vite.ssrLoadModule(resolve(import.meta.dirname, path)))
         .default as Component,
     close: () => vite.close(),
-    /** The HTML, after checking that the browser agrees with it. */
-    async hydrated(path: string, props: Record<string, unknown> = {}) {
+    /**
+     * The HTML, after checking that the browser agrees with it and keeps its
+     * rows. `focus` picks what has the focus when the browser takes over.
+     */
+    async hydrated(
+      path: string,
+      props: Record<string, unknown> = {},
+      focus?: string,
+    ) {
       const body = await html(path, props)
       const target = document.createElement("div")
       target.innerHTML = body
       document.body.append(target)
+      const rows = () => [...target.querySelectorAll("tr")]
+      const before = rows()
+      if (focus) target.querySelector<HTMLElement>(focus)!.focus()
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
       const error = vi.spyOn(console, "error").mockImplementation(() => {})
       const app = hydrate(await fixtures[path]!(), { target, props })
-      await tick()
+      // After whatever the pieces themselves wait for.
+      await new Promise(done => setTimeout(done))
       expect(warn.mock.calls).toEqual([])
       expect(error.mock.calls).toEqual([])
+      const kept = before.filter(row => target.contains(row))
+      expect(kept, "the server's own rows").toHaveLength(before.length)
       const after = target.innerHTML
+      const focused = document.activeElement
       await unmount(app)
       target.remove()
       vi.restoreAllMocks()
-      return { html: body, after }
+      return { html: body, after, focused }
     },
   }
 }

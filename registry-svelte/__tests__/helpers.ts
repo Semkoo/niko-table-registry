@@ -1,3 +1,4 @@
+import { vi } from "vitest"
 import type { DataTableContext } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
 import type {
   DataTableColumns,
@@ -79,4 +80,18 @@ export function watchRows() {
     note(observer.takeRecords())
     return [...seen]
   }
+}
+
+/** jsdom has no layout: now a table's box is 400px tall, and a row 40px. */
+export function fakeLayout() {
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      return this.dataset.slot === "table-container" ? 400 : 0
+    },
+  )
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: Element) {
+      return new DOMRect(0, 0, 0, this.tagName === "TR" ? 40 : 0)
+    },
+  )
 }

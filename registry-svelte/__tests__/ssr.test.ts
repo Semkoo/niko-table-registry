@@ -2,12 +2,13 @@ import {
   afterAll,
   afterEach,
   beforeAll,
+  beforeEach,
   describe,
   expect,
   it,
   vi,
 } from "vitest"
-import { columns, people } from "./helpers"
+import { columns, fakeLayout, people } from "./helpers"
 import { startServer } from "./server"
 
 // The first render compiles every component the table uses.
@@ -18,6 +19,7 @@ beforeAll(async () => {
   server = await startServer()
 })
 afterAll(() => server.close())
+beforeEach(fakeLayout)
 afterEach(() => vi.restoreAllMocks())
 
 const rowsIn = (html: string) => html.match(/data-row-id=/g)?.length ?? 0
@@ -73,6 +75,28 @@ it.each([
   }
 })
 
+it.each(["row", "snippet"])(
+  "a button in a group row drawn by a %s keeps the focus",
+  async draw => {
+    const { focused } = await server.hydrated(
+      "./fixtures/Groups.svelte",
+      { draw },
+      "button",
+    )
+    expect(focused?.tagName).toBe("BUTTON")
+    expect(focused?.closest("tr")?.dataset.rowId).toBe("region:EU")
+  },
+)
+
+it.each([
+  ["tree", 3, 0],
+  ["expansion", 2, 2],
+])("keeps the server's rows in a %s", async (kind, rows, details) => {
+  const { html } = await server.hydrated("./fixtures/RowKinds.svelte", { kind })
+  expect(rowsIn(html)).toBe(rows)
+  expect(html.match(/datatable-expanded-row/g) ?? []).toHaveLength(details)
+})
+
 it("server output has the content of open rows", async () => {
   const { html, after } = await server.hydrated("./fixtures/Openable.svelte", {
     initialState: { expanded: { p1: true } },
@@ -92,6 +116,30 @@ it("server output has pinned columns", async () => {
   expect(html).toContain("position:sticky")
   expect(html).toContain("width:80px")
 })
+
+it.each([
+  ["plain", {}, "Person 00", 0],
+  ["grouped", { grouping: ["name"] }, "Person 00", 0],
+  ["open", { expanded: { p0: true, p3: true } }, "About Person 03", 2],
+])(
+  "a virtual body with %s rows: the server sends the first, and the browser keeps them",
+  async (kind, initialState, wanted, open) => {
+    const { html, after } = await server.hydrated("./fixtures/Virtual.svelte", {
+      root: { data: people(1000), columns, initialState },
+      isGrouped: kind === "grouped",
+    })
+    // One in view, for nobody knows the box, and 10 more.
+    expect(rowsIn(html)).toBe(11)
+    expect(html.match(/data-row-type="grouped"/g) ?? []).toHaveLength(
+      kind === "grouped" ? 11 : 0,
+    )
+    expect(html).toContain(wanted)
+    expect(html.match(/datatable-expanded-row/g) ?? []).toHaveLength(open)
+    // Room for the others.
+    expect(html).toContain(`height: ${(1000 - 11) * 40}px`)
+    expect(rowsIn(after)).toBeGreaterThan(11)
+  },
+)
 
 const examples = import.meta.glob(
   "../../src/registry/svelte/examples/niko-table/*.svelte",

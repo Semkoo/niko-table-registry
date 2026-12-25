@@ -63,9 +63,24 @@ function save() {
       ? { ...product, name: draft.name, price: draft.price ?? 0 }
       : product,
   )
-  editingId = undefined
+  close()
 }
 ```
+
+The field that had the focus is now gone. Give the focus to that row's Edit button, so people on a keyboard stay where they were:
+
+```ts
+const uid = $props.id()
+
+async function close() {
+  const button = `${uid}-edit-${editingId}`
+  editingId = undefined
+  await tick()
+  document.getElementById(button)?.focus()
+}
+```
+
+The button has the same `id`: ``id={`${uid}-edit-${row.id}`}``. Call `close()` on Escape too, and `event.preventDefault()` on Enter: without it, the same key press also clicks the button.
 
 Check the values first, as the example does. Your server must check them again.
 
