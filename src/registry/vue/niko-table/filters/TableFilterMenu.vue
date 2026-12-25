@@ -56,20 +56,25 @@ const emit = defineEmits<{
 useTableFeature()
 
 const id = useId()
-const { rules, setRules, columns, open, addButton, remove, reset } =
-  provideRuleEditor(props, filters => emit("update:filters", filters), {
+const { rules, columns, open, addButton, remove, reset } = provideRuleEditor(
+  props,
+  filters => emit("update:filters", filters),
+  {
     splitPicks: true,
-  })
+  },
+)
 const ordered = computed({
   get: () => rules.value,
-  set: next => setRules(reorderRules(rules.value, next)),
+  set: next => {
+    rules.value = reorderRules(rules.value, next)
+  },
 })
 const titleOf = (columnId: string) =>
   columnTitle(props.table.getColumn(columnId), columnId)
 
 function add() {
   const [column] = columns.value
-  if (column) setRules(withNewRule(rules.value, column))
+  if (column) rules.value = withNewRule(rules.value, column)
 }
 function removeByKey(event: KeyboardEvent, rule: ExtendedColumnFilter<TData>) {
   if (event.target instanceof HTMLInputElement) return

@@ -8,34 +8,29 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { columnTitle } from "../lib/column-title"
 import { useTableFeature } from "../lib/use-table-feature"
-import type { DataTableColumn, SliderFilterProps } from "../types"
+import type {
+  DataTableColumn,
+  SliderFilterEmits,
+  SliderFilterProps,
+} from "../types"
 import TableColumnOptionsLabel from "./TableColumnOptionsLabel.vue"
 import TableSliderFilterFields from "./TableSliderFilterFields.vue"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
 
-const props = withDefaults(
-  defineProps<
-    SliderFilterProps & {
-      column: DataTableColumn<TData, TValue>
-      withSeparator?: boolean
-    }
-  >(),
-  { withSeparator: true },
-)
+const { withSeparator = true, ...fieldProps } = defineProps<
+  SliderFilterProps & {
+    column: DataTableColumn<TData, TValue>
+    withSeparator?: boolean
+  }
+>()
+const emit = defineEmits<SliderFilterEmits>()
 
 useTableFeature()
 
 const title = computed(() =>
-  columnTitle(props.column, props.column.id, props.title),
+  columnTitle(fieldProps.column, fieldProps.column.id, fieldProps.title),
 )
-const fieldProps = computed(() => {
-  const rest: Omit<typeof props, "withSeparator"> & {
-    withSeparator?: boolean
-  } = { ...props }
-  delete rest.withSeparator
-  return rest
-})
 </script>
 
 <template>
@@ -50,6 +45,7 @@ const fieldProps = computed(() => {
       v-bind="fieldProps"
       class="p-2"
       @keydown="$event.key === 'Escape' || $event.stopPropagation()"
+      @value-change="emit('valueChange', $event)"
     />
   </DropdownMenuGroup>
 </template>

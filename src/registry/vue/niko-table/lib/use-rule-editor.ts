@@ -8,6 +8,7 @@ import {
   shallowRef,
   type InjectionKey,
   type Ref,
+  type WritableComputedRef,
 } from "vue"
 import type { RowData } from "@tanstack/vue-table"
 import type {
@@ -92,8 +93,7 @@ export interface RuleEditor<TData extends RowData> {
   table: () => DataTableInstance<TData>
   /** The columns that can be filtered. */
   columns: Readonly<Ref<DataTableColumn<TData>[]>>
-  rules: Readonly<Ref<Rule<TData>[]>>
-  setRules: (rules: Rule<TData>[]) => void
+  rules: WritableComputedRef<Rule<TData>[]>
   update: (rule: Rule<TData>, change: Partial<Rule<TData>>) => void
   remove: (rule: Rule<TData> | undefined) => void
   /** The choices for a select column. Read it in a `computed`: it walks rows. */
@@ -135,9 +135,11 @@ export function provideRuleEditor<TData extends RowData>(
     () => props.filters,
     emit,
   )
-  const rules = computed(() =>
-    splitPicks ? expandMergedEqualityFilters(stored.value) : stored.value,
-  )
+  const rules = computed({
+    get: () =>
+      splitPicks ? expandMergedEqualityFilters(stored.value) : stored.value,
+    set: setRules,
+  })
   const columns = computed(() =>
     props.table.getAllLeafColumns().filter(column => column.getCanFilter()),
   )
@@ -146,20 +148,20 @@ export function provideRuleEditor<TData extends RowData>(
   const addButton = shallowRef<{ $el: HTMLElement } | null>(null)
 
   function update(rule: Rule<TData>, change: Partial<Rule<TData>>) {
-    setRules(
-      rules.value.map(other =>
-        other.filterId === rule.filterId ? { ...other, ...change } : other,
-      ),
+    rules.value = rules.value.map(other =>
+      other.filterId === rule.filterId ? { ...other, ...change } : other,
     )
   }
   async function remove(rule: Rule<TData> | undefined) {
     if (!rule) return
-    setRules(rules.value.filter(({ filterId }) => filterId !== rule.filterId))
+    rules.value = rules.value.filter(
+      ({ filterId }) => filterId !== rule.filterId,
+    )
     await nextTick()
     addButton.value?.$el.focus()
   }
   function reset() {
-    setRules([])
+    rules.value = []
     // Every filter, also one no rule can show.
     props.table.setColumnFilters([])
   }
@@ -211,12 +213,11 @@ export function provideRuleEditor<TData extends RowData>(
     table: () => props.table,
     columns,
     rules,
-    setRules,
     update,
     remove,
     optionsFor,
     optionOf,
   }
   provide(ruleEditorKey, editor as unknown as RuleEditor<RowData>)
-  return { rules, setRules, columns, open, addButton, remove, reset }
+  return { rules, columns, open, addButton, remove, reset }
 }

@@ -16,7 +16,6 @@ import {
   type CellContext,
   type Column,
   type ColumnDef,
-  type ColumnSort,
   type FilterFn,
   type Header,
   type HeaderContext,
@@ -417,8 +416,11 @@ export interface SliderFilterProps {
   step?: number
   /** Such as "$" or "km". Left out: the column's `meta.unit`. */
   unit?: string
-  /** Use as `@value-change`. `undefined` when the filter is cleared. */
-  onValueChange?(value: [number, number] | undefined): void
+}
+
+export interface SliderFilterEmits {
+  /** The new range, or `undefined` when the filter is cleared. */
+  valueChange: [value: [number, number] | undefined]
 }
 
 export interface DateFilterProps {
@@ -426,11 +428,6 @@ export interface DateFilterProps {
   title?: string
   /** Pick a first and a last day, in place of one day. */
   multiple?: boolean
-}
-
-export interface TableSortMenuProps {
-  /** Use as `@sorting-change`: a change made in this menu. */
-  onSortingChange?(sorting: ColumnSort[]): void
 }
 
 /** What the filter menu and the inline filter take. */

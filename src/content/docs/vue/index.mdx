@@ -20,6 +20,8 @@ Niko Table for Vue is a set of data table components for [shadcn-vue](https://ww
 - [Sorting](/vue/components#sorting), also by several columns
 - [Search](/vue/components#datatablesearchfilter) over every column
 - [Faceted filters](/vue/components#faceted-filters) with counts, in the toolbar or in a column's header
+- [Slider](/vue/components#slider-filter) and [date](/vue/components#date-filter) filters
+- [A sort menu](/vue/components#datatablesortmenu) and [filter rules](/vue/components#filter-rules) with "and" and "or"
 - [Pagination](/vue/components#datatablepagination)
 - [Show and hide columns](/vue/components#datatableviewmenu)
 - [Row selection](/vue/examples/row-selection-table)
@@ -31,9 +33,8 @@ It works in Vite and in Nuxt, where the server sends the right rows in the first
 
 These are in the React version only, for now:
 
-- Slider, date and rule-based filters, the inline filter and the sort menu
 - Row expansion, row menus, grouping, pinning and column resizing
-- Virtualized tables and drag and drop
+- Virtualized tables, and dragging rows or columns
 - [Niko Grid](/data-grid/introduction), the editable grid
 - CSV export, [blocks](/blocks), and the [agent skills](/getting-started/skills)
 
@@ -78,6 +79,8 @@ The names and the nesting are the same. These parts are different:
 - **Your own trigger button** goes in the `trigger` slot.
 - **The search box's `v-model` works both ways.** `debounce-ms` applies to it too.
 - **Counts in a header filter** ignore that filter's own picks, as in the toolbar. Picking one value does not hide the others.
+- **The filter menu's `v-model:filters`** replaces `filters` and `onFiltersChange`. A reset gives you `[]`, not `null`.
+- **The inline filter's "Add filter"** asks for the value in a step of its own, with a field or a list.
 
 ## Next steps
 

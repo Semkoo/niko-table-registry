@@ -246,6 +246,11 @@ export const sidebar = [
       { label: "Search Table", slug: "vue/examples/search-table" },
       { label: "Row Selection", slug: "vue/examples/row-selection-table" },
       { label: "Faceted Filter", slug: "vue/examples/faceted-filter-table" },
+      { label: "Advanced Filters", slug: "vue/examples/advanced-table" },
+      {
+        label: "Inline Filters",
+        slug: "vue/examples/advanced-inline-table",
+      },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

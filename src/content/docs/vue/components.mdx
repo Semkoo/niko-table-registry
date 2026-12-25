@@ -22,11 +22,20 @@ Install each with `npx shadcn-vue@latest add @niko-table/<name>`. Every item bri
 | `data-table-search-filter`         | A search box over every column.                                       |
 | `data-table-view-menu`             | A menu to show and hide columns.                                      |
 | `data-table-faceted-filter`        | Filter a column by picking from its values.                           |
+| `data-table-slider-filter`         | Filter a column of numbers with a slider.                             |
+| `data-table-date-filter`           | Filter a column of dates with a calendar.                             |
+| `data-table-sort-menu`             | A toolbar menu to sort by several columns.                            |
+| `data-table-filter-menu`           | A toolbar menu of rules, joined by "and" and "or".                    |
+| `data-table-inline-filter`         | The same rules, as chips in the toolbar.                              |
 | `data-table-clear-filter`          | A reset button that shows only when there is something to reset.      |
 | `data-table-selection-bar`         | Says how many rows are selected.                                      |
 | `data-table-column-sort`           | Sort from a column's header.                                          |
 | `data-table-column-hide`           | Hide a column from its header.                                        |
 | `data-table-column-faceted-filter` | The faceted filter, in a column's header.                             |
+| `data-table-column-slider-filter`  | The slider filter, in a column's header.                              |
+| `data-table-column-date-filter`    | The date filter, in a column's header.                                |
+
+Three more come along by themselves: `data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list`. They hold what the sort menu, filter menu and inline filter share.
 
 Props below are written as in a template: `page-size-options`. All pieces take `class` where it makes sense.
 
@@ -170,7 +179,7 @@ h(DataTableColumnActions, () => [
 ])
 ```
 
-Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions` and `DataTableColumnFacetedFilterOptions`.
+Each `*Options` piece starts with a line that separates it from the one above. Turn it off with `:with-separator="false"`. That goes for `DataTableColumnSortOptions`, `DataTableColumnHideOptions`, `DataTableColumnFacetedFilterOptions`, `DataTableColumnSliderFilterOptions` and `DataTableColumnDateFilterOptions`.
 
 For a filter of your own in a header:
 
@@ -272,6 +281,119 @@ All three take:
 - `options` with `label`, `value` and an optional `icon`.
 - `mergeStrategy`: `"preserve"` shows your options as they are, `"augment"` adds counts to them, `"replace"` takes the values from the rows.
 - `formatOptionLabel` words a value from the rows.
+
+## Slider filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter" />
+
+Filters a column of numbers by a lowest and a highest value. People drag the slider or type in the two fields.
+
+```vue
+<DataTableSliderFilter accessor-key="price" unit="$" />
+<DataTableSliderFilter accessor-key="rating" :min="1" :max="5" :step="0.5" />
+```
+
+- **`DataTableSliderFilter`** is a toolbar button. It needs `accessor-key`, shows how many rows match, and takes your own button in its `trigger` slot.
+- **`DataTableColumnSliderFilterMenu`** is a button in the header.
+- **`DataTableColumnSliderFilterOptions`** is the same slider for `DataTableColumnActions`.
+
+All three take:
+
+| Prop         | What it does                                                      |
+| ------------ | ----------------------------------------------------------------- |
+| `title`      | Defaults to the column's title.                                   |
+| `range`      | The slider's ends, as `[lowest, highest]`.                        |
+| `min`, `max` | The same, as two props. Give both.                                |
+| `step`       | How far one move goes. Left out, it fits the size of the range.   |
+| `unit`       | Shown beside the numbers, such as `"$"`. Defaults to `meta.unit`. |
+
+- **Without `range`, `min` and `max`,** the ends are the column's `meta.range`, else the smallest and largest value in the rows. With rows from a server, set them: the table sees one page only.
+- **`@value-change`** gives `[lowest, highest]`, or `undefined` when the filter is cleared.
+- **`meta.description`** puts a line of help above the fields.
+- **`meta.variant`** should be `"number"` or `"range"`, so the filter menu understands the filter too.
+
+## Date filter
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter" />
+
+Filters a column of dates by one day, or by a first and a last day. Both days count in full.
+
+```vue
+<DataTableDateFilter
+  accessor-key="releaseDate"
+  multiple
+  :options="[{ label: 'No date set', value: 'empty' }]"
+/>
+```
+
+- **`DataTableDateFilter`** is a toolbar button. It needs `accessor-key`, and takes your own button in its `trigger` slot.
+- **`DataTableColumnDateFilterMenu`** is a button in the header.
+- **`DataTableColumnDateFilterOptions`** is the same calendar for `DataTableColumnActions`.
+
+| Prop       | What it does                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `multiple` | Pick a first and a last day. Off in the toolbar, on in the header: use `:multiple="false"` there for one day. |
+| `title`    | Defaults to the column's title.                                                                               |
+| `options`  | `DataTableDateFilter` only. Choices beside the calendar, for rows without a date.                             |
+
+- **An option finds rows whose value is that text.** `"empty"` is special: it finds rows with no date.
+- **Give the column** `meta: { variant: "date" }` or `"dateRange"`.
+- **Values** can be `Date` objects or timestamps in milliseconds.
+- **The filter in the table's state** holds timestamps, the start of each day where the user is: one number, or `[first, last]`. Choices come after them. Send them to a server as they are, and let the last day run to its end.
+
+## DataTableSortMenu
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-sort-menu" />
+
+A toolbar menu with every sort in it. People add one, change its column or direction, and drag to set which comes first.
+
+```vue
+<DataTableSortMenu class="ml-auto" />
+```
+
+- **Keys:** <kbd>S</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>S</kbd> resets the sort. <kbd>Delete</kbd> on a sort removes it.
+- **To drag by keyboard,** press <kbd>Space</kbd> on the handle, use the arrow keys, and press <kbd>Space</kbd> again.
+- **`@sorting-change`** gives the new sort after a change in this menu. To follow every change, use `v-model:sorting` on the root.
+- **Reset** goes back to the root's `initial-state`.
+- **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
+
+## Filter rules
+
+Two pieces let people write rules, such as "Price is greater than 100, or Brand is Nike". Use one of them:
+
+- **`DataTableFilterMenu`** keeps the rules in a menu, where people can drag them into another order.
+- **`DataTableInlineFilter`** shows them as chips in the toolbar. Its slot puts your own pieces at the right end.
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-menu" />
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-inline-filter" />
+
+```vue
+<DataTableFilterMenu merge-strategy="augment" />
+```
+
+Give each column a `meta.variant`. It decides which comparisons a rule offers, and whether its value is a text field, a number, a list, a yes or no, or a calendar.
+
+Both take the same props:
+
+| Prop                                 | What it does                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v-model:filters`                    | The rules, to save or set yourself. Left out, they come from the table.                                                                    |
+| `auto-options`                       | `false` offers only a column's `meta.options`, never values from the rows. On by default.                                                  |
+| `include-columns`, `exclude-columns` | The only columns to take values from the rows for, or the ones not to.                                                                     |
+| `limit-per-column`                   | At most this many values to pick from.                                                                                                     |
+| `limit-to-filtered-rows`             | Only offer values that are left after the other filters. On by default.                                                                    |
+| `show-counts`                        | Counts beside values from the rows. On by default.                                                                                         |
+| `dynamic-counts`                     | Counts follow the other filters. On by default.                                                                                            |
+| `merge-strategy`                     | For columns with `meta.options`: `"preserve"` (as they are, the default), `"augment"` (with counts) or `"replace"` (values from the rows). |
+
+A column's own `meta` wins over these.
+
+- **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
+- **Filters set elsewhere show up here,** such as a pick in a column's header.
+- **"And" goes before "or",** as in SQL.
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/vue/api#usefilterrules).
+- **Turn a column off** with `enableColumnFilter: false`.
 
 ## DataTableClearFilter
 

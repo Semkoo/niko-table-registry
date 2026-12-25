@@ -15,9 +15,10 @@ function toRange(value: unknown): Range | undefined {
     : undefined
 }
 
-/** What a slider filter works with: its limits, its range, and how to set it. */
+/** What a slider filter works with. Set `filter` to change it. */
 export function useSliderFilter<TData extends RowData, TValue>(
   props: SliderFilterProps & { column: DataTableColumn<TData, TValue> },
+  onChange: (value: Range | undefined) => void,
 ) {
   const meta = computed(() => props.column.columnDef.meta)
   const unit = computed(() => props.unit ?? meta.value?.unit)
@@ -48,17 +49,16 @@ export function useSliderFilter<TData extends RowData, TValue>(
   })
 
   /** The filter's range, or `undefined` while it is off. */
-  const filter = computed(() =>
-    toRange(rangeFilterValue(props.column.getFilterValue())),
-  )
+  const filter = computed({
+    get: () => toRange(rangeFilterValue(props.column.getFilterValue())),
+    set: value => {
+      props.column.setFilterValue(value)
+      onChange(value)
+    },
+  })
   const range = computed<Range>(
     () => filter.value ?? [limits.value.min, limits.value.max],
   )
 
-  function setFilter(value: Range | undefined) {
-    props.column.setFilterValue(value)
-    props.onValueChange?.(value)
-  }
-
-  return { unit, limits, filter, range, setFilter }
+  return { unit, limits, filter, range }
 }

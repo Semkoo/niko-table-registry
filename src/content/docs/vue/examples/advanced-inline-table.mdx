@@ -1,0 +1,54 @@
+---
+title: Inline Filter Table for Vue
+description: "Show filter rules as chips in the toolbar of a shadcn-vue data table, always in view and edited in place, joined by and and or. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Each filter rule is a chip in the toolbar, so people always see what is filtered. The Vue version is **experimental**.
+
+<VuePreview demo="advanced-inline" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-inline-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+
+> First time? [Set up the registry](/vue/installation#configure-the-registry).
+
+## Add the filter
+
+```vue
+<DataTableToolbarSection>
+  <DataTableInlineFilter />
+</DataTableToolbarSection>
+```
+
+- **Add a rule:** press <kbd>F</kbd>, pick a column, then a value. <kbd>Backspace</kbd> in the empty field goes back to the columns.
+- **Change it:** click any part of the chip.
+- **Remove it:** use its cross, or press <kbd>Delete</kbd> on it. <kbd>Shift</kbd> <kbd>F</kbd> removes the last one.
+
+Your own pieces go in the slot, and sit at the right end:
+
+```vue
+<DataTableInlineFilter>
+  <DataTableViewMenu />
+</DataTableInlineFilter>
+```
+
+## Tell each column what it holds
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  { accessorKey: "brand", meta: { variant: "select" } },
+  { accessorKey: "price", meta: { variant: "number", unit: "$" } },
+]
+```
+
+`meta.icon` puts an icon on the column's chips and in the list of columns.
+
+## Next steps
+
+- [Filter rules](/vue/components#filter-rules): every prop, and how "and" and "or" work.
+- [Advanced Filter Table](/vue/examples/advanced-table): the same rules in a menu, with a sort menu.

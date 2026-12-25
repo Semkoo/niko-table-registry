@@ -16,7 +16,11 @@ import { toNumber } from "../lib/filter-functions"
 import { cleanNumber } from "../lib/slider-range"
 import { useSliderFilter } from "../lib/use-slider-filter"
 import { useTableFeature } from "../lib/use-table-feature"
-import type { DataTableColumn, SliderFilterProps } from "../types"
+import type {
+  DataTableColumn,
+  SliderFilterEmits,
+  SliderFilterProps,
+} from "../types"
 import TableFilterButton from "./TableFilterButton.vue"
 import TableSliderFilterFields from "./TableSliderFilterFields.vue"
 
@@ -25,10 +29,13 @@ defineOptions({ tableFeatures: { enableFilters: true } })
 const props = defineProps<
   SliderFilterProps & { column: DataTableColumn<TData, TValue> }
 >()
+const emit = defineEmits<SliderFilterEmits>()
 
 useTableFeature()
 
-const { unit, filter, range, setFilter } = useSliderFilter(props)
+const { unit, filter, range } = useSliderFilter(props, value =>
+  emit("valueChange", value),
+)
 const title = computed(() =>
   columnTitle(props.column, props.column.id, props.title),
 )
@@ -54,7 +61,7 @@ const matchCount = computed(() => {
         <TableFilterButton
           :title="title"
           :is-active="!!filter"
-          @clear="setFilter(undefined)"
+          @clear="filter = undefined"
         >
           <template v-if="filter">
             <Separator orientation="vertical" class="mx-0.5 h-4" />
@@ -71,7 +78,10 @@ const matchCount = computed(() => {
           >{{ matchCount }}</span
         >
       </div>
-      <TableSliderFilterFields v-bind="props" />
+      <TableSliderFilterFields
+        v-bind="props"
+        @value-change="emit('valueChange', $event)"
+      />
     </PopoverContent>
   </Popover>
 </template>

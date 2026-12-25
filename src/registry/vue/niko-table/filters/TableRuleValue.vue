@@ -108,8 +108,10 @@ const typed = computed(() =>
     :title="title"
     :class="props.class"
   />
+  <!-- Keyed: `v-model` reads the field's type once, when it is created. -->
   <Input
     v-else
+    :key="kind"
     :type="kind"
     :inputmode="kind === 'number' ? 'decimal' : undefined"
     :step="kind === 'number' ? 'any' : undefined"

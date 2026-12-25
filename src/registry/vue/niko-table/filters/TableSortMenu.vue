@@ -27,19 +27,18 @@ import {
 } from "@/components/ui/tooltip"
 import { useKeyboardShortcuts } from "../lib/use-keyboard-shortcuts"
 import { useTableFeature } from "../lib/use-table-feature"
-import type { DataTableInstance, TableSortMenuProps } from "../types"
+import type { DataTableInstance } from "../types"
 import TableDndList from "./TableDndList.vue"
 import TableDndListItem from "./TableDndListItem.vue"
 import TableSortMenuItem from "./TableSortMenuItem.vue"
 
 defineOptions({ tableFeatures: { enableSorting: true } })
 
-const props = defineProps<
-  TableSortMenuProps & {
-    class?: HTMLAttributes["class"]
-    table: DataTableInstance<TData>
-  }
->()
+const props = defineProps<{
+  class?: HTMLAttributes["class"]
+  table: DataTableInstance<TData>
+}>()
+const emit = defineEmits<{ sortingChange: [sorting: ColumnSort[]] }>()
 
 useTableFeature()
 
@@ -52,7 +51,7 @@ const sorting = computed({
   get: () => props.table.atoms.sorting?.get() ?? [],
   set: next => {
     props.table.setSorting(next)
-    props.onSortingChange?.(next)
+    emit("sortingChange", next)
   },
 })
 const columns = computed(() => {

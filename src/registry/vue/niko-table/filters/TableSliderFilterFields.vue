@@ -8,13 +8,20 @@ import { Slider } from "@/components/ui/slider"
 import { cn } from "@/lib/utils"
 import { columnTitle } from "../lib/column-title"
 import { useSliderFilter } from "../lib/use-slider-filter"
-import type { DataTableColumn, SliderFilterProps } from "../types"
+import type {
+  DataTableColumn,
+  SliderFilterEmits,
+  SliderFilterProps,
+} from "../types"
 
 const props = defineProps<
   SliderFilterProps & { column: DataTableColumn<TData, TValue> }
 >()
+const emit = defineEmits<SliderFilterEmits>()
 
-const { unit, limits, filter, range, setFilter } = useSliderFilter(props)
+const { unit, limits, filter, range } = useSliderFilter(props, value =>
+  emit("valueChange", value),
+)
 const title = computed(() =>
   columnTitle(props.column, props.column.id, props.title),
 )
@@ -42,17 +49,17 @@ function type(end: number, text: string | number) {
     end === 0
       ? value >= limits.value.min && value <= next[1]
       : value <= limits.value.max && value >= next[0]
-  if (text !== "" && isInRange) setFilter(next)
+  if (text !== "" && isInRange) filter.value = next
 }
 
 function slide(value: number[] | undefined) {
   const [min, max] = value ?? []
-  if (min !== undefined && max !== undefined) setFilter([min, max])
+  if (min !== undefined && max !== undefined) filter.value = [min, max]
 }
 
 function clear() {
   typed.value = [limits.value.min, limits.value.max]
-  setFilter(undefined)
+  filter.value = undefined
 }
 </script>
 

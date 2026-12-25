@@ -6,14 +6,13 @@
  * @example
  * <DataTableDateFilter accessor-key="releaseDate" multiple />
  */
-import { computed } from "vue"
 import TableDateFilter from "../filters/TableDateFilter.vue"
 import { useTableColumn } from "../lib/use-table-column"
 import type { DateFilterProps, Option } from "../types"
 
 defineOptions({ tableFeatures: { enableFilters: true } })
 
-const props = defineProps<
+const { accessorKey, ...filterProps } = defineProps<
   DateFilterProps & {
     /** The column to filter: its `accessorKey` or `id`. */
     accessorKey: string
@@ -22,12 +21,7 @@ const props = defineProps<
   }
 >()
 
-const { column } = useTableColumn(() => props.accessorKey)
-const filterProps = computed(() => {
-  const rest: DateFilterProps & { accessorKey?: string } = { ...props }
-  delete rest.accessorKey
-  return rest
-})
+const { column } = useTableColumn(() => accessorKey)
 </script>
 
 <template>

@@ -15,7 +15,7 @@ import TableFacetedFilterContent from "./TableFacetedFilterContent.vue"
 import TableFieldList from "./TableFieldList.vue"
 
 const emit = defineEmits<{ add: [] }>()
-const { columns, rules, setRules, optionsFor } = useRuleEditor<TData>()
+const { columns, rules, optionsFor } = useRuleEditor<TData>()
 
 const column = shallowRef<DataTableColumn<TData>>()
 const text = shallowRef<string | number>("")
@@ -64,7 +64,7 @@ function goBack(event: KeyboardEvent) {
 function add(value: unknown) {
   const picked = String(value ?? "")
   if (!column.value || picked.trim() === "") return
-  setRules(withNewRule(rules.value, column.value, picked))
+  rules.value = withNewRule(rules.value, column.value, picked)
   emit("add")
 }
 </script>

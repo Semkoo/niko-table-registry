@@ -47,9 +47,7 @@ const NOT_YET = {
     "transactions-table",
   ],
   examples: [
-    "advanced-inline-table",
     "advanced-nuqs-table",
-    "advanced-table",
     "aside-table",
     "basic-grid",
     "cell-types-grid",

@@ -7,7 +7,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import type { DataTableColumn, SliderFilterProps } from "../types"
+import type {
+  DataTableColumn,
+  SliderFilterEmits,
+  SliderFilterProps,
+} from "../types"
 import TableColumnFilterTrigger from "./TableColumnFilterTrigger.vue"
 import TableColumnSliderFilterOptions from "./TableColumnSliderFilterOptions.vue"
 
@@ -16,6 +20,7 @@ defineOptions({ tableFeatures: { enableFilters: true } })
 const props = defineProps<
   SliderFilterProps & { column: DataTableColumn<TData, TValue> }
 >()
+const emit = defineEmits<SliderFilterEmits>()
 </script>
 
 <template>
@@ -27,7 +32,11 @@ const props = defineProps<
       </TableColumnFilterTrigger>
     </PopoverTrigger>
     <PopoverContent align="end" class="w-56 p-0">
-      <TableColumnSliderFilterOptions v-bind="props" :with-separator="false" />
+      <TableColumnSliderFilterOptions
+        v-bind="props"
+        :with-separator="false"
+        @value-change="emit('valueChange', $event)"
+      />
     </PopoverContent>
   </Popover>
 </template>
