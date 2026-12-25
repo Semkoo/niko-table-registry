@@ -34,6 +34,7 @@ import os from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium } from "playwright"
+import { freePort } from "./free-port.mjs"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const built = join(repo, "public", "r-svelte")
@@ -262,7 +263,8 @@ function expect(what, got, wanted) {
 const rowsIn = html => html.match(/data-row-id=/g)?.length ?? 0
 
 /** Starts the built app, and hands its address and log to `check`. */
-async function served(cwd, port, check) {
+async function served(cwd, check) {
+  const port = await freePort()
   const server = spawn(
     "node",
     [
@@ -364,7 +366,7 @@ async function checkInBrowser(name, url) {
 }
 
 /** Builds the app again with a component that uses `await` in its table. */
-async function checkAwait(cwd, port, say) {
+async function checkAwait(cwd, say) {
   const config = join(cwd, "vite.config.ts")
   const source = readFileSync(config, "utf8")
   writeFileSync(
@@ -389,7 +391,7 @@ async function checkAwait(cwd, port, say) {
 `,
   )
   await run("pnpm run build", cwd)
-  await served(cwd, port, async (url, log) => {
+  await served(cwd, async (url, log) => {
     const html = await waitFor(`${url}other`)
     expect("the awaited word is in the HTML", html.includes("waited"), true)
     if (!/DataTableRoot.*await.*`config`/s.test(log()))
@@ -410,7 +412,7 @@ async function checkAwait(cwd, port, say) {
   say("works next to an experimental await")
 }
 
-async function testApp(name, dir, registry, port) {
+async function testApp(name, dir, registry) {
   const app = APPS[name]
   const say = text => console.log(`${name}: ${text}`)
   const parent = join(dir, name)
@@ -472,14 +474,14 @@ async function testApp(name, dir, registry, port) {
   expectNoServerCode(app, cwd)
   say("type-checked and built")
 
-  await served(cwd, port, async (url, log) => {
+  await served(cwd, async (url, log) => {
     const html = await waitFor(url)
     if (name === "kit") expect("rows in the HTML", rowsIn(html), 10 + 25)
     await checkInBrowser(name, url)
     if (/warn|error/i.test(log())) throw new Error(`The server says:\n${log()}`)
   })
   say("works in the browser")
-  if (name === "kit") await checkAwait(cwd, port, say)
+  if (name === "kit") await checkAwait(cwd, say)
 }
 
 async function main() {
@@ -492,7 +494,7 @@ async function main() {
   const registry = await serveRegistry()
   const url = `http://127.0.0.1:${registry.address().port}`
   const results = await Promise.allSettled(
-    names.map((name, i) => testApp(name, dir, url, 4395 + i)),
+    names.map(name => testApp(name, dir, url)),
   )
   registry.close()
   if (process.argv.includes("--keep")) console.log(`Apps are in ${dir}`)

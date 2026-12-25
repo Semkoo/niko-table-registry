@@ -255,6 +255,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/unique.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/use-body-scroll.svelte.ts"
         },
         {

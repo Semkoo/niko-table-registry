@@ -190,4 +190,42 @@ describe("filter rules", () => {
     names()
     expect(onColumnFiltersChange).not.toHaveBeenCalled()
   })
+
+  it("have an id of their own, the same one on each read", () => {
+    const twice = [
+      rule("name", "bob", { filterId: "x" }),
+      rule("name", "eve", { filterId: "x", joinOperator: "or" }),
+      rule("age", "25", { filterId: "x~" }),
+    ]
+    const filters = rawBox<Rule[] | undefined>(twice)
+    mount({}, filters)
+    const ids = () => rules.current.map(r => r.filterId)
+    const first = ids()
+    expect(new Set(first).size).toBe(3)
+    expect(first[0]).toBe("x")
+    names()
+    filters.value = twice.map(r => ({ ...r }))
+    names()
+    expect(ids()).toEqual(first)
+    // An edit keeps them too.
+    rules.current = rules.current.map(r => ({ ...r, operator: "eq" }))
+    names()
+    expect(ids()).toEqual(first)
+  })
+
+  it("hold a pick once, but a range from 5 to 5 stays", () => {
+    const filters = rawBox<Rule[] | undefined>([
+      rule("name", ["Bob", "Bob", "Eve"], {
+        variant: "multiSelect",
+        operator: "in",
+      }),
+      rule("age", ["25", "25"], { operator: "between" }),
+    ])
+    mount({}, filters)
+    expect(rules.current.map(r => r.value)).toEqual([
+      ["Bob", "Eve"],
+      ["25", "25"],
+    ])
+    expect(names()).toBe("Bob")
+  })
 })

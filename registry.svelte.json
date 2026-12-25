@@ -65,6 +65,7 @@
         "lib/row-models.ts",
         "lib/slider-range.ts",
         "lib/styles.ts",
+        "lib/unique.ts",
         "lib/use-body-scroll.svelte.ts",
         "lib/use-column-header.svelte.ts",
         "lib/use-column-layout.svelte.ts",

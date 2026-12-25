@@ -18,6 +18,7 @@
   import { dateText, toDate } from "../lib/date-filter.js"
   import { isDateChoice, rangeFilterValue } from "../lib/filter-functions.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
+  import { uniqueBy } from "../lib/unique.js"
   import { useTableFeature } from "../lib/use-table-feature.svelte.js"
   import type {
     DataTableColumn,
@@ -114,7 +115,7 @@
         aria-label={`${title} choices`}
         class="flex flex-col gap-1 border-b p-2 sm:border-r sm:border-b-0"
       >
-        {#each options as option (option.value)}
+        {#each uniqueBy(options, ({ value }) => value) as option (option.value)}
           <Button
             type="button"
             variant="ghost"

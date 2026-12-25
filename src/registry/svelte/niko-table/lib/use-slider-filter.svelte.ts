@@ -32,8 +32,9 @@ export function useSliderFilter<TData extends RowData, TValue>(
       (min !== undefined && max !== undefined ? [min, max] : meta?.range)
     if (set) {
       return getSliderRange({
-        min: set[0]!,
-        max: set[1]!,
+        // Also `[100, 0]`: the slider would write a filter of its own.
+        min: Math.min(...set),
+        max: Math.max(...set),
         step,
         fromData: false,
       })

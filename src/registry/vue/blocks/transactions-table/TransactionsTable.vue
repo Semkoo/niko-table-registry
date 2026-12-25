@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue"
-import { createReusableTemplate, useClipboard } from "@vueuse/core"
+import { createReusableTemplate, refAutoReset } from "@vueuse/core"
 import { Landmark, MoreHorizontal, SearchX } from "@lucide/vue"
 import type { ColumnFiltersState } from "@tanstack/vue-table"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
@@ -84,7 +84,7 @@ watch(
 const viewing = ref<Transaction>()
 const isSheetOpen = ref(false)
 const lastAction = ref("")
-const { copy, copied } = useClipboard()
+const copied = refAutoReset(false, 1500)
 
 function view(transaction: Transaction) {
   viewing.value = transaction
@@ -92,7 +92,9 @@ function view(transaction: Transaction) {
 }
 
 function copyId({ id }: Transaction) {
-  copy(id)
+  // A browser may refuse; the note below the table still shows it.
+  void navigator.clipboard?.writeText(id).catch(() => {})
+  copied.value = true
   lastAction.value = `Copied ${id}`
 }
 

@@ -14,6 +14,7 @@
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { columnTitle } from "../lib/column-title.js"
   import { facetedOptions } from "../lib/faceted-options.js"
+  import { uniqueBy } from "../lib/unique.js"
   import { useTableFacetedFilter } from "../lib/use-table-faceted-filter.svelte.js"
   import { useTableFeature } from "../lib/use-table-feature.svelte.js"
   import type {
@@ -58,7 +59,10 @@
   let last: Option[] = []
   const options = $derived.by(() => {
     if (!isOpen && (picks.size === 0 || picks.size > 2)) return last
-    const all = facetedOptions(props.table, props.column.id, props)
+    const all = uniqueBy(
+      facetedOptions(props.table, props.column.id, props),
+      ({ value }) => value,
+    )
     last = props.hideEmpty
       ? all.filter(({ count, value }) => count !== 0 || picks.has(value))
       : all

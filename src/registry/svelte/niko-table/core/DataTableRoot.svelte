@@ -497,7 +497,10 @@
     // The checkbox and the open button are the start of the row: they go where
     // the first column with data is pinned.
     const pinned = $derived.by((): ColumnPinningState => {
-      const { start = [], end = [] } = slices.columnPinning.current
+      const { current } = slices.columnPinning
+      // Each column in one place, whatever a saved state says.
+      const start = [...new Set(current.start)]
+      const end = [...new Set(current.end)].filter(id => !start.includes(id))
       const ids = (columns ?? []).map(idOf)
       const system = SYSTEM_COLUMN_ID_LIST.filter(id => ids.includes(id))
       const first = ids.find(id => id && !SYSTEM_COLUMN_ID_LIST.includes(id))

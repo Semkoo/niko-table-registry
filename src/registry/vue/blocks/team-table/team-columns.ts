@@ -27,14 +27,14 @@ export const columns: DataTableColumns<Member> = [
   {
     accessorKey: "role",
     size: 120,
-    meta: { label: "Role", options: roleOptions },
+    meta: { label: "Role", options: roleOptions, mergeStrategy: "augment" },
     // Most powerful first, not A to Z.
     sortFn: (a, b) => roleRank[a.original.role] - roleRank[b.original.role],
   },
   {
     accessorKey: "status",
     size: 140,
-    meta: { label: "Status", options: statusOptions },
+    meta: { label: "Status", options: statusOptions, mergeStrategy: "augment" },
   },
   {
     accessorKey: "teams",

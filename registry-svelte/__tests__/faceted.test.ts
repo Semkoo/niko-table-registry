@@ -90,6 +90,16 @@ describe("the faceted filter's options", () => {
     [{ options: [{ value: "sony", label: "Sony Inc" }] }, ["Sony Inc 2"]],
     [{ showCounts: false }, ["Apple", "Lg", "Sony"]],
     [{ options: [{ value: "sony", label: "S", count: 90 }] }, ["S 90"]],
+    [
+      {
+        options: [
+          { value: "sony", label: "Once" },
+          { value: "sony", label: "Twice" },
+        ],
+        value: ["sony"],
+      },
+      ["Once 2"],
+    ],
   ])("follow the props %j", async (filter, expected) => {
     mount(filter)
     await open(userEvent.setup())
