@@ -14,6 +14,7 @@
 import type { RowData } from "@tanstack/react-table"
 import React from "react"
 
+import { useTableValue } from "../core/data-table-context"
 import { TableColumnActions } from "../filters/table-column-actions"
 import { useColumnHeaderContext } from "./data-table-column-header"
 
@@ -40,13 +41,10 @@ export function DataTableColumnActions<TData extends RowData, TValue>(
   const context = useColumnHeaderContext<TData, TValue>(false)
 
   // Auto-detect active state from column context
-  const autoIsActive = context?.column
-    ? !!(
-        context.column.getIsSorted?.() ||
-        context.column.getIsPinned() ||
-        context.column.getIsFiltered?.()
-      )
-    : false
+  const autoIsActive = useTableValue(
+    context?.column,
+    c => !!(c?.getIsSorted?.() || c?.getIsPinned() || c?.getIsFiltered?.()),
+  )
 
   const isActive = props.isActive ?? autoIsActive
 

@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
+import { useTableValue } from "../core/data-table-context"
 import { getSliderRange } from "../lib/slider-range"
 import { cn } from "@/lib/utils"
 import { useDerivedColumnTitle } from "../hooks/use-derived-column-title"
@@ -128,16 +129,15 @@ export function TableColumnSliderFilterOptions<TData extends RowData, TValue>({
   const id = React.useId()
 
   const columnFilterValue = parseValuesAsNumbers(
-    rangeFilterValue(column.getFilterValue()),
+    rangeFilterValue(useTableValue(column, c => c.getFilterValue())),
   )
 
   const defaultRange = column.columnDef.meta?.range
   const unit = manualUnit ?? column.columnDef.meta?.unit
 
   // Capture faceted min/max as scalars so the memo re-runs when filters/data change.
-  const facetedValues = column.getFacetedMinMaxValues()
-  const facetedMin = facetedValues?.[0]
-  const facetedMax = facetedValues?.[1]
+  const facetedMin = useTableValue(column, c => c.getFacetedMinMaxValues()?.[0])
+  const facetedMax = useTableValue(column, c => c.getFacetedMinMaxValues()?.[1])
 
   // Compute range values - memoized to avoid recalculation
   const { min, max, step } = React.useMemo<{
@@ -442,6 +442,7 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
   column: DataTableColumn<TData, TValue>
   className?: string
 }) {
+  const isFiltered = useTableValue(column, c => c.getIsFiltered())
   return (
     <PopoverTrigger>
       <Button
@@ -449,7 +450,7 @@ export function TableColumnSliderFilterMenu<TData extends RowData, TValue>({
         size="icon"
         className={cn(
           "size-7 transition-opacity dark:text-muted-foreground",
-          column.getIsFiltered() && "text-primary",
+          isFiltered && "text-primary",
           className,
         )}
       >

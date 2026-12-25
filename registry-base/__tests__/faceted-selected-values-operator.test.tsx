@@ -19,6 +19,7 @@ function createColumn(filterValue: unknown): DataTableColumn<Row, unknown> {
     id: "brand",
     getFilterValue: () => filterValue,
     setFilterValue: vi.fn(),
+    table: { store: { subscribe: () => ({ unsubscribe: () => {} }) } },
   } as unknown as DataTableColumn<Row, unknown>
 }
 

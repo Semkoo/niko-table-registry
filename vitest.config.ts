@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
+import { transformAsync } from "@babel/core"
 import path from "node:path"
 import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
 
@@ -29,6 +30,27 @@ const RADIX_UI = [
   "sheet",
   "tooltip",
 ]
+/** Runs the React Compiler on the table and its tests, as an app that turns it on does. */
+const reactCompiler = {
+  name: "react-compiler",
+  enforce: "pre" as const,
+  async transform(code: string, id: string) {
+    if (
+      !/\/(src\/registry\/bases|registry-base\/__tests__)\/.*\.tsx?$/.test(id)
+    )
+      return
+    const result = await transformAsync(code, {
+      filename: id,
+      babelrc: false,
+      configFile: false,
+      sourceMaps: true,
+      parserOpts: { plugins: ["typescript", "jsx"] },
+      plugins: ["babel-plugin-react-compiler"],
+    })
+    return result?.code ? { code: result.code, map: result.map } : undefined
+  },
+}
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -44,6 +66,18 @@ export default defineConfig({
             "src/**/*.{test,spec}.{ts,tsx}",
             "registry-base/__tests__/**/*.test.{ts,tsx}",
           ],
+        },
+        resolve: { alias: [tree("base"), { find: "@", replacement: src }] },
+      },
+      {
+        // Base UI's tests again with the React Compiler on. A component that
+        // reads a `column` or `row` without `useTableValue` shows old values
+        // only here.
+        extends: true,
+        plugins: [reactCompiler],
+        test: {
+          name: "react-compiler",
+          include: ["registry-base/__tests__/**/*.test.{ts,tsx}"],
         },
         resolve: { alias: [tree("base"), { find: "@", replacement: src }] },
       },

@@ -38,7 +38,7 @@ import {
 } from "../hooks/use-row-context-menu"
 import { createScrollHandler } from "../lib/create-scroll-handler"
 import { resolveRowFromClick } from "../lib/row-click"
-import { renderCellContent } from "../lib/render-cell-content"
+import { freshContext, renderCellContent } from "../lib/render-cell-content"
 import { getCommonPinningStyles } from "../lib/styles"
 import {
   TableDraggableHeader,
@@ -112,6 +112,8 @@ const VirtualizedDndColumnBodyRowInner = function VirtualizedDndColumnBodyRow<
   flashingCellKeys,
   rowContextMenu,
 }: VirtualizedDndColumnBodyRowProps<TData>) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const expandCell =
     isExpanded && expandColumnId
       ? row.getAllCells().find(c => c.column.id === expandColumnId)
@@ -280,10 +282,12 @@ export const DataTableVirtualizedDndHeader = React.memo(
                   }}
                 >
                   {header.isPlaceholder ? null : (
-                    <DataTableColumnHeaderRoot column={header.column}>
+                    <DataTableColumnHeaderRoot
+                      column={freshContext(header.getContext()).column}
+                    >
                       {flexRender(
                         header.column.columnDef.header,
-                        header.getContext(),
+                        freshContext(header.getContext()),
                       )}
                     </DataTableColumnHeaderRoot>
                   )}

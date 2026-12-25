@@ -249,6 +249,8 @@ const VirtualizedDndBodyRowInner = function VirtualizedDndBodyRow<
   flashingCellKeys,
   rowContextMenu,
 }: VirtualizedDndBodyRowProps<TData>) {
+  // Its cells are your code and may read anything, so it must draw every time.
+  "use no memo"
   const expandCell =
     isExpanded && expandColumnId
       ? row.getAllCells().find(c => c.column.id === expandColumnId)

@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+import { useTableValue } from "../core/data-table-context"
 import { getFilterButtonClass } from "../lib/styles"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types"
 import {
@@ -72,7 +73,7 @@ export function useTableFacetedFilter<TData extends RowData, TValue = unknown>({
   onValueChange?: (value: string[] | undefined) => void
   multiple?: boolean
 }) {
-  const columnFilterValue = column?.getFilterValue()
+  const columnFilterValue = useTableValue(column, c => c?.getFilterValue())
 
   // Handle both ExtendedColumnFilter format (new) and legacy array format
   const selectedValues = React.useMemo(() => {
