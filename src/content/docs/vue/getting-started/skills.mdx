@@ -3,48 +3,120 @@ title: "AI Assistants and Niko Table for Vue"
 description: "How to make an AI coding assistant build Niko Table for Vue the right way today, while the installable agent skills still cover React only."
 ---
 
-import { Aside } from "@astrojs/starlight/components"
+import { Aside, Steps } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
 
 <Aside type="caution" title="Experimental">
   The Vue version is new, and its parts may still change.
 </Aside>
 
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href="https://niko-table.com/llms.txt" external>llms.txt ↗</DocsLink>
+  <DocsLink href="/contributing/documentation-guidelines">Docs guidelines ↗</DocsLink>
+</div>
+
 An **agent skill** is a small package of instructions that your AI assistant loads when you work on Niko Table. The [six skills we have](/getting-started/skills) are for React. **There is none for Vue yet,** and installing those in a Vue project makes an assistant write React code.
 
-## What to do now
+Until then, a few lines in your project do the job. They tell the assistant to:
 
-Give your assistant these docs. They are written to be read by one:
+- Compose components the right way.
+- Import each component from its own file.
+- Follow the Vue examples on this site.
 
-1. **One page:** press **Copy Page** at the top of any page here, and paste it in your chat.
-2. **All pages:** point it at [niko-table.com/llms.txt](https://niko-table.com/llms.txt). The Vue pages are listed under "Vue".
-3. **Your own files:** the components are in your project, in `components/niko-table`. Tell it to read them.
+They cover both **tables** and the **Niko Grid**.
 
-## What to tell it
+## Install
 
-Paste this into your assistant's instructions, such as `AGENTS.md`:
+There is nothing to install. Set it up once by hand:
 
-```md
-Tables use Niko Table for Vue, in components/niko-table.
+<Steps>
 
-- Docs: https://niko-table.com/vue. Never use the React pages.
-- Install pieces with the shadcn-vue CLI, by name: `@niko-table/<name>`.
-- Import each component from its own .vue file. There are no index files.
-- Draw cells and headers in slots of DataTableRoot (`#status-cell="{ row }"`),
-  not with render functions.
-- Hold state with v-model (`v-model:sorting`), and listen with events.
-- Write each row action as a small component, and put them together once.
-- Dragging rows does not go with sorting or filters.
-```
+1. **Tell it the rules.** Paste this into the file your assistant reads in every chat, such as `AGENTS.md` or `CLAUDE.md`:
+
+   ```md
+   Tables use Niko Table for Vue, in components/niko-table.
+
+   - Docs: https://niko-table.com/vue. Never use the React pages.
+   - Install pieces with the shadcn-vue CLI, by name: `@niko-table/<name>`.
+   - Import each component from its own .vue file. There are no index files.
+   - Draw cells and headers in slots of DataTableRoot (`#status-cell="{ row }"`),
+     not with render functions.
+   - Hold state with v-model (`v-model:sorting`), and listen with events.
+   - Write each row action as a small component, and put them together once.
+   - Dragging rows does not go with sorting or filters.
+   ```
+
+2. **Give it the docs.** For one page, press **Copy Page** at the top of any page here, and paste it in your chat. For all pages, point it at [niko-table.com/llms.txt](https://niko-table.com/llms.txt). The Vue pages are listed under "Vue".
+
+3. **Let it read your files.** The components are in your project, in `components/niko-table`.
+
+</Steps>
+
+### Verify
+
+Open a new chat in your Vue project, and ask for something specific, such as _“Add a Niko Table with search and pagination”_. You should see:
+
+- `.vue` files with `<script setup>`, and imports that end in `.vue`
+- Cells in slots, such as `#name-cell="{ row }"`
+- No `use client`, `useState` or `className`. Those are React: tell it to read [niko-table.com/vue](https://niko-table.com/vue) first
+
+## Move a table you already have
+
+There is no skill for this in Vue. The rules above and these steps are enough for one table at a time:
+
+- **Columns and data stay.** Both use TanStack Table's column definitions. If you are on version 8, version 9 [renamed some things](https://tanstack.com/table/latest/docs/framework/vue/guide/migrating).
+- **Cells become slots.** What a column's `cell` draws moves to `#[id]-cell` in `DataTableRoot`.
+- **Search, filters, sorting and pages** become Niko Table pieces.
+- **Commit first,** so you can go back.
+
+Ask for something like _“Move our orders table from TanStack Table to Niko Table for Vue.”_
 
 ## What to ask
 
-- _“Add a Niko Table with search and pages.”_
-- _“Add faceted filters for category and brand.”_
+### Tables
+
+- _“Add a data table with search and pagination.”_
+- _“Build a table with faceted filters for category and brand.”_
+- _“Add the filter menu and the sort menu.”_
+- _“Let people drag rows into order.”_
 - _“Load the rows from our API, page by page.”_
-- _“Make this table a Niko Grid people can type in.”_
+- _“Keep the filters, sorting and page in the address.”_
 
-## Next steps
+### Niko Grid
 
-- [Installation](/vue/getting-started/installation)
-- [All components](/vue/getting-started/components)
-- [Examples](/vue/examples)
+- _“Turn this table into a Niko Grid with text cells people can edit.”_
+- _“Add copy and paste, and the fill handle.”_
+- _“Use `useGridChanges` for a save button.”_
+- _“Add date and select cells, and check them in `resolveCell`.”_
+
+## What the rules teach
+
+| Topic                    | What to do                                                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Composition**          | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. `DataTableVirtualizedBody` for long lists.                             |
+| **Imports**              | One file for each component (`@/components/niko-table/core/DataTable.vue`). No index files.                                                     |
+| **Layers**               | `DataTable*` finds the table by itself, `Table*` takes a `table` prop.                                                                          |
+| **Filters and dragging** | In the toolbar or in the headers. Dragging rows needs row ids, and does not go with sorting or filters.                                         |
+| **Server and address**   | `manualPagination`, `pageCount` and `total-count`. Two files from [an example](/vue/examples/advanced-url-table) keep the state in the address. |
+| **Niko Grid**            | `useDataGrid`, `DataGrid`, and a `DataGridCell` in each slot. Cells are found by row id. See the [Basic Grid](/vue/examples/basic-grid).        |
+
+`DataTableRoot` turns features on from the pieces you nest. Pass `config` only to change that, or when your server does the work.
+
+<Aside type="tip">
+  An assistant should look props up on this site and not guess them. See the
+  [Examples](/vue/examples) and the [Niko Grid
+  Examples](/vue/data-grid/examples).
+</Aside>
+
+## How it works
+
+1. **Your assistant reads the file** at the start of each chat, so it knows the rules before you mention a table.
+2. **The rules keep it to Vue.** They name the Vue docs and the folder with your components.
+3. **The docs have the details.** It looks up props and examples when it needs them.
+
+## Next
+
+- [Installation](/vue/getting-started/installation): set up `@niko-table`
+- [Components](/vue/getting-started/components): everything you can install
+- [Simple Table](/vue/examples/simple-table) and [Basic Grid](/vue/examples/basic-grid): examples to copy
+- [Documentation Guidelines](/contributing/documentation-guidelines): how we write docs and examples

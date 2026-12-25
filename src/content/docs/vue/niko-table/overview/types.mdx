@@ -11,11 +11,349 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Vue version is new, and its parts may still change.
 </Aside>
 
-You need only the first one for most tables.
+`types.ts` holds the TypeScript types used across the data table. For most tables you need only [`DataTableColumns`](#datatablecolumns).
 
-<div class="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/types.ts`} external>Source Code ↗</DocsLink>
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/types.ts`} external>Source Code ↗</DocsLink>
 </div>
+
+## Core Types
+
+### Option
+
+An option in a select or multi-select filter.
+
+```ts
+interface Option {
+  label: string
+  value: string
+  count?: number
+  icon?: Component
+}
+```
+
+### FilterVariant
+
+Sets which UI control a filter uses.
+
+```ts
+type FilterVariant =
+  | "text"
+  | "number"
+  | "range"
+  | "date"
+  | "dateRange"
+  | "select"
+  | "multiSelect"
+  | "boolean"
+```
+
+### FilterOperator
+
+Sets how a filter compares values.
+
+```ts
+type FilterOperator =
+  | "ilike"
+  | "not.ilike"
+  | "eq"
+  | "neq"
+  | "in"
+  | "not.in"
+  | "empty"
+  | "not.empty"
+  | "lt"
+  | "lte"
+  | "gt"
+  | "gte"
+  | "between"
+  | "relative"
+```
+
+### JoinOperator
+
+Sets how several filters combine.
+
+```ts
+type JoinOperator = "and" | "or" | "mixed"
+```
+
+## Extended Types
+
+### ExtendedColumnFilter
+
+A column filter with extra metadata: one rule of the filter menu.
+
+```ts
+interface ExtendedColumnFilter<TData> {
+  id: Extract<keyof TData, string>
+  value: string | string[]
+  variant: FilterVariant
+  operator: FilterOperator
+  filterId: string
+  joinOperator?: JoinOperator // Each filter has its own join operator
+}
+```
+
+### ExtendedColumnSort
+
+A column sort, used for URL state.
+
+```ts
+interface ExtendedColumnSort<TData> {
+  id: Extract<keyof TData, string>
+  desc: boolean
+}
+```
+
+### GlobalFilter
+
+The search text. When the filter menu has OR rules it is an object, `{ filters, joinOperator, search? }`, with the search text in `search`. [`getSearchText` and `withSearchText`](/vue/niko-table/overview/lib#getsearchtext-and-withsearchtext) read and set the text.
+
+```ts
+type GlobalFilter = string | Record<string, unknown>
+```
+
+## Column Definition Types
+
+### DataTableColumnDef
+
+The column definition type. It has every TanStack Table `ColumnDef` property.
+
+```ts
+type DataTableColumnDef<TData extends RowData, TValue = unknown> = ColumnDef<
+  DataTableFeatures,
+  TData,
+  TValue
+>
+```
+
+For static columns, use [`createDataTableColumnHelper<TData>()`](/vue/niko-table/overview/lib#createdatatablecolumnhelper).
+
+- **Same binding:** it pre-binds `DataTableFeatures`, like this alias.
+- **Typed values:** the type of each column's value comes from its field or function.
+- **Mixed value types:** each column the helper makes has its own value type. Pass them as `DataTableColumns<TData>`, which `DataTableRoot` accepts.
+- **Plain arrays:** they fit dynamic columns and copy-paste examples better.
+
+A column whose value is not a plain field is easier to type with the helper:
+
+```ts
+import { createDataTableColumnHelper } from "@/components/niko-table/lib/data-table-features"
+
+const helper = createDataTableColumnHelper<User>()
+const columns = [
+  helper.accessor(user => `${user.first} ${user.last}`, {
+    id: "name",
+    header: "Name",
+  }),
+]
+```
+
+### DataTableColumns
+
+The column array type for `DataTableRoot`. Use this one the most. Helper columns each have their own `TValue`, so they do not fit `DataTableColumnDef<TData>[]` (its `TValue` defaults to `unknown`). They do fit this one.
+
+```ts
+type DataTableColumns<TData extends RowData> = DataTableColumnDef<TData, any>[]
+```
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "price", header: "Price", meta: { variant: "number" } },
+]
+```
+
+### DataTableHeaderContext, DataTableCellContext and DataTableFilterFn
+
+What a column's `header`, `cell` and `filterFn` receive, with `DataTableFeatures` filled in. A `#[id]-header` slot gets the first, and a `#[id]-cell` slot the second.
+
+```ts
+const priceText = (ctx: DataTableCellContext<Product, number>) =>
+  ctx.getValue().toFixed(2)
+
+const startsWith: DataTableFilterFn<Product> = (row, columnId, value) =>
+  String(row.getValue(columnId)).startsWith(String(value))
+```
+
+### DataTableInitialState
+
+The `initial-state` of `DataTableRoot`.
+
+```ts
+const initialState: DataTableInitialState = {
+  sorting: [{ id: "price", desc: true }],
+}
+```
+
+### ColumnMeta
+
+Extra column metadata. It adds to TanStack Table's `ColumnMeta`. Each setting is explained under [Column settings](/vue/niko-table/overview/config#column-settings).
+
+```ts
+interface ColumnMeta<TFeatures, TData, TValue> {
+  // Display
+  label?: string
+  placeholder?: string
+  /** Help text, shown inside the column's slider filter. */
+  description?: string
+
+  // Filtering
+  variant?: FilterVariant
+  options?: Option[]
+  range?: [number, number]
+  autoOptions?: boolean
+  autoOptionsFormat?: boolean
+  /** Words one value from the rows. Wins over `autoOptionsFormat`. */
+  formatOptionLabel?: (value: string) => string
+  showCounts?: boolean
+  dynamicCounts?: boolean
+  mergeStrategy?: "preserve" | "augment" | "replace"
+
+  // Formatting
+  unit?: string
+  icon?: Component
+
+  // Layout
+  /** Which column takes the width that is left over, when columns can be
+   *  resized. The first one that can does it. `true` picks this column
+   *  instead, and `false` never picks it. */
+  flex?: boolean
+}
+```
+
+What opens under a row is not a setting here. In Vue it is the [`#expanded` slot](/vue/examples/row-expansion-table) of `DataTableRoot`.
+
+### TableMeta
+
+Extra table metadata. It adds to TanStack Table's `TableMeta`.
+
+```ts
+interface TableMeta<TFeatures, TData> {
+  joinOperator?: JoinOperator
+  hasIndividualJoinOperators?: boolean
+  /** Turns off the filling of the left-over width for the whole table. For a
+   *  wide table that should scroll sideways. */
+  disableFlexFill?: boolean
+}
+```
+
+Pass table metadata through the root's `options`, not a column's `meta`:
+
+```vue
+<DataTableRoot
+  :data="data"
+  :columns="columns"
+  :options="{ meta: { disableFlexFill: true } }"
+>
+```
+
+## Row Types
+
+### DataTableRow
+
+A row. Alias for TanStack Table's `Row`, bound to Niko Table's features.
+
+```ts
+type DataTableRow<TData extends RowData> = Row<DataTableFeatures, TData>
+```
+
+### DataTableInstance
+
+The table instance. Alias for TanStack's `VueTable`, bound to Niko Table's features.
+
+```ts
+type DataTableInstance<TData extends RowData> = VueTable<
+  DataTableFeatures,
+  TData
+>
+```
+
+### DataTableColumn, DataTableHeader and DataTableCell
+
+One column, one header and one cell, bound the same way. The `Table*` pieces take a `DataTableColumn`.
+
+```ts
+type DataTableColumn<TData extends RowData, TValue = unknown> = Column<
+  DataTableFeatures,
+  TData,
+  TValue
+>
+```
+
+## Query State Types
+
+### QueryKeys
+
+Names of the URL query keys.
+
+```ts
+interface QueryKeys {
+  page?: string
+  perPage?: string
+  sort?: string
+  filters?: string
+  joinOperator?: string
+}
+```
+
+## Type Helpers
+
+### ValueOf
+
+Gets the literal values of a constant object.
+
+```ts
+type ValueOf<T> = T[keyof T]
+```
+
+### JoinOperatorValues
+
+The type of the `JOIN_OPERATORS` constant.
+
+```ts
+type JoinOperatorValues = typeof JOIN_OPERATORS
+```
+
+### FilterOperatorValues
+
+The type of the `FILTER_OPERATORS` constant.
+
+```ts
+type FilterOperatorValues = typeof FILTER_OPERATORS
+```
+
+### FilterVariantValues
+
+The type of the `FILTER_VARIANTS` constant.
+
+```ts
+type FilterVariantValues = typeof FILTER_VARIANTS
+```
+
+## TanStack Table Module Augmentation
+
+`types.ts` adds custom metadata to TanStack Table's types, through `declare module "@tanstack/vue-table"`:
+
+- **ColumnMeta**: adds label, placeholder, variant, options, `flex` (layout fill), and other filter metadata
+- **TableMeta**: adds `joinOperator` and `hasIndividualJoinOperators` (filter logic), and `disableFlexFill` (layout)
+
+TypeScript can then check and autocomplete column and table metadata. To add a setting of your own, add it there.
+
+## Props of the pieces
+
+`types.ts` also exports the props that a `DataTable*` control and its `Table*` twin share. Use them for a wrapper of your own:
+
+| Type                                                              | Whose props                           |
+| ----------------------------------------------------------------- | ------------------------------------- |
+| `TableSearchFilterProps`                                          | The search box                        |
+| `TablePaginationProps`, `TablePaginationEmits`                    | The pagination bar                    |
+| `TableClearFilterProps`                                           | The reset button                      |
+| `TableViewMenuProps`, `TableViewMenuEmits`                        | The two view menus                    |
+| `FacetedFilterProps`, `FacetedOptionsProps`, `FacetedFilterEmits` | The faceted filters                   |
+| `SliderFilterProps`, `SliderFilterEmits`                          | The slider filters                    |
+| `DateFilterProps`                                                 | The date filters                      |
+| `RuleEditorProps`                                                 | The filter menu and the inline filter |
 
 ## Types
 
@@ -34,17 +372,3 @@ All in `@/components/niko-table/types`:
 | `ExtendedColumnFilter`, `ExtendedColumnSort`           | One filter rule, and one sort.                                        |
 | `GlobalFilter`                                         | The search text, or an object with filter rules.                      |
 | `FilterVariant`, `FilterOperator`, `JoinOperator`      | The words filter rules are made of.                                   |
-
-A column whose value is not a plain field is easier to type with the helper:
-
-```ts
-const helper = createDataTableColumnHelper<User>()
-const columns = [
-  helper.accessor(user => `${user.first} ${user.last}`, {
-    id: "name",
-    header: "Name",
-  }),
-]
-```
-
-It is in `lib/data-table-features.ts`.

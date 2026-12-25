@@ -4,12 +4,18 @@ description: "Niko Grid for Vue uses the filters of Niko Table. Editing stays ri
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
 
 <Aside type="caution" title="Experimental">
   The Vue version is new, and its parts may still change.
 </Aside>
 
 Niko Grid has no filters of its own. Search, filters and sorting come from Niko Table. Editing stays right with them, because a cell is found by its **row id**, not by its place on screen.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href="/vue/niko-table/overview/filters">Table Filters ↗</DocsLink>
+  <DocsLink href="/vue/niko-table/overview/components">Table Components ↗</DocsLink>
+</div>
 
 ## How filtering works with the grid
 
@@ -39,8 +45,12 @@ Give each column an `accessorFn` that returns the cell's text, so filters see th
 }
 ```
 
-## Related
+## Related docs
 
-- [Filters](/vue/niko-table/overview/filters): every filter and its props
-- [Faceted Filter Table](/vue/examples/faceted-filter-table) and [Advanced Table](/vue/examples/advanced-table)
-- [Composed Grid](/vue/examples/composed-grid): a full grid with filters
+| Topic                               | Link                                                       |
+| ----------------------------------- | ---------------------------------------------------------- |
+| Every filter and its props          | [Filters](/vue/niko-table/overview/filters)                |
+| Sort menu, view menu and pagination | [Components](/vue/niko-table/overview/components)          |
+| Faceted filters                     | [Faceted Filter Table](/vue/examples/faceted-filter-table) |
+| Filter rules                        | [Advanced Table](/vue/examples/advanced-table)             |
+| A full grid with filters            | [Composed Grid](/vue/examples/composed-grid)               |

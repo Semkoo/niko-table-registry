@@ -11,32 +11,46 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Vue version is new, and its parts may still change.
 </Aside>
 
-The three pieces in `grid/core/`.
+The core pieces are in `grid/core/`. Put `DataGrid` in `DataTableRoot`, around `DataTable`.
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/core`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/vue/data-grid/overview/composables">Composables ↗</DocsLink>
 </div>
 
 ## DataGrid
 
-Makes the table inside it editable: the active cell, the selection and the keyboard. Put it in `DataTableRoot`, around `DataTable`.
+Makes the table inside it editable: the active cell, the selection, the keyboard, and scrolling to where you are.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/core/DataGrid.vue`} external>Source Code ↗</DocsLink>
+</div>
 
 ```vue
 <DataTableRoot :data="grid.rows" :columns="columns">
   <DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
+    <DataGridClipboard :resolve-cell="resolveCell" />
     <DataTable :max-height="360">…</DataTable>
   </DataGrid>
 </DataTableRoot>
 ```
+
+### Props
 
 | Prop or event        | Type            | What it does                                                           |
 | -------------------- | --------------- | ---------------------------------------------------------------------- |
 | `grid`               | `DataGridState` | What `useDataGrid()` gave you. For another grid, change the `key` too. |
 | `@request-shortcuts` |                 | Someone pressed `?`. Without a listener, `?` is typed into the cell.   |
 
+Its slot takes the pieces you want and the `DataTable`. To select whole rows and columns, or fill the selection, use [`useDataGridContext`](#usedatagridcontext) and not `grid`.
+
 ## DataGridCell
 
-One editable cell. Put it in the cell's slot, and the kind of cell inside it.
+One editable cell. Put it in the cell's slot, and the kind of cell inside it. It finds its place on screen from the row's id, also after sorting and filtering, so you never give it an index.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/core/DataGridCell.vue`} external>Source Code ↗</DocsLink>
+</div>
 
 ```vue
 <template #name-cell="{ row }">
@@ -54,9 +68,70 @@ One editable cell. Put it in the cell's slot, and the kind of cell inside it.
 
 The cell fills its box. Give the body, `DataTableBody` or `DataTableVirtualizedBody`, `:cell-class="() => 'p-0'"`.
 
+## useDataGridContext
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+The grid, for a piece of your own inside `DataGrid`, such as a row number that selects its row. It throws outside one.
+
+```ts
+import { useDataGridContext } from "@/components/niko-table/grid/lib/use-data-grid-context"
+
+const { grid, selectRow, fillSelectionWith } = useDataGridContext()
+```
+
+See [all it gives you](/vue/data-grid/overview/composables#usedatagridcontext).
+
+## provideGridFeature / features
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+`DataGridClipboard`, `DataGridFillHandle`, `DataGridMove` and `DataGridRowReorder` add what they do to the grid with `provideGridFeature(name, feature)`. The cells and menus read it from `features`:
+
+```vue title="CopyButton.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useDataGridContext } from "@/components/niko-table/grid/lib/use-data-grid-context"
+
+// Undefined without DataGridClipboard.
+const { features } = useDataGridContext()
+</script>
+
+<template>
+  <Button v-if="features.clipboard" @click="features.clipboard.copySelection()">
+    Copy
+  </Button>
+</template>
+```
+
+You only call `provideGridFeature` yourself to replace one of the four. There is no provider to add: `DataGrid` holds the features.
+
 ## DataGridColumns
 
 Columns people can change. Put it in `DataGrid`, around the toolbar and the table. See the [example](/vue/examples/dynamic-columns-grid).
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/core/DataGridColumns.vue`} external>Source Code ↗</DocsLink>
+</div>
+
+```vue
+<script setup lang="ts">
+const columns = useGridColumns({ initialColumns })
+</script>
+
+<template>
+  <DataGrid :grid="grid">
+    <DataGridColumns :columns="columns" :resolve-cell="resolveCell">
+      <DataGridToolbar><DataGridAddColumnButton /></DataGridToolbar>
+      <DataTable>…</DataTable>
+    </DataGridColumns>
+  </DataGrid>
+</template>
+```
 
 | Prop           | Type                     | What it does                                                                          |
 | -------------- | ------------------------ | ------------------------------------------------------------------------------------- |
@@ -65,3 +140,5 @@ Columns people can change. Put it in `DataGrid`, around the toolbar and the tabl
 | `resolve-cell` | `ResolveCell`            | Checks the cells again when a column's type changes. Left out, they stay as they are. |
 
 `GridColumnMenuOptions` goes in `DataTableColumnActions`: rename, column type, insert, move and delete. `:with-separator="false"` takes the line above it away.
+
+[`useDataGridColumns()`](/vue/data-grid/overview/composables#usegridcolumns) gives a component inside it the columns. It throws outside `DataGridColumns`.

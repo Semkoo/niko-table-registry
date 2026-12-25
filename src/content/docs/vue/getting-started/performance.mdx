@@ -11,11 +11,35 @@ import { Aside } from "@astrojs/starlight/components"
 
 With 1,000,000 rows in the browser, Niko Grid for Vue shows a cell click in about 16ms. It saves a cell in about 56ms and sorts a column in about 0.1 seconds.
 
+Try it on your own device below, or skip to [our numbers](#how-we-measured).
+
 ## Test your own device
 
 Open the [Composed Grid](/vue/examples/composed-grid), pick **1M rows** under "Stress test", and use it: scroll, sort, search and type. For a table people only read, open the [Virtualization Table](/vue/examples/virtualization-table) with its 100,000 rows.
 
 The [benchmark that runs by itself](/getting-started/performance#test-your-own-device) tests the React version only, for now.
+
+### How to read the results
+
+Without the benchmark you judge by eye, or with your browser's own tools:
+
+- **Scrolling** is smooth when you see no jumps and no empty rows.
+- **A click, an edit or a sort** should show at once. Up to 200 ms is good and past 500 ms is poor, the limits of [Interaction to Next Paint](https://web.dev/articles/inp).
+- **For a number,** open the Performance panel of Chrome's DevTools and use the table. It lists each interaction with its time.
+
+### For fair numbers
+
+1. Close other heavy tabs and apps.
+2. Plug in a laptop. Battery saving slows the screen down.
+3. Measure a production build. Vue's development build is slower.
+4. Compare numbers from the same device and browser only.
+
+## How we measured
+
+- **Page:** the [Composed Grid](/vue/examples/composed-grid) example, in the production build of this site.
+- **Browser:** headless Chromium, driven by Playwright.
+- **Metric:** time from the input to the next paint, from the browser's Event Timing API. It counts in steps of 8ms.
+- **Samples:** the middle of 3 runs, on one Apple laptop in December 2026. Treat the numbers as a guide, and measure on your own hardware.
 
 ## Niko Grid, from 500 to 1,000,000 rows
 
@@ -33,20 +57,22 @@ The time until the screen shows the change. Lower is better.
 - **The first sort of a column takes longer:** 280ms at 1,000,000 rows. After that, the order is known.
 - **In the search box, the letter shows first.** The number is for the letter. The matching rows follow, later on a big table.
 
-## How we measured
+## Niko Table, from 500 to 1,000,000 rows
 
-- **Page:** the [Composed Grid](/vue/examples/composed-grid) example, in the production build of this site.
-- **Browser:** headless Chromium, driven by Playwright.
-- **Metric:** time from the input to the next paint, from the browser's Event Timing API. It counts in steps of 8ms.
-- **Samples:** the middle of 3 runs, on one Apple laptop in December 2026. Treat the numbers as a guide, and measure on your own hardware.
+We have not measured Niko Table for Vue by itself yet, how much memory a page uses, or a real phone. The table and the grid share the code that sorts, filters and draws only the rows in view.
 
-We have not measured Niko Table for Vue by itself, how much memory the page uses, or a real phone.
+## How Niko Grid scrolls past 1,000,000 rows
+
+Browsers cap the height of one element: about 33.5 million pixels in Chrome and about 17.9 million in Firefox. A million rows of 37 pixels are taller than that. So past 15 million pixels, `DataTableVirtualizedBody` keeps its scroll area at 15 million pixels and scales the way through it. The scrollbar still shows where you are, and the wheel still moves the rows pixel for pixel. Every row can be reached and edited.
+
+For really large data, load it page by page from your server, as in the [Server-Side Grid](/vue/examples/server-side-grid) and [Server-Side Table](/vue/examples/server-side-table).
 
 ## Where the speed comes from
 
 - **Virtual scrolling.** Only the rows in view, and 10 past each edge, are on the page. Use [`DataTableVirtualizedBody`](/vue/niko-table/overview/core#long-tables).
 - **Only what changed is redone.** An edit remakes the row it touched, and a sort looks at each different value once. See [faster rows on big tables](/vue/niko-table/overview/lib#faster-rows-on-big-tables).
 - **Vue redraws only the cells that read what changed.** You do not need to memoize rows.
+- **Letters first.** The search box shows what you type before it searches.
 - **Pieces you leave out cost nothing.** A grid feature you do not nest adds no listeners.
 
 ## Keep your own table fast
@@ -61,3 +87,4 @@ We have not measured Niko Table for Vue by itself, how much memory the page uses
 - [How it is tested](/vue/getting-started/testing)
 - [Table or Grid?](/vue/getting-started/table-or-grid)
 - [FAQ](/vue/getting-started/faq)
+- [Changelog](/changelog)

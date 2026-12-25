@@ -11,24 +11,83 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Vue version is new, and its parts may still change.
 </Aside>
 
-Plain functions for cells of your own. Import each from the file named beside it, in `@/components/niko-table/grid/`.
+Small functions for cells of your own, and what the pieces share. Import each from the file named beside it, in `@/components/niko-table/grid/`.
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid/lib`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/vue/data-grid/overview/components">Components ↗</DocsLink>
 </div>
 
-## Helpers
+## Cell props
 
-- **`emptyCell()`** gives a blank cell. From `types/grid-cell`.
-- **`parseTsv(text)`** reads text copied from a spreadsheet. From `lib/grid-clipboard`.
-- **`cellTriggerClass()`** and **`CELL_HEIGHT`** make the button in your own editor look like the other cells. From `cells/cell-styles`.
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-grid-cell.ts`} external>useGridCell ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/cells/grid-option.ts`} external>GridOption ↗</DocsLink>
+</div>
 
-## More helpers
+A cell in Vue gets nothing passed in. It asks for what it needs:
 
-| Name                                      | File                 | What it does                                               |
-| ----------------------------------------- | -------------------- | ---------------------------------------------------------- |
-| `serializeSelection(getRow, ids, bounds)` | `lib/grid-clipboard` | Writes the selected cells as text a spreadsheet can read.  |
-| `isCellInBounds(bounds, row, column)`     | `types/grid-cell`    | Whether a cell is in the selection.                        |
-| `applyRowPatches(rows, patches)`          | `types/grid-cell`    | Changes some rows by id, and keeps the others as they are. |
+- **`useGridCell()`** gives a cell of your own its value, whether it is active, and how to save. Its type is `GridCellContext`. See [everything it gives you](/vue/data-grid/overview/composables#usegridcell).
+- **`ResolveCell`** is the type of the one prop the text cells share, `resolve-cell`. From `lib/use-grid-cell`.
+- **`GridOption`** is one choice of a list: `{ label, value }`. From `cells/grid-option`.
 
-For the helpers of the table, see [Niko Table Library](/vue/niko-table/overview/lib).
+## Cell styles
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/cells/cell-styles.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+| Export                                                         | What it is                                                             |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `CELL_HEIGHT`                                                  | The height of a cell in pixels, `36`                                   |
+| `cellTriggerClass({ status, isFocused, isEmpty, isSelected })` | The classes of a cell's button: red when invalid, tinted when selected |
+
+Use both in your own editor, so it lines up with the other cells. Both are in `cells/cell-styles`.
+
+## Clipboard helpers
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/grid-clipboard.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+`DataGridClipboard` uses these. Both are in `lib/grid-clipboard`:
+
+| Helper                                    | What it does                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `parseTsv(text)`                          | Reads text copied from a spreadsheet, as rows of cells. Knows about quotes. |
+| `serializeSelection(getRow, ids, bounds)` | Writes the selected cells as text a spreadsheet can read.                   |
+
+## Cell and row helpers
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/types/grid-cell.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+From `types/grid-cell`:
+
+| Helper                                | What it does                                               |
+| ------------------------------------- | ---------------------------------------------------------- |
+| `emptyCell()`                         | A blank cell.                                              |
+| `isCellInBounds(bounds, row, column)` | Whether a cell is in the selection.                        |
+| `sameBounds(a, b)`                    | Whether two selections cover the same cells.               |
+| `applyRowPatches(rows, patches)`      | Changes some rows by id, and keeps the others as they are. |
+
+## Feature constants
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/lib/use-grid-drag.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+Two numbers at the top of `lib/use-grid-drag.ts` say how the table scrolls while you drag near its edge. They are not exported, so change them in the file:
+
+| Constant | Value | What it is                                    |
+| -------- | ----- | --------------------------------------------- |
+| `EDGE`   | `36`  | How near the edge scrolling starts, in pixels |
+| `SPEED`  | `14`  | Pixels per frame                              |
+
+## Related table lib
+
+The functions for filters, dates and text are part of Niko Table:
+
+- [Niko Table Library](/vue/niko-table/overview/lib)
+- `data-table-grid` also installs `data-table-core`, which has the scrolling and highlighting the grid uses
