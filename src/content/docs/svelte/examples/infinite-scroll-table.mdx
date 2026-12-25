@@ -12,7 +12,7 @@ More rows load when you scroll near the end. The Svelte version is **experimenta
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button" />
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/installation#prerequisites).
 
@@ -64,7 +64,7 @@ An `expand` column and the `expandedRow` snippet, as in [row expansion](/svelte/
 ## Good to know
 
 - **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
-- **Sorting sees loaded rows only.**
+- **Sorting, search and filters see loaded rows only.** To search all of them, [ask your server](/svelte/examples/search-table#search-on-your-server).
 - **Every loaded row is in the page.** After some thousands, scrolling gets slower.
 
 ## Next steps

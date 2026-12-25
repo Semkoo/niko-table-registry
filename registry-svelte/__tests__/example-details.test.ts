@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte"
 import userEvent, { type UserEvent } from "@testing-library/user-event"
+import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import AsideTable from "../../src/registry/svelte/examples/niko-table/aside.svelte"
 import BasicTable from "../../src/registry/svelte/examples/niko-table/basic.svelte"
@@ -10,13 +11,35 @@ import InfiniteScrollTable from "../../src/registry/svelte/examples/niko-table/i
 import InlineEditTable from "../../src/registry/svelte/examples/niko-table/inline-edit.svelte"
 import RowExpansionTable from "../../src/registry/svelte/examples/niko-table/row-expansion.svelte"
 import TreeTable from "../../src/registry/svelte/examples/niko-table/tree-table.svelte"
-import { firstCells, rowOf } from "./helpers"
+import { cellsOf, firstCells, rowOf } from "./helpers"
 
 afterEach(() => void vi.useRealTimers())
 
 const click = (name: string | RegExp) =>
   userEvent.click(screen.getByRole("button", { name }))
+const search = (value: string) =>
+  fireEvent.input(screen.getByLabelText("Search table"), { target: { value } })
 const body = (container: Element) => container.querySelector("tbody")!
+
+it.each(
+  Object.entries({
+    GroupingTable,
+    InfiniteScrollTable,
+    InlineEditTable,
+    RowExpansionTable,
+    TreeTable,
+  }),
+)("%s says that nothing matches, and starts over", async (_, example) => {
+  const { container } = render(example as Component)
+  await expect
+    .poll(() => firstCells(container).length, { timeout: 3000 })
+    .toBeGreaterThan(3)
+  const before = firstCells(container)
+  await search("zzzz")
+  await screen.findByText("No matches found")
+  await click("Reset All State")
+  await expect.poll(() => firstCells(container)).toEqual(before)
+})
 
 describe("the tree table", () => {
   const box = (name: string) => screen.getByRole("checkbox", { name })
@@ -47,6 +70,14 @@ describe("the tree table", () => {
     expect(state("Select Android Development")).toBe("true")
     await userEvent.click(box("Select all"))
     expect(state("Select API Development")).toBe("true")
+  })
+
+  it("opens what holds a match, and keeps the projects above it", async () => {
+    const { container } = render(TreeTable)
+    await search("WIREFRAMES")
+    await expect
+      .poll(() => firstCells(container))
+      .toEqual(["Website Redesign", "UI/UX Design", "Wireframes"])
   })
 
   it("opens and closes every level", async () => {
@@ -124,6 +155,12 @@ describe("the inline edit table", () => {
     expect(body(container).textContent).not.toContain("Trail Shoes")
   })
 
+  it("closes the row when the table starts over", async () => {
+    await start()
+    await click("Reset All State")
+    expect(screen.queryByLabelText("Name")).toBeNull()
+  })
+
   it("says what is wrong, and saves nothing", async () => {
     const { user } = await start()
     await user.clear(screen.getByLabelText("Price in dollars"))
@@ -135,6 +172,18 @@ describe("the inline edit table", () => {
       "true",
     )
   })
+})
+
+it("filters the products by status", async () => {
+  const { container } = render(InfiniteScrollTable)
+  await screen.findByText(/Loaded 20 of 500/, {}, { timeout: 3000 })
+  await click("Status")
+  await userEvent.click(
+    await screen.findByRole("option", { name: /Out of Stock/ }),
+  )
+  await expect
+    .poll(() => cellsOf(container, "status"))
+    .toEqual(["Out of Stock"])
 })
 
 it("loads the next products at the bottom, one request at a time", async () => {

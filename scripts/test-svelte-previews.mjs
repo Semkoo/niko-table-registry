@@ -36,6 +36,7 @@ import {
 import {
   exerciseFeatures,
   exercisePopups,
+  exerciseServer,
   rowsOf,
 } from "./test-vue-previews.mjs"
 
@@ -52,14 +53,14 @@ const FEATURES = {
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
   "row-selection": ["paging", "sort", "search", "selection", "export"],
-  faceted: ["paging", "sort", "search", "facet"],
+  faceted: ["paging", "sort", "search", "facet", "reset"],
   aside: ["paging", "sort", "search", "aside"],
-  "row-expansion": ["sort", "expand"],
-  "tree-table": ["sort", "tree"],
-  grouping: ["group"],
+  "row-expansion": ["sort", "search", "expand"],
+  "tree-table": ["sort", "search", "tree", "reset"],
+  grouping: ["search", "group"],
   "row-context-menu": ["row-menu"],
-  "inline-edit": ["sort", "edit"],
-  "infinite-scroll-table": ["load-more", "expand"],
+  "inline-edit": ["sort", "search", "edit"],
+  "infinite-scroll-table": ["search", "load-more", "expand", "product"],
 }
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */
@@ -157,6 +158,7 @@ async function visit(browser, url, path, viewport, script) {
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     await exerciseFeatures(page, stage, FEATURES[demo], script)
+    await exerciseServer(page, stage, FEATURES[demo])
     if (viewport === PHONE) await checkPhoneWidth(page)
     await page.waitForTimeout(300)
     assert.deepEqual(errors, [])

@@ -12,7 +12,7 @@ Rows inside rows, such as projects with tasks. Picking a project picks all that 
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button checkbox" />
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-selection-bar.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card checkbox collapsible" />
 
 > First time? [See what you need](/svelte/installation#prerequisites).
 
@@ -82,6 +82,14 @@ function deleteSelected() {
   data = remaining(data)
   rowSelection = {}
 }
+```
+
+## Search in a tree
+
+A plain search hides a project that does not match, with everything in it. The example's `globalFilterFn` keeps a project while something in it matches. Its `setSearch` also opens those projects:
+
+```svelte
+<DataTableRoot bind:globalFilter={() => search, setSearch} globalFilterFn={searchTree} …>
 ```
 
 ## Tree or groups?

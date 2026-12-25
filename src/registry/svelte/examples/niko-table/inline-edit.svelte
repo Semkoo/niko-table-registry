@@ -4,15 +4,20 @@
   import CircleAlert from "@lucide/svelte/icons/circle-alert"
   import PackageSearch from "@lucide/svelte/icons/package-search"
   import Pencil from "@lucide/svelte/icons/pencil"
+  import SearchX from "@lucide/svelte/icons/search-x"
   import X from "@lucide/svelte/icons/x"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
   import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
   import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
   import DataTableEmptyTitle from "#lib/components/niko-table/components/DataTableEmptyTitle.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
@@ -22,6 +27,7 @@
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import { Input } from "#lib/components/ui/input/index.js"
+  import TableStateCard from "./shared/TableStateCard.svelte"
 
   type Product = {
     id: string
@@ -230,6 +236,10 @@
     </div>
   {/snippet}
 
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
   <DataTable>
     <DataTableHeader />
     <DataTableBody>
@@ -243,8 +253,19 @@
             There are no products to display at this time.
           </DataTableEmptyDescription>
         </DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
+          <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+          <DataTableEmptyDescription>
+            Try adjusting your search to find what you're looking for.
+          </DataTableEmptyDescription>
+        </DataTableEmptyFilteredMessage>
       </DataTableEmptyBody>
     </DataTableBody>
   </DataTable>
   <DataTablePagination />
+  <TableStateCard onReset={() => (editingId = undefined)}>
+    <dt>Editing row:</dt>
+    <dd>{editingId ?? "None"}</dd>
+  </TableStateCard>
 </DataTableRoot>

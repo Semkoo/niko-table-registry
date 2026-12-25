@@ -12,7 +12,7 @@ Edit a row in the table itself. Enter saves, Escape cancels. The Svelte version 
 
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button input" />
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible input" />
 
 > First time? [See what you need](/svelte/installation#prerequisites).
 
@@ -54,7 +54,7 @@ function edit({ id, name, price }: Product) {
 
 ## Save
 
-Put a new object in place of the old one, so sorting sees it:
+Put a new object in place of the old one, so sorting and search see it:
 
 ```ts
 function save() {

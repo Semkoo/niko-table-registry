@@ -3,13 +3,19 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down"
   import ChevronRight from "@lucide/svelte/icons/chevron-right"
   import PackageSearch from "@lucide/svelte/icons/package-search"
+  import SearchX from "@lucide/svelte/icons/search-x"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
   import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
   import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
   import DataTableEmptyTitle from "#lib/components/niko-table/components/DataTableEmptyTitle.svelte"
+  import DataTableFacetedFilter from "#lib/components/niko-table/components/DataTableFacetedFilter.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
@@ -20,6 +26,7 @@
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
+  import TableStateCard from "./shared/TableStateCard.svelte"
 
   type Product = {
     id: string
@@ -111,6 +118,10 @@
     "low-stock": { label: "Low Stock", variant: "secondary" },
     "out-of-stock": { label: "Out of Stock", variant: "destructive" },
   } as const
+  const statusOptions = Object.entries(STATUS).map(([value, { label }]) => ({
+    label,
+    value,
+  }))
 
   const day = (date: string) =>
     new Date(date).toLocaleDateString("en-US", { timeZone: "UTC" })
@@ -195,6 +206,16 @@
     </div>
   {/snippet}
 
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTableFacetedFilter
+      accessorKey="status"
+      title="Status"
+      options={statusOptions}
+      multiple
+    />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
   <!-- It needs a height: without one there is nothing to scroll. -->
   <DataTable height={500}>
     <DataTableHeader />
@@ -210,6 +231,13 @@
             There are no products to display at this time.
           </DataTableEmptyDescription>
         </DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
+          <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+          <DataTableEmptyDescription>
+            Try adjusting your search to find what you're looking for.
+          </DataTableEmptyDescription>
+        </DataTableEmptyFilteredMessage>
       </DataTableEmptyBody>
       <DataTableLoadingMore isFetching={isFetching && !isFirstLoad}>
         Loading more products...
@@ -221,4 +249,5 @@
       ? ""
       : ", end of results"}
   </p>
+  <TableStateCard />
 </DataTableRoot>

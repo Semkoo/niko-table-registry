@@ -4,26 +4,36 @@
   import ChevronRight from "@lucide/svelte/icons/chevron-right"
   import ChevronsDownUp from "@lucide/svelte/icons/chevrons-down-up"
   import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down"
+  import SearchX from "@lucide/svelte/icons/search-x"
   import Trash2 from "@lucide/svelte/icons/trash-2"
   import UserSearch from "@lucide/svelte/icons/user-search"
   import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
   import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTableEmptyDescription from "#lib/components/niko-table/components/DataTableEmptyDescription.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
   import DataTableEmptyIcon from "#lib/components/niko-table/components/DataTableEmptyIcon.svelte"
   import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
   import DataTableEmptyTitle from "#lib/components/niko-table/components/DataTableEmptyTitle.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableSelectionBar from "#lib/components/niko-table/components/DataTableSelectionBar.svelte"
   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import type {
+    DataTableColumns,
+    DataTableFilterFn,
+    GlobalFilter,
+  } from "#lib/components/niko-table/types.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
+  import TableStateCard from "./shared/TableStateCard.svelte"
 
   type Project = {
     id: string
@@ -124,6 +134,7 @@
 
   let rowSelection = $state.raw<RowSelectionState>({})
   let expanded = $state.raw<ExpandedState>({})
+  let search = $state.raw<GlobalFilter>("")
 
   // ---- Selection: picking a project picks all that is under it ----
 
@@ -168,6 +179,32 @@
     rowSelection = {}
   }
 
+  // ---- Search: a project stays while something under it matches ----
+
+  const matches = ({ name, status, budget }: Project, text: string) =>
+    [name, status, String(budget)].some(value =>
+      value.toLowerCase().includes(text),
+    )
+  const searchTree: DataTableFilterFn<Project> = (row, _columnId, value) =>
+    allOf(row.original).some(project =>
+      matches(project, String(value).toLowerCase()),
+    )
+
+  function setSearch(value: GlobalFilter) {
+    search = value
+    const text = typeof value === "string" ? value.trim().toLowerCase() : ""
+    if (!text) return
+    // Open what holds a match, so it can be seen.
+    expanded = Object.fromEntries(
+      allProjects
+        .filter(
+          project =>
+            project.subRows && allOf(project).some(item => matches(item, text)),
+        )
+        .map(({ id }) => [id, true]),
+    )
+  }
+
   // ---- Columns ----
 
   const STATUS_VARIANT = {
@@ -187,9 +224,11 @@
 <DataTableRoot
   bind:rowSelection
   bind:expanded
+  bind:globalFilter={() => search, setSearch}
   {data}
   {columns}
   getSubRows={project => project.subRows}
+  globalFilterFn={searchTree}
   config={{ enableExpanding: true, enableRowSelection: true }}
 >
   {#snippet header()}
@@ -268,37 +307,44 @@
     </span>
   {/snippet}
 
-  <DataTableToolbarSection>
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      onclick={() => (expanded = true)}
-    >
-      <ChevronsUpDown class="mr-2 h-4 w-4" />
-      Expand All
-    </Button>
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      onclick={() => (expanded = {})}
-    >
-      <ChevronsDownUp class="mr-2 h-4 w-4" />
-      Collapse All
-    </Button>
-    {#if selected.length}
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search projects..." />
+    <div class="flex flex-wrap items-center gap-2">
       <Button
         type="button"
         size="sm"
-        variant="destructive"
-        onclick={deleteSelected}
+        variant="outline"
+        onclick={() => (expanded = true)}
       >
-        <Trash2 class="mr-2 h-4 w-4" />
-        Delete Selected
+        <ChevronsUpDown class="mr-2 h-4 w-4" />
+        Expand All
       </Button>
-    {/if}
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onclick={() => (expanded = {})}
+      >
+        <ChevronsDownUp class="mr-2 h-4 w-4" />
+        Collapse All
+      </Button>
+      <DataTableViewMenu />
+    </div>
   </DataTableToolbarSection>
+  <DataTableSelectionBar
+    selectedCount={selected.length}
+    onClear={() => (rowSelection = {})}
+  >
+    <Button
+      type="button"
+      size="sm"
+      variant="destructive"
+      onclick={deleteSelected}
+    >
+      <Trash2 class="mr-2 h-4 w-4" />
+      Delete Selected
+    </Button>
+  </DataTableSelectionBar>
   <DataTable>
     <DataTableHeader />
     <DataTableBody>
@@ -312,8 +358,16 @@
             There are no projects to display at this time.
           </DataTableEmptyDescription>
         </DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          <DataTableEmptyIcon><SearchX class="size-12" /></DataTableEmptyIcon>
+          <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+          <DataTableEmptyDescription>
+            Try adjusting your search to find what you're looking for.
+          </DataTableEmptyDescription>
+        </DataTableEmptyFilteredMessage>
       </DataTableEmptyBody>
     </DataTableBody>
   </DataTable>
   <DataTablePagination />
+  <TableStateCard />
 </DataTableRoot>
