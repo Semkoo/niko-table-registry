@@ -183,6 +183,24 @@ async function isLoaded(root) {
   await expect(root.getByText(/^(Fetching|Executing)\.\.\.$/)).toHaveCount(0)
 }
 
+/** Scrolls to the end for the next page. Returns how many rows are loaded then. */
+async function loadNext(root, size) {
+  const loading = root.getByText("Loading more products")
+  const loaded = async () =>
+    Number(/Loaded (\d+) of/.exec(await root.innerText())?.[1])
+  await expect.poll(loaded, { timeout: WAIT }).toBeGreaterThan(0)
+  // A search before this makes the list short, and that can load a page too.
+  await expect(loading).toHaveCount(0)
+  const before = await loaded()
+  await root
+    .locator("[data-slot=table-container]")
+    .evaluate(el => el.scrollTo(0, el.scrollHeight))
+  await loading.waitFor({ timeout: WAIT })
+  await expect(loading).toHaveCount(0)
+  assert.equal(await loaded(), before + size)
+  return before + size
+}
+
 /** Every button that opens something. */
 async function exercisePopups(page, root, script) {
   const triggers = root.locator("button[aria-haspopup], button[role=combobox]")
@@ -508,19 +526,11 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("load-more")) {
-    await root.getByText("Loaded 20 of 500").waitFor({ timeout: WAIT })
-    await box().evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
-    await expect(rows).toHaveCount(40)
+    await expect(rows).toHaveCount(await loadNext(root, 20))
   }
 
   if (features.includes("near-end")) {
-    const box = root.locator("[data-slot=table-container]")
-    await root.getByText("Loaded 100 of 5000").waitFor({ timeout: WAIT })
-    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 200 of 5000").waitFor({ timeout: WAIT })
+    await loadNext(root, 100)
     assert.ok((await rows.count()) < 60, "too many rows on the page")
   }
 
