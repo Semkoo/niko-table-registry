@@ -76,6 +76,12 @@ it("runs all for a shared or an unknown file, and none for text", () => {
     "astro.config.mts",
     "src/styles/global.css",
     ".github/workflows/ci.yml",
+    // Svelte's preview tests import these.
+    "scripts/test-previews.mjs",
+    "scripts/test-a11y.mjs",
+    "scripts/test-vue-previews.mjs",
+    "scripts/test-vue-blocks.mjs",
+    "src/data/framework-switch.ts",
     "some/new/file.ts",
   ])
     expect(changedParts([file]), file).toEqual(all)

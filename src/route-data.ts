@@ -1,6 +1,6 @@
 import { defineRouteMiddleware } from "@astrojs/starlight/route-data"
 import { faq, faqSlug } from "@/data/faq"
-import { frameworkOf } from "@/data/frameworks"
+import { frameworkOf } from "@/data/framework-switch"
 import { pagePath } from "@/lib/page-path"
 
 type Route = Parameters<
