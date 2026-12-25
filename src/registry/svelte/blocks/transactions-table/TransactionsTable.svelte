@@ -69,10 +69,11 @@
     return isAtEnd ? "End of list" : ""
   })
 
-  // Another list starts at the top.
+  // Another list starts at the top. Before it is drawn: at the old place, the
+  // table would be near the end of it, and ask for more.
   let tableBox = $state<HTMLElement>()
   const firstId = $derived(list.rows[0]?.id)
-  $effect(() => {
+  $effect.pre(() => {
     void firstId
     tableBox?.querySelector("[data-slot=table-container]")?.scrollTo(0, 0)
   })
