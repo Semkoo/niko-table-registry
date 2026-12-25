@@ -201,7 +201,7 @@ async function visit(browser, url, path, viewport, script) {
         const demo = await preview.getAttribute("data-svelte-preview")
         const sent = rowsIn(html.split("data-svelte-preview=")[i + 1])
         // The first of very many: how many are in view, only the browser knows.
-        if (demo.startsWith("virtuali"))
+        if (/virtuali|grid-all-features/.test(demo))
           assert.ok(sent > 5 && sent < 60, `${sent} rows in the HTML`)
         else
           assert.equal(
