@@ -19,23 +19,34 @@ import {
   type AnyPgColumn,
   type SQL,
 } from "./mock-drizzle"
-import { columnMap, searchableColumns } from "./column-map"
+import { findColumn, searchableColumns } from "./column-map"
 import type { MenuFilter, ProductQuery } from "./types"
-
-/** What a comparison can take. A list or an object would break the query. */
-function isComparableScalar(value: unknown): boolean {
-  return (
-    value === null ||
-    value instanceof Date ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  )
-}
 
 /** `ILIKE` and `""` are errors on a number. */
 function isText(column: AnyPgColumn): boolean {
-  return searchableColumns.includes(column)
+  return column.dataType.startsWith("string")
+}
+
+/**
+ * A value as its column holds it. `undefined` when the column cannot: Postgres
+ * would refuse the whole query, and anyone can edit a link.
+ */
+function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
+  if (value == null || typeof value === "object") return undefined
+  if (isText(column)) return String(value)
+  if (column.dataType.startsWith("boolean")) {
+    return { true: true, false: false }[String(value)]
+  }
+  const number =
+    value === "" || typeof value === "boolean" ? NaN : Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function toColumnValues(column: AnyPgColumn, values: unknown): unknown[] {
+  if (!Array.isArray(values)) return []
+  return values
+    .map(value => toColumnValue(column, value))
+    .filter(value => value !== undefined)
 }
 
 /** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
@@ -51,9 +62,13 @@ function hasValue(filter: MenuFilter): boolean {
   return values.length > 0 && values.every(v => v !== "" && v != null)
 }
 
-/** A timestamp from the browser. `NaN` when it is not one. */
+/** Some 1,900 years, before and after 1970. */
+const MAX_TIME = 6e13
+
+/** A timestamp from the browser. `NaN` when it is not one a database takes. */
 function toTime(value: unknown): number {
-  return value == null || value === "" ? NaN : new Date(Number(value)).getTime()
+  const time = value == null || value === "" ? NaN : Number(value)
+  return Math.abs(time) <= MAX_TIME ? time : NaN
 }
 
 /** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
@@ -144,37 +159,39 @@ function menuFilterToSql(
   filter: MenuFilter,
   timeZone: string,
 ): SQL | undefined {
-  const column = columnMap[filter.id]
+  const column = findColumn(filter.id)
   if (!column || !hasValue(filter)) return undefined
   if (filter.id === "releaseDate")
     return menuDateFilterToSql(column, filter, timeZone)
   const value = filter.value
+  const single = toColumnValue(column, value)
+  const several = toColumnValues(column, value)
 
   switch (filter.operator) {
     case "ilike":
-      return ilike(column, contains(value))
+      return isText(column) ? ilike(column, contains(value)) : undefined
     case "not.ilike":
-      return notIlike(column, contains(value))
+      return isText(column) ? notIlike(column, contains(value)) : undefined
     case "eq":
-      return isComparableScalar(value) ? eq(column, value) : undefined
+      return single === undefined ? undefined : eq(column, single)
     case "neq":
-      return isComparableScalar(value) ? ne(column, value) : undefined
+      return single === undefined ? undefined : ne(column, single)
     case "gt":
-      return isComparableScalar(value) ? gt(column, value) : undefined
+      return single === undefined ? undefined : gt(column, single)
     case "gte":
-      return isComparableScalar(value) ? gte(column, value) : undefined
+      return single === undefined ? undefined : gte(column, single)
     case "lt":
-      return isComparableScalar(value) ? lt(column, value) : undefined
+      return single === undefined ? undefined : lt(column, single)
     case "lte":
-      return isComparableScalar(value) ? lte(column, value) : undefined
+      return single === undefined ? undefined : lte(column, single)
     case "between":
-      return Array.isArray(value) && value.length === 2
-        ? between(column, value[0], value[1])
+      return several.length === 2
+        ? between(column, several[0], several[1])
         : undefined
     case "in":
-      return Array.isArray(value) ? inArray(column, value) : undefined
+      return several.length > 0 ? inArray(column, several) : undefined
     case "not.in":
-      return Array.isArray(value) ? notInArray(column, value) : undefined
+      return several.length > 0 ? notInArray(column, several) : undefined
     case "empty":
       return or(isNull(column), isText(column) ? eq(column, "") : undefined)
     case "not.empty":
@@ -200,7 +217,7 @@ function columnFilterToSql(
     return menuFilterToSql(value as MenuFilter, timeZone)
   }
 
-  const column = columnMap[id]
+  const column = findColumn(id)
   if (!column || value == null || value === "") return undefined
 
   // single date filter: bare ms timestamp → match its whole calendar day
@@ -228,9 +245,7 @@ function columnFilterToSql(
     value.length === 2 &&
     !value.every(v => typeof v === "string")
   ) {
-    const [min, max] = value as [unknown, unknown]
-    const lo = min == null ? undefined : toColumnValue(id, min)
-    const hi = max == null ? undefined : toColumnValue(id, max)
+    const [lo, hi] = value.map(end => toColumnValue(column, end))
     if (lo != null && hi != null) return between(column, lo, hi)
     if (lo != null) return gte(column, lo)
     if (hi != null) return lte(column, hi)
@@ -239,17 +254,16 @@ function columnFilterToSql(
 
   // string[] from faceted multi-select
   if (Array.isArray(value)) {
-    return value.length > 0 ? inArray(column, value) : undefined
+    const values = toColumnValues(column, value)
+    return values.length > 0 ? inArray(column, values) : undefined
   }
 
-  if (typeof value === "boolean") return eq(column, value)
+  if (typeof value === "boolean") {
+    const isOn = toColumnValue(column, value)
+    return isOn === undefined ? undefined : eq(column, isOn)
+  }
 
   return isText(column) ? ilike(column, contains(value)) : undefined
-}
-
-/** Timestamp columns receive Date objects; everything else passes through. */
-function toColumnValue(id: string, value: unknown): unknown {
-  return id === "releaseDate" ? new Date(Number(value)) : value
 }
 
 /**
@@ -306,7 +320,7 @@ export function buildWhere(
 /** query.sorting → ORDER BY. */
 export function buildOrderBy(query: ProductQuery) {
   return query.sorting.flatMap(({ id, desc: isDown }) => {
-    const column = columnMap[id]
+    const column = findColumn(id)
     return column ? [isDown ? desc(column) : asc(column)] : []
   })
 }

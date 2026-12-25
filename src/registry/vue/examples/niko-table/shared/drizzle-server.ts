@@ -22,7 +22,13 @@ export function fetchProducts(
   return new Promise((resolve, reject) => {
     // As JSON, the way it would reach your route.
     const query = JSON.parse(JSON.stringify(request)) as SqlQuery
-    const timer = setTimeout(() => resolve(answer(query)), 400)
+    const timer = setTimeout(() => {
+      try {
+        resolve(answer(query))
+      } catch (error) {
+        reject(error)
+      }
+    }, 400)
     signal.addEventListener("abort", () => {
       clearTimeout(timer)
       reject(signal.reason)

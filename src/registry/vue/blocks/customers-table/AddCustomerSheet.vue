@@ -78,6 +78,8 @@ function submit() {
               id="customer-name"
               v-model="form.name"
               required
+              pattern=".*\S.*"
+              title="A name, not only spaces"
               autocomplete="off"
               placeholder="Jordan Park"
             />

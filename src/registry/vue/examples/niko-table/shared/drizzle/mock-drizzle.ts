@@ -6,8 +6,12 @@
  */
 import type { Product } from "../products"
 
-/** A queryable column: its name in SQL, and in the row. */
-export type AnyPgColumn = { name: string; key: keyof Product }
+/** A queryable column: its name in SQL and in the row, and what it holds. */
+export type AnyPgColumn = {
+  name: string
+  key: keyof Product
+  dataType: string
+}
 
 /** A condition: its SQL, with `?` for each value, and a test for a row. */
 export type SQL = {

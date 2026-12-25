@@ -74,7 +74,17 @@ In Nuxt, use the [`useUrlQuery` for Nuxt](/vue/examples/advanced-url-table#with-
 ```ts
 const { data: page, error, status, refresh } = await useFetch<ProductPage>(
   "/api/products",
-  { method: "POST", body: refDebounced(query, 300) }, // from VueUse
+  {
+    method: "POST",
+    body: refDebounced(query, 300), // from VueUse
+    transform: page => ({
+      ...page,
+      data: page.data.map(product => ({
+        ...product,
+        releaseDate: new Date(product.releaseDate), // JSON made it text
+      })),
+    }),
+  },
 )
 ```
 
