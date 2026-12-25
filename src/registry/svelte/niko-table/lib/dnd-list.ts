@@ -15,9 +15,9 @@ const place = ({ operation: { source } }: DragEvent) =>
 
 let count = 0
 /**
- * dnd-kit waits before it reads out a place, and leaves out a text that it has
- * just read: down and fast back up, it then says the one below. So each text is
- * a little different, by spaces that nobody hears.
+ * dnd-kit waits before it reads out a text, and leaves out one that is the same
+ * as the last it read: down and fast back up, it then says the place below. So
+ * each text is a little different, by spaces that nobody hears.
  */
 const anew = (text: string) => text + "\u00a0".repeat(++count % 50)
 
@@ -28,13 +28,15 @@ export const dndListPlugins: Plugins = defaults =>
       ? Accessibility.configure({
           announcements: {
             dragstart: (event: DragEvent) =>
-              `Picked up the item at position ${place(event)}.`,
+              anew(`Picked up the item at position ${place(event)}.`),
             dragover: (event: DragEvent) =>
               anew(`Moved to position ${place(event)}.`),
             dragend: (event: DragEvent) =>
-              event.canceled
-                ? "Move cancelled."
-                : `Dropped at position ${place(event)}.`,
+              anew(
+                event.canceled
+                  ? "Move cancelled."
+                  : `Dropped at position ${place(event)}.`,
+              ),
           },
         })
       : plugin,

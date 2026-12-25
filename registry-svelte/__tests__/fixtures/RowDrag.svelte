@@ -27,18 +27,25 @@
     >["onReorder"]
     isLong?: boolean
     /** Gives the test the rows, and what it can change while a row is dragged. */
-    api?: { data: Person[]; hasHandles: boolean; isShown: boolean }
+    api?: {
+      data: Person[]
+      hasHandles: boolean
+      isShown: boolean
+      hasTable: boolean
+    }
   } = $props()
 
   // svelte-ignore state_referenced_locally
   let data = $state(start)
   let hasHandles = $state(true)
   let isShown = $state(true)
+  let hasTable = $state(true)
   // svelte-ignore state_referenced_locally
   if (api)
     Object.defineProperties(api, {
       data: { get: () => $state.snapshot(data), set: next => (data = next) },
       hasHandles: { get: () => hasHandles, set: next => (hasHandles = next) },
+      hasTable: { get: () => hasTable, set: next => (hasTable = next) },
       isShown: { get: () => isShown, set: next => (isShown = next) },
     })
 </script>
@@ -53,18 +60,18 @@
   {#if isShown}
     <DataTableRowDndProvider bind:data {onReorder}>
       <DragManager />
-      <DataTable>
-        <DataTableHeader />
-        {#if isLong}
-          <DataTableVirtualizedBody
-            estimateSize={40}
-            fixedRowHeight
-            overscan={2}
-          />
-        {:else}
-          <DataTableBody />
-        {/if}
-      </DataTable>
+      {#if hasTable}<DataTable>
+          <DataTableHeader />
+          {#if isLong}
+            <DataTableVirtualizedBody
+              estimateSize={40}
+              fixedRowHeight
+              overscan={2}
+            />
+          {:else}
+            <DataTableBody />
+          {/if}
+        </DataTable>{/if}
     </DataTableRowDndProvider>
   {/if}
 </DataTableRoot>

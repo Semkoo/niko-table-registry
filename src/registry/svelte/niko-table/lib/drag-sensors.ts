@@ -1,10 +1,28 @@
 import {
   KeyboardSensor,
+  PointerActivationConstraints,
   PointerSensor,
   type DragDropManager,
   type DragEndEvent,
   type Draggable,
 } from "@dnd-kit/dom"
+
+const { Delay, Distance } = PointerActivationConstraints
+/**
+ * A drag begins when the mouse has moved a bit. dnd-kit's own begins at once, and
+ * so takes the click from every button in a header.
+ */
+const pointerSensor = PointerSensor.configure({
+  activationConstraints: ({ pointerType }) => [
+    pointerType === "touch"
+      ? new Delay({ value: 250, tolerance: 5 })
+      : new Distance({ value: 5 }),
+  ],
+  // There the mouse selects text.
+  preventActivation: ({ target }) =>
+    target instanceof Element &&
+    !!target.closest("input, textarea, select, [contenteditable]"),
+})
 
 type Direction = "up" | "down" | "left" | "right"
 
@@ -101,7 +119,7 @@ export function sensorsWithKeys({
       step()
     }
   }
-  return [PointerSensor, KeySensor]
+  return [pointerSensor, KeySensor]
 }
 
 /**

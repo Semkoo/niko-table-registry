@@ -9,7 +9,7 @@
   import { cn } from "#lib/utils.js"
   import { pastTheMiddle } from "../lib/dnd-collision.js"
   import type { DragHead } from "../lib/drag.js"
-  import { keepRaised } from "../lib/keep-raised.svelte.js"
+  import { cancelWhenGone, keepRaised } from "../lib/keep-raised.svelte.js"
   import { useDataTable } from "../lib/use-data-table.svelte.js"
 
   let {
@@ -23,6 +23,7 @@
   const isFixed = $derived(!!context.table.getColumn(columnId)?.getIsPinned?.())
   const index = $derived([...context.layout.columns.keys()].indexOf(columnId))
 
+  cancelWhenGone(() => columnId)
   const sortable = createSortable({
     get id() {
       return columnId

@@ -20,6 +20,7 @@
     DataTableColumns,
     DataTableInstance,
   } from "#lib/components/niko-table/types.js"
+  import Capture from "./Capture.svelte"
   import DragManager from "./DragManager.svelte"
   import Grab from "./Grab.svelte"
 
@@ -50,6 +51,7 @@
 </script>
 
 {#snippet table()}
+  <Capture />
   <Grab {onTable} />
   <DataTableColumnResize />
   <DataTableColumnDndProvider>

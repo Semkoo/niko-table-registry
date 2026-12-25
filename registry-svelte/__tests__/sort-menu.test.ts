@@ -198,6 +198,8 @@ describe("sort menu", () => {
     document.getAnimations = Element.prototype.getAnimations = () => []
     const { user, model } = setup()
     await user.click(trigger())
+    // Where dnd-kit speaks. Before it is there, a drag says nothing.
+    await screen.findByRole("status")
     button("Reorder Name sort").focus()
     await user.keyboard(" ")
     await screen.findByText("Picked up the item at position 1.")
@@ -229,6 +231,7 @@ describe("sort menu", () => {
       document.getAnimations = Element.prototype.getAnimations = () => []
       const menu = setup(start)
       await menu.user.click(trigger())
+      await screen.findByRole("status")
       button("Reorder Name sort").focus()
       await menu.user.keyboard(" ")
       await screen.findByText("Picked up the item at position 1.")

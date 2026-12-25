@@ -15,6 +15,17 @@ import RowDrag from "./fixtures/RowDrag.svelte"
 import ViewDndMenu from "./fixtures/ViewDndMenu.svelte"
 import { captured, fakeLayout, people, textOf } from "./helpers"
 
+// What dnd-kit asks of a browser, and jsdom has not.
+Object.assign(Document.prototype, {
+  getAnimations: () => [],
+  elementFromPoint: () => null,
+})
+Object.assign(Element.prototype, {
+  getAnimations: () => [],
+  scrollIntoView() {},
+  setPointerCapture() {},
+})
+
 const over = async (source: string, target: string) => {
   drag.manager.monitor.dispatch("dragover", {
     operation: { source: { id: source }, target: { id: target } },
@@ -28,6 +39,24 @@ const end = async (canceled = false) => {
     canceled,
   } as never)
   await tick()
+}
+const status = () => drag.manager.dragOperation.status
+/** Starts a drag with the keyboard, through dnd-kit's own way in. */
+const pickUp = async (handle: HTMLElement) => {
+  // After dnd-kit has found the handles.
+  await screen.findByRole("status")
+  handle.focus()
+  await fireEvent.keyDown(handle, { key: " " })
+  await expect.poll(() => status().dragging).toBe(true)
+}
+/** The page gets its keys again, and nobody hears of a drop. */
+const expectFree = async () => {
+  await expect.poll(() => status().idle).toBe(true)
+  for (const key of [" ", "ArrowDown", "Enter", "Tab", "Escape"])
+    expect(await fireEvent.keyDown(document.body, { key }), key).toBe(true)
+  await expect
+    .poll(() => screen.getByRole("status").textContent!.trim())
+    .toBe("Move cancelled.")
 }
 const rowIds = (container: Element) =>
   [...container.querySelectorAll<HTMLElement>("tbody tr[data-row-id]")].map(
@@ -193,6 +222,40 @@ describe("rows", () => {
     expect(rowIds(container)).not.toContain("p0")
   })
 
+  it("move by an arrow key, and by one that comes before the first is shown", async () => {
+    const { container, ids } = mount()
+    const handle = screen.getAllByRole("button")[0]!
+    await pickUp(handle)
+    await fireEvent.keyDown(handle, { key: "ArrowDown" })
+    await fireEvent.keyDown(handle, { key: "ArrowDown" })
+    expect(rowIds(container)).toContain("p0")
+    await fireEvent.keyDown(handle, { key: " " })
+    expect(ids()).toEqual(["p1", "p2", "p0", "p3"])
+  })
+
+  it.each(["removed", "filtered out", "loading", "taken away"])(
+    "end the drag of one that is %s, and give the keys back",
+    async how => {
+      const { api, ids, onReorder, rerender } = mount()
+      const handle = screen.getAllByRole("button")[0]!
+      await pickUp(handle)
+      await fireEvent.keyDown(handle, { key: "ArrowDown" })
+      const all = api.data
+      if (how === "removed") api.data = all.slice(1)
+      if (how === "filtered out") captured.table.setGlobalFilter("Person 02")
+      if (how === "loading") await rerender({ root: { isLoading: true } })
+      if (how === "taken away") api.hasTable = false
+      await tick()
+      await expectFree()
+      // Those that come back are not dropped.
+      api.data = all
+      await tick()
+      await fireEvent.keyDown(document.body, { key: " " })
+      expect(ids()).toEqual(["p0", "p1", "p2", "p3"])
+      expect(onReorder).not.toHaveBeenCalled()
+    },
+  )
+
   it("are read out by their place, also when one goes back to it fast", async () => {
     mount()
     await screen.findByRole("status")
@@ -270,6 +333,50 @@ describe("columns", () => {
     await over("b", "c")
     await end()
     expect(onOrder).not.toHaveBeenCalled()
+  })
+
+  it("end the drag of one that is hidden, and save no order for it", async () => {
+    const { container, onOrder } = mount()
+    const head = container.querySelector<HTMLElement>("[data-col-id=b]")!
+    await pickUp(head)
+    await fireEvent.keyDown(head, { key: "ArrowRight" })
+    expect(headIds(container)).toEqual(["a", "c", "b", "d"])
+    captured.table.getColumn("b")!.toggleVisibility(false)
+    await tick()
+    await expectFree()
+    expect(headIds(container)).toEqual(["a", "c", "d"])
+    expect(onOrder).not.toHaveBeenCalled()
+  })
+
+  it("leave a click on what is in a header alone", async () => {
+    const { container } = mount()
+    await screen.findByRole("status")
+    const content =
+      container.querySelector("[data-col-id=b]")!.firstElementChild!
+    const press = async (target: Element, by: number) => {
+      const at = (clientX: number) => ({
+        clientX,
+        pointerId: 1,
+        isPrimary: true,
+        button: 0,
+        pointerType: "mouse",
+        bubbles: true,
+      })
+      await fireEvent(target, new PointerEvent("pointerdown", at(100)))
+      expect(status().idle, "just pressed").toBe(true)
+      await fireEvent(target, new PointerEvent("pointermove", at(100 + by)))
+      const isDragged = !status().idle
+      await fireEvent(target, new PointerEvent("pointerup", at(100 + by)))
+      await expect.poll(() => status().idle).toBe(true)
+      return isDragged
+    }
+    const button = document.createElement("button")
+    const input = document.createElement("input")
+    content.append(button, input)
+    expect(await press(button, 3)).toBe(false)
+    expect(await press(button, 30)).toBe(true)
+    // It selects text.
+    expect(await press(input, 30)).toBe(false)
   })
 
   it("move without a bind: too", async () => {
