@@ -77,7 +77,7 @@
     tableBox?.querySelector("[data-slot=table-container]")?.scrollTo(0, 0)
   })
 
-  let viewing = $state<Transaction>()
+  let viewing = $state.raw<Transaction>()
   let isSheetOpen = $state(false)
   let lastAction = $state("")
   let copied = $state(false)

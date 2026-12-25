@@ -44,7 +44,7 @@
   /** From here on the bar in the latency column is full. */
   const BAR_MAX_MS = 1000
 
-  let viewing = $state<RequestLog>()
+  let viewing = $state.raw<RequestLog>()
   let isSheetOpen = $state(false)
   let lastAction = $state("")
 

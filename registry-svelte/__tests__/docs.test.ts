@@ -246,7 +246,12 @@ describe("the Svelte docs", () => {
       read(resolve(root, "public/r-svelte/registry.json")),
     ) as { items: { name: string }[] }
     const page = read(resolve(docs, "components.mdx"))
-    expect(items.filter(({ name }) => !named(page, name))).toEqual([])
+    // The blocks have a page each.
+    const isBlock = (name: string) =>
+      existsSync(resolve(root, "src/registry/svelte/blocks", name))
+    expect(
+      items.filter(({ name }) => !isBlock(name) && !named(page, name)),
+    ).toEqual([])
   })
 
   it("list every column variant", () => {
