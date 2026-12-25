@@ -155,8 +155,56 @@ export const MAX_PROMPT_LENGTH = 300
 
 /** Longer than any answer that is read, thoughts aside. */
 const MAX_ANSWER = 20_000
-/** Choices named, times choices to look through: more would block the page. */
+/** Choices to compare with, over all that are not spelled exactly. */
 const MAX_LOOKUPS = 200_000
+/** As many are looked up however long the list is: about a second at most. */
+const FREE_MISSES = 5
+
+const OPERATOR =
+  /^\s*(?:(?:does not contain|not contains|contains|not in|in|is not|is|ilike|like|between|before|after|since|is empty|empty)(?:\s|$)|!=|[<>]=?|==?)/i
+
+/**
+ * Would the check take seconds? A choice that is not spelled exactly is
+ * compared with every choice of its column, and an answer can hold hundreds.
+ */
+function isTooSlow(text: string, columns: FilterPromptColumn[]) {
+  const names = columns
+    .flatMap(column => [
+      { name: column.id.toLowerCase(), column },
+      { name: column.label.toLowerCase(), column },
+    ])
+    .sort((a, b) => b.name.length - a.name.length)
+  const spelled = new Map<FilterPromptColumn, Set<string>>()
+  let current: FilterPromptColumn | undefined
+  let misses = 0
+  let lookups = 0
+  for (const raw of text.replace(/```\w*/g, "").split(/[|,\n]|\sor\s/i)) {
+    let part = raw.replace(/^\s*(?:(?:[-*]|and|or)\s+)*/i, "")
+    const lower = part.toLowerCase()
+    // A part with no column of its own is one more choice of the last one.
+    const own = names.find(
+      ({ name }) =>
+        lower.startsWith(name) && OPERATOR.test(part.slice(name.length)),
+    )
+    if (own) {
+      current = own.column
+      part = part.slice(own.name.length).replace(OPERATOR, "")
+    }
+    part = part.trim().replace(/^(["'])(.*)\1$/, "$2")
+    const options = current?.options
+    if (!current || !options?.length || !part) continue
+    let exact = spelled.get(current)
+    if (!exact) {
+      exact = new Set(options.flatMap(o => [o.label, o.value]))
+      spelled.set(current, exact)
+    }
+    if (exact.has(part)) continue
+    misses++
+    lookups += options.length
+    if (misses > FREE_MISSES && lookups > MAX_LOOKUPS) return true
+  }
+  return false
+}
 
 /**
  * A model's answer, ready to be checked. Nobody checked it yet, so it may be
@@ -174,10 +222,8 @@ function readAnswer(
     .at(-1)!
     .replace(/[^\S\n]{20,}/g, " ")
     .slice(0, MAX_ANSWER)
-  const named = text.split(/[|,\n]|\sor\s/i).length
-  const choices = Math.max(0, ...columns.map(c => c.options?.length ?? 0))
   // Nothing: not understood.
-  return named * choices > MAX_LOOKUPS ? "" : text
+  return isTooSlow(text, columns) ? "" : text
 }
 
 /** A free text longer than any request is the model rambling, not a filter. */
@@ -298,15 +344,25 @@ interface Cell {
   set: (value: unknown) => void
   /** What the value matches. */
   key: (value: unknown) => string
-  /** Each filter in it. */
-  parts: (value: unknown) => string[]
+  /** Each filter in it, with its column. */
+  parts: (value: unknown) => { id: string; key: string }[]
+}
+
+/** The columns whose filters differ. */
+function changedColumns(cell: Cell, from: unknown, to: unknown) {
+  const [old, next] = [cell.parts(from), cell.parts(to)]
+  const without = (list: typeof old, other: typeof old) => {
+    const keys = new Set(other.map(({ key }) => key))
+    return list.filter(({ key }) => !keys.has(key)).map(({ id }) => id)
+  }
+  return new Set([...without(old, next), ...without(next, old)])
 }
 
 /** Is `now` what a page made of `wanted`, all of it or a part? */
 function isFrom(cell: Cell, now: unknown, old: unknown, wanted: unknown) {
   if (cell.key(now) === cell.key(old)) return false
   const [is, was, asked] = [now, old, wanted].map(
-    value => new Set(cell.parts(value)),
+    value => new Set(cell.parts(value).map(({ key }) => key)),
   ) as [Set<string>, Set<string>, Set<string>]
   return (
     [...is].every(part => was.has(part) || asked.has(part)) &&
@@ -343,7 +399,8 @@ async function putBack(cell: Cell, value: unknown) {
  * `bind:columnFilters={() => mine, () => {}}` as they are does not say so. Then,
  * or on Stop, it takes back what it wrote and answers `refused`. What it did
  * not write, or the user has changed since, stays. `changed`: the page made
- * something else of it.
+ * something else of it. A change in other columns only is the user's, and says
+ * nothing about ours.
  */
 async function writeFilters(
   cells: Cell[],
@@ -355,6 +412,14 @@ async function writeFilters(
   const waiting = cells
     .map((cell, i) => ({ cell, old: before[i], wanted: wanted[i] }))
     .filter(({ cell, old, wanted }) => cell.key(old) !== cell.key(wanted))
+  const isAnswered = ({ cell, old, wanted }: (typeof waiting)[number]) => {
+    const asked = changedColumns(cell, old, wanted)
+    const now = changedColumns(cell, old, cell.read())
+    // No column at all: only "and" or "or" changed.
+    return asked.size && now.size
+      ? [...now].some(id => asked.has(id))
+      : cell.key(cell.read()) !== cell.key(old)
+  }
   const end = Date.now() + WRITE_TIMEOUT
   let last = ""
   let since = Date.now()
@@ -373,10 +438,7 @@ async function writeFilters(
     if (!signal.aborted && !isLate) {
       if (isAll(({ cell, wanted }, i) => now[i] === cell.key(wanted)))
         return "written"
-      if (
-        Date.now() - since >= SETTLED &&
-        isAll(({ cell, old }, i) => now[i] !== cell.key(old))
-      )
+      if (Date.now() - since >= SETTLED && waiting.every(isAnswered))
         return "changed"
     } else {
       let isKept = false
@@ -393,7 +455,7 @@ async function writeFilters(
         } else if (signal.aborted) {
           // The user's own. Ours may still come over it.
           each.old = value
-        } else isKept = true
+        } else isKept ||= isAnswered(each)
       }
       if (isKept) return "changed"
       if (isLate || waiting.length === 0) return "refused"
@@ -401,6 +463,12 @@ async function writeFilters(
     await pause()
   }
 }
+
+/** The rows with an "or", which the global filter holds. */
+const rowsOf = (value: unknown) =>
+  typeof value === "object" && value !== null && "filters" in value
+    ? (value.filters as ExtendedColumnFilter<RowData>[])
+    : []
 
 /** The table's two filter states, to write to. */
 function tableCells<TData extends RowData>(
@@ -415,13 +483,20 @@ function tableCells<TData extends RowData>(
       read: () => readState(table()).columnFilters,
       set: value => table().setColumnFilters(value as ColumnFilter[]),
       key: columnKey,
-      parts: value => (value as ColumnFilter[]).map(each => columnKey([each])),
+      parts: value =>
+        (value as ColumnFilter[]).map(each => ({
+          id: each.id,
+          key: columnKey([each]),
+        })),
     },
     {
       read: () => readState(table()).globalFilter,
       set: value => table().setGlobalFilter(value),
       key: globalKey,
-      parts: value => [globalKey(value)],
+      parts: value => [
+        ...rowsOf(value).map(row => ({ id: row.id, key: filtersKey([row]) })),
+        { id: "search", key: JSON.stringify(["search", getSearchText(value)]) },
+      ],
     },
   ]
 }
@@ -461,7 +536,10 @@ export function useFilterPrompt<TData extends RowData>(
     set: value => assign(value as ExtendedColumnFilter<TData>[]),
     key: value => filtersKey(value as ExtendedColumnFilter<TData>[]),
     parts: value =>
-      (value as ExtendedColumnFilter<TData>[]).map(each => filtersKey([each])),
+      (value as ExtendedColumnFilter<TData>[]).map(each => ({
+        id: each.id,
+        key: filtersKey([each]),
+      })),
   }
   /** What the filters match now, with all that a change of ours could undo. */
   const filterKey = () =>
@@ -717,6 +795,7 @@ export function useFilterPrompt<TData extends RowData>(
       }
       const held = isHeld()
       const { columnFilters, globalFilter } = readState(table())
+      const others = readOtherFilters(table())
       // Rows still waiting for a value never reach the table.
       const ready = getValidFilters(result.filters)
       const expected =
@@ -751,20 +830,31 @@ export function useFilterPrompt<TData extends RowData>(
         )
       // What the page made of it, not what the model asked for.
       const now = written === "changed" ? readFilters() : result.filters
-      const { added, removed } = diffFilters(before, now)
+      const asked = changedColumns(heldCell, before, result.filters)
+      const isOurs = ({ id }: ExtendedColumnFilter<TData>) => asked.has(id)
+      const changes = diffFilters(before, now)
+      const added = changes.added.filter(isOurs)
+      const removed = changes.removed.filter(isOurs)
       finish({
         status: "applied",
         added: added.map(filter => formatFilter(filter, columns)),
         removed: removed.map(filter => formatFilter(filter, columns)),
       })
-      undoStep = {
-        after: held || written === "changed" ? filterKey() : expected,
-        run: () => {
-          if (held) return assign(before)
-          table().setColumnFilters(columnFilters)
-          table().setGlobalFilter(globalFilter)
-        },
-      }
+      // Undo would take a change of the user's with it.
+      const isMixed =
+        written === "changed" &&
+        ([...changes.added, ...changes.removed].some(f => !isOurs(f)) ||
+          (!held && readOtherFilters(table()) !== others))
+      undoStep = isMixed
+        ? undefined
+        : {
+            after: held || written === "changed" ? filterKey() : expected,
+            run: () => {
+              if (held) return assign(before)
+              table().setColumnFilters(columnFilters)
+              table().setGlobalFilter(globalFilter)
+            },
+          }
       return true
     } catch (error) {
       if (!signal.aborted) finish({ status: "failed", error: messageOf(error) })

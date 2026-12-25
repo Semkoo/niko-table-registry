@@ -452,6 +452,45 @@ describe("an answer nobody can trust", () => {
     expect(shown()).toBe("Shoe,Boot")
   })
 
+  it.each([
+    ["price < 100", 210_000, "Added: Price is less than 100."],
+    [
+      "brand in Brand number 7\nprice < 100\nname contains a, b or c",
+      70_000,
+      "Added: Brand is Brand number 7",
+    ],
+    // As the model may write one: no exact match, and still clear.
+    ["brand in brand NUMBER 7", 210_000, "Added: Brand is Brand number 7."],
+    [
+      `- brand in ${Array.from({ length: 60 }, (_, i) => `Brand number ${i}`).join(" | ")}`,
+      20_000,
+      "Added: Brand",
+    ],
+  ])(
+    "reads a right answer, however many choices: %s, %i",
+    async (answer, length, message) => {
+      const options = Array.from({ length }, (_, i) => ({
+        label: `Brand number ${i}`,
+        value: `b${i}`,
+      }))
+      await show([fake([answer])], {
+        columns: [
+          columns[0]!,
+          {
+            accessorKey: "brand",
+            meta: { label: "Brand", variant: "select", options },
+          } as DataTableColumns<Row>[number],
+          columns[2]!,
+        ],
+      })
+      await ask("x")
+      await waitFor(() => expect(status()).toContain(message), {
+        timeout: 5000,
+      })
+    },
+    20_000,
+  )
+
   it("does not block the page on a long list of wrong choices", async () => {
     let reads = 0
     const options = Array.from({ length: 5000 }, (_, i) => ({
@@ -643,6 +682,50 @@ describe("filters you hold yourself", () => {
       await waitFor(() => expect(held.value).toEqual([]))
     },
   )
+
+  const nike: Mine[number] = {
+    id: "brand",
+    value: "nike",
+    operator: "eq",
+    variant: "select",
+    filterId: "own",
+    joinOperator: "and",
+  }
+  it("does not take the user's own change for the page's answer", async () => {
+    const held = await showMine(["price < 100"], (_, old) => old)
+    await ask("cheap")
+    held.value = [nike]
+    await waitFor(
+      () => expect(status()).toContain("The page kept its filters"),
+      { timeout: 4000 },
+    )
+    expect(box().value).toBe("cheap")
+    expect(undo()).toBeNull()
+    expect(held.value).toEqual([nike])
+  })
+
+  it("waits for a late page though the user changes something before it", async () => {
+    const held = await showMine(["price < 100"], next => next, 600)
+    await ask("cheap")
+    held.value = [nike]
+    await wait(300)
+    expect(status()).toBe("Working out the filters…")
+    await waitFor(() => expect(status()).toBe("Added: Price is less than 100."))
+    expect(held.value.map(({ id }) => id)).toEqual(["price"])
+  })
+
+  it("names only its own part when a page keeps the user's change too, and offers no undo of that", async () => {
+    const held = await showMine(
+      ["price < 100"],
+      (next, old) => [...old, ...next],
+      300,
+    )
+    await ask("cheap")
+    held.value = [nike]
+    await waitFor(() => expect(status()).toBe("Added: Price is less than 100."))
+    expect(held.value.map(({ id }) => id)).toEqual(["brand", "price"])
+    expect(undo()).toBeNull()
+  })
 
   it("says so when the page refuses the change, and keeps the text", async () => {
     await showMine(["price < 100"], (_, old) => old)
@@ -926,6 +1009,23 @@ describe("a table whose page holds the filters", () => {
     await refused()
     expect(shown()).toBe("Boot")
     expect(box().value).toBe("cheap")
+  })
+
+  it("does not take the user's own change in the table for its answer", async () => {
+    const held = state<ColumnFiltersState>([])
+    await show([fake(["price < 100"])], {
+      held: {
+        get: () => held.value,
+        set: (value: ColumnFiltersState) =>
+          (held.value = value.filter(({ id }) => id !== "price")),
+      },
+    })
+    await ask("cheap")
+    table.setColumnFilters([{ id: "name", value: "oo" }])
+    await refused()
+    expect(shown()).toBe("Boot")
+    expect(box().value).toBe("cheap")
+    expect(undo()).toBeNull()
   })
 
   it("puts the filters back when the table took only half a change", async () => {
