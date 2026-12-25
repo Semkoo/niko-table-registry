@@ -65,10 +65,20 @@ export function isSame(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false
   if (a instanceof Date && b instanceof Date) return +a === +b
+  const hasItems = (value: object) =>
+    value instanceof Map || value instanceof Set
+  // Their items are no keys: without this, any two would be the same.
+  if (hasItems(a) || hasItems(b)) {
+    return (
+      hasItems(a) &&
+      hasItems(b) &&
+      isSame([...(a as Set<unknown>)], [...(b as Set<unknown>)])
+    )
+  }
   const [from, to] = [a, b] as Record<string, unknown>[]
   const keys = Object.keys(from!)
   return (
     keys.length === Object.keys(to!).length &&
-    keys.every(key => isSame(from![key], to![key]))
+    keys.every(key => key in to! && isSame(from![key], to![key]))
   )
 }

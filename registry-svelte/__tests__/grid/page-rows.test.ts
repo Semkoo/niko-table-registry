@@ -9,7 +9,14 @@ import GridOfPage from "../fixtures/GridOfPage.svelte"
 import GridPerRecord from "../fixtures/GridPerRecord.svelte"
 import GridWithPanel from "../fixtures/GridWithPanel.svelte"
 import { box, rawBox } from "../state.svelte"
-import { gridRows, mountGrid, rawOf, resolveCell, type } from "./grid-helpers"
+import {
+  gridRows,
+  mountGrid,
+  probe,
+  rawOf,
+  resolveCell,
+  type,
+} from "./grid-helpers"
 
 const outside = document.createElement("button")
 beforeEach(() => document.body.append(outside))
@@ -89,23 +96,53 @@ describe.each([
       expect(raws(grid.rows)).toEqual(raws(rows.value))
     })
 
-    it("keeps the rows of an update that also moves the focus", async () => {
-      const page = hold({ id: "A", rows: gridRows(2) })
-      const panel = box(true)
-      const { container } = render(GridWithPanel, { page, panel, to: outside })
-      const cell = container.querySelector<HTMLElement>("[data-cell='r0:a']")!
-      await fireEvent.dblClick(cell)
-      await type(cell.querySelector("input")!, "typed")
-      const refreshed = page.value.rows.map(row => ({
-        ...row,
-        b: resolveCell("b", "fresh"),
-      }))
-      page.value = { id: "A", rows: [...refreshed, gridRows(3)[2]!] }
-      panel.value = false
-      await settled()
-      const { rows } = page.value
-      expect(raws(rows)).toEqual(["r0=typed", "r1=a1", "r2=a2"])
-      expect(raws(rows, "b")).toEqual(["r0=fresh", "r1=fresh", "r2=b2"])
+    describe.each([
+      ["focus()", () => outside.focus()],
+      ["blur()", () => (document.activeElement as HTMLElement).blur()],
+    ])("and a panel that closes calls %s", (_, onLeave) => {
+      async function mountWithPanel(rows: GridRow[]) {
+        const page = hold({ id: "A", rows })
+        const panel = box(true)
+        const { container } = render(GridWithPanel, { page, panel, onLeave })
+        const cell = container.querySelector<HTMLElement>("[data-cell='r0:a']")!
+        await fireEvent.dblClick(cell)
+        await type(cell.querySelector("input")!, "typed")
+        return { page, panel }
+      }
+
+      it("keeps the rows of the same update, and what was typed", async () => {
+        const { page, panel } = await mountWithPanel(gridRows(2))
+        const refreshed = page.value.rows.map(row => ({
+          ...row,
+          b: resolveCell("b", "fresh"),
+        }))
+        page.value = { id: "A", rows: [...refreshed, gridRows(3)[2]!] }
+        panel.value = false
+        await settled()
+        const { rows } = page.value
+        expect(raws(rows)).toEqual(["r0=typed", "r1=a1", "r2=a2"])
+        expect(raws(rows, "b")).toEqual(["r0=fresh", "r1=fresh", "r2=b2"])
+      })
+
+      it("does not undo clearAll", async () => {
+        const { page, panel } = await mountWithPanel(gridRows(2))
+        probe.grid!.grid.clearAll()
+        panel.value = false
+        await settled()
+        expect(page.value.rows.map(row => rawOf(row, "a") ?? "")).toEqual([
+          "",
+          "",
+        ])
+      })
+
+      it("leaves another record alone", async () => {
+        const { page, panel } = await mountWithPanel(gridRows(2))
+        page.value = { id: "B", rows: [{ id: "r0" }] }
+        panel.value = false
+        await settled()
+        expect(page.value).toMatchObject({ id: "B", rows: [{ id: "r0" }] })
+        expect(raws(page.value.rows)).toEqual(["r0="])
+      })
     })
 
     it("does not undo clearAll", async () => {

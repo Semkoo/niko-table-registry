@@ -35,6 +35,18 @@
   $effect.pre(() => void (row = grid.row))
   const isCurrent = () => context.grid.rows.some(now => now === row)
 
+  /** Whether Svelte is removing something: it allows no new effect then. */
+  function isRemoving() {
+    try {
+      $effect.root(() => {
+        $effect(() => {})
+      })()
+      return false
+    } catch {
+      return true
+    }
+  }
+
   /** Saves once. An unchanged text is no edit, and no undo step. */
   function save() {
     if (isDone) return
@@ -72,7 +84,7 @@
     // Code that takes the focus away can count on the text right after.
     if (input) {
       input.blur = function () {
-        if (isCurrent()) save()
+        if (!isRemoving() && isCurrent()) save()
         HTMLElement.prototype.blur.call(this)
       }
     }
