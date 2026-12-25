@@ -1,0 +1,43 @@
+import type { RowData } from "@tanstack/vue-table"
+import type { DataTableInstance, FacetedOptionsProps, Option } from "../types"
+import { buildFacetedOptions } from "./build-faceted-options"
+
+/**
+ * The options a faceted filter offers for a column: the caller's, else the
+ * column's `meta.options`, else the values in the rows. Read it in a
+ * `computed`: it walks every row.
+ */
+export function facetedOptions<TData extends RowData>(
+  table: DataTableInstance<TData>,
+  columnId: string,
+  props: FacetedOptionsProps,
+): Option[] {
+  const meta = table.getColumn(columnId)?.columnDef.meta
+  const build = (staticOptions?: Option[], showCounts?: boolean) =>
+    buildFacetedOptions(
+      table,
+      table.getCoreRowModel().rows,
+      columnId,
+      table.atoms.columnFilters?.get() ?? [],
+      table.atoms.globalFilter?.get(),
+      {
+        staticOptions,
+        // Several picks: show every choice, also ones without rows now.
+        limitToFilteredRows: props.limitToFilteredRows ?? !props.multiple,
+        showCounts: showCounts ?? props.showCounts ?? meta?.showCounts ?? true,
+        dynamicCounts: props.dynamicCounts ?? meta?.dynamicCounts ?? true,
+        autoOptionsFormat: meta?.autoOptionsFormat ?? true,
+        formatOptionLabel: meta?.formatOptionLabel,
+      },
+    )
+
+  if (props.options) return build(props.options)
+  if (meta?.autoOptions === false) return meta.options ?? []
+  if (!meta?.options?.length || meta.mergeStrategy === "replace") return build()
+  if (meta.mergeStrategy === "augment") {
+    return build(meta.options.map(option => ({ ...option, count: undefined })))
+  }
+  // "preserve": your options as they are, without the ones no row has.
+  const kept = new Set(build(meta.options, false).map(({ value }) => value))
+  return meta.options.filter(({ value }) => kept.has(value))
+}

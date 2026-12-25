@@ -1,0 +1,49 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-faceted-filter",
+  "type": "registry:block",
+  "title": "Data Table Column Faceted Filter",
+  "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+    "button",
+    "dropdown-menu"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnFacetedFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A funnel button in the header, with the column's values to pick. */\nimport TableColumnFacetedFilterMenu from \"../filters/TableColumnFacetedFilterMenu.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport { useDataTable } from \"../lib/use-data-table\"\nimport type { FacetedFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(defineProps<FacetedFilterProps>(), {\n  showCounts: undefined,\n  dynamicCounts: undefined,\n  limitToFilteredRows: undefined,\n})\nconst header = useColumnHeader()\nconst { table } = useDataTable()\n</script>\n\n<template>\n  <TableColumnFacetedFilterMenu\n    v-bind=\"props\"\n    :column=\"header.column\"\n    :table=\"table\"\n  />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnFacetedFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The column's values to pick, for `DataTableColumnActions`. */\nimport TableColumnFacetedFilterOptions from \"../filters/TableColumnFacetedFilterOptions.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport { useDataTable } from \"../lib/use-data-table\"\nimport type { FacetedFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<FacetedFilterProps & { withSeparator?: boolean }>(),\n  {\n    multiple: true,\n    withSeparator: true,\n    showCounts: undefined,\n    dynamicCounts: undefined,\n    limitToFilteredRows: undefined,\n  },\n)\nconst header = useColumnHeader()\nconst { table } = useDataTable()\n</script>\n\n<template>\n  <TableColumnFacetedFilterOptions\n    v-bind=\"props\"\n    :column=\"header.column\"\n    :table=\"table\"\n  />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnFilterTrigger.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The funnel button of the column this header is for. */\nimport type { HTMLAttributes } from \"vue\"\nimport TableColumnFilterTrigger from \"../filters/TableColumnFilterTrigger.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnFilterTrigger v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnFacetedFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A funnel button in a column's header, with the column's values to pick. */\nimport type { RowData } from \"@tanstack/vue-table\"\nimport type {\n  DataTableColumn,\n  DataTableInstance,\n  FacetedFilterProps,\n} from \"../types\"\nimport TableColumnFilterTrigger from \"./TableColumnFilterTrigger.vue\"\nimport TableFacetedFilter from \"./TableFacetedFilter.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<\n    FacetedFilterProps & {\n      column: DataTableColumn<TData, TValue>\n      table: DataTableInstance<TData>\n    }\n  >(),\n  {\n    showCounts: undefined,\n    dynamicCounts: undefined,\n    limitToFilteredRows: undefined,\n  },\n)\n</script>\n\n<template>\n  <!-- A server sends a count of 0 for what its other filters rule out. -->\n  <TableFacetedFilter v-bind=\"props\" :hide-empty=\"!!options\">\n    <template #trigger><TableColumnFilterTrigger :column=\"column\" /></template>\n  </TableFacetedFilter>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnFacetedFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A column's values to pick, for the column actions menu. */\nimport { computed } from \"vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport {\n  DropdownMenuGroup,\n  DropdownMenuSeparator,\n} from \"@/components/ui/dropdown-menu\"\nimport { columnTitle } from \"../lib/column-title\"\nimport { facetedOptions } from \"../lib/faceted-options\"\nimport { useTableFacetedFilter } from \"../lib/use-table-faceted-filter\"\nimport { useTableFeature } from \"../lib/use-table-feature\"\nimport type {\n  DataTableColumn,\n  DataTableInstance,\n  FacetedFilterProps,\n} from \"../types\"\nimport TableColumnOptionsLabel from \"./TableColumnOptionsLabel.vue\"\nimport TableFacetedFilterContent from \"./TableFacetedFilterContent.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<\n    FacetedFilterProps & {\n      column: DataTableColumn<TData, TValue>\n      table: DataTableInstance<TData>\n      withSeparator?: boolean\n    }\n  >(),\n  {\n    multiple: true,\n    withSeparator: true,\n    showCounts: undefined,\n    dynamicCounts: undefined,\n    limitToFilteredRows: undefined,\n  },\n)\n\nuseTableFeature()\n\nconst title = computed(() =>\n  columnTitle(props.column, props.column.id, props.title),\n)\nconst options = computed(() =>\n  facetedOptions(props.table, props.column.id, props),\n)\nconst { selectedValues, hasFilter, onItemSelect, onReset } =\n  useTableFacetedFilter({\n    column: () => props.column,\n    multiple: () => props.multiple,\n    onValueChange: value => props.onValueChange?.(value),\n  })\n\n// The list handles its own keys. The menu blocks Tab, so Tab moves to the\n// menu's first choice.\nfunction onKeydown(event: KeyboardEvent) {\n  if (event.key === \"Escape\") return\n  event.stopPropagation()\n  if (event.key !== \"Tab\") return\n  event.preventDefault()\n  ;(event.currentTarget as Element)\n    .closest('[role=\"menu\"]')\n    ?.querySelector<HTMLElement>('[role=\"menuitem\"]')\n    ?.focus()\n}\n</script>\n\n<template>\n  <DropdownMenuSeparator v-if=\"withSeparator\" />\n  <DropdownMenuGroup>\n    <TableColumnOptionsLabel>\n      <span>{{ multiple ? \"Column Multi Select\" : \"Column Select\" }}</span>\n      <template #help>\n        {{\n          multiple\n            ? \"Select multiple options to filter\"\n            : \"Select a single option to filter\"\n        }}\n        - {{ title }}\n      </template>\n    </TableColumnOptionsLabel>\n    <TableFacetedFilterContent\n      :title=\"title\"\n      :options=\"options\"\n      :selected-values=\"selectedValues\"\n      :has-filter=\"hasFilter\"\n      :multiple=\"multiple\"\n      @select=\"onItemSelect\"\n      @reset=\"onReset\"\n      @keydown=\"onKeydown\"\n    />\n  </DropdownMenuGroup>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnFilterTrigger.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** The funnel button of a column's filter. */\nimport type { HTMLAttributes } from \"vue\"\nimport { Filter, FilterX } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { Button } from \"@/components/ui/button\"\nimport { cn } from \"@/lib/utils\"\nimport type { DataTableColumn } from \"../types\"\n\nconst props = defineProps<{\n  class?: HTMLAttributes[\"class\"]\n  column: DataTableColumn<TData, TValue>\n}>()\n</script>\n\n<template>\n  <Button\n    variant=\"ghost\"\n    size=\"icon\"\n    :class=\"\n      cn(\n        'size-7 transition-opacity dark:text-muted-foreground',\n        column.getIsFiltered() && 'text-primary',\n        props.class,\n      )\n    \"\n  >\n    <component\n      :is=\"column.getIsFiltered() ? FilterX : Filter\"\n      class=\"size-3.5\"\n    />\n    <span class=\"sr-only\">Filter column</span>\n  </Button>\n</template>\n"
+    }
+  ]
+}

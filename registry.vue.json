@@ -118,6 +118,31 @@
       "title": "Data Table View Menu",
       "description": "A searchable menu to show and hide columns.",
       "files": ["components/DataTableViewMenu.vue", "filters/TableViewMenu.vue"]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "files": [
+        "components/DataTableFacetedFilter.vue",
+        "filters/TableFacetedFilter.vue",
+        "filters/TableFacetedFilterContent.vue",
+        "lib/faceted-options.ts",
+        "lib/use-table-faceted-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "files": [
+        "components/DataTableColumnFacetedFilterMenu.vue",
+        "components/DataTableColumnFacetedFilterOptions.vue",
+        "components/DataTableColumnFilterTrigger.vue",
+        "filters/TableColumnFacetedFilterMenu.vue",
+        "filters/TableColumnFacetedFilterOptions.vue",
+        "filters/TableColumnFilterTrigger.vue"
+      ]
     }
   ]
 }

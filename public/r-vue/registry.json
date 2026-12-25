@@ -401,6 +401,88 @@
           "type": "registry:component"
         }
       ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "badge",
+        "button",
+        "command",
+        "popover",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFacetedFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFacetedFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFacetedFilterContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/faceted-options.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-faceted-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnFacetedFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnFacetedFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnFilterTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFacetedFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFacetedFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFilterTrigger.vue",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

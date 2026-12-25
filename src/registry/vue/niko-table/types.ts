@@ -352,3 +352,26 @@ export interface TableViewMenuProps {
   /** Use as `@reset`. Shows a reset button under the list. */
   onReset?(): void
 }
+
+export interface FacetedOptionsProps {
+  /** Your own options, in place of the column's or the rows' values. */
+  options?: Option[]
+  /** Pick several values. */
+  multiple?: boolean
+  /** Left out: the column's `meta.showCounts`, else on. */
+  showCounts?: boolean
+  /** Counts follow the other filters. Left out: `meta.dynamicCounts`, else on. */
+  dynamicCounts?: boolean
+  /**
+   * Only offer values that rows passing the other filters have. Left out: on
+   * for one pick, off for several.
+   */
+  limitToFilteredRows?: boolean
+}
+
+export interface FacetedFilterProps extends FacetedOptionsProps {
+  /** Left out: the column's `meta.label`, else its id in words. */
+  title?: string
+  /** Use as `@value-change`. `undefined` when nothing is picked any more. */
+  onValueChange?(value: string[] | undefined): void
+}
