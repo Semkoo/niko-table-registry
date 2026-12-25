@@ -6,9 +6,10 @@
 /**
  * Tallest scroll content we ever render. Chrome caps an element at about
  * 33.5M px and Firefox at about 17.9M px; past that the spacer is clamped and
- * the last rows can't be scrolled to. Below this height nothing is scaled.
+ * the last rows can't be scrolled to. And in Firefox a sticky header scrolls
+ * away past about 8.95M px. Below this height nothing is scaled.
  */
-export const MAX_SCROLL_HEIGHT = 15_000_000
+export const MAX_SCROLL_HEIGHT = 8_900_000
 
 /** Scroll distance at each end that maps 1:1, so the first and last rows sit exactly where they would without scaling. */
 export const SCALED_SCROLL_EDGE = 100_000

@@ -21,12 +21,14 @@
     needs,
     isGrouped = false,
     hasMenu = false,
+    hasBody = true,
   }: {
     root: ComponentProps<typeof DataTableRoot<Person>>
     body?: ComponentProps<typeof DataTableVirtualizedBody<Person>>
     needs?: FeatureRequirements
     isGrouped?: boolean
     hasMenu?: boolean
+    hasBody?: boolean
   } = $props()
 </script>
 
@@ -35,16 +37,18 @@
   <Capture />
   <DataTable height={400}>
     <DataTableHeader />
-    <DataTableVirtualizedBody estimateSize={40} {...body}>
-      <DataTableSkeleton />
-      <DataTableEmptyBody>
-        <DataTableEmptyMessage>Nothing here</DataTableEmptyMessage>
-      </DataTableEmptyBody>
-      {#if isGrouped}<DataTableGroupedRows />{/if}
-      {#if hasMenu}
-        <DataTableRowContextMenuSlot>Actions</DataTableRowContextMenuSlot>
-      {/if}
-    </DataTableVirtualizedBody>
+    {#if hasBody}
+      <DataTableVirtualizedBody estimateSize={40} {...body}>
+        <DataTableSkeleton />
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>Nothing here</DataTableEmptyMessage>
+        </DataTableEmptyBody>
+        {#if isGrouped}<DataTableGroupedRows />{/if}
+        {#if hasMenu}
+          <DataTableRowContextMenuSlot>Actions</DataTableRowContextMenuSlot>
+        {/if}
+      </DataTableVirtualizedBody>
+    {/if}
   </DataTable>
   {#if needs}<Marker {needs} />{/if}
 </DataTableRoot>

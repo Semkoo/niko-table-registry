@@ -27,8 +27,8 @@ export interface RowVirtualizerOptions {
   overscan: number
   /** Every row is exactly `estimateSize` tall: none is measured. */
   isFixedHeight: boolean
-  /** The place of a row to draw also when it is out of view. */
-  keep?: number
+  /** The places of rows to draw also when they are out of view. */
+  keep?: readonly number[]
 }
 
 export interface RowWindow {
@@ -40,6 +40,10 @@ export interface RowWindow {
   /** The place of the last one, not counting a row that is only kept. */
   lastInView: number
 }
+
+/** What can have the focus in a row, and does nothing with those keys. */
+const WITHOUT_HOME_AND_END =
+  "tr, a:not([role]), button:not([role], [aria-haspopup=listbox]), [role=checkbox]"
 
 /** The header is above the rows in the same box, so they all end lower. */
 const headerHeight = (box: HTMLElement | null) =>
@@ -91,7 +95,13 @@ export function useRowVirtualizer(
   })
 
   const toVirtualizerOptions = () => {
-    const { count, estimateSize, overscan, isFixedHeight, keep } = options()
+    const {
+      count,
+      estimateSize,
+      overscan,
+      isFixedHeight,
+      keep = [],
+    } = options()
     const element = listElement
     return {
       count,
@@ -100,9 +110,7 @@ export function useRowVirtualizer(
       rangeExtractor: (range: Parameters<typeof defaultRangeExtractor>[0]) => {
         const indexes = defaultRangeExtractor(range)
         lastDrawn = indexes.at(-1) ?? -1
-        return keep === undefined || indexes.includes(keep)
-          ? indexes
-          : [...indexes, keep].sort((a, b) => a - b)
+        return [...new Set([...indexes, ...keep])].sort((a, b) => a - b)
       },
       measureElement: isFixedHeight ? undefined : measureRowWithExpansion,
       scrollPaddingEnd: headerHeight(box()),
@@ -112,6 +120,9 @@ export function useRowVirtualizer(
 
   const store = createVirtualizer<HTMLElement, HTMLElement>({
     ...untrack(toVirtualizerOptions),
+    // Not yet, also when it is there already: it would be read right here,
+    // before there is a `virtualizer`. The effect below gives it.
+    getScrollElement: () => null,
     // Until the box is known, and on the server: the first rows.
     initialRect: { width: 0, height: untrack(options).estimateSize },
     indexAttribute: "data-row-index",
@@ -131,12 +142,47 @@ export function useRowVirtualizer(
   })
   // Always the same object: `current` is for what has to follow its changes.
   const virtualizer = get(store)
+  // A row that is not as tall as thought moves the ones below it, and the
+  // virtualizer then scrolls along. Not on the way down, or past all that is
+  // drawn: nobody sees those pixels there, and any write stops the scroll that
+  // Safari does itself for the End key.
+  Object.defineProperty(
+    virtualizer,
+    "shouldAdjustScrollPositionOnItemSizeChange",
+    {
+      get: () =>
+        isJumping || virtualizer.scrollDirection === "forward"
+          ? () => false
+          : undefined,
+    },
+  )
   const current = fromStore(store)
 
   $effect.pre(() => {
     const next = toVirtualizerOptions()
     untrack(() => virtualizer.setOptions(next))
   })
+
+  // Another estimate counts for every row nobody has measured. Those on the page
+  // are measured again: they did not change, so nothing else would do it.
+  const estimate = $derived(options().estimateSize)
+  let lastEstimate = untrack(() => estimate)
+  $effect(() => {
+    if (estimate === lastEstimate) return
+    lastEstimate = estimate
+    untrack(() => {
+      virtualizer.measure()
+      if (options().isFixedHeight) return
+      for (const row of virtualizer.elementsCache.values())
+        if (row.isConnected) resize(row)
+    })
+  })
+
+  const resize = (row: HTMLElement) =>
+    virtualizer.resizeItem(
+      virtualizer.indexFromElement(row),
+      measureRowWithExpansion(row),
+    )
 
   const total = $derived(current.current.getTotalSize())
   const isScaled = $derived(total > MAX_SCROLL_HEIGHT)
@@ -277,6 +323,8 @@ export function useRowVirtualizer(
     const element = box()
     const item = virtualizer.measurementsCache[index]
     if (!element) return
+    // It can be taller than when the options were read.
+    virtualizer.options.scrollPaddingEnd = headerHeight(element)
     const metrics = metricsOf(element)
     const { clientHeight } = element
     const listTop = element.scrollTop + shift
@@ -311,22 +359,53 @@ export function useRowVirtualizer(
     })
   }
 
+  // The browser scrolls to the end it knew when the key went down, short of rows
+  // that turn out taller. And Safari stops at the first write on its way.
+  $effect(() => {
+    const element = box()
+    if (!element) return
+    return on(element, "keydown", event => {
+      const { key, target, defaultPrevented } = event
+      const hasModifier =
+        event.shiftKey || event.altKey || event.ctrlKey || event.metaKey
+      const isFree =
+        target === element || (target as Element).matches(WITHOUT_HOME_AND_END)
+      if (!["Home", "End"].includes(key) || defaultPrevented || hasModifier)
+        return
+      const { count } = options()
+      if (!isFree || !count) return
+      event.preventDefault()
+      if (key === "Home") scrollToIndex(0, { align: "start" })
+      else scrollToIndex(count - 1, { align: "end" })
+    })
+  })
+
   const rows = $derived.by((): RowWindow => {
     const height = Math.min(total, MAX_SCROLL_HEIGHT)
+    const kept = new Set(options().keep)
     // Also one that begins in the box and ends below it: a row that opens at the
     // end does until the shift follows, and must not go away with its focus.
-    const items = current.current
+    const drawn = current.current
       .getVirtualItems()
-      .filter(item => item.start >= shift && item.start - shift <= height)
-    const [first] = items
-    const last = items.at(-1)
+      .filter(
+        ({ index, start }) =>
+          kept.has(index) || (start >= shift && start - shift <= height),
+      )
+    // A kept row can belong outside the box: it goes to the box's nearest edge.
+    let rest = drawn.reduce((sum, { size }) => sum + size, 0)
+    let end = 0
+    const items = drawn.map(({ index, start, size }) => {
+      const top = Math.max(end, Math.min(start - shift, height - rest))
+      const gap = top - end
+      rest -= size
+      end = top + size
+      return { index, gap }
+    })
+    const before = items[0]?.gap ?? 0
     return {
-      items: items.map((item, i) => ({
-        index: item.index,
-        gap: i ? item.start - (items[i - 1]?.end ?? item.start) : 0,
-      })),
-      before: first ? first.start - shift : 0,
-      after: Math.max(0, height - (last ? last.end - shift : 0)),
+      items: items.map((item, i) => (i ? item : { ...item, gap: 0 })),
+      before,
+      after: Math.max(0, height - end),
       lastInView: lastDrawn,
     }
   })
@@ -345,19 +424,14 @@ export function useRowVirtualizer(
       virtualizer.measureElement(row)
       // The virtualizer watches the row, not what is open under it. And while
       // people scroll, `measureElement` waits for a change it would not hear of.
-      const resize = () =>
-        virtualizer.resizeItem(
-          virtualizer.indexFromElement(row),
-          measureRowWithExpansion(row),
-        )
       const open = row.nextElementSibling
       const observer = open?.matches("[data-slot=datatable-expanded-row]")
-        ? new ResizeObserver(resize)
+        ? new ResizeObserver(() => resize(row))
         : undefined
       if (open) observer?.observe(open)
       return () => {
         observer?.disconnect()
-        if (observer && row.isConnected) resize()
+        if (observer && row.isConnected) resize(row)
         virtualizer.measureElement(null)
       }
     },

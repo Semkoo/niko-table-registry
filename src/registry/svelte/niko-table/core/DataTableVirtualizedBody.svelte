@@ -79,6 +79,20 @@
   const rows = $derived(
     context.isReady && !context.isLoading ? table.getRowModel().rows : [],
   )
+
+  // The row with the focus stays on the page out of view too: without it the
+  // focus goes to the page, and the keys no longer scroll the table.
+  let focusedId = $state<string>()
+  const focusedIndex = $derived(
+    focusedId === undefined ? -1 : rows.findIndex(row => row.id === focusedId),
+  )
+  function handleFocus({ target }: FocusEvent) {
+    const row = (target as HTMLElement).closest("tr")
+    // Or in what is open under a row.
+    const own = row?.dataset.rowId ? row : row?.previousElementSibling
+    focusedId = (own as HTMLElement | null | undefined)?.dataset.rowId
+  }
+
   const virtual = useRowVirtualizer(
     () => context.scrollContainer,
     () => ({
@@ -86,6 +100,7 @@
       estimateSize,
       overscan,
       isFixedHeight: fixedRowHeight,
+      keep: focusedIndex < 0 ? [] : [focusedIndex],
     }),
   )
   // The list can be shorter than when these places were worked out.
@@ -150,7 +165,12 @@
   {/if}
 {/snippet}
 
-<TableBody class={className} onclick={onRowClick && handleClick}>
+<TableBody
+  class={className}
+  onclick={onRowClick && handleClick}
+  onfocusin={handleFocus}
+  onfocusout={() => (focusedId = undefined)}
+>
   {@render spacer(virtual.rows.before)}
   {#each drawnRows as row, i (row.id)}
     <!-- Only next to a dragged row that is out of view. -->

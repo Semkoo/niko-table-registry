@@ -79,7 +79,13 @@ beforeEach(() => {
       constructor(callback: ResizeObserverCallback) {
         this.own = {
           targets: new Set(),
-          notify: () => callback([], this as unknown as ResizeObserver),
+          notify: () =>
+            callback(
+              [...this.own.targets].map(
+                target => ({ target }) as unknown as ResizeObserverEntry,
+              ),
+              this as unknown as ResizeObserver,
+            ),
         }
       }
       observe(target: Element) {
@@ -333,12 +339,124 @@ describe("DataTableVirtualizedBody", () => {
     ).toHaveLength(2)
   })
 
+  // Any write stops the scroll that Safari does itself for the End key.
+  it("leaves the scroll alone while people scroll down past new rows", async () => {
+    const { box, scroll } = await mount({
+      data: people(1000),
+      body: { estimateSize: ROW - 5 },
+    })
+    const scrollTo = vi.spyOn(box, "scrollTo")
+    for (let i = 1; i < 10; i++) {
+      await scroll(i * 760)
+      observers.forEach(({ notify }) => notify())
+    }
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it("draws rows in a body that comes later, and each time it comes back", async () => {
+    const root = { columns, data: people(1000) }
+    const { container, rerender } = render(Virtual, { root, hasBody: false })
+    const count = () => container.querySelectorAll("tr[data-row-id]").length
+    for (let i = 0; i < 3; i++) {
+      expect(count()).toBe(0)
+      await rerender({ root, hasBody: true })
+      await tick()
+      expect(count()).toBeGreaterThan(9)
+      await rerender({ root, hasBody: false })
+    }
+  })
+
+  it("keeps the row with the focus on the page, however far people scroll", async () => {
+    const { box, ids, scroll } = await mount({ data: people(1000) })
+    const row = box.querySelector<HTMLElement>("tr[data-row-id=p3]")!
+    row.tabIndex = -1
+    row.focus()
+    for (const top of [300, 5000, 5300, 30000, 200, 0]) {
+      await scroll(top)
+      expect(document.activeElement).toBe(row)
+      expect(box.scrollHeight).toBe(1000 * ROW)
+    }
+    await scroll(5000)
+    row.blur()
+    await tick()
+    expect(ids()).not.toContain("p3")
+  })
+
+  it("End and Home go to the last and the first row, but not from a field", async () => {
+    const { box, ids, scroll } = await mount({ data: people(1000) })
+    const press = async (target: Element, init: KeyboardEventInit) => {
+      const goesOn = await fireEvent.keyDown(target, init)
+      await tick()
+      return goesOn
+    }
+    await press(box, { key: "End" })
+    expect(ids()).toContain("p999")
+    expect(outOfView(box, "p999")).toBe(0)
+    await press(box, { key: "Home" })
+    expect(ids()).toContain("p0")
+    expect(box.scrollTop).toBe(0)
+
+    const add = (html: string) => {
+      const cell = box.querySelector("tr[data-row-id=p2] td")!
+      cell.innerHTML = html
+      return cell.firstElementChild!
+    }
+    for (const html of [
+      "<input>",
+      "<textarea></textarea>",
+      "<select></select>",
+      "<div contenteditable></div>",
+      '<button role="combobox"></button>',
+      '<button role="radio"></button>',
+      '<div role="slider" tabindex="0"></div>',
+      '<div role="menuitem" tabindex="-1"></div>',
+    ])
+      expect(await press(add(html), { key: "End" }), html).toBe(true)
+    for (const key of ["shiftKey", "altKey", "ctrlKey", "metaKey"])
+      expect(await press(box, { key: "End", [key]: true }), key).toBe(true)
+    expect(box.scrollTop).toBe(0)
+
+    for (const html of [
+      "<button></button>",
+      '<a href="#x"></a>',
+      '<button role="checkbox"></button>',
+    ]) {
+      expect(await press(add(html), { key: "End" }), html).toBe(false)
+      await scroll(0)
+    }
+  })
+
+  it("follows another estimate, and keeps what it measured", async () => {
+    const data = people(1000)
+    const props = (estimateSize: number, fixedRowHeight: boolean) => ({
+      root: { columns, data },
+      body: { estimateSize, fixedRowHeight },
+    })
+    const { container, rerender } = render(Virtual, props(40, true))
+    await tick()
+    const box = container.querySelector("[data-slot=table-container]")!
+    const drawn = () => box.querySelectorAll("tr[data-row-id]").length * ROW
+    await rerender(props(60, true))
+    await tick()
+    // jsdom's rows are ROW tall whatever we say, the spacer is not.
+    expect(box.scrollHeight - drawn()).toBe((1000 - drawn() / ROW) * 60)
+    await rerender(props(50, false))
+    await tick()
+    await tick()
+    expect(box.scrollHeight - drawn()).toBe((1000 - drawn() / ROW) * 50)
+  })
+
   it("shows all of a row further down, for the header takes room too", async () => {
     headerHeight = 48
     const { box } = await mount({ data: people(1000) })
     captured.context.scrollRowIntoView(700)
     await tick()
     expect(outOfView(box, "p700")).toBe(0)
+    // A second line of titles, say.
+    headerHeight = 88
+    captured.context.scrollRowIntoView(800)
+    await tick()
+    expect(outOfView(box, "p800")).toBe(0)
   })
 
   it("redraws one row when it is selected", async () => {
@@ -396,11 +514,11 @@ it("keeps a row that is out of view, with the gap before it", async () => {
     after: 98 * 40,
     lastInView: 1,
   })
-  await rerender({ options: { ...options, keep: 50 } })
+  await rerender({ options: { ...options, keep: [50, 70] } })
   expect(drawn()).toEqual({
-    items: [...first, { index: 50, gap: 48 * 40 }],
+    items: [...first, { index: 50, gap: 48 * 40 }, { index: 70, gap: 19 * 40 }],
     before: 0,
-    after: 49 * 40,
+    after: 29 * 40,
     lastInView: 1,
   })
 })
@@ -561,6 +679,19 @@ describe("a list taller than the browser allows", () => {
       expect(ids()).toContain(`p${index}`)
       // (jsdom rounds a long height to six digits.)
       expect(outOfView(box, `p${index}`)).toBeLessThanOrEqual(50)
+    }
+  })
+
+  it("keeps the row with the focus, also outside the shorter box", async () => {
+    const { box, scroll } = await mount({ ...million, data })
+    const row = box.querySelector<HTMLElement>("tr[data-row-id=p3]")!
+    row.tabIndex = -1
+    row.focus()
+    const max = MAX_SCROLL_HEIGHT - VIEW
+    for (const top of [max / 2, max, max / 3, 0]) {
+      await scroll(top)
+      expect(document.activeElement).toBe(row)
+      expect(Math.abs(box.scrollHeight - MAX_SCROLL_HEIGHT)).toBeLessThan(200)
     }
   })
 
