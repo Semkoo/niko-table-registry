@@ -57,7 +57,7 @@ export async function checkBlock(page, url, name, viewport, script) {
     .getByRole("button", { name: /^Open actions/ })
     .nth(1)
     .press("Enter")
-  await page.getByRole("menuitem").last().waitFor()
+  await expect(page.locator("[role=menu]:focus-within")).toBeVisible()
   await page.keyboard.press("End")
   await page.keyboard.press("Enter")
   await page.getByRole("menu").waitFor({ state: "detached" })

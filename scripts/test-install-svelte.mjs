@@ -511,6 +511,8 @@ async function testApp(name, dir, registry) {
 
   const urls = items.map(item => `${registry}/${item.name}.json`)
   const add = `pnpm dlx ${CLI} add -y`.split(" ")
+  // The blocks' colours. Unanswered, the CLI ends before it adds the packages.
+  const css = ["Updates", "y"]
   if (name === "kit") {
     await run([...add, "button"], cwd)
     const button = join(cwd, "src/lib/components/ui/button/button.svelte")
@@ -519,15 +521,12 @@ async function testApp(name, dir, registry) {
     await runInTerminal(
       [...add, ...urls],
       // Decide for each, then keep each.
-      [
-        ["individually", "\\r"],
-        ["button", "n"],
-      ],
+      [["individually", "\\r"], ["button", "n"], css],
       cwd,
     )
     expect("the app's own button", readFileSync(button, "utf8"), mine)
   } else {
-    await run([...add, ...urls], cwd)
+    await runInTerminal([...add, ...urls], [css], cwd)
   }
   const installed = join(cwd, "src/lib/components/niko-table")
   expect(
