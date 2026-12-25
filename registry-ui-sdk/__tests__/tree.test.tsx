@@ -34,6 +34,7 @@ async function pickDay(n: number) {
 const column = (value: unknown) => ({
   getFilterValue: () => value,
   setFilterValue: vi.fn(),
+  table: { store: { subscribe: () => ({ unsubscribe: () => {} }) } },
 })
 
 type Row = { id: string; created: number; price: number }

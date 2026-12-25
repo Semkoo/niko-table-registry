@@ -16,6 +16,7 @@ import React, {
   useCallback,
   useContext,
   useReducer,
+  useSyncExternalStore,
 } from "react"
 import { useGeneratedOptions } from "../hooks/use-generated-options"
 import { useHeaderMinWidths } from "../lib/use-header-min-widths"
@@ -232,6 +233,38 @@ export function useDataTable<
     throw new Error("useDataTable must be used within DataTableRoot")
   }
   return context as DataTableContextProps<TData>
+}
+
+type TableStore = {
+  subscribe: (onChange: () => void) => { unsubscribe: () => void }
+}
+
+/**
+ * Reads a value that changes off a `column`, `row`, `cell` or `header`, and
+ * draws again when it does:
+ *
+ *   const isSelected = useTableValue(row, r => r.getIsSelected())
+ *
+ * TanStack changes these objects in place, so the React Compiler reuses what it
+ * read from them before. Return a plain value, or one the table keeps, not a new
+ * array or object.
+ */
+export function useTableValue<
+  TSource extends { table: { store: TableStore } } | undefined,
+  TValue,
+>(source: TSource, read: (source: TSource) => TValue): TValue {
+  // New data is not table state, so the store does not report it.
+  useContext(DataTableContext)
+  const store = source?.table.store
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const subscription = store?.subscribe(onChange)
+      return () => subscription?.unsubscribe()
+    },
+    [store],
+  )
+  const getValue = () => read(source)
+  return useSyncExternalStore(subscribe, getValue, getValue)
 }
 
 // A const object, not an enum: Vite's default tsconfig sets erasableSyntaxOnly, which rejects enums.

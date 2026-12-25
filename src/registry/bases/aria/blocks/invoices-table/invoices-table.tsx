@@ -8,7 +8,10 @@ import {
   DataTableEmptyBody,
   DataTableHeader,
 } from "@/components/niko-table/core/data-table-structure"
-import { useDataTable } from "@/components/niko-table/core/data-table-context"
+import {
+  useDataTable,
+  useTableValue,
+} from "@/components/niko-table/core/data-table-context"
 import {
   DataTableGroupedRows,
   useDataTableGroupRow,
@@ -147,7 +150,7 @@ function VoidItem({ voidInvoices }: Pick<Actions, "voidInvoices">) {
 function StatusGroupRow() {
   const { row, groupLabel, count, isExpanded, toggle } =
     useDataTableGroupRow<Invoice>()
-  const cells = row.getVisibleCells()
+  const cells = useTableValue(row, r => r.getVisibleCells())
   const amountAt = cells.findIndex(cell => cell.column.id === "amount")
   const lead = amountAt === -1 ? cells.length : amountAt
   const tail = amountAt === -1 ? 0 : cells.length - amountAt - 1
