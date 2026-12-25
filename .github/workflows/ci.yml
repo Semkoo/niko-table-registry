@@ -173,3 +173,9 @@ jobs:
         # Every row reachable by scrollbar, wheel, keyboard and from code, with
         # fixed and with measured rows (~1 min).
         run: pnpm test:scaled-scroll:svelte
+
+      - name: Dragging in a Svelte table leaves the rest of the page alone
+        if: steps.parts.outputs.svelte != 'false'
+        # Buttons, inputs and grips in headers to drag, and rows and columns that
+        # go away while dragged, in Chromium, Firefox and WebKit (~40 s).
+        run: pnpm test:drag:svelte

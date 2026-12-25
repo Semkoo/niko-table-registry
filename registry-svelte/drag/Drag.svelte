@@ -1,0 +1,106 @@
+<script lang="ts">
+  /**
+   * What a page may have next to dragging, for `scripts/test-svelte-drag.mjs`:
+   * controls of every kind in headers to drag, and rows that go away.
+   * `?rows` drags rows, `?long` in a virtual table.
+   */
+  import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
+  import DataTableColumnDndProvider from "#lib/components/niko-table/components/DataTableColumnDndProvider.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
+  import DataTableRowDndProvider from "#lib/components/niko-table/components/DataTableRowDndProvider.svelte"
+  import DataTableRowDragHandle from "#lib/components/niko-table/components/DataTableRowDragHandle.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/DataTableViewDndMenu.svelte"
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Checkbox } from "#lib/components/ui/checkbox/index.js"
+
+  type Person = { id: string; name: string; city: string; age: number }
+
+  const search = new URLSearchParams(location.search)
+  const isLong = search.has("long")
+  const hasRows = search.has("rows") || isLong
+  const all = Array.from({ length: isLong ? 500 : 5 }, (_, i): Person => ({
+    id: `${i + 1}`,
+    name: `Person ${i + 1}`,
+    city: i % 2 ? "Oslo" : "Rome",
+    age: 30 + i,
+  }))
+  const allColumns: DataTableColumns<Person> = [
+    { id: "select", size: 100 },
+    { accessorKey: "name", size: 200 },
+    { accessorKey: "city", size: 200 },
+    { accessorKey: "age", size: 200 },
+  ]
+
+  let data = $state.raw(all)
+  let columns = $state.raw(allColumns)
+  let columnOrder = $state<string[]>([])
+  let clicks = $state(0)
+
+  // The test takes a row or a column away while it is dragged.
+  Object.assign(window, {
+    without: (id: string) => {
+      data = data.filter(row => row.id !== id)
+      columns = columns.filter(
+        column => !("accessorKey" in column) || column.accessorKey !== id,
+      )
+    },
+    reset: () => {
+      data = all
+      columns = allColumns
+    },
+    order: () => [...columnOrder],
+  })
+</script>
+
+{#snippet table()}
+  <DataTable height={isLong ? 300 : undefined}>
+    <DataTableHeader />
+    {#if isLong}<DataTableVirtualizedBody estimateSize={49} />
+    {:else}<DataTableBody />{/if}
+  </DataTable>
+{/snippet}
+
+<input aria-label="Outside" />
+<output>{clicks}</output>
+<DataTableRoot {data} {columns} bind:columnOrder enableRowSelection>
+  {#snippet selectHeader({ table })}
+    <Checkbox
+      aria-label="Select all"
+      bind:checked={
+        () => table.getIsAllRowsSelected(),
+        checked => table.toggleAllRowsSelected(checked)
+      }
+    />
+  {/snippet}
+  {#snippet selectCell()}
+    {#if hasRows}<DataTableRowDragHandle />{/if}
+  {/snippet}
+  {#snippet nameHeader()}
+    <button type="button" onclick={() => clicks++}>Plain</button>
+  {/snippet}
+  {#snippet cityHeader()}
+    <DataTableColumnHeader>
+      <DataTableColumnFacetedFilterMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet ageHeader()}
+    <input aria-label="Age" value="some text to select" class="w-32" />
+  {/snippet}
+  <DataTableColumnResize />
+  <DataTableViewDndMenu />
+  {#if hasRows}
+    <DataTableRowDndProvider bind:data>
+      {@render table()}
+    </DataTableRowDndProvider>
+  {:else}
+    <DataTableColumnDndProvider>{@render table()}</DataTableColumnDndProvider>
+  {/if}
+</DataTableRoot>
+<!-- A page to scroll. -->
+<div class="h-[2000px]"></div>
