@@ -11,6 +11,7 @@
  */
 
 import type { Component, Snippet } from "svelte"
+import type { ClassValue } from "svelte/elements"
 import {
   type Cell,
   type CellContext,
@@ -309,6 +310,7 @@ export interface DataTableConfig {
 
 /** `DataTablePagination`'s props. */
 export interface TablePaginationProps {
+  class?: ClassValue
   pageSizeOptions?: number[]
   /**
    * Page size to switch to on mount. Leave it out when the size comes from the
@@ -401,6 +403,7 @@ export interface FacetedOptionsProps {
 }
 
 export interface FacetedFilterProps extends FacetedOptionsProps {
+  class?: ClassValue
   /** Left out: the column's `meta.label`, else its id in words. */
   title?: string
   /** The picked values, or `undefined` when nothing is picked any more. */
@@ -408,6 +411,7 @@ export interface FacetedFilterProps extends FacetedOptionsProps {
 }
 
 export interface SliderFilterProps {
+  class?: ClassValue
   /** Left out: the column's `meta.label`, else its id in words. */
   title?: string
   /**
@@ -428,6 +432,7 @@ export interface SliderFilterProps {
 }
 
 export interface DateFilterProps {
+  class?: ClassValue
   /** Left out: the column's `meta.label`, else its id in words. */
   title?: string
   /** Pick a first and a last day, in place of one day. */

@@ -12,6 +12,7 @@
   import TableDateCalendar from "./TableDateCalendar.svelte"
 
   let {
+    class: className,
     column,
     title: ownTitle,
     multiple = true,
@@ -37,7 +38,7 @@
 
 {#if withSeparator}<DropdownMenuSeparator />{/if}
 <!-- Not `DropdownMenuGroup`: in a popover, there is no menu around this. -->
-<div role="group" aria-label={heading}>
+<div role="group" aria-label={heading} class={className}>
   <TableColumnOptionsLabel>
     <span>{heading}</span>
     {#snippet help()}

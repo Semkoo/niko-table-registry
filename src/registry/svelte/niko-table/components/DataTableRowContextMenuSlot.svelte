@@ -14,6 +14,7 @@
    * </DataTableBody>
    */
   import type { Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import { on } from "svelte/events"
   import type { RowData } from "@tanstack/svelte-table"
   import {
@@ -26,9 +27,12 @@
   import DataTableRowMenuScope from "./DataTableRowMenuScope.svelte"
 
   let {
+    class: className,
     enabledFor,
     children,
   }: {
+    /** For the menu. */
+    class?: ClassValue
     /**
      * `false` leaves that row the browser's own menu. For no menu at all, do
      * not render this component.
@@ -132,7 +136,7 @@
     <ContextMenuTrigger bind:ref={trigger}>
       {#snippet child({ props })}<span {...props} hidden></span>{/snippet}
     </ContextMenuTrigger>
-    <ContextMenuContent>
+    <ContextMenuContent class={className}>
       {#if row}
         <DataTableRowMenuScope row={row.original} surface="context">
           {@render children?.()}

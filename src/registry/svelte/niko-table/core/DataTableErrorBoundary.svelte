@@ -5,6 +5,7 @@
    * promise, goes to your app. Put your own message in the `fallback` snippet.
    */
   import type { Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import CircleAlert from "@lucide/svelte/icons/circle-alert"
   import {
     Alert,
@@ -12,14 +13,18 @@
     AlertTitle,
   } from "#lib/components/ui/alert/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
+  import { cn } from "#lib/utils.js"
 
   let {
+    class: className,
     showResetButton = true,
     resetButtonText = "Try Again",
     onError,
     children,
     fallback,
   }: {
+    /** For the built-in message. */
+    class?: ClassValue
     showResetButton?: boolean
     resetButtonText?: string
     onError?: (error: Error) => void
@@ -43,7 +48,7 @@
     {#if fallback}
       {@render fallback({ error: toError(caught), reset })}
     {:else}
-      <Alert variant="destructive" class="my-4">
+      <Alert variant="destructive" class={cn("my-4", className)}>
         <CircleAlert class="h-4 w-4" />
         <AlertTitle>Table Error</AlertTitle>
         <AlertDescription class="mt-2 flex flex-col gap-2">

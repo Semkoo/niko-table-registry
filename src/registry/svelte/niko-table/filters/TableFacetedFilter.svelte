@@ -82,7 +82,7 @@
 {/snippet}
 
 <Popover bind:open={() => isOpen, setOpen}>
-  <PopoverTrigger onmousedown={focusTrigger}>
+  <PopoverTrigger class={props.class} onmousedown={focusTrigger}>
     {#snippet child({ props: button })}
       {#if props.trigger}
         {@render props.trigger({ props: button })}

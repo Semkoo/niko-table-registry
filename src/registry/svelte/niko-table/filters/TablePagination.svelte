@@ -13,11 +13,13 @@
     SelectTrigger,
   } from "#lib/components/ui/select/index.js"
   import { Skeleton } from "#lib/components/ui/skeleton/index.js"
+  import { cn } from "#lib/utils.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { useTableFeature } from "../lib/use-table-feature.svelte.js"
   import type { DataTableInstance, TablePaginationProps } from "../types.js"
 
   let {
+    class: className,
     table,
     pageSizeOptions = [10, 25, 50, 100],
     defaultPageSize,
@@ -123,7 +125,12 @@
 </script>
 
 {#if isLoading}
-  <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-2">
+  <div
+    class={cn(
+      "flex flex-wrap items-center justify-between gap-4 px-4 py-2",
+      className,
+    )}
+  >
     <div class="flex items-center space-x-2">
       <Skeleton class="h-8 w-24" />
       <Skeleton class="h-8 w-16" />
@@ -142,7 +149,10 @@
   </div>
 {:else}
   <nav
-    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2"
+    class={cn(
+      "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2",
+      className,
+    )}
     aria-label="Table pagination"
   >
     <div class="flex items-center space-x-2">

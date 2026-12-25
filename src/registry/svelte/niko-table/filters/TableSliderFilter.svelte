@@ -25,6 +25,7 @@
   import TableSliderFilterFields from "./TableSliderFilterFields.svelte"
 
   let {
+    class: className,
     trigger,
     ...props
   }: SliderFilterProps & {
@@ -54,7 +55,7 @@
 </script>
 
 <Popover>
-  <PopoverTrigger onmousedown={focusTrigger}>
+  <PopoverTrigger class={className} onmousedown={focusTrigger}>
     {#snippet child({ props: button })}
       {#if trigger}
         {@render trigger({ props: button })}

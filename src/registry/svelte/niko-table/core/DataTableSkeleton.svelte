@@ -43,7 +43,7 @@
     <TableRow>
       {#each visibleColumns as column (column.id)}
         <TableCell
-          class={cellClass}
+          class={cn(cellClass, className)}
           style={context.layout.columns.get(column.id)?.cellStyle}
         >
           <Skeleton class={cn("h-4 w-full", skeletonClass)} />

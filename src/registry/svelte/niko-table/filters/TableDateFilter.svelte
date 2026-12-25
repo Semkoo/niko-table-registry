@@ -30,6 +30,7 @@
   import TableFilterButton from "./TableFilterButton.svelte"
 
   let {
+    class: className,
     column,
     title: ownTitle,
     multiple = false,
@@ -88,7 +89,7 @@
 </script>
 
 <Popover>
-  <PopoverTrigger onmousedown={focusTrigger}>
+  <PopoverTrigger class={className} onmousedown={focusTrigger}>
     {#snippet child({ props: button })}
       {#if trigger}
         {@render trigger({ props: button })}
