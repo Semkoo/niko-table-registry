@@ -36,7 +36,8 @@
     multiple?: boolean
     search?: string
     onSelect: (option: Option) => void
-    onReset: () => void
+    /** Drops every pick, by the choice that `hasFilter` shows. */
+    onReset?: () => void
   } = $props()
 
   const uid = $props.id()
@@ -103,7 +104,7 @@
         {#if found.length}<CommandSeparator />{/if}
         <CommandGroup>
           <!-- A value of its own: an option may be called the same. -->
-          <CommandItem value={`${uid}-clear`} onSelect={onReset}>
+          <CommandItem value={`${uid}-clear`} onSelect={() => onReset?.()}>
             {#snippet child({ props })}
               <div
                 {...props}

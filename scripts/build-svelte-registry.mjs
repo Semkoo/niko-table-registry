@@ -16,6 +16,9 @@ const TREE = "src/registry/svelte/niko-table"
 const LIVE = "https://niko-table.com/r-svelte"
 /** Packages that need a version, and `svelte`, which every app has. */
 const VERSIONS = {
+  "@dnd-kit/abstract": "@dnd-kit/abstract@^0.5",
+  "@dnd-kit/dom": "@dnd-kit/dom@^0.5",
+  "@dnd-kit/svelte": "@dnd-kit/svelte@^0.5",
   "@tanstack/svelte-table": "@tanstack/svelte-table@^9",
   svelte: null,
 }

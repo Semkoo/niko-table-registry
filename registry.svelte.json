@@ -69,11 +69,13 @@
         "lib/use-column-layout.svelte.ts",
         "lib/use-data-table.svelte.ts",
         "lib/use-empty-state.svelte.ts",
+        "lib/use-filter-rules.svelte.ts",
         "lib/use-table-column.svelte.ts",
         "lib/use-flash-and-scroll.svelte.ts",
         "lib/use-header-min-widths.svelte.ts",
         "lib/use-keyboard-shortcuts.ts",
         "lib/use-table-feature.svelte.ts",
+        "lib/use-table-state.svelte.ts",
         "types.ts"
       ]
     },
@@ -93,8 +95,7 @@
         "core/DataTableRoot.svelte",
         "filters/TableColumnActions.svelte",
         "filters/TableColumnTitle.svelte",
-        "lib/column-snippets.ts",
-        "lib/use-table-state.svelte.ts"
+        "lib/column-snippets.ts"
       ]
     },
     {
@@ -253,6 +254,113 @@
         "components/DataTableAsideTitle.svelte",
         "components/DataTableAsideTrigger.svelte",
         "lib/use-data-table-aside.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "files": [
+        "components/DataTableSliderFilter.svelte",
+        "filters/TableSliderFilter.svelte",
+        "filters/TableSliderFilterFields.svelte",
+        "lib/use-slider-filter.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnSliderFilterMenu.svelte",
+        "components/DataTableColumnSliderFilterOptions.svelte",
+        "filters/TableColumnSliderFilterMenu.svelte",
+        "filters/TableColumnSliderFilterOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "files": [
+        "components/DataTableDateFilter.svelte",
+        "filters/TableDateCalendar.svelte",
+        "filters/TableDateFilter.svelte",
+        "lib/date-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnDateFilterMenu.svelte",
+        "components/DataTableColumnDateFilterOptions.svelte",
+        "filters/TableColumnDateFilterMenu.svelte",
+        "filters/TableColumnDateFilterOptions.svelte"
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "files": [
+        "filters/TableDndList.svelte",
+        "filters/TableDndListHandle.svelte",
+        "filters/TableDndListItem.svelte",
+        "lib/dnd-collision.ts",
+        "lib/dnd-list.ts",
+        "lib/keep-raised.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "files": ["filters/TableFieldList.svelte"]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "files": [
+        "components/DataTableSortMenu.svelte",
+        "filters/TableSortMenu.svelte",
+        "filters/TableSortMenuItem.svelte"
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "files": [
+        "filters/TableRangeFilter.svelte",
+        "filters/TableRuleDate.svelte",
+        "filters/TableRuleField.svelte",
+        "filters/TableRuleJoin.svelte",
+        "filters/TableRuleOperator.svelte",
+        "filters/TableRuleOptions.svelte",
+        "filters/TableRuleValue.svelte",
+        "lib/use-rule-editor.svelte.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "files": [
+        "components/DataTableFilterMenu.svelte",
+        "filters/TableFilterMenu.svelte"
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "files": [
+        "components/DataTableInlineFilter.svelte",
+        "filters/TableInlineFilter.svelte",
+        "filters/TableInlineFilterAdd.svelte"
       ]
     },
     {
