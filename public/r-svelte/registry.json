@@ -1414,6 +1414,773 @@
           "target": "niko-table/filters/TableViewDndMenu.svelte"
         }
       ]
+    },
+    {
+      "name": "customers-table",
+      "type": "registry:block",
+      "title": "Customers Table for Svelte",
+      "description": "A customers screen for shadcn-svelte: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-export-button.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "field",
+        "input",
+        "progress",
+        "select",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "customers-table/CustomersTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/CustomersHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/CustomersSelectionBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/CancelSubscriptionItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/CopyEmailItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/ViewCustomerItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/CustomerSheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/CustomerDetail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/AddCustomerSheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "orders-table",
+      "type": "registry:block",
+      "title": "Orders Table for Svelte",
+      "description": "An orders screen for shadcn-svelte: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-export-button.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "orders-table/OrdersTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/OrdersSummary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/OrdersSelectionBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/CopyOrderIdItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/RefundOrderItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/ShipOrderItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/OrderDetails.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "invoices-table",
+      "type": "registry:block",
+      "title": "Invoices Table for Svelte",
+      "description": "An invoices screen for shadcn-svelte: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-group.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "invoices-table/InvoicesTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/InvoicesSummary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/InvoicesGroupToggle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/InvoicesSelectionBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/InvoiceGroupRow.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/CopyInvoiceLinkItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/MarkInvoicePaidItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/SendReminderItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/VoidInvoiceItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "shipments-table",
+      "type": "registry:block",
+      "title": "Shipments Table for Svelte",
+      "description": "A shipments screen for shadcn-svelte whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-hide.json",
+        "https://niko-table.com/r-svelte/data-table-column-pin.json",
+        "https://niko-table.com/r-svelte/data-table-column-resize.json",
+        "https://niko-table.com/r-svelte/data-table-column-sizing-persistence.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "shipments-table/ShipmentsTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/ShipmentsHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/CopyTrackingIdItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/FlagExceptionItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/MarkDeliveredItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/use-shipments-layout.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "team-table",
+      "type": "registry:block",
+      "title": "Team Table for Svelte",
+      "description": "A team members screen for shadcn-svelte: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dialog",
+        "dropdown-menu",
+        "field",
+        "input",
+        "select"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "team-table/TeamTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/TeamHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/TeamSelectionBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/MemberRoleSub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/RemoveMemberItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/ResendInviteItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/ToggleSuspendedItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/InviteMemberDialog.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "tickets-table",
+      "type": "registry:block",
+      "title": "Tickets Table for Svelte",
+      "description": "A support inbox for shadcn-svelte: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "button-group",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "tickets-table/TicketsTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/TicketsHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/TicketViews.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/TicketsSelectionBar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/AssignToMeItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/SolveTicketItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/TicketPrioritySub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/TicketPerson.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "request-logs-table",
+      "type": "registry:block",
+      "title": "Request Logs Table for Svelte",
+      "description": "An API request log for shadcn-svelte: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/RequestLogsTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/LogsSummary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/CopyRequestIdItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/FilterByPathItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/ViewLogItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/LogSheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/LogDetail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "transactions-table",
+      "type": "registry:block",
+      "title": "Transactions Table for Svelte",
+      "description": "A bank ledger for shadcn-svelte: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "transactions-table/TransactionsTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/TransactionsSummary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/CopyTransactionIdItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/ShowOnlyCategoryItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/ViewTransactionItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/TransactionSheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/TransactionDetail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/use-transactions.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-filters.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "backlog-table",
+      "type": "registry:block",
+      "title": "Backlog Table for Svelte",
+      "description": "A sprint backlog for shadcn-svelte: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-row-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-dnd-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "progress"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "backlog-table/BacklogTable.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/BacklogHeader.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/IssueDragHandle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/IssueStatusSub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/MoveToBottomItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/MoveToTopItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/RemoveIssueItem.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
     }
   ]
 }
