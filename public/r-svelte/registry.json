@@ -199,6 +199,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/drag.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/data-table.ts"
         },
         {
@@ -1020,6 +1024,10 @@
         },
         {
           "type": "registry:component",
+          "target": "niko-table/lib/drag-sensors.ts"
+        },
+        {
+          "type": "registry:component",
           "target": "niko-table/lib/keep-raised.svelte.ts"
         }
       ]
@@ -1224,6 +1232,114 @@
         {
           "type": "registry:component",
           "target": "niko-table/lib/use-row-virtualizer.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/svelte@^0.5",
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9",
+        "esm-env"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowDndProvider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableRowDragHandle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableDraggableRow.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/svelte@^0.5"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableColumnDndProvider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/DataTableDraggableHead.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-row-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-column-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/DataTableViewDndMenu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/TableViewDndMenu.svelte"
         }
       ]
     }

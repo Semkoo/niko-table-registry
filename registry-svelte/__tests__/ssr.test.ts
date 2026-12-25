@@ -277,3 +277,28 @@ it.each(["menu", "inline"])(
     expect(rowsIn(after)).toBe(2)
   },
 )
+
+it.each([
+  ["rows", {}],
+  ["rows of a long table", { isLong: true, start: people(300) }],
+])("server output has %s to drag, with their handles", async (_, props) => {
+  const { html, focused } = await server.hydrated(
+    "./fixtures/RowDrag.svelte",
+    props,
+    "[aria-label='Drag to reorder']",
+  )
+  expect(html).toContain("Person 00")
+  expect(html.match(/Drag to reorder/g)).toHaveLength(rowsIn(html))
+  // The same button, not one drawn again in its place.
+  expect(focused?.closest("tr")?.dataset.rowId).toBe("p0")
+})
+
+it("server output has headers to drag, by keyboard too", async () => {
+  const { html, focused } = await server.hydrated(
+    "./fixtures/ColumnDrag.svelte",
+    { start: ["b", "a"] },
+    "th[tabindex]",
+  )
+  expect(html.match(/<th[^>]*aria-roledescription/g)).toHaveLength(4)
+  expect(focused?.getAttribute("data-col-id")).toBe("b")
+})

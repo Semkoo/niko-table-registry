@@ -74,4 +74,6 @@ export const sveltePages: Record<string, string> = {
     "/svelte/examples/infinite-scroll-virtualized-table",
   "/examples/column-pinning-table": "/svelte/examples/column-pinning-table",
   "/examples/column-resize-table": "/svelte/examples/column-resize-table",
+  "/examples/row-dnd-table": "/svelte/examples/row-dnd-table",
+  "/examples/column-dnd-table": "/svelte/examples/column-dnd-table",
 }

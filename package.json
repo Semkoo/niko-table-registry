@@ -55,7 +55,8 @@
     "test:seo": "node scripts/test-seo.mjs",
     "test:grid-perf": "node scripts/test-grid-perf.mjs",
     "test:scaled-scroll": "node scripts/test-scaled-scroll.mjs",
-    "test:scaled-scroll:svelte": "node scripts/test-svelte-scaled-scroll.mjs"
+    "test:scaled-scroll:svelte": "node scripts/test-svelte-scaled-scroll.mjs",
+    "test:drag:svelte": "node scripts/test-svelte-drag.mjs"
   },
   "lint-staged": {
     "**/*": [

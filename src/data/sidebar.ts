@@ -338,6 +338,8 @@ export const sidebar = [
         slug: "svelte/examples/column-pinning-table",
       },
       { label: "Column Resize", slug: "svelte/examples/column-resize-table" },
+      { label: "Row DnD", slug: "svelte/examples/row-dnd-table" },
+      { label: "Column DnD", slug: "svelte/examples/column-dnd-table" },
     ],
   },
 ] satisfies NonNullable<StarlightUserConfig["sidebar"]>

@@ -128,6 +128,8 @@ const INTERNAL: Record<string, string> = {
   DataTableBodyRow: "DataTableBody",
   DataTableColumnResizeHandle: "DataTableHeader",
   DataTableColumnResizeLine: "DataTable",
+  DataTableDraggableHead: "DataTableHeader",
+  DataTableDraggableRow: "DataTableBody",
   DataTableExpandedRow: "DataTableBody",
   DataTableGroupedCell: "DataTableBodyRow",
   DataTableGroupedRow: "DataTableBody",

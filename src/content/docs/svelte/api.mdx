@@ -76,6 +76,7 @@ const context = useDataTable<User>()
 - **`layout`** has each column's width and pinned place, for a row you draw yourself: `context.layout.columns.get("price")?.cellStyle`. Draw what goes in a cell with `<DataTableCellContent {cell} />`, from `core/`. With `isAggregated`, it draws a group's total.
 - **`toggleRowSelection(rowId, shiftKey)`** selects a row, or with Shift every row from the last one to this one.
 - **`isReady`**, **`expandedRow`** and **`scrollContainer`** are for a table body of your own: whether the table knows its features, the root's snippet, and the box the rows scroll in. So are **`groupedRows`**, what the nested `DataTableGroupedRows` asks for, and **`registerRowScroller`**, for a body that does not draw every row: say how to bring one into view.
+- **`columnDrag`** is the order the columns are shown in while one is dragged. The root's `bind:columnOrder` gets it on the drop.
 
 **Read everything but `table` where you use it:** `context.isLoading`, not `const { isLoading } = context`. Taken off, it stops following the table.
 
