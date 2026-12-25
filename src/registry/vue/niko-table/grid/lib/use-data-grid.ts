@@ -337,7 +337,10 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     apply(
       commit(
         history.value,
-        rows => rows.toSpliced(indexIn(rows), 0, ...created),
+        rows => {
+          const index = indexIn(rows)
+          return [...rows.slice(0, index), ...created, ...rows.slice(index)]
+        },
         {
           kind: "add",
           ids: created.map(row => row.id),
@@ -363,7 +366,9 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     releaseRows(id => ids.has(id))
   }
 
-  return reactive({
+  // Not returned at once: the return type would then stop TypeScript unwrapping
+  // the refs.
+  const api = reactive({
     rows: computed(() => history.value.rows),
     lastCommit: computed(() => history.value.lastCommit),
     canUndo: computed(() => history.value.past.length > 0),
@@ -441,5 +446,6 @@ export function useDataGrid<TRow extends GridRow = GridRow>(
     },
     undo: () => apply(undoStep(history.value)),
     redo: () => apply(redoStep(history.value)),
-  }) as DataGridState<TRow>
+  })
+  return api as DataGridState<TRow>
 }

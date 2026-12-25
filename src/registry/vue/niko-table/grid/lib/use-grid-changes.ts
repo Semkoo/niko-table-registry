@@ -101,7 +101,9 @@ export function useGridChanges<TRow extends GridRow>(
     return new Set([...[...created, ...updated].map(getRowId), ...deleted])
   })
 
-  return reactive({
+  // Not returned at once: the return type would then stop TypeScript unwrapping
+  // the refs.
+  const api = reactive({
     dirtyRowIds,
     isDirty: computed(() => dirtyRowIds.value.size > 0),
     failedRowIds,
@@ -131,5 +133,6 @@ export function useGridChanges<TRow extends GridRow>(
       untouched.clear()
       failedRowIds.value = new Set()
     },
-  }) as GridChanges<TRow>
+  })
+  return api as GridChanges<TRow>
 }

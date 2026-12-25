@@ -91,7 +91,9 @@ export function useGridColumns({
         label: spec.label || `Column ${++nextLabel}`,
         type: spec.type ?? "text",
       }
-      columns.value = columns.value.toSpliced(Math.max(0, atIndex), 0, created)
+      const next = [...columns.value]
+      next.splice(Math.max(0, atIndex), 0, created)
+      columns.value = next
       return created
     },
     removeColumn(id: string) {
@@ -107,14 +109,16 @@ export function useGridColumns({
       const to = from + direction
       const moved = columns.value[from]
       if (!moved || !columns.value[to]) return
-      columns.value = columns.value.toSpliced(from, 1).toSpliced(to, 0, moved)
+      const next = columns.value.filter(column => column !== moved)
+      next.splice(to, 0, moved)
+      columns.value = next
     },
     reorderColumns(ids: readonly string[]) {
       const place = ({ id }: GridColumnSpec) => {
         const index = ids.indexOf(id)
         return index < 0 ? ids.length : index
       }
-      columns.value = columns.value.toSorted((a, b) => place(a) - place(b))
+      columns.value = [...columns.value].sort((a, b) => place(a) - place(b))
     },
   })
   return api

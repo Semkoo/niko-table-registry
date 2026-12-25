@@ -68,14 +68,14 @@ export function useGridDrag() {
       listeners.abort()
       cancelAnimationFrame(frame)
     }
-    addEventListener(
+    window.addEventListener(
       "mousemove",
       event => {
         last = event
       },
       { signal },
     )
-    addEventListener(
+    window.addEventListener(
       "mouseup",
       event => {
         stop()

@@ -63,13 +63,13 @@ function dropPlaceAt(y: number): DropPlace | null {
 function moveRow(rowId: string, { rowId: targetId, isAfter }: DropPlace) {
   if (rowId === targetId) return
   grid.updateRows(rows => {
-    const from = rows.findIndex(row => row.id === rowId)
-    const moved = rows[from]
+    const moved = rows.find(row => row.id === rowId)
     if (!moved) return rows
-    const next = rows.toSpliced(from, 1)
+    const next = rows.filter(row => row !== moved)
     const target = next.findIndex(row => row.id === targetId)
     if (target < 0) return rows
-    return next.toSpliced(isAfter ? target + 1 : target, 0, moved)
+    next.splice(isAfter ? target + 1 : target, 0, moved)
+    return next
   })
 }
 
