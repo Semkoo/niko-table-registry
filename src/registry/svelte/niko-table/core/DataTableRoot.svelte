@@ -207,11 +207,10 @@
   // The server writes what it found in its HTML. A table without that HTML
   // draws no rows until every piece in it has been set up.
   const uid = $props.id()
-  const sent = BROWSER
-    ? document
-        .querySelector(`[data-niko-table="${uid}"]`)
-        ?.getAttribute("data-features")
+  const html = BROWSER
+    ? document.querySelector<HTMLElement>(`[data-niko-table="${uid}"]`)?.dataset
     : undefined
+  const sent = html?.features
   const found = $state<FeatureRequirements>({
     ...untrack(() => featuresOfColumns(columns ?? [])),
     ...fromAttribute(sent ?? ""),
@@ -224,10 +223,24 @@
     }
   }
 
+  function handleReady() {
+    isReady = true
+    // The browser has no `DataTableGroupedRows` after all.
+    if (groupedRows === sentGroupedRows) groupedRows = undefined
+  }
+
   // What the pieces tell each other. Above the table: on the server they are
   // drawn once while it is made.
   let scrollContainer = $state.raw<HTMLElement | null>(null)
-  let groupedRows = $state.raw<GroupedRowsSetup<TData>>()
+  // The server drew group rows: keep them until `DataTableGroupedRows`, which
+  // is set up after the rows, says how to draw them.
+  const sentGroupedRows =
+    html?.groupedRows === undefined
+      ? undefined
+      : { enabledFor: undefined, children: undefined }
+  let groupedRows = $state.raw<GroupedRowsSetup<TData> | undefined>(
+    sentGroupedRows,
+  )
   let flexResize = $state.raw<DataTableContext<TData>["flexResize"]>()
   const flashAndScroll = useFlashAndScroll(
     () => table,
@@ -791,9 +804,10 @@
   <div
     data-niko-table={uid}
     data-features={toAttribute(found)}
+    data-grouped-rows={groupedRows ? "" : undefined}
     class={cn("w-full min-w-0 space-y-4", className)}
   >
     {@render children?.()}
-    <DataTableReady onReady={() => (isReady = true)} />
+    <DataTableReady onReady={handleReady} />
   </div>
 </TooltipProvider>

@@ -73,6 +73,28 @@ it.each([
   }
 })
 
+it.each(["row", "snippet"])(
+  "a button in a group row drawn by a %s keeps the focus",
+  async draw => {
+    const { focused } = await server.hydrated(
+      "./fixtures/Groups.svelte",
+      { draw },
+      "button",
+    )
+    expect(focused?.tagName).toBe("BUTTON")
+    expect(focused?.closest("tr")?.dataset.rowId).toBe("region:EU")
+  },
+)
+
+it.each([
+  ["tree", 3, 0],
+  ["expansion", 2, 2],
+])("keeps the server's rows in a %s", async (kind, rows, details) => {
+  const { html } = await server.hydrated("./fixtures/RowKinds.svelte", { kind })
+  expect(rowsIn(html)).toBe(rows)
+  expect(html.match(/datatable-expanded-row/g) ?? []).toHaveLength(details)
+})
+
 it("server output has the content of open rows", async () => {
   const { html, after } = await server.hydrated("./fixtures/Openable.svelte", {
     initialState: { expanded: { p1: true } },

@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData">
   /** A group's row, for every kind of body. */
+  import { tick, untrack } from "svelte"
   import type { RowData } from "@tanstack/svelte-table"
   import { TableRow } from "#lib/components/ui/table/index.js"
   import {
@@ -56,6 +57,20 @@
     const { children, enabledFor } = context.groupedRows ?? {}
     return (enabledFor?.(row) ?? true) ? children : undefined
   })
+
+  // Cells of your own replace the server's when they are known, and would drop
+  // the focus of someone who was faster than the page.
+  if (typeof document !== "undefined") untrack(keepFocus)
+  async function keepFocus() {
+    const focused = document.activeElement
+    const element = focused?.closest<HTMLElement>("tr[data-row-type=grouped]")
+    if (element?.dataset.rowId !== row.id) return
+    const controls = () =>
+      element.querySelectorAll<HTMLElement>("a, button, input, [tabindex]")
+    const place = [...controls()].findIndex(control => control === focused)
+    await tick()
+    if (!focused?.isConnected) controls()[place]?.focus({ preventScroll: true })
+  }
 
   function handleClick(event: MouseEvent) {
     if (isInteractiveClickTarget(event.target as HTMLElement)) return
