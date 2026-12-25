@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, it } from "vitest"
-import * as frameworks from "@/data/frameworks"
+import { sveltePages, vuePages } from "@/data/frameworks"
 
 const root = resolve(import.meta.dirname, "../..")
 const itemsOf = (file: string): string[] =>
@@ -70,7 +70,6 @@ const NOT_YET = {
     "/examples/advanced-table",
     "/examples/aside-table",
     "/examples/basic-grid",
-    "/examples/basic-table",
     "/examples/cell-types-grid",
     "/examples/column-dnd-table",
     "/examples/column-pinning-table",
@@ -94,12 +93,9 @@ const NOT_YET = {
     "/examples/server-side-grid",
     "/examples/server-side-nuqs-table",
     "/examples/server-side-table",
-    "/examples/simple-table",
     "/examples/tree-table",
     "/examples/validation-grid",
     "/examples/virtualization-table",
-    "/getting-started/installation",
-    "/getting-started/introduction",
     "/getting-started/manual-installation",
     "/niko-table/overview/components",
     "/niko-table/overview/hooks",
@@ -116,11 +112,7 @@ it("has every install item Vue has, and no other", () => {
 })
 
 it("has every page Vue has", () => {
-  // No map, no pages yet.
-  const { sveltePages = {} } = frameworks as {
-    sveltePages?: Record<string, string>
-  }
-  const missing = Object.keys(frameworks.vuePages).filter(react => {
+  const missing = Object.keys(vuePages).filter(react => {
     const page = sveltePages[react]
     return (
       !page ||

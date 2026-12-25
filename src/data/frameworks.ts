@@ -1,8 +1,9 @@
 import { vueBlocks } from "./vue-blocks"
 
-/** The docs' two frameworks. The address decides which one a page is for. */
+/** The docs' three frameworks. The address decides which one a page is for. */
 const REACT_HOME = "/getting-started/introduction"
 const VUE_HOME = "/vue"
+const SVELTE_HOME = "/svelte"
 
 /** React page to the Vue page about the same thing. */
 export const vuePages: Record<string, string> = {
@@ -50,9 +51,17 @@ export const vuePages: Record<string, string> = {
   "/data-grid/api": "/vue/data-grid/api",
 }
 
-/** The blocks, by themselves: they are no docs pages, and not in the sidebar. */
+/** React page to the Svelte page about the same thing. */
+export const sveltePages: Record<string, string> = {
+  [REACT_HOME]: SVELTE_HOME,
+  "/getting-started/installation": "/svelte/installation",
+  "/examples/simple-table": "/svelte/examples/simple-table",
+  "/examples/basic-table": "/svelte/examples/basic-table",
+}
+
+/** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */
 const VUE_BLOCKS = "/vue/blocks"
-const pages: Record<string, string> = {
+const vueTwins: Record<string, string> = {
   ...vuePages,
   "/blocks": VUE_BLOCKS,
   ...Object.fromEntries(
@@ -60,15 +69,27 @@ const pages: Record<string, string> = {
   ),
 }
 
-export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
+export type Framework = "react" | "vue" | "svelte"
 
-/** Where the React | Vue switch goes from a page. */
-export function counterpart(path: string): { react: string; vue: string } {
-  if (isVuePage(path)) {
-    const react = Object.keys(pages).find(key => pages[key] === path)
-    return { react: react ?? REACT_HOME, vue: path }
-  }
+export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
+export const isSveltePage = (path: string) => /^\/svelte(\/|$)/.test(path)
+export const frameworkOf = (path: string): Framework =>
+  isVuePage(path) ? "vue" : isSveltePage(path) ? "svelte" : "react"
+
+/** Where the React | Vue | Svelte switch goes from a page. */
+export function counterpart(path: string): Record<Framework, string> {
+  const own = frameworkOf(path)
+  const maps = { vue: vueTwins, svelte: sveltePages }
+  const react =
+    own === "react"
+      ? path
+      : Object.keys(maps[own]).find(key => maps[own][key] === path)
   // A block Vue does not have yet leads to the ones it has.
-  const home = path.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
-  return { react: path, vue: pages[path] ?? home }
+  const vueHome = react?.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
+  return {
+    react: react ?? REACT_HOME,
+    vue: (react && vueTwins[react]) ?? vueHome,
+    svelte: (react && sveltePages[react]) ?? SVELTE_HOME,
+    [own]: path,
+  }
 }

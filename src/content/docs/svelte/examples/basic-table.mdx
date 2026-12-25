@@ -1,0 +1,67 @@
+---
+title: Basic Table for Svelte
+description: "A shadcn-svelte data table with sorting and pages, built on TanStack Table. Live example and code to copy for Svelte 5 and SvelteKit."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Sorting and pages. A good start for most tables. The Svelte version is **experimental**.
+
+<SveltePreview demo="basic" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+> First time? [See what you need](/svelte/installation#prerequisites).
+
+## Sorting
+
+Put the sort menu in the headers. One snippet serves every column:
+
+```svelte
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  <!-- … -->
+</DataTableRoot>
+```
+
+- Hold **Shift** while choosing to sort by several columns.
+- `meta: { variant: "number" }` on a column words the choices: "Low to High".
+- For one header that differs, add a snippet with the column's id: `priceHeader`.
+
+## Pages
+
+Nest `DataTablePagination` in the root, and the table has pages of 10 rows. Its choices are 10, 25, 50 and 100:
+
+```svelte
+<DataTablePagination pageSizeOptions={[5, 10, 20]} />
+```
+
+To start with another size, say so on the root: `config={{ initialPageSize: 25 }}`.
+
+## Keep the page and the sort
+
+Bind them, to save them or put them in the address:
+
+```svelte
+<script lang="ts">
+  let sorting = $state<SortingState>([])
+  let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<DataTableRoot bind:sorting bind:pagination {data} {columns}>
+```
+
+Both types come from `@tanstack/svelte-table`. To only hear about a change, use `onSortingChange` and `onPaginationChange`. They get the new value.
+
+## Next steps
+
+- [Change your data](/svelte#change-your-data)
+- [Simple Table](/svelte/examples/simple-table), with your own cells

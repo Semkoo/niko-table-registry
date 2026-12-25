@@ -29,6 +29,7 @@
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
 import { readFile } from "node:fs/promises"
+import { pathToFileURL } from "node:url"
 import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
@@ -1412,7 +1413,7 @@ async function checkNoVue(browser, url) {
   })
   await page.goto(`${url}/examples/basic-table`, { waitUntil: "networkidle" })
   const vue = (await Promise.all(files)).filter(([, text]) =>
-    text.includes("__vueParentComponent"),
+    text.includes("__vue_app__"),
   )
   await page.close()
   assert.deepEqual(
@@ -1471,7 +1472,11 @@ async function main() {
   if (failed) process.exit(1)
 }
 
-main().catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+// Run only as a script: `test-svelte-previews.mjs` imports these.
+if (import.meta.url === pathToFileURL(process.argv[1]).href)
+  main().catch(error => {
+    console.error(error)
+    process.exit(1)
+  })
+
+export { exerciseFeatures, exercisePopups, rowsOf }

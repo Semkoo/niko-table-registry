@@ -83,24 +83,24 @@ jobs:
       - name: Committed registry output matches a fresh build
         # pnpm build ran registry:build; fail if public/r or a variant build drifted.
         run: |
-          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue
-          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue)"
+          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue public/r-svelte
+          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue public/r-svelte)"
 
       - name: Which browser tests this change needs
-        # Vue's files do not run React's browser tests, or the other way round.
-        # Shared files run both. The lists are in the script.
+        # One framework's files do not run another's browser tests. Shared
+        # files run all. The lists are in the script.
         id: parts
         run: node scripts/changed-parts.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
       - name: Playwright version
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         id: playwright-cache
         uses: actions/cache@v6
         with:
@@ -108,11 +108,11 @@ jobs:
           key: playwright-3-browsers-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright browsers
-        if: (steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false') && steps.playwright-cache.outputs.cache-hit != 'true'
+        if: (steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false') && steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         # The cache holds the browsers only; their system libraries come from
         # apt, which sometimes hangs: stop it after 3 minutes and try once more.
         # Under sudo, so that timeout can stop apt too.
@@ -144,6 +144,15 @@ jobs:
           pnpm test:previews:vue
           pnpm test:previews:vue --only dnd --browser firefox
           pnpm test:previews:vue --only dnd --browser webkit
+
+      - name: Svelte pages work by mouse, keyboard and at phone width
+        if: steps.parts.outputs.svelte != 'false'
+        # Every page with a Svelte preview, at 1280px and 390px, with the same
+        # ARIA checks; and each framework's pages load only its own code (~15 s).
+        run: |
+          pnpm test:previews:svelte
+          pnpm test:previews:svelte --only dnd --browser firefox
+          pnpm test:previews:svelte --only dnd --browser webkit
 
       - name: The live benchmark finishes on every base
         if: steps.parts.outputs.react != 'false'
