@@ -128,6 +128,15 @@ describe("after a save", () => {
     expect(changes.isDirty).toBe(false)
   })
 
+  it("creates a row again whose delete was undone after it was saved", () => {
+    const { grid, changes, ids } = setup([row("r1", "x"), row("r2", "y")])
+    grid.removeRow("r1")
+    changes.reconcile({ succeededIds: ["r1"], sent: changes.getChangeSet() })
+    expect(changes.isDirty).toBe(false)
+    grid.undo()
+    expect(ids()).toEqual({ created: ["r1"], updated: [], deleted: [] })
+  })
+
   it.each(["r1", "n0"])("still deletes %s, removed while it ran", id => {
     const { grid, changes, ids } = setup([row("r1", "x"), row("r2", "y")])
     grid.setCell("r1", "a", valid("saved"))

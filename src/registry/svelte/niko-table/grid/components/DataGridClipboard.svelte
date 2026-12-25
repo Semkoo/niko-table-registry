@@ -175,8 +175,9 @@
       if (bounds) markCopied(bounds)
     },
     async cutSelection() {
-      if (!(await writeFromMenu())) return
-      context.clearSelection()
+      const bounds = await writeFromMenu()
+      if (!bounds) return
+      context.clearSelection(bounds)
       clearCopiedRange()
     },
     async pasteFromClipboard() {

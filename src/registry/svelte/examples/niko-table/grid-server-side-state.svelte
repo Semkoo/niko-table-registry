@@ -160,13 +160,15 @@
   /** Show the server's rows, but keep what is not saved yet. */
   function showSaved(rows: GridRow[], keepEdits = true) {
     const unsaved = keepEdits ? changes.dirtyRowIds : new Set<string>()
+    const before = new Set(saved.map(({ id }) => id))
+    // A row nobody typed in yet is nothing to save, but it stays.
+    const isLocal = ({ id }: GridRow) =>
+      unsaved.has(id) || (keepEdits && !before.has(id))
     saved = rows
     changes.reset(rows)
     grid.updateRows(
       shown => {
-        const local = new Map(
-          shown.filter(row => unsaved.has(row.id)).map(row => [row.id, row]),
-        )
+        const local = new Map(shown.filter(isLocal).map(row => [row.id, row]))
         const isRemoved = (id: string) => unsaved.has(id) && !local.has(id)
         const known = new Set(rows.map(({ id }) => id))
         return [
@@ -229,8 +231,15 @@
 
   async function save() {
     const sent = changes.getChangeSet()
+    const sentIds = [...changes.dirtyRowIds]
     isSaving = true
-    const { succeededIds, failedIds, failReason } = await saveEmployees(payload)
+    const { succeededIds, failedIds, failReason } = await saveEmployees(
+      payload,
+    ).catch(() => ({
+      succeededIds: [],
+      failedIds: sentIds,
+      failReason: "The server did not answer. Your changes are still here.",
+    }))
     // `sent`: what someone typed while the save ran stays unsaved.
     changes.reconcile({ succeededIds, failedIds, sent })
     isSaving = false
@@ -240,18 +249,19 @@
       reason: failReason,
     }
 
-    const done = new Set(succeededIds)
+    const done = new Set<string>(succeededIds)
+    const deleted = new Set(sent.deleted.filter(id => done.has(id)))
     const updated = new Map(
       sent.updated.filter(({ id }) => done.has(id)).map(row => [row.id, row]),
     )
     const created = sent.created.filter(({ id }) => done.has(id))
     saved = [
       ...saved
-        .filter(({ id }) => !sent.deleted.includes(id))
+        .filter(({ id }) => !deleted.has(id))
         .map(row => updated.get(row.id) ?? row),
       ...created,
     ]
-    total += created.length - sent.deleted.length
+    total += created.length - deleted.size
 
     if (isPageWanted) {
       isPageWanted = false
