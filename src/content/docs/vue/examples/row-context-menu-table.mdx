@@ -16,35 +16,55 @@ Write the actions of a row once. The same menu opens from the "…" button and o
 
 > First time? [Set up the registry](/vue/installation#configure-the-registry).
 
-## Write the menu once
+## One piece per action
 
 `useDataTableRow()` gives the row, and the `RowMenu*` pieces become whichever menu they are in:
 
-```vue title="PlayerRowMenu.vue"
+```vue title="ViewProfileItem.vue"
 <script setup lang="ts">
 import RowMenuItem from "@/components/niko-table/components/RowMenuItem.vue"
-import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
 import { useDataTableRow } from "@/components/niko-table/lib/row-menu"
+import type { Player } from "./players"
 
-const emit = defineEmits<{ view: [player: Player]; remove: [player: Player] }>()
+const emit = defineEmits<{ select: [player: Player] }>()
 const player = useDataTableRow<Player>()
 </script>
 
 <template>
-  <RowMenuItem @select="emit('view', player)">View profile</RowMenuItem>
-  <RowMenuSeparator />
-  <RowMenuItem variant="destructive" @select="emit('remove', player)">
-    Remove player
-  </RowMenuItem>
+  <RowMenuItem @select="emit('select', player)">View profile</RowMenuItem>
 </template>
 ```
+
+`RemovePlayerItem.vue` is the same, with `variant="destructive"`.
+
+## Put them together once
+
+`createReusableTemplate` from VueUse gives a template a name, to use it in more than one place. Write this before the table, in the same component:
+
+```vue
+<script setup lang="ts">
+import { createReusableTemplate } from "@vueuse/core"
+
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
+</script>
+
+<template>
+  <DefineRowMenu>
+    <ViewProfileItem @select="view" />
+    <RowMenuSeparator />
+    <RemovePlayerItem v-if="canRemove" @select="remove" />
+  </DefineRowMenu>
+</template>
+```
+
+Leave out an action that the person may not take, with `v-if`. It is then gone from every menu.
 
 ## On right-click
 
 ```vue
 <DataTableBody>
   <DataTableRowContextMenuSlot>
-    <PlayerRowMenu @view="view" @remove="remove" />
+    <RowMenu />
   </DataTableRowContextMenuSlot>
 </DataTableBody>
 ```
@@ -67,7 +87,7 @@ On a phone, hold a finger on the row.
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end">
       <DataTableRowMenuScope :row="row.original" surface="dropdown">
-        <PlayerRowMenu @view="view" @remove="remove" />
+        <RowMenu />
       </DataTableRowMenuScope>
     </DropdownMenuContent>
   </DropdownMenu>
@@ -91,7 +111,7 @@ The same menu works outside a table:
 ```vue
 <DataTableRowContextMenu :row="player">
   <ContextMenuTrigger as-child><PlayerCard :player="player" /></ContextMenuTrigger>
-  <ContextMenuContent><PlayerRowMenu /></ContextMenuContent>
+  <ContextMenuContent><RowMenu /></ContextMenuContent>
 </DataTableRowContextMenu>
 ```
 

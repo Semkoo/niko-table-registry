@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import { Landmark, MoreHorizontal, SearchX } from "@lucide/vue"
 import type { ColumnFiltersState } from "@tanstack/vue-table"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
@@ -29,7 +29,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import TransactionRowMenu from "./TransactionRowMenu.vue"
+import CopyTransactionIdItem from "./row-actions/CopyTransactionIdItem.vue"
+import ShowOnlyCategoryItem from "./row-actions/ShowOnlyCategoryItem.vue"
+import ViewTransactionItem from "./row-actions/ViewTransactionItem.vue"
 import TransactionSheet from "./TransactionSheet.vue"
 import TransactionsSummary from "./TransactionsSummary.vue"
 import { columns } from "./transactions-columns"
@@ -107,12 +109,20 @@ function isFirstOfDay(index: number) {
   const [previous, current] = [rows.value[index - 1], rows.value[index]]
   return !previous || !current || !sameDay(previous, current)
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <ViewTransactionItem @select="view" />
+      <CopyTransactionIdItem @select="copyId" />
+      <ShowOnlyCategoryItem @select="showOnlyCategory" />
+    </DefineRowMenu>
     <!-- The server searches and filters; the table only shows its answer. -->
     <DataTableRoot
       v-model:global-filter="search"
@@ -195,11 +205,7 @@ function isFirstOfDay(index: number) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <TransactionRowMenu
-                  @view="view"
-                  @copy-id="copyId"
-                  @only-category="showOnlyCategory"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -253,11 +259,7 @@ function isFirstOfDay(index: number) {
               @row-click="view"
             >
               <DataTableRowContextMenuSlot>
-                <TransactionRowMenu
-                  @view="view"
-                  @copy-id="copyId"
-                  @only-category="showOnlyCategory"
-                />
+                <RowMenu />
               </DataTableRowContextMenuSlot>
               <DataTableEmptyBody>
                 <DataTableEmptyMessage>

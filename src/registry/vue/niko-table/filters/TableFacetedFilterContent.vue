@@ -12,9 +12,10 @@ import {
   CommandSeparator,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
+import { useStableList } from "../lib/stable-list"
 import type { Option } from "../types"
 
-defineProps<{
+const props = defineProps<{
   title?: string
   options: Option[]
   selectedValues: Set<string>
@@ -23,13 +24,14 @@ defineProps<{
   multiple?: boolean
 }>()
 const listId = useId()
+const picks = useStableList(() => props.selectedValues)
 const emit = defineEmits<{ select: [option: Option]; reset: [] }>()
 </script>
 
 <template>
   <div>
     <!-- The table holds the picks; the list only shows them. -->
-    <Command multiple :model-value="[...selectedValues]" class="h-auto">
+    <Command multiple :model-value="picks" class="h-auto">
       <CommandInput
         role="combobox"
         aria-expanded="true"

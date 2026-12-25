@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/vue"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -73,6 +74,27 @@ describe.each(blockNames)("%s", name => {
     expect(document.querySelectorAll("button button")).toHaveLength(0)
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+
+  it("has the same actions behind the button and on right-click", async () => {
+    await mount(name)
+    // Not the heading of a group.
+    const isOpen = { name: /^Open actions/ }
+    const row = rows().find(el => within(el).queryByRole("button", isOpen))!
+    const actions = async () => {
+      const menu = await screen.findByRole("menu")
+      return within(menu)
+        .getAllByRole("menuitem")
+        .map(item => [item.textContent, item.hasAttribute("data-disabled")])
+    }
+    await fireEvent.contextMenu(row)
+    const onRightClick = await actions()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+
+    await userEvent.click(within(row).getByRole("button", isOpen))
+    expect(await actions()).toEqual(onRightClick)
+    expect(onRightClick.length).toBeGreaterThan(1)
   })
 })
 

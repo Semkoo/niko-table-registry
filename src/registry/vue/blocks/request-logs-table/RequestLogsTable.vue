@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import { MoreHorizontal, ScrollText, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
@@ -30,7 +30,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import LogRowMenu from "./LogRowMenu.vue"
+import CopyRequestIdItem from "./row-actions/CopyRequestIdItem.vue"
+import FilterByPathItem from "./row-actions/FilterByPathItem.vue"
+import ViewLogItem from "./row-actions/ViewLogItem.vue"
 import LogSheet from "./LogSheet.vue"
 import LogsSummary from "./LogsSummary.vue"
 import { columns } from "./logs-columns"
@@ -56,12 +58,20 @@ function copyId({ id }: RequestLog) {
   copy(id)
   lastAction.value = `Copied ${id}`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <ViewLogItem @select="view" />
+      <CopyRequestIdItem @select="copyId" />
+      <FilterByPathItem @select="lastAction = `Filtered to ${$event.path}`" />
+    </DefineRowMenu>
     <DataTableRoot
       :data="requestLogs"
       :columns="columns"
@@ -146,11 +156,7 @@ function copyId({ id }: RequestLog) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <LogRowMenu
-                  @view="view"
-                  @copy-id="copyId"
-                  @filtered="lastAction = `Filtered to ${$event}`"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -186,11 +192,7 @@ function copyId({ id }: RequestLog) {
             @row-click="view"
           >
             <DataTableRowContextMenuSlot>
-              <LogRowMenu
-                @view="view"
-                @copy-id="copyId"
-                @filtered="lastAction = `Filtered to ${$event}`"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

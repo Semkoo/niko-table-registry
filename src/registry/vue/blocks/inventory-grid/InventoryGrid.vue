@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from "vue"
+import { createReusableTemplate } from "@vueuse/core"
 import { MoreHorizontal, PackageSearch, TriangleAlert } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
@@ -43,7 +44,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import InventorySaveBar from "./InventorySaveBar.vue"
 import InventorySummary from "./InventorySummary.vue"
-import ProductRowMenu from "./ProductRowMenu.vue"
+import DeleteProductItem from "./row-actions/DeleteProductItem.vue"
+import DuplicateProductItem from "./row-actions/DuplicateProductItem.vue"
 import { columns } from "./inventory-columns"
 import { categoryOptions, products } from "./inventory-data"
 import {
@@ -137,6 +139,9 @@ function remove(product: GridRow) {
   grid.removeRow(product.id)
   lastAction.value = `Deleted ${rawOf(product, "name") || product.id}`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
@@ -144,6 +149,10 @@ function remove(product: GridRow) {
     ref="page"
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <DuplicateProductItem @select="duplicate" />
+      <DeleteProductItem @select="remove" />
+    </DefineRowMenu>
     <DataTableRoot :data="grid.rows" :columns="columns">
       <template #sku-cell="{ row }">
         <span
@@ -222,7 +231,7 @@ function remove(product: GridRow) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <ProductRowMenu @duplicate="duplicate" @remove="remove" />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -265,7 +274,7 @@ function remove(product: GridRow) {
             :cell-class="cellClass"
           >
             <DataTableRowContextMenuSlot>
-              <ProductRowMenu @duplicate="duplicate" @remove="remove" />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

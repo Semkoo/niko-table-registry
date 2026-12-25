@@ -223,7 +223,14 @@ export function useRowVirtualizer(
     [() => options().count, total],
     ([count], [lastCount]) => {
       const element = box.value
-      if (!element || (!isScaled.value && !shift.value)) return
+      if (!element) return
+      if (!isScaled.value && !shift.value) {
+        // The place moved with the rows, and its scroll event is a frame away:
+        // until then, the old place would look like the end of a shorter list.
+        if (count !== lastCount && element.scrollTop !== lastTop)
+          element.dispatchEvent(new Event("scroll"))
+        return
+      }
       const metrics = metricsOf()
       const offset = element.scrollTop + shift.value
       const end = metrics.maxScroll + metrics.extra

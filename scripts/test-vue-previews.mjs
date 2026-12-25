@@ -918,6 +918,14 @@ const orderOf = list =>
       ),
     )
 
+/**
+ * What browsers say by themselves: there is no GPU here; the page draws only
+ * the rows in view (Firefox); rows are measured a frame later, or the page took
+ * a few seconds to load (WebKit).
+ */
+const BROWSER_NOTICE =
+  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+
 const idsOf = (elements, key) =>
   elements.evaluateAll((all, key) => all.map(el => el.dataset[key]), key)
 
@@ -1294,18 +1302,11 @@ async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
   const errors = []
-  page.on("pageerror", error => errors.push(error.message))
+  page.on("pageerror", error => {
+    if (!BROWSER_NOTICE.test(error.message)) errors.push(error.message)
+  })
   page.on("console", message => {
-    // Chromium's own, when a page asks for a GPU where there is none.
-    if (message.text() === "No available adapters.") return
-    // Firefox's own, on every page that draws only the rows in view, and
-    // WebKit's, for a page that takes a few seconds to load.
-    if (
-      /scroll-linked positioning effect|was preloaded using link preload/.test(
-        message.text(),
-      )
-    )
-      return
+    if (BROWSER_NOTICE.test(message.text())) return
     if (["error", "warning"].includes(message.type()))
       errors.push(message.text().slice(0, 300))
   })
@@ -1372,7 +1373,9 @@ async function checkBlockPage(browser, url, name) {
     await page.locator("[data-block-stage][data-ready]").waitFor()
     await checkPhoneWidth(page)
     const files = page.locator(".block-code-panel figure")
-    const { length } = readdirSync(`src/registry/vue/blocks/${name}`)
+    const { length } = readdirSync(`src/registry/vue/blocks/${name}`, {
+      recursive: true,
+    }).filter(file => /\.\w+$/.test(file))
     await expect(files).toHaveCount(length)
     // Again until it works: the toolbar is not interactive at once.
     await expect(async () => {

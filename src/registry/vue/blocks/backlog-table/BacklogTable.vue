@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
+import { createReusableTemplate } from "@vueuse/core"
 import {
   Bug,
   ListChecks,
@@ -38,7 +39,11 @@ import {
 } from "@/components/ui/dropdown-menu"
 import BacklogHeader from "./BacklogHeader.vue"
 import IssueDragHandle from "./IssueDragHandle.vue"
-import IssueRowMenu from "./IssueRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import IssueStatusSub from "./row-actions/IssueStatusSub.vue"
+import MoveToBottomItem from "./row-actions/MoveToBottomItem.vue"
+import MoveToTopItem from "./row-actions/MoveToTopItem.vue"
+import RemoveIssueItem from "./row-actions/RemoveIssueItem.vue"
 import { columns } from "./backlog-columns"
 import { issues as sampleIssues, type Issue } from "./backlog-data"
 import {
@@ -93,12 +98,22 @@ function remove({ key }: Issue) {
   issues.value = issues.value.filter(issue => issue.key !== key)
   lastAction.value = `${key} removed from the sprint`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <MoveToTopItem @select="moveTo($event, 'top')" />
+      <MoveToBottomItem @select="moveTo($event, 'bottom')" />
+      <IssueStatusSub @select="setStatus" />
+      <RowMenuSeparator />
+      <RemoveIssueItem @select="remove" />
+    </DefineRowMenu>
     <DataTableRoot
       v-model:column-order="columnOrder"
       :data="issues"
@@ -211,11 +226,7 @@ function remove({ key }: Issue) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <IssueRowMenu
-                  @move-to="moveTo"
-                  @set-status="setStatus"
-                  @remove="remove"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -244,11 +255,7 @@ function remove({ key }: Issue) {
             <DataTableHeader />
             <DataTableBody>
               <DataTableRowContextMenuSlot>
-                <IssueRowMenu
-                  @move-to="moveTo"
-                  @set-status="setStatus"
-                  @remove="remove"
-                />
+                <RowMenu />
               </DataTableRowContextMenuSlot>
               <DataTableEmptyBody>
                 <DataTableEmptyMessage>

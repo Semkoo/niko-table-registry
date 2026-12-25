@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import {
   ChevronRight,
   MoreHorizontal,
@@ -40,7 +40,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import OrderDetails from "./OrderDetails.vue"
-import OrderRowMenu from "./OrderRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import CopyOrderIdItem from "./row-actions/CopyOrderIdItem.vue"
+import RefundOrderItem from "./row-actions/RefundOrderItem.vue"
+import ShipOrderItem from "./row-actions/ShipOrderItem.vue"
 import OrdersSelectionBar from "./OrdersSelectionBar.vue"
 import OrdersSummary from "./OrdersSummary.vue"
 import { columns } from "./orders-columns"
@@ -87,12 +90,21 @@ function refund({ id, total }: Order) {
   update([id], { payment: "refunded" })
   lastAction.value = `Refunded ${money.format(total)} for ${id}`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <ShipOrderItem @select="ship([$event])" />
+      <CopyOrderIdItem @select="copyId" />
+      <RowMenuSeparator />
+      <RefundOrderItem @select="refund" />
+    </DefineRowMenu>
     <DataTableRoot
       :data="orders"
       :columns="columns"
@@ -212,7 +224,7 @@ function refund({ id, total }: Order) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <OrderRowMenu @ship="ship" @copy-id="copyId" @refund="refund" />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -252,7 +264,7 @@ function refund({ id, total }: Order) {
           <DataTableHeader />
           <DataTableBody>
             <DataTableRowContextMenuSlot>
-              <OrderRowMenu @ship="ship" @copy-id="copyId" @refund="refund" />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

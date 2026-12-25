@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
+import { createReusableTemplate } from "@vueuse/core"
 import {
   ChevronDown,
   ChevronsUp,
@@ -40,7 +41,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import TicketPerson from "./TicketPerson.vue"
-import TicketRowMenu from "./TicketRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import AssignToMeItem from "./row-actions/AssignToMeItem.vue"
+import SolveTicketItem from "./row-actions/SolveTicketItem.vue"
+import TicketPrioritySub from "./row-actions/TicketPrioritySub.vue"
 import TicketsHeader from "./TicketsHeader.vue"
 import TicketsSelectionBar from "./TicketsSelectionBar.vue"
 import TicketViews from "./TicketViews.vue"
@@ -91,12 +95,21 @@ function solve(list: Ticket[]) {
   const what = update(list, { status: "solved", slaMinutes: null })
   lastAction.value = `Solved ${what}`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <AssignToMeItem @select="assignToMe([$event])" />
+      <TicketPrioritySub @select="setPriority" />
+      <RowMenuSeparator />
+      <SolveTicketItem @select="solve([$event])" />
+    </DefineRowMenu>
     <DataTableRoot
       :data="tickets"
       :columns="columns"
@@ -207,11 +220,7 @@ function solve(list: Ticket[]) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <TicketRowMenu
-                  @assign-to-me="assignToMe"
-                  @set-priority="setPriority"
-                  @solve="solve"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -240,11 +249,7 @@ function solve(list: Ticket[]) {
           <DataTableHeader />
           <DataTableBody>
             <DataTableRowContextMenuSlot>
-              <TicketRowMenu
-                @assign-to-me="assignToMe"
-                @set-priority="setPriority"
-                @solve="solve"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

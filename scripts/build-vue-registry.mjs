@@ -74,7 +74,11 @@ export function buildItems() {
       // Relative, because the CLI rewrites `@/`: to it, the last `components/`
       // of `@/components/niko-table/components/…` is the app's own folder.
       const content = isBlock
-        ? source.replaceAll(`"${PIECES}`, '"../niko-table/')
+        ? source.replaceAll(
+            `"${PIECES}`,
+            // Up from the block's folder, and from a folder in it.
+            `"${"../".repeat(inTree(file).split("/").length - 2)}niko-table/`,
+          )
         : source
       for (const path of importsOf(source)) {
         if (path.startsWith("@/components/ui/")) {

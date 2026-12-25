@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import { ArrowRight, MoreHorizontal, PackageX, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
@@ -34,7 +34,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import ShipmentRowMenu from "./ShipmentRowMenu.vue"
+import CopyTrackingIdItem from "./row-actions/CopyTrackingIdItem.vue"
+import FlagExceptionItem from "./row-actions/FlagExceptionItem.vue"
+import MarkDeliveredItem from "./row-actions/MarkDeliveredItem.vue"
 import ShipmentsHeader from "./ShipmentsHeader.vue"
 import { columns } from "./shipments-columns"
 import {
@@ -83,12 +85,20 @@ function reset() {
   resetLayout()
   lastAction.value = "Layout reset"
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <CopyTrackingIdItem @select="copyId" />
+      <MarkDeliveredItem @select="deliver" />
+      <FlagExceptionItem @select="flag" />
+    </DefineRowMenu>
     <DataTableRoot
       v-model:column-sizing="columnSizing"
       v-model:column-pinning="columnPinning"
@@ -196,11 +206,7 @@ function reset() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <ShipmentRowMenu
-                  @copy-id="copyId"
-                  @deliver="deliver"
-                  @flag="flag"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -229,11 +235,7 @@ function reset() {
           <DataTableHeader />
           <DataTableBody>
             <DataTableRowContextMenuSlot>
-              <ShipmentRowMenu
-                @copy-id="copyId"
-                @deliver="deliver"
-                @flag="flag"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

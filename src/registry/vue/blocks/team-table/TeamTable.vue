@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { useMediaQuery } from "@vueuse/core"
+import { createReusableTemplate, useMediaQuery } from "@vueuse/core"
 import {
   MoreHorizontal,
   SearchX,
@@ -39,7 +39,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import InviteMemberDialog, { type NewMember } from "./InviteMemberDialog.vue"
-import MemberRowMenu from "./MemberRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import MemberRoleSub from "./row-actions/MemberRoleSub.vue"
+import RemoveMemberItem from "./row-actions/RemoveMemberItem.vue"
+import ResendInviteItem from "./row-actions/ResendInviteItem.vue"
+import ToggleSuspendedItem from "./row-actions/ToggleSuspendedItem.vue"
 import TeamHeader from "./TeamHeader.vue"
 import TeamSelectionBar from "./TeamSelectionBar.vue"
 import { columns } from "./team-columns"
@@ -105,12 +109,22 @@ function invite(member: NewMember) {
   })
   lastAction.value = `Invite sent to ${member.email}`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <MemberRoleSub @select="setRole" />
+      <ResendInviteItem @select="resendInvite" />
+      <ToggleSuspendedItem @select="toggleSuspended" />
+      <RowMenuSeparator />
+      <RemoveMemberItem @select="remove([$event])" />
+    </DefineRowMenu>
     <DataTableRoot :data="members" :columns="columns" :column-pinning="pinning">
       <template #header>
         <DataTableColumnHeader>
@@ -221,12 +235,7 @@ function invite(member: NewMember) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <MemberRowMenu
-                  @set-role="setRole"
-                  @resend-invite="resendInvite"
-                  @toggle-suspended="toggleSuspended"
-                  @remove="remove"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -252,12 +261,7 @@ function invite(member: NewMember) {
           <DataTableHeader />
           <DataTableBody>
             <DataTableRowContextMenuSlot>
-              <MemberRowMenu
-                @set-role="setRole"
-                @resend-invite="resendInvite"
-                @toggle-suspended="toggleSuspended"
-                @remove="remove"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

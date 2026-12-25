@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -43,7 +43,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Progress } from "@/components/ui/progress"
 import AddCustomerSheet, { type NewCustomer } from "./AddCustomerSheet.vue"
-import CustomerRowMenu from "./CustomerRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import CancelSubscriptionItem from "./row-actions/CancelSubscriptionItem.vue"
+import CopyEmailItem from "./row-actions/CopyEmailItem.vue"
+import ViewCustomerItem from "./row-actions/ViewCustomerItem.vue"
 import CustomerSheet from "./CustomerSheet.vue"
 import CustomersHeader from "./CustomersHeader.vue"
 import CustomersSelectionBar from "./CustomersSelectionBar.vue"
@@ -95,12 +98,21 @@ function addCustomer(customer: NewCustomer) {
   })
   lastAction.value = `Added ${customer.name} on a trial`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <ViewCustomerItem @select="view" />
+      <CopyEmailItem @select="copyEmail" />
+      <RowMenuSeparator />
+      <CancelSubscriptionItem @select="cancelSubscription" />
+    </DefineRowMenu>
     <DataTableRoot
       :data="customers"
       :columns="columns"
@@ -217,11 +229,7 @@ function addCustomer(customer: NewCustomer) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <CustomerRowMenu
-                  @view="view"
-                  @copy-email="copyEmail"
-                  @cancel-subscription="cancelSubscription"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -253,11 +261,7 @@ function addCustomer(customer: NewCustomer) {
           <DataTableHeader />
           <DataTableBody @row-click="view">
             <DataTableRowContextMenuSlot>
-              <CustomerRowMenu
-                @view="view"
-                @copy-email="copyEmail"
-                @cancel-subscription="cancelSubscription"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue"
-import { useClipboard } from "@vueuse/core"
+import { createReusableTemplate, useClipboard } from "@vueuse/core"
 import { FileText, MoreHorizontal, SearchX } from "@lucide/vue"
 import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
 import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
@@ -37,7 +37,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import InvoiceGroupRow from "./InvoiceGroupRow.vue"
-import InvoiceRowMenu from "./InvoiceRowMenu.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import CopyInvoiceLinkItem from "./row-actions/CopyInvoiceLinkItem.vue"
+import MarkInvoicePaidItem from "./row-actions/MarkInvoicePaidItem.vue"
+import SendReminderItem from "./row-actions/SendReminderItem.vue"
+import VoidInvoiceItem from "./row-actions/VoidInvoiceItem.vue"
 import InvoicesGroupToggle from "./InvoicesGroupToggle.vue"
 import InvoicesSelectionBar from "./InvoicesSelectionBar.vue"
 import InvoicesSummary from "./InvoicesSummary.vue"
@@ -90,12 +94,22 @@ function voidInvoice({ id, number }: Invoice) {
   update([id], { status: "void" })
   lastAction.value = `${number} voided`
 }
+
+// The row's actions, put together once, for the "…" button and right-click.
+const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
   <div
     class="w-full rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
   >
+    <DefineRowMenu>
+      <MarkInvoicePaidItem @select="markPaid([$event])" />
+      <SendReminderItem @select="remind" />
+      <CopyInvoiceLinkItem @select="copyLink" />
+      <RowMenuSeparator />
+      <VoidInvoiceItem @select="voidInvoice" />
+    </DefineRowMenu>
     <!-- 50 a page, and group rows count too. `remove` hides the Status column
       while the rows are grouped by it. -->
     <DataTableRoot
@@ -196,12 +210,7 @@ function voidInvoice({ id, number }: Invoice) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DataTableRowMenuScope :row="row.original" surface="dropdown">
-                <InvoiceRowMenu
-                  @mark-paid="markPaid"
-                  @remind="remind"
-                  @copy-link="copyLink"
-                  @void="voidInvoice"
-                />
+                <RowMenu />
               </DataTableRowMenuScope>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -237,12 +246,7 @@ function voidInvoice({ id, number }: Invoice) {
             <!-- Turns grouping on. Its child draws the row of each group. -->
             <DataTableGroupedRows><InvoiceGroupRow /></DataTableGroupedRows>
             <DataTableRowContextMenuSlot>
-              <InvoiceRowMenu
-                @mark-paid="markPaid"
-                @remind="remind"
-                @copy-link="copyLink"
-                @void="voidInvoice"
-              />
+              <RowMenu />
             </DataTableRowContextMenuSlot>
             <DataTableEmptyBody>
               <DataTableEmptyMessage>
