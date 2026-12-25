@@ -294,7 +294,7 @@ async function checkAria(page, name) {
     problems.every(
       line =>
         line.includes("inside a menu, which owns only") ||
-        line.includes("focus went to input[role=combobox]"),
+        /focus went to input(#\S+)?\[role=combobox\]/.test(line),
     )
   )
     return
@@ -1486,4 +1486,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href)
     process.exit(1)
   })
 
-export { exerciseFeatures, exercisePopups, exerciseServer, rowsOf }
+export {
+  exerciseFeatures,
+  exerciseFilters,
+  exercisePopups,
+  exerciseServer,
+  rowsOf,
+}
