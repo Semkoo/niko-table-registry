@@ -6,10 +6,12 @@ description: >-
   niko-table.com, a data table with shadcn, TanStack Table, faceted filters,
   server-side pagination, nuqs, Drizzle ORM, an editable spreadsheet grid, or a
   table in an artifact. Routes to niko-data-table, niko-table-server-nuqs,
-  niko-data-grid or tanstack-table-to-niko-table.
+  niko-data-grid, or tanstack-table-to-niko-table.
 ---
 
 # Niko Table: which skill to use
+
+**This plugin is for React only.** In a Vue or Nuxt project, do not use its skills: say that Vue has a skill of its own, for the user: https://niko-table.com/vue/getting-started/skills.
 
 This skill only routes. Read the one that matches the task:
 
