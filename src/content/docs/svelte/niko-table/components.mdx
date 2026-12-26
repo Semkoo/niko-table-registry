@@ -1,0 +1,252 @@
+---
+title: "Niko Table Components for Svelte"
+description: "A map of every Niko Table component for Svelte, grouped by folder (core, components, filters, lib), with a link to the section that explains each one."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Build your table by nesting small components. They also mix with other shadcn-svelte components. This page names every one of them. The ones you use yourself link to their props and examples.
+
+**The code is yours. Change it whenever you need to.**
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table`} external>Source Code ↗</DocsLink>
+  <DocsLink href="https://tanstack.com/table/latest/docs/framework/svelte/overview" external>TanStack Table docs ↗</DocsLink>
+</div>
+
+## Directory Structure
+
+The components live in folders under `src/lib/components/niko-table`, the folder the shadcn-svelte CLI copies into your project:
+
+- **`core/`**: the root, the table, its header and its bodies
+- **`components/`**: pieces that find the table by themselves, with `useDataTable`
+- **`filters/`**: the same controls with a `table` or `column` prop (used by `components/`)
+- **`lib/`**: functions for your own pieces, helper functions and constants
+- **`types.ts`**: the TypeScript types
+- **`config/`**: words, icons and feature detection
+- **`grid/`**: [Niko Grid](/svelte/data-grid/introduction), if you install it. Its pieces have [their own page](/svelte/data-grid/overview/components).
+
+Good to know:
+
+- **One component per file.** Import `DataTablePagination` from `#lib/components/niko-table/components/DataTablePagination.svelte`.
+- **You only get what you add.** An item of the registry copies its own files and the ones they need. [Components](/svelte/getting-started/components) lists the items.
+- **Copying by hand?** [Manual Installation](/svelte/getting-started/manual-installation#all-components) lists every file.
+
+## Documentation Sections
+
+### [Core Components](/svelte/niko-table/overview/core)
+
+The building blocks. They set up the table, share it, and draw it.
+
+**The table:**
+
+- [`DataTableRoot`](/svelte/niko-table/overview/core#datatableroot): holds the TanStack table for everything inside it
+- [`DataTable`](/svelte/niko-table/overview/core#datatable): the scroll box and the `<table>`
+- [`DataTableHeader`](/svelte/niko-table/overview/core#datatableheader): the header, which stays in view
+- [`DataTableBody`](/svelte/niko-table/overview/core#datatablebody): the rows
+- [`DataTableVirtualizedBody`](/svelte/niko-table/overview/core#datatablevirtualizedbody): the rows of a long table, only the ones in view
+
+**While it loads, is empty or fails:**
+
+- [`DataTableSkeleton`](/svelte/niko-table/overview/core#datatableskeleton): grey bars while rows load
+- [`DataTableLoading`](/svelte/niko-table/overview/core#datatableloading): a spinner
+- [`DataTableLoadingMore`](/svelte/niko-table/overview/core#datatableloadingmore): a "Loading more…" row for infinite scroll
+- [`DataTableEmptyBody`](/svelte/niko-table/overview/core#datatableemptybody): what a table without rows says
+- [`DataTableErrorBoundary`](/svelte/niko-table/overview/core#datatableerrorboundary): catches an error in the table
+
+**Drawn for you.** You do not nest these, but you will meet them in the source:
+
+- [`DataTableBodyRow`](/svelte/niko-table/overview/core#internal), [`DataTableCellContent`](/svelte/niko-table/overview/core#internal): one row, and what goes in a cell
+- [`DataTableExpandedRow`](/svelte/niko-table/overview/core#internal): the row under an open one
+- [`DataTableGroupedRow`](/svelte/niko-table/overview/core#internal), [`DataTableGroupedCell`](/svelte/niko-table/overview/core#internal): the row of a group, and its value
+- [`DataTableGroupedRowCells`](/svelte/niko-table/overview/core#datatablegroupedrowcells): the cells of a group row. Use it in a group row of your own
+- [`DataTableDraggableRow`](/svelte/niko-table/overview/core#internal), [`DataTableDraggableHead`](/svelte/niko-table/overview/core#internal): a row and a header that can be dragged
+- [`DataTableColumnResizeHandle`](/svelte/niko-table/overview/core#internal), [`DataTableColumnResizeLine`](/svelte/niko-table/overview/core#internal): the grip on a header's edge, and the line that shows a drag
+- [`DataTableReady`](/svelte/niko-table/overview/core#internal): tells the root that every piece has said which features it needs
+
+### [User-Facing Components](/svelte/niko-table/overview/components)
+
+Components that find the table on their own. Start here for most tables.
+
+**Toolbar and pages:**
+
+- [`DataTableToolbarSection`](/svelte/niko-table/overview/components#datatabletoolbarsection): a row for filters and buttons
+- [`DataTablePagination`](/svelte/niko-table/overview/components#datatablepagination): page size, page number, next and previous
+- [`DataTableViewMenu`](/svelte/niko-table/overview/components#datatableviewmenu): show and hide columns
+- [`DataTableViewDndMenu`](/svelte/niko-table/overview/components#datatableviewdndmenu): the same menu, with a grip to reorder the columns
+- [`DataTableSortMenu`](/svelte/niko-table/overview/components#datatablesortmenu): sort by several columns, and drag them into order
+- [`DataTableSortHint`](/svelte/niko-table/overview/components#datatablesorthint): one line that explains sorting by several columns
+- [`DataTableExportButton`](/svelte/niko-table/overview/components#datatableexportbutton): download a CSV file
+- [`DataTableSelectionBar`](/svelte/niko-table/overview/components#datatableselectionbar): how many rows are selected, and your buttons
+
+**Search and filters:**
+
+- [`DataTableSearchFilter`](/svelte/niko-table/overview/components#datatablesearchfilter): a search box over every column
+- [`DataTableFacetedFilter`](/svelte/niko-table/overview/components#datatablefacetedfilter): pick one or several of a column's values
+- [`DataTableSliderFilter`](/svelte/niko-table/overview/components#datatablesliderfilter): a slider for numbers
+- [`DataTableDateFilter`](/svelte/niko-table/overview/components#datatabledatefilter): a calendar for dates
+- [`DataTableFilterMenu`](/svelte/niko-table/overview/components#datatablefiltermenu): a menu of filter rules
+- [`DataTableInlineFilter`](/svelte/niko-table/overview/components#datatableinlinefilter): filter rules as chips
+- [`DataTableFilterPrompt`](/svelte/niko-table/overview/components#datatablefilterprompt): a text box that turns plain words into filters (experimental)
+- [`DataTableClearFilter`](/svelte/niko-table/overview/components#datatableclearfilter): a reset button
+
+**Column headers.** A `*Menu` piece is a button in the header. An `*Options` piece is the same choice inside `DataTableColumnActions`:
+
+- [`DataTableColumnHeader`](/svelte/niko-table/overview/components#datatablecolumnheader): holds the pieces of one column's header
+- [`DataTableColumnHeaderRoot`](/svelte/niko-table/overview/components#datatablecolumnheaderroot): tells the pieces inside it which column they are for
+- [`DataTableColumnTitle`](/svelte/niko-table/overview/components#datatablecolumntitle): the column's title
+- [`DataTableColumnActions`](/svelte/niko-table/overview/components#datatablecolumnactions): one menu for several actions
+- [`DataTableColumnSortMenu`](/svelte/niko-table/overview/components#datatablecolumnsortmenu), [`DataTableColumnSortOptions`](/svelte/niko-table/overview/components#datatablecolumnsortoptions): sort
+- [`DataTableColumnPinMenu`](/svelte/niko-table/overview/components#datatablecolumnpinmenu), [`DataTableColumnPinOptions`](/svelte/niko-table/overview/components#datatablecolumnpinoptions): pin to a side
+- [`DataTableColumnHideMenu`](/svelte/niko-table/overview/components#datatablecolumnhidemenu), [`DataTableColumnHideOptions`](/svelte/niko-table/overview/components#datatablecolumnhideoptions): hide
+- [`DataTableColumnGroupMenu`](/svelte/niko-table/overview/components#datatablecolumngroupmenu), [`DataTableColumnGroupOptions`](/svelte/niko-table/overview/components#datatablecolumngroupoptions): group rows by the column
+- [`DataTableColumnFacetedFilterMenu`](/svelte/niko-table/overview/components#datatablecolumnfacetedfiltermenu), [`DataTableColumnFacetedFilterOptions`](/svelte/niko-table/overview/components#datatablecolumnfacetedfilteroptions): the faceted filter
+- [`DataTableColumnSliderFilterMenu`](/svelte/niko-table/overview/components#datatablecolumnsliderfiltermenu), [`DataTableColumnSliderFilterOptions`](/svelte/niko-table/overview/components#datatablecolumnsliderfilteroptions): the slider filter
+- [`DataTableColumnDateFilterMenu`](/svelte/niko-table/overview/components#datatablecolumndatefiltermenu), [`DataTableColumnDateFilterOptions`](/svelte/niko-table/overview/components#datatablecolumndatefilteroptions): the date filter
+- [`DataTableColumnFilter`](/svelte/niko-table/overview/components#datatablecolumnfilter): holds a filter of your own in the menu
+- [`DataTableColumnFilterTrigger`](/svelte/niko-table/overview/components#datatablecolumnfiltertrigger): a funnel button for a popover of your own
+- [`DataTableColumnResize`](/svelte/niko-table/overview/components#datatablecolumnresize): drag a header's edge to change the width
+- [`DataTableColumnAutoFit`](/svelte/niko-table/overview/components#datatablecolumnautofit): shares the leftover width between the columns
+
+**Row menus.** Write each action once, and show it behind a "…" button and on right-click:
+
+- [`DataTableRowMenuScope`](/svelte/niko-table/overview/components#datatablerowmenuscope): gives a "…" menu its row
+- [`DataTableRowContextMenuSlot`](/svelte/niko-table/overview/components#datatablerowcontextmenuslot): a right-click menu on every row
+- [`DataTableRowContextMenu`](/svelte/niko-table/overview/components#datatablerowcontextmenu): the same menu on a card, outside a table
+- [`RowMenuItem`](/svelte/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuLabel`](/svelte/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuSeparator`](/svelte/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuGroup`](/svelte/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel): what a menu is made of
+- [`RowMenuSub`](/svelte/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent), [`RowMenuSubTrigger`](/svelte/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent), [`RowMenuSubContent`](/svelte/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent): a menu inside the menu
+
+**Groups and dragging:**
+
+- [`DataTableGroupedRows`](/svelte/niko-table/overview/components#datatablegroupedrows): turns on row grouping for a body
+- [`DataTableRowDndProvider`](/svelte/niko-table/overview/components#datatablerowdndprovider): lets people drag rows
+- [`DataTableRowDragHandle`](/svelte/niko-table/overview/components#datatablerowdraghandle): the grip in a row
+- [`DataTableColumnDndProvider`](/svelte/niko-table/overview/components#datatablecolumndndprovider): lets people drag columns
+
+**A panel beside the table:**
+
+- [`DataTableAside`](/svelte/niko-table/overview/components#datatableaside): holds the panel and its button
+- [`DataTableAsideTrigger`](/svelte/niko-table/overview/components#datatableasidetrigger-props): the button that opens it
+- [`DataTableAsideContent`](/svelte/niko-table/overview/components#datatableasidecontent-props): what is in it
+- [`DataTableAsideHeader`](/svelte/niko-table/overview/components#datatableaside), [`DataTableAsideTitle`](/svelte/niko-table/overview/components#datatableaside), [`DataTableAsideDescription`](/svelte/niko-table/overview/components#datatableaside), [`DataTableAsideClose`](/svelte/niko-table/overview/components#datatableaside): its heading and its close button
+
+**An empty table.** These go inside `DataTableEmptyBody`:
+
+- [`DataTableEmptyIcon`](/svelte/niko-table/overview/components#datatableemptyicon): a picture
+- [`DataTableEmptyTitle`](/svelte/niko-table/overview/components#datatableemptytitle): a heading
+- [`DataTableEmptyMessage`](/svelte/niko-table/overview/components#datatableemptymessage): what it says when there are no rows
+- [`DataTableEmptyFilteredMessage`](/svelte/niko-table/overview/components#datatableemptyfilteredmessage): what it says when a search or filter matches nothing
+- [`DataTableEmptyDescription`](/svelte/niko-table/overview/components#datatableemptydescription): a line of text under it
+- [`DataTableEmptyActions`](/svelte/niko-table/overview/components#datatableemptyactions): buttons or links
+- [`DataTableEmptyState`](/svelte/niko-table/overview/components#datatableemptystate): holds the same pieces outside a table
+
+### [Filter Components](/svelte/niko-table/overview/filters)
+
+The same controls with a `table` or `column` prop. The user-facing components use them inside. Use them for [a table of your own](/svelte/niko-table/overview/filters#with-a-table-of-your-own).
+
+**For a toolbar.** Some take the `table`, some a `column`, some both:
+
+- [`TableSearchFilter`](/svelte/niko-table/overview/filters#tablesearchfilter): the search box
+- [`TablePagination`](/svelte/niko-table/overview/filters#tablepagination): the pages
+- [`TableFacetedFilter`](/svelte/niko-table/overview/filters#tablefacetedfilter): the faceted filter
+- [`TableSliderFilter`](/svelte/niko-table/overview/filters#tablesliderfilter): the slider filter
+- [`TableDateFilter`](/svelte/niko-table/overview/filters#tabledatefilter): the date filter
+- [`TableFilterMenu`](/svelte/niko-table/overview/filters#tablefiltermenu): the filter menu
+- [`TableInlineFilter`](/svelte/niko-table/overview/filters#tableinlinefilter): the inline filter
+- [`TableFilterPrompt`](/svelte/niko-table/overview/filters#tablefilterprompt): the filter prompt
+- [`TableClearFilter`](/svelte/niko-table/overview/filters#tableclearfilter): the reset button
+- [`TableSortMenu`](/svelte/niko-table/overview/filters#tablesortmenu): the sort menu
+- [`TableViewMenu`](/svelte/niko-table/overview/filters#tableviewmenu), [`TableViewDndMenu`](/svelte/niko-table/overview/filters#tableviewdndmenu): the view menu, without and with grips
+- [`TableExportButton`](/svelte/niko-table/overview/filters#tableexportbutton): the CSV button
+
+**For a column's header.** `TableColumnActions` holds the others, which take the `column`:
+
+- [`TableColumnTitle`](/svelte/niko-table/overview/filters#tablecolumntitle): the title
+- [`TableColumnActions`](/svelte/niko-table/overview/filters#tablecolumnactions): the menu for several actions
+- [`TableColumnSortMenu`](/svelte/niko-table/overview/filters#tablecolumnsortoptions--tablecolumnsortmenu), [`TableColumnSortOptions`](/svelte/niko-table/overview/filters#tablecolumnsortoptions--tablecolumnsortmenu): sort
+- [`TableColumnPinMenu`](/svelte/niko-table/overview/filters#tablecolumnpinoptions--tablecolumnpinmenu), [`TableColumnPinOptions`](/svelte/niko-table/overview/filters#tablecolumnpinoptions--tablecolumnpinmenu): pin
+- [`TableColumnHideMenu`](/svelte/niko-table/overview/filters#tablecolumnhideoptions--tablecolumnhidemenu), [`TableColumnHideOptions`](/svelte/niko-table/overview/filters#tablecolumnhideoptions--tablecolumnhidemenu): hide
+- [`TableColumnGroupMenu`](/svelte/niko-table/overview/filters#tablecolumngroupoptions--tablecolumngroupmenu), [`TableColumnGroupOptions`](/svelte/niko-table/overview/filters#tablecolumngroupoptions--tablecolumngroupmenu): group
+- [`TableColumnFacetedFilterMenu`](/svelte/niko-table/overview/filters#tablecolumnfacetedfilteroptions--tablecolumnfacetedfiltermenu), [`TableColumnFacetedFilterOptions`](/svelte/niko-table/overview/filters#tablecolumnfacetedfilteroptions--tablecolumnfacetedfiltermenu): the faceted filter
+- [`TableColumnSliderFilterMenu`](/svelte/niko-table/overview/filters#tablecolumnsliderfilteroptions--tablecolumnsliderfiltermenu), [`TableColumnSliderFilterOptions`](/svelte/niko-table/overview/filters#tablecolumnsliderfilteroptions--tablecolumnsliderfiltermenu): the slider filter
+- [`TableColumnDateFilterMenu`](/svelte/niko-table/overview/filters#tablecolumndatefilteroptions--tablecolumndatefiltermenu), [`TableColumnDateFilterOptions`](/svelte/niko-table/overview/filters#tablecolumndatefilteroptions--tablecolumndatefiltermenu): the date filter
+- [`TableColumnFilterTrigger`](/svelte/niko-table/overview/filters#tablecolumnfiltertrigger): the funnel button
+
+**Smaller pieces.** They take neither, so you can use them in a control of your own:
+
+- [`TableFacetedFilterContent`](/svelte/niko-table/overview/filters#tablefacetedfiltercontent): the list of a faceted filter, without its button
+- [`TableRangeFilter`](/svelte/niko-table/overview/filters#tablerangefilter): two number boxes for a filter rule, from and to
+- [`TableDndList`](/svelte/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle), [`TableDndListItem`](/svelte/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle), [`TableDndListHandle`](/svelte/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle): a list people drag into order, a row of it, and its grip
+
+**Parts of the controls above.** You do not nest these. Open the file when you want to change that part:
+
+| File                                                                          | What it draws                                                                          |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `TableRuleField`, `TableRuleOperator`, `TableRuleValue`, `TableRuleJoin`      | A filter rule: its column, how it compares, its value, and the "and" or "or" before it |
+| `TableRuleDate`, `TableRuleOptions`                                           | The value of a rule on a date column, and on a column with options                     |
+| `TableInlineFilterAdd`                                                        | The list behind "Add filter"                                                           |
+| `TableFieldList`                                                              | A list of columns with a search box, to pick one                                       |
+| `TableFilterButton`                                                           | The toolbar button of the faceted, slider and date filters                             |
+| `TableDateCalendar`                                                           | The calendar of the date filters                                                       |
+| `TableSliderFilterFields`                                                     | The number boxes, the slider and the Clear button                                      |
+| `TableFilterPromptInput`, `TableFilterPromptSetup`, `TableFilterPromptStatus` | The filter prompt: its text box, getting its model ready, and what it changed          |
+| `TableSortMenuItem`, `TableViewMenuItem`                                      | One line of the sort menu, and of the view menu                                        |
+| `TableColumnOptionsLabel`                                                     | The heading of a group of column options                                               |
+
+### [Functions](/svelte/niko-table/overview/functions)
+
+The `use…` functions for pieces of your own. They are in `lib/`.
+
+- [`useDataTable`](/svelte/niko-table/overview/functions#usedatatable): the table, in a component of yours
+- [`useColumnHeader`](/svelte/niko-table/overview/functions#usecolumnheader): the column a header piece is in
+- [`useDataTableRow`](/svelte/niko-table/overview/functions#usedatatablerow): the row a menu is for
+- [`useDataTableGroupRow`](/svelte/niko-table/overview/functions#usedatatablegrouprow): the group a group row is for
+- [`useDataTableFlash`](/svelte/niko-table/overview/functions#usedatatableflash): light up a row or a cell
+- [`useDataTableScroll`](/svelte/niko-table/overview/functions#usedatatablescroll): bring a row into view
+- [`useDataTableAside`](/svelte/niko-table/overview/functions#usedatatableaside): open and close the panel beside the table
+- [`useColumnSizingPersistence`](/svelte/niko-table/overview/functions#usecolumnsizingpersistence): remember the widths people set
+- [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules): the rules of the filter menu
+- [`useTableFacetedFilter`](/svelte/niko-table/overview/functions#usetablefacetedfilter): the options of a faceted filter, for a list of your own
+- [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext): the filter prompt, for a piece of your own
+- [`useKeyboardShortcuts`](/svelte/niko-table/overview/functions#usekeyboardshortcuts): open a menu with a key
+- [`useTableFeature`](/svelte/niko-table/overview/functions#usetablefeature): turn on a table feature your piece needs
+
+Looking for a React hook by name? The [Functions page](/svelte/niko-table/overview/functions) lists them all, with what to use in Svelte.
+
+## Credits and Inspirations
+
+Niko Table builds on open-source projects and ideas from other developers.
+
+### Core Dependencies
+
+- **[TanStack Table](https://tanstack.com/table)** by Tanner Linsley: the headless table library under everything. It does the sorting, filtering and paging.
+
+- **[shadcn-svelte](https://www.shadcn-svelte.com)** on [Bits UI](https://bits-ui.com): the components it is made of. Its approach comes from [Shadcn UI](https://ui.shadcn.com) by Shadcn.
+
+### Major Inspirations
+
+- **[sadmann7's work](https://github.com/sadmann7)**, the main inspiration for the filters:
+  - **[TableCN](https://github.com/sadmann7/tablecn)** inspired the filter menu, inline filter, faceted filter and slider filter.
+  - **[DiceUI Sortable](https://www.diceui.com/docs/components/sortable)** inspired the sort menu.
+
+- **[Web Dev Simplified Registry](https://github.com/WebDevSimplified/wds-shadcn-registry)** by Kyle Cook: its registry pattern shaped how this project is organized.
+
+### Philosophy
+
+Following the shadcn philosophy: **"Nobody's table, everyone's solution."**
+
+- Copy the code into your project
+- Own the code: change it as you need
+- Few packages: TanStack Table, shadcn-svelte and Lucide icons
+- Change the look with your own theme
+- Written in TypeScript
+
+## License
+
+MIT License. Use it freely in your projects.
