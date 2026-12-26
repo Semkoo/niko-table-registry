@@ -6,22 +6,196 @@ description: "Keep columns in view at the left or right while a shadcn-vue data 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Pinned columns stay in view while the others scroll sideways. The Vue version is **experimental**.
+This example pins columns to the left or right edge so they stay in view during horizontal scroll. Use it for identifier columns (Order ID, Name) on the left and action columns (menu, edit) on the right. The Vue version is **experimental**.
+
+The core handles sticky positioning and z-index. You only say which columns pin and where.
 
 <VuePreview demo="column-pinning" />
 
+## Introduction
+
+Pinned columns stay visible while users scroll sideways. Pin identifier columns (like Order ID) to the left and action columns to the right.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-pin @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible dropdown-menu" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Pin columns
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Name them by id. `start` is the left side, `end` the right:
+## Prerequisites
 
-```vue
+You build an orders table. This is the data:
+
+```ts
+type Order = {
+  id: string
+  customer: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  date: string
+  region: string
+}
+
+const orders: Order[] = [
+  {
+    id: "ORD-001",
+    customer: "John Doe",
+    product: "Premium Widget",
+    amount: 299.99,
+    status: "delivered",
+    date: "2024-01-15",
+    region: "North America",
+  },
+  // ...
+]
+```
+
+## Basic Column Pinning
+
+Set `columnPinning` in `:initial-state` to pin columns when the table first renders. Name them by id. `start` is the left side, `end` the right:
+
+```vue title="ColumnPinningTable.vue"
 <script setup lang="ts">
+import { MoreHorizontal } from "@lucide/vue"
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnPinOptions from "@/components/niko-table/components/DataTableColumnPinOptions.vue"
+import DataTableColumnSortOptions from "@/components/niko-table/components/DataTableColumnSortOptions.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { columns, type Order } from "./columns"
+
+defineProps<{ orders: Order[] }>()
+const emit = defineEmits<{ view: [order: Order] }>()
+</script>
+
+<template>
+  <DataTableRoot
+    :data="orders"
+    :columns="columns"
+    :initial-state="{ columnPinning: { start: ['id'], end: ['actions'] } }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions>
+          <DataTableColumnSortOptions />
+          <DataTableColumnPinOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template #amount-cell="{ row }">
+      ${{ row.original.amount.toFixed(2) }}
+    </template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon"
+            :aria-label="`Open actions for ${row.original.id}`"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem @select="emit('view', row.original)">
+            View order
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+## Column Definitions
+
+Set a `size` on each column, so the table can scroll horizontally. Each pinned column also stands at the sum of the widths before it:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Order = {
+  id: string
+  customer: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  date: string
+  region: string
+}
+
+export const columns: DataTableColumns<Order> = [
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  { accessorKey: "customer", size: 160 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "amount", size: 120, meta: { variant: "number" } },
+  { accessorKey: "status", size: 120 },
+  { accessorKey: "date", size: 130, meta: { variant: "date" } },
+  { accessorKey: "region", size: 140 },
+  { id: "actions", size: 70, enableSorting: false, enableHiding: false },
+]
+```
+
+## Interactive Pinning
+
+Add pin options to the column actions so users can pin columns. One `#header` slot does it for every column:
+
+```vue-html
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnPinOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
+```
+
+For a pin button of its own, use `DataTableColumnPinMenu`. Both hide themselves on a column with `enablePinning: false`.
+
+## Controlled State
+
+Hold the pinning state yourself and bind it with `v-model:column-pinning`:
+
+```vue title="ControlledPinningTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type { ColumnPinningState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnPinMenu from "@/components/niko-table/components/DataTableColumnPinMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Order } from "./columns"
+
+defineProps<{ orders: Order[] }>()
+
 const columnPinning = ref<ColumnPinningState>({
   start: ["id"],
   end: ["actions"],
@@ -29,40 +203,50 @@ const columnPinning = ref<ColumnPinningState>({
 </script>
 
 <template>
+  <p>Pinned left: {{ columnPinning.start.join(", ") || "none" }}</p>
+
   <DataTableRoot
     v-model:column-pinning="columnPinning"
-    :data="data"
+    :data="orders"
     :columns="columns"
   >
-    …
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnPinMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
   </DataTableRoot>
 </template>
 ```
 
-If you do not need to follow it, `:initial-state="{ columnPinning: { start: ['id'], end: [] } }"` is enough.
-
-**Give your columns a `size`.** Each pinned column stands at the sum of the widths before it.
-
-## Let people choose
-
-Put `DataTableColumnPinOptions` in the menu of each header, or `DataTableColumnPinMenu` for a button of its own:
-
-```vue
-<template #header>
-  <DataTableColumnHeader>
-    <DataTableColumnTitle />
-    <DataTableColumnActions><DataTableColumnPinOptions /></DataTableColumnActions>
-  </DataTableColumnHeader>
-</template>
-```
-
-Both hide themselves on a column with `enablePinning: false`.
+If you do not need to follow it, `:initial-state` is enough.
 
 ## The checkbox column
 
 The `select` and `expand` columns follow the first column with data. Pin that one, and they go along.
 
-## Next steps
+## When to Use
 
-- [Let people resize columns](/vue/examples/column-resize-table)
-- [A menu for each row](/vue/examples/row-context-menu-table)
+**✅ Use Column Pinning when:**
+
+- The table has many columns and scrolls sideways
+- Key identifiers (ID, Name) must stay visible
+- The actions column must always be reachable
+
+**❌ Consider other options when:**
+
+- All columns fit on screen
+- You design mobile-first (pinned columns take most of a narrow screen)
+
+## Next Steps
+
+- [Virtualization Table](/vue/examples/virtualization-table): combine pinning with virtual scrolling
+- [Advanced URL Table](/vue/examples/advanced-url-table): table state saved in the URL
+- [Column Resize Table](/vue/examples/column-resize-table): let people resize columns
+- [Row Menu Table](/vue/examples/row-context-menu-table): a menu for each row

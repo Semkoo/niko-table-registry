@@ -784,7 +784,7 @@ import { TableCell } from "@/components/ui/table"
 
 ## Row menus
 
-Write each action as a small component made of the `RowMenu*` pieces, and [put them together once](/vue/examples/row-context-menu-table#put-them-together-once). The same menu then works behind a "…" button and on right-click:
+Write each action as a small component made of the `RowMenu*` pieces, and [put them together once](/vue/examples/row-context-menu-table#anatomy). The same menu then works behind a "…" button and on right-click:
 
 - **`DataTableRowContextMenuSlot`**, inside the body, opens the menu on right-click, or by holding a finger on a row. `:enabled-for="(order: Order) => !order.isLocked"` leaves the other rows without one.
 - **`DataTableRowMenuScope`** goes around the menu inside a `DropdownMenuContent`. Give it the `row` (`row.original`) and `surface="dropdown"`.

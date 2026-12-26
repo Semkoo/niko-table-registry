@@ -6,19 +6,201 @@ description: "Scroll 100,000 rows in a shadcn-vue data table that draws only the
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Only the rows in view are on the page, so 100,000 rows scroll like 100. The Vue version is **experimental**.
+Uses `@tanstack/vue-virtual` to keep only the rows in the viewport in the DOM, so render cost stays flat at 100,000 rows and beyond. Use it for large datasets that are already loaded. It is a drop-in swap: replace `DataTableBody` with `DataTableVirtualizedBody` and give it a row-height estimate. Every other Niko Table add-on still works on top. The Vue version is **experimental**.
 
 <VuePreview demo="virtualization-table" />
 
+## Introduction
+
+The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [stress test](/vue/getting-started/performance#test-your-own-device) uses the same body with 1,000,000 rows, and [a test checks](/vue/getting-started/testing) that you can reach the last one.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-pagination @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Swap the body
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Put `DataTableVirtualizedBody` where `DataTableBody` was, and give the table a height:
+## Prerequisites
+
+We are going to build a table of products with virtualization. Here's what our data looks like:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+// Generate a large dataset
+const products: Product[] = Array.from({ length: 100_000 }, (_, i) => ({
+  id: `product-${i + 1}`,
+  name: `Product ${i + 1}`,
+  category: "Electronics",
+  price: ((i * 13) % 490) + 10,
+  stock: (i * 37) % 150,
+  status: "in-stock",
+}))
+```
+
+## Basic Table with Virtualization
+
+Start with a virtualized table.
+
+### Column Definitions
+
+First, define the columns.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "category", meta: { label: "Category" } },
+  { accessorKey: "price", meta: { label: "Price", variant: "number" } },
+  { accessorKey: "stock", meta: { label: "Stock", variant: "number" } },
+  { accessorKey: "status", meta: { label: "Status" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the virtualized table.
+
+```vue title="VirtualizationTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import { columns, type Product } from "./columns"
+
+defineProps<{ products: Product[]; isLoading?: boolean }>()
+</script>
+
+<template>
+  <DataTableRoot
+    :data="products"
+    :columns="columns"
+    :is-loading="isLoading"
+    :config="{ initialPageSize: 100 }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <span class="font-medium">{{ row.original.name }}</span>
+    </template>
+    <template #price-cell="{ row }">
+      <span class="font-mono">${{ row.original.price.toFixed(2) }}</span>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+
+    <DataTable :height="600">
+      <DataTableHeader />
+      <DataTableVirtualizedBody>
+        <DataTableSkeleton :rows="5" />
+        <DataTableEmptyBody>No products found</DataTableEmptyBody>
+      </DataTableVirtualizedBody>
+    </DataTable>
+
+    <DataTablePagination :page-size-options="[50, 100, 200, 500]" />
+  </DataTableRoot>
+</template>
+```
+
+## Virtualized Components
+
+There is only one: `DataTableVirtualizedBody`. The header, and everything you nest in a `DataTableBody`, are the ones every table has. So cells, filters, row menus, rows that open and groups stay the same too.
+
+### DataTableHeader
+
+The usual table header. It stays in view while the rows scroll.
+
+```vue-html
+<DataTableHeader />
+```
+
+### DataTableVirtualizedBody
+
+The virtualized version of the table body. It renders only visible rows.
+
+Browsers cap how tall a scroll area can be (about 33 million pixels in Chrome, 18 million in Firefox). When your rows add up to more than 15 million pixels (about 400,000 rows at 37px), the body scrolls scaled: the scroll area stays 15 million pixels tall and every row is still reachable. Wheel, keys and touch move the rows pixel for pixel; the scrollbar thumb still shows where you are.
+
+```vue-html
+<DataTableVirtualizedBody>
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+See [every prop and event](/vue/niko-table/overview/core#datatablevirtualizedbody).
+
+### DataTableEmptyBody
+
+The empty state. It shows when there are no rows and nothing is loading.
+
+```vue-html
+<DataTableEmptyBody>No products found</DataTableEmptyBody>
+```
+
+### DataTableSkeleton
+
+The skeleton loading state. It shows grey rows while the root has `is-loading`.
+
+```vue-html
+<DataTableVirtualizedBody>
+  <DataTableSkeleton :rows="5" />
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+### DataTableLoading
+
+A simple loading spinner, in one row. It shows while the root has `is-loading` too.
+
+```vue-html
+<DataTableVirtualizedBody>
+  <DataTableLoading />
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+**Note:** Use `DataTableSkeleton` for a detailed loading state that mimics the table. Use `DataTableLoading` for a simple spinner.
+
+## Required: Fixed Height
+
+Virtualization needs a fixed height on the `DataTable` component. Without it every row is in view, and all of them are drawn:
 
 ```vue-html
 <DataTable :height="600">
@@ -27,20 +209,84 @@ Put `DataTableVirtualizedBody` where `DataTableBody` was, and give the table a h
 </DataTable>
 ```
 
-- **`height`** (or `max-height`) is needed. Without it every row is in view, and all of them are drawn.
-- **Everything else stays the same:** the header, cells, filters, row menus, rows that open and the empty state.
+`:max-height`, or a class with a fixed value such as `max-h-[600px]`, works too.
+
+## Controlled State
+
+Manage table state yourself. Bind the parts you want to follow or change:
+
+```vue title="ControlledVirtualizationTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import type { GlobalFilter } from "@/components/niko-table/types"
+import { columns, type Product } from "./columns"
+
+defineProps<{ products: Product[] }>()
+
+const sorting = ref<SortingState>([{ id: "price", desc: true }])
+const columnFilters = ref<ColumnFiltersState>([])
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 50 })
+const globalFilter = ref<GlobalFilter>("")
+</script>
+
+<template>
+  <p>
+    Page {{ pagination.pageIndex + 1 }}, {{ pagination.pageSize }} rows a page
+  </p>
+
+  <DataTableRoot
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:pagination="pagination"
+    v-model:global-filter="globalFilter"
+    :data="products"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTable :height="600">
+      <DataTableHeader />
+      <DataTableVirtualizedBody>
+        <DataTableEmptyBody>No products found</DataTableEmptyBody>
+      </DataTableVirtualizedBody>
+    </DataTable>
+    <DataTablePagination :page-size-options="[50, 100, 200, 500]" />
+  </DataTableRoot>
+</template>
+```
 
 ## Row height
 
 Rows can have any height. Each one is measured once it is drawn. Say about how tall they are, so the scrollbar is right from the start:
 
-```vue
+```vue-html
 <DataTableVirtualizedBody :estimate-size="52" />
 ```
 
 When every row is exactly that tall, skip the measuring. This is the smoothest:
 
-```vue
+```vue-html
 <DataTableVirtualizedBody :estimate-size="52" fixed-row-height />
 ```
 
@@ -62,13 +308,36 @@ The example has a pagination bar with large pages. Leave `DataTablePagination` o
 
 ## Good to know
 
-- **A million rows work.** Browsers limit how tall a list can be. The body gets around that, so people can still reach the last row.
+- **A million rows work.** People can still reach the last row.
 - **Columns keep their width.** They take it from the first rows and hold it while others scroll by. Give a column a `size` to make it at least that wide.
 - **Find in page** (Ctrl+F) sees only the rows on the page. Offer the search box.
-- **Below some hundred rows,** `DataTableBody` is simpler and just as fast.
 
-## Next steps
+## When to Use
 
+**✅ Use Virtualization Table when:**
+
+- You have 1000+ rows
+- Performance is critical
+- Users need smooth scrolling
+- The dataset is too large for regular pagination
+
+**❌ Don't use Virtualization Table when:**
+
+- You have some hundred rows or fewer: `DataTableBody` is simpler and just as fast (use [Basic Table](/vue/examples/basic-table))
+- People need the browser's own Find in page to see every row
+- The rows are not loaded yet: use [Infinite Scroll with Virtualization](/vue/examples/infinite-scroll-virtualized-table)
+
+## Performance Tips
+
+1. **Set a fixed height.** Always give `DataTable` a fixed height.
+2. **Use `fixed-row-height` when you can.** Rows of one height need no measuring.
+3. **Keep the rows in a `shallowRef`.** Columns need nothing: they are made once, in the script.
+4. **Use larger page sizes.** Page sizes of 50 to 500 work better with virtualization.
+
+## Next Steps
+
+- [Basic Table](/vue/examples/basic-table): for smaller datasets
+- [Advanced Table](/vue/examples/advanced-table): combine with other features
+- [Infinite Scroll with Virtualization](/vue/examples/infinite-scroll-virtualized-table): load more rows near the end
 - [Every prop and event of the body](/vue/niko-table/overview/core#long-tables)
-- [Load more rows near the end](/vue/examples/infinite-scroll-virtualized-table)
 - [Scroll to a row from your code](/vue/niko-table/overview/composables#usedatatablescroll)

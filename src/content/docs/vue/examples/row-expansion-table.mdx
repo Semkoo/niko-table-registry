@@ -6,84 +6,401 @@ description: "Rows that open to show more in a shadcn-vue data table: a detail p
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Open a row to show more about it, right under the row. The Vue version is **experimental**.
+Lets each row open an inline detail area behind a chevron toggle. It can hold anything: a sub-table, charts, key-value details. Use it when users jump often between row detail and the list. It is lighter than a side panel or modal, because nothing leaves the page. The Vue version is **experimental**.
 
 <VuePreview demo="row-expansion" />
 
+## Introduction
+
+The Row Expansion Table lets users expand a row to see more details inline. It shows extra information without leaving the page or opening a modal.
+
+This is not a [Tree Table](/vue/examples/tree-table) (nested `get-sub-rows`) or [Grouping](/vue/examples/grouping-table) (rows that share a value). Expansion here opens an **inline detail panel** for one flat row.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## What an open row shows
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Draw it in the `#expanded` slot of `DataTableRoot`. The slot turns row expansion on:
+## Prerequisites
+
+We are going to build a table of orders with expandable items. Here's what our data looks like:
+
+```ts
+type OrderItem = {
+  id: string
+  productName: string
+  category: string
+  price: number
+  quantity: number
+}
+
+type Order = {
+  id: string
+  orderNumber: string
+  customer: string
+  email: string
+  total: number
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled"
+  date: string
+  items: OrderItem[]
+}
+```
+
+## Basic Table with Row Expansion
+
+Start with a table that has expandable rows.
+
+### Column Definitions
+
+First, define the columns, including one for the button. It has only an `id`.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type OrderItem = {
+  id: string
+  productName: string
+  category: string
+  price: number
+  quantity: number
+}
+
+export type Order = {
+  id: string
+  orderNumber: string
+  customer: string
+  email: string
+  total: number
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled"
+  date: string
+  items: OrderItem[]
+}
+
+export const columns: DataTableColumns<Order> = [
+  { id: "expand", size: 50, enableSorting: false, enableHiding: false },
+  { accessorKey: "orderNumber", meta: { label: "Order #" } },
+  { accessorKey: "customer" },
+  { accessorKey: "total", meta: { variant: "number" } },
+  { accessorKey: "status" },
+]
+```
+
+What an open row shows is a component of its own:
+
+```vue title="OrderDetails.vue"
+<script setup lang="ts">
+import type { Order } from "./columns"
+
+defineProps<{ order: Order }>()
+</script>
+
+<template>
+  <div class="space-y-2 bg-muted/30 p-6">
+    <h3 class="font-semibold">Order Items</h3>
+    <div
+      v-for="item in order.items"
+      :key="item.id"
+      class="flex justify-between"
+    >
+      <span>{{ item.productName }}</span>
+      <span class="font-mono">${{ item.price.toFixed(2) }}</span>
+    </div>
+  </div>
+</template>
+```
+
+### `<DataTable />` component
+
+Next, create the table. The `#expand-cell` slot draws the button, and `#expanded` what opens under the row.
+
+```vue title="RowExpansionTable.vue"
+<script setup lang="ts">
+import { ChevronDown, ChevronRight } from "@lucide/vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { columns, type Order } from "./columns"
+import OrderDetails from "./OrderDetails.vue"
+
+defineProps<{ orders: Order[] }>()
+</script>
+
+<template>
+  <DataTableRoot
+    :data="orders"
+    :columns="columns"
+    :get-row-can-expand="row => row.original.items.length > 0"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #expand-header><span class="sr-only">Details</span></template>
+    <template #expand-cell="{ row }">
+      <Button
+        v-if="row.getCanExpand()"
+        variant="ghost"
+        size="icon-sm"
+        :aria-expanded="row.getIsExpanded()"
+        :aria-label="`Details of ${row.original.orderNumber}`"
+        @click="row.toggleExpanded()"
+      >
+        <ChevronDown v-if="row.getIsExpanded()" />
+        <ChevronRight v-else />
+      </Button>
+    </template>
+    <template #total-cell="{ row }">
+      <span class="font-mono">${{ row.original.total.toFixed(2) }}</span>
+    </template>
+    <template #expanded="{ row }">
+      <OrderDetails :order="row.original" />
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search orders..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No orders found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## How Row Expansion Works
+
+Row expansion works like this:
+
+1. Fill the `#expanded` slot of `DataTableRoot`. It turns row expansion on, so you need no config flag.
+2. Add a column for the button, such as `{ id: "expand", size: 50 }`.
+3. Call `row.toggleExpanded()` in the button.
+
+### Expanded Content
+
+The expanded content comes from the `#expanded` slot. It gets the `row`, and your data is `row.original`:
 
 ```vue-html
 <DataTableRoot :data="orders" :columns="columns">
   <template #expanded="{ row }">
-    <ul class="space-y-2 bg-muted/30 p-6">
-      <li v-for="item in row.original.items" :key="item.id">
-        {{ item.productName }}
-      </li>
-    </ul>
+    <OrderDetails :order="row.original" />
   </template>
   <!-- … -->
 </DataTableRoot>
 ```
 
-## The button
+It fills one cell as wide as the table.
 
-Add a column for it, `{ id: "expand", size: 50 }`, and draw the button in its slots:
+### Conditional Expansion
 
-```vue
-<template #expand-header><span class="sr-only">Details</span></template>
-<template #expand-cell="{ row }">
-  <Button
-    v-if="row.getCanExpand()"
-    variant="ghost"
-    size="icon-sm"
-    :aria-expanded="row.getIsExpanded()"
-    :aria-label="`Details of ${row.original.orderNumber}`"
-    @click="row.toggleExpanded()"
-  >
-    <ChevronDown v-if="row.getIsExpanded()" />
-    <ChevronRight v-else />
-  </Button>
-</template>
-```
+Every row can open. To choose which ones, give the root a function:
 
-## Only some rows
-
-Every row can open. To choose, give the root a function:
-
-```vue
+```vue-html
 <DataTableRoot
-  :data="data"
+  :data="orders"
   :columns="columns"
   :get-row-can-expand="row => row.original.items.length > 0"
 >
 ```
 
-## Open rows from outside
+In the button's cell, `v-if="row.getCanExpand()"` leaves the button out of the other rows.
+
+## Controlled Expansion State
 
 `v-model:expanded` holds the open rows by id. Set it to `true` to open all of them:
 
-```vue
+```vue title="ControlledExpansionTable.vue"
 <script setup lang="ts">
+import { ref } from "vue"
+import type { ExpandedState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { columns, type Order } from "./columns"
+import OrderDetails from "./OrderDetails.vue"
+
+defineProps<{ orders: Order[] }>()
+
+// The order with the id "42" starts open.
 const expanded = ref<ExpandedState>({ "42": true })
 </script>
 
 <template>
+  <Button @click="expanded = true">Open all</Button>
   <Button @click="expanded = {}">Close all</Button>
-  <DataTableRoot v-model:expanded="expanded" :data="data" :columns="columns">
-    …
+
+  <DataTableRoot v-model:expanded="expanded" :data="orders" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+    <template #expand-header><span class="sr-only">Details</span></template>
+    <template #expand-cell="{ row }">
+      <Button
+        size="sm"
+        variant="ghost"
+        :aria-expanded="row.getIsExpanded()"
+        :aria-label="`Details of ${row.original.orderNumber}`"
+        @click="row.toggleExpanded()"
+      >
+        {{ row.getIsExpanded() ? "Close" : "Open" }}
+      </Button>
+    </template>
+    <template #expanded="{ row }">
+      <OrderDetails :order="row.original" />
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No orders found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
   </DataTableRoot>
 </template>
 ```
 
-## Next steps
+To close every row when the data changes, set `:config="{ autoResetExpanded: true }"`.
 
-- [Rows inside rows](/vue/examples/tree-table)
-- [Rows in groups](/vue/examples/grouping-table)
+## Exporting Data
+
+You can export table data to CSV. For row expansion tables, keep these in mind:
+
+- **Expanded content is not exported.** The CSV has only the main row data.
+- **The expand column is left out by itself.** It has no value of its own, only a button.
+- **Export respects filters.** It exports every matching row on every page, not just the current page.
+
+### Using DataTableExportButton
+
+The easiest way to add export. Install it, and put it in the toolbar:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-export-button" />
+
+```vue-html
+<DataTableToolbarSection>
+  <DataTableSearchFilter placeholder="Search orders..." />
+  <DataTableExportButton filename="orders" />
+  <DataTableViewMenu />
+</DataTableToolbarSection>
+```
+
+To leave out a column with data, name it: `:exclude-columns="['email']"`.
+
+### Using exportTableToCSV Directly
+
+For more control, call the `exportTableToCSV` function directly, in a component of your own:
+
+```vue title="ExportButton.vue"
+<script setup lang="ts">
+import { Download } from "@lucide/vue"
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Button } from "@/components/ui/button"
+
+const { table } = useDataTable()
+
+function handleExport() {
+  exportTableToCSV(table, { filename: "orders", useHeaderLabels: true })
+}
+</script>
+
+<template>
+  <Button size="sm" variant="outline" @click="handleExport">
+    <Download class="mr-2 h-4 w-4" />
+    Export CSV
+  </Button>
+</template>
+```
+
+Nest `<ExportButton />` anywhere in `DataTableRoot`, such as in the toolbar. With `useHeaderLabels`, the file has each column's `meta.label` in place of its id.
+
+### Exporting Only Selected Rows
+
+If row selection is on, you can export only the selected rows:
+
+```vue title="ExportSelectedButton.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { Download } from "@lucide/vue"
+import { exportTableToCSV } from "@/components/niko-table/lib/export-csv"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Button } from "@/components/ui/button"
+
+const { table } = useDataTable()
+
+const selectedCount = computed(
+  () => table.getFilteredSelectedRowModel().rows.length,
+)
+
+function handleExport() {
+  exportTableToCSV(table, { filename: "selected-orders", onlySelected: true })
+}
+</script>
+
+<template>
+  <Button
+    v-if="selectedCount > 0"
+    size="sm"
+    variant="outline"
+    @click="handleExport"
+  >
+    <Download class="mr-2 h-4 w-4" />
+    Export Selected ({{ selectedCount }})
+  </Button>
+</template>
+```
+
+`DataTableExportButton` does the same with `only-selected`. See [Row Selection](/vue/examples/row-selection-table) for the checkboxes.
+
+### Important Notes
+
+1. **Expanded content is not included.** The CSV has only the main row data. Expanded content (like order items) is not exported. To export nested data, flatten it into extra columns or write a custom export function.
+2. **Hidden columns are not in the file.** It has the visible columns with data, in the order on screen.
+3. **Export respects current filters.** It follows active filters and sorting. It exports every matching row on every page, not just the current page.
+
+## When to Use
+
+**✅ Use Row Expansion Table when:**
+
+- You need to show extra details for some rows
+- You want to keep users in context (no navigation)
+- The expanded content is directly tied to the row
+- You prefer inline expansion over sidebars
+
+**❌ Consider other options when:**
+
+- The data is parent and child rows: use [Tree Table](/vue/examples/tree-table)
+- You want to put flat rows that share a value together: use [Grouping Table](/vue/examples/grouping-table)
+- The expanded content is very large or always visible: use [Aside Table](/vue/examples/aside-table)
+
+## Next Steps
+
+- [Aside Table](/vue/examples/aside-table): show details in a sidebar
+- [Tree Table](/vue/examples/tree-table): nested data with `get-sub-rows`
+- [Grouping Table](/vue/examples/grouping-table): put rows that share a value in groups

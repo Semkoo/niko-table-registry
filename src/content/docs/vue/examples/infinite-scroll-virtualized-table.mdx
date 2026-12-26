@@ -6,70 +6,379 @@ description: "Load pages of rows while people scroll a shadcn-vue data table tha
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-More rows load as you near the end, and only the ones in view are on the page. The Vue version is **experimental**.
+Renders only the on-screen rows (with `@tanstack/vue-virtual`) and fetches the next page as the user nears the end. Use it for any paginated API that can grow past a few hundred rows. It stays fast however many pages load. The Vue version is **experimental**.
 
 <VuePreview demo="infinite-scroll-virtualized-table" />
 
+## Introduction
+
+The Infinite Scroll Virtualized Table combines two separate performance tricks:
+
+- **Virtualization**: only the rows in view are in the page, however many are loaded. You need it for thousands of rows.
+- **Infinite loading**: rows load while people scroll, so you never load the whole list at once.
+
+You get both with two pieces:
+
+- **`DataTableVirtualizedBody`**: the body that draws only the rows in view. Its `@near-end` says that the last rows are near.
+- **`DataTableLoadingMore`**: the "loading more" row, the same one as in a plain body.
+
+The example loads 5,000 products from a mock server with a delay, 100 at a time, so you can see both work together.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Load more near the end
+## Prerequisites
 
-```vue-html
-<DataTable :height="600">
-  <DataTableHeader />
-  <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
-    <DataTableSkeleton :rows="15" />
-    <DataTableLoadingMore :is-fetching="isFetching" />
-  </DataTableVirtualizedBody>
-</DataTable>
+We are going to build a virtualized table that loads a long list of products page by page. Here's what our data looks like:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
 ```
 
-- **`@near-end`** goes by rows, not pixels. It comes when the last rows are near, also when the first page is too short to scroll.
-- **`prefetch-threshold`** is how many rows before the last one it comes. Set it higher for a slow server.
-- **`height`** is needed. Without it every row is in view.
+## Implementation
 
-## One request at a time
+### Deterministic mock data generator
 
-A filter can bring the end near while a page is on its way. Ignore that one:
+As in the [Infinite Scroll Table](/vue/examples/infinite-scroll-table), every value comes from the index: no `Math.random()`, no `Date.now()`. Nuxt then draws the same rows on the server and in the browser.
+
+```ts title="products.ts"
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+const CATEGORIES = [
+  "Electronics",
+  "Clothing",
+  "Food",
+  "Books",
+  "Sports",
+  "Home",
+  "Toys",
+  "Beauty",
+]
+
+function generateMockProducts(count: number): Product[] {
+  return Array.from({ length: count }, (_, i) => {
+    const stock = (i * 37) % 150
+    return {
+      id: `product-${i + 1}`,
+      name: `Product ${i + 1}`,
+      category: CATEGORIES[i % CATEGORIES.length] ?? "",
+      price: ((i * 13) % 490) + 10,
+      stock,
+      status:
+        stock === 0 ? "out-of-stock" : stock < 20 ? "low-stock" : "in-stock",
+    }
+  })
+}
+
+// More than in the plain example: 5,000 products in 50 pages.
+const ALL_PRODUCTS = generateMockProducts(5000)
+const PAGE_SIZE = 100
+
+/** The products from `offset` on, as a paginated API gives them. */
+export function fetchNextPage(offset: number): Promise<Product[]> {
+  return new Promise(resolve =>
+    setTimeout(
+      () => resolve(ALL_PRODUCTS.slice(offset, offset + PAGE_SIZE)),
+      800,
+    ),
+  )
+}
+```
+
+With a real API, ask your server in place of the mock. `$fetch` comes with Nuxt:
+
+```ts
+export const fetchNextPage = (offset: number) =>
+  $fetch<Product[]>("/api/products", { query: { offset } })
+```
+
+In a Vite app, use `fetch`:
+
+```ts
+export async function fetchNextPage(offset: number): Promise<Product[]> {
+  const response = await fetch(`/api/products?offset=${offset}`)
+  if (!response.ok) throw new Error(`Products: ${response.status}`)
+  return response.json()
+}
+```
+
+### Pagination state + `loadMore` handler
+
+The same as in the plain example: `products`, `isLoading`, `isFetching` and `hasMore`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
 
 ```ts
 const products = shallowRef<Product[]>([])
+const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
 
 async function loadMore() {
+  // One request at a time, and none after the last page.
   if (isFetching.value || !hasMore.value) return
   isFetching.value = true
   try {
-    const page = await $fetch<Product[]>("/api/products", {
-      query: { offset: products.value.length },
-    })
+    const page = await fetchNextPage(products.value.length)
     products.value = [...products.value, ...page]
     hasMore.value = page.length > 0
+    isLoading.value = false
   } finally {
     isFetching.value = false
   }
 }
+
+// The first page.
 onMounted(loadMore)
 ```
 
-`$fetch` comes with Nuxt. In a Vite app, use `fetch`. `shallowRef` keeps Vue from following every field of thousands of rows.
+`shallowRef` keeps Vue from following every field of thousands of rows.
 
-## Which infinite scroll?
+### `<DataTableVirtualizedBody />` with `@near-end` + `<DataTableLoadingMore />`
 
-- **This one** for thousands of rows. It stays fast however many are loaded.
-- **[The plain one](/vue/examples/infinite-scroll-table)** for some hundred. It needs one package less.
+The virtualized body has a better trigger than `@scrolled-bottom`: **`@near-end`**. It goes by rows, not by pixels, and comes when the last row in view is within `prefetch-threshold` rows of the end. Set it higher for a slow server.
 
-## Good to know
+How it compares to `@scrolled-bottom`:
 
-- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
+| Scenario                                 | `@scrolled-bottom`                           | `@near-end`                     |
+| ---------------------------------------- | -------------------------------------------- | ------------------------------- |
+| People scroll slowly to the end          | comes near the last pixels                   | comes some rows earlier         |
+| The first page is shorter than the box   | never comes: nothing scrolls                 | comes at once                   |
+| A filter leaves only a few rows          | may not come: nothing scrolls                | comes at once                   |
+| New rows came, and the end is still near | not until people leave the end and come back | comes again at once             |
+| Rows open, close or change height        | the distance changes with them               | counts rows, so nothing changes |
+
+```vue title="InfiniteScrollVirtualizedTable.vue"
+<script setup lang="ts">
+import { onMounted, ref, shallowRef } from "vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableLoadingMore from "@/components/niko-table/core/DataTableLoadingMore.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { fetchNextPage, type Product } from "./products"
+
+const products = shallowRef<Product[]>([])
+const isLoading = ref(true)
+const isFetching = ref(false)
+const hasMore = ref(true)
+
+async function loadMore() {
+  // One request at a time, and none after the last page.
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
+  try {
+    const page = await fetchNextPage(products.value.length)
+    products.value = [...products.value, ...page]
+    hasMore.value = page.length > 0
+    isLoading.value = false
+  } finally {
+    isFetching.value = false
+  }
+}
+
+// The first page.
+onMounted(loadMore)
+
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "category", header: "Category" },
+  { accessorKey: "price", header: "Price" },
+  { accessorKey: "stock", header: "Stock" },
+  { accessorKey: "status", header: "Status" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <span class="font-medium">{{ row.original.name }}</span>
+    </template>
+    <template #price-cell="{ row }">
+      ${{ row.original.price.toFixed(2) }}
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTable :height="600">
+      <DataTableHeader />
+      <DataTableVirtualizedBody
+        :estimate-size="42"
+        :prefetch-threshold="15"
+        @near-end="loadMore"
+      >
+        <DataTableSkeleton :rows="15" />
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>
+            No matches
+          </DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+        <DataTableLoadingMore :is-fetching="isFetching && !isLoading">
+          Loading more products...
+        </DataTableLoadingMore>
+      </DataTableVirtualizedBody>
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+- **`estimate-size`** is about how tall a row is, in pixels. Each row is measured once it is drawn, so it need not be exact.
+- **Leave out the pagination bar.** Without `DataTablePagination` the table shows all rows it has, so there is no page size to set. With it, the table shows one page of what is loaded.
 - **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/niko-table/overview/core#leave-the-work-to-your-server).
+- **The header, the skeleton and the empty rows** are the same pieces as in a plain table. Only the body is another one.
 
-## Next steps
+## Required: Fixed Height
 
+A virtualized table **always** needs a height on `DataTable`. It has to know how much fits in the box to know which rows to draw. Without a height every row is in view.
+
+```vue-html
+<DataTable :height="600">
+  <!-- … -->
+</DataTable>
+```
+
+## How `DataTableLoadingMore` works with the virtualizer
+
+`DataTableLoadingMore` is a **plain row at the end of the `<tbody>`**. The virtualizer does not count it. This matters because:
+
+1. **It does not move other rows.** The height of the whole list comes from the rows of your data alone.
+2. **It comes after the last loaded row**, at the end of the list.
+3. **It shows itself while `is-fetching` is true.** Leave it in the body all the time.
+
+## `@near-end` vs `@scrolled-bottom`
+
+Both work on `DataTableVirtualizedBody`. For infinite scroll, use `@near-end`:
+
+- **`@near-end`**: goes by rows. It comes when the last row in view is within `prefetch-threshold` rows of the end, 10 unless you set it.
+  - It comes for a first page that does not fill the box, and for a filter that leaves few rows.
+  - It comes once for each number of rows. When a request fails, it comes again after people scroll away from the end and back.
+- **`@scrolled-bottom`**: goes by pixels. It comes when people scroll to within `scroll-threshold` pixels of the end, 50 unless you set it.
+  - Fine for other uses, such as counting who reads to the end.
+  - It never comes when there is nothing to scroll.
+
+## Pattern: wiring TanStack Query's `useInfiniteQuery`
+
+With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framework/vue/overview) can hold the pages for you. Its `useInfiniteQuery` for Vue gives refs:
+
+```vue title="InfiniteQueryTable.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useInfiniteQuery } from "@tanstack/vue-query"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableLoadingMore from "@/components/niko-table/core/DataTableLoadingMore.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import type { Product } from "./products"
+
+type ProductPage = { rows: Product[]; nextCursor?: string }
+
+async function fetchPage(cursor: string): Promise<ProductPage> {
+  const response = await fetch(`/api/products?cursor=${cursor}`)
+  if (!response.ok) throw new Error(`Products: ${response.status}`)
+  return response.json()
+}
+
+const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+  useInfiniteQuery({
+    queryKey: ["products"],
+    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    initialPageParam: "",
+    getNextPageParam: (page: ProductPage) => page.nextCursor,
+  })
+const products = computed(
+  () => data.value?.pages.flatMap(page => page.rows) ?? [],
+)
+
+function loadMore() {
+  if (hasNextPage.value && !isFetchingNextPage.value) void fetchNextPage()
+}
+
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "category", header: "Category" },
+  { accessorKey: "price", header: "Price" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
+    <DataTable :height="600">
+      <DataTableHeader />
+      <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
+        <DataTableSkeleton :rows="15" />
+        <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+        <DataTableLoadingMore :is-fetching="isFetchingNextPage">
+          Loading more products...
+        </DataTableLoadingMore>
+      </DataTableVirtualizedBody>
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+There is no state of your own left: `is-fetching` comes from the query, and `@near-end` asks for the next page.
+
+## When to Use
+
+**✅ Use Infinite Scroll Virtualized Table when:**
+
+- Your API can give thousands of rows in one visit
+- Having every loaded row in the page would make it slow
+- People should scroll smoothly through a list that grows
+- You already use the virtualized body elsewhere
+
+**❌ Don't use it when:**
+
+- There are only some hundred rows: the plain [Infinite Scroll Table](/vue/examples/infinite-scroll-table) is simpler, and needs one package less
+- People sort, search or filter all rows. The table only sees the loaded ones, so [leave it to your server](/vue/niko-table/overview/core#leave-the-work-to-your-server)
+- People drag rows into another order: rows that still load have no place in it yet
+
+Rows of different heights are fine. They are measured once they are drawn.
+
+## Next Steps
+
+- [Infinite Scroll Table](/vue/examples/infinite-scroll-table): every loaded row in the page, for shorter lists
+- [Virtualization Table](/vue/examples/virtualization-table): 100,000 rows, all loaded
+- [Server-Side Table](/vue/examples/server-side-table): pages, with the server sorting and filtering
 - [Every prop and event of the body](/vue/niko-table/overview/core#long-tables)
-- [100,000 rows, all loaded](/vue/examples/virtualization-table)

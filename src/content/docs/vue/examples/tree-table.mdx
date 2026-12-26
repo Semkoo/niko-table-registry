@@ -6,21 +6,210 @@ description: "Show rows inside rows in a shadcn-vue data table: folders, project
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Rows inside rows, such as projects with tasks. Picking a project picks all that is in it. The Vue version is **experimental**.
+Shows nested rows with collapsible parents and optional cascading selection. Checking a parent selects all its children, and a partly selected parent shows as indeterminate. Use it for parent and child data. TanStack Table works out which rows show, so your column definitions need no recursive code. The Vue version is **experimental**.
 
 <VuePreview demo="tree-table" />
 
+## Introduction
+
+The Tree Table shows hierarchical data with parent and child rows. Users expand rows to see nested data, and selection can cascade to children.
+
+## Tree vs Grouping
+
+Both expand and collapse, but they are different features. Use **one per table**:
+
+|                       | Tree                           | [Grouping Table](/vue/examples/grouping-table)      |
+| --------------------- | ------------------------------ | --------------------------------------------------- |
+| Source                | Nested data via `get-sub-rows` | Flat data, and rows that share a value              |
+| Who defines structure | Your data model                | User / `grouping` state                             |
+| Aggregations          | Not the main model             | `aggregationFn` and an `#[id]-aggregated` slot      |
+| Typical UI            | Indent + chevron per level     | **Group by** in the column menu + `· n rows` counts |
+
+[Row Expansion](/vue/examples/row-expansion-table) is a third pattern: one flat row opens an inline detail panel. It has no nested rows and no groups.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-selection-bar @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card checkbox collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Make a tree
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Tell the root where a row keeps its own rows:
+## Prerequisites
 
-```vue
+We are going to build a table of projects with sub-projects. Here's what our data looks like:
+
+```ts
+type Project = {
+  id: string
+  name: string
+  status: "active" | "completed" | "on-hold"
+  budget: number
+  subRows?: Project[]
+}
+
+const projects: Project[] = [
+  {
+    id: "1",
+    name: "Website Redesign",
+    status: "active",
+    budget: 50000,
+    subRows: [
+      {
+        id: "1-1",
+        name: "UI/UX Design",
+        status: "completed",
+        budget: 15000,
+      },
+      {
+        id: "1-2",
+        name: "Frontend Development",
+        status: "active",
+        budget: 25000,
+      },
+    ],
+  },
+  // ...
+]
+```
+
+## Basic Tree Table
+
+Start with a tree table.
+
+### Column Definitions
+
+First, define the columns. They are the same as for a flat table: the first cell draws the tree, in a slot.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Project = {
+  id: string
+  name: string
+  status: "active" | "completed" | "on-hold"
+  budget: number
+  subRows?: Project[]
+}
+
+export const columns: DataTableColumns<Project> = [
+  { accessorKey: "name", meta: { label: "Project Name" } },
+  { accessorKey: "status" },
+  { accessorKey: "budget", meta: { variant: "number" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the tree table with `get-sub-rows`.
+
+```vue title="TreeTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+} from "@lucide/vue"
+import type { ExpandedState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { columns, type Project } from "./columns"
+
+defineProps<{ projects: Project[] }>()
+
+const expanded = ref<ExpandedState>({})
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:expanded="expanded"
+    :data="projects"
+    :columns="columns"
+    :get-sub-rows="project => project.subRows"
+    :config="{ enableExpanding: true }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <div
+        class="flex items-center gap-2"
+        :style="{ paddingLeft: `${row.depth * 24}px` }"
+      >
+        <Button
+          v-if="row.getCanExpand()"
+          variant="ghost"
+          size="icon-xs"
+          :aria-expanded="row.getIsExpanded()"
+          :aria-label="`Open ${row.original.name}`"
+          @click="row.toggleExpanded()"
+        >
+          <ChevronDown v-if="row.getIsExpanded()" />
+          <ChevronRight v-else />
+        </Button>
+        <!-- As wide as the button, so the names line up. -->
+        <span v-else class="w-6" />
+        <span class="font-medium">{{ row.original.name }}</span>
+      </div>
+    </template>
+    <template #budget-cell="{ row }">
+      <span class="font-mono">
+        ${{ row.original.budget.toLocaleString("en-US") }}
+      </span>
+    </template>
+
+    <DataTableToolbarSection class="justify-between">
+      <DataTableSearchFilter placeholder="Search projects..." />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" @click="expanded = true">
+          <ChevronsUpDown class="mr-2 h-4 w-4" />
+          Expand All
+        </Button>
+        <Button variant="outline" size="sm" @click="expanded = {}">
+          <ChevronsDownUp class="mr-2 h-4 w-4" />
+          Collapse All
+        </Button>
+        <DataTableViewMenu />
+      </div>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No projects found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## Tree Structure
+
+### getSubRows
+
+Tell the root where a row keeps its own rows, and turn expanding on:
+
+```vue-html
 <DataTableRoot
   :data="projects"
   :columns="columns"
@@ -29,52 +218,183 @@ Tell the root where a row keeps its own rows:
 >
 ```
 
-In the cell, `row.depth` is how deep the row is (0 at the top):
+- **Rows with rows inside can open.** You need no `get-row-can-expand` for that.
+- **A row's id** is the `id` of your data. If yours is called something else, set `get-row-id`.
 
-```vue
+### Row Depth
+
+In a cell, `row.depth` is how deep the row is: 0 at the top, 1 for its children, 2 for theirs, and so on:
+
+```vue-html
 <template #name-cell="{ row }">
-  <div
-    class="flex items-center gap-2"
-    :style="{ paddingLeft: `${row.depth * 24}px` }"
-  >
-    <Button
-      v-if="row.getCanExpand()"
-      variant="ghost"
-      size="icon-xs"
-      :aria-expanded="row.getIsExpanded()"
-      :aria-label="`Open ${row.original.name}`"
-      @click="row.toggleExpanded()"
-    >
-      <ChevronDown v-if="row.getIsExpanded()" />
-      <ChevronRight v-else />
-    </Button>
+  <div :style="{ paddingLeft: `${row.depth * 24}px` }">
     {{ row.original.name }}
   </div>
 </template>
 ```
 
-The example also draws lines from a row to the rows in it: two thin `<span>`s for each level, in the same cell.
+The example at the top of this page also draws lines from a row to the rows in it: two thin `<span>`s for each level, in the same cell.
 
-## Open or close all
+## Expand/Collapse All
 
-```vue
+Hold `expanded` yourself, in a ref bound with `v-model:expanded` on the root. `true` opens every row at every level, and `{}` closes them:
+
+```vue-html
 <Button @click="expanded = true">Expand All</Button>
 <Button @click="expanded = {}">Collapse All</Button>
 ```
 
-`expanded` is a ref, bound with `v-model:expanded`.
+To open only some rows, name them by id: `expanded.value = { "1": true, "1-1": true }`.
 
-## Select a whole branch
+## Controlled State
 
-The example keeps a project selected while all that is in it is. It works this out in `select`, and writes the ids to `v-model:row-selection`. Copy that part if you need it. For a plain checkbox, `row.toggleSelected()` also picks the rows inside.
+Manage all table state yourself. Bind the parts you want to follow or change:
+
+```vue title="ControlledTreeTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type {
+  ColumnFiltersState,
+  ExpandedState,
+  SortingState,
+} from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { GlobalFilter } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
+import { columns, type Project } from "./columns"
+
+defineProps<{ projects: Project[] }>()
+
+const expanded = ref<ExpandedState>({})
+const sorting = ref<SortingState>([{ id: "name", desc: false }])
+const columnFilters = ref<ColumnFiltersState>([])
+const globalFilter = ref<GlobalFilter>("")
+
+function reset() {
+  expanded.value = {}
+  sorting.value = []
+  columnFilters.value = []
+  globalFilter.value = ""
+}
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:expanded="expanded"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:global-filter="globalFilter"
+    :data="projects"
+    :columns="columns"
+    :get-sub-rows="project => project.subRows"
+    :config="{ enableExpanding: true }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <div :style="{ paddingLeft: `${row.depth * 24}px` }">
+        <Button
+          v-if="row.getCanExpand()"
+          variant="ghost"
+          size="sm"
+          :aria-expanded="row.getIsExpanded()"
+          @click="row.toggleExpanded()"
+        >
+          {{ row.original.name }}
+        </Button>
+        <template v-else>{{ row.original.name }}</template>
+      </div>
+    </template>
+
+    <DataTableSearchFilter placeholder="Search projects..." />
+    <Button @click="expanded = true">Expand All</Button>
+    <Button @click="reset">Reset</Button>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No projects found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## Tree Selection
+
+For a plain checkbox, `row.toggleSelected()` also picks the rows inside. See [Row Selection](/vue/examples/row-selection-table) for the checkbox.
+
+For a project that is selected exactly when all that is in it is, you need selection logic of your own. The live demo at the top of this page has it. This is the part to copy:
+
+```ts
+const projects = ref<Project[]>([])
+const rowSelection = ref<RowSelectionState>({})
+
+const childrenOf = (project: Project) => project.subRows ?? []
+const allOf = (project: Project): Project[] => [
+  project,
+  ...childrenOf(project).flatMap(allOf),
+]
+const allProjects = computed(() => projects.value.flatMap(allOf))
+
+function checkedState(list: Project[]): boolean | "indeterminate" {
+  const count = list.filter(({ id }) => rowSelection.value[id]).length
+  if (count === list.length) return true
+  return count > 0 && "indeterminate"
+}
+
+function select(list: Project[], isSelected: boolean) {
+  const ids = new Set(Object.keys(rowSelection.value))
+  for (const { id } of list) {
+    if (isSelected) ids.add(id)
+    else ids.delete(id)
+  }
+  // A project is selected when everything directly under it is. Children come
+  // after their parent, so go backwards.
+  for (const project of [...allProjects.value].reverse()) {
+    const children = childrenOf(project)
+    if (!children.length) continue
+    if (children.every(({ id }) => ids.has(id))) ids.add(project.id)
+    else ids.delete(project.id)
+  }
+  rowSelection.value = Object.fromEntries([...ids].map(id => [id, true]))
+}
+```
+
+Bind `rowSelection` with `v-model:row-selection`. The checkbox in the cell:
+
+```vue-html
+<Checkbox
+  :model-value="checkedState(allOf(row.original))"
+  :aria-label="`Select ${row.original.name}`"
+  @update:model-value="select(allOf(row.original), $event === true)"
+/>
+```
+
+Set `:config="{ enableExpanding: true, enableRowSelection: true }"`, since the table has no column with the id `select`.
 
 ## Delete a branch
 
-"Delete Selected" takes the picked rows out at every level:
+"Delete Selected" in the demo takes the picked rows out at every level:
 
 ```ts
-const remaining = (projects: Project[]): Project[] =>
-  projects
+const remaining = (list: Project[]): Project[] =>
+  list
     .filter(({ id }) => !rowSelection.value[id])
     .map(project => ({
       ...project,
@@ -82,21 +402,45 @@ const remaining = (projects: Project[]): Project[] =>
     }))
 
 function deleteSelected() {
-  data.value = remaining(data.value)
+  projects.value = remaining(projects.value)
   rowSelection.value = {}
 }
 ```
 
 ## Search in a tree
 
-A plain search hides a project that does not match, with everything in it. The example's `:global-filter-fn` keeps a project while something in it matches, and opens it.
+A plain search hides a project that does not match, with everything in it. The demo's `:global-filter-fn` keeps a project while something in it matches:
 
-## Tree or groups?
+```ts
+const matches = ({ name, status, budget }: Project, text: string) =>
+  [name, status, String(budget)].some(value =>
+    value.toLowerCase().includes(text),
+  )
+const searchTree: DataTableFilterFn<Project> = (row, _columnId, value) =>
+  allOf(row.original).some(project =>
+    matches(project, String(value).toLowerCase()),
+  )
+```
 
-- **Tree:** your data already has rows inside rows.
-- **[Groups](/vue/examples/grouping-table):** your data is flat, and rows share a value, such as a region.
+Pass it as `:global-filter-fn="searchTree"`. The demo also opens those projects, so the match can be seen: a `watch` on the search sets `expanded`. Copy that from the demo's code.
 
-## Next steps
+## When to Use
 
-- [Rows in groups](/vue/examples/grouping-table)
-- [Row selection](/vue/examples/row-selection-table)
+**✅ Use Tree Table when:**
+
+- You have hierarchical data (parent and child relationships)
+- You need to show nested structures
+- Users need to expand and collapse sections
+- The data has several levels of nesting
+
+**❌ Don't use Tree Table when:**
+
+- The data is flat and rows share a value, such as a region: use [Grouping Table](/vue/examples/grouping-table)
+- You need per-row detail panels: use [Row Expansion](/vue/examples/row-expansion-table)
+- You prefer sidebars for details: use [Aside Table](/vue/examples/aside-table)
+
+## Next Steps
+
+- [Grouping Table](/vue/examples/grouping-table): put rows that share a value in groups
+- [Row Expansion Table](/vue/examples/row-expansion-table): inline detail panels
+- [Advanced Table](/vue/examples/advanced-table): combine with other features
