@@ -11,9 +11,9 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-What you can set, for one table, for one column, or for every table in your app.
+What you can set, for [one table](#table-config), for [one column](#column-settings), or for every table in your app.
 
-<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/config`} external>Source Code ↗</DocsLink>
 </div>
 
@@ -79,11 +79,19 @@ export const features = tableFeatures({
 }) as DataTableFeatures
 ```
 
-Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.
+[What each group is for](/svelte/niko-table/overview/lib#features). Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.
 
-## Comparisons and sort words
+## Data Table Configuration
 
-`config/data-table.ts` holds the words of the filter and sort menus for every table. The file is yours: change them there, for example to translate them.
+`config/data-table.ts` holds the words and icons of the filter and sort menus, for every table. The file is yours: change them there, for example to translate them.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/config/data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### Comparisons and sort words
+
+What people see, for each kind of column:
 
 | `meta.variant`      | Comparisons in a filter rule                                                                       | Sort words                 |
 | ------------------- | -------------------------------------------------------------------------------------------------- | -------------------------- |
@@ -94,13 +102,95 @@ Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you
 | `select`            | Is, Is not, Is empty, Is not empty                                                                 | Asc, Desc                  |
 | `multiSelect`       | Has any of, Has none of, Is empty, Is not empty                                                    | Asc, Desc                  |
 
-- **`dataTableConfig`** has the comparisons, as `textOperators`, `numericOperators` and so on.
-- **`SORT_ICONS`** and **`SORT_LABELS`** have an icon and a word for each direction.
+### Filter Operators Configuration
 
-## How features turn on
+The comparisons are in `dataTableConfig`, each with a `label` and a `value`: `textOperators`, `numericOperators`, `dateOperators`, `booleanOperators`, `selectOperators` and `multiSelectOperators`. A new rule starts with the first one of its list.
 
-`DataTableRoot` looks at the pieces you nest in it, and turns on what they need. So a table with `DataTablePagination` has pages, also in the server's HTML.
+```ts title="src/lib/components/niko-table/config/data-table.ts" no-check
+textOperators: [
+  { label: "Enthält", value: FILTER_OPERATORS.ILIKE },
+  { label: "Enthält nicht", value: FILTER_OPERATORS.NOT_ILIKE },
+  // …
+],
+```
+
+[What each `value` means](/svelte/niko-table/overview/lib#filter_operators).
+
+### Sort Icons Configuration
+
+`SORT_ICONS` has three icons for each kind of column, `asc`, `desc` and `unsorted`, from `@lucide/svelte`:
+
+- **Text and select:** `ArrowDownAZ` and `ArrowDownZA`.
+- **Number and range:** `ArrowDown01` and `ArrowDown10`.
+- **Date:** `CalendarArrowUp` and `CalendarArrowDown`.
+- **Boolean:** `X` for false first, `Check` for true first.
+
+`unsorted` is `ArrowUpDown` for all of them.
+
+### Sort Labels
+
+`SORT_LABELS` has the words `asc` and `desc` for each kind of column, as in the table above.
+
+## Feature Detection
+
+A piece turns on what it needs by itself. So a table with `DataTablePagination` has pages, also in the server's HTML. You need `config` only for controls of your own.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/config/feature-detection.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### How features turn on
 
 - **A piece says what it needs** with `useTableFeature({ enablePagination: true })`. A piece of your own [can do the same](/svelte/niko-table/overview/functions#usetablefeature).
+- **A column can too.** `enableColumnFilter: true` on a column turns filtering on.
 - **Your `config` wins.** Set `enableSorting: false`, and no piece turns it on.
 - **A piece in a cell, or after one that uses `await`,** is not seen on the server. Say what it needs in `config`. See [On the server](/svelte#on-the-server).
+
+## Registered Components
+
+What each piece turns on. A piece and its `Table*` twin turn on the same.
+
+### Pagination Components
+
+`DataTablePagination` turns on `enablePagination`.
+
+### Filtering Components
+
+These turn on `enableFilters`:
+
+- `DataTableSearchFilter`
+- `DataTableFacetedFilter`, `DataTableSliderFilter` and `DataTableDateFilter`
+- `DataTableFilterMenu` and `DataTableInlineFilter`
+- `DataTableFilterPrompt`
+- `DataTableClearFilter`
+
+### Column-Level Filter Components
+
+These turn on `enableFilters` too:
+
+- `DataTableColumnFacetedFilterMenu` and `DataTableColumnFacetedFilterOptions`
+- `DataTableColumnSliderFilterMenu` and `DataTableColumnSliderFilterOptions`
+- `DataTableColumnDateFilterMenu` and `DataTableColumnDateFilterOptions`
+
+### Sorting Components
+
+These turn on `enableSorting`. People can then sort by several columns, unless you set `enableMultiSort: false`:
+
+- `DataTableSortMenu`
+- `DataTableColumnHeader`
+- `DataTableColumnSortMenu` and `DataTableColumnSortOptions`
+
+### Grouping Components
+
+These turn on `enableGrouping` and `enableExpanding`:
+
+- `DataTableGroupedRows`
+- `DataTableColumnGroupMenu` and `DataTableColumnGroupOptions`
+
+### Column Resize Components
+
+`DataTableColumnResize` turns on `enableColumnResizing`.
+
+### Selection Components
+
+`DataTableSelectionBar` turns on `enableRowSelection`. A column with the id `select` does too.

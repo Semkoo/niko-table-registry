@@ -93,7 +93,7 @@ Keep this button. A right-click menu alone cannot be reached with a keyboard on 
 ## Rows without a menu
 
 ```svelte
-<DataTableRowContextMenuSlot enabledFor={(player: Player) => !player.isLocked}>
+<DataTableRowContextMenuSlot enabledFor={(player: Player) => player.status === "Active"}>
 ```
 
 The other rows get the browser's own menu.

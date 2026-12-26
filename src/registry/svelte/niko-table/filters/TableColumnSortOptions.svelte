@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData, TValue">
   /** Sort choices for a column's menu. Shift adds the column to the sort. */
+  import type { ClassValue } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import Check from "@lucide/svelte/icons/check"
   import {
@@ -24,11 +25,13 @@
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
 
   let {
+    class: className,
     column,
     table,
     variant,
     withSeparator = true,
   }: {
+    class?: ClassValue
     column: DataTableColumn<TData, TValue>
     /** Shows the place in the sort when sorting by several columns. */
     table?: DataTableInstance<TData>
@@ -75,7 +78,7 @@
 />
 
 {#if withSeparator}<DropdownMenuSeparator />{/if}
-<DropdownMenuGroup>
+<DropdownMenuGroup class={className}>
   <TableColumnOptionsLabel>
     <span>Column Sort</span>
     {#if place > 0}

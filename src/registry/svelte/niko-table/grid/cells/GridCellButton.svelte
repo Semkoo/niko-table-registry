@@ -9,6 +9,7 @@
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {
+    class: className,
     align,
     children,
     ...props
@@ -30,6 +31,7 @@
     }),
     "block leading-9 select-none",
     align === "right" && "text-right",
+    className,
   )}
 >
   {@render children?.()}

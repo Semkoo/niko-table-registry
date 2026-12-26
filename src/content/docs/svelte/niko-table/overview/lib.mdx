@@ -11,11 +11,542 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-The plain functions in `lib/`. Most tables never import one. They are here for pieces of your own.
+The plain functions and constants in `lib/`. Most tables never import one. They are here for pieces of your own. The ones that go in a component's script are in [Functions](/svelte/niko-table/overview/functions).
 
-<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/lib`} external>Source Code ↗</DocsLink>
 </div>
+
+## Constants
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/constants.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### JOIN_OPERATORS
+
+How filter rules are joined: `AND` (`"and"`), `OR` (`"or"`) and `MIXED` (`"mixed"`, both, with "and" first).
+
+### FILTER_OPERATORS
+
+How a rule compares, named as in SQL. Your server gets these in a rule's `operator`:
+
+| Name        | Value       | Meaning                                                |
+| ----------- | ----------- | ------------------------------------------------------ |
+| `ILIKE`     | `ilike`     | Contains the text                                      |
+| `NOT_ILIKE` | `not.ilike` | Does not contain it                                    |
+| `EQ`        | `eq`        | Is                                                     |
+| `NEQ`       | `neq`       | Is not                                                 |
+| `IN`        | `in`        | One of a list                                          |
+| `NOT_IN`    | `not.in`    | None of a list                                         |
+| `EMPTY`     | `empty`     | Has no value                                           |
+| `NOT_EMPTY` | `not.empty` | Has one                                                |
+| `LT`        | `lt`        | Less than                                              |
+| `LTE`       | `lte`       | Less than, or equal                                    |
+| `GT`        | `gt`        | Greater than                                           |
+| `GTE`       | `gte`       | Greater than, or equal                                 |
+| `BETWEEN`   | `between`   | From one value to another                              |
+| `RELATIVE`  | `relative`  | For your server only: the table itself does not run it |
+
+### FILTER_VARIANTS
+
+The kinds of column, for `meta.variant`: `TEXT` (`"text"`), `NUMBER` (`"number"`), `RANGE` (`"range"`), `DATE` (`"date"`), `DATE_RANGE` (`"dateRange"`), `SELECT` (`"select"`), `MULTI_SELECT` (`"multiSelect"`) and `BOOLEAN` (`"boolean"`). [What each one changes](/svelte/niko-table/overview/config#comparisons-and-sort-words).
+
+### DEFAULT_VALUES
+
+`PAGE_SIZE` (10), `PAGE_INDEX` (0) and `JOIN_OPERATOR` (`"and"`), for pieces of your own. To start a table elsewhere, set its [`config`](/svelte/niko-table/overview/config#table-config) and not these.
+
+### UI_CONSTANTS
+
+Numbers for pieces of your own. Niko Table's own pieces do not read them:
+
+- **`MAX_FILTER_DISPLAY_HEIGHT`** (300) is a height for a list of filters, in pixels.
+- **`FILTER_ID_MAX_LENGTH`** (100) is a longest id for a filter rule.
+- **`DEBOUNCE_DELAY`** (300) is a delay in milliseconds. `DataTableSearchFilter` waits 0 unless you set `debounceMs`.
+
+### KEYBOARD_SHORTCUTS
+
+The keys of the filter menus: `FILTER_TOGGLE` (`"f"`) and `FILTER_REMOVE` (`"f"`, with Shift). Change them here for every menu. The other names in it (`ESCAPE`, `ENTER`, `BACKSPACE`, `DELETE`) are for pieces of your own.
+
+## Data Table Utilities
+
+What the filter menus are made of. In `lib/data-table.ts`:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### getFilterOperators
+
+The comparisons a kind of column offers:
+
+```ts
+import { getFilterOperators } from "#lib/components/niko-table/lib/data-table.js"
+
+getFilterOperators("text")
+// [{ label: "Contains", value: "ilike" }, …]
+```
+
+### getDefaultFilterOperator
+
+The comparison a new rule starts with: `getDefaultFilterOperator("text")` gives `"ilike"`.
+
+### getValidFilters
+
+Leaves out rules that have no value yet. "Is empty" and "is not empty" need none, so they stay. `isValidFilter(filter)` checks one rule.
+
+```ts
+import { getValidFilters } from "#lib/components/niko-table/lib/data-table.js"
+
+const complete = getValidFilters(filters)
+```
+
+### More filter rule helpers
+
+For the address bar, and for a menu of your own:
+
+- **`serializeFiltersForUrl(filters)`** makes rules short for the address bar, and **`normalizeFiltersFromUrl(value)`** reads them back. An address someone changed by hand cannot break the page.
+- **`createFilterId(filter, index)`** gives a rule the same id each time.
+- **`getCompatibleFilterValueForOperator(operator, value)`** keeps what fits of a value when the comparison of a rule changes.
+
+## Format Utilities
+
+Dates and labels as text. In `lib/format.ts`:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/format.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### formatDate
+
+A date as text. It takes a `Date`, a text or a timestamp, and the options of `Intl.DateTimeFormat`. Without a date, or with one that is not valid, it gives an empty text.
+
+```ts
+import { formatDate } from "#lib/components/niko-table/lib/format.js"
+
+formatDate(order.date) // "January 1, 2026"
+formatDate(order.date, { month: "short" }) // "Jan 1, 2026"
+```
+
+### formatLabel
+
+An id or a value in words:
+
+```ts
+import { formatLabel } from "#lib/components/niko-table/lib/format.js"
+
+formatLabel("first_name") // "First Name"
+formatLabel("first-name") // "First Name"
+formatLabel("firstName") // "FirstName"
+formatLabel("true") // "Yes"
+```
+
+### daysAgo
+
+For sample data only. It counts back from a fixed day, July 15, 2026, and not from today, so the server and the browser show the same dates. `daysAgo(7)` is noon on July 8, 2026.
+
+### formatQueryString
+
+Writes the state in the address bar as readable text, for a demo or a log. It takes the values, and the name of each one in the address:
+
+```ts
+import { formatQueryString } from "#lib/components/niko-table/lib/format.js"
+
+formatQueryString(
+  { search: "i", sort: [{ id: "price", desc: true }] },
+  { search: "search", sort: "sort" },
+)
+// '?sort=[{"id":"price","desc":true}]&search=i'
+```
+
+## Table Features
+
+TanStack Table is made of features, and a table has only the ones you register. Niko Table registers them in one file, `lib/data-table-features.ts`. The file is yours.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/data-table-features.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### features
+
+Every feature, for a table of your own. `DataTableRoot` passes it for you:
+
+```ts
+import { createTable } from "@tanstack/svelte-table"
+import { features } from "#lib/components/niko-table/lib/data-table-features.js"
+
+const table = createTable({
+  features,
+  columns,
+  get data() {
+    return data
+  },
+})
+```
+
+`DataTableFeatures` is its type. The `DataTable*` types already have it in them.
+
+To make your bundle smaller, take out the groups your tables never use:
+
+| Group                | Keep it for                                                              |
+| -------------------- | ------------------------------------------------------------------------ |
+| `coreFeatures`       | Every table. Headers and bodies need it.                                 |
+| `filteringFeatures`  | The search, any filter, the filter menus                                 |
+| `sortingFeatures`    | The sort menus and buttons                                               |
+| `expandingFeatures`  | Rows that open, and trees                                                |
+| `groupingFeatures`   | Groups. It has `expandingFeatures` in it.                                |
+| `paginationFeatures` | `DataTablePagination`                                                    |
+| `selectionFeatures`  | Checkboxes in rows, `DataTableSelectionBar`, `onlySelected` in an export |
+
+See [how to do it](/svelte/niko-table/overview/config#make-your-bundle-smaller).
+
+### createDataTableColumnHelper
+
+Makes columns whose value has the right type, also when it comes from a function:
+
+```ts
+import { createDataTableColumnHelper } from "#lib/components/niko-table/lib/data-table-features.js"
+
+const helper = createDataTableColumnHelper<Product>()
+
+const columns = [
+  helper.accessor("name", { header: "Name" }),
+  helper.accessor(product => product.price * product.stock, {
+    id: "value",
+    header: "Stock value",
+  }),
+  // Drawn by the root's actionsCell snippet
+  helper.display({ id: "actions" }),
+]
+```
+
+For most tables, a plain `DataTableColumns<Product>` array is shorter.
+
+### Faster rows on big tables
+
+`lib/row-models.ts` gives the same rows in the same order as TanStack Table's own code, with less work:
+
+| After                                | What it saves                                                  |
+| ------------------------------------ | -------------------------------------------------------------- |
+| An edit, a paste or an undo          | Makes only the changed rows again                              |
+| New data in a table without a filter | Skips noting filters on every row                              |
+| A sort                               | Sorts the column's different values once, then places the rows |
+| Turning a sort around, or adding one | Keeps the order it knows, and sorts only a new column          |
+
+To go back to TanStack's, register `createCoreRowModel()`, `createFilteredRowModel()` and `createSortedRowModel()` in `lib/data-table-features.ts`.
+
+**Your own sort order.** A `sortFn` made with TanStack's `constructSortFn` gets the faster sort too:
+
+```ts
+import { constructSortFn } from "@tanstack/svelte-table"
+
+const rank: Record<string, number> = { urgent: 0, high: 1, low: 2 }
+
+const columns: DataTableColumns<Task> = [
+  {
+    accessorKey: "priority",
+    // By urgency, not by letter.
+    sortFn: constructSortFn({
+      resolveDataValue: (value: string) => rank[value],
+      sort: (a: number, b: number) => a - b,
+    }),
+  },
+]
+```
+
+## Filter functions
+
+In `lib/filter-functions.ts`. The table uses them, and each works as a column's `filterFn` in a TanStack table of your own. A column can also name three of them, with no import: `"extended"`, `"numberRange"` and `"dateRange"`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/filter-functions.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### extendedFilter
+
+Knows every comparison above but `relative`. It is what a column in a `DataTableRoot` uses, unless you or its `meta.variant` say otherwise. A rule with no value yet matches every row. Dates compare by whole days, and "is between" has both ends in it.
+
+### globalFilter
+
+The search, for `globalFilterFn`. It keeps a row when any column with data has the text in it.
+
+- **It looks in hidden columns too.** Leave a column out with `enableGlobalFilter: false`. A column with `enableColumnFilter: false` is left out as well, unless you set `enableGlobalFilter: true`.
+- **Dates** are searched as their day, such as `Mon Jan 05 2026`.
+- **Spaces** before and after the text do not count.
+
+It also reads the rules that the filter menu keeps next to the search text.
+
+### numberRangeFilter
+
+Keeps values from the lowest to the highest number, both ends included. An empty cell is in no range. Columns with `meta.variant` `"number"` or `"range"` use it.
+
+### dateRangeFilter
+
+Keeps dates on one day, or from the first to the last, both included. Columns with `meta.variant` `"date"` or `"dateRange"` use it.
+
+### createFilterValue
+
+Makes a filter rule for a text column. Set its `id` and `filterId` yourself, and the `variant` for another kind of column:
+
+```ts
+import { createFilterValue } from "#lib/components/niko-table/lib/filter-functions.js"
+
+const rule = {
+  ...createFilterValue<Product>("ilike", "shoe"),
+  id: "name" as const,
+  filterId: "name-search",
+}
+```
+
+### Your own filter function
+
+Name it in `filterFns` in `lib/data-table-features.ts`:
+
+```ts title="src/lib/components/niko-table/lib/data-table-features.ts" no-check
+filterFns: {
+  extended: extendedFilter,
+  numberRange: numberRangeFilter,
+  dateRange: dateRangeFilter,
+  startsWith: (
+    row: { getValue: (columnId: string) => unknown },
+    columnId: string,
+    value: string,
+  ) =>
+    String(row.getValue(columnId))
+      .toLowerCase()
+      .startsWith(value.toLowerCase()),
+},
+```
+
+Then use it in a column: `{ accessorKey: "name", filterFn: "startsWith" }`.
+
+### processFiltersForLogic
+
+Says where rules go. TanStack joins `columnFilters` with "and" only, and holds one per column. So an "or", or two rules on one column, goes in `globalFilter`:
+
+```ts
+import { processFiltersForLogic } from "#lib/components/niko-table/lib/data-table.js"
+
+const {
+  processedFilters, // the rules, with "is A or is B" on one column as one
+  shouldUseGlobalFilter, // put them in globalFilter, not in columnFilters
+  joinOperator, // "and" or "mixed"
+} = processFiltersForLogic(filters)
+```
+
+- **"And" goes before "or",** as in SQL: `A and B or C` is `(A and B) or C`. Let your server read them the same way.
+- **To set rules in one go,** use `setTableFilters(table, rules)` from `lib/use-filter-rules.svelte.ts`. It calls this for you.
+
+### getSearchText and withSearchText
+
+The search text and the rules share `globalFilter`. When you hold it yourself, these two keep the one from removing the other. The search box and the filter menu already use them.
+
+```ts
+import {
+  getSearchText,
+  withSearchText,
+} from "#lib/components/niko-table/lib/data-table.js"
+
+// The search text, with or without rules next to it
+const text = getSearchText(globalFilter)
+
+// New rules: keep the search
+const next = withSearchText({ filters, joinOperator: "mixed" }, text)
+```
+
+## Style Utilities
+
+### getCommonPinningStyles
+
+The styles that keep a pinned column in place, and no styles for any other column. `toStyle`, in the same file, turns them into text for `style`. For a cell inside `DataTableRoot`, `layout` from [`useDataTable()`](/svelte/niko-table/overview/functions#usedatatable) already has them.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/styles.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<script lang="ts">
+  import {
+    getCommonPinningStyles,
+    toStyle,
+  } from "#lib/components/niko-table/lib/styles.js"
+</script>
+
+<!-- `true` for a header cell: it also stays at the top. -->
+<TableHead style={toStyle(getCommonPinningStyles(column, true))} />
+```
+
+## Scroll Handler Factory
+
+### createScrollHandler
+
+Makes a scroll listener that calls `onScroll`, `onScrolledTop` and `onScrolledBottom`. The last two come once each time an edge is reached. In a body of your own, for the box from `useDataTable()`:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/create-scroll-handler.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { on } from "svelte/events"
+import { createScrollHandler } from "#lib/components/niko-table/lib/create-scroll-handler.js"
+import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+
+const context = useDataTable()
+const handler = createScrollHandler({
+  onScrolledBottom: loadMore,
+  scrollThreshold: 50,
+})
+
+$effect(() => {
+  const box = context.scrollContainer
+  if (box) return on(box, "scroll", handler)
+})
+```
+
+- **Listen on the box itself,** not on something around it.
+- **For a long table,** use `onNearEnd` on [`DataTableVirtualizedBody`](/svelte/niko-table/overview/core#datatablevirtualizedbody). It follows the rows in view, so it also comes after a jump.
+- **`useBodyScroll`**, in `lib/use-body-scroll.svelte.ts`, does all of this for a table body.
+
+## Row Click Guard
+
+What tells a click on a row from a click on a button in it. In `lib/row-click.ts`:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/row-click.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### isInteractiveClickTarget
+
+Whether a click was on a button, link or field, or ended a text selection. A row click should not run then. To ignore something else too, add it here.
+
+### resolveRowFromClick
+
+The row that was clicked, or `null`. For one listener on the whole table body. Rows need `data-row-id`, which the built-in bodies set.
+
+```ts
+import { resolveRowFromClick } from "#lib/components/niko-table/lib/row-click.js"
+
+function onclick(event: MouseEvent) {
+  const row = resolveRowFromClick(event.target as HTMLElement, table)
+  if (row) openUser(row.original)
+}
+```
+
+## Additional Constants
+
+### SYSTEM_COLUMN_IDS
+
+The ids of columns with controls, not data: `SELECT` (`"select"`), `EXPAND` (`"expand"`) and `ACTIONS` (`"actions"`).
+
+### SYSTEM_COLUMN_ID_LIST
+
+The first two of those, as a list. When people pin the first column with data, these go with it.
+
+### DEFAULT_MIN_COLUMN_SIZE and DEFAULT_MAX_COLUMN_SIZE
+
+How narrow (40) and how wide (1000) a column can be dragged, in pixels, when it does not say so itself with `minSize` or `maxSize`.
+
+### ERROR_MESSAGES
+
+Texts for errors about filters, for pieces of your own: `DEPRECATED_GLOBAL_JOIN_OPERATOR`, `INVALID_FILTER_CONFIGURATION` and `MISSING_COLUMN_META`.
+
+## Faceted Options Builder
+
+### buildFacetedOptions
+
+The values of a column with their counts. For a filter of your own, [`facetedOptions`](/svelte/niko-table/overview/functions#usegeneratedoptions) is shorter: it reads the column's `meta` and the table's filters for you. Use this one to say everything yourself:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/build-faceted-options.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { buildFacetedOptions } from "#lib/components/niko-table/lib/build-faceted-options.js"
+
+const options = $derived(
+  buildFacetedOptions(
+    table,
+    table.getCoreRowModel().rows,
+    "role", // the column's id
+    table.atoms.columnFilters.get(),
+    table.atoms.globalFilter.get(),
+    {
+      limitToFilteredRows: true,
+      dynamicCounts: true,
+      showCounts: true,
+      autoOptionsFormat: true,
+    },
+  ),
+)
+// [{ label: "Admin", value: "admin", count: 12 }, …]
+```
+
+It also takes `staticOptions`, your own options, and `formatOptionLabel`, to word a value from the rows.
+
+## Row Filtering Helpers
+
+### getFilteredRowsExcludingColumn
+
+The rows that pass every filter but one column's own. That is why a column still offers its other values while it is filtered.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/filter-rows.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { getFilteredRowsExcludingColumn } from "#lib/components/niko-table/lib/filter-rows.js"
+
+const rows = getFilteredRowsExcludingColumn(
+  table,
+  table.getCoreRowModel().rows,
+  "role",
+  table.atoms.columnFilters.get(),
+  table.atoms.globalFilter.get(),
+)
+```
+
+`countRowValues(rows, columnId)`, in the same file, gives a `Map` of how many rows have each value.
+
+## Column Sizing Layout
+
+How a table with columns that can be resized fills its box. `DataTableRoot` does this for you, and `layout` from [`useDataTable()`](/svelte/niko-table/overview/functions#usedatatable) has the result. In `lib/flex-columns.ts`:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### resolveFlexColumnIds
+
+`resolveFlexColumnIds(table)` says which column fills the space left over: the one with `meta.flex`, else the first that can. A column someone resized keeps its width, and the next one fills. It is an empty `Set` with `disableFlexFill`, or when columns cannot be resized.
+
+### resolveColumnWidth
+
+How wide to draw one column: the width someone gave it, else its `size`, but never narrower than its title. `undefined` for the one that fills the rest.
+
+### useHeaderMinWidths
+
+Measures the titles, so no column starts narrower than its own. It gives a `Map` from column id to pixels. In `lib/use-header-min-widths.svelte.ts`:
+
+```ts
+import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useHeaderMinWidths } from "#lib/components/niko-table/lib/use-header-min-widths.svelte.js"
+
+const context = useDataTable()
+const minWidths = useHeaderMinWidths(
+  context.table,
+  () => context.scrollContainer,
+)
+
+const nameWidth = $derived(minWidths.current.get("name") ?? 0)
+```
+
+### useColumnAutoFit
+
+Shares the space left over between all columns that can be resized. [`DataTableColumnAutoFit`](/svelte/niko-table/overview/components#datatablecolumnautofit) calls it for you, so nest that.
+
+### useColumnSizingPersistence
+
+Column widths that this browser remembers. See [Functions](/svelte/niko-table/overview/functions#usecolumnsizingpersistence).
 
 ## exportTableToCSV
 
@@ -47,112 +578,3 @@ Each makes a model for `models`. Nothing downloads until `download()` is called.
 - **`webLlmModel()`** downloads a model to the browser. Options: `model`, `name` and `downloadSize`. It is in its own item, `data-table-filter-prompt-web-llm`, and in `lib/filter-prompt-web-llm.ts`.
 
 The first two are in `lib/filter-prompt-models.ts`, with the `FilterPromptModel` type for [a model of your own](/svelte/examples/filter-prompt-table#use-your-own-model).
-
-## Constants
-
-In `lib/constants.ts`:
-
-| Name                                                 | What it holds                                                                          |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `JOIN_OPERATORS`                                     | `and`, `or` and `mixed`: how filter rules are joined.                                  |
-| `FILTER_OPERATORS`                                   | How a rule compares, in the table below.                                               |
-| `FILTER_VARIANTS`                                    | `text`, `number`, `range`, `date`, `dateRange`, `select`, `multiSelect` and `boolean`. |
-| `DEFAULT_VALUES`                                     | The page size (10) and the first page (0).                                             |
-| `UI_CONSTANTS`                                       | The height of filter lists and the longest filter id.                                  |
-| `KEYBOARD_SHORTCUTS`                                 | The keys of the menus.                                                                 |
-| `SYSTEM_COLUMN_IDS`                                  | `select`, `expand` and `actions`: ids of columns with controls, not data.              |
-| `SYSTEM_COLUMN_ID_LIST`                              | The first two of those, as a list.                                                     |
-| `DEFAULT_MIN_COLUMN_SIZE`, `DEFAULT_MAX_COLUMN_SIZE` | How narrow (40) and how wide (1000) a column gets when it does not say so itself.      |
-| `ERROR_MESSAGES`                                     | The texts of errors.                                                                   |
-
-The comparisons, named as in SQL. Your server gets these in a rule's `operator`:
-
-| Name                 | Value                | Meaning                                                |
-| -------------------- | -------------------- | ------------------------------------------------------ |
-| `ILIKE`, `NOT_ILIKE` | `ilike`, `not.ilike` | Contains the text, or does not                         |
-| `EQ`, `NEQ`          | `eq`, `neq`          | Is, or is not                                          |
-| `IN`, `NOT_IN`       | `in`, `not.in`       | One of a list, or none of it                           |
-| `EMPTY`, `NOT_EMPTY` | `empty`, `not.empty` | Has no value, or has one                               |
-| `LT`, `LTE`          | `lt`, `lte`          | Less than, or equal to it too                          |
-| `GT`, `GTE`          | `gt`, `gte`          | Greater than, or equal to it too                       |
-| `BETWEEN`            | `between`            | From one value to another                              |
-| `RELATIVE`           | `relative`           | For your server only: the table itself does not run it |
-
-## Filter functions
-
-In `lib/filter-functions.ts`. The table uses them, and each works as a column's `filterFn` in a TanStack table of your own.
-
-- **`extendedFilter`** knows every comparison above. A rule with no value yet matches every row. Dates compare by whole days.
-- **`numberRangeFilter`** keeps values from the lowest to the highest number.
-- **`dateRangeFilter`** keeps dates on one day, or from the first to the last.
-- **`globalFilter`** is the search, for `globalFilterFn`. It looks in every column with data, hidden ones too. Leave a column out with `enableGlobalFilter: false`.
-- **`createFilterValue(operator, value)`** makes a filter rule for a text column. Set its `id` and `variant` yourself.
-
-To add one of your own, name it in `filterFns` in `lib/data-table-features.ts`:
-
-```ts
-filterFns: {
-  extended: extendedFilter,
-  numberRange: numberRangeFilter,
-  dateRange: dateRangeFilter,
-  startsWith: (row, columnId, value: string) =>
-    String(row.getValue(columnId)).toLowerCase().startsWith(value.toLowerCase()),
-},
-```
-
-Then use it in a column: `{ accessorKey: "name", filterFn: "startsWith" }`.
-
-## Filter rules
-
-In `lib/data-table.ts`:
-
-- **`getFilterOperators(variant)`** lists the comparisons for a kind of column, and **`getDefaultFilterOperator(variant)`** gives the first one a rule gets.
-- **`getValidFilters(filters)`** leaves out rules that have no value yet. `isValidFilter(filter)` checks one.
-- **`processFiltersForLogic(filters)`** says where rules go: "and" only in `columnFilters`, and an "or" or two rules on one column in `globalFilter`.
-- **`getSearchText(globalFilter)`** reads the search text, also when rules sit next to it. **`withSearchText(rules, text)`** puts both together, so new rules never remove the search.
-- **`serializeFiltersForUrl(filters)`** makes rules short for the address bar, and **`normalizeFiltersFromUrl(value)`** reads them back. An address someone changed by hand cannot break the page.
-
-## Dates and labels
-
-In `lib/format.ts`:
-
-```ts
-import { formatDate, formatLabel } from "#lib/components/niko-table/lib/format.js"
-
-formatDate(order.date) // "January 1, 2026"
-formatDate(order.date, { month: "short" }) // "Jan 1, 2026"
-formatLabel("first_name") // "First Name"
-formatLabel("true") // "Yes"
-```
-
-`daysAgo(7)` is for sample data only. It counts back from a fixed day, not from today, so the server and the browser show the same dates.
-
-`formatQueryString(params, keys)` writes the state in the address bar as readable text, for a demo or a log.
-
-## Faster rows on big tables
-
-`lib/row-models.ts` gives the same rows in the same order as TanStack Table's own code, with less work:
-
-| After                                | What it saves                                                  |
-| ------------------------------------ | -------------------------------------------------------------- |
-| An edit, a paste or an undo          | Makes only the changed rows again                              |
-| New data in a table without a filter | Skips noting filters on every row                              |
-| A sort                               | Sorts the column's different values once, then places the rows |
-| Turning a sort around, or adding one | Keeps the order it knows, and sorts only a new column          |
-
-To go back to TanStack's, register `createCoreRowModel()`, `createFilteredRowModel()` and `createSortedRowModel()` in `lib/data-table-features.ts`. To leave out features you never use, see [Make your bundle smaller](/svelte/niko-table/overview/config#make-your-bundle-smaller).
-
-## For a body or a filter of your own
-
-| Function                                               | File                           | What it does                                                                                                  |
-| ------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `getCommonPinningStyles(column, isHeader)`             | `lib/styles.ts`                | The styles that keep a pinned column in place. `toStyle`, in the same file, turns them into text for `style`. |
-| `createScrollHandler(options)`                         | `lib/create-scroll-handler.ts` | A scroll listener that calls `onScroll`, `onScrolledTop` and `onScrolledBottom`.                              |
-| `isInteractiveClickTarget(element)`                    | `lib/row-click.ts`             | Whether a click was on a button, link or field, so not on the row.                                            |
-| `resolveRowFromClick(element, table)`                  | `lib/row-click.ts`             | The row that was clicked, or `null`. Rows need `data-row-id`.                                                 |
-| `buildFacetedOptions(…)`                               | `lib/build-faceted-options.ts` | The values of a column with their counts, for a filter.                                                       |
-| `getFilteredRowsExcludingColumn(…)`                    | `lib/filter-rows.ts`           | The rows that pass every filter but one column's own.                                                         |
-| `resolveFlexColumnIds(table)`, `resolveColumnWidth(…)` | `lib/flex-columns.ts`          | Which column fills the space left over, and how wide to draw each.                                            |
-| `columnTitle(…)`                                       | `lib/column-title.ts`          | A column's title: `title`, else `meta.label`, else its id in words.                                           |
-
-In React, `useHeaderMinWidths`, `useColumnAutoFit` and `useColumnSizingPersistence` are on this page too. Here they are with the [functions](/svelte/niko-table/overview/functions).

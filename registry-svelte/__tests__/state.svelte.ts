@@ -37,3 +37,21 @@ export function watched<T>(read: () => T) {
     return seen
   }
 }
+
+/** "Save on each edit" of the persistence-grid page. */
+export function saveOnEdit(
+  changes: { readonly dirtyRowIds: ReadonlySet<string>; isDirty: boolean },
+  save: () => Promise<void>,
+) {
+  let lastSave = Promise.resolve()
+  async function saveNext() {
+    if (changes.isDirty) await save()
+  }
+  return $effect.root(() => {
+    $effect(() => {
+      if (!changes.dirtyRowIds.size) return
+      const timer = setTimeout(() => (lastSave = lastSave.then(saveNext)), 800)
+      return () => clearTimeout(timer)
+    })
+  })
+}

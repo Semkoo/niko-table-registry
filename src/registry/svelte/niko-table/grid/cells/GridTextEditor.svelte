@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The input of `GridTextCell` and `GridNumberCell`, there while one edits. */
   import { onMount, untrack } from "svelte"
-  import type { HTMLInputAttributes } from "svelte/elements"
+  import type { ClassValue, HTMLInputAttributes } from "svelte/elements"
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
   import { useDataGridContext } from "../lib/use-data-grid-context.js"
@@ -9,11 +9,13 @@
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {
+    class: className,
     resolveCell,
     placeholder,
     align,
     inputmode,
   }: {
+    class?: ClassValue
     resolveCell: ResolveCell
     placeholder?: string
     align?: "left" | "right"
@@ -139,6 +141,7 @@
       isEmpty: false,
     }),
     align === "right" && "text-right",
+    className,
   )}
   onblur={saveLater}
   onkeydown={handleKeydown}

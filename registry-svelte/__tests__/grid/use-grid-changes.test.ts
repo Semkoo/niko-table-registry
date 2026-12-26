@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { watched } from "../state.svelte"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { saveOnEdit, watched } from "../state.svelte"
 import { rawOf, valid } from "./values"
 import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
 import {
@@ -179,4 +179,52 @@ it("starts over with reset", () => {
   grid.addRows(1)
   changes.reset()
   expect(changes.isDirty).toBe(false)
+})
+
+describe("saving on each edit, as the docs do", () => {
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  /** A server that takes two seconds, and saves what `accepts` lets through. */
+  function open(accepts: (id: string) => boolean) {
+    const view = setup([row("r1", "x"), row("r2", "x")])
+    const { changes, ids } = view
+    const sent: ReturnType<typeof ids>[] = []
+    const stop = saveOnEdit(changes, async () => {
+      const set = changes.getChangeSet()
+      sent.push(ids())
+      await new Promise(done => setTimeout(done, 2000))
+      const all = [...set.created, ...set.updated].map(r => r.id)
+      changes.reconcile({
+        succeededIds: all.filter(accepts),
+        failedIds: all.filter(id => !accepts(id)),
+        sent: set,
+      })
+    })
+    return { ...view, sent, stop }
+  }
+
+  it("creates a row once when someone edits another during the save", async () => {
+    const { grid, changes, sent, stop } = open(() => true)
+    const [added] = grid.addRows(1)
+    grid.setCell(added!.id, "a", valid("new"))
+    await vi.advanceTimersByTimeAsync(1000)
+    grid.setCell("r1", "a", valid("y"))
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(sent).toEqual([
+      { created: [added!.id], updated: [], deleted: [] },
+      { created: [], updated: ["r1"], deleted: [] },
+    ])
+    expect(changes.isDirty).toBe(false)
+    stop()
+  })
+
+  it("does not try a refused row again for ever", async () => {
+    const { grid, sent, stop } = open(id => id !== "r2")
+    grid.setCell("r1", "a", valid("y"))
+    grid.setCell("r2", "a", valid("y"))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(sent.map(({ updated }) => updated)).toEqual([["r1", "r2"], ["r2"]])
+    stop()
+  })
 })

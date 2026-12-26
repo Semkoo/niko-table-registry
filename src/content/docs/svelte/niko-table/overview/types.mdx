@@ -11,10 +11,10 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-You need only the first one for most tables.
+`types.ts` holds the types. For most tables you need only [`DataTableColumns`](#datatablecolumns).
 
-<div class="not-content mb-6 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/types.ts`} external>Source Code ↗</DocsLink>
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/types.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ## Types
@@ -35,9 +35,91 @@ All in `#lib/components/niko-table/types.js`:
 | `GlobalFilter`                                         | The search text, or an object with filter rules.                      |
 | `FilterVariant`, `FilterOperator`, `JoinOperator`      | The words filter rules are made of.                                   |
 
-A column whose value is not a plain field is easier to type with the helper:
+## Core Types
+
+### Option
+
+One value to pick in a filter:
 
 ```ts
+interface Option {
+  label: string
+  value: string
+  count?: number
+  icon?: Component
+}
+```
+
+### FilterVariant
+
+The kind of a column, for `meta.variant`: `"text"`, `"number"`, `"range"`, `"date"`, `"dateRange"`, `"select"`, `"multiSelect"` or `"boolean"`.
+
+### FilterOperator
+
+How a rule compares: `"ilike"`, `"not.ilike"`, `"eq"`, `"neq"`, `"in"`, `"not.in"`, `"empty"`, `"not.empty"`, `"lt"`, `"lte"`, `"gt"`, `"gte"`, `"between"` or `"relative"`. [What each one means](/svelte/niko-table/overview/lib#filter_operators).
+
+### JoinOperator
+
+How rules are joined: `"and"`, `"or"` or `"mixed"`.
+
+## Extended Types
+
+### ExtendedColumnFilter
+
+One rule of the filter menu:
+
+```ts
+interface ExtendedColumnFilter<TData> {
+  id: Extract<keyof TData, string> // the column
+  value: string | string[]
+  variant: FilterVariant
+  operator: FilterOperator
+  filterId: string // the rule's own id
+  joinOperator?: JoinOperator // to the rule before it
+}
+```
+
+### ExtendedColumnSort
+
+One sort whose `id` can only be a field of your rows: `{ id, desc }`.
+
+### GlobalFilter
+
+What `bind:globalFilter` holds: the search text. With an "or" in the filter menu it is an object, `{ filters, joinOperator, search? }`. [`getSearchText` and `withSearchText`](/svelte/niko-table/overview/lib#getsearchtext-and-withsearchtext) read and set the text in both.
+
+```ts
+type GlobalFilter = string | Record<string, unknown>
+```
+
+## Column Definition Types
+
+### DataTableColumnDef
+
+One column. It has everything that TanStack's `ColumnDef` has. Its second type is the column's value:
+
+```ts
+const price: DataTableColumnDef<Product, number> = {
+  accessorKey: "price",
+  header: "Price",
+}
+```
+
+### DataTableColumns
+
+Your list of columns, for the root. Use this one the most:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "price", header: "Price", meta: { variant: "number" } },
+]
+```
+
+A column whose value is not a plain field is easier to type with [a helper](/svelte/niko-table/overview/lib#createdatatablecolumnhelper), which fits in this list too:
+
+```ts
+import { createDataTableColumnHelper } from "#lib/components/niko-table/lib/data-table-features.js"
+
 const helper = createDataTableColumnHelper<User>()
 const columns = [
   helper.accessor(user => `${user.first} ${user.last}`, {
@@ -47,6 +129,129 @@ const columns = [
 ]
 ```
 
-It is in `lib/data-table-features.ts`.
+### DataTableHeaderContext, DataTableCellContext and DataTableFilterFn
 
-For props of a wrapper of your own, `types.js` has `TablePaginationProps`, `TableSearchFilterProps`, `TableClearFilterProps`, `TableViewMenuProps`, `FacetedFilterProps`, `SliderFilterProps`, `DateFilterProps`, `RuleEditorProps` and `TriggerSnippet`, the type of a `trigger` snippet.
+What a column's `header` and `cell` functions get, and the type of a filter function:
+
+```ts
+const priceText = (context: DataTableCellContext<Product, number>) =>
+  context.getValue().toFixed(2)
+
+const startsWith: DataTableFilterFn<Product> = (row, columnId, value) =>
+  String(row.getValue(columnId)).startsWith(String(value))
+```
+
+Snippets need no types: `row` has yours already.
+
+### DataTableInitialState
+
+The root's `initialState`: any part of the table's state.
+
+```ts
+const initialState: DataTableInitialState = {
+  sorting: [{ id: "price", desc: true }],
+}
+```
+
+### ColumnMeta
+
+The settings in a column's `meta`. TypeScript knows them in every column. [What each one does](/svelte/niko-table/overview/config#column-settings).
+
+### TableMeta
+
+Settings for the whole table, in the root's `options`. `disableFlexFill` is for a wide table that should scroll sideways:
+
+```svelte
+<DataTableRoot {data} {columns} options={{ meta: { disableFlexFill: true } }}>
+```
+
+It also has room for `joinOperator` and `hasIndividualJoinOperators`, for pieces of your own.
+
+## Row Types
+
+### DataTableRow
+
+TanStack's row, with every feature. Your data is `row.original`.
+
+### DataTableInstance
+
+TanStack's table, with every feature. It is what `useDataTable()` gives you as `table`, and what a `Table*` piece takes.
+
+### DataTableColumn, DataTableHeader and DataTableCell
+
+One column, one header and one cell. For a header piece of your own that takes its column as a prop:
+
+```svelte
+<script lang="ts" generics="TData extends RowData">
+  import type { RowData } from "@tanstack/svelte-table"
+  import type { DataTableColumn } from "#lib/components/niko-table/types.js"
+
+  let { column }: { column: DataTableColumn<TData> } = $props()
+</script>
+
+{column.id}
+```
+
+## Query State Types
+
+### QueryKeys
+
+Names for the table's state in an address, for code of your own: `page`, `perPage`, `sort`, `filters` and `joinOperator`, each a text you may leave out.
+
+## Type Helpers
+
+### ValueOf
+
+The values of a constant object, as a type:
+
+```ts
+import type { FILTER_OPERATORS } from "#lib/components/niko-table/lib/constants.js"
+import type { ValueOf } from "#lib/components/niko-table/types.js"
+
+type Operator = ValueOf<typeof FILTER_OPERATORS> // "ilike" | "not.ilike" | …
+```
+
+### JoinOperatorValues
+
+The type of the constant `JOIN_OPERATORS`.
+
+### FilterOperatorValues
+
+The type of the constant `FILTER_OPERATORS`.
+
+### FilterVariantValues
+
+The type of the constant `FILTER_VARIANTS`.
+
+## TanStack Table Module Augmentation
+
+`types.ts` adds [`ColumnMeta`](#columnmeta) and [`TableMeta`](#tablemeta) to TanStack Table's own types. To have a setting of your own, add it there:
+
+```ts title="src/lib/components/niko-table/types.ts" no-check
+interface ColumnMeta<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValue,
+> {
+  // …
+  isMoney?: boolean
+}
+```
+
+Then `meta: { isMoney: true }` works in every column, and `column.columnDef.meta?.isMoney` reads it.
+
+## Props of the pieces
+
+The props that a `DataTable*` control and its `Table*` twin share, for a wrapper of your own:
+
+| Type                     | Whose props                           |
+| ------------------------ | ------------------------------------- |
+| `TableSearchFilterProps` | The search box                        |
+| `TablePaginationProps`   | The pagination bar                    |
+| `TableClearFilterProps`  | The reset button                      |
+| `TableViewMenuProps`     | The two view menus                    |
+| `FacetedFilterProps`     | The faceted filters                   |
+| `SliderFilterProps`      | The slider filters                    |
+| `DateFilterProps`        | The date filters                      |
+| `RuleEditorProps`        | The filter menu and the inline filter |
+| `TriggerSnippet`         | A `trigger` snippet                   |

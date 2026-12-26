@@ -4,15 +4,18 @@
    * change it: there is no editor to open.
    */
   import { untrack } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
   import { cn } from "#lib/utils.js"
   import { useGridCell } from "../lib/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {
+    class: className,
     truthy = ["true", "1", "yes"],
     label,
   }: {
+    class?: ClassValue
     /** The texts that count as ticked, in any case. */
     truthy?: readonly string[]
     /** The name of the column, for screen readers. */
@@ -50,6 +53,7 @@
       isEmpty: false,
     }),
     "justify-center",
+    className,
   )}
 >
   <!-- A double-click is two changes: the cell would add a third. -->

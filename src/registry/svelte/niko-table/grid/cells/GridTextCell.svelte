@@ -7,18 +7,20 @@
    *   <GridTextCell {resolveCell} placeholder="Name" />
    * </DataGridCell>
    */
-  import type { HTMLInputAttributes } from "svelte/elements"
+  import type { ClassValue, HTMLInputAttributes } from "svelte/elements"
   import { useGridCell, type ResolveCell } from "../lib/use-grid-cell.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridTextEditor from "./GridTextEditor.svelte"
 
   let {
+    class: className,
     resolveCell,
     placeholder,
     align,
     inputmode,
     format,
   }: {
+    class?: ClassValue
     /** Turns the typed text into a cell. */
     resolveCell: ResolveCell
     placeholder?: string
@@ -38,7 +40,15 @@
 </script>
 
 {#if grid.isEditing}
-  <GridTextEditor {resolveCell} {placeholder} {align} {inputmode} />
+  <GridTextEditor
+    class={className}
+    {resolveCell}
+    {placeholder}
+    {align}
+    {inputmode}
+  />
 {:else}
-  <GridCellDisplay {align}>{text || placeholder}</GridCellDisplay>
+  <GridCellDisplay class={className} {align}>
+    {text || placeholder}
+  </GridCellDisplay>
 {/if}

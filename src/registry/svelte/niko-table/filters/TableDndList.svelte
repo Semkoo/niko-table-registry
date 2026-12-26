@@ -24,8 +24,14 @@
   import { isSortable } from "@dnd-kit/svelte/sortable"
   import { onDestroy, untrack, type Snippet } from "svelte"
   import type { HTMLAttributes } from "svelte/elements"
-  import { dndListPlugins, showPlace } from "../lib/dnd-list.js"
+  import { dndListPlugins } from "../lib/dnd-list.js"
   import { moveItem } from "../lib/drag.js"
+  import {
+    cancelDrag,
+    letGo,
+    lookAgain,
+    sensorsWithKeys,
+  } from "../lib/drag-sensors.js"
 
   let {
     items = $bindable(),
@@ -47,13 +53,19 @@
       : moveItem(items, dragged.from, dragged.to),
   )
 
+  const sensors = sensorsWithKeys({
+    steps: { up: -1, down: 1 },
+    onStep(_, by) {
+      const to = (dragged?.to ?? 0) + by
+      if (dragged && to in items) dragged = { ...dragged, to }
+    },
+    getMargins: () => "0px",
+  })
+
   // Made here and not by the provider, which gives the plugins their options
   // when it is too late for what they read out.
-  const manager = new DragDropManager({ plugins: dndListPlugins })
-  onDestroy(() => {
-    manager.destroy()
-    releasePage()
-  })
+  const manager = new DragDropManager({ plugins: dndListPlugins, sensors })
+  onDestroy(() => manager.destroy())
 
   /** The ids of the rows as drawn, with the dragged one back where it was. */
   function idsNow({ from, to } = { from: 0, to: 0 }) {
@@ -80,39 +92,6 @@
     })
   })
 
-  // By key, dnd-kit scrolls the page to the row and then measures it. In a
-  // popover it gets the place wrong: the page jumps, and the row lands in the
-  // wrong place. The browser knows better, so it does the scrolling.
-  function holdPage() {
-    Object.defineProperty(document.documentElement, "scrollTop", {
-      configurable: true,
-      get: () => window.scrollY,
-      set() {
-        const place = ref?.querySelector("[data-dnd-placeholder]")
-        if (place) showPlace(place)
-      },
-    })
-  }
-  function releasePage() {
-    if (typeof document === "undefined") return
-    Reflect.deleteProperty(document.documentElement, "scrollTop")
-  }
-  function onkeydowncapture({ target }: KeyboardEvent) {
-    const { registry, dragOperation } = manager
-    if (!dragOperation.status.idle) return
-    if (![...registry.draggables].some(row => row.handle === target)) return
-    holdPage()
-    // After the handle had the key.
-    setTimeout(() => dragOperation.status.idle && releasePage())
-  }
-
-  /** Escape puts the row back, and must not close a popover around the list. */
-  function cancel(event: KeyboardEvent) {
-    if (event.key !== "Escape" || manager.dragOperation.status.idle) return
-    event.stopPropagation()
-    void manager.actions.stop({ event, canceled: true })
-  }
-
   function onDragStart({ operation: { source } }: DragStartEvent) {
     if (isSortable(source))
       dragged = { ids: idsNow(), from: source.index, to: source.index }
@@ -124,17 +103,21 @@
   function onDragEnd({ canceled }: DragEndEvent) {
     if (!canceled && shown !== items) items = shown
     dragged = undefined
-    releasePage()
   }
 </script>
 
 <!-- On the document: the browser takes the focus off a row that moves. -->
-<svelte:document onkeydowncapture={cancel} />
+<svelte:document
+  onkeydowncapture={event => cancelDrag(event, manager)}
+  onpointerupcapture={() => letGo(manager, ref)}
+  onscrollcapture={() => lookAgain(manager, ref)}
+/>
 
-<div {...props} bind:this={ref} role="list" {onkeydowncapture}>
+<div {...props} bind:this={ref} role="list">
   <DragDropProvider
     {manager}
     plugins={dndListPlugins}
+    {sensors}
     {onDragStart}
     {onDragOver}
     {onDragEnd}

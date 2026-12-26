@@ -3,7 +3,7 @@ title: Manual Installation for Svelte
 description: "Install Niko Table for Svelte without the shadcn-svelte CLI: add the packages and shadcn-svelte pieces, then copy the files you need from this page."
 ---
 
-import { Aside } from "@astrojs/starlight/components"
+import { Aside, Steps } from "@astrojs/starlight/components"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import ManualInstallationCode from "@/components/markdown/manual-installation-code/manual-installation-code.astro"
 
@@ -13,18 +13,61 @@ import ManualInstallationCode from "@/components/markdown/manual-installation-co
 
 The [CLI](/svelte/getting-started/installation) does all of this for you. Copy by hand if you cannot use it, or want to read each file first.
 
-## Steps
+## Prerequisites
 
-1. **Add the packages:**
+You need:
+
+1. **A Svelte 5 project,** such as SvelteKit or Vite
+2. **shadcn-svelte** set up in it ([installation guide](https://www.shadcn-svelte.com/docs/installation))
+3. **Tailwind CSS 4**
+4. **TypeScript**
+
+## Architecture Note
+
+Niko Table has two layers:
+
+- **Components** (`DataTable*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
+- **Filters** (`Table*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
+- **Copy both.** Most files in `components/` import their twin in `filters/`.
+
+## Installation Steps
+
+<Steps>
+
+1. **Install the required dependencies**
+
+   Niko Table uses TanStack Table **v9**. This adds every package the files import, except the AI model:
 
    <CliCommandCode action="install" command="@tanstack/svelte-table@^9 @tanstack/svelte-virtual @lucide/svelte @internationalized/date esm-env @dnd-kit/abstract@^0.5 @dnd-kit/dom@^0.5 @dnd-kit/svelte@^0.5" />
 
-2. **Add the shadcn-svelte pieces** the files use:
+2. **Install the required shadcn-svelte components**
+
+   For all the files, you need:
 
    <CliCommandCode action="run" command="shadcn-svelte@latest add alert badge button calendar checkbox command context-menu dialog dropdown-menu input kbd popover progress range-calendar select separator skeleton slider table tooltip" />
 
-3. **Copy [the files](#all-files)** to `src/lib/components/niko-table/`, in the same folders.
-4. **Try it:**
+   For the core table alone, `alert`, `button`, `context-menu`, `dropdown-menu`, `skeleton`, `table` and `tooltip` are enough. To see what a file needs, look at its `#lib/components/ui/` imports.
+
+3. **Keep your own table component**
+
+   There is no custom `table` to copy. Niko Table for Svelte uses shadcn-svelte's own.
+
+4. **Copy all Niko Table components**
+
+   Copy [the files below](#all-components) to `src/lib/components/niko-table/`, in the same folders.
+
+5. **Update import paths**
+
+   The files import from three places:
+   - `#lib/components/ui/` for shadcn-svelte components
+   - a path such as `../lib/` for each other
+   - `#lib/utils.js` for `cn()`
+
+   If your project uses `$lib`, replace `#lib` with `$lib` in every file. In your own code, **import each piece from its own file**. There is no `index.ts` to import from.
+
+6. **Verify installation**
+
+   Show a small table to check that it works:
 
    ```svelte title="TestTable.svelte"
    <script lang="ts">
@@ -51,15 +94,116 @@ The [CLI](/svelte/getting-started/installation) does all of this for you. Copy b
    </DataTableRoot>
    ```
 
-The files use only your `#lib/components/ui`, your `#lib/utils.js` and each other. If your project uses `$lib`, replace `#lib` with `$lib` in every file.
+</Steps>
 
-## Copy only what you need
+### Copy only what you need
 
-- **Every table needs** the files of `data-table-core` and `data-table`. The [list of items](/svelte/getting-started/components#all-items) says what the others are for.
+- **Every table needs** the files of `data-table-core` and `data-table`. The [list of items](/svelte/getting-started/components#core) says what the others are for.
 - **Exactly which files an item has** is in [`registry.svelte.json`](https://github.com/Semkoo/niko-table-registry/blob/main/registry.svelte.json).
 - **Unsure?** Copy everything. Your build leaves out what you do not import.
 - **`lib/filter-prompt-web-llm.ts`** needs the `@mlc-ai/web-llm` package. Skip that file if you do not use it, or the type check fails.
 
-## All files
+## Project Structure
+
+After you copy every file, your project looks like this:
+
+```
+your-project/
+├── src/
+│   ├── lib/
+│   │   ├── components/
+│   │   │   ├── ui/                     # Your shadcn-svelte components, unchanged
+│   │   │   │
+│   │   │   └── niko-table/
+│   │   │       ├── core/               # The table itself
+│   │   │       │   ├── DataTableRoot.svelte      # Holds the table and its options
+│   │   │       │   ├── DataTable.svelte          # Scroll box + <table>
+│   │   │       │   ├── DataTableHeader.svelte
+│   │   │       │   ├── DataTableBody.svelte
+│   │   │       │   ├── DataTableVirtualizedBody.svelte   # For long tables
+│   │   │       │   ├── DataTableSkeleton.svelte  # (+ Loading, LoadingMore, EmptyBody)
+│   │   │       │   ├── DataTableErrorBoundary.svelte
+│   │   │       │   └── ...                       # Rows, cells and drag pieces
+│   │   │       │
+│   │   │       ├── components/         # Pieces that find the table themselves
+│   │   │       │   ├── DataTableToolbarSection.svelte
+│   │   │       │   ├── DataTableSearchFilter.svelte
+│   │   │       │   ├── DataTablePagination.svelte
+│   │   │       │   ├── DataTableColumn*.svelte   # Header pieces: title, sort, hide, pin, group, resize, filters
+│   │   │       │   ├── DataTableAside*.svelte    # A panel beside the table
+│   │   │       │   ├── DataTableEmptyState.svelte   # What an empty table says, with its title, icon and so on
+│   │   │       │   ├── DataTableRow*.svelte      # Dragging rows, and the row menu
+│   │   │       │   ├── RowMenu*.svelte           # The row menu's items
+│   │   │       │   └── ...                       # Filters, menus, export button
+│   │   │       │
+│   │   │       ├── filters/            # The same controls, with a `table` prop
+│   │   │       │   ├── TableSearchFilter.svelte
+│   │   │       │   ├── TablePagination.svelte
+│   │   │       │   ├── TableDndList.svelte       # A list people drag into order
+│   │   │       │   └── ...
+│   │   │       │
+│   │   │       ├── lib/                # Functions for your own pieces
+│   │   │       │   ├── use-data-table.svelte.ts  # useDataTable()
+│   │   │       │   ├── row-menu.svelte.ts        # useDataTableRow()
+│   │   │       │   ├── data-table-features.ts    # The TanStack Table features you use
+│   │   │       │   ├── constants.ts
+│   │   │       │   └── ...
+│   │   │       │
+│   │   │       ├── config/             # Words, icons and feature detection
+│   │   │       └── types.ts            # TypeScript types
+│   │   │
+│   │   └── utils.ts                    # cn(), already in your project
+│   │
+│   └── routes/                         # SvelteKit's pages
+│
+└── package.json
+```
+
+- **Need only some pieces?** Use the [CLI](/svelte/getting-started/installation). Each item brings the files and packages it needs.
+- **Want everything?** Copy by hand.
+
+## All Components
+
+Open and copy each file:
 
 <ManualInstallationCode framework="svelte" />
+
+## Additional Dependencies
+
+Step 1 has all of these but the AI model. If you copy only some files, this says which package goes with what:
+
+### URL State Management
+
+No package. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` from the [URL example](/svelte/examples/advanced-url-table).
+
+### Virtualization
+
+For `DataTableVirtualizedBody.svelte`, the body for long tables:
+
+<CliCommandCode action="install" command="@tanstack/svelte-virtual" />
+
+### AI Filter Prompt
+
+The model that downloads to the browser needs `@mlc-ai/web-llm`:
+
+<CliCommandCode action="install" command="@mlc-ai/web-llm" />
+
+Not using it? Skip this package, and do not copy `lib/filter-prompt-web-llm.ts` and `lib/filter-prompt-web-llm.worker.ts`. The rest of the filter prompt works without them.
+
+### Sortable Rows / Column DnD
+
+To drag rows or columns, and for the grips in the sort menu, the filter menu and `DataTableViewDndMenu`:
+
+<CliCommandCode action="install" command="@dnd-kit/abstract@^0.5 @dnd-kit/dom@^0.5 @dnd-kit/svelte@^0.5" />
+
+## Next Steps
+
+The files are in place. Try the examples:
+
+- [Simple Table](/svelte/examples/simple-table): a small table, without pages
+- [Basic Table](/svelte/examples/basic-table): add pages and sorting
+- [Search Table](/svelte/examples/search-table): add search
+- [Faceted Filter Table](/svelte/examples/faceted-filter-table): add column filters
+- [Column Resize Table](/svelte/examples/column-resize-table): drag or double-click to set column widths
+- [Advanced Table](/svelte/examples/advanced-table): filter rules and a sort menu
+- [Components](/svelte/getting-started/components): every item you can install

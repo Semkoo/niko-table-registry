@@ -11,19 +11,88 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-The list of keys that the grid shows people is in `config/grid-shortcuts.svelte.ts`. `DataGrid` handles the keys themselves, so a new line in the list does not add a key.
+Use this to show people the keys of the grid. `config/grid-shortcuts.svelte.ts` holds the list that the help dialog shows. Change the words there. The keys themselves are handled by `DataGrid`, so a new line in the list does not add a key.
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/grid/config`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/svelte/data-grid/introduction#keys">All keys ↗</DocsLink>
+  <DocsLink href="/svelte/data-grid/introduction#keyboard">All keys ↗</DocsLink>
 </div>
 
-## The list of keys
+## Types
 
-**`GRID_SHORTCUTS`** is the list of keys, and **`useIsMac()`** says in `current` which ones to show. From `config/grid-shortcuts.svelte`.
+```ts
+interface GridShortcut {
+  /** "Mod" shows as ⌘ on a Mac, and as Ctrl elsewhere. */
+  keys: string[]
+  description: string
+}
 
-[`DataGridShortcutsButton`](/svelte/data-grid/overview/components#datagridshortcutsbutton) shows the list in a dialog, and can open it with the `?` key too. `GridShortcutsList` shows it in a dialog of your own.
+interface GridShortcutGroup {
+  category: string
+  shortcuts: GridShortcut[]
+}
+```
 
-## Related
+## GRID_SHORTCUTS
 
-The words of the filters and how features turn on are part of the table: see the [Niko Table Config](/svelte/niko-table/overview/config).
+The list, in groups: Navigation, Editing, Selection, Clipboard and History.
+
+| Keys                             | What they do                                      |
+| -------------------------------- | ------------------------------------------------- |
+| Arrow keys                       | Move between cells                                |
+| Tab, Shift + Tab                 | Next or previous cell. At the end, Tab adds a row |
+| Ctrl or Cmd + arrow key          | Jump to the edge of the data                      |
+| Home, End                        | First or last column                              |
+| Page Up, Page Down               | One page up or down                               |
+| Enter                            | Edit the cell, or save it and go down             |
+| F2                               | Edit the cell                                     |
+| A letter or number               | Type over the cell                                |
+| Delete                           | Empty the selected cells                          |
+| Escape                           | Stop editing without saving                       |
+| Shift + arrow key, Shift + click | Select more cells                                 |
+| Ctrl or Cmd + A                  | Select all cells                                  |
+| Ctrl or Cmd + C, X, V            | Copy, cut and paste                               |
+| Ctrl or Cmd + Z, with Shift      | Undo, redo                                        |
+
+Copy, cut and paste need [`DataGridClipboard`](/svelte/data-grid/overview/components#datagridclipboard).
+
+In a dialog of your own, show it with `GridShortcutsList`:
+
+```svelte
+<script lang="ts">
+  import GridShortcutsList from "#lib/components/niko-table/grid/components/GridShortcutsList.svelte"
+  import { GRID_SHORTCUTS } from "#lib/components/niko-table/grid/config/grid-shortcuts.svelte.js"
+</script>
+
+<GridShortcutsList groups={GRID_SHORTCUTS} />
+```
+
+## Helpers
+
+| Export                            | What it does                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| `useIsMac()`                      | Says in `current` whether to show Mac keys. `false` until the page is in the browser |
+| `formatShortcutKey(token, isMac)` | Turns `"Mod"` into `⌘` or `Ctrl`                                                     |
+
+## Wiring shortcuts UI
+
+[`DataGridShortcutsButton`](/svelte/data-grid/overview/components#datagridshortcutsbutton) has a dialog with the list. To let `?` open it too:
+
+```svelte
+<script lang="ts">
+  let isHelpOpen = $state(false)
+</script>
+
+<DataGrid {grid} onRequestShortcuts={() => (isHelpOpen = true)}>
+  <DataGridShortcutsButton bind:open={isHelpOpen} />
+  …
+</DataGrid>
+```
+
+Without `onRequestShortcuts`, `?` is typed into the cell.
+
+## Related table config
+
+The words of filters, the sort icons and how features turn on are part of Niko Table:
+
+- [Niko Table Config](/svelte/niko-table/overview/config)

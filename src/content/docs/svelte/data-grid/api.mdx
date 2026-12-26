@@ -4,60 +4,150 @@ description: "All of Niko Grid for Svelte on one page: every function, component
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-Everything in one place. For a walkthrough, start with the [introduction](/svelte/data-grid/introduction).
+Everything in one place. For a walkthrough, start with the [Introduction](/svelte/data-grid/introduction). These pages follow the folders, and have every prop:
 
-## Functions
+| Layer      | Page                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| Components | [Overview](/svelte/data-grid/overview/components)                |
+| Core       | [Overview](/svelte/data-grid/overview/core)                      |
+| Filters    | [Overview](/svelte/data-grid/overview/filters) (from Niko Table) |
+| Functions  | [Overview](/svelte/data-grid/overview/functions)                 |
+| Library    | [Overview](/svelte/data-grid/overview/lib)                       |
+| Types      | [Overview](/svelte/data-grid/overview/types)                     |
+| Config     | [Overview](/svelte/data-grid/overview/config)                    |
 
-| Name                                                                            | What it is for                                     |
-| ------------------------------------------------------------------------------- | -------------------------------------------------- |
-| [`useDataGrid`](/svelte/data-grid/overview/functions#usedatagrid)               | The rows, the active cell, the selection and undo. |
-| [`useGridChanges`](/svelte/data-grid/overview/functions#usegridchanges)         | Which rows still have to go to your server.        |
-| [`useGridColumns`](/svelte/data-grid/overview/functions#usegridcolumns)         | Columns people can change.                         |
-| [`useGridCell`](/svelte/data-grid/overview/functions#usegridcell)               | The cell around a component of your own.           |
-| [`useDataGridContext`](/svelte/data-grid/overview/functions#usedatagridcontext) | The grid around a component of your own.           |
+## `useDataGrid`
 
-## Core
+The state of the grid: rows, active cell, selection, editor and undo. It knows nothing about your data.
 
-| Name                                                                 | What it is for                                           |
-| -------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`DataGrid`](/svelte/data-grid/overview/core#datagrid)               | Makes the table inside it editable.                      |
-| [`DataGridCell`](/svelte/data-grid/overview/core#datagridcell)       | One editable cell.                                       |
-| [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns) | Columns people can change, with `GridColumnMenuOptions`. |
+```ts
+const grid = useDataGrid<GridRow>({
+  columnIds, // the columns people can edit, in order: a list or a function
+  createEmptyRow, // (id) => a blank row
+  initialRows, // the rows to start with
+  rows, // or your own: () => rows
+  onRowsChange, // with your own: put the new rows in them
+  initialRowCount, // blank rows to start with, without the rows above (5)
+  maxRows, // the grid does not grow past this (200)
+  makeId, // the id of a row added later (crypto.randomUUID)
+})
+```
 
-## Cells
+- Blank rows at the start get fixed ids, such as `row-0`, so the server and the browser agree.
+- `addRows`, `insertRows` and `clearAll` use `makeId`.
+- Do not take the values out of it: `grid.rows`, not `const { rows } = grid`.
+- With [your own rows](/svelte/data-grid/overview/functions#your-own-rows), set them at once in `onRowsChange`, and save after. What you leave as it was is taken back.
 
-| Name                                                                                                                                                     | What it is for                               |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| [`GridTextCell`, `GridNumberCell`](/svelte/data-grid/overview/components#gridtextcell-and-gridnumbercell)                                                | Text, numbers and money.                     |
-| [`GridCheckboxCell`](/svelte/data-grid/overview/components#gridcheckboxcell)                                                                             | Yes or no.                                   |
-| [`GridSelectCell`, `GridComboboxCell`](/svelte/data-grid/overview/components#gridselectcell-and-gridcomboboxcell)                                        | One of a list, with or without a search box. |
-| [`GridDateCell`](/svelte/data-grid/overview/components#griddatecell)                                                                                     | A day, saved as `YYYY-MM-DD`.                |
-| [`GridCellDisplay`](/svelte/data-grid/overview/components#gridcelldisplay), [`GridMarchingAnts`](/svelte/data-grid/overview/components#gridmarchingants) | For a cell of your own.                      |
+| Name                                                                         | What it is                                                                               |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `rows`                                                                       | Give it to `DataTableRoot` as `data`                                                     |
+| `lastCommit`                                                                 | What the last change did. See [Persistence](#persistence-usegridchanges)                 |
+| `focusedCell`, `editingCell`, `selectionAnchor`                              | The active cell, the open one, and the corner of the selection, as `{ rowId, columnId }` |
+| `selectCell`, `deselect`, `extendSelectionTo`                                | Move, clear or stretch the selection. All close the editor                               |
+| `startEditing`, `stopEditing`                                                | Open and close the editor                                                                |
+| `setCell(rowId, columnId, cell)`                                             | Change one cell. Only its row changes                                                    |
+| `updateRows`, `addRows`, `insertRows`, `removeRow`, `removeRows`, `clearAll` | Change rows. Each is one undo step                                                       |
+| `undo`, `redo`, `canUndo`, `canRedo`                                         | Undo and redo                                                                            |
+| `editSeed`                                                                   | The key that opened the editor by typing, else `null`                                    |
+| `columnIds`, `maxRows`                                                       | Your options, as they are now                                                            |
+
+- `updateRows(fn, { history: false })` adds no undo step. Use it for [checks across cells](/svelte/examples/validation-grid) and rows from a server. Rows it adds stay when you undo: `fn` also runs on the undo history, so it must have no side effects.
+- `clearAll` puts blank rows in place of all rows, as many as the grid started with.
+- Selecting a whole row or column, and filling the selection, are on [`useDataGridContext()`](/svelte/data-grid/overview/functions#usedatagridcontext), not here.
+
+See [every option and function](/svelte/data-grid/overview/functions#usedatagrid).
+
+## `DataGrid` / `DataGridCell`
+
+- **[`DataGrid`](/svelte/data-grid/overview/core#datagrid)** goes in `DataTableRoot`, around `DataTable`.
+  - It handles the keyboard, the selection, dragging over cells, and scrolling to the active cell.
+  - Pass `onRequestShortcuts` to open the list of keys with `?`.
+- **[`DataGridCell`](/svelte/data-grid/overview/core#datagridcell)** goes in each column's snippet.
+  - It finds its place from the row's id, after sorting and filtering.
+  - It takes `row.original`, never an index.
+  - Add `required` to tell screen readers the cell needs a value.
+
+```svelte
+{#snippet nameCell({ row })}
+  <DataGridCell row={row.original} columnId="name" required>
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
+```
+
+In a component of your own, two functions give you what is around it:
+
+| Name                                                                            | What it is for                                                                        |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`useGridCell`](/svelte/data-grid/overview/functions#usegridcell)               | The cell, in an editor of your own                                                    |
+| [`useDataGridContext`](/svelte/data-grid/overview/functions#usedatagridcontext) | The grid: `selectRow`, `selectColumn`, `fillSelectionWith`, `displayIndexOf` and more |
+
+## Cell editors
+
+A cell shows light text until you edit it. Only then does its editor mount. See their [props](/svelte/data-grid/overview/components#cell-editors).
+
+| Name               | What it is for                            |
+| ------------------ | ----------------------------------------- |
+| `GridTextCell`     | Text                                      |
+| `GridNumberCell`   | Numbers and money                         |
+| `GridCheckboxCell` | Yes or no                                 |
+| `GridDateCell`     | A day, saved as `YYYY-MM-DD`              |
+| `GridSelectCell`   | One of a short list                       |
+| `GridComboboxCell` | One of a long list, with a search box     |
+| `GridCellDisplay`  | The look of a cell, for one of your own   |
+| `GridMarchingAnts` | The outline of copied cells, for the same |
 
 ## Features
 
-Put these in `DataGrid`, and leave out what you do not need.
+Put these in `DataGrid`. What you leave out is not in your bundle. See their [props](/svelte/data-grid/overview/components#feature-children).
 
-| Name                                                                                     | What it is for                                  |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [`DataGridClipboard`](/svelte/data-grid/overview/components#datagridclipboard)           | Copy, cut and paste.                            |
-| [`DataGridFillHandle`](/svelte/data-grid/overview/components#datagridfillhandle)         | Drag a corner to repeat cells.                  |
-| [`DataGridMove`](/svelte/data-grid/overview/components#datagridmove)                     | Drag the border to move cells.                  |
-| [`DataGridCrossHighlight`](/svelte/data-grid/overview/components#datagridcrosshighlight) | Marks the header and the rows of the selection. |
-| [`DataGridRowReorder`](/svelte/data-grid/overview/components#datagridrowreorder)         | Drag rows to another place.                     |
-| [`DataGridStatusBar`](/svelte/data-grid/overview/components#datagridstatusbar)           | Count, sum, average, minimum and maximum.       |
-| [`GridRowMenu`](/svelte/data-grid/overview/components#gridrowmenu)                       | The right-click menu.                           |
+| Component                | What it does                                               |
+| ------------------------ | ---------------------------------------------------------- |
+| `DataGridClipboard`      | Copy, cut and paste. Only pasting needs `resolveCell`      |
+| `DataGridFillHandle`     | Drag a corner to repeat cells. Double-click fills down     |
+| `DataGridMove`           | Drag the border to move cells. With Ctrl or Cmd, copy them |
+| `DataGridRowReorder`     | Drag rows. Not while the table is sorted                   |
+| `DataGridCrossHighlight` | Marks the header and the rows of the selection             |
+| `DataGridStatusBar`      | Count, sum, average, minimum and maximum of the selection  |
 
-The toolbar has [buttons](/svelte/data-grid/overview/components#buttons) for undo, redo, adding rows or a column, and clearing, a paste hint, and [the list of keys](/svelte/data-grid/overview/components#datagridshortcutsbutton).
+## Dynamic columns
 
-## The rest
+[`useGridColumns({ initialColumns })`](/svelte/data-grid/overview/functions#usegridcolumns), [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns) with its result as `columns`, `GridColumnMenuOptions` and `DataGridAddColumnButton`. See [Dynamic Columns](/svelte/examples/dynamic-columns-grid).
 
-- [Types](/svelte/data-grid/overview/types): a cell, a row, a position and the changes to save
-- [Library](/svelte/data-grid/overview/lib): helpers for a cell of your own
-- [Config](/svelte/data-grid/overview/config): the list of keys
-- [Filters](/svelte/data-grid/overview/filters): search, filter and sort a grid
+## Toolbar
+
+`DataGridToolbar`, `DataGridUndo`, `DataGridRedo`, `DataGridAddRows`, `DataGridClearAll` and `DataGridPasteHint`. For the list of keys: `DataGridShortcutsButton`, or `GridShortcutsList` in a dialog of your own.
+
+```svelte
+<DataGridAddRows count={5} />
+<DataGridAddRows count={1} class="w-full justify-center border-dashed" />
+```
+
+## Row menu
+
+Put `GridRowMenu` in `DataTableRowContextMenuSlot`. It has Copy, Cut, Paste, Insert rows above and below, Clear contents, and Delete rows. Copy and Cut show with `DataGridClipboard`, and Paste only when that has `resolveCell`.
+
+## Persistence: `useGridChanges`
+
+In an item of its own:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-grid-changes.json" />
+
+```ts
+const changes = useGridChanges(grid, { initialRows })
+changes.isDirty
+const sent = changes.getChangeSet() // { created, updated, deleted }
+changes.reconcile({ succeededIds, failedIds, sent }) // after your server answered
+```
+
+It reads `grid.lastCommit`, whose `seq` goes up with each real change. See [all of it](/svelte/data-grid/overview/functions#usegridchanges), and [Persistence](/svelte/examples/persistence-grid).
+
+## Core deps
+
+`data-table-grid` also installs `data-table-core`. It does not bring `DataTableRoot`, the body for long lists or column widths. Install those with it: `data-table`, `data-table-virtualized` and `data-table-column-resize`.

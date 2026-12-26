@@ -13,14 +13,16 @@
   import TableColumnFilterTrigger from "./TableColumnFilterTrigger.svelte"
   import TableColumnSliderFilterOptions from "./TableColumnSliderFilterOptions.svelte"
 
-  let props: SliderFilterProps & { column: DataTableColumn<TData, TValue> } =
-    $props()
+  let {
+    class: className,
+    ...props
+  }: SliderFilterProps & { column: DataTableColumn<TData, TValue> } = $props()
 
   useTableFeature({ enableFilters: true })
 </script>
 
 <Popover>
-  <PopoverTrigger onmousedown={focusTrigger}>
+  <PopoverTrigger class={className} onmousedown={focusTrigger}>
     {#snippet child({ props: button })}
       <TableColumnFilterTrigger {...button} column={props.column}>
         <SlidersHorizontal class="size-3.5" />

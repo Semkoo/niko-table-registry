@@ -11,7 +11,7 @@ import { Aside } from "@astrojs/starlight/components"
 
 Every change that touches the Svelte version runs these checks. You can read each one, and run it yourself.
 
-See the [latest runs on GitHub](https://github.com/Semkoo/niko-table-registry/actions/workflows/ci.yml).
+See the latest runs on GitHub: [the installs](https://github.com/Semkoo/niko-table-registry/actions/workflows/registry.yml), and [everything else](https://github.com/Semkoo/niko-table-registry/actions/workflows/ci.yml).
 
 ## What we promise and how we check it
 
@@ -25,6 +25,10 @@ See the [latest runs on GitHub](https://github.com/Semkoo/niko-table-registry/ac
 | Works in SvelteKit and Vite | [Every item is installed](https://github.com/Semkoo/niko-table-registry/blob/main/scripts/test-install-svelte.mjs) into a new app of each, type-checked, built and opened. SvelteKit must send the right rows in its first HTML.                                                                            |
 | Same logic as Vue and React | The filter, sort and format code must be [the same as Vue's](https://github.com/Semkoo/niko-table-registry/blob/main/registry-svelte/__tests__/shared-logic.test.ts), and Vue's [the same as React's](https://github.com/Semkoo/niko-table-registry/blob/main/registry-vue/__tests__/shared-logic.test.ts). |
 | Complete docs               | Every component, prop, callback and `use…` function must be [in these docs](https://github.com/Semkoo/niko-table-registry/blob/main/registry-svelte/__tests__/docs.test.ts).                                                                                                                                |
+
+## What we check by hand
+
+- **Speed.** Timing depends on the machine, so no test here checks it. We have no published numbers for Svelte yet. [Try it on your own device](/svelte/getting-started/performance#test-your-own-device).
 
 ## What we do not promise
 

@@ -3,23 +3,93 @@ title: Installation for Svelte
 description: "Install Niko Table in a SvelteKit or Vite project with the shadcn-svelte CLI: one command for the table, then one for each piece you need."
 ---
 
-import { Aside } from "@astrojs/starlight/components"
+import { Aside, Steps } from "@astrojs/starlight/components"
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+export const ITEMS = ["data-table", "data-table-virtualized", "data-table-pagination", "data-table-search-filter", "data-table-sort-menu", "data-table-view-menu", "data-table-view-dnd-menu", "data-table-clear-filter", "data-table-filter-menu", "data-table-faceted-filter", "data-table-inline-filter", "data-table-slider-filter", "data-table-date-filter", "data-table-export-button", "data-table-aside", "data-table-selection-bar", "data-table-column-sort", "data-table-column-hide", "data-table-column-pin", "data-table-column-group", "data-table-column-resize", "data-table-column-auto-fit", "data-table-column-sizing-persistence", "data-table-column-faceted-filter", "data-table-column-slider-filter", "data-table-column-date-filter", "data-table-row-dnd", "data-table-column-dnd", "data-table-virtualized-row-dnd", "data-table-virtualized-column-dnd"]
+
+export const all = `shadcn-svelte@latest add ${ITEMS.map(name => `https://niko-table.com/r-svelte/${name}.json`).join(" ")}`
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change.
 </Aside>
 
+**Using an AI assistant?** The agent skills are for React only, for now. See [what to tell your assistant](/svelte/getting-started/skills) in a Svelte project.
+
 ## Prerequisites
 
-1. **A Svelte 5 project,** such as SvelteKit or Vite, with TypeScript
-2. **shadcn-svelte** set up in it ([installation guide](https://www.shadcn-svelte.com/docs/installation)), on Tailwind CSS 4
+You need:
 
-The CLI adds `@tanstack/svelte-table` version 9 for you.
+1. **A Svelte 5 project,** such as SvelteKit or Vite
+2. **shadcn-svelte** set up in it ([installation guide](https://www.shadcn-svelte.com/docs/installation))
+3. **Tailwind CSS 4**
+4. **TypeScript**
 
-## Install the table
+The CLI adds `@tanstack/svelte-table` version 9 for you, when you install an item.
+
+**Type errors after install?** Your shadcn-svelte components may be old. Add the one that the error names again, with `-o`.
+
+## Configure the registry
+
+There is nothing to set up. The shadcn-svelte CLI takes the full address of an item: `https://niko-table.com/r-svelte/<name>.json`. The address has `r-svelte` in it. The ones in the React and Vue docs install other files.
+
+## Which `Button` do I import?
+
+Yours: `#lib/components/ui/button/index.js`. The same goes for every shadcn-svelte component.
+
+- **Niko Table's own files do the same.** Code copied from an example does too.
+- **Your theme, sizes and variants apply,** because there is no second button.
+
+**`#lib` or `$lib`?** Newer projects use `#lib`, and older ones `$lib`. These docs write `#lib`. If your project uses `$lib`, write that in the code you copy. The CLI does it by itself in the files it adds.
+
+## Update to the latest version
+
+The files are your own copy, so they do not update by themselves. Install them again to get the latest [fixes](/changelog).
+
+1. **Commit your work.** The update replaces files, including your own edits in them.
+2. **Install again** with `-o`, naming every item you use:
+
+   <CliCommandCode action="run" command="shadcn-svelte@latest add -o https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json" />
+
+3. **Bring back your own shadcn-svelte files** that you had changed, such as `button`: `git restore src/lib/components/ui/button`.
+4. **Read `git diff`** and put back your own edits to Niko Table, such as a trimmed `lib/data-table-features.ts`.
+5. **Check the [changelog](/changelog)** for renames, then try your tables.
+
+Update all your Niko Table items together. They share files, so a mix of old and new ones may not fit.
+
+## SvelteKit
+
+It works with server rendering, with nothing to set up. The first HTML has the right rows, pages and sorting.
+
+Two things to know, both in [On the server](/svelte#on-the-server): the pieces in the table run twice there, and a piece that uses `await` needs `config`.
+
+## Pointer cursor on buttons
+
+Tailwind CSS 4 buttons show the default arrow cursor, so Niko Table's buttons do too. To get the hand cursor back, add this to your CSS file:
+
+```css title="src/routes/layout.css"
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+## Installation
+
+Install in two steps, or all at once:
+
+1. **Install the table once.** `data-table` copies `DataTableRoot`, `DataTable`, the toolbar and `data-table-core` into your project.
+2. **Add features one by one.** Run the CLI for each one you need, such as pages, search or dragging. Each brings every file it imports.
+
+Install the table now:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+- **The files go to `src/lib/components/niko-table/`.** They use your own `components/ui`, so the table follows your theme.
+- **It includes `lib/data-table-features.ts`,** the list of TanStack Table features. Take out the ones you never use. See [Make your bundle smaller](/svelte/niko-table/overview/config#make-your-bundle-smaller).
+- **Have your own TanStack table?** Skip `data-table` and install only the controls. See [Components](/svelte/getting-started/components#core).
 
 <Aside title="If it asks to overwrite a file">
   Your project may have a `button` of its own already, and the CLI asks before
@@ -27,51 +97,273 @@ The CLI adds `@tanstack/svelte-table` version 9 for you.
   replaces your own edits.
 </Aside>
 
-Then add the pieces you need:
+## Install Everything
 
-- **Pages:**
+Want every item at once? This lists them all, but for the experimental [AI filter prompt](/svelte/examples/filter-prompt-table), which you always install by itself. Installing only what you need is better (see [Components](/svelte/getting-started/components)).
 
-  <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-pagination.json" />
+<CliCommandCode action="run" command={all} />
 
-- **Sorting:**
+## Optional Components
 
-  <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json" />
+Add only what you need. Each one installs by itself:
 
-The files go to `src/lib/components/niko-table/`. They use your own `components/ui`, so the table follows your theme.
+### Table Controls
 
-## Your first table
+**DataTablePagination**:
 
-```svelte title="UsersTable.svelte"
-<script lang="ts">
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-pagination.json" />
 
-  type User = { id: string; name: string; email: string }
+**DataTableSearchFilter**:
 
-  let { users }: { users: User[] } = $props()
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-search-filter.json" />
 
-  const columns: DataTableColumns<User> = [
-    { accessorKey: "name", header: "Name" },
-    { accessorKey: "email", header: "Email" },
-  ]
-</script>
+**DataTableSortMenu**:
 
-<DataTableRoot data={users} {columns}>
-  <DataTable>
-    <DataTableHeader />
-    <DataTableBody />
-  </DataTable>
-</DataTableRoot>
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-sort-menu.json" />
+
+**DataTableViewMenu**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-view-menu.json" />
+
+**DataTableViewDndMenu** (show, hide and drag columns into order):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-view-dnd-menu.json" />
+
+**DataTableClearFilter**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-clear-filter.json" />
+
+**DataTableExportButton**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-export-button.json" />
+
+### Filter Components
+
+**DataTableFilterMenu**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-menu.json" />
+
+**DataTableFacetedFilter**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-faceted-filter.json" />
+
+**DataTableInlineFilter**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-inline-filter.json" />
+
+**DataTableSliderFilter**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json" />
+
+**DataTableDateFilter**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-date-filter.json" />
+
+### Column Header Components
+
+A `*Menu` piece is a button of its own in the header. An `*Options` piece goes in the menu of `DataTableColumnActions`. One item has both.
+
+**DataTableColumnSortMenu and DataTableColumnSortOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+**DataTableColumnHideMenu and DataTableColumnHideOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-hide.json" />
+
+**DataTableColumnPinMenu and DataTableColumnPinOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-pin.json" />
+
+**DataTableColumnGroupMenu and DataTableColumnGroupOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-group.json" />
+
+**DataTableColumnFacetedFilterMenu and DataTableColumnFacetedFilterOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-faceted-filter.json" />
+
+**DataTableColumnSliderFilterMenu and DataTableColumnSliderFilterOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-slider-filter.json" />
+
+**DataTableColumnDateFilterMenu and DataTableColumnDateFilterOptions**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+**DataTableColumnResize**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json" />
+
+**DataTableColumnAutoFit**:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
+
+**useColumnSizingPersistence** (remembers column widths):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sizing-persistence.json" />
+
+### Layout Components
+
+**DataTableVirtualizedBody** (long tables):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized.json" />
+
+**DataTableAside** (a panel beside the table):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-aside.json" />
+
+**DataTableSelectionBar** (says how many rows are selected):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-selection-bar.json" />
+
+### Drag and Drop
+
+**DataTableRowDndProvider** (drag rows):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
+
+**DataTableColumnDndProvider** (drag columns):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-dnd.json" />
+
+**Drag rows in a long table** (brings `data-table-virtualized` and `data-table-row-dnd`):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized-row-dnd.json" />
+
+**Drag columns in a long table** (brings `data-table-virtualized` and `data-table-column-dnd`):
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized-column-dnd.json" />
+
+> - Do not combine dragging rows with sorting or filters. Both set the order of the rows.
+> - Dragging columns goes with everything.
+
+## Architecture Note
+
+Niko Table has two layers:
+
+- **Components** (`DataTable*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
+- **Filters** (`Table*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
+
+Learn more in [How It Works](/svelte#how-it-works).
+
+## Custom Table Component
+
+There is none to install. Niko Table for Svelte uses the pieces of shadcn-svelte's own `components/ui/table` as they are, and never replaces them. Only the scroll box and the `<table>` in it are drawn by `DataTable`:
+
+- **The scroll box takes focus,** so people can scroll with the arrow keys (WCAG 2.1.1).
+- **It has the same `data-slot` names** as shadcn-svelte's table, so your styles for those still apply.
+
+### Monorepo / Non-Standard Layouts
+
+The CLI puts files where the `aliases` in `components.json` point, and writes those aliases in the imports. So your `ui` folder can be in another package:
+
+```json title="apps/web/components.json"
+"aliases": {
+  "components": "$lib/components",
+  "ui": "@repo/ui/components",
+  "utils": "@repo/ui/utils",
+  "hooks": "$lib/hooks",
+  "lib": "$lib"
+}
 ```
 
-Import each piece from its own file. If your project uses `$lib`, write `$lib` in place of `#lib`. The CLI does that by itself in the files it adds.
+1. **Tell TypeScript about the other package,** with `paths` in `tsconfig.json`: `"@repo/ui/*": ["../../packages/ui/src/*"]`. The CLI reads it too.
+2. **Run the CLI in the app,** where its `components.json` is. Niko Table goes to the app, and shadcn-svelte's components go to the package.
+3. **Tell Tailwind CSS about the other package** with an `@source` line in your CSS file, or its classes are missing.
 
-## Add sorting and pages
+We test SvelteKit and Vite apps in one package, not this layout.
 
-Nest the pieces you installed. Each one turns its own feature on:
+## Manual Installation
+
+Prefer to copy the files by hand? See the [Manual Installation Guide](/svelte/getting-started/manual-installation). It has every file in one place.
+
+## Your First Table
+
+Build a simple table first. Add features later.
+
+<Steps>
+
+1. **Start by defining your data**
+
+   This is a list of users:
+
+   ```svelte title="UsersTable.svelte"
+   <script lang="ts">
+     type User = {
+       id: string
+       name: string
+       email: string
+       status: "active" | "inactive"
+     }
+
+     const users: User[] = [
+       { id: "1", name: "John Doe", email: "john@example.com", status: "active" },
+       { id: "2", name: "Jane Smith", email: "jane@example.com", status: "active" },
+       { id: "3", name: "Bob Johnson", email: "bob@example.com", status: "inactive" },
+     ]
+   </script>
+   ```
+
+2. **Define your columns**
+
+   A column says which field it shows, and what its title is. Add this to the same script:
+
+   ```ts title="UsersTable.svelte"
+   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+   const columns: DataTableColumns<User> = [
+     { accessorKey: "name", header: "Name" },
+     { accessorKey: "email", header: "Email" },
+     { accessorKey: "status", header: "Status" },
+   ]
+   ```
+
+3. **Build your table**
+
+   Import each piece from its own file, and nest them. How a cell looks goes in a snippet named after its column:
+
+   ```svelte title="UsersTable.svelte"
+   <script lang="ts">
+     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+
+     // the data and the columns from above
+   </script>
+
+   <DataTableRoot data={users} {columns}>
+     {#snippet statusCell({ row })}
+       <span
+         class={row.original.status === "active"
+           ? "text-success"
+           : "text-muted-foreground"}
+       >
+         {row.original.status}
+       </span>
+     {/snippet}
+
+     <DataTable>
+       <DataTableHeader />
+       <DataTableBody />
+     </DataTable>
+   </DataTableRoot>
+   ```
+
+   `text-success` is [a colour you add](#colours-in-the-examples).
+
+</Steps>
+
+## Add search, sorting and pages
+
+Install the pieces:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json" />
+
+It says that some files already exist, such as `data-table-core`: the first step added them. If you have not changed them, answer "Yes, overwrite everything".
+
+Then nest them. Each one turns its own feature on:
 
 ```svelte title="UsersTable.svelte"
 <script lang="ts">
@@ -79,6 +371,9 @@ Nest the pieces you installed. Each one turns its own feature on:
   import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
   import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
@@ -109,6 +404,10 @@ Nest the pieces you installed. Each one turns its own feature on:
     </DataTableColumnHeader>
   {/snippet}
 
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search users" />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
   <DataTable>
     <DataTableHeader />
     <DataTableBody>
@@ -119,7 +418,7 @@ Nest the pieces you installed. Each one turns its own feature on:
 </DataTableRoot>
 ```
 
-`autoResetPageIndex` goes back to page 1 when someone sorts.
+`autoResetPageIndex` goes back to page 1 when someone searches or sorts. For filters and row selection too, copy the [advanced example](/svelte/examples/advanced-table) and the [row selection example](/svelte/examples/row-selection-table).
 
 Before you change rows in your own code, read [Change your data](/svelte#change-your-data).
 
@@ -142,18 +441,92 @@ Some examples use `text-success` and `text-warning`. shadcn-svelte does not have
 }
 ```
 
-## SvelteKit
+## Dependencies by Example
 
-It works with server rendering, with nothing to set up. Two things to know, both in [On the server](/svelte#on-the-server): the pieces in the table run twice there, and a piece that uses `await` needs `config`.
+The CLI installs the shadcn-svelte components and packages each item needs, so you do not add them by hand. Each example page has its own full command. Beyond `data-table`, the examples need:
 
-## Update to the latest version
+- **[Simple](/svelte/examples/simple-table):** nothing more.
+- **[Basic](/svelte/examples/basic-table) and [Search](/svelte/examples/search-table):** pages, view menu and column sort. Search also has the search filter.
+- **[Faceted Filter](/svelte/examples/faceted-filter-table):** the faceted, slider and date filters. The date filter brings `@internationalized/date`.
+- **[Row Selection](/svelte/examples/row-selection-table):** also `data-table-selection-bar` and shadcn-svelte's `checkbox`.
+- **[Grouping](/svelte/examples/grouping-table):** also `data-table-column-group`.
+- **[Virtualization](/svelte/examples/virtualization-table):** also `data-table-virtualized`, which brings `@tanstack/svelte-virtual`.
+- **[Advanced](/svelte/examples/advanced-table):** the filter menu and the sort menu. Both bring the `@dnd-kit` packages, to drag their rows.
 
-The files are your own copy, so they do not update by themselves.
+## Optional Dependencies
 
-1. **Commit your work.** The update replaces files, including your own edits in them.
-2. **Install again** with `-o`, naming every item you use:
+Some features need more:
 
-   <CliCommandCode action="run" command="shadcn-svelte@latest add -o https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json" />
+### URL State Management
 
-3. **Read `git diff`** and put back your own edits, also in `components/ui`.
-4. **Check the [changelog](/changelog)** for renames.
+nuqs, which the React version uses, is for React. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` from the [URL example](/svelte/examples/advanced-url-table) instead. They keep filters, pages and sorting in the address, with no package. The page also has a version for SvelteKit.
+
+### Sortable/Draggable Rows
+
+To let people drag rows into order, install the item. It brings its `@dnd-kit` packages:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
+
+See the [Row DnD Table example](/svelte/examples/row-dnd-table).
+
+## Project Structure
+
+After you install, your project looks like this:
+
+```
+src/
+├── lib/
+│   ├── components/
+│   │   ├── ui/          # your shadcn-svelte components
+│   │   └── niko-table/  # Niko Table
+│   │       ├── core/
+│   │       ├── components/
+│   │       ├── filters/
+│   │       ├── lib/        # functions for your own pieces
+│   │       ├── config/
+│   │       ├── grid/       # only with data-table-grid
+│   │       └── types.ts
+│   └── utils.ts
+└── routes/              # SvelteKit's pages
+```
+
+## Verify Installation
+
+Show a small table to check that it works:
+
+```svelte title="TestTable.svelte"
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+
+  const columns = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+  ]
+  const users = [
+    { id: "1", name: "John Doe", email: "john@example.com" },
+    { id: "2", name: "Jane Smith", email: "jane@example.com" },
+  ]
+</script>
+
+<DataTableRoot data={users} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+You see a table with two titles and two rows.
+
+## Next Steps
+
+Niko Table is installed. Try the examples:
+
+- [Simple Table](/svelte/examples/simple-table): a small table, without pages
+- [Basic Table](/svelte/examples/basic-table): add pages and sorting
+- [Search Table](/svelte/examples/search-table): add search
+- [Faceted Filter Table](/svelte/examples/faceted-filter-table): add column filters
+- [Advanced Table](/svelte/examples/advanced-table): filter rules, sort menu and more

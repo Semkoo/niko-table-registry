@@ -97,14 +97,21 @@ async function save() {
 `dirtyRowIds` is a new set after each edit. Read it in an effect, and wait for a pause:
 
 ```ts
+let lastSave = Promise.resolve()
+
+async function saveNext() {
+  if (changes.isDirty) await save()
+}
+
 $effect(() => {
   if (!changes.dirtyRowIds.size) return
-  const timer = setTimeout(save, 800)
+  const timer = setTimeout(() => (lastSave = lastSave.then(saveNext)), 800)
   return () => clearTimeout(timer)
 })
 ```
 
-A save that fails does not start another one. The next edit does.
+- **One save at a time.** `lastSave` makes the next one wait. Two at once would create a new row twice.
+- **No endless retries.** When the server cannot be reached, the page waits for the next edit.
 
 ## Mark the rows that failed
 

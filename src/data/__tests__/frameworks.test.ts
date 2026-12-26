@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import {
   counterpart,
@@ -63,19 +63,25 @@ it("pairs a block with its twins, and one without a twin with the other blocks",
   })
 })
 
+const slugsOf = (menu: unknown) =>
+  [...JSON.stringify(menu).matchAll(/"slug":"([^"]+)"/g)].map(
+    ([, slug]) => `/${slug}`,
+  )
+
 it.each([
-  ["vue", vuePages],
-  ["svelte", sveltePages],
-])(
-  "only pairs pages that exist, and every %s page in the sidebar",
-  (name, pages) => {
+  ["Vue", vuePages, isVuePage],
+  ["Svelte", sveltePages, isSveltePage],
+] as const)(
+  "only pairs pages that exist, with the same ones in React's menu and %s's",
+  (_, pages, isIts) => {
     for (const path of Object.entries(pages).flat())
       expect(hasPage(path), path).toBe(true)
-    const slugs = JSON.stringify(sidebar).match(
-      new RegExp(`"slug":"${name}[^"]*"`, "g"),
-    )!
-    expect(slugs.map(slug => `/${slug.slice(8, -1)}`).sort()).toEqual(
-      Object.values(pages).sort(),
+    const inReact = new Set(slugsOf(reactSidebar))
+    expect(slugsOf(sidebar).filter(isIts).sort()).toEqual(
+      Object.keys(pages)
+        .filter(react => inReact.has(react))
+        .map(react => pages[react])
+        .sort(),
     )
   },
 )
@@ -98,14 +104,20 @@ it("groups the Vue and Svelte pages as the React ones", () => {
   )
 })
 
-/** React's docs pages, but for those that are for every framework. */
-const reactPages = [
-  ...JSON.stringify(reactSidebar).matchAll(/"slug":"([^"]+)"/g),
-]
-  .map(match => `/${match[1]}`)
-  .filter(path => !/^\/(changelog|contributing)/.test(path))
+/** React's docs pages, in the menu or not, but for those for every framework. */
+const reactPages = readdirSync("src/content/docs", {
+  recursive: true,
+  encoding: "utf8",
+})
+  .filter(file => file.endsWith(".mdx") && file !== "index.mdx")
+  .map(file => `/${file.replace(/(\/index)?\.mdx$/, "")}`)
+  .filter(
+    path =>
+      !/^\/(vue|svelte|changelog|contributing|privacy-policy)(\/|$)/.test(path),
+  )
 
-it("has a Vue page for every React docs page", () => {
+it("has a Vue page for every React docs page, in the menu or not", () => {
+  expect(reactPages.length).toBeGreaterThan(50)
   expect(reactPages.filter(path => !vuePages[path])).toEqual([])
 })
 
@@ -114,6 +126,23 @@ it("has a Svelte page for every React docs page, but those named", () => {
     [...svelteNotYet].sort(),
   )
 })
+
+it.each(["vue", "svelte"])(
+  "names every %s piece on the map of components",
+  name => {
+    const map = readFileSync(
+      `src/content/docs/${name}/niko-table/components.mdx`,
+      "utf8",
+    )
+    const pieces = ["core", "components", "filters"].flatMap(folder =>
+      readdirSync(`src/registry/${name}/niko-table/${folder}`)
+        .filter(file => file.endsWith(`.${name}`))
+        .map(file => file.replace(`.${name}`, "")),
+    )
+    expect(pieces.length).toBeGreaterThan(100)
+    expect(pieces.filter(piece => !map.includes(`\`${piece}\``))).toEqual([])
+  },
+)
 
 /**
  * React sections whose title is not on the Vue page, with the reason: the
@@ -180,6 +209,48 @@ const reactOnly: Record<string, Record<string, string>> = {
   "/niko-table/overview/hooks": { Changelog: "changes to the React hooks" },
 }
 
+/**
+ * Vue sections whose title is not on the Svelte page, with the reason: the
+ * title Svelte has in its place, or why there is nothing to explain. Write the
+ * section, or add it here.
+ */
+const notInSvelte: Record<string, Record<string, string>> = {
+  "/examples/advanced-nuqs-table": {
+    "With a router, or Nuxt": "With SvelteKit",
+  },
+  "/examples/drizzle-orm": {
+    "6. The route": "7. The rows",
+    "7. Connect the table": "8. Connect the table",
+  },
+  "/examples/inline-edit-table": {
+    "Keep the edit in refs": "Keep the edit in state",
+  },
+  "/examples/server-side-nuqs-table": {
+    "With server rendering": "With SvelteKit",
+  },
+  "/examples/virtualization-table": {
+    "Keep the data out of deep refs": "Keep the data in raw state",
+  },
+  "/getting-started/installation": {
+    Nuxt: "SvelteKit",
+    "Install everything (via URLs)": "every Svelte install is by URL",
+  },
+  "/getting-started/performance": {
+    "How we measured": "Svelte has no measured numbers yet",
+    "Niko Grid, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
+    "Niko Table, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
+  },
+  "/niko-table/introduction": {
+    "Nuxt's useFetch": "SvelteKit's load",
+  },
+  "/niko-table/overview/config": {
+    detectFeatures: "no such function: each piece turns its feature on",
+    registerComponentFeatures: "no such function: useTableFeature does it",
+  },
+}
+
 /** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */
 const sections = (path: string) => {
   const file = ["", "/index"]
@@ -194,7 +265,7 @@ const sections = (path: string) => {
 const plain = (title: string) =>
   title
     .replace(/\]\([^)]*\)/g, "")
-    .replace(/\bhooks?\b/gi, "composables")
+    .replace(/\b(hooks?|composables|functions)\b/gi, "functions")
     .replace(/\W/g, "")
     .toLowerCase()
 
@@ -206,6 +277,17 @@ it.each(
   const missing = sections(react).filter(title => !has.has(plain(title)))
   expect(missing).toEqual(Object.keys(reactOnly[react] ?? {}))
 })
+
+it.each(Object.entries(sveltePages))(
+  "explains every Vue section of %s for Svelte too",
+  (react, svelte) => {
+    const has = new Set(sections(svelte).map(plain))
+    const missing = sections(vuePages[react]!).filter(
+      title => !has.has(plain(title)),
+    )
+    expect(missing).toEqual(Object.keys(notInSvelte[react] ?? {}))
+  },
+)
 
 it("keeps a reader in the docs of their framework", () => {
   expect(pageFor("vue", "/examples")).toBe("/vue/examples")

@@ -4,6 +4,7 @@
    * `bind:open` to open it from elsewhere, such as `DataGrid`'s
    * `onRequestShortcuts` (the `?` key).
    */
+  import type { ClassValue } from "svelte/elements"
   import Keyboard from "@lucide/svelte/icons/keyboard"
   import { Button } from "#lib/components/ui/button/index.js"
   import {
@@ -22,7 +23,10 @@
   } from "#lib/components/ui/tooltip/index.js"
   import GridShortcutsList from "./GridShortcutsList.svelte"
 
-  let { open = $bindable(false) }: { open?: boolean } = $props()
+  let {
+    class: className,
+    open = $bindable(false),
+  }: { class?: ClassValue; open?: boolean } = $props()
 </script>
 
 <Dialog bind:open={() => open, next => (open = next)}>
@@ -36,6 +40,7 @@
               type="button"
               variant="outline"
               size="icon"
+              class={className}
               aria-label="Keyboard shortcuts"
             >
               <Keyboard />

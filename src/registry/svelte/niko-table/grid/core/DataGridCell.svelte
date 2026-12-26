@@ -10,6 +10,8 @@
    * {/snippet}
    */
   import { setContext, type Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
+  import { cn } from "#lib/utils.js"
   import { useDataGridContext } from "../lib/use-data-grid-context.js"
   import { gridCellKey, type GridCellContext } from "../lib/use-grid-cell.js"
   import {
@@ -21,11 +23,13 @@
   } from "../types/grid-cell.js"
 
   let {
+    class: className,
     row,
     columnId,
     required = false,
     children,
   }: {
+    class?: ClassValue
     /** The row as you gave it to the table: `row.original`. */
     row: GridRow
     columnId: string
@@ -241,7 +245,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   bind:this={root}
-  class="h-full w-full contain-layout"
+  class={cn("h-full w-full contain-layout", className)}
   data-cell="{row.id}:{columnId}"
   data-cell-column={columnId}
   onmousedown={handleMouseDown}

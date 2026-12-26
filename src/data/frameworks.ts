@@ -14,6 +14,7 @@ const SAME = [
   "/getting-started/faq",
   "/getting-started/skills",
   "/niko-table/introduction",
+  "/niko-table/components",
   "/niko-table/overview/components",
   "/niko-table/overview/core",
   "/niko-table/overview/filters",
