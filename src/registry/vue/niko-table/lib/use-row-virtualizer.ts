@@ -79,6 +79,16 @@ export function useRowVirtualizer(
   let lastTop = 0
   let lastOffset = 0
 
+  // Vue draws in a microtask, so within the round of the ResizeObserver that told
+  // of a new height. Watching a row from there on gives "ResizeObserver loop
+  // completed with undelivered notifications", so those wait for the next frame.
+  let isDelivering = false
+  function noteDelivery() {
+    if (isDelivering) return
+    isDelivering = true
+    requestAnimationFrame(() => (isDelivering = false))
+  }
+
   // Its positions are those in the list: the virtualizer knows of no shift.
   const listElement = computed(
     () =>
@@ -111,7 +121,12 @@ export function useRowVirtualizer(
         // Until the box is known, and on the server: the first rows.
         initialRect: { width: 0, height: estimateSize },
         indexAttribute: "data-row-index",
-        measureElement: isFixedHeight ? undefined : measureRowWithExpansion,
+        measureElement: isFixedHeight
+          ? undefined
+          : (row, entry) => {
+              if (entry) noteDelivery()
+              return measureRowWithExpansion(row, entry)
+            },
         getScrollElement: () => listElement.value,
         // A ResizeObserver takes the element itself only.
         observeElementRect: (instance: RowVirtualizer, notify) =>
@@ -334,9 +349,14 @@ export function useRowVirtualizer(
     measureRow: row => {
       const element = (row as { $el: HTMLElement } | null)?.$el
       // Vue gives the row before what is open under it is on the page.
-      void nextTick(() =>
-        virtualizer.value.measureElement(element?.isConnected ? element : null),
-      )
+      void nextTick(() => {
+        const measure = () =>
+          virtualizer.value.measureElement(
+            element?.isConnected ? element : null,
+          )
+        if (isDelivering) requestAnimationFrame(measure)
+        else measure()
+      })
     },
     scrollToIndex,
   }

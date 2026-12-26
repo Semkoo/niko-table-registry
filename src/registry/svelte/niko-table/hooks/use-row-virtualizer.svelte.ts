@@ -89,6 +89,16 @@ export function useRowVirtualizer(
   /** Where the virtualizer itself scrolled to since the last scroll event. */
   let ownTop: number | undefined
 
+  // Svelte draws in a microtask, so within the round of the ResizeObserver that told
+  // of a new height. Watching a row from there on gives "ResizeObserver loop
+  // completed with undelivered notifications", so those wait for the next frame.
+  let isDelivering = false
+  function noteDelivery() {
+    if (isDelivering) return
+    isDelivering = true
+    requestAnimationFrame(() => (isDelivering = false))
+  }
+
   // Its positions are those in the list: the virtualizer knows of no shift.
   const listElement = $derived.by(() => {
     const element = box()
@@ -120,7 +130,12 @@ export function useRowVirtualizer(
         lastDrawn = indexes.at(-1) ?? -1
         return [...new Set([...indexes, ...keep])].sort((a, b) => a - b)
       },
-      measureElement: isFixedHeight ? undefined : measureRowWithExpansion,
+      measureElement: isFixedHeight
+        ? undefined
+        : (row, entry) => {
+            if (entry) noteDelivery()
+            return measureRowWithExpansion(row, entry)
+          },
       scrollPaddingEnd: headerHeight(box()),
       getScrollElement: () => element,
     }
@@ -441,15 +456,24 @@ export function useRowVirtualizer(
       return isReady
     },
     measureRow: row => {
-      virtualizer.measureElement(row)
       // The virtualizer watches the row, not what is open under it. And while
       // people scroll, `measureElement` waits for a change it would not hear of.
       const open = row.nextElementSibling
       const observer = open?.matches("[data-slot=datatable-expanded-row]")
-        ? new ResizeObserver(() => resize(row))
+        ? new ResizeObserver(() => {
+            noteDelivery()
+            resize(row)
+          })
         : undefined
-      if (open) observer?.observe(open)
+      const measure = () => {
+        virtualizer.measureElement(row)
+        if (open) observer?.observe(open)
+      }
+      let frame = 0
+      if (isDelivering) frame = requestAnimationFrame(measure)
+      else measure()
       return () => {
+        cancelAnimationFrame(frame)
         observer?.disconnect()
         if (observer && row.isConnected) resize(row)
         virtualizer.measureElement(null)

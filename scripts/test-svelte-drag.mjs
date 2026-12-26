@@ -456,10 +456,7 @@ try {
         if (only && !what.includes(only)) continue
         const page = await browser.newPage()
         const errors = []
-        page.on("pageerror", error => {
-          if (!error.message.includes("ResizeObserver loop"))
-            errors.push(error.message)
-        })
+        page.on("pageerror", error => errors.push(error.message))
         try {
           await page.goto(url + query)
           await page.locator("tbody tr[data-row-id]").first().waitFor()

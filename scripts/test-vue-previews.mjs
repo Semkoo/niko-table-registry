@@ -565,6 +565,23 @@ async function exerciseFeatures(page, root, features, script) {
     assert.deepEqual(await widths(), before, "the columns moved")
     await box.evaluate(el => el.scrollTo(0, 0))
     await root.locator("[data-row-index='0']").waitFor({ timeout: WAIT })
+    // Rows that get shorter make room for more. Drawn too early, those give
+    // "ResizeObserver loop completed", which Chromium tells the page only.
+    await page.waitForTimeout(300) // fewer rows are drawn during a jump
+    await page.evaluate(() => {
+      window.loopErrors = []
+      window.addEventListener("error", ({ message }) =>
+        window.loopErrors.push(message),
+      )
+    })
+    const drawn = await rows.count()
+    const tall = await page.addStyleTag({
+      content: "tr[data-row-index] > td { height: 120px }",
+    })
+    await expect.poll(() => rows.count()).toBeLessThan(drawn)
+    await tall.evaluate(style => style.remove())
+    await expect.poll(() => rows.count()).toBe(drawn)
+    assert.deepEqual(await page.evaluate(() => window.loopErrors), [])
   }
 
   if (features.includes("product")) {
@@ -963,11 +980,10 @@ const PREVIEWS = "[data-vue-preview], [data-svelte-preview]"
 
 /**
  * What browsers say by themselves: there is no GPU here; the page draws only
- * the rows in view (Firefox); rows are measured a frame later, or the page took
- * a few seconds to load (WebKit).
+ * the rows in view (Firefox); the page took a few seconds to load (WebKit).
  */
 const BROWSER_NOTICE =
-  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|was preloaded using link preload/
 
 const idsOf = (elements, key) =>
   elements.evaluateAll((all, key) => all.map(el => el.dataset[key]), key)
