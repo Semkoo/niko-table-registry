@@ -6,42 +6,157 @@ description: "Edit a row in place in a shadcn-svelte data table, with checks on 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Edit a row in the table itself. Enter saves, Escape cancels. The Svelte version is **experimental**.
+Lets users edit fields right in the table row, with draft and validation state kept outside the data. Use it when you want fast inline editing without a dialog. Enter saves, Escape cancels. The Svelte version is **experimental**.
 
 <SveltePreview demo="inline-edit" />
 
+## Introduction
+
+The Inline Edit Table lets users edit row fields directly in the table, with no dialog and no page change.
+
+The draft and the errors live next to the table, in `$state`. The cells read them, and Svelte redraws only the cells that read what changed. So there is nothing to tell the table: React's `getRowMemoKey` has no counterpart here, because Svelte does not need one.
+
+## Design decisions
+
+A common approach is to put edit state in the data array. Each row object carries an `isEditing: boolean` flag. Starting an edit means replacing the row to flip the flag, and the table then filters and sorts all rows again.
+
+We do it differently: edit state lives _outside_ the data.
+
+- `editingId`, `draft` and `errors` are state of their own.
+- The data array changes once, on `save()`, not on every keystroke.
+- The cells are snippets, so they read that state directly.
+
+The result: typing in an input redraws that input's cell, and nothing else in the table.
+
+| Concern             | Embedded state                                          | Our approach                                         |
+| ------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| Edit state location | Inside the data array (`isEditing` on each row)         | Outside data (`editingId` + `draft` state)           |
+| Update on keystroke | A new data array, so the table works its rows out again | Only `draft` changes, and the cells that read it     |
+| Draft & validation  | No concept, changes write directly to data              | Staged draft with error validation before committing |
+| Data mutation       | On every interaction                                    | Once, on explicit `save()`                           |
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible input" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Keep the edit in state
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Hold the row's id and a draft. The cells read them, and Svelte redraws only those:
+## Prerequisites
+
+We are going to build a table to show products with inline editing. Here's what our data looks like:
 
 ```ts
-let editingId = $state<string>()
-const draft = $state<{ name: string; price: number | null }>({
-  name: "",
-  price: null,
-})
-
-function edit({ id, name, price }: Product) {
-  editingId = id
-  Object.assign(draft, { name, price })
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
 }
 ```
 
-## Show an input in the cell
+## Building `useInlineEdit`
+
+Put all edit logic in a reusable hook. It is a file that ends in `.svelte.ts`, so it can hold `$state`:
+
+```ts title="use-inline-edit.svelte.ts"
+import { tick } from "svelte"
+import type { Product } from "./columns.js"
+
+export type ProductEdit = Pick<Product, "name" | "price">
+
+export function useInlineEdit({
+  onSave,
+  onClose,
+}: {
+  onSave: (id: string, edit: ProductEdit) => void
+  /** The fields are gone, and the row is as it was. */
+  onClose: (id: string) => void
+}) {
+  let editingId = $state<string>()
+  const draft = $state<{ name: string; price: number | null }>({
+    name: "",
+    price: null,
+  })
+  const errors = $state({ name: "", price: "" })
+
+  function edit({ id, name, price }: Product) {
+    editingId = id
+    Object.assign(draft, { name, price })
+    Object.assign(errors, { name: "", price: "" })
+  }
+
+  async function close() {
+    const id = editingId
+    editingId = undefined
+    await tick()
+    if (id) onClose(id)
+  }
+
+  function save() {
+    const name = draft.name.trim()
+    const price = draft.price ?? 0
+    errors.name = name ? "" : "Name is required"
+    errors.price = price > 0 ? "" : "Enter a positive price"
+    if (!editingId || errors.name || errors.price) return
+    onSave(editingId, { name, price })
+    void close()
+  }
+
+  return {
+    get editingId() {
+      return editingId
+    },
+    draft,
+    errors,
+    edit,
+    close,
+    save,
+  }
+}
+```
+
+- **`editingId` is a getter,** so read it as `inlineEdit.editingId` where you use it. Taken off `inlineEdit`, it stays what it was.
+- **`draft` and `errors`** are `$state` objects: `bind:value={inlineEdit.draft.name}` works.
+
+## Column definitions
+
+The columns only say which data they show:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+}
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name" },
+  { accessorKey: "category" },
+  { accessorKey: "price", meta: { variant: "number" } },
+  { accessorKey: "stock", meta: { variant: "number" } },
+  { id: "actions", size: 88, enableSorting: false, enableHiding: false },
+]
+```
+
+The cells are snippets in the table. They read `inlineEdit`, and show either the input or the value:
 
 ```svelte
 {#snippet nameCell({ row })}
-  {#if row.id === editingId}
+  {#if row.id === inlineEdit.editingId}
     <Input
-      bind:value={draft.name}
+      bind:value={inlineEdit.draft.name}
       {@attach input => input.focus()}
       aria-label="Name"
+      aria-invalid={!!inlineEdit.errors.name}
       onkeydown={handleKeydown}
     />
   {:else}
@@ -50,39 +165,197 @@ function edit({ id, name, price }: Product) {
 {/snippet}
 ```
 
-`handleKeydown` saves on Enter and cancels on Escape.
+`{@attach}` puts the focus in the field when it appears.
 
-## Save
+## Wiring it together
 
-Put a new object in place of the old one, so sorting and search see it:
+Call the hook in the component with the table, and nest the pieces as in any table. The body needs no extra prop:
 
-```ts
-function save() {
-  data = data.map(product =>
-    product.id === editingId
-      ? { ...product, name: draft.name, price: draft.price ?? 0 }
-      : product,
-  )
-  close()
-}
+```svelte title="products-table.svelte"
+<script lang="ts">
+  import Check from "@lucide/svelte/icons/check"
+  import Pencil from "@lucide/svelte/icons/pencil"
+  import X from "@lucide/svelte/icons/x"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { Input } from "#lib/components/ui/input/index.js"
+  import { columns, type Product } from "./columns.js"
+  import { useInlineEdit } from "./use-inline-edit.svelte.js"
+
+  let { data = $bindable() }: { data: Product[] } = $props()
+
+  const uid = $props.id()
+  const buttonId = (id: string) => `${uid}-edit-${id}`
+
+  const inlineEdit = useInlineEdit({
+    // A new object in place of the old one, so sorting and search see it.
+    onSave(id, edit) {
+      data = data.map(product =>
+        product.id === id ? { ...product, ...edit } : product,
+      )
+    },
+    // The field is gone: keep the focus in its row.
+    onClose: id => document.getElementById(buttonId(id))?.focus(),
+  })
+
+  function handleKeydown(event: KeyboardEvent) {
+    // The keys that confirm Japanese or Chinese text are not ours. Safari sends
+    // that Enter after the composition ends, as keyCode 229.
+    if (event.isComposing || event.keyCode === 229) return
+    if (event.key === "Enter") {
+      // Else the same key press also clicks the Edit button it goes back to.
+      event.preventDefault()
+      inlineEdit.save()
+    } else if (event.key === "Escape") void inlineEdit.close()
+  }
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet nameCell({ row })}
+    {#if row.id === inlineEdit.editingId}
+      <Input
+        bind:value={inlineEdit.draft.name}
+        {@attach input => input.focus()}
+        class="h-7 w-36"
+        aria-label="Name"
+        aria-invalid={!!inlineEdit.errors.name}
+        onkeydown={handleKeydown}
+      />
+      {#if inlineEdit.errors.name}
+        <p role="alert" class="mt-1 text-xs text-destructive">
+          {inlineEdit.errors.name}
+        </p>
+      {/if}
+    {:else}
+      <span class="font-medium">{row.original.name}</span>
+    {/if}
+  {/snippet}
+  {#snippet priceCell({ row })}
+    {#if row.id === inlineEdit.editingId}
+      <Input
+        bind:value={inlineEdit.draft.price}
+        type="number"
+        min="0"
+        step="0.01"
+        class="h-7 w-20"
+        aria-label="Price in dollars"
+        aria-invalid={!!inlineEdit.errors.price}
+        onkeydown={handleKeydown}
+      />
+      {#if inlineEdit.errors.price}
+        <p role="alert" class="mt-1 text-xs text-destructive">
+          {inlineEdit.errors.price}
+        </p>
+      {/if}
+    {:else}
+      <span class="tabular-nums">${row.original.price.toFixed(2)}</span>
+    {/if}
+  {/snippet}
+  {#snippet actionsHeader()}<span class="sr-only">Actions</span>{/snippet}
+  {#snippet actionsCell({ row })}
+    <div class="flex justify-end gap-1">
+      {#if row.id === inlineEdit.editingId}
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Save"
+          onclick={inlineEdit.save}
+        >
+          <Check />
+        </Button>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Cancel"
+          onclick={inlineEdit.close}
+        >
+          <X />
+        </Button>
+      {:else}
+        <Button
+          id={buttonId(row.id)}
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`Edit ${row.original.name}`}
+          onclick={() => inlineEdit.edit(row.original)}
+        >
+          <Pencil />
+        </Button>
+      {/if}
+    </div>
+  {/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search products..." />
+  </DataTableToolbarSection>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No products found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
 ```
 
-The field that had the focus is now gone. Give the focus to that row's Edit button, so people on a keyboard stay where they were:
+- **Replace the row, do not change it.** Sorting and search may keep the old value of a row that changed inside.
+- **Give the focus back.** The field that had it is gone after a save, so `onClose` puts it on that row's Edit button. People on a keyboard stay where they were.
+- **Check the values on your server too.** The checks in the hook only help the person who types.
 
-```ts
-const uid = $props.id()
+## Composing multiple state sources
 
-async function close() {
-  const button = `${uid}-edit-${editingId}`
-  editingId = undefined
-  await tick()
-  document.getElementById(button)?.focus()
-}
+A cell can read as many sources as you like. There is nothing to combine: read each one where you use it. A `SvelteSet` for the rows that are being saved:
+
+```svelte
+<script lang="ts">
+  import { SvelteSet } from "svelte/reactivity"
+
+  const savingIds = new SvelteSet<string>()
+
+  async function saveToServer(id: string, edit: ProductEdit) {
+    savingIds.add(id)
+    try {
+      await updateProduct(id, edit)
+    } finally {
+      savingIds.delete(id)
+    }
+  }
+</script>
+
+{#snippet stockCell({ row })}
+  {savingIds.has(row.id) ? "Saving..." : row.original.stock}
+{/snippet}
 ```
 
-The button has the same `id`: ``id={`${uid}-edit-${row.id}`}``. Call `close()` on Escape too, and `event.preventDefault()` on Enter: without it, the same key press also clicks the button.
+Call `saveToServer` in `onSave`. It works the same in every kind of body, such as `DataTableVirtualizedBody` or a table with row DnD.
 
-Check the values first, as the example does. Your server must check them again.
+## Keyboard shortcuts
+
+The example handles these keys in the input's `onkeydown`:
+
+| Key      | Action            |
+| -------- | ----------------- |
+| `Enter`  | Save the edit     |
+| `Escape` | Cancel and revert |
 
 ## Tell people what was saved
 
@@ -96,7 +369,8 @@ const { flashRows } = useDataTableFlash()
 flashRows([id])
 ```
 
-## Next steps
+## Next Steps
 
-- [A menu for each row](/svelte/examples/row-context-menu-table)
+- [Row Menu Table](/svelte/examples/row-context-menu-table): a menu for each row
 - [Change your data](/svelte#change-your-data)
+- [Basic Grid](/svelte/examples/basic-grid): every cell can be edited, as in a spreadsheet

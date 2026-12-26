@@ -6,68 +6,400 @@ description: "Show rows inside rows in a shadcn-svelte data table: folders, proj
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Rows inside rows, such as projects with tasks. Picking a project picks all that is in it. The Svelte version is **experimental**.
+Shows nested rows (`subRows`) with collapsible parents and optional cascading selection. Checking a parent selects all its children, and a partly selected parent shows a dash. Use it for parent and child data, such as projects with tasks. It uses TanStack Table's expanded-row model, so your column definitions need no recursive code. The Svelte version is **experimental**.
 
 <SveltePreview demo="tree-table" />
 
+## Introduction
+
+The Tree Table shows hierarchical data with parent and child rows. Users expand rows to see nested data, and selection can cascade to children.
+
+## Tree vs Grouping
+
+Both expand and collapse, but they are different features. Use **one per table**:
+
+|                       | Tree                         | [Grouping Table](/svelte/examples/grouping-table)   |
+| --------------------- | ---------------------------- | --------------------------------------------------- |
+| Source                | Nested data via `getSubRows` | Flat data, and rows that share a value              |
+| Who defines structure | Your data model              | User / `grouping` state                             |
+| Aggregations          | Not the main model           | `aggregationFn` and an `[id]Aggregated` snippet     |
+| Typical UI            | Indent + chevron per level   | **Group by** in the column menu + `· n rows` counts |
+
+[Row Expansion](/svelte/examples/row-expansion-table) is a third pattern: one flat row opens an inline detail panel. It has no nested rows and no groups.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-selection-bar.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card checkbox collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Make a tree
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Tell the root where a row keeps its own rows:
+## Prerequisites
 
-```svelte
+We are going to build a table of projects with sub-projects. Here's what our data looks like:
+
+```ts
+type Project = {
+  id: string
+  name: string
+  status: "active" | "completed" | "on-hold"
+  budget: number
+  subRows?: Project[]
+}
+
+const projects: Project[] = [
+  {
+    id: "1",
+    name: "Website Redesign",
+    status: "active",
+    budget: 50000,
+    subRows: [
+      {
+        id: "1-1",
+        name: "UI/UX Design",
+        status: "completed",
+        budget: 15000,
+      },
+      {
+        id: "1-2",
+        name: "Frontend Development",
+        status: "active",
+        budget: 25000,
+      },
+    ],
+  },
+  // ...
+]
+```
+
+## Basic Tree Table
+
+Start with a tree table.
+
+### Column Definitions
+
+First, define the columns. They are the same as for a flat table: the first cell draws the tree, in a snippet.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Project = {
+  id: string
+  name: string
+  status: "active" | "completed" | "on-hold"
+  budget: number
+  subRows?: Project[]
+}
+
+export const columns: DataTableColumns<Project> = [
+  { accessorKey: "name", meta: { label: "Project Name" } },
+  { accessorKey: "status" },
+  { accessorKey: "budget", meta: { variant: "number" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the tree table with `getSubRows`.
+
+```svelte title="tree-table.svelte"
+<script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down"
+  import ChevronRight from "@lucide/svelte/icons/chevron-right"
+  import ChevronsDownUp from "@lucide/svelte/icons/chevrons-down-up"
+  import ChevronsUpDown from "@lucide/svelte/icons/chevrons-up-down"
+  import type { ExpandedState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Project } from "./columns.js"
+
+  let { data }: { data: Project[] } = $props()
+
+  let expanded = $state.raw<ExpandedState>({})
+</script>
+
 <DataTableRoot
-  data={projects}
+  bind:expanded
+  {data}
   {columns}
   getSubRows={project => project.subRows}
   config={{ enableExpanding: true }}
 >
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet nameCell({ row })}
+    <div
+      class="flex items-center gap-2"
+      style:padding-left={`${row.depth * 24}px`}
+    >
+      {#if row.getCanExpand()}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          aria-expanded={row.getIsExpanded()}
+          aria-label={`Open ${row.original.name}`}
+          onclick={() => row.toggleExpanded()}
+        >
+          {#if row.getIsExpanded()}<ChevronDown />{:else}<ChevronRight />{/if}
+        </Button>
+      {:else}
+        <!-- As wide as the button, so the names line up. -->
+        <span class="w-6"></span>
+      {/if}
+      <span class="font-medium">{row.original.name}</span>
+    </div>
+  {/snippet}
+  {#snippet budgetCell({ row })}
+    <span class="font-mono">
+      ${row.original.budget.toLocaleString("en-US")}
+    </span>
+  {/snippet}
+
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search projects..." />
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onclick={() => (expanded = true)}
+      >
+        <ChevronsUpDown class="mr-2 h-4 w-4" />
+        Expand All
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onclick={() => (expanded = {})}
+      >
+        <ChevronsDownUp class="mr-2 h-4 w-4" />
+        Collapse All
+      </Button>
+      <DataTableViewMenu />
+    </div>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No projects found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
 ```
 
-In the cell, `row.depth` is how deep the row is (0 at the top):
+## Tree Structure
+
+### getSubRows
+
+Tell the root where a row keeps its own rows, and turn expanding on:
+
+```svelte
+<DataTableRoot
+  {data}
+  {columns}
+  getSubRows={project => project.subRows}
+  config={{ enableExpanding: true }}
+>
+  <!-- … -->
+</DataTableRoot>
+```
+
+- **Rows with rows inside can open.** You need no `getRowCanExpand` for that.
+- **A row's id** is the `id` of your data. If yours is called something else, set `getRowId`.
+
+### Row Depth
+
+In a cell, `row.depth` is how deep the row is: 0 at the top, 1 for its children, 2 for theirs, and so on:
 
 ```svelte
 {#snippet nameCell({ row })}
-  <div class="flex items-center gap-2" style:padding-left={`${row.depth * 24}px`}>
-    {#if row.getCanExpand()}
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-expanded={row.getIsExpanded()}
-        aria-label={`Open ${row.original.name}`}
-        onclick={() => row.toggleExpanded()}
-      >
-        {#if row.getIsExpanded()}<ChevronDown />{:else}<ChevronRight />{/if}
-      </Button>
-    {/if}
-    {row.original.name}
-  </div>
+  <div style:padding-left={`${row.depth * 24}px`}>{row.original.name}</div>
 {/snippet}
 ```
 
-The example also draws lines from a row to the rows in it: two thin `<span>`s for each level, in the same cell.
+The example at the top of this page also draws lines from a row to the rows in it: two thin `<span>`s for each level, in the same cell.
 
-## Open or close all
+## Expand/Collapse All
+
+Hold `expanded` yourself, with `bind:expanded` on the root. `true` opens every row at every level, and `{}` closes them:
 
 ```svelte
-<Button onclick={() => (expanded = true)}>Expand All</Button>
-<Button onclick={() => (expanded = {})}>Collapse All</Button>
+<script lang="ts">
+  let expanded = $state.raw<ExpandedState>({})
+</script>
+
+<Button type="button" onclick={() => (expanded = true)}>Expand All</Button>
+<Button type="button" onclick={() => (expanded = {})}>Collapse All</Button>
 ```
 
-`expanded` is `$state.raw`, bound with `bind:expanded`.
+To open only some rows, name them by id: `expanded = { "1": true, "1-1": true }`.
 
-## Select a whole branch
+## Controlled State
 
-The example keeps a project selected while all that is in it is. It works this out in `select`, and writes the ids to `rowSelection`, bound with `bind:rowSelection`. Copy that part if you need it. For a plain checkbox, `row.toggleSelected()` also picks the rows inside.
+Manage all table state yourself. Bind the parts you want to follow or change:
+
+```svelte title="controlled-tree-table.svelte"
+<script lang="ts">
+  import type {
+    ColumnFiltersState,
+    ExpandedState,
+    SortingState,
+  } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { GlobalFilter } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Project } from "./columns.js"
+
+  let { data }: { data: Project[] } = $props()
+
+  let expanded = $state.raw<ExpandedState>({})
+  let sorting = $state.raw<SortingState>([{ id: "name", desc: false }])
+  let columnFilters = $state.raw<ColumnFiltersState>([])
+  let globalFilter = $state.raw<GlobalFilter>("")
+
+  function reset() {
+    expanded = {}
+    sorting = []
+    columnFilters = []
+    globalFilter = ""
+  }
+</script>
+
+<DataTableRoot
+  bind:expanded
+  bind:sorting
+  bind:columnFilters
+  bind:globalFilter
+  {data}
+  {columns}
+  getSubRows={project => project.subRows}
+  config={{ enableExpanding: true }}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet nameCell({ row })}
+    <div style:padding-left={`${row.depth * 24}px`}>
+      {#if row.getCanExpand()}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={row.getIsExpanded()}
+          onclick={() => row.toggleExpanded()}
+        >
+          {row.original.name}
+        </Button>
+      {:else}
+        {row.original.name}
+      {/if}
+    </div>
+  {/snippet}
+
+  <DataTableSearchFilter placeholder="Search projects..." />
+  <Button type="button" onclick={() => (expanded = true)}>Expand All</Button>
+  <Button type="button" onclick={reset}>Reset</Button>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No projects found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## Tree Selection
+
+For a plain checkbox, `row.toggleSelected()` also picks the rows inside. See [Row Selection](/svelte/examples/row-selection-table) for the checkbox.
+
+For a project that is selected exactly when all that is in it is, you need selection logic of your own. The live demo at the top of this page has it. This is the part to copy:
+
+```ts
+const childrenOf = (project: Project) => project.subRows ?? []
+const allOf = (project: Project): Project[] => [
+  project,
+  ...childrenOf(project).flatMap(allOf),
+]
+const allProjects = $derived(data.flatMap(allOf))
+
+const isPicked = ({ id }: Project) => !!rowSelection[id]
+const isHalfPicked = (projects: Project[]) =>
+  projects.some(isPicked) && !projects.every(isPicked)
+
+function select(projects: Project[], isSelected: boolean) {
+  const ids = new Set(Object.keys(rowSelection))
+  for (const { id } of projects) {
+    if (isSelected) ids.add(id)
+    else ids.delete(id)
+  }
+  // A project is selected when everything directly under it is. Children come
+  // after their parent, so go backwards.
+  for (const project of [...allProjects].reverse()) {
+    const children = childrenOf(project)
+    if (!children.length) continue
+    if (children.every(({ id }) => ids.has(id))) ids.add(project.id)
+    else ids.delete(project.id)
+  }
+  rowSelection = Object.fromEntries([...ids].map(id => [id, true]))
+}
+```
+
+`rowSelection` is `$state.raw<RowSelectionState>({})`, bound with `bind:rowSelection`. The checkbox in the cell:
+
+```svelte
+<Checkbox
+  bind:checked={
+    () => isPicked(row.original),
+    checked => select(allOf(row.original), checked)
+  }
+  bind:indeterminate={() => isHalfPicked(allOf(row.original)), () => {}}
+  aria-label={`Select ${row.original.name}`}
+/>
+```
+
+Set `config={{ enableExpanding: true, enableRowSelection: true }}`, since the table has no column with the id `select`.
 
 ## Delete a branch
 
-"Delete Selected" takes the picked rows out at every level:
+"Delete Selected" in the demo takes the picked rows out at every level:
 
 ```ts
 const remaining = (projects: Project[]): Project[] =>
@@ -86,18 +418,42 @@ function deleteSelected() {
 
 ## Search in a tree
 
-A plain search hides a project that does not match, with everything in it. The example's `globalFilterFn` keeps a project while something in it matches. Its `setSearch` also opens those projects:
+A plain search hides a project that does not match, with everything in it. The demo's `globalFilterFn` keeps a project while something in it matches:
+
+```ts
+const matches = ({ name, status, budget }: Project, text: string) =>
+  [name, status, String(budget)].some(value =>
+    value.toLowerCase().includes(text),
+  )
+const searchTree: DataTableFilterFn<Project> = (row, _columnId, value) =>
+  allOf(row.original).some(project =>
+    matches(project, String(value).toLowerCase()),
+  )
+```
+
+Its `setSearch` also opens those projects, so the match can be seen. Copy that from the demo's code:
 
 ```svelte
 <DataTableRoot bind:globalFilter={() => search, setSearch} globalFilterFn={searchTree} …>
 ```
 
-## Tree or groups?
+## When to Use
 
-- **Tree:** your data already has rows inside rows.
-- **[Groups](/svelte/examples/grouping-table):** your data is flat, and rows share a value, such as a region.
+**✅ Use Tree Table when:**
 
-## Next steps
+- You have hierarchical data (parent and child relationships)
+- You need to show nested structures
+- Users need to expand and collapse sections
+- The data has several levels of nesting
 
-- [Rows in groups](/svelte/examples/grouping-table)
-- [Rows that open to show more](/svelte/examples/row-expansion-table)
+**❌ Don't use Tree Table when:**
+
+- The data is flat and rows share a value, such as a region: use [Grouping Table](/svelte/examples/grouping-table)
+- You need per-row detail panels: use [Row Expansion](/svelte/examples/row-expansion-table)
+- You prefer sidebars for details: use [Aside Table](/svelte/examples/aside-table)
+
+## Next Steps
+
+- [Grouping Table](/svelte/examples/grouping-table): put rows that share a value in groups
+- [Row Expansion Table](/svelte/examples/row-expansion-table): inline detail panels
+- [Advanced Table](/svelte/examples/advanced-table): combine with other features

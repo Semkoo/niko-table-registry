@@ -6,19 +6,195 @@ description: "Scroll 100,000 rows in a shadcn-svelte data table that draws only 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Only the rows in view are on the page, so 100,000 rows scroll like 100. The Svelte version is **experimental**.
+Uses `@tanstack/svelte-virtual` to keep only the rows in view on the page, so 100,000 rows scroll like 100. Use it for large datasets that are already loaded. It is a drop-in swap: replace `DataTableBody` with `DataTableVirtualizedBody` and give the table a height. Every other Niko Table add-on still works on top. The Svelte version is **experimental**.
 
 <SveltePreview demo="virtualization-table" />
 
+## Introduction
+
+The Virtualization Table uses virtual scrolling to render large datasets (1000+ rows) by drawing only the visible rows. It stays smooth with 100,000+ rows. The [stress test](/svelte/getting-started/performance#test-your-own-device) lets you try 1,000,000 rows on your own device.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Swap the body
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Put `DataTableVirtualizedBody` where `DataTableBody` was, and give the table a height:
+## Prerequisites
+
+We are going to build a table of products with virtualization. Here's what our data looks like:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+// Generate a large dataset
+const products: Product[] = Array.from({ length: 100_000 }, (_, i) => ({
+  id: `product-${i + 1}`,
+  name: `Product ${i + 1}`,
+  category: "Electronics",
+  price: ((i * 13) % 490) + 10,
+  stock: (i * 37) % 150,
+  status: "in-stock",
+}))
+```
+
+## Basic Table with Virtualization
+
+Start with a virtualized table.
+
+### Column Definitions
+
+First, define the columns.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "category", meta: { label: "Category" } },
+  { accessorKey: "price", meta: { label: "Price", variant: "number" } },
+  { accessorKey: "stock", meta: { label: "Stock", variant: "number" } },
+  { accessorKey: "status", meta: { label: "Status" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the virtualized table.
+
+```svelte title="virtualization-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import { columns, type Product } from "./columns.js"
+
+  let { data, isLoading = false }: { data: Product[]; isLoading?: boolean } =
+    $props()
+</script>
+
+<DataTableRoot {data} {columns} {isLoading} config={{ initialPageSize: 100 }}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet nameCell({ row })}
+    <span class="font-medium">{row.original.name}</span>
+  {/snippet}
+  {#snippet priceCell({ row })}
+    <span class="font-mono">${row.original.price.toFixed(2)}</span>
+  {/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <DataTable height={600}>
+    <DataTableHeader />
+    <DataTableVirtualizedBody>
+      <DataTableSkeleton rows={5} />
+      <DataTableEmptyBody>No products found</DataTableEmptyBody>
+    </DataTableVirtualizedBody>
+  </DataTable>
+
+  <DataTablePagination pageSizeOptions={[50, 100, 200, 500]} />
+</DataTableRoot>
+```
+
+## Virtualized Components
+
+There is only one: `DataTableVirtualizedBody`. The header, and everything you nest in a `DataTableBody`, are the ones every table has. So cells, filters, row menus, rows that open and groups stay the same too.
+
+### DataTableHeader
+
+The usual table header. It stays in view while the rows scroll.
+
+```svelte
+<DataTableHeader />
+```
+
+### DataTableVirtualizedBody
+
+The virtualized version of the table body. It renders only visible rows.
+
+Browsers cap how tall a scroll area can be (about 33 million pixels in Chrome, 18 million in Firefox). When your rows add up to more than 8.9 million pixels (about 240,000 rows at 37px), the body scrolls scaled: the scroll area stays 8.9 million pixels tall and every row is still reachable. The scrollbar thumb still shows where you are.
+
+```svelte
+<DataTableVirtualizedBody>
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+See [every prop](/svelte/niko-table/overview/core#datatablevirtualizedbody).
+
+### DataTableEmptyBody
+
+The empty state. It shows when there are no rows and nothing is loading.
+
+```svelte
+<DataTableEmptyBody>No products found</DataTableEmptyBody>
+```
+
+### DataTableSkeleton
+
+The skeleton loading state. It shows grey rows while the root has `isLoading`.
+
+```svelte
+<DataTableVirtualizedBody>
+  <DataTableSkeleton rows={5} />
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+### DataTableLoading
+
+A simple loading spinner, in one row. It shows while the root has `isLoading` too.
+
+```svelte
+<DataTableVirtualizedBody>
+  <DataTableLoading />
+  <DataTableEmptyBody>No products found</DataTableEmptyBody>
+</DataTableVirtualizedBody>
+```
+
+**Note:** Use `DataTableSkeleton` for a detailed loading state that mimics the table. Use `DataTableLoading` for a simple spinner.
+
+## Required: Fixed Height
+
+Virtualization needs a fixed height on the `DataTable` component. Without it every row is in view, and all of them are drawn:
 
 ```svelte
 <DataTable height={600}>
@@ -27,8 +203,67 @@ Put `DataTableVirtualizedBody` where `DataTableBody` was, and give the table a h
 </DataTable>
 ```
 
-- **`height`** (or `maxHeight`) is needed. Without it every row is in view, and all of them are drawn.
-- **Everything else stays the same:** the header, cells, filters, row menus, rows that open, groups and the empty state.
+`maxHeight`, or a class with a fixed value such as `max-h-[600px]`, works too.
+
+## Controlled State
+
+Manage table state yourself. Bind the parts you want to follow or change:
+
+```svelte title="controlled-virtualization-table.svelte"
+<script lang="ts">
+  import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+  } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import type { GlobalFilter } from "#lib/components/niko-table/types.js"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+
+  let sorting = $state.raw<SortingState>([{ id: "price", desc: true }])
+  let columnFilters = $state.raw<ColumnFiltersState>([])
+  let pagination = $state.raw<PaginationState>({ pageIndex: 0, pageSize: 50 })
+  let globalFilter = $state.raw<GlobalFilter>("")
+</script>
+
+<p>Page {pagination.pageIndex + 1}, {pagination.pageSize} rows a page</p>
+
+<DataTableRoot
+  bind:sorting
+  bind:columnFilters
+  bind:pagination
+  bind:globalFilter
+  {data}
+  {columns}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableSearchFilter placeholder="Search products..." />
+  <DataTable height={600}>
+    <DataTableHeader />
+    <DataTableVirtualizedBody>
+      <DataTableEmptyBody>No products found</DataTableEmptyBody>
+    </DataTableVirtualizedBody>
+  </DataTable>
+  <DataTablePagination pageSizeOptions={[50, 100, 200, 500]} />
+</DataTableRoot>
+```
 
 ## Row height
 
@@ -62,13 +297,36 @@ The example has a pagination bar with large pages. Leave `DataTablePagination` o
 
 ## Good to know
 
-- **A million rows work.** Browsers limit how tall a list can be. The body gets around that, so people can still reach the last row.
+- **A million rows work.** People can still reach the last row.
 - **Columns keep their width.** They take it from the first rows and hold it while others scroll by. Give a column a `size` to make it at least that wide.
 - **Find in page** (Ctrl+F) sees only the rows on the page. Offer the search box.
-- **Below some hundred rows,** `DataTableBody` is simpler and just as fast.
 
-## Next steps
+## When to Use
 
+**✅ Use Virtualization Table when:**
+
+- You have 1000+ rows
+- Performance is critical
+- Users need smooth scrolling
+- The dataset is too large for regular pagination
+
+**❌ Don't use Virtualization Table when:**
+
+- You have some hundred rows or fewer: `DataTableBody` is simpler and just as fast (use [Basic Table](/svelte/examples/basic-table))
+- People need the browser's own Find in page to see every row
+- The rows are not loaded yet: use [Infinite Scroll with Virtualization](/svelte/examples/infinite-scroll-virtualized-table)
+
+## Performance Tips
+
+1. **Set a fixed height.** Always give `DataTable` a fixed height.
+2. **Use `fixedRowHeight` when you can.** Rows of one height need no measuring.
+3. **Keep the rows in `$state.raw`.** Columns need nothing: they are made once, in the script.
+4. **Use larger page sizes.** Page sizes of 50 to 500 work better with virtualization.
+
+## Next Steps
+
+- [Basic Table](/svelte/examples/basic-table): for smaller datasets
+- [Advanced Table](/svelte/examples/advanced-table): combine with other features
+- [Infinite Scroll with Virtualization](/svelte/examples/infinite-scroll-virtualized-table): load more rows near the end
 - [Every prop of the body](/svelte/niko-table/overview/core#long-tables)
-- [Load more rows near the end](/svelte/examples/infinite-scroll-virtualized-table)
 - [Scroll to a row from your code](/svelte/niko-table/overview/hooks#usedatatablescroll)
