@@ -1,0 +1,23 @@
+---
+/** The benchmark's Svelte table or grid, alone on a bare page (see BenchmarkStage). */
+import { VIEWS, type View } from "@/components/benchmark/steps"
+import BarePage from "@/components/blocks/bare-page.astro"
+import BenchmarkGrid from "@/registry/svelte/examples/niko-table/benchmark/benchmark-grid.svelte"
+import BenchmarkTable from "@/registry/svelte/examples/niko-table/benchmark/benchmark-table.svelte"
+
+export function getStaticPaths() {
+  return (Object.keys(VIEWS) as View[]).map(view => ({ params: { view } }))
+}
+
+const view = Astro.params.view as View
+---
+
+<BarePage title={`${VIEWS[view].label} for Svelte benchmark`}>
+  <div data-preview-base="svelte">
+    {view === "grid" ? (
+      <BenchmarkGrid client:only="svelte" />
+    ) : (
+      <BenchmarkTable client:only="svelte" />
+    )}
+  </div>
+</BarePage>

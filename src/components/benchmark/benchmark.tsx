@@ -29,6 +29,9 @@ const ROW_COUNTS = [10_000, 100_000, 500_000, 1_000_000]
 const MAX_PHONE_ROWS = 100_000
 const COMPACT = new Intl.NumberFormat("en-US", { notation: "compact" })
 
+const OTHER_FRAMEWORKS = { vue: "Vue", svelte: "Svelte" }
+export type OtherFramework = keyof typeof OTHER_FRAMEWORKS
+
 interface Run extends RunResults {
   rows: number
 }
@@ -39,6 +42,8 @@ type Status =
   | { state: "running"; index: number }
 
 interface BenchmarkContextValue {
+  /** Whose table runs; React's when left out. */
+  framework?: OtherFramework
   view: View
   setView: (view: View) => void
   rows: number
@@ -64,7 +69,13 @@ function useBenchmark() {
 const HIDDEN = "Stopped, because this tab was in the background. Run it again."
 
 /** Holds the picks and the runs; nest the pieces below in it. */
-export function Benchmark({ children }: { children: React.ReactNode }) {
+export function Benchmark({
+  framework,
+  children,
+}: {
+  framework?: OtherFramework
+  children: React.ReactNode
+}) {
   const isMobile = useIsMobile()
   const [view, setView] = React.useState<View>("table")
   const [pickedRows, setRows] = React.useState<number | null>(null)
@@ -124,6 +135,7 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo(
     () => ({
+      framework,
       view,
       setView,
       rows,
@@ -135,7 +147,7 @@ export function Benchmark({ children }: { children: React.ReactNode }) {
       stop,
       frameRef,
     }),
-    [view, rows, status, runs, start, stop],
+    [framework, view, rows, status, runs, start, stop],
   )
   return (
     <BenchmarkContext.Provider value={value}>
@@ -241,12 +253,12 @@ export function BenchmarkProgress() {
  * docs site's own styles and scripts do not count.
  */
 export function BenchmarkStage() {
-  const { view, status, frameRef } = useBenchmark()
+  const { framework, view, status, frameRef } = useBenchmark()
   return (
     <iframe
       key={view}
       ref={frameRef}
-      src={`/view/benchmark-${view}`}
+      src={`/view/${framework ? `${framework}/` : ""}benchmark-${view}`}
       title={`${VIEWS[view].label} benchmark`}
       // Hands off while it runs: a stray wheel or click would skew the numbers.
       inert={status.state !== "idle"}
@@ -332,8 +344,10 @@ function ResultRow({
   )
 }
 
+/** What a run ran on: a base of the React version, or another framework. */
 const baseLabel = (base: string) =>
-  BASES.find(({ value }) => value === base)?.label ?? base
+  BASES.find(({ value }) => value === base)?.label ??
+  OTHER_FRAMEWORKS[base as OtherFramework]
 
 const describeRun = (view: View, run: Run) =>
   `${VIEWS[view].label}, ${run.rows.toLocaleString("en-US")} rows, ${baseLabel(run.base)}, ${Math.round(1000 / run.interval)} Hz screen`
