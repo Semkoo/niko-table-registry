@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 import { counterpart, isVuePage, pageFor, vuePages } from "@/data/frameworks"
 import { reactSidebar, sidebar, vueSidebar } from "@/data/sidebar"
@@ -34,12 +34,20 @@ it("pairs a block with its twin, and one without a twin with the Vue blocks", ()
   expect(counterpart("/blocks/not-in-vue").vue).toBe("/vue/blocks")
 })
 
-it("only pairs pages that exist, and every Vue page in the sidebar", () => {
+const slugsOf = (menu: unknown) =>
+  [...JSON.stringify(menu).matchAll(/"slug":"([^"]+)"/g)].map(
+    ([, slug]) => `/${slug}`,
+  )
+
+it("only pairs pages that exist, with the same ones in both menus", () => {
   for (const path of Object.entries(vuePages).flat())
     expect(hasPage(path), path).toBe(true)
-  const slugs = JSON.stringify(sidebar).match(/"slug":"vue[^"]*"/g)!
-  expect(slugs.map(slug => `/${slug.slice(8, -1)}`).sort()).toEqual(
-    Object.values(vuePages).sort(),
+  const inReact = new Set(slugsOf(reactSidebar))
+  expect(slugsOf(sidebar).filter(isVuePage).sort()).toEqual(
+    Object.keys(vuePages)
+      .filter(react => inReact.has(react))
+      .map(react => vuePages[react])
+      .sort(),
   )
 })
 
@@ -55,13 +63,32 @@ it("groups the Vue examples as the React ones", () => {
     expect(groups(vueSidebar, name)).toEqual(groups(reactSidebar, name))
 })
 
-it("has a Vue page for every React docs page", () => {
+it("has a Vue page for every React docs page, in the menu or not", () => {
   // One page for both frameworks.
-  const shared = /^(changelog|contributing)/
-  const slugs = [...JSON.stringify(reactSidebar).matchAll(/"slug":"([^"]+)"/g)]
-    .map(match => match[1]!)
-    .filter(slug => !shared.test(slug))
-  expect(slugs.filter(slug => !vuePages[`/${slug}`])).toEqual([])
+  const shared = /^\/(vue|changelog|contributing|privacy-policy)(\/|$)/
+  const paths = readdirSync("src/content/docs", {
+    recursive: true,
+    encoding: "utf8",
+  })
+    .filter(file => file.endsWith(".mdx") && file !== "index.mdx")
+    .map(file => `/${file.replace(/(\/index)?\.mdx$/, "")}`)
+    .filter(path => !shared.test(path))
+  expect(paths.length).toBeGreaterThan(50)
+  expect(paths.filter(path => !vuePages[path])).toEqual([])
+})
+
+it("names every Vue piece on the map of components", () => {
+  const map = readFileSync(
+    "src/content/docs/vue/niko-table/components.mdx",
+    "utf8",
+  )
+  const pieces = ["core", "components", "filters"].flatMap(folder =>
+    readdirSync(`src/registry/vue/niko-table/${folder}`)
+      .filter(file => file.endsWith(".vue"))
+      .map(file => file.replace(".vue", "")),
+  )
+  expect(pieces.length).toBeGreaterThan(100)
+  expect(pieces.filter(name => !map.includes(`\`${name}\``))).toEqual([])
 })
 
 /**
