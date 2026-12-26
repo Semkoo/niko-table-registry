@@ -316,3 +316,48 @@ describe("DataTableViewDndMenu", () => {
     expect(columnOrder.value).toEqual([])
   })
 })
+
+describe("a control in a header to drag", () => {
+  const press = async (selector: string, by: number) => {
+    const { container } = mountTemplate(
+      `<DataTableRoot :data="data" :columns="columns">
+        <template #name-header><button type="button">Plain</button><input /></template>
+        <DataTableColumnDndProvider>
+          <Grab /><DataTable><DataTableHeader /><DataTableBody /></DataTable>
+        </DataTableColumnDndProvider>
+      </DataTableRoot>`,
+      () => ({ data: people(2), columns }),
+      parts,
+    )
+    await nextTick()
+    // Stopped as it begins: the rest of a drag needs a layout.
+    const onBegin = vi.fn((event: { preventDefault(): void }) =>
+      event.preventDefault(),
+    )
+    manager.monitor.addEventListener("beforedragstart", onBegin)
+    const at = {
+      pointerId: 1,
+      isPrimary: true,
+      button: 0,
+      pointerType: "mouse",
+    }
+    const target = container.querySelector(selector)!
+    await fireEvent.pointerDown(target, { ...at, clientX: 10, clientY: 10 })
+    await fireEvent.pointerMove(target, {
+      ...at,
+      clientX: 10 + by,
+      clientY: 10,
+    })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    return onBegin.mock.calls.length
+  }
+
+  it("keeps its click: a drag begins once the mouse has moved", async () => {
+    expect(await press("thead button", 2)).toBe(0)
+    expect(await press("thead button", 30)).toBe(1)
+  })
+
+  it("lets the mouse select text in an input", async () => {
+    expect(await press("thead input", 30)).toBe(0)
+  })
+})

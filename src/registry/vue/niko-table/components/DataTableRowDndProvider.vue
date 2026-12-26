@@ -23,7 +23,7 @@ import {
   type DragOverEvent,
 } from "@dnd-kit/vue"
 import DataTableDraggableRow from "../core/DataTableDraggableRow.vue"
-import { dndListPlugins } from "../lib/dnd-list"
+import { dndListPlugins, useTableDndManager } from "../lib/dnd-list"
 import { moveItem, rowDragKey, withDragged, type RowDrag } from "../lib/drag"
 import { useDataTable } from "../lib/use-data-table"
 
@@ -41,7 +41,8 @@ const emit = defineEmits<{
   reorder: [data: TData[], move: { activeId: string; overId: string }]
 }>()
 
-const { table } = useDataTable<TData>()
+const { table, scrollContainer } = useDataTable<TData>()
+const { manager, sensors } = useTableDndManager(() => scrollContainer.value)
 
 const dragged: RowDrag["dragged"] = shallowRef()
 provide(rowDragKey, { Row: DataTableDraggableRow, dragged })
@@ -75,7 +76,9 @@ function onDragEnd({ canceled }: DragEndEvent) {
 
 <template>
   <DragDropProvider
+    :manager="manager"
     :plugins="dndListPlugins"
+    :sensors="sensors"
     :modifiers="modifiers"
     @drag-over="onDragOver"
     @drag-end="onDragEnd"

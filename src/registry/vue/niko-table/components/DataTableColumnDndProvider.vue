@@ -20,7 +20,7 @@ import {
   type DragOverEvent,
 } from "@dnd-kit/vue"
 import DataTableDraggableHead from "../core/DataTableDraggableHead.vue"
-import { dndListPlugins } from "../lib/dnd-list"
+import { dndListPlugins, useTableDndManager } from "../lib/dnd-list"
 import { dragHeadKey, moveItem } from "../lib/drag"
 import { useDataTable } from "../lib/use-data-table"
 
@@ -32,7 +32,8 @@ withDefaults(
   { modifiers: () => [RestrictToHorizontalAxis] },
 )
 
-const { table, columnDrag } = useDataTable()
+const { table, columnDrag, scrollContainer } = useDataTable()
+const { manager, sensors } = useTableDndManager(() => scrollContainer.value)
 provide(dragHeadKey, DataTableDraggableHead)
 
 function onDragOver({ operation: { source, target } }: DragOverEvent) {
@@ -59,7 +60,9 @@ function onDragEnd({ canceled }: DragEndEvent) {
 
 <template>
   <DragDropProvider
+    :manager="manager"
     :plugins="dndListPlugins"
+    :sensors="sensors"
     :modifiers="modifiers"
     @drag-over="onDragOver"
     @drag-end="onDragEnd"
