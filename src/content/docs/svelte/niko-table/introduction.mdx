@@ -385,7 +385,10 @@ When your server makes the pages, say so in `config`, and fetch when the state c
       <DataTableEmptyBody>No users found</DataTableEmptyBody>
     </DataTableBody>
   </DataTable>
-  <DataTablePagination totalCount={query.data?.total} />
+  <DataTablePagination
+    totalCount={query.data?.total}
+    isFetching={query.isFetching}
+  />
 </DataTableRoot>
 ```
 

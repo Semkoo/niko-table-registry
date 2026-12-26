@@ -24,6 +24,7 @@
 import assert from "node:assert/strict"
 import { readdirSync } from "node:fs"
 import { chromium, firefox, webkit } from "playwright"
+import { expect } from "playwright/test"
 import { bundle } from "./test-a11y.mjs"
 import {
   DESKTOP,
@@ -229,6 +230,55 @@ async function checkNoJump(page, stage) {
 
 const rowsIn = html => html.match(/data-row-id=/g)?.length ?? 0
 
+/**
+ * Moves through the pages by keyboard alone. The control in use keeps the focus,
+ * also while a server is at work and on the first and last page.
+ */
+async function checkPagingKeys(page, stage, isServer) {
+  const bar = stage.getByRole("navigation", { name: "Table pagination" })
+  const next = bar.getByRole("button", { name: /next page/ })
+  const previous = bar.getByRole("button", { name: /previous page/ })
+  const input = bar.getByRole("spinbutton")
+  const isOff = "aria-disabled"
+  const last = Number(await input.getAttribute("max"))
+  if (last < 3) return
+  const isAt = async (control, number) => {
+    await expect(input).toHaveValue(String(number))
+    // Only a page on its way turns the field off.
+    await expect(input).not.toHaveAttribute(isOff)
+    await expect(control).toBeFocused()
+  }
+  const goTo = async number => {
+    await input.focus()
+    await page.keyboard.press("ControlOrMeta+a")
+    await page.keyboard.type(String(number))
+    await page.keyboard.press("Enter")
+    await isAt(input, number)
+  }
+
+  await goTo(1)
+  await next.focus()
+  await page.keyboard.press("Enter")
+  await expect(next).toBeFocused()
+  if (isServer) {
+    await expect(next).toHaveAttribute(isOff, "true")
+    // The first page is still being asked for: this one asks nothing.
+    await page.keyboard.press("Enter")
+  }
+  await isAt(next, 2)
+  await goTo(last - 1)
+  await next.focus()
+  await page.keyboard.press("Enter")
+  await isAt(next, last)
+  await expect(next).toHaveAttribute(isOff, "true")
+  await goTo(2)
+  await previous.focus()
+  await page.keyboard.press("Enter")
+  await isAt(previous, 1)
+  await expect(previous).toHaveAttribute(isOff, "true")
+  await page.keyboard.press("Tab")
+}
+
 async function visit(browser, url, path, viewport, script) {
   const context = await browser.newContext({ viewport })
   const page = await context.newPage()
@@ -281,6 +331,8 @@ async function visit(browser, url, path, viewport, script) {
     await checkNoJump(page, stage)
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
+    if (FEATURES[demo].includes("paging"))
+      await checkPagingKeys(page, stage, /server-side|drizzle/.test(path))
     await exerciseFeatures(page, stage, FEATURES[demo], script)
     if (FEATURES[demo].includes("reset"))
       await stage.getByRole("button", { name: "Reset All State" }).click()

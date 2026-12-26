@@ -163,7 +163,7 @@ export const load: PageServerLoad = async ({
     <DataTableHeader />
     <DataTableBody />
   </DataTable>
-  <DataTablePagination totalCount={data.total} />
+  <DataTablePagination totalCount={data.total} {isFetching} />
 </DataTableRoot>
 ```
 

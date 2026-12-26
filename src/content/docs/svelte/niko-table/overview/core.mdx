@@ -202,11 +202,11 @@ Tell the root what the server does, and fetch when the state changes:
     <DataTableHeader />
     <DataTableBody><DataTableSkeleton rows={10} /></DataTableBody>
   </DataTable>
-  <DataTablePagination totalCount={page?.total} />
+  <DataTablePagination totalCount={page?.total} isFetching={isLoading} />
 </DataTableRoot>
 ```
 
-The grey rows show for the first page only. After that, the old page stays until the new one is here, and so does the keyboard focus on the page button. `manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states). For a table whose sorting, filters and search all run on the server, see the [Server-Side Table](/svelte/examples/server-side-table).
+The grey rows show for the first page only. After that, the old page stays until the new one is here. `isFetching` makes the page buttons wait for it, and they keep the keyboard focus. `manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states). For a table whose sorting, filters and search all run on the server, see the [Server-Side Table](/svelte/examples/server-side-table).
 
 ### Your own table
 

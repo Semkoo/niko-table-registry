@@ -319,7 +319,10 @@ export interface TablePaginationProps {
   defaultPageSize?: number
   /** Shows a skeleton. Defaults to the root's `isLoading`. */
   isLoading?: boolean
-  /** A page is on its way: no moving until it is here. */
+  /**
+   * A page is on its way: no moving until it is here. The controls keep the
+   * keyboard focus.
+   */
   isFetching?: boolean
   disableNextPage?: boolean
   disablePreviousPage?: boolean
