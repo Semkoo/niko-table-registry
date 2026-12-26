@@ -146,6 +146,7 @@ jobs:
           pnpm test:previews:vue
           pnpm test:previews:vue --only dnd --browser firefox
           pnpm test:previews:vue --only dnd --browser webkit
+          pnpm test:benchmark vue
 
       - name: Svelte pages work by mouse, keyboard and at phone width
         if: steps.parts.outputs.svelte != 'false'
@@ -155,12 +156,13 @@ jobs:
           pnpm test:previews:svelte
           pnpm test:previews:svelte --only dnd --browser firefox
           pnpm test:previews:svelte --only dnd --browser webkit
+          pnpm test:benchmark svelte
 
       - name: The live benchmark finishes on every base
         if: steps.parts.outputs.react != 'false'
         # Niko Grid on each base and Niko Table on Base UI, at 390px: every
         # step gives a result (~30 s). The numbers are not checked.
-        run: pnpm test:benchmark
+        run: pnpm test:benchmark react
 
       - name: 1M-row tables scroll in Chromium, Firefox and WebKit
         if: steps.parts.outputs.react != 'false'

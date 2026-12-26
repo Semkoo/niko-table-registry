@@ -7,17 +7,27 @@
  * nothing may log an error. The numbers themselves are
  * not checked: they depend on the machine.
  *
- * Usage: pnpm build, then `pnpm test:benchmark`.
+ * The Vue and Svelte pages run both views the same way.
+ *
+ * Usage: pnpm build, then `pnpm test:benchmark [react|vue|svelte]`.
  */
 import { chromium } from "playwright"
 import { BASES, startPreview } from "./test-previews.mjs"
 
 // One step each, in src/components/benchmark/steps.ts.
 const STEPS = { "Niko Table": 8, "Niko Grid": 11 }
-const RUNS = [
-  ["Niko Table", "base"],
-  ...BASES.map(({ value }) => ["Niko Grid", value]),
-]
+const VIEWS = Object.keys(STEPS)
+const FRAMEWORKS = {
+  react: [
+    ["Niko Table", "base"],
+    ...BASES.map(({ value }) => ["Niko Grid", value]),
+  ],
+  vue: VIEWS.map(view => [view, "vue"]),
+  svelte: VIEWS.map(view => [view, "svelte"]),
+}
+const [only] = process.argv.slice(2)
+if (only && !FRAMEWORKS[only]) throw new Error(`No framework "${only}"`)
+const RUNS = only ? FRAMEWORKS[only] : Object.values(FRAMEWORKS).flat()
 
 /** A step that changes nothing is fast too: see that each one does its work. */
 async function checkCommands(page) {
@@ -102,7 +112,10 @@ async function run(browser, url, view, base) {
   const errors = []
   page.on("console", m => m.type() === "error" && errors.push(m.text()))
   page.on("pageerror", error => errors.push(String(error)))
-  await page.goto(`${url}/getting-started/performance`)
+  const isReact = !FRAMEWORKS[base]
+  await page.goto(
+    `${url}${isReact ? "" : `/${base}`}/getting-started/performance`,
+  )
   // Hydrated: Astro drops `ssr` from the island once React runs.
   await page
     .locator("astro-island:not([ssr]) button", { hasText: "Run benchmark" })
@@ -121,7 +134,8 @@ async function run(browser, url, view, base) {
     .getAttribute("data-preview-base")
   if (ran !== base) errors.push(`ran ${ran}`)
   errors.push(...(await checkCommands(page)))
-  if (view === "Niko Table") errors.push(...(await checkCompare(page)))
+  if (isReact && view === "Niko Table")
+    errors.push(...(await checkCompare(page)))
   const extra = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
