@@ -214,3 +214,30 @@ test("edits stay unsaved when only edited and deleted rows are left after a save
   await tick(700)
   expect(screen.getByText("50 unsaved rows")).toBeTruthy()
 }, 30_000)
+
+test("a save that gets no answer keeps the changes and can be tried again", async () => {
+  const g = await setup()
+  await g.typeInto("emp-1:name", "Ada Lovelace")
+
+  // The mock server waits 600ms. Throwing there rejects its promise.
+  const wait = globalThis.setTimeout
+  const offline = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
+    run: () => void,
+    ms?: number,
+  ) => {
+    if (ms === 600) throw new Error("offline")
+    return wait(run, ms)
+  }) as typeof setTimeout)
+  await g.save()
+  offline.mockRestore()
+
+  expect(document.body.textContent).toMatch(/Your changes are still here/)
+  expect(document.body.textContent).toMatch(/1 unsaved row/)
+  const saveButton = screen.getByRole("button", { name: /Save/ })
+  expect((saveButton as HTMLButtonElement).disabled).toBe(false)
+
+  await g.save()
+  await tick(700)
+  expect(document.body.textContent).toMatch(/Saved 1 change/)
+  expect(g.cell("emp-1:name").textContent).toContain("Ada Lovelace")
+}, 30_000)

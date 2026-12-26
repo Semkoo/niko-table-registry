@@ -9,7 +9,13 @@
  *   <DataTableBody @scrolled-bottom="loadMore" />
  * </DataTable>
  */
-import { computed, normalizeClass, type HTMLAttributes } from "vue"
+import {
+  computed,
+  nextTick,
+  normalizeClass,
+  watch,
+  type HTMLAttributes,
+} from "vue"
 import { cn } from "@/lib/utils"
 import { useDataTable } from "../lib/use-data-table"
 import DataTableColumnResizeLine from "./DataTableColumnResizeLine.vue"
@@ -22,11 +28,23 @@ const props = defineProps<{
   maxHeight?: number | string
 }>()
 
-const { scrollContainer, layout } = useDataTable()
+const { scrollContainer, layout, table } = useDataTable()
 // Not `ref="scrollContainer"`: a new Vite app's type check calls it unused.
 const setScrollContainer = (element: unknown) => {
   scrollContainer.value = element as HTMLElement | null
 }
+
+// Hiding a column removes the menu button that had focus, and the browser then
+// starts from the top of the page. Keep the keyboard in the table.
+watch(
+  () => table.atoms.columnVisibility?.get(),
+  async () => {
+    const hadFocus = document.activeElement !== document.body
+    await nextTick()
+    if (hadFocus && document.activeElement === document.body)
+      scrollContainer.value?.focus({ preventScroll: true })
+  },
+)
 
 const toLength = (value: number | string | undefined) =>
   typeof value === "number" ? `${value}px` : value

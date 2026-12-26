@@ -114,7 +114,11 @@ const onSave = async () => {
     created: created.map(toEmployee),
     updated: updated.map(toEmployee),
     deleted,
-  })
+  }).catch(() => ({
+    // no answer from the server: every change stays unsaved
+    succeededIds: [],
+    failedIds: [...changes.dirtyRowIds],
+  }))
   // succeeded rows become clean; failed rows stay dirty (highlight them
   // via changes.failedRowIds in getRowClassName). `sent` keeps an edit
   // typed while the save was running unsaved.

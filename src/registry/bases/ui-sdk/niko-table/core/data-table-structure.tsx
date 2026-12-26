@@ -410,7 +410,11 @@ export function DataTableBody<TData extends RowData>({
   const handleBodyClick = React.useCallback(
     (event: React.MouseEvent<HTMLTableSectionElement>) => {
       if (!onRowClick) return
-      const row = resolveRowFromClick(event.target as HTMLElement, table)
+      const row = resolveRowFromClick(
+        event.target as HTMLElement,
+        table,
+        event.currentTarget,
+      )
       if (!row) return
       onRowClick(
         row.original,

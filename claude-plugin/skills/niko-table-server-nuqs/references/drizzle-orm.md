@@ -7,7 +7,7 @@ File `db/schema.ts`:
 ```ts
 import {
   boolean,
-  integer,
+  doublePrecision,
   pgTable,
   text,
   timestamp,
@@ -18,9 +18,10 @@ export const products = pgTable("products", {
   name: text("name").notNull(),
   category: text("category").notNull(),
   brand: text("brand").notNull(),
-  price: integer("price").notNull(),
-  stock: integer("stock").notNull(),
-  rating: integer("rating").notNull(),
+  // Not `integer`: a filter can ask for "more than 4.5", which it refuses.
+  price: doublePrecision("price").notNull(),
+  stock: doublePrecision("stock").notNull(),
+  rating: doublePrecision("rating").notNull(),
   inStock: boolean("in_stock").notNull(),
   releaseDate: timestamp("release_date").notNull(),
 })
@@ -44,7 +45,7 @@ File `server/column-map.ts`:
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
 import { products } from "@/db/schema"
 
-export const columnMap: Record<string, AnyPgColumn> = {
+const columnMap: Record<string, AnyPgColumn> = {
   name: products.name,
   category: products.category,
   brand: products.brand,
@@ -55,8 +56,13 @@ export const columnMap: Record<string, AnyPgColumn> = {
   releaseDate: products.releaseDate,
 }
 
+export function findColumn(id: string): AnyPgColumn | undefined {
+  // `hasOwn`: every object has a `constructor`, and an id can come from a link.
+  return Object.hasOwn(columnMap, id) ? columnMap[id] : undefined
+}
+
 // columns the global search input scans
-export const searchableColumns = [
+export const searchableColumns: AnyPgColumn[] = [
   products.name,
   products.category,
   products.brand,
@@ -112,47 +118,75 @@ import {
   gte,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lt,
   lte,
   ne,
-  not,
   notIlike,
   notInArray,
   or,
-  sql,
   type SQL,
 } from "drizzle-orm"
 import type { AnyPgColumn } from "drizzle-orm/pg-core"
-import { columnMap, searchableColumns } from "./column-map"
+import { findColumn, searchableColumns } from "./column-map"
 import type { MenuFilter, ProductQuery } from "./types"
 
+/** `ILIKE` and `""` are errors on a number. */
+function isText(column: AnyPgColumn): boolean {
+  return column.dataType.startsWith("string")
+}
+
+/** Postgres text cannot hold the NUL character, and a link can carry one. */
+function withoutNul(value: unknown): string {
+  return String(value).replaceAll("\0", "")
+}
+
 /**
- * Comparison operators bind their value straight into the query. A non-scalar
- * value (an accidentally-nested object/array) would otherwise reach the
- * builder as-is: a malformed bound parameter for the driver, not a graceful
- * no-op. Guard to the shapes a column value can actually be.
+ * A value as its column holds it. `undefined` when the column cannot: Postgres
+ * would refuse the whole query, and anyone can edit a link.
  */
-function isComparableScalar(value: unknown): boolean {
-  return (
-    value === null ||
-    value instanceof Date ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  )
+function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
+  if (value == null || typeof value === "object") return undefined
+  const text = withoutNul(value)
+  if (isText(column)) return text
+  if (column.dataType.startsWith("boolean")) {
+    return text === "true" ? true : text === "false" ? false : undefined
+  }
+  // Dates have their own branches below.
+  if (!column.dataType.startsWith("number")) return undefined
+  const number =
+    value === "" || typeof value === "boolean" ? NaN : Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function toColumnValues(column: AnyPgColumn, values: unknown): unknown[] {
+  if (!Array.isArray(values)) return []
+  return values
+    .map(value => toColumnValue(column, value))
+    .filter(value => value !== undefined)
 }
 
 /** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
 function contains(text: unknown): string {
-  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
+  return `%${withoutNul(text).replace(/[\\%_]/g, "\\$&")}%`
 }
 
 /** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */
 function hasValue(filter: MenuFilter): boolean {
-  if (filter.operator === "empty" || filter.operator === "not.empty") return true
+  if (filter.operator === "empty" || filter.operator === "not.empty")
+    return true
   const values = Array.isArray(filter.value) ? filter.value : [filter.value]
   return values.length > 0 && values.every(v => v !== "" && v != null)
+}
+
+/** Some 1,900 years, before and after 1970. */
+const MAX_TIME = 6e13
+
+/** A timestamp from the browser. `NaN` when it is not one a database takes. */
+function toTime(value: unknown): number {
+  const time = value == null || value === "" ? NaN : Number(value)
+  return Math.abs(time) <= MAX_TIME ? time : NaN
 }
 
 /** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
@@ -167,8 +201,7 @@ function zoneOffset(time: number, timeZone: string): number {
     minute: "numeric",
     second: "numeric",
   }).formatToParts(time)
-  const part = (type: string) =>
-    Number(parts.find(p => p.type === type)?.value)
+  const part = (type: string) => Number(parts.find(p => p.type === type)?.value)
   const clock = Date.UTC(
     part("year"),
     part("month") - 1,
@@ -209,20 +242,21 @@ function menuDateFilterToSql(
 ): SQL | undefined {
   // These need no date: a saved rule may carry an empty list.
   if (filter.operator === "empty") return isNull(column)
-  if (filter.operator === "not.empty") return not(isNull(column))
+  if (filter.operator === "not.empty") return isNotNull(column)
 
-  const times = (Array.isArray(filter.value) ? filter.value : [filter.value]).map(Number)
-  if (times.some(isNaN)) return undefined
-  const first = startOfDay(times[0]!, timeZone)
-  const afterFirst = startOfDay(times[0]!, timeZone, 1)
-  const afterLast = startOfDay(times[times.length - 1]!, timeZone, 1)
-  const onDay = and(gte(column, first), lt(column, afterFirst))!
+  const [from = NaN, to = from] = (
+    Array.isArray(filter.value) ? filter.value : [filter.value]
+  ).map(toTime)
+  if (isNaN(from) || isNaN(to)) return undefined
+  const first = startOfDay(from, timeZone)
+  const afterFirst = startOfDay(from, timeZone, 1)
+  const afterLast = startOfDay(to, timeZone, 1)
 
   switch (filter.operator) {
     case "eq":
-      return onDay
+      return and(gte(column, first), lt(column, afterFirst))
     case "neq":
-      return not(onDay)
+      return or(lt(column, first), gte(column, afterFirst))
     case "gt":
       return gte(column, afterFirst)
     case "gte":
@@ -239,42 +273,47 @@ function menuDateFilterToSql(
 }
 
 /** One advanced-filter-menu rule → SQL condition. */
-function menuFilterToSql(filter: MenuFilter, timeZone: string): SQL | undefined {
-  const column = columnMap[filter.id]
+function menuFilterToSql(
+  filter: MenuFilter,
+  timeZone: string,
+): SQL | undefined {
+  const column = findColumn(filter.id)
   if (!column || !hasValue(filter)) return undefined
   if (filter.id === "releaseDate")
     return menuDateFilterToSql(column, filter, timeZone)
   const value = filter.value
+  const single = toColumnValue(column, value)
+  const several = toColumnValues(column, value)
 
   switch (filter.operator) {
     case "ilike":
-      return ilike(column, contains(value))
+      return isText(column) ? ilike(column, contains(value)) : undefined
     case "not.ilike":
-      return notIlike(column, contains(value))
+      return isText(column) ? notIlike(column, contains(value)) : undefined
     case "eq":
-      return isComparableScalar(value) ? eq(column, value) : undefined
+      return single === undefined ? undefined : eq(column, single)
     case "neq":
-      return isComparableScalar(value) ? ne(column, value) : undefined
+      return single === undefined ? undefined : ne(column, single)
     case "gt":
-      return isComparableScalar(value) ? gt(column, value) : undefined
+      return single === undefined ? undefined : gt(column, single)
     case "gte":
-      return isComparableScalar(value) ? gte(column, value) : undefined
+      return single === undefined ? undefined : gte(column, single)
     case "lt":
-      return isComparableScalar(value) ? lt(column, value) : undefined
+      return single === undefined ? undefined : lt(column, single)
     case "lte":
-      return isComparableScalar(value) ? lte(column, value) : undefined
+      return single === undefined ? undefined : lte(column, single)
     case "between":
-      return Array.isArray(value) && value.length === 2
-        ? between(column, value[0], value[1])
+      return several.length === 2
+        ? between(column, several[0], several[1])
         : undefined
     case "in":
-      return Array.isArray(value) ? inArray(column, value) : undefined
+      return several.length > 0 ? inArray(column, several) : undefined
     case "not.in":
-      return Array.isArray(value) ? notInArray(column, value) : undefined
+      return several.length > 0 ? notInArray(column, several) : undefined
     case "empty":
-      return or(isNull(column), eq(column, ""))
+      return or(isNull(column), isText(column) ? eq(column, "") : undefined)
     case "not.empty":
-      return not(or(isNull(column), eq(column, ""))!)
+      return and(isNotNull(column), isText(column) ? ne(column, "") : undefined)
     default:
       return undefined
   }
@@ -296,11 +335,12 @@ function columnFilterToSql(
     return menuFilterToSql(value as MenuFilter, timeZone)
   }
 
-  const column = columnMap[id]
+  const column = findColumn(id)
   if (!column || value == null || value === "") return undefined
 
   // single date filter: bare ms timestamp → match its whole calendar day
   if (typeof value === "number" && id === "releaseDate") {
+    if (isNaN(toTime(value))) return undefined
     return and(
       gte(column, startOfDay(value, timeZone)),
       lt(column, startOfDay(value, timeZone, 1)),
@@ -310,10 +350,10 @@ function columnFilterToSql(
   // [from, to] from the date-range picker: whole days, both ends kept
   // (null = open-ended)
   if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
-    const [from, to] = value.map(v => (v == null || v === "" ? NaN : Number(v)))
+    const [from = NaN, to = NaN] = value.map(toTime)
     return and(
-      isNaN(from!) ? undefined : gte(column, startOfDay(from!, timeZone)),
-      isNaN(to!) ? undefined : lt(column, startOfDay(to!, timeZone, 1)),
+      isNaN(from) ? undefined : gte(column, startOfDay(from, timeZone)),
+      isNaN(to) ? undefined : lt(column, startOfDay(to, timeZone, 1)),
     )
   }
 
@@ -323,9 +363,7 @@ function columnFilterToSql(
     value.length === 2 &&
     !value.every(v => typeof v === "string")
   ) {
-    const [min, max] = value as [unknown, unknown]
-    const lo = min == null ? undefined : toColumnValue(id, min)
-    const hi = max == null ? undefined : toColumnValue(id, max)
+    const [lo, hi] = value.map(end => toColumnValue(column, end))
     if (lo != null && hi != null) return between(column, lo, hi)
     if (lo != null) return gte(column, lo)
     if (hi != null) return lte(column, hi)
@@ -334,17 +372,16 @@ function columnFilterToSql(
 
   // string[] from faceted multi-select
   if (Array.isArray(value)) {
-    return value.length > 0 ? inArray(column, value) : undefined
+    const values = toColumnValues(column, value)
+    return values.length > 0 ? inArray(column, values) : undefined
   }
 
-  if (typeof value === "boolean") return eq(column, value)
+  if (typeof value === "boolean") {
+    const isOn = toColumnValue(column, value)
+    return isOn === undefined ? undefined : eq(column, isOn)
+  }
 
-  return ilike(column, contains(value))
-}
-
-/** Timestamp columns receive Date objects; everything else passes through. */
-function toColumnValue(id: string, value: unknown): unknown {
-  return id === "releaseDate" ? new Date(Number(value)) : value
+  return isText(column) ? ilike(column, contains(value)) : undefined
 }
 
 /**
@@ -377,7 +414,7 @@ export function buildWhere(
         groups.push([])
       }
       // a column's facet ignores that column's own rules
-      if (filter.id !== excludeColumnId) groups[groups.length - 1]!.push(filter)
+      if (filter.id !== excludeColumnId) groups.at(-1)?.push(filter)
     }
     conditions.push(
       or(
@@ -399,14 +436,15 @@ export function buildWhere(
 }
 
 /** query.sorting → ORDER BY. */
-export function buildOrderBy(query: ProductQuery): SQL[] {
-  return query.sorting
-    .filter(s => columnMap[s.id])
-    .map(s => (s.desc ? desc(columnMap[s.id]) : asc(columnMap[s.id])))
+export function buildOrderBy(query: ProductQuery) {
+  return query.sorting.flatMap(({ id, desc: isDown }) => {
+    const column = findColumn(id)
+    return column ? [isDown ? desc(column) : asc(column)] : []
+  })
 }
 ```
 
-> **Serialization note:** date filters send **millisecond timestamps** (numbers), which survive JSON. For `timestamp` columns, convert them to `Date` at the boundary (`toColumnValue`).
+> **Serialization note:** date filters send **millisecond timestamps** (numbers), which survive JSON. For `timestamp` columns, `startOfDay` turns them into a `Date`.
 
 > **Time zones:** a picked day is a calendar day where the user is, and the server may run in another zone. The request carries the browser's zone (`timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone`), and `startOfDay` finds that zone's midnights, so "is Mar 8" covers the whole of Mar 8 even on a 23-hour or 25-hour day.
 
@@ -419,7 +457,6 @@ import { count, max, min } from "drizzle-orm"
 import { db } from "@/db"
 import { products } from "@/db/schema"
 import { buildWhere } from "./build-where"
-import { columnMap } from "./column-map"
 import type { ProductQuery } from "./types"
 
 const FACET_SELECT_COLUMNS = ["category", "brand"] as const
@@ -432,11 +469,11 @@ export async function computeFacets(query: ProductQuery) {
   await Promise.all([
     ...FACET_SELECT_COLUMNS.map(async col => {
       const rows = await db
-        .select({ value: columnMap[col], count: count() })
+        .select({ value: products[col], count: count() })
         .from(products)
         .where(buildWhere(query, col)) // own filter excluded
-        .groupBy(columnMap[col])
-        .orderBy(columnMap[col])
+        .groupBy(products[col])
+        .orderBy(products[col])
       select[col] = rows.map(r => ({
         value: String(r.value),
         count: Number(r.count),
@@ -444,7 +481,7 @@ export async function computeFacets(query: ProductQuery) {
     }),
     ...FACET_RANGE_COLUMNS.map(async col => {
       const [row] = await db
-        .select({ min: min(columnMap[col]), max: max(columnMap[col]) })
+        .select({ min: min(products[col]), max: max(products[col]) })
         .from(products)
         .where(buildWhere(query, col))
       if (row?.min != null && row?.max != null) {
@@ -462,25 +499,32 @@ export async function computeFacets(query: ProductQuery) {
 File `app/api/products/route.ts (Next.js App Router)`:
 
 ```ts
-import { count } from "drizzle-orm"
+import { asc, count } from "drizzle-orm"
 import { db } from "@/db"
 import { products } from "@/db/schema"
 import { buildOrderBy, buildWhere } from "@/server/build-where"
 import { computeFacets } from "@/server/facets"
 import type { ProductQuery } from "@/server/types"
 
+/** A whole number between `min` and `max`, whatever was sent. */
+const whole = (value: unknown, min: number, max: number) =>
+  Math.min(Math.max(Math.trunc(Number(value)) || min, min), max)
+
 export async function POST(request: Request) {
   const query = (await request.json()) as ProductQuery
   const where = buildWhere(query)
+  const pageSize = whole(query.pageSize, 1, 100)
+  const page = whole(query.page, 0, 1_000_000)
 
   const [data, [{ total }], facets] = await Promise.all([
     db
       .select()
       .from(products)
       .where(where)
-      .orderBy(...buildOrderBy(query))
-      .limit(query.pageSize)
-      .offset(query.page * query.pageSize),
+      // The id last: rows with the same price keep their order on every page.
+      .orderBy(...buildOrderBy(query), asc(products.id))
+      .limit(pageSize)
+      .offset(page * pageSize),
     db.select({ total: count() }).from(products).where(where),
     computeFacets(query),
   ])
@@ -489,10 +533,9 @@ export async function POST(request: Request) {
 }
 ```
 
-In production, validate `query` before you trust it (zod works well):
+The code above keeps the page and its size in bounds. It leaves out unknown column ids, and values that do not fit their column. Anyone can edit a link, so in production also validate `query` before you trust it (zod works well):
 
-- Cap `pageSize`.
-- Allowlist the sortable and filterable column ids. The `columnMap` lookup already drops unknown ids.
+- Check the shape of `sorting`, `search` and `columnFilters`.
 - Check `timeZone` is a real zone (`Intl.supportedValuesOf("timeZone")`); an unknown one makes `Intl.DateTimeFormat` throw.
 
 ## 7. Point the example at it

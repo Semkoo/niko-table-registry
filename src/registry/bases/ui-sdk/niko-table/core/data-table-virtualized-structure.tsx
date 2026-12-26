@@ -989,7 +989,10 @@ export function DataTableVirtualizedBody<TData extends RowData>({
   const handleRowClick = React.useCallback(
     (event: React.MouseEvent<HTMLElement>) => {
       if (!onRowClick) return
-      if (isInteractiveClickTarget(event.target as HTMLElement)) return
+      const target = event.target as HTMLElement
+      if (isInteractiveClickTarget(target)) return
+      // Not a row of a table inside this row.
+      if (target.closest("tr[data-row-id]") !== event.currentTarget) return
 
       // Resolve via stable `row.id` rather than a positional index —
       // sort/filter/reorder leave indices unstable but ids are

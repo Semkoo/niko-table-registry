@@ -81,14 +81,12 @@ import { DataTableFilterMenu } from "@/components/niko-table/components/data-tab
 import { DataTablePagination } from "@/components/niko-table/components/data-table-pagination"
 import { daysAgo } from "@/components/niko-table/lib/format"
 import {
-  FILTER_OPERATORS,
   FILTER_VARIANTS,
   JOIN_OPERATORS,
 } from "@/components/niko-table/lib/constants"
 import {
   getSearchText,
   getValidFilters,
-  isValidFilter,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
   serializeFiltersForUrl,
@@ -156,12 +154,12 @@ type ProductQueryResult = {
  * predicate so the query can run against the in-memory rows below. With
  * real Drizzle you'd write instead:
  *
- *   import { and, or, not, eq, ne, ilike, notIlike, gt, gte, lt, lte,
- *            between, inArray, notInArray, isNull, asc, desc } from "drizzle-orm"
+ *   import { and, or, eq, ne, ilike, notIlike, gt, gte, lt, lte,
+ *            between, inArray, notInArray, isNull, isNotNull, asc, desc } from "drizzle-orm"
  * ---------------------------------------------------------------------- */
 
-/** A queryable column: SQL name + accessor into the row object. */
-type Col = { name: string; key: keyof Product }
+/** A queryable column: SQL name, accessor into the row, and what it holds. */
+type Col = { name: string; key: keyof Product; dataType: string }
 
 /** A compiled condition: SQL text (with `?` placeholders) + predicate. */
 type Cond = {
@@ -239,10 +237,10 @@ const isNull = (c: Col): Cond => ({
   params: [],
   test: r => r[c.key] === null || r[c.key] === undefined,
 })
-const not = (cond: Cond): Cond => ({
-  sql: `NOT (${cond.sql})`,
-  params: cond.params,
-  test: r => !cond.test(r),
+const isNotNull = (c: Col): Cond => ({
+  sql: `${c.name} IS NOT NULL`,
+  params: [],
+  test: r => r[c.key] !== null && r[c.key] !== undefined,
 })
 const and = (...conds: (Cond | undefined)[]): Cond | undefined =>
   combine(conds, "AND")
@@ -290,18 +288,18 @@ function numberParams(sql: string): string {
  * ---------------------------------------------------------------------- */
 
 const products = {
-  id: { name: "id", key: "id" },
-  name: { name: "name", key: "name" },
-  category: { name: "category", key: "category" },
-  brand: { name: "brand", key: "brand" },
-  price: { name: "price", key: "price" },
-  stock: { name: "stock", key: "stock" },
-  rating: { name: "rating", key: "rating" },
-  inStock: { name: "in_stock", key: "inStock" },
-  releaseDate: { name: "release_date", key: "releaseDate" },
+  id: { name: "id", key: "id", dataType: "string" },
+  name: { name: "name", key: "name", dataType: "string" },
+  category: { name: "category", key: "category", dataType: "string" },
+  brand: { name: "brand", key: "brand", dataType: "string" },
+  price: { name: "price", key: "price", dataType: "number" },
+  stock: { name: "stock", key: "stock", dataType: "number" },
+  rating: { name: "rating", key: "rating", dataType: "number" },
+  inStock: { name: "in_stock", key: "inStock", dataType: "boolean" },
+  releaseDate: { name: "release_date", key: "releaseDate", dataType: "date" },
 } satisfies Record<string, Col>
 
-/** UI column id → Drizzle column. Unknown ids fall out safely. */
+/** UI column id → Drizzle column. */
 const columnMap: Record<string, Col> = {
   name: products.name,
   category: products.category,
@@ -313,7 +311,10 @@ const columnMap: Record<string, Col> = {
   releaseDate: products.releaseDate,
 }
 
-const TEXT_COLUMNS = new Set(["name", "category", "brand", "id"])
+function findColumn(id: string): Col | undefined {
+  // `hasOwn`: every object has a `constructor`, and an id can come from a link.
+  return Object.hasOwn(columnMap, id) ? columnMap[id] : undefined
+}
 
 /** Columns the global search input scans. */
 const searchableColumns = [products.name, products.category, products.brand]
@@ -324,20 +325,61 @@ const searchableColumns = [products.name, products.category, products.brand]
 
 type MenuFilter = ExtendedColumnFilter<Product>
 
+/** `ILIKE` and `""` are errors on a number. */
+function isText(column: Col): boolean {
+  return column.dataType.startsWith("string")
+}
+
+/** Postgres text cannot hold the NUL character, and a link can carry one. */
+function withoutNul(value: unknown): string {
+  return String(value).replaceAll("\0", "")
+}
+
 /**
- * Comparison operators bind their value straight into the query. A non-scalar
- * value (an accidentally-nested object/array) would otherwise reach the
- * builder as-is — with a real driver that's a malformed bound parameter, not
- * a graceful no-op — so guard to the shapes a column value can actually be.
+ * A value as its column holds it. `undefined` when the column cannot: Postgres
+ * would refuse the whole query, and anyone can edit a link.
  */
-function isComparableScalar(value: unknown): boolean {
-  return (
-    value === null ||
-    value instanceof Date ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  )
+function toColumnValue(column: Col, value: unknown): unknown {
+  if (value == null || typeof value === "object") return undefined
+  const text = withoutNul(value)
+  if (isText(column)) return text
+  if (column.dataType.startsWith("boolean")) {
+    return text === "true" ? true : text === "false" ? false : undefined
+  }
+  // Dates have their own branches below.
+  if (!column.dataType.startsWith("number")) return undefined
+  const number =
+    value === "" || typeof value === "boolean" ? NaN : Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+function toColumnValues(column: Col, values: unknown): unknown[] {
+  if (!Array.isArray(values)) return []
+  return values
+    .map(value => toColumnValue(column, value))
+    .filter(value => value !== undefined)
+}
+
+/** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
+function contains(text: unknown): string {
+  return `%${withoutNul(text).replace(/[\\%_]/g, "\\$&")}%`
+}
+
+/** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */
+function hasValue(filter: MenuFilter): boolean {
+  if (filter.operator === "empty" || filter.operator === "not.empty")
+    return true
+  const values = Array.isArray(filter.value) ? filter.value : [filter.value]
+  return values.length > 0 && values.every(v => v !== "" && v != null)
+}
+
+/** Some 1,900 years, before and after 1970. */
+const MAX_TIME = 6e13
+
+/** A timestamp from the browser. `NaN` when it is not one a database takes. */
+function toTime(value: unknown): number {
+  const time = value == null || value === "" ? NaN : Number(value)
+  return Math.abs(time) <= MAX_TIME ? time : NaN
 }
 
 /** How far `timeZone`'s clock is ahead of UTC at `time`, in ms. */
@@ -382,7 +424,7 @@ function startOfDay(time: number, timeZone: string, days = 0): Date {
 }
 
 /**
- * A menu rule on the timestamp column. The menu sends millisecond timestamps
+ * A menu rule on a timestamp column. The menu sends millisecond timestamps
  * as strings and, like the client, compares whole calendar days in the
  * user's time zone.
  */
@@ -392,41 +434,35 @@ function menuDateFilterToSql(
   timeZone: string,
 ): Cond | undefined {
   // These need no date: a saved rule may carry an empty list.
-  if (filter.operator === FILTER_OPERATORS.EMPTY) return isNull(column)
-  if (filter.operator === FILTER_OPERATORS.NOT_EMPTY) return not(isNull(column))
+  if (filter.operator === "empty") return isNull(column)
+  if (filter.operator === "not.empty") return isNotNull(column)
 
-  const times = (
+  const [from = NaN, to = from] = (
     Array.isArray(filter.value) ? filter.value : [filter.value]
-  ).map(Number)
-  if (times.some(isNaN)) return undefined
-  const first = startOfDay(times[0]!, timeZone)
-  const afterFirst = startOfDay(times[0]!, timeZone, 1)
-  const afterLast = startOfDay(times[times.length - 1]!, timeZone, 1)
-  const onDay = and(gte(column, first), lt(column, afterFirst))!
+  ).map(toTime)
+  if (isNaN(from) || isNaN(to)) return undefined
+  const first = startOfDay(from, timeZone)
+  const afterFirst = startOfDay(from, timeZone, 1)
+  const afterLast = startOfDay(to, timeZone, 1)
 
   switch (filter.operator) {
-    case FILTER_OPERATORS.EQ:
-      return onDay
-    case FILTER_OPERATORS.NEQ:
-      return not(onDay)
-    case FILTER_OPERATORS.GT:
+    case "eq":
+      return and(gte(column, first), lt(column, afterFirst))
+    case "neq":
+      return or(lt(column, first), gte(column, afterFirst))
+    case "gt":
       return gte(column, afterFirst)
-    case FILTER_OPERATORS.GTE:
+    case "gte":
       return gte(column, first)
-    case FILTER_OPERATORS.LT:
+    case "lt":
       return lt(column, first)
-    case FILTER_OPERATORS.LTE:
+    case "lte":
       return lt(column, afterFirst)
-    case FILTER_OPERATORS.BETWEEN:
+    case "between":
       return and(gte(column, first), lt(column, afterLast))
     default:
       return undefined
   }
-}
-
-/** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
-function contains(text: unknown): string {
-  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
 }
 
 /** One advanced-filter-menu rule → SQL condition. */
@@ -434,44 +470,43 @@ function menuFilterToSql(
   filter: MenuFilter,
   timeZone: string,
 ): Cond | undefined {
-  const column = columnMap[filter.id]
-  if (!column) return undefined
-  const value = filter.value
-
-  // A rule with no value yet is ignored.
-  if (!isValidFilter(filter)) return undefined
-  if (column === products.releaseDate)
+  const column = findColumn(filter.id)
+  if (!column || !hasValue(filter)) return undefined
+  if (filter.id === "releaseDate")
     return menuDateFilterToSql(column, filter, timeZone)
+  const value = filter.value
+  const single = toColumnValue(column, value)
+  const several = toColumnValues(column, value)
 
   switch (filter.operator) {
-    case FILTER_OPERATORS.ILIKE:
-      return ilike(column, contains(value))
-    case FILTER_OPERATORS.NOT_ILIKE:
-      return notIlike(column, contains(value))
-    case FILTER_OPERATORS.EQ:
-      return isComparableScalar(value) ? eq(column, value) : undefined
-    case FILTER_OPERATORS.NEQ:
-      return isComparableScalar(value) ? ne(column, value) : undefined
-    case FILTER_OPERATORS.GT:
-      return isComparableScalar(value) ? gt(column, value) : undefined
-    case FILTER_OPERATORS.GTE:
-      return isComparableScalar(value) ? gte(column, value) : undefined
-    case FILTER_OPERATORS.LT:
-      return isComparableScalar(value) ? lt(column, value) : undefined
-    case FILTER_OPERATORS.LTE:
-      return isComparableScalar(value) ? lte(column, value) : undefined
-    case FILTER_OPERATORS.BETWEEN:
-      return Array.isArray(value) && value.length === 2
-        ? between(column, value[0], value[1])
+    case "ilike":
+      return isText(column) ? ilike(column, contains(value)) : undefined
+    case "not.ilike":
+      return isText(column) ? notIlike(column, contains(value)) : undefined
+    case "eq":
+      return single === undefined ? undefined : eq(column, single)
+    case "neq":
+      return single === undefined ? undefined : ne(column, single)
+    case "gt":
+      return single === undefined ? undefined : gt(column, single)
+    case "gte":
+      return single === undefined ? undefined : gte(column, single)
+    case "lt":
+      return single === undefined ? undefined : lt(column, single)
+    case "lte":
+      return single === undefined ? undefined : lte(column, single)
+    case "between":
+      return several.length === 2
+        ? between(column, several[0], several[1])
         : undefined
-    case FILTER_OPERATORS.IN:
-      return Array.isArray(value) ? inArray(column, value) : undefined
-    case FILTER_OPERATORS.NOT_IN:
-      return Array.isArray(value) ? notInArray(column, value) : undefined
-    case FILTER_OPERATORS.EMPTY:
-      return or(isNull(column), eq(column, ""))
-    case FILTER_OPERATORS.NOT_EMPTY:
-      return not(or(isNull(column), eq(column, ""))!)
+    case "in":
+      return several.length > 0 ? inArray(column, several) : undefined
+    case "not.in":
+      return several.length > 0 ? notInArray(column, several) : undefined
+    case "empty":
+      return or(isNull(column), isText(column) ? eq(column, "") : undefined)
+    case "not.empty":
+      return and(isNotNull(column), isText(column) ? ne(column, "") : undefined)
     default:
       return undefined
   }
@@ -493,11 +528,12 @@ function columnFilterToSql(
     return menuFilterToSql(value as MenuFilter, timeZone)
   }
 
-  const column = columnMap[id]
+  const column = findColumn(id)
   if (!column || value == null || value === "") return undefined
 
   // single date filter: bare ms timestamp → match its whole calendar day
   if (typeof value === "number" && id === "releaseDate") {
+    if (isNaN(toTime(value))) return undefined
     return and(
       gte(column, startOfDay(value, timeZone)),
       lt(column, startOfDay(value, timeZone, 1)),
@@ -507,10 +543,10 @@ function columnFilterToSql(
   // [from, to] from the date-range picker: whole days, both ends kept
   // (null = open-ended)
   if (Array.isArray(value) && value.length === 2 && id === "releaseDate") {
-    const [from, to] = value.map(v => (v == null || v === "" ? NaN : Number(v)))
+    const [from = NaN, to = NaN] = value.map(toTime)
     return and(
-      isNaN(from!) ? undefined : gte(column, startOfDay(from!, timeZone)),
-      isNaN(to!) ? undefined : lt(column, startOfDay(to!, timeZone, 1)),
+      isNaN(from) ? undefined : gte(column, startOfDay(from, timeZone)),
+      isNaN(to) ? undefined : lt(column, startOfDay(to, timeZone, 1)),
     )
   }
 
@@ -520,9 +556,7 @@ function columnFilterToSql(
     value.length === 2 &&
     !value.every(v => typeof v === "string")
   ) {
-    const [min, max] = value as [unknown, unknown]
-    const lo = min == null ? undefined : toColumnValue(id, min)
-    const hi = max == null ? undefined : toColumnValue(id, max)
+    const [lo, hi] = value.map(end => toColumnValue(column, end))
     if (lo != null && hi != null) return between(column, lo, hi)
     if (lo != null) return gte(column, lo)
     if (hi != null) return lte(column, hi)
@@ -531,17 +565,16 @@ function columnFilterToSql(
 
   // string[] from faceted multi-select
   if (Array.isArray(value)) {
-    return value.length > 0 ? inArray(column, value) : undefined
+    const values = toColumnValues(column, value)
+    return values.length > 0 ? inArray(column, values) : undefined
   }
 
-  if (typeof value === "boolean") return eq(column, value)
+  if (typeof value === "boolean") {
+    const isOn = toColumnValue(column, value)
+    return isOn === undefined ? undefined : eq(column, isOn)
+  }
 
-  return ilike(column, contains(value))
-}
-
-/** Timestamp columns receive Date objects; everything else passes through. */
-function toColumnValue(id: string, value: unknown): unknown {
-  return id === "releaseDate" ? new Date(Number(value)) : value
+  return isText(column) ? ilike(column, contains(value)) : undefined
 }
 
 /**
@@ -607,16 +640,15 @@ function buildWhere(
 
 /** query.sorting → ORDER BY. */
 function buildOrderBy(query: ProductQuery): Order[] {
-  return query.sorting
-    .filter(s => columnMap[s.id])
-    .map(s => {
-      const column = columnMap[s.id]
-      const order = s.desc ? desc(column) : asc(column)
-      // mock-only: text columns need string comparison for the predicate
-      return TEXT_COLUMNS.has(s.id)
-        ? { ...order, cmp: strCmp(column, s.desc ? -1 : 1) }
-        : order
-    })
+  return query.sorting.flatMap(({ id, desc: isDesc }) => {
+    const column = findColumn(id)
+    if (!column) return []
+    const order = isDesc ? desc(column) : asc(column)
+    // mock-only: text columns need string comparison for the predicate
+    return isText(column)
+      ? { ...order, cmp: strCmp(column, isDesc ? -1 : 1) }
+      : order
+  })
 }
 
 /* -------------------------------------------------------------------------
