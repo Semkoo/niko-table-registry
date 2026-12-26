@@ -281,7 +281,7 @@
    */
   function focusHomes(): Element[] {
     const homes: Element[] = []
-    let element = document.activeElement
+    let element: Element | null | undefined = document.activeElement
     let owner: Element | null | undefined
     while (element) {
       homes.push(element)
@@ -291,12 +291,20 @@
         break
       }
       homes.push(near)
-      element =
-        document.querySelector(`[aria-controls="${near.id}"]`) ??
+      const openers: (Element | null)[] = [
+        ...document.querySelectorAll(
+          `[aria-controls="${CSS.escape(near.id)}"]:not([aria-controls=""])`,
+        ),
         // The right-click menu has no button. It marks its row.
-        (near.matches("[role=menu]")
+        near.matches("[role=menu]")
           ? document.querySelector("tr[data-context-menu-open]")
-          : lastInPage)
+          : lastInPage,
+      ]
+      // Not one inside a layer already passed, such as its own close button:
+      // the walk would never end.
+      element = openers.find(
+        opener => opener && !homes.some(home => home.contains(opener)),
+      )
     }
     if (!owner) return []
     for (; owner; owner = owner.parentElement?.closest(TABLE)) homes.push(owner)
@@ -322,6 +330,8 @@
     void table.getRowModel().rows
     void keepFocus(focusHomes())
   })
+  // shortcut: a dialog that stays open after its opener's row went away leaves
+  // the focus on the page when it closes. Until bits-ui tells the page of that.
   async function keepFocus(homes: Element[]) {
     const [control] = homes
     if (!control) return

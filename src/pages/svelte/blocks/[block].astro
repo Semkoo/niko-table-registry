@@ -61,8 +61,10 @@ const sources = await Promise.all(
   <p>
     A script or an AI agent has no terminal to answer in, and the CLI then stops
     before it installs the packages. Add <code>-y -o</code> to the command:{" "}
-    <code>pnpm dlx {install.replace(" add ", " add -y -o ")}</code>. This also
-    replaces shadcn-svelte components you have changed, so commit first.
+    <code>pnpm dlx {install.replace(" add ", " add -y -o ")}</code>. This
+    replaces every file the block brings, also shadcn-svelte components, Niko
+    Table files and the block itself if you have changed them, and it may
+    replace colours in your CSS file, so commit first.
   </p>
 
   <h2 id="preview">Preview</h2>

@@ -1,8 +1,9 @@
 /** Where the focus goes when a change takes its control away. */
 import { fireEvent, render, waitFor, within } from "@testing-library/svelte"
 import { tick } from "svelte"
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import Focus from "./fixtures/Focus.svelte"
+import FocusLayers, { LAYERS } from "./fixtures/FocusLayers.svelte"
 
 const $ = <T extends HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!
@@ -114,3 +115,44 @@ it.each([/^hide column/i, /pin to left/i, /group by/i])(
     expect($("#second").contains(document.activeElement)).toBe(true)
   },
 )
+
+it.each(LAYERS)("finds the way back from a layer with %s", async layer => {
+  const { getByRole } = render(FocusLayers, { layer })
+  const isPanel = layer === "the last control inside it"
+  const last = getByRole("button", { name: isPanel ? "Done" : "Drop p0" })
+  last.focus()
+  getByRole("button", { name: "Open" }).click()
+  await settle()
+  if (layer === "a table inside it")
+    within($("#inside")).getByRole("button", { name: "Drop p0" }).focus()
+
+  // A walk that never ends would hang the whole run: make it throw.
+  const { closest } = Element.prototype
+  let calls = 0
+  const spy = vi.spyOn(Element.prototype, "closest")
+  spy.mockImplementation(function (this: Element, selector: string) {
+    if (++calls > 20_000) throw new Error("The walk does not end")
+    return closest.call(this, selector)
+  })
+  try {
+    const inside = getByRole("button", { name: "Drop inside" })
+    inside.focus()
+    inside.click()
+    await settle()
+    expect($("#first tr[data-row-id=p1]")).toBeNull()
+    expect(document.activeElement).toBe(inside)
+
+    const done = getByRole("button", { name: "Done" })
+    done.focus()
+    done.click()
+    await settle()
+  } finally {
+    spy.mockRestore()
+  }
+  expect(calls).toBeLessThan(20_000)
+  expect($("#first tr[data-row-id=p2]")).toBeNull()
+  // The page's own control was the last one, but for the table in the layer.
+  expect(document.activeElement).toBe(
+    layer === "a table inside it" ? document.body : last,
+  )
+})
