@@ -26,7 +26,7 @@ Makes the table inside it editable: the active cell, the selection, the keyboard
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/core/DataGrid.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableRoot :data="grid.rows" :columns="columns">
   <DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
     <DataGridClipboard :resolve-cell="resolveCell" />

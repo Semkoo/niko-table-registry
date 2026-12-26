@@ -305,7 +305,7 @@ The table container: the scroll box and the `<table>` in it.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTable.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTable class="rounded-md border" :height="600">
   <DataTableHeader />
   <DataTableBody />
@@ -347,7 +347,7 @@ Draws the rows. Loading and empty states go inside it.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableBody.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableBody
   @row-click="(user: User) => open(user)"
   @scrolled-bottom="loadMore"
@@ -403,7 +403,7 @@ Shows a loading skeleton while the root's `is-loading` is on. It has the shape o
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableSkeleton.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableBody>
   <DataTableSkeleton :rows="10" />
 </DataTableBody>
@@ -428,7 +428,7 @@ Shows an empty state when there are no rows. Build it from the [empty state piec
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableEmptyBody.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableBody>
   <DataTableEmptyBody>
     <DataTableEmptyIcon><PackageOpen class="size-12" /></DataTableEmptyIcon>
@@ -458,7 +458,7 @@ Its slot takes the pieces. `DataTableEmptyFilteredMessage` shows when a search o
 
 **When a request fails,** say so in the same place:
 
-```vue
+```vue-html
 <DataTableEmptyBody>
   <DataTableEmptyMessage v-if="failed">
     <DataTableEmptyTitle>Could not load the users</DataTableEmptyTitle>
@@ -486,7 +486,7 @@ Shows a "Loading..." row while the root's `is-loading` is on.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableLoading.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableBody>
   <DataTableLoading>
     <Spinner />
@@ -514,7 +514,7 @@ A "Loading more…" row for infinite scroll.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableLoadingMore.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableBody @scrolled-bottom="hasMore && !isFetching && loadMore()">
   <DataTableSkeleton :rows="10" />
   <DataTableEmptyBody />
@@ -543,7 +543,7 @@ Goes around a table, and shows a message if the table cannot be drawn.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/core/DataTableErrorBoundary.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableErrorBoundary @error="error => report(error)">
   <DataTableRoot :data="data" :columns="columns">
     <!-- table components -->
@@ -664,7 +664,7 @@ Row and column dragging are **separate items**. Installing one does not install 
 - **`DataTableRowDndProvider`** goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
 - **`DataTableRowDragHandle`** goes in a cell. Its slot takes your own icon.
 
-```vue
+```vue-html
 <DataTableRoot :data="tasks" :columns="columns">
   <template #drag-cell><DataTableRowDragHandle /></template>
   <DataTableRowDndProvider v-model="tasks">
@@ -688,7 +688,7 @@ See the [example](/vue/examples/row-dnd-table).
 
 **`DataTableColumnDndProvider`** goes around `DataTable`, and people drag its headers. The cells follow. The order is the root's `v-model:column-order`. `modifiers` are the dnd-kit modifiers. Left out, a header moves sideways only.
 
-```vue
+```vue-html
 <DataTableRoot
   v-model:column-order="columnOrder"
   :data="data"
@@ -717,7 +717,7 @@ The same providers go around a table with `DataTableVirtualizedBody`. These item
 
 **Rows.** The dragged row stays on the page, also when you scroll far from where it was:
 
-```vue
+```vue-html
 <DataTableRowDndProvider v-model="tasks">
   <DataTable :height="500">
     <DataTableHeader />
@@ -730,7 +730,7 @@ The same providers go around a table with `DataTableVirtualizedBody`. These item
 
 **Columns:**
 
-```vue
+```vue-html
 <DataTableColumnDndProvider>
   <DataTable :height="500">
     <DataTableHeader />

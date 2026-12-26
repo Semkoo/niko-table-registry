@@ -136,7 +136,7 @@ The smallest useful grid has text cells, copy and paste, and fill.
 
    Each column gets a slot with a `DataGridCell` in it. Here one loop makes them all:
 
-   ```vue
+   ```vue-html
    <DataTableRoot :data="grid.rows" :columns="columns">
      <template v-for="id in COLUMN_IDS" :key="id" #[`${id}-cell`]="{ row }">
        <DataGridCell :row="row.original" :column-id="id">

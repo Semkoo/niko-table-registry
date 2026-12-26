@@ -20,7 +20,7 @@ The smallest table: columns and rows, nothing else. Use it for short lists. The 
 
 Add a slot to `DataTableRoot`, named after the column's id:
 
-```vue
+```vue-html
 <DataTableRoot :data="data" :columns="columns">
   <template #status-cell="{ row }">
     <span class="font-medium">{{ row.original.status }}</span>
@@ -35,7 +35,7 @@ Add a slot to `DataTableRoot`, named after the column's id:
 
 Put a piece for each in the body. It shows only when it is its turn:
 
-```vue
+```vue-html
 <DataTableBody>
   <DataTableSkeleton />
   <DataTableEmptyBody>No users yet</DataTableEmptyBody>

@@ -18,7 +18,7 @@ More rows load as you near the end, and only the ones in view are on the page. T
 
 ## Load more near the end
 
-```vue
+```vue-html
 <DataTable :height="600">
   <DataTableHeader />
   <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
