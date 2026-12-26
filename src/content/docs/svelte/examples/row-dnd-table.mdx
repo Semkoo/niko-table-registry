@@ -6,32 +6,151 @@ description: "Let people drag the rows of a shadcn-svelte data table into their 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-People drag rows into the order they want. Use it for task lists, playlists and priorities. The Svelte version is **experimental**.
+Lets users reorder rows by drag and drop, using `DataTableRowDndProvider` and a column with a drag handle. Use it for task lists, playlists, and anything where order matters. **Important**: don't combine row DnD with sorting. The table's sort would put the rows back. Column resize is fine: add `<DataTableColumnResize />` as in other tables, and keep `enableResizing: false` on the drag-handle and `#` columns. The Svelte version is **experimental**.
+
+## Overview
 
 <SveltePreview demo="row-dnd" />
 
+## Virtualized Row DnD
+
+For large datasets, put `DataTableVirtualizedBody` in place of `DataTableBody`. The provider, the handle and `DataTableHeader` stay the same. Only the rows in view are drawn, and the dragged row stays on the page when you scroll far. Hold a row near the edge, and the table scrolls. `<DataTableColumnResize />` works here too.
+
+<SveltePreview demo="virtualized-row-dnd" />
+
+One command installs both parts:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized-row-dnd.json https://niko-table.com/r-svelte/data-table-column-resize.json badge" />
+
+## Introduction
+
+Row DnD lets users reorder table rows by dragging, with a mouse, a finger or the keyboard. It is built with `@dnd-kit/svelte` and composable pieces that follow the shadcn-svelte open-code pattern: copy the code and change it freely.
+
 ## Installation
+
+Install the Niko Table core and the row DnD add-on, with the shadcn-svelte components this example uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-row-dnd.json https://niko-table.com/r-svelte/data-table-column-resize.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Add dragging
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Two pieces do it:
+## Prerequisites
 
-1. **`DataTableRowDndProvider`** goes around `DataTable`. Its `bind:data` is the same array as the root's `data`.
-2. **`DataTableRowDragHandle`** goes in a cell. It is the button to drag by.
+We'll build a task board with draggable rows:
 
-```svelte
+```ts title="tasks.ts"
+export type Task = {
+  id: string
+  title: string
+  status: "todo" | "in-progress" | "done" | "cancelled"
+  priority: "low" | "medium" | "high"
+}
+```
+
+## Basic Row DnD
+
+Two components do it:
+
+1. **`DataTableRowDndProvider`**: goes around `DataTable`. Its `bind:data` is the same array as the root's `data`.
+2. **`DataTableRowDragHandle`**: goes in a cell. It is the button to drag by.
+
+The header and the body are the ones every table has.
+
+```svelte title="row-dnd.svelte"
 <script lang="ts">
-  let tasks = $state<Task[]>([/* … */])
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableRowDndProvider from "#lib/components/niko-table/components/data-table-row-dnd-provider.svelte"
+  import DataTableRowDragHandle from "#lib/components/niko-table/components/data-table-row-drag-handle.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import type { Task } from "./tasks.js"
+
+  let { tasks = $bindable() }: { tasks: Task[] } = $props()
 
   const columns: DataTableColumns<Task> = [
     { id: "drag", size: 40, enableHiding: false, enableResizing: false },
-    { accessorKey: "title" },
+    { accessorKey: "title", header: "Title", size: 240 },
+    { accessorKey: "status", header: "Status", size: 130 },
+    { accessorKey: "priority", header: "Priority", size: 110 },
   ]
 </script>
+
+<DataTableRoot data={tasks} {columns}>
+  {#snippet dragHeader()}<span class="sr-only">Reorder</span>{/snippet}
+  {#snippet dragCell()}<DataTableRowDragHandle />{/snippet}
+
+  <DataTableColumnResize />
+  <DataTableRowDndProvider bind:data={tasks}>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRowDndProvider>
+</DataTableRoot>
+```
+
+## Key Points
+
+- **Give each row an `id`,** or pass `getRowId` to the root. Use stable, unique ids (for example, database ids). A place in the array will not do, since it changes with each drop.
+- **`DataTableRowDndProvider` goes around `DataTable`,** not inside it.
+- **`bind:data` gets the new array** after a drop. To hear of it too, use [`onReorder`](#save-the-order).
+- **Rows of a tree or in groups** cannot be dragged into another parent. Only rows that are in the array itself move.
+
+## Drag Handle Column
+
+The drag handle is its own column with `DataTableRowDragHandle`:
+
+```ts
+{ id: "drag", size: 40, enableHiding: false, enableResizing: false }
+```
+
+Draw it in the column's snippet. The handle finds its row by itself:
+
+```svelte
+{#snippet dragHeader()}<span class="sr-only">Reorder</span>{/snippet}
+{#snippet dragCell({ row })}
+  <DataTableRowDragHandle aria-label={`Move ${row.original.title}`} />
+{/snippet}
+```
+
+A row without a handle stays where it is. Your own icon goes inside the handle.
+
+## Controlled State
+
+The order is the array you bind, so you hold it already. To put the rows back, set the array:
+
+```svelte title="row-dnd-state.svelte"
+<script lang="ts">
+  import DataTableRowDndProvider from "#lib/components/niko-table/components/data-table-row-dnd-provider.svelte"
+  import DataTableRowDragHandle from "#lib/components/niko-table/components/data-table-row-drag-handle.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import type { Task } from "./tasks.js"
+
+  const START: Task[] = [
+    { id: "1", title: "Design schema", status: "done", priority: "high" },
+    { id: "2", title: "Write tests", status: "todo", priority: "low" },
+  ]
+  let tasks = $state.raw(START)
+
+  const columns: DataTableColumns<Task> = [
+    { id: "drag", size: 40, enableHiding: false },
+    { accessorKey: "title", header: "Title" },
+  ]
+</script>
+
+<!-- Back to the original order. -->
+<Button type="button" onclick={() => (tasks = START)}>Reset order</Button>
+<p>{tasks.map(task => task.title).join(" → ")}</p>
 
 <DataTableRoot data={tasks} {columns}>
   {#snippet dragHeader()}<span class="sr-only">Reorder</span>{/snippet}
@@ -46,7 +165,13 @@ Two pieces do it:
 </DataTableRoot>
 ```
 
-The header and the body are the ones every table has.
+## Best Practices
+
+**Don't combine sorting with row DnD.** It overrides the manual row order. If a user drags row 3 to position 1 and then a sort runs, the reorder is lost.
+
+- Leave `DataTableColumnSortMenu` and `DataTableSortMenu` out of DnD tables
+- Filter with care: a row takes the place of the one it is dropped on, also when hidden rows are between them
+- Column DnD is safe with sorting and filtering, because column order is independent of data order
 
 ## Save the order
 
@@ -62,16 +187,6 @@ The header and the body are the ones every table has.
 - **The first argument** is the new array.
 - **`activeId`** is the row that moved. **`overId`** is the row whose place it took.
 
-## Long tables
-
-The same two pieces work with `DataTableVirtualizedBody`, which draws only the rows in view. Hold a row near the edge, and the table scrolls:
-
-<SveltePreview demo="virtualized-row-dnd" />
-
-One command installs both parts:
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized-row-dnd.json https://niko-table.com/r-svelte/data-table-column-resize.json badge" />
-
 ## By keyboard
 
 1. Move focus to a handle and press <kbd>Space</kbd>.
@@ -80,15 +195,22 @@ One command installs both parts:
 
 The table scrolls along. Screen readers hear each step, by its place in the list.
 
-## Good to know
+## When to Use
 
-- **Do not sort such a table.** The sort would put the rows back. Leave out the sort menus.
-- **Give each row an `id`,** or pass `getRowId`. A place in the array will not do, since it changes with each drop.
-- **Rows of a tree or in groups** cannot be dragged into another parent. Only rows that are in the array itself move.
-- **Filter with care.** A row takes the place of the one it is dropped on, also when hidden rows are between them.
+**✅ Use Row DnD when:**
 
-## Next steps
+- Users need to manually prioritize or reorder items
+- You are building task lists, playlists or priority lists
+- Order matters and should be saved
 
+**❌ Consider other options when:**
+
+- The data has a natural sort order (use sorting instead)
+- The table is read-only and order doesn't matter
+
+## Next Steps
+
+- [Column DnD Table](/svelte/examples/column-dnd-table): drag-and-drop column reordering
+- [Row Selection Table](/svelte/examples/row-selection-table): combine with row selection
+- [Virtualization Table](/svelte/examples/virtualization-table): scroll long tables
 - [Every prop and callback](/svelte/niko-table/overview/core#dragging-rows)
-- [Let people drag columns](/svelte/examples/column-dnd-table)
-- [Scroll long tables](/svelte/examples/virtualization-table)

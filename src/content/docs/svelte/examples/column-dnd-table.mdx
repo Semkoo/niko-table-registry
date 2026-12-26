@@ -6,26 +6,87 @@ description: "Let people drag the headers of a shadcn-svelte data table to reord
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-People drag a header to move its column, or reorder the columns in the view menu. It works with sorting, filters and pinned columns. The Svelte version is **experimental**.
+Users drag column headers to reorder columns. `DataTableColumnDndProvider` does this on top of `@dnd-kit/svelte`. Use it when people want their own column layout. The Svelte version is **experimental**.
+
+Unlike row DnD, column DnD works with sorting, filtering, pinned columns and virtualization. Column order does not depend on the rows.
+
+## Overview
 
 <SveltePreview demo="column-dnd" />
 
+## Virtualized Column DnD
+
+For large datasets, put `DataTableVirtualizedBody` in place of `DataTableBody`. It draws only the rows in view. The provider and `DataTableHeader` stay the same.
+
+- `<DataTableColumnResize />` works the same way.
+- Drag a header to reorder.
+- Drag the grip on its edge to resize. The grip does not start a reorder.
+
+<SveltePreview demo="virtualized-column-dnd" />
+
+One command installs both parts:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized-column-dnd.json https://niko-table.com/r-svelte/data-table-view-dnd-menu.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-column-resize.json badge" />
+
+## Introduction
+
+Column DnD lets users reorder columns by dragging headers, with a mouse, a finger or the keyboard. It uses `@dnd-kit/svelte` and small composable pieces, in the shadcn-svelte open-code style.
+
 ## Installation
+
+Install the Niko Table core and the column DnD add-on, with the shadcn-svelte components this example uses. `data-table-view-dnd-menu` and `data-table-search-filter` give you the example toolbar:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-dnd.json https://niko-table.com/r-svelte/data-table-view-dnd-menu.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-column-resize.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Drag the headers
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Put `DataTableColumnDndProvider` around `DataTable`. The order is the root's `bind:columnOrder`:
+## Basic Column DnD
 
-```svelte
+One piece does it: put `DataTableColumnDndProvider` around `DataTable`. The header and the body are the ones every table has. The order is the root's `bind:columnOrder`:
+
+```svelte title="column-dnd.svelte"
 <script lang="ts">
-  let columnOrder = $state<string[]>([])
+  import type { ColumnOrderState } from "@tanstack/svelte-table"
+  import DataTableColumnDndProvider from "#lib/components/niko-table/components/data-table-column-dnd-provider.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/data-table-view-dnd-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type Employee = {
+    id: string
+    name: string
+    department: string
+    role: string
+  }
+
+  let { employees }: { employees: Employee[] } = $props()
+
+  const columns: DataTableColumns<Employee> = [
+    { accessorKey: "id", header: "Employee ID", size: 120 },
+    { accessorKey: "name", header: "Name", size: 160 },
+    { accessorKey: "department", header: "Department", size: 140 },
+    { accessorKey: "role", header: "Role", size: 170 },
+  ]
+
+  // Empty: the order of `columns`.
+  let columnOrder = $state.raw<ColumnOrderState>([])
 </script>
 
 <DataTableRoot bind:columnOrder data={employees} {columns}>
+  <DataTableColumnResize />
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search employees..." />
+    <DataTableViewDndMenu onReset={() => (columnOrder = [])} />
+  </DataTableToolbarSection>
+
   <DataTableColumnDndProvider>
     <DataTable>
       <DataTableHeader />
@@ -39,25 +100,30 @@ Put `DataTableColumnDndProvider` around `DataTable`. The order is the root's `bi
 - **You do not have to bind it.** Without `bind:`, the table keeps the order itself.
 - **To save it,** store `columnOrder` when it changes. It changes once, on the drop.
 
-## Reorder in the view menu
+## Two Reorder Surfaces, One State
 
-`DataTableViewDndMenu` is the [view menu](/svelte/niko-table/overview/components#datatableviewmenu) with a grip on each column. It changes the same order:
+`DataTableViewDndMenu` is the View menu with drag-to-reorder. It changes the same `columnOrder` as the header drag. Users get two ways to reorder. Visibility toggles and a Reset button sit in the same menu:
 
 ```svelte
-<DataTableViewDndMenu onReset={() => (columnOrder = [])} />
+<DataTableToolbarSection class="justify-between">
+  <DataTableSearchFilter placeholder="Search employees..." />
+  <DataTableViewDndMenu onReset={() => (columnOrder = [])} />
+</DataTableToolbarSection>
 ```
 
-It works with or without `DataTableColumnDndProvider`.
+It finds the order in the table, so you pass it nothing. It works with or without `DataTableColumnDndProvider`.
 
-## Long tables
+Do not need drag-to-reorder in the menu? Use [`DataTableViewMenu`](/svelte/niko-table/overview/components#datatableviewmenu) instead. It skips the `@dnd-kit/*` bundle.
 
-The same pieces work with `DataTableVirtualizedBody`, which draws only the rows in view:
+## Key Points
 
-<SveltePreview demo="virtualized-column-dnd" />
-
-One command installs both parts:
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized-column-dnd.json https://niko-table.com/r-svelte/data-table-view-dnd-menu.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-column-resize.json badge" />
+- **Every column has an id.** It is the `accessorKey`, or the `id` you give it. `columnOrder` lists those.
+- **Bind `columnOrder` once,** on `DataTableRoot`. The provider and the menu read it from there.
+- **Headers are draggable by default.** Grab any header to reorder.
+- **Buttons in a header still work.** Sorting and resizing do not start a drag.
+- **Pinned columns stay put.** The others move between them.
+- **Group headers do not move,** only the columns under them.
+- **Safe with sorting and filtering.** Column order does not depend on data order, unlike [Row DnD](/svelte/examples/row-dnd-table).
 
 ## By keyboard
 
@@ -65,14 +131,22 @@ One command installs both parts:
 2. Move the column with the left and right arrow keys.
 3. Press <kbd>Space</kbd> to drop it, or <kbd>Escape</kbd> to put it back.
 
-## Good to know
+## When to Use
 
-- **Pinned columns stay put.** The others move between them.
-- **Buttons in a header still work.** Sorting and resizing do not start a drag.
-- **Group headers do not move,** only the columns under them.
+**✅ Use Column DnD when:**
 
-## Next steps
+- Users want to customize the table layout
+- Different users want different column orders
+- You are building configurable dashboards
 
+**❌ Consider other options when:**
+
+- Column order is fixed by design
+- The table has very few columns
+
+## Next Steps
+
+- [Row DnD Table](/svelte/examples/row-dnd-table): drag-and-drop row reordering
+- [Virtualization Table](/svelte/examples/virtualization-table): virtual scrolling for large datasets
+- [Column Pinning Table](/svelte/examples/column-pinning-table): pin columns to the edges
 - [Every prop](/svelte/niko-table/overview/core#dragging-columns)
-- [Let people drag rows](/svelte/examples/row-dnd-table)
-- [Pin columns](/svelte/examples/column-pinning-table)
