@@ -84,6 +84,8 @@ describe("ai-bundle", () => {
         "niko-data-grid",
       ]),
     )
+    // Answers are React.
+    expect(JSON.stringify(bundle.skills)).not.toContain("DataTableRoot.vue")
     expect(bundle.docs.length).toBeGreaterThan(100)
     expect(bundle.examples.length).toBeGreaterThan(20)
     const faceted = bundle.examples.find(

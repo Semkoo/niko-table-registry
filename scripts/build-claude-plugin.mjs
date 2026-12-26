@@ -2,6 +2,7 @@
  * Writes claude-plugin/skills: a copy of every skill in .agents/skills that is
  * only text. Claude's plugin directory accepts code files only from Verified
  * organizations, and no symbolic links, so niko-table-artifacts stays out.
+ * niko-table-vue does too: the plugin is for React, and so are its references.
  *
  * It also refuses a plugin that has Claude download code or follow web pages.
  * So in these copies the user runs the install commands, and the examples and
@@ -18,7 +19,9 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(import.meta.dirname, "..")
-const LEFT_OUT = "niko-table-artifacts"
+const LEFT_OUT = ["niko-table-artifacts", "niko-table-vue"]
+const VUE =
+  "**This plugin is for React only.** In a Vue or Nuxt project, do not use its skills: say that Vue has a skill of its own, for the user: https://niko-table.com/vue/getting-started/skills."
 const ARTIFACTS =
   "This plugin does not cover tables in artifacts or single-file HTML pages. If the user wants one, tell them so."
 
@@ -105,7 +108,11 @@ const CHANGES = {
     [/which group: \S+/, "which group: `references/trimming.md`"],
   ],
   "niko-table-best-practices": [
-    [/, niko-table-artifacts or/, " or"],
+    [
+      /niko-table-artifacts, tanstack-table-to-niko-table, or\s+niko-table-vue in a Vue or Nuxt project/,
+      "or tanstack-table-to-niko-table",
+    ],
+    [/\*\*In a Vue or Nuxt project, use only .*/, VUE],
     [/- \*\*`niko-table-artifacts`\*\*: .*/, `- ${ARTIFACTS}`],
     [/Two skills were renamed:[^]*?```bash[^]*?```\n\n/, ""],
     [
@@ -206,7 +213,7 @@ export function buildClaudePluginSkills() {
   return Object.fromEntries(
     globSync("*/SKILL.md", { cwd: from })
       .map(path => dirname(path))
-      .filter(name => name !== LEFT_OUT)
+      .filter(name => !LEFT_OUT.includes(name))
       .sort()
       .flatMap(name => {
         let text = readFileSync(join(from, name, "SKILL.md"), "utf8")

@@ -176,10 +176,6 @@ const reactOnly: Record<string, Record<string, string>> = {
   "/getting-started/manual-installation": {
     "URL State Management (nuqs)": "URL State Management",
   },
-  "/getting-started/skills": {
-    "Tables in artifacts": "there is no Vue skill yet",
-    "What the skill teaches": "What the rules teach",
-  },
   "/niko-table/introduction": {
     "Upgrading an existing install": "Vue has no older version",
     "React Query": "TanStack Query",

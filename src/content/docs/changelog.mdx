@@ -21,6 +21,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Cells and headers are [slots](/vue/niko-table/overview/core#cells-and-headers), and state is `v-model`.
   - You need shadcn-vue on Reka UI. The older Radix Vue version is not supported.
   - The React | Vue | Svelte switch at the top of the page takes you to the same page for another one.
+  - A new [agent skill](/vue/getting-started/skills) teaches your AI assistant the Vue version.
 - **Svelte support (experimental).** Niko Table now has a [version for shadcn-svelte](/svelte), for SvelteKit and Vite apps.
   - It has the same features as the React version: every filter, trees and groups, long tables, drag and drop, the [editable grid](/svelte/data-grid/introduction) and all ten [blocks](/svelte/blocks).
   - Cells and headers are [snippets](/svelte/niko-table/overview/core#cells-and-headers), and state is `bind:`.
@@ -117,7 +118,7 @@ The short version of each release. For every technical detail, see the [full cha
   - Big pastes no longer freeze the tab or drop rows.
   - Text you typed is saved when you scroll away.
   - Old rows no longer stay in memory after you load new data.
-  - Tab, Delete, copy and undo behave like a spreadsheet.
+  - Tab, Delete, copy and undo behave like a spreadsheet. Cut and paste in a search box inside the grid no longer change its cells.
   - Japanese, Chinese, Korean and AltGr typing works.
 - **[Virtualized tables](/examples/virtualization-table).**
   - Rows show on first paint, and the skeleton shows while loading.
