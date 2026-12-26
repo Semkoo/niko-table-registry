@@ -7,14 +7,15 @@ import {
   type ManualInstallationFile,
 } from "@/lib/manual-installation-files"
 
-/** /manual-install/<base>/<id>.json, and `vue` as a base */
+/** /manual-install/<base>/<id>.json, with `vue` and `svelte` as bases */
 export async function getStaticPaths() {
   const paths = await Promise.all(
-    [...BASES.map(({ value }) => value), "vue" as const].map(async tree =>
-      (await getManualInstallationFiles(tree)).map(file => ({
-        params: { file: `${tree}/${file.id}` },
-        props: { file },
-      })),
+    [...BASES.map(({ value }) => value), "vue" as const, "svelte" as const].map(
+      async tree =>
+        (await getManualInstallationFiles(tree)).map(file => ({
+          params: { file: `${tree}/${file.id}` },
+          props: { file },
+        })),
     ),
   )
   return paths.flat()

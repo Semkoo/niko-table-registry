@@ -1,0 +1,13 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "data-table-virtualized-column-dnd",
+  "type": "registry:block",
+  "title": "Data Table Virtualized Column Drag and Drop",
+  "description": "The virtualized body and the pieces to drag its columns.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://niko-table.com/r-svelte/data-table-column-dnd.json",
+    "https://niko-table.com/r-svelte/data-table-virtualized.json"
+  ],
+  "files": []
+}

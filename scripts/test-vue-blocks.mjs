@@ -363,7 +363,11 @@ export const BLOCKS = {
     await expect(bar("1 unsaved change")).toHaveCount(0)
     expect(
       await page.evaluate(
-        () => !!document.activeElement.closest("[role=grid]"),
+        () =>
+          // Vue's box, or Svelte's.
+          !!document.activeElement.closest(
+            "[role=grid], [data-slot=data-grid]",
+          ),
       ),
       "focus stays in the grid after a save",
     ).toBe(true)

@@ -76,6 +76,7 @@ const REGISTRY_DIRS = [
   "/r-radix/",
   "/r-aria/",
   "/r-ui-sdk/",
+  "/r-svelte/",
   "/manual-install/",
 ]
 

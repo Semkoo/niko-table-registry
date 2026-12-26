@@ -1,0 +1,23 @@
+---
+/** One Svelte block and nothing else: the frame on its page shows this. */
+import BarePage from "@/components/blocks/bare-page.astro"
+import BuiltWith from "@/components/blocks/built-with.astro"
+import SvelteBlockView from "@/components/blocks/svelte-block-view.astro"
+import PostHog from "@/components/posthog.astro"
+import { svelteBlocks } from "@/data/svelte-blocks"
+
+export function getStaticPaths() {
+  return svelteBlocks.map(block => ({
+    params: { block: block.name },
+    props: block,
+  }))
+}
+
+const { name, title, component } = Astro.props
+---
+
+<BarePage title={`${title} for Svelte`}>
+  <PostHog slot="head" />
+  <SvelteBlockView file={`${name}/${component}.svelte`} />
+  <BuiltWith href={`https://niko-table.com/svelte/blocks/${name}`} />
+</BarePage>

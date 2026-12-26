@@ -1,0 +1,96 @@
+---
+import fs from "node:fs/promises"
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import { Code } from "@astrojs/starlight/components"
+import BlockPreview from "@/components/blocks/block-preview.astro"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import InstallBar from "@/components/markdown/install-bar.astro"
+import { svelteBlocks } from "@/data/svelte-blocks"
+
+export function getStaticPaths() {
+  return svelteBlocks.map(block => ({
+    params: { block: block.name },
+    props: block,
+  }))
+}
+
+const { name, title, description, files, component } = Astro.props
+const install = `shadcn-svelte@latest add https://niko-table.com/r-svelte/${name}.json`
+const dataFile = files.find(file => file.endsWith("-data.ts")) ?? files[0]
+const usage = `<script lang="ts">
+  import ${component} from "#lib/components/${name}/${component}.svelte"
+</script>
+
+<${component} />`
+const sources = await Promise.all(
+  files.map(async file => ({
+    file,
+    code: await fs.readFile(
+      `./src/registry/svelte/blocks/${name}/${file}`,
+      "utf-8",
+    ),
+  })),
+)
+---
+
+<StarlightPage
+  frontmatter={{ title: `${title} for Svelte`, description }}
+  headings={[
+    { depth: 2, slug: "installation", text: "Installation" },
+    { depth: 2, slug: "preview", text: "Preview" },
+    { depth: 2, slug: "usage", text: "Usage" },
+  ]}
+>
+  <p>
+    Built only from Niko Table pieces and shadcn-svelte components. Install it,
+    then swap the sample data for your own. The Svelte version is{" "}
+    <strong>experimental</strong>.
+  </p>
+  <h2 id="installation">Installation</h2>
+
+  <CliCommandCode action="run" command={install} />
+
+  <p>
+    First time?{" "}
+    <a href="/svelte/getting-started/installation#prerequisites">
+      Set up shadcn-svelte
+    </a>
+    . Say yes when the CLI asks to update your CSS file: the block brings its
+    colours.
+  </p>
+  <p>
+    A script or an AI agent has no terminal to answer in, and the CLI then stops
+    before it installs the packages. Add <code>-y -o</code> to the command:{" "}
+    <code>pnpm dlx {install.replace(" add ", " add -y -o ")}</code>. This
+    replaces every file the block brings, also shadcn-svelte components, Niko
+    Table files and the block itself if you have changed them, and it may
+    replace colours in your CSS file, so commit first.
+  </p>
+
+  <h2 id="preview">Preview</h2>
+
+  <BlockPreview {name} {title} {description} viewHref={`/view/svelte/${name}`}>
+    <InstallBar slot="bar" command={`npx ${install}`} label={title} />
+    {sources.map(({ file, code }) => (
+      <Code
+        code={code}
+        lang={file.endsWith(".ts") ? "ts" : "svelte"}
+        title={file}
+      />
+    ))}
+  </BlockPreview>
+
+  <h2 id="usage">Usage</h2>
+
+  <p>
+    The files land in <code>lib/components/{name}/</code>. Show the block
+    anywhere:
+  </p>
+
+  <Code code={usage} lang="svelte" />
+
+  <p>
+    Then replace the generated rows in <code>{dataFile}</code> with your own
+    data, or load it from your API.
+  </p>
+</StarlightPage>

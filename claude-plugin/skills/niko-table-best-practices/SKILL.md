@@ -11,7 +11,7 @@ description: >-
 
 # Niko Table: which skill to use
 
-**This plugin is for React only.** In a Vue or Nuxt project, do not use its skills: say that Vue has a skill of its own, for the user: https://niko-table.com/vue/getting-started/skills.
+**This plugin is for React only.** In a Vue, Nuxt, Svelte or SvelteKit project, do not use its skills: say that there is another skill. The one for Vue, for the user: https://niko-table.com/vue/getting-started/skills. The one for Svelte, for the user: https://niko-table.com/svelte/getting-started/skills.
 
 This skill only routes. Read the one that matches the task:
 

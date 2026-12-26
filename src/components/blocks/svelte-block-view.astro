@@ -1,0 +1,39 @@
+---
+import type { Component } from "svelte"
+
+/** One Svelte block, live: `customers-table/customers-table.svelte`. */
+type Props = { file: string }
+
+const { file } = Astro.props
+const blocks = import.meta.glob<Component>(
+  "../../registry/svelte/blocks/*/*-{table,grid}.svelte",
+  { import: "default" },
+)
+const load = blocks[`../../registry/svelte/blocks/${file}`]
+if (!load) throw new Error(`No Svelte block "${file}"`)
+const Block = await load()
+---
+
+<div data-svelte-block={file}>
+  <Block />
+</div>
+
+<script>
+  // No `client:load`: see svelte-preview.astro.
+  import { hydrate, type Component } from "svelte"
+
+  const blocks = import.meta.glob<Component>(
+    "../../registry/svelte/blocks/*/*-{table,grid}.svelte",
+    { import: "default" },
+  )
+  for (const target of document.querySelectorAll<HTMLElement>(
+    "[data-svelte-block]",
+  )) {
+    const load =
+      blocks[`../../registry/svelte/blocks/${target.dataset.svelteBlock}`]
+    void load!().then(Block => {
+      hydrate(Block, { target })
+      target.dataset.ready = ""
+    })
+  }
+</script>

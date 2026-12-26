@@ -9,7 +9,13 @@
  * item that owns no file: a React item name whose Vue pieces come with other
  * items. Deterministic: a second run writes the same bytes.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -156,4 +162,9 @@ function main() {
   console.log(`✔ Built ${items.length} Vue items in public/r-vue.`)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+// Node gives this file's real path, also when it is started through a link.
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
+  main()

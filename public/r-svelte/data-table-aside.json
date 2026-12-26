@@ -1,0 +1,55 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "data-table-aside",
+  "type": "registry:block",
+  "title": "Data Table Aside",
+  "description": "A panel beside the table, for filters or a row's details.",
+  "dependencies": [
+    "@lucide/svelte"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-svelte/data-table-core.json"
+  ],
+  "files": [
+    {
+      "content": "<script lang=\"ts\">\n  /**\n   * A panel beside the table, for filters or a row's details. It draws nothing\n   * itself. A button far from its panel gets its own `DataTableAside`: give\n   * both the same `bind:open`.\n   *\n   * @example\n   * <DataTableAside bind:open side=\"left\">\n   *   <DataTableAsideContent width=\"w-80\">\n   *     <DataTableAsideHeader>\n   *       <DataTableAsideTitle>Filters</DataTableAsideTitle>\n   *       <DataTableAsideClose />\n   *     </DataTableAsideHeader>\n   *   </DataTableAsideContent>\n   * </DataTableAside>\n   */\n  import { setContext, type Snippet } from \"svelte\"\n  import {\n    dataTableAsideKey,\n    type DataTableAsideContext,\n  } from \"../hooks/use-data-table-aside.svelte.js\"\n\n  let {\n    open = $bindable(),\n    side = \"right\",\n    onOpenChange,\n    children,\n  }: {\n    /** Without `bind:`, the panel starts as this says and keeps it itself. */\n    open?: boolean\n    /** The side it slides in from. */\n    side?: \"left\" | \"right\"\n    onOpenChange?: (open: boolean) => void\n    children?: Snippet\n  } = $props()\n\n  setContext<DataTableAsideContext>(dataTableAsideKey, {\n    get open() {\n      return open ?? false\n    },\n    set open(next) {\n      open = next\n      onOpenChange?.(next)\n    },\n    get side() {\n      return side\n    },\n  })\n</script>\n\n{@render children?.()}\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** Closes the panel. Text of your own goes inside, beside the icon. */\n  import type { Snippet } from \"svelte\"\n  import type { ClassValue } from \"svelte/elements\"\n  import X from \"@lucide/svelte/icons/x\"\n  import { cn } from \"$UTILS$.js\"\n  import { useDataTableAside } from \"../hooks/use-data-table-aside.svelte.js\"\n\n  let {\n    class: className,\n    showIcon = true,\n    children,\n  }: { class?: ClassValue; showIcon?: boolean; children?: Snippet } = $props()\n\n  const aside = useDataTableAside()\n</script>\n\n<button\n  data-slot=\"aside-close\"\n  type=\"button\"\n  class={cn(\n    \"rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none\",\n    className,\n  )}\n  onclick={() => (aside.open = false)}\n>\n  {#if showIcon}<X class=\"size-4\" aria-hidden=\"true\" />{/if}\n  {#if children}\n    {@render children()}\n  {:else}\n    <span class=\"sr-only\">Close</span>\n  {/if}\n</button>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-close.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** The panel. Not in the page while it is closed. */\n  import type { HTMLAttributes } from \"svelte/elements\"\n  import { cn } from \"$UTILS$.js\"\n  import { useDataTableAside } from \"../hooks/use-data-table-aside.svelte.js\"\n\n  let {\n    class: className,\n    width = \"w-1/2\",\n    sticky = false,\n    children,\n    ...props\n  }: HTMLAttributes<HTMLElement> & {\n    /** A Tailwind width. */\n    width?: string\n    /** Stays in view while the page scrolls. */\n    sticky?: boolean\n  } = $props()\n\n  const aside = useDataTableAside()\n</script>\n\n{#if aside.open}\n  <aside\n    {...props}\n    data-slot=\"aside-content\"\n    class={cn(\n      \"shrink-0 animate-in\",\n      width,\n      aside.side === \"left\" ? \"slide-in-from-left\" : \"slide-in-from-right\",\n      sticky && \"sticky top-0\",\n      className,\n    )}\n  >\n    {@render children?.()}\n  </aside>\n{/if}\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-content.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** A line under the title. */\n  import type { HTMLAttributes } from \"svelte/elements\"\n  import { cn } from \"$UTILS$.js\"\n\n  let {\n    class: className,\n    children,\n    ...props\n  }: HTMLAttributes<HTMLParagraphElement> = $props()\n</script>\n\n<p\n  {...props}\n  data-slot=\"aside-description\"\n  class={cn(\"text-sm text-muted-foreground\", className)}\n>\n  {@render children?.()}\n</p>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-description.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** The top of the panel: its title and close button. */\n  import type { HTMLAttributes } from \"svelte/elements\"\n  import { cn } from \"$UTILS$.js\"\n\n  let {\n    class: className,\n    children,\n    ...props\n  }: HTMLAttributes<HTMLDivElement> = $props()\n</script>\n\n<div\n  {...props}\n  data-slot=\"aside-header\"\n  class={cn(\"flex flex-col gap-2\", className)}\n>\n  {@render children?.()}\n</div>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-header.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /** What the panel is about. */\n  import type { HTMLAttributes } from \"svelte/elements\"\n  import { cn } from \"$UTILS$.js\"\n\n  let {\n    class: className,\n    children,\n    ...props\n  }: HTMLAttributes<HTMLHeadingElement> = $props()\n</script>\n\n<h3\n  {...props}\n  data-slot=\"aside-title\"\n  class={cn(\"text-lg leading-none font-semibold\", className)}\n>\n  {@render children?.()}\n</h3>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-title.svelte"
+    },
+    {
+      "content": "<script lang=\"ts\">\n  /**\n   * Opens and closes the panel. A button of your own goes in `child`.\n   *\n   * @example\n   * <DataTableAsideTrigger>\n   *   {#snippet child({ props })}\n   *     <Button {...props} type=\"button\">Filters</Button>\n   *   {/snippet}\n   * </DataTableAsideTrigger>\n   */\n  import type { HTMLButtonAttributes } from \"svelte/elements\"\n  import { useDataTableAside } from \"../hooks/use-data-table-aside.svelte.js\"\n  import type { TriggerSnippet } from \"../types.js\"\n\n  let {\n    child,\n    children,\n    onclick,\n    ...rest\n  }: HTMLButtonAttributes & { child?: TriggerSnippet } = $props()\n\n  const aside = useDataTableAside()\n\n  const button = $derived({\n    ...rest,\n    \"data-slot\": \"aside-trigger\",\n    \"aria-expanded\": aside.open,\n    onclick(event: MouseEvent & { currentTarget: HTMLButtonElement }) {\n      onclick?.(event)\n      aside.open = !aside.open\n    },\n  })\n</script>\n\n{#if child}\n  {@render child({ props: button })}\n{:else}\n  <button {...button} type=\"button\">{@render children?.()}</button>\n{/if}\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-aside-trigger.svelte"
+    },
+    {
+      "content": "import { getContext } from \"svelte\"\n\n/** Read a property where you use it: they are getters. */\nexport interface DataTableAsideContext {\n  /** Set it to open or close the panel. */\n  open: boolean\n  readonly side: \"left\" | \"right\"\n}\n\nexport const dataTableAsideKey = Symbol(\"niko-table-aside\")\n\n/** The `DataTableAside` around this component. */\nexport function useDataTableAside(): DataTableAsideContext {\n  const context = getContext<DataTableAsideContext | undefined>(\n    dataTableAsideKey,\n  )\n  if (!context) {\n    throw new Error(\n      \"DataTableAside components must be used within DataTableAside\",\n    )\n  }\n  return context\n}\n",
+      "type": "registry:component",
+      "target": "niko-table/hooks/use-data-table-aside.svelte.ts"
+    }
+  ]
+}

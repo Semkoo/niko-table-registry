@@ -1,5 +1,5 @@
 ---
-/** The phone header's menu button, with the React | Vue switch beside it. */
+/** The phone header's menu button, with the React | Vue | Svelte switch beside it. */
 import ThemeMobileMenuToggle from "starlight-theme-black/overrides/MobileMenuToggle.astro"
 import FrameworkSwitch from "./framework-switch.astro"
 import OwnLinks from "./own-links.astro"
@@ -15,6 +15,18 @@ import OwnLinks from "./own-links.astro"
 <style>
   @media (min-width: 50rem) {
     .phone-switch {
+      display: none;
+    }
+  }
+  /* The header cuts off what does not fit in here: the menu button must fit. */
+  @media (max-width: 49.99rem) {
+    :global(header .title-wrapper) {
+      flex-shrink: 0;
+    }
+  }
+  /* The icon alone: the button keeps its name for screen readers. */
+  @media (max-width: 23rem) {
+    :global(black-menu-button .label) {
       display: none;
     }
   }

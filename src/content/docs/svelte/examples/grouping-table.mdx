@@ -1,0 +1,317 @@
+---
+title: Grouping Table for Svelte
+description: "Group rows by a column in a shadcn-svelte data table, open and close the groups, and show sums for each one. Live Svelte 5 example on TanStack Table."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This example groups orders by region, status or calendar month from the column actions menu. Rows that share a value go in one group, with its own row and totals. Use it to summarize large lists. It uses the same **Group by** and **Stop grouping by** pattern as other data grids. The Svelte version is **experimental**.
+
+- Nested groups follow the order you group columns.
+- Numeric columns can roll up with TanStack `aggregationFn`. The demo sums **Amount**.
+
+<SveltePreview demo="grouping" />
+
+## Introduction
+
+Grouping folds rows that share a value into one expandable group. The group's row can show a rollup (sum, count, and so on).
+
+- Add **Group by** to a column's actions menu. Users choose the grouping at runtime.
+- Group by more than one column to nest groups.
+- It uses TanStack Table's grouped row model. You add one registry piece and nest the option where you want it.
+
+## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-group.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## Group rows
+
+Nest `DataTableGroupedRows` in the body. That one line turns grouping on, with no config flag, and draws the groups. Say which column to group by in `grouping`:
+
+```svelte title="grouping-table.svelte"
+<script lang="ts">
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnGroupOptions from "#lib/components/niko-table/components/data-table-column-group-options.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortOptions from "#lib/components/niko-table/components/data-table-column-sort-options.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableGroupedRows from "#lib/components/niko-table/components/data-table-grouped-rows.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type Order = {
+    id: string
+    customer: string
+    region: string
+    status: "pending" | "shipped" | "delivered" | "cancelled"
+    date: string
+    amount: number
+  }
+
+  let { orders }: { orders: Order[] } = $props()
+
+  const usd = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+  })
+
+  const columns: DataTableColumns<Order> = [
+    { accessorKey: "id", enableGrouping: false, meta: { label: "Order ID" } },
+    { accessorKey: "customer", enableGrouping: false },
+    { accessorKey: "region", size: 200 },
+    { accessorKey: "status" },
+    { accessorKey: "amount", enableGrouping: false, aggregationFn: "sum" },
+  ]
+</script>
+
+<DataTableRoot
+  data={orders}
+  {columns}
+  initialState={{ grouping: ["region"], expanded: true }}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnActions>
+        <DataTableColumnSortOptions />
+        <DataTableColumnGroupOptions />
+      </DataTableColumnActions>
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet amountCell({ row })}{usd.format(row.original.amount)}{/snippet}
+  {#snippet amountAggregated({ getValue })}
+    <span class="font-medium">{usd.format(Number(getValue()))}</span>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableGroupedRows />
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+Two columns, `["region", "status"]`, make groups inside groups.
+
+The built-in group row shows a chevron, the group value and a `· N rows` count. It also shows each column's total. A click anywhere on it opens or closes the group.
+
+### Your own group row
+
+Give `DataTableGroupedRows` a `children` snippet with the row's cells. It gets the group:
+
+```svelte
+<DataTableGroupedRows>
+  {#snippet children({ row, groupLabel, count, isExpanded, toggle })}
+    <TableCell colspan={row.getVisibleCells().length}>
+      <Button type="button" variant="ghost" size="sm" aria-expanded={isExpanded} onclick={toggle}>
+        {groupLabel}: {count} orders
+      </Button>
+    </TableCell>
+  {/snippet}
+</DataTableGroupedRows>
+```
+
+A component of your own inside can read the same with `useDataTableGroupRow()`:
+
+```svelte title="region-group-row.svelte"
+<script lang="ts">
+  import { useDataTableGroupRow } from "#lib/components/niko-table/hooks/grouped-rows.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { TableCell } from "#lib/components/ui/table/index.js"
+
+  const group = useDataTableGroupRow()
+</script>
+
+<TableCell colspan={group.row.getVisibleCells().length}>
+  <Button
+    type="button"
+    variant="ghost"
+    size="sm"
+    aria-expanded={group.isExpanded}
+    onclick={() => group.toggle()}
+  >
+    {group.groupLabel}: {group.count} orders
+  </Button>
+</TableCell>
+```
+
+```svelte
+<DataTableGroupedRows><RegionGroupRow /></DataTableGroupedRows>
+```
+
+Your component draws the row's cells. The body keeps the `<tr>` around them. Read `group.count` where you use it: taken off `group`, it stays what it was.
+
+Two ways to keep the built-in row for some groups:
+
+- `enabledFor`: a check for each group. Return `false` and that group uses the built-in row.
+- [`DataTableGroupedRowCells`](/svelte/niko-table/overview/core#datatablegroupedrowcells) is the built-in cells. A row of your own can draw them for the groups it does not change.
+
+## Column menu: Group by
+
+Add the group actions to the header menu like other column controls. One `header` snippet does it for every column:
+
+```svelte
+{#snippet header()}
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnGroupOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+{/snippet}
+```
+
+Set `enableGrouping: false` on a column to hide **Group by** for it (IDs, free-text fields, and so on).
+
+## Expand / collapse all
+
+Each group has its own toggle. A toolbar button to expand or collapse all is handy. A component inside `DataTableRoot` finds the table by itself, so you need no extra state:
+
+```svelte title="grouping-expansion-controls.svelte"
+<script lang="ts">
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  const { table } = useDataTable()
+  const hasGrouping = $derived(table.atoms.grouping.get().length > 0)
+</script>
+
+<Button
+  type="button"
+  variant="outline"
+  size="sm"
+  disabled={!hasGrouping}
+  onclick={() => table.toggleAllRowsExpanded(true)}
+>
+  Expand All
+</Button>
+<Button
+  type="button"
+  variant="outline"
+  size="sm"
+  disabled={!hasGrouping}
+  onclick={() => table.toggleAllRowsExpanded(false)}
+>
+  Collapse All
+</Button>
+```
+
+Put `<GroupingExpansionControls />` inside `DataTableToolbarSection`, next to the search input.
+
+## Aggregations
+
+Set `aggregationFn` on columns that should roll up on group rows. Built-ins include `sum`, `count`, `min`, `max`, `mean`, `median` and more. See [TanStack Grouping](https://tanstack.com/table/latest/docs/guide/grouping).
+
+```ts
+{ accessorKey: "amount", aggregationFn: "sum" }
+```
+
+The snippet with the column's id and `Aggregated` draws it in the group's row:
+
+```svelte
+{#snippet amountAggregated({ getValue })}
+  <span class="font-medium tabular-nums">{usd.format(Number(getValue()))}</span>
+{/snippet}
+```
+
+Without that snippet, the column's own cell draws the total. That cell must then use `getValue()`: `row.original` is the group's first row.
+
+## Group by month
+
+Use `getGroupingValue` to decide what counts as the same (for example `YYYY-MM`). The rows in the group keep their own day:
+
+```ts
+{ accessorKey: "date", getGroupingValue: order => order.date.slice(0, 7) }
+```
+
+The group's row has the first order's date, so show only its month there:
+
+```svelte
+{#snippet dateCell({ row })}
+  {new Date(row.original.date).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    ...(row.getIsGrouped()
+      ? { year: "numeric", month: "long" }
+      : { dateStyle: "medium" }),
+  })}
+{/snippet}
+```
+
+## Controlled state
+
+```svelte
+<script lang="ts">
+  import type { ExpandedState, GroupingState } from "@tanstack/svelte-table"
+
+  let grouping = $state.raw<GroupingState>(["region"])
+  let expanded = $state.raw<ExpandedState>(true)
+</script>
+
+<DataTableRoot bind:grouping bind:expanded data={orders} {columns}>
+```
+
+Use it to follow what people choose, or to keep it in the address. Or set the starting state once with `initialState={{ grouping: ["region"], expanded: true }}`.
+
+## Config
+
+| Option                     | Purpose                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `config.enableGrouping`    | Force grouping on or off. Usually not needed: `DataTableGroupedRows` or a column group menu turns it on |
+| `config.groupedColumnMode` | `"reorder"` (default) puts grouped columns first, `"remove"` hides them, `false` leaves them            |
+| `config.enableExpanding`   | Always on when grouping is on, so groups can close                                                      |
+
+## Tree vs Grouping
+
+Both expand and collapse, but they are different features. Use **one per table**:
+
+|                       | [Tree Table](/svelte/examples/tree-table) | Grouping                                            |
+| --------------------- | ----------------------------------------- | --------------------------------------------------- |
+| Source                | Nested data via `getSubRows`              | Flat data, and rows that share a value              |
+| Who defines structure | Your data model                           | User / `grouping` state                             |
+| Aggregations          | Not the main model                        | `aggregationFn` and an `[id]Aggregated` snippet     |
+| Typical UI            | Indent + chevron per level                | **Group by** in the column menu + `· n rows` counts |
+
+[Row Expansion](/svelte/examples/row-expansion-table) is a third pattern. One flat row opens an inline detail panel. It has no nested rows and no groups.
+
+## Constraints
+
+- **Bodies:** `DataTableGroupedRows` works in `DataTableBody` and `DataTableVirtualizedBody`.
+- **Virtualized body:** leave `fixedRowHeight` off. A group's row is not as tall as a normal row, so the body must measure it.
+- **Row DnD:** do **not** combine it with grouping. Manual order and grouped order conflict. The same advice applies to sorting with row DnD.
+- **Still works:** column DnD, sorting, filtering and pagination.
+- **Pages count what you see:** group rows and open rows together.
+- **Server-side:** groups are made in the browser. With pages from your server, a group only holds the rows of that page.
+
+## When to use
+
+**✅ Use grouping when:**
+
+- You summarize large lists by region, status, category or month
+- You want rollups (sum of amount, count of rows) on group rows
+- You are moving from a data grid with **Group by** in the column menu
+
+**❌ Consider other options when:**
+
+- Rows form a fixed parent and child hierarchy: use a [Tree Table](/svelte/examples/tree-table)
+- You need a detail panel per row: use [Row Expansion](/svelte/examples/row-expansion-table)
+- The server must make the groups
+
+## Next steps
+
+- [Tree Table](/svelte/examples/tree-table): nested data with `getSubRows`
+- [Row Expansion Table](/svelte/examples/row-expansion-table): inline detail panels
+- [Column Pinning Table](/svelte/examples/column-pinning-table): keep ID columns visible while scrolling grouped views
+- [Faceted Filter Table](/svelte/examples/faceted-filter-table): narrow the rows before grouping

@@ -2,7 +2,8 @@ import satori, { type SatoriOptions } from "satori"
 import fs from "fs/promises"
 import path from "path"
 import sharp from "sharp"
-import { reactLogo, vueLogo } from "@/lib/framework-logos"
+import type { Framework } from "@/data/framework-switch"
+import { reactLogo, svelteLogo, vueLogo } from "@/lib/framework-logos"
 import { ogTitleSize } from "@/lib/og-image"
 import { box, miniTable } from "@/lib/og-mini-table"
 import registry from "../../registry.json"
@@ -24,38 +25,52 @@ const satoriOptions = {
 
 const BASES = "Base UI · Radix · React Aria · UI SDK"
 
-/** A framework's logo, name and shadcn port. */
-const badge = (svg: string, name: string, port: string) =>
+const frameworks: Record<
+  Framework,
+  { logo: string; name: string; port: string }
+> = {
+  react: { logo: reactLogo, name: "React", port: "shadcn/ui" },
+  vue: { logo: vueLogo, name: "Vue", port: "shadcn-vue" },
+  svelte: { logo: svelteLogo, name: "Svelte", port: "shadcn-svelte" },
+}
+const logoImage = (svg: string, height: number) => ({
+  type: "img",
+  props: {
+    src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+    height,
+  },
+})
+const card = {
+  alignItems: "center",
+  border: "2px solid #2e2e2e",
+  borderRadius: 16,
+  background: "#141414",
+}
+
+/** One framework's logo, name and shadcn port. */
+const badge = ({ logo, name, port }: (typeof frameworks)[Framework]) =>
   box(
-    {
-      alignItems: "center",
-      gap: 16,
-      padding: "14px 22px 14px 18px",
-      border: "2px solid #2e2e2e",
-      borderRadius: 16,
-      background: "#141414",
-    },
-    {
-      type: "img",
-      props: {
-        src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
-        width: 48,
-        height: 44,
-      },
-    },
+    { ...card, gap: 16, padding: "14px 22px 14px 18px" },
+    logoImage(logo, 44),
     box(
       { flexDirection: "column" },
       box({ fontSize: 30, fontWeight: 600, lineHeight: 1.1 }, name),
       box({ fontSize: 20, color: "#a1a1a1" }, port),
     ),
   )
-const react = badge(reactLogo, "React", "shadcn/ui")
-const vue = badge(vueLogo, "Vue", "shadcn-vue")
+/** Every framework's logo and name, small enough for one line. */
+const allBadges = Object.values(frameworks).map(({ logo, name }) =>
+  box(
+    { ...card, gap: 10, padding: "10px 14px", fontSize: 24, fontWeight: 600 },
+    logoImage(logo, 30),
+    name,
+  ),
+)
 
 /**
  * A 1200×630 share image: brand, headline and supported frameworks or bases on the left,
  * a drawn data table on the right. `section` labels a docs page's card.
- * A page for one `framework` names what that one supports; others show both.
+ * A page for one `framework` names what that one supports; others show all.
  */
 export async function generateOpenGraphImage({
   title,
@@ -66,7 +81,7 @@ export async function generateOpenGraphImage({
   title: string
   section?: string
   tagline?: string
-  framework?: "react" | "vue"
+  framework?: Framework
 }) {
   const svg = await satori(
     box(
@@ -121,7 +136,10 @@ export async function generateOpenGraphImage({
             : []),
           framework === "react"
             ? box({ fontSize: 24, color: "#a1a1a1" }, BASES)
-            : box({ gap: 14 }, ...(framework === "vue" ? [vue] : [react, vue])),
+            : box(
+                { gap: 12 },
+                ...(framework ? [badge(frameworks[framework])] : allBadges),
+              ),
         ),
         box(
           { gap: 14, fontSize: 24, color: "#a1a1a1" },

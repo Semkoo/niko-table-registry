@@ -1,0 +1,18 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry-item.json",
+  "name": "data-table-column-resize",
+  "type": "registry:block",
+  "title": "Data Table Column Resize",
+  "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://niko-table.com/r-svelte/data-table-core.json"
+  ],
+  "files": [
+    {
+      "content": "<script lang=\"ts\">\n  /**\n   * Lets people resize the columns: a grip on each header's edge. Put it anywhere\n   * in `DataTableRoot`; it draws nothing itself. A column opts out with\n   * `enableResizing: false`.\n   *\n   * One column takes the width the others leave: the first that can, or the one\n   * with `meta: { flex: true }`.\n   *\n   * @example\n   * <DataTableRoot {data} {columns}>\n   *   <DataTableColumnResize />\n   *   <DataTable><DataTableHeader /><DataTableBody /></DataTable>\n   * </DataTableRoot>\n   */\n  import { useTableFeature } from \"../hooks/use-table-feature.svelte.js\"\n\n  useTableFeature({ enableColumnResizing: true })\n</script>\n",
+      "type": "registry:component",
+      "target": "niko-table/components/data-table-column-resize.svelte"
+    }
+  ]
+}

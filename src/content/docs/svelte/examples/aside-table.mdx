@@ -1,0 +1,448 @@
+---
+title: Aside Table for Svelte
+description: "Add side panels to a shadcn-svelte data table for filters or a row's details, built on TanStack Table. Live Svelte 5 example with code and bind:open."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This example adds panels beside the table: filters on the left, a customer's details on the right. Press **Filters**, or click a row. What goes in a panel is up to you. The Svelte version is **experimental**.
+
+<SveltePreview demo="aside" />
+
+## Introduction
+
+Side panels hold filters, details or other context without cluttering the table.
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-aside.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+This example also uses these from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add badge button card checkbox collapsible scroll-area" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build a customer table with side panels. This is the data:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const data: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "555-0100",
+  },
+  // ...
+]
+```
+
+## Basic Table with Sidebars
+
+Start with a table that has a panel on the left and one on the right.
+
+### Column Definitions
+
+Define the columns. The last one has only an `id`: it holds a button.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+  { id: "actions" },
+]
+```
+
+### `<DataTable />` component with Sidebars
+
+What goes in the left panel is a small component of its own. It finds the table with `useDataTable`:
+
+```svelte title="company-filter.svelte"
+<script lang="ts">
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { Checkbox } from "#lib/components/ui/checkbox/index.js"
+  import { ScrollArea } from "#lib/components/ui/scroll-area/index.js"
+  import type { Customer } from "./columns.js"
+
+  let { companies }: { companies: string[] } = $props()
+
+  const { table } = useDataTable<Customer>()
+  const column = $derived(table.getColumn("company"))
+  const picked = $derived((column?.getFilterValue() as string[]) ?? [])
+
+  function toggle(company: string, isOn: boolean) {
+    const others = picked.filter(name => name !== company)
+    const next = isOn ? [...others, company] : others
+    // `undefined` clears the filter.
+    column?.setFilterValue(next.length ? next : undefined)
+  }
+</script>
+
+<h4 class="my-4 text-sm font-medium">Company</h4>
+<ScrollArea class="h-[400px]">
+  <div class="flex flex-col gap-4 pr-4">
+    {#each companies as company (company)}
+      <label class="flex items-center gap-2 text-sm leading-none font-medium">
+        <Checkbox
+          bind:checked={
+            () => picked.includes(company), isOn => toggle(company, isOn)
+          }
+        />
+        {company}
+      </label>
+    {/each}
+  </div>
+</ScrollArea>
+```
+
+Now put the panels and the table in one `flex` box:
+
+```svelte title="aside-table.svelte"
+<script lang="ts">
+  import Eye from "@lucide/svelte/icons/eye"
+  import Funnel from "@lucide/svelte/icons/funnel"
+  import DataTableAside from "#lib/components/niko-table/components/data-table-aside.svelte"
+  import DataTableAsideClose from "#lib/components/niko-table/components/data-table-aside-close.svelte"
+  import DataTableAsideContent from "#lib/components/niko-table/components/data-table-aside-content.svelte"
+  import DataTableAsideHeader from "#lib/components/niko-table/components/data-table-aside-header.svelte"
+  import DataTableAsideTitle from "#lib/components/niko-table/components/data-table-aside-title.svelte"
+  import DataTableAsideTrigger from "#lib/components/niko-table/components/data-table-aside-trigger.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Badge } from "#lib/components/ui/badge/index.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Customer } from "./columns.js"
+  import CompanyFilter from "./company-filter.svelte"
+
+  let { data }: { data: Customer[] } = $props()
+
+  let customer = $state.raw<Customer>()
+  let isFiltersOpen = $state(false)
+  const companies = $derived(
+    [...new Set(data.map(({ company }) => company))].sort(),
+  )
+
+  function show(next: Customer) {
+    customer = next
+    isFiltersOpen = false // one panel at a time
+  }
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet actionsHeader()}
+    <div class="text-right">Actions</div>
+  {/snippet}
+  {#snippet actionsCell({ row })}
+    <div class="flex justify-end">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        aria-label={`View ${row.original.name}`}
+        onclick={() => show(row.original)}
+      >
+        <Eye class="mr-2 size-4" />
+        View
+      </Button>
+    </div>
+  {/snippet}
+
+  <DataTableToolbarSection class="justify-between">
+    <div class="flex items-center gap-2">
+      <!-- The button for the left panel -->
+      <DataTableAside bind:open={isFiltersOpen}>
+        <DataTableAsideTrigger>
+          {#snippet child({ props })}
+            <Button {...props} type="button" variant="outline" size="sm">
+              <Funnel class="mr-2 size-4" />
+              Filters
+            </Button>
+          {/snippet}
+        </DataTableAsideTrigger>
+      </DataTableAside>
+      <DataTableSearchFilter placeholder="Search customers..." />
+    </div>
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <!-- Beside each other, or on a phone below each other -->
+  <div class="flex flex-col gap-4 sm:min-h-[600px] sm:flex-row">
+    <!-- Left panel: filters -->
+    <DataTableAside bind:open={isFiltersOpen} side="left">
+      <DataTableAsideContent width="w-full sm:w-64" aria-label="Filters">
+        <DataTableAsideHeader>
+          <div class="flex items-center justify-between">
+            <DataTableAsideTitle>Filters</DataTableAsideTitle>
+            <DataTableAsideClose />
+          </div>
+        </DataTableAsideHeader>
+        <CompanyFilter {companies} />
+      </DataTableAsideContent>
+    </DataTableAside>
+
+    <!-- The table -->
+    <DataTable class="flex-1">
+      <DataTableHeader />
+      <DataTableBody onRowClick={show}>
+        <DataTableEmptyBody>No customers found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <!-- Right panel: the customer's details -->
+    <DataTableAside bind:open={() => !!customer, () => (customer = undefined)}>
+      <DataTableAsideContent width="w-full sm:w-64" aria-label="Customer">
+        {#if customer}
+          <DataTableAsideHeader>
+            <div class="flex items-center justify-between">
+              <DataTableAsideTitle>{customer.name}</DataTableAsideTitle>
+              <DataTableAsideClose />
+            </div>
+            <Badge class="mt-2 w-fit">Customer ID: {customer.id}</Badge>
+          </DataTableAsideHeader>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div>
+              <dt class="font-medium text-muted-foreground">Email</dt>
+              <dd>{customer.email}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Company</dt>
+              <dd>{customer.company}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Phone</dt>
+              <dd>{customer.phone}</dd>
+            </div>
+          </dl>
+        {/if}
+      </DataTableAsideContent>
+    </DataTableAside>
+  </div>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## Sidebar Components
+
+### DataTableAside
+
+It goes around the other pieces, and draws nothing itself.
+
+**Props:**
+
+- `bind:open`: `boolean`. Whether the panel is open. Left out, the panel keeps this itself.
+- `side`: `"left" | "right"`, by default `"right"`. The side it slides in from. Where it sits is up to you: put it before or after `DataTable`.
+- `onOpenChange`: `(open: boolean) => void`. A piece opened or closed the panel.
+
+The panel itself goes inside it:
+
+```svelte
+<DataTableAside bind:open side="left">
+  <DataTableAsideContent width="w-80" aria-label="Filters">
+    <!-- Anything you like -->
+  </DataTableAsideContent>
+</DataTableAside>
+```
+
+### DataTableAsideTrigger
+
+The button that opens and closes the panel. For a button of your own, use its `child` snippet and spread `props` on the button.
+
+The button and its panel often sit apart. Give each its own `DataTableAside`, with the same `bind:open`:
+
+```svelte
+<DataTableAside bind:open={isFiltersOpen}>
+  <DataTableAsideTrigger>
+    {#snippet child({ props })}
+      <Button {...props} type="button" variant="outline" size="sm">
+        Filters
+      </Button>
+    {/snippet}
+  </DataTableAsideTrigger>
+</DataTableAside>
+```
+
+### DataTableAsideContent
+
+The panel. It is not in the page while it is closed.
+
+**Props:**
+
+- `width`: Tailwind width classes, such as `"w-80"`. By default `"w-1/2"`.
+- `sticky`: `boolean`, by default `false`. The panel stays in view while the page scrolls.
+- `aria-label`: names the panel for screen readers. Always give it one.
+
+### DataTableAsideHeader, DataTableAsideTitle, DataTableAsideClose
+
+The pieces at the top of the panel. `DataTableAsideDescription` is a line under the title.
+
+```svelte
+<DataTableAsideHeader>
+  <div class="flex items-center justify-between">
+    <DataTableAsideTitle>Filters</DataTableAsideTitle>
+    <DataTableAsideClose />
+  </div>
+</DataTableAsideHeader>
+```
+
+## Row Click Handler
+
+Use `onRowClick` on `DataTableBody` to open the right panel:
+
+```svelte
+<DataTableBody
+  onRowClick={(row: Customer) => {
+    customer = row
+    isFiltersOpen = false // Close the left panel
+  }}
+/>
+```
+
+- **Write the type of the row.** The body does not know it.
+- **A keyboard cannot click a row.** Add a button to each row too, as the **View** button above.
+- **A click on a button, link or field** in the row does not count as a click on the row.
+
+## Controlled State
+
+The two panels above already live in your own variables, `customer` and `isFiltersOpen`. Bind the table's state beside them:
+
+```svelte title="controlled-aside-table.svelte"
+<script lang="ts">
+  import type { ColumnFiltersState, SortingState } from "@tanstack/svelte-table"
+  import DataTableAside from "#lib/components/niko-table/components/data-table-aside.svelte"
+  import DataTableAsideClose from "#lib/components/niko-table/components/data-table-aside-close.svelte"
+  import DataTableAsideContent from "#lib/components/niko-table/components/data-table-aside-content.svelte"
+  import DataTableAsideTitle from "#lib/components/niko-table/components/data-table-aside-title.svelte"
+  import DataTableAsideTrigger from "#lib/components/niko-table/components/data-table-aside-trigger.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Customer } from "./columns.js"
+  import CompanyFilter from "./company-filter.svelte"
+
+  let { data }: { data: Customer[] } = $props()
+
+  let customer = $state.raw<Customer>()
+  let isFiltersOpen = $state(false)
+  let sorting = $state.raw<SortingState>([])
+  let columnFilters = $state.raw<ColumnFiltersState>([])
+  const companies = $derived([...new Set(data.map(row => row.company))].sort())
+</script>
+
+<DataTableRoot bind:sorting bind:columnFilters {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableAside bind:open={isFiltersOpen}>
+      <DataTableAsideTrigger>Filters</DataTableAsideTrigger>
+    </DataTableAside>
+  </DataTableToolbarSection>
+
+  <div class="flex flex-col gap-4 sm:min-h-[600px] sm:flex-row">
+    <DataTableAside bind:open={isFiltersOpen} side="left">
+      <DataTableAsideContent width="w-full sm:w-64" aria-label="Filters">
+        <CompanyFilter {companies} />
+      </DataTableAsideContent>
+    </DataTableAside>
+
+    <DataTable class="flex-1">
+      <DataTableHeader />
+      <DataTableBody
+        onRowClick={(row: Customer) => {
+          customer = row
+          isFiltersOpen = false
+        }}
+      />
+    </DataTable>
+
+    <DataTableAside bind:open={() => !!customer, () => (customer = undefined)}>
+      <DataTableAsideContent width="w-full sm:w-64" aria-label="Customer">
+        <DataTableAsideTitle>{customer?.name}</DataTableAsideTitle>
+        <DataTableAsideClose />
+      </DataTableAsideContent>
+    </DataTableAside>
+  </div>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+`bind:open` takes two functions when there is no variable that says "open". Here the first one says there is a customer, and the second one lets it go.
+
+## On a phone
+
+Two columns do not fit. The example puts them below each other with `flex-col sm:flex-row` on the box, and `width="w-full sm:w-64"` on the panel.
+
+## When to Use
+
+**✅ Use Aside Table when:**
+
+- You want to show details without cluttering the table
+- You want filters in their own panel
+- You need context that is not part of the table itself
+
+**❌ Consider other options when:**
+
+- You do not need extra panels: use [Basic Table](/svelte/examples/basic-table)
+- You want the details under the row: use [Row Expansion Table](/svelte/examples/row-expansion-table)
+
+## Next Steps
+
+- [Row Expansion Table](/svelte/examples/row-expansion-table): open a row in place
+- [Row Selection Table](/svelte/examples/row-selection-table): act on several rows
+- [Every piece of the panel](/svelte/niko-table/overview/components#datatableaside), with its props

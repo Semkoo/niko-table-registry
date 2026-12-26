@@ -1,0 +1,200 @@
+---
+title: Simple Table for Svelte
+description: "The smallest shadcn-svelte data table on TanStack Table: columns and rows, with no pages or sorting. For short lists in Svelte and SvelteKit."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The smallest install: only `data-table`, no add-ons. It draws a table with a header and rows, and nothing more: no pages, sorting or filters. Use it when the list is short. The Svelte version is **experimental**.
+
+<SveltePreview demo="simple" />
+
+## Introduction
+
+The Simple Table is the most basic setup. It shows your data in a clean, accessible table. Use it for small datasets (under 50 rows), or when you only need to display data.
+
+## Installation
+
+Install the Niko Table core:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+We are going to build a table of users. This is the data:
+
+```ts
+type User = {
+  id: string
+  name: string
+  email: string
+  status: "active" | "inactive"
+}
+
+const data: User[] = [
+  { id: "1", name: "John Doe", email: "john@example.com", status: "active" },
+  { id: "2", name: "Jane Smith", email: "jane@example.com", status: "active" },
+  {
+    id: "3",
+    name: "Bob Johnson",
+    email: "bob@example.com",
+    status: "inactive",
+  },
+]
+```
+
+Give each row an `id`. If yours has another name, tell the root: `getRowId={row => row.sku}`.
+
+## Basic Table
+
+Start with a basic table.
+
+### Column Definitions
+
+First, define the columns. This is plain data, so it goes in a `.ts` file:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type User = {
+  id: string
+  name: string
+  email: string
+  status: "active" | "inactive"
+}
+
+export const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "status", header: "Status" },
+]
+```
+
+### `<DataTable />` component
+
+Next, create a component that draws the table:
+
+```svelte title="simple-table.svelte"
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
+  import { columns, type User } from "./columns.js"
+
+  let { data }: { data: User[] } = $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableSkeleton />
+      <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+## Cell Formatting
+
+Now show the status in a colour. Add a snippet to `DataTableRoot`, named after the column's id with `Cell` after it:
+
+```svelte
+<DataTableRoot {data} {columns}>
+  {#snippet statusCell({ row })}
+    <span
+      class={row.original.status === "active"
+        ? "text-success"
+        : "text-muted-foreground"}
+    >
+      {row.original.status}
+    </span>
+  {/snippet}
+  <!-- the table -->
+</DataTableRoot>
+```
+
+- **`row.original`** is your row, with its own type.
+- **`statusHeader`** draws that column's header the same way.
+- **A dot in the key becomes `_`:** `user.city` is `user_cityCell`. For an id that a snippet cannot have, such as `first-name`, give the column its own `id`, such as `firstName`.
+- **`text-success`** is not in every project. [Add the colour](/svelte/getting-started/installation#colours-in-the-examples), or use one of your own.
+
+## Loading State
+
+Show grey bars while the data is on its way:
+
+```svelte title="loading-table.svelte"
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
+  import { columns, type User } from "./columns.js"
+
+  let { data, isLoading = false }: { data: User[]; isLoading?: boolean } =
+    $props()
+</script>
+
+<DataTableRoot {data} {columns} {isLoading}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableSkeleton />
+      <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+`DataTableSkeleton` shows by itself while `isLoading` is `true`. It draws 5 rows. For another number, set `rows`.
+
+## Empty State
+
+`DataTableEmptyBody` shows by itself when there are no rows. What it says goes inside it: some text, or the pieces the example above uses:
+
+```svelte
+<DataTableEmptyBody>
+  <DataTableEmptyMessage>
+    <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
+    <DataTableEmptyTitle>No users found</DataTableEmptyTitle>
+    <DataTableEmptyDescription>
+      There are no users to display at this time.
+    </DataTableEmptyDescription>
+  </DataTableEmptyMessage>
+</DataTableEmptyBody>
+```
+
+When a filter or a search is why there are no rows, `DataTableEmptyFilteredMessage` shows in place of `DataTableEmptyMessage`. See [every piece](/svelte/niko-table/overview/components#datatableemptystate-components).
+
+## When to Use
+
+**✅ Use Simple Table when:**
+
+- You have a small dataset (under 50 rows)
+- You don't need sorting or filters
+- You want the fastest, simplest setup
+- You're building a prototype
+
+**❌ Don't use Simple Table when:**
+
+- You have more than 50 rows (use [Basic Table](/svelte/examples/basic-table) with pages)
+- Users need to search or filter (use [Search Table](/svelte/examples/search-table))
+- Users need to sort columns (use [Basic Table](/svelte/examples/basic-table))
+
+## Next Steps
+
+Once you're comfortable with the Simple Table, add more features:
+
+- [Basic Table](/svelte/examples/basic-table): add pages and sorting
+- [Search Table](/svelte/examples/search-table): add search
+- [How it works](/svelte#how-it-works): what the pieces do

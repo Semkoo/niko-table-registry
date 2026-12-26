@@ -1,6 +1,6 @@
 ---
 /** The home page's "Available for": a card for each framework. */
-import { reactLogo, vueLogo } from "@/lib/framework-logos"
+import { reactLogo, svelteLogo, vueLogo } from "@/lib/framework-logos"
 ---
 
 <section class="available not-content" aria-labelledby="available-for">
@@ -21,6 +21,16 @@ import { reactLogo, vueLogo } from "@/lib/framework-logos"
           <i class="sr-only">(experimental)</i>
         </a>
         <span>shadcn-vue</span>
+      </div>
+    </li>
+    <li>
+      <Fragment set:html={svelteLogo} />
+      <div>
+        <a href="/svelte">
+          Svelte <small aria-hidden="true">EXP</small>
+          <i class="sr-only">(experimental)</i>
+        </a>
+        <span>shadcn-svelte</span>
       </div>
     </li>
   </ul>
@@ -73,6 +83,19 @@ import { reactLogo, vueLogo } from "@/lib/framework-logos"
     color: var(--foreground);
     text-decoration: none;
     outline: none;
+  }
+  /* Three cards side by side on a phone: the logo above the name. */
+  @media (max-width: 30rem) {
+    ul {
+      gap: 0.5rem;
+    }
+    li {
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+      padding: 0.75rem 0.25rem;
+      text-align: center;
+    }
   }
   /* The whole card is the link. */
   a::after {

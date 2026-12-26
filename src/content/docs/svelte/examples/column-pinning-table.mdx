@@ -1,0 +1,264 @@
+---
+title: Column Pinning Table for Svelte
+description: "Keep columns in view at the left or right while a shadcn-svelte data table scrolls sideways, and let people choose. Live Svelte 5 example and code."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This example pins columns to the left or right edge so they stay in view during horizontal scroll. Use it for identifier columns (Order ID, Name) on the left and action columns (menu, edit) on the right. The Svelte version is **experimental**.
+
+The core handles sticky positioning and z-index. You only say which columns pin and where.
+
+<SveltePreview demo="column-pinning" />
+
+## Introduction
+
+Pinned columns stay visible while users scroll sideways. Pin identifier columns (like Order ID) to the left and action columns to the right.
+
+## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-pin.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible dropdown-menu" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build an orders table. This is the data:
+
+```ts
+type Order = {
+  id: string
+  customer: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  date: string
+  region: string
+}
+
+const orders: Order[] = [
+  {
+    id: "ORD-001",
+    customer: "John Doe",
+    product: "Premium Widget",
+    amount: 299.99,
+    status: "delivered",
+    date: "2024-01-15",
+    region: "North America",
+  },
+  // ...
+]
+```
+
+## Basic Column Pinning
+
+Set `initialState.columnPinning` to pin columns when the table first renders. Name them by id. `start` is the left side, `end` the right:
+
+```svelte title="column-pinning.svelte"
+<script lang="ts">
+  import Ellipsis from "@lucide/svelte/icons/ellipsis"
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnPinOptions from "#lib/components/niko-table/components/data-table-column-pin-options.svelte"
+  import DataTableColumnSortOptions from "#lib/components/niko-table/components/data-table-column-sort-options.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+  } from "#lib/components/ui/dropdown-menu/index.js"
+  import { columns, type Order } from "./columns.js"
+
+  let { data, onView }: { data: Order[]; onView: (order: Order) => void } =
+    $props()
+</script>
+
+<DataTableRoot
+  {data}
+  {columns}
+  initialState={{ columnPinning: { start: ["id"], end: ["actions"] } }}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnActions>
+        <DataTableColumnSortOptions />
+        <DataTableColumnPinOptions />
+      </DataTableColumnActions>
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet amountCell({ row })}${row.original.amount.toFixed(2)}{/snippet}
+  {#snippet actionsHeader()}<span class="sr-only">Actions</span>{/snippet}
+  {#snippet actionsCell({ row })}
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        {#snippet child({ props })}
+          <Button
+            {...props}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Open actions for ${row.original.id}`}
+          >
+            <Ellipsis />
+          </Button>
+        {/snippet}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={() => onView(row.original)}>
+          View order
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+## Column Definitions
+
+Set a `size` on each column, so the table can scroll horizontally. Each pinned column also stands at the sum of the widths before it:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Order = {
+  id: string
+  customer: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  date: string
+  region: string
+}
+
+export const columns: DataTableColumns<Order> = [
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  { accessorKey: "customer", size: 160 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "amount", size: 120, meta: { variant: "number" } },
+  { accessorKey: "status", size: 120 },
+  { accessorKey: "date", size: 130, meta: { variant: "date" } },
+  { accessorKey: "region", size: 140 },
+  { id: "actions", size: 70, enableSorting: false, enableHiding: false },
+]
+```
+
+## Interactive Pinning
+
+Add pin options to the column actions so users can pin columns. One `header` snippet does it for every column:
+
+```svelte
+{#snippet header()}
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnPinOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+{/snippet}
+```
+
+For a pin button of its own, use `DataTableColumnPinMenu`. Both hide themselves on a column with `enablePinning: false`.
+
+<Aside type="caution" title="On a phone, give people a way back">
+  Pinned columns can cover each other on a narrow screen, and with them the menu
+  that unpins them. Put a reset button outside the table.
+</Aside>
+
+```svelte title="reset-pinning.svelte"
+<script lang="ts">
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  const { table } = useDataTable()
+</script>
+
+<Button type="button" onclick={() => table.resetColumnPinning()}>
+  Reset pinning
+</Button>
+```
+
+Nest it anywhere in `DataTableRoot`, such as in the toolbar. It goes back to the root's `initialState`. Without one, no column is pinned.
+
+## Controlled State
+
+Hold the pinning state yourself and bind it:
+
+```svelte title="column-pinning-state.svelte"
+<script lang="ts">
+  import type { ColumnPinningState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnPinMenu from "#lib/components/niko-table/components/data-table-column-pin-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Order } from "./columns.js"
+
+  let { data }: { data: Order[] } = $props()
+
+  let columnPinning = $state.raw<ColumnPinningState>({
+    start: ["id"],
+    end: ["actions"],
+  })
+</script>
+
+<p>Pinned left: {columnPinning.start.join(", ") || "none"}</p>
+
+<DataTableRoot bind:columnPinning {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnPinMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+## The checkbox column
+
+The `select` and `expand` columns follow the first column with data. Pin that one, and they go along.
+
+## When to Use
+
+**✅ Use Column Pinning when:**
+
+- The table has many columns and scrolls sideways
+- Key identifiers (ID, Name) must stay visible
+- The actions column must always be reachable
+
+**❌ Consider other options when:**
+
+- All columns fit on screen
+- You design mobile-first (pinned columns take most of a narrow screen)
+
+## Next Steps
+
+- [Virtualization Table](/svelte/examples/virtualization-table): combine pinning with virtual scrolling
+- [Advanced URL Table](/svelte/examples/advanced-url-table): pinning state saved in the URL
+- [Column Resize Table](/svelte/examples/column-resize-table): let people resize columns
+- [Row Menu Table](/svelte/examples/row-context-menu-table): a menu for each row

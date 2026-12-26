@@ -1,37 +1,67 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { expect, it } from "vitest"
-import { counterpart, isVuePage, pageFor, vuePages } from "@/data/frameworks"
-import { reactSidebar, sidebar, vueSidebar } from "@/data/sidebar"
+import {
+  counterpart,
+  isSveltePage,
+  isVuePage,
+  pageFor,
+} from "@/data/framework-switch"
+import { svelteNotYet, sveltePages, vuePages } from "@/data/frameworks"
+import {
+  reactSidebar,
+  sidebar,
+  svelteSidebar,
+  vueSidebar,
+} from "@/data/sidebar"
+import { componentIn } from "../../../registry-svelte/names"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"
 
 const hasPage = (path: string) =>
   ["", "/index"].some(end => existsSync(`src/content/docs${path}${end}.mdx`))
 
-it("pairs a page with the same page for the other framework", () => {
-  const pair = {
-    react: "/examples/basic-table",
-    vue: "/vue/examples/basic-table",
+it.each(["react", "vue", "svelte"] as const)(
+  "leads from a %s page to the same page for the others",
+  from => {
+    const pages = {
+      react: "/examples/basic-table",
+      vue: "/vue/examples/basic-table",
+      svelte: "/svelte/examples/basic-table",
+    }
+    expect(counterpart(pages[from])).toEqual(pages)
+  },
+)
+
+it("goes to a framework's home when there is no such page", () => {
+  const homes = {
+    react: "/getting-started/introduction",
+    vue: "/vue",
+    svelte: "/svelte",
   }
-  expect(counterpart(pair.react)).toEqual(pair)
-  expect(counterpart(pair.vue)).toEqual(pair)
+  for (const home of Object.values(homes))
+    expect(counterpart(home)).toEqual(homes)
+  for (const [name, path] of [
+    ["react", "/changelog"],
+    ["vue", "/vue/nope"],
+    ["svelte", "/svelte/nope"],
+  ] as const)
+    expect(counterpart(path)).toEqual({ ...homes, [name]: path })
 })
 
-it("goes to the introduction when there is no such page", () => {
-  expect(counterpart("/changelog").vue).toBe("/vue")
-  expect(counterpart("/vue/nope").react).toBe("/getting-started/introduction")
-})
-
-it("pairs a block with its twin, and one without a twin with the Vue blocks", () => {
+it("pairs a block with its twins, and one without a twin with the other blocks", () => {
   const pair = {
     react: "/blocks/customers-table",
     vue: "/vue/blocks/customers-table",
+    svelte: "/svelte/blocks/customers-table",
   }
-  expect(counterpart(pair.react)).toEqual(pair)
-  expect(counterpart(pair.vue)).toEqual(pair)
-  expect(counterpart("/blocks").vue).toBe("/vue/blocks")
-  expect(counterpart("/vue/blocks").react).toBe("/blocks")
-  expect(counterpart("/blocks/not-in-vue").vue).toBe("/vue/blocks")
+  for (const path of Object.values(pair))
+    expect(counterpart(path)).toEqual(pair)
+  const all = { react: "/blocks", vue: "/vue/blocks", svelte: "/svelte/blocks" }
+  for (const path of Object.values(all)) expect(counterpart(path)).toEqual(all)
+  expect(counterpart("/blocks/not-there")).toEqual({
+    ...all,
+    react: "/blocks/not-there",
+  })
 })
 
 const slugsOf = (menu: unknown) =>
@@ -39,57 +69,81 @@ const slugsOf = (menu: unknown) =>
     ([, slug]) => `/${slug}`,
   )
 
-it("only pairs pages that exist, with the same ones in both menus", () => {
-  for (const path of Object.entries(vuePages).flat())
-    expect(hasPage(path), path).toBe(true)
-  const inReact = new Set(slugsOf(reactSidebar))
-  expect(slugsOf(sidebar).filter(isVuePage).sort()).toEqual(
-    Object.keys(vuePages)
-      .filter(react => inReact.has(react))
-      .map(react => vuePages[react])
-      .sort(),
+it.each([
+  ["Vue", vuePages, isVuePage],
+  ["Svelte", sveltePages, isSveltePage],
+] as const)(
+  "only pairs pages that exist, with the same ones in React's menu and %s's",
+  (_, pages, isIts) => {
+    for (const path of Object.entries(pages).flat())
+      expect(hasPage(path), path).toBe(true)
+    const inReact = new Set(slugsOf(reactSidebar))
+    expect(slugsOf(sidebar).filter(isIts).sort()).toEqual(
+      Object.keys(pages)
+        .filter(react => inReact.has(react))
+        .map(react => pages[react])
+        .sort(),
+    )
+  },
+)
+
+it("groups the Vue and Svelte pages as the React ones", () => {
+  type Entry = { label: string; slug?: string; items?: Entry[] }
+  /** Each page with the groups it is in, in menu order. */
+  const pagesIn = (entries: Entry[], groups = ""): [string, string][] =>
+    entries.flatMap(({ label, slug, items }) =>
+      items ? pagesIn(items, `${groups}/${label}`) : [[groups, `/${slug}`]],
+    )
+  const placesOf = (pages: [string, string][]) => pages.map(([place]) => place)
+
+  const react = pagesIn(reactSidebar).filter(
+    ([group]) => group !== "/Contributing",
+  )
+  expect(placesOf(pagesIn(vueSidebar))).toEqual(placesOf(react))
+  expect(placesOf(pagesIn(svelteSidebar))).toEqual(
+    placesOf(react.filter(([, page]) => !svelteNotYet.includes(page))),
   )
 })
 
-it("groups the Vue examples as the React ones", () => {
-  const groups = (list: typeof vueSidebar, name: string) =>
-    list
-      .find(({ label }) => label === name)!
-      .items.map(entry => [
-        entry.label,
-        "items" in entry ? entry.items.length : 0,
-      ])
-  for (const name of ["Examples", "Niko Grid Examples"])
-    expect(groups(vueSidebar, name)).toEqual(groups(reactSidebar, name))
+/** React's docs pages, in the menu or not, but for those for every framework. */
+const reactPages = readdirSync("src/content/docs", {
+  recursive: true,
+  encoding: "utf8",
 })
+  .filter(file => file.endsWith(".mdx") && file !== "index.mdx")
+  .map(file => `/${file.replace(/(\/index)?\.mdx$/, "")}`)
+  .filter(
+    path =>
+      !/^\/(vue|svelte|changelog|contributing|privacy-policy)(\/|$)/.test(path),
+  )
 
 it("has a Vue page for every React docs page, in the menu or not", () => {
-  // One page for both frameworks.
-  const shared = /^\/(vue|changelog|contributing|privacy-policy)(\/|$)/
-  const paths = readdirSync("src/content/docs", {
-    recursive: true,
-    encoding: "utf8",
-  })
-    .filter(file => file.endsWith(".mdx") && file !== "index.mdx")
-    .map(file => `/${file.replace(/(\/index)?\.mdx$/, "")}`)
-    .filter(path => !shared.test(path))
-  expect(paths.length).toBeGreaterThan(50)
-  expect(paths.filter(path => !vuePages[path])).toEqual([])
+  expect(reactPages.length).toBeGreaterThan(50)
+  expect(reactPages.filter(path => !vuePages[path])).toEqual([])
 })
 
-it("names every Vue piece on the map of components", () => {
-  const map = readFileSync(
-    "src/content/docs/vue/niko-table/components.mdx",
-    "utf8",
+it("has a Svelte page for every React docs page, but those named", () => {
+  expect(reactPages.filter(path => !sveltePages[path]).sort()).toEqual(
+    [...svelteNotYet].sort(),
   )
-  const pieces = ["core", "components", "filters"].flatMap(folder =>
-    readdirSync(`src/registry/vue/niko-table/${folder}`)
-      .filter(file => file.endsWith(".vue"))
-      .map(file => file.replace(".vue", "")),
-  )
-  expect(pieces.length).toBeGreaterThan(100)
-  expect(pieces.filter(name => !map.includes(`\`${name}\``))).toEqual([])
 })
+
+it.each(["vue", "svelte"])(
+  "names every %s piece on the map of components",
+  name => {
+    const map = readFileSync(
+      `src/content/docs/${name}/niko-table/components.mdx`,
+      "utf8",
+    )
+    const pieces = ["core", "components", "filters"].flatMap(folder =>
+      readdirSync(`src/registry/${name}/niko-table/${folder}`)
+        .filter(file => file.endsWith(`.${name}`))
+        .map(componentIn),
+    )
+    expect(pieces.length).toBeGreaterThan(100)
+    expect(pieces.filter(piece => !map.includes(`\`${piece}\``))).toEqual([])
+  },
+)
 
 /**
  * React sections whose title is not on the Vue page, with the reason: the
@@ -152,6 +206,57 @@ const reactOnly: Record<string, Record<string, string>> = {
   "/niko-table/overview/hooks": { Changelog: "changes to the React hooks" },
 }
 
+/**
+ * Vue sections whose title is not on the Svelte page, with the reason: the
+ * title Svelte has in its place, or why there is nothing to explain. Write the
+ * section, or add it here.
+ */
+const notInSvelte: Record<string, Record<string, string>> = {
+  "/getting-started/installation": {
+    Nuxt: "SvelteKit",
+    "Install everything (via URLs)": "every Svelte install is by URL",
+  },
+  "/getting-started/performance": {
+    "How we measured": "Svelte has no measured numbers yet",
+    "Niko Grid, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
+    "Niko Table, from 500 to 1,000,000 rows":
+      "Svelte has no measured numbers yet",
+  },
+  "/niko-table/introduction": {
+    "Nuxt's useFetch": "SvelteKit's load",
+  },
+  "/niko-table/overview/config": {
+    detectFeatures: "no such function: each piece turns its feature on",
+    registerComponentFeatures: "no such hook: useTableFeature does it",
+  },
+}
+
+/** React's sections on an example page that have another title in Svelte. */
+const renamedInSvelte: Record<string, Record<string, string>> = {
+  "/examples/advanced-nuqs-table": { useQueryStates: "useUrlTableState" },
+  "/examples/server-side-table": {
+    "Fetching with TanStack Query": "Fetching with useLatest",
+  },
+  "/examples/cell-types-grid": {
+    "Validity via `resolve`": "Validity via `resolveCell`",
+  },
+  "/examples/infinite-scroll-virtualized-table": {
+    "`<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableVirtualizedLoadingMore />`":
+      "`<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableLoadingMore />`",
+    "How `DataTableVirtualizedLoadingMore` works with the virtualizer":
+      "How `DataTableLoadingMore` works with the virtualizer",
+    "Pattern: wiring TanStack Query's `useInfiniteQuery`":
+      "Pattern: wiring TanStack Query's `createInfiniteQuery`",
+  },
+  "/examples/virtualization-table": {
+    DataTableVirtualizedHeader: "DataTableHeader",
+    DataTableVirtualizedEmptyBody: "DataTableEmptyBody",
+    DataTableVirtualizedSkeleton: "DataTableSkeleton",
+    DataTableVirtualizedLoading: "DataTableLoading",
+  },
+}
+
 /** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */
 const sections = (path: string) => {
   const file = ["", "/index"]
@@ -166,7 +271,7 @@ const sections = (path: string) => {
 const plain = (title: string) =>
   title
     .replace(/\]\([^)]*\)/g, "")
-    .replace(/\bhooks?\b/gi, "composables")
+    .replace(/\b(hooks?|composables)\b/gi, "hooks")
     .replace(/\W/g, "")
     .toLowerCase()
 
@@ -179,21 +284,56 @@ it.each(
   expect(missing).toEqual(Object.keys(reactOnly[react] ?? {}))
 })
 
-it("keeps a Vue reader in the Vue docs", () => {
-  expect(pageFor(true, "/examples")).toBe("/vue/examples")
-  expect(pageFor(true, "/contributing")).toBe("/contributing")
-  expect(pageFor(false, "/examples")).toBe("/examples")
+const isExample = ([react]: [string, string]) => react.startsWith("/examples/")
+
+it.each(Object.entries(sveltePages).filter(page => !isExample(page)))(
+  "explains every Vue section of %s for Svelte too",
+  (react, svelte) => {
+    const has = new Set(sections(svelte).map(plain))
+    const missing = sections(vuePages[react]!).filter(
+      title => !has.has(plain(title)),
+    )
+    expect(missing).toEqual(Object.keys(notInSvelte[react] ?? {}))
+  },
+)
+
+it.each(Object.entries(sveltePages).filter(isExample))(
+  "has every section of %s on Svelte's page, in the same order",
+  (react, svelte) => {
+    const renamed = renamedInSvelte[react] ?? {}
+    const wanted = sections(react).map(title => plain(renamed[title] ?? title))
+    const found = sections(svelte).map(plain)
+    expect(found.filter(title => wanted.includes(title))).toEqual(wanted)
+  },
+)
+
+it("keeps a reader in the docs of their framework", () => {
+  expect(pageFor("vue", "/examples")).toBe("/vue/examples")
+  expect(pageFor("vue", "/blocks")).toBe("/vue/blocks")
+  expect(pageFor("svelte", "/blocks")).toBe("/svelte/blocks")
+  expect(pageFor("vue", "/contributing")).toBe("/contributing")
+  expect(pageFor("svelte", "/examples/basic-table")).toBe(
+    "/svelte/examples/basic-table",
+  )
+  expect(pageFor("svelte", "/contributing")).toBe("/contributing")
+  expect(pageFor("react", "/examples")).toBe("/examples")
 })
 
-it("knows a Vue page by its address", () => {
+it("knows a page's framework by its address", () => {
   expect(["/vue", "/vue/installation"].every(isVuePage)).toBe(true)
-  expect(["/", "/vuex", "/examples/vue"].some(isVuePage)).toBe(false)
+  expect(["/", "/vuex", "/examples/vue", "/svelte"].some(isVuePage)).toBe(false)
+  expect(
+    ["/svelte", "/svelte/getting-started/installation"].every(isSveltePage),
+  ).toBe(true)
+  expect(
+    ["/", "/sveltekit", "/examples/svelte", "/vue"].some(isSveltePage),
+  ).toBe(false)
 })
 
-it("keeps Vue out of Ask AI, whose answers are React", () => {
+it("keeps Vue and Svelte out of Ask AI, whose answers are React", () => {
   const { docs, examples } = buildBundle()
   const urls = [...docs, ...examples].map(({ url }: { url: string }) => url)
-  expect(urls.filter(isVuePage)).toEqual([])
+  expect(urls.filter(url => isVuePage(url) || isSveltePage(url))).toEqual([])
 })
 
 it("gives the Vue tree its own components, and only the Vue tree", () => {
