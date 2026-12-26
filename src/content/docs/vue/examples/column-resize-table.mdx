@@ -6,23 +6,228 @@ description: "Resize columns in a shadcn-vue data table by dragging, with the ke
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Drag the edge of a header to change its width. Double-click it to fit the text. The Vue version is **experimental**.
+Users drag a header's right edge to resize a column. Double-clicking the grip fits the column to its widest visible content. Use this when column content varies in length. The Vue version is **experimental**.
+
+Add `<DataTableColumnResize />` inside `DataTableRoot` to turn it on.
+
+- It works with the regular `DataTableHeader` and `DataTableBody`. You do not need virtualization.
+- Turn it off for one column with `enableResizing: false`.
+- **Minimum width:** columns default to a **40px** drag floor (`minSize`). Override it per column with `minSize` and `maxSize`.
+- **Long text:** body cells use `truncate`, so long text ends in an ellipsis instead of spilling into the next column. The Niko Grid and virtualized bodies do the same.
+
+**Fill is on by default.** With resize on, the table stretches to its container.
+
+- One **flex column** (the first column that can be resized and is not pinned) takes the leftover width. A trailing actions column then sits at the right edge with no dead space.
+- Columns you have not resized never get narrower than their **header width**, so labels do not truncate on load.
+
+See [Fill and header-fit](#fill-and-header-fit) to point the fill at another column, opt columns out, or turn filling off.
+
+Want to spread the extra width across every resizable column instead? Add **`<DataTableColumnAutoFit />`**. It gives each an equal share on load and stops once you drag a column or restore a saved layout. See [Auto-fit](#auto-fit) and [Persist Widths](#persist-widths).
 
 <VuePreview demo="column-resize" />
 
+## Introduction
+
+Resizing helps with dense tables where content length varies (emails, notes, product names).
+
+- Set `size` on columns to make the first layout predictable.
+- The resize add-on handles drag, keyboard and double-click autosize.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-resize @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible dropdown-menu" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Turn it on
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Put `DataTableColumnResize` anywhere in the root:
+## Prerequisites
+
+You build an orders table. This is the data:
+
+```ts
+type Order = {
+  id: string
+  customer: string
+  email: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  notes: string
+}
+
+const orders: Order[] = [
+  {
+    id: "ORD-001",
+    customer: "John Doe",
+    email: "john.doe@example.com",
+    product: "Premium Widget",
+    amount: 299.99,
+    status: "delivered",
+    notes: "Leave at front desk",
+  },
+  // ...
+]
+```
+
+## Enable Column Resize
+
+Put `<DataTableColumnResize />` anywhere in `DataTableRoot`. Its presence turns on `enableColumnResizing`. You need no config flag.
+
+```vue title="ColumnResizeTable.vue"
+<script setup lang="ts">
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
+import DataTableColumnSortOptions from "@/components/niko-table/components/DataTableColumnSortOptions.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { columns, type Order } from "./columns"
+
+defineProps<{ orders: Order[] }>()
+const emit = defineEmits<{ view: [order: Order] }>()
+</script>
+
+<template>
+  <DataTableRoot :data="orders" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions>
+          <DataTableColumnSortOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template #amount-cell="{ row }">
+      ${{ row.original.amount.toFixed(2) }}
+    </template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <Button
+        size="sm"
+        variant="ghost"
+        :aria-label="`View ${row.original.id}`"
+        @click="emit('view', row.original)"
+      >
+        View
+      </Button>
+    </template>
+
+    <DataTableColumnResize />
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+While you drag, a guide line follows the cursor. The column takes its new width on release. Widths are not rewritten on every mouse move, so large and virtualized tables stay smooth.
+
+## Keyboard
+
+You can resize with the keyboard. Tab to the grip on a header's edge (it follows WAI-ARIA separator rules), then use these keys:
+
+| Key                    | Action                  |
+| ---------------------- | ----------------------- |
+| `Arrow Left` / `Right` | Nudge the width by 8px  |
+| `Shift` + `Arrow`      | Nudge by 40px           |
+| `Enter`                | Autosize to fit content |
+
+## Column Definitions
+
+Set `size` on columns so the first layout makes sense and horizontal scroll appears when needed. Turn resizing off for fixed columns (for example actions):
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Order = {
+  id: string
+  customer: string
+  email: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  notes: string
+}
+
+export const columns: DataTableColumns<Order> = [
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  // Between 80 and 400 pixels wide.
+  { accessorKey: "customer", size: 160, minSize: 80, maxSize: 400 },
+  { accessorKey: "email", size: 220 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "amount", size: 120, meta: { variant: "number" } },
+  { accessorKey: "status", size: 120 },
+  { accessorKey: "notes", size: 200 },
+  {
+    id: "actions",
+    size: 70,
+    enableResizing: false, // no resize grip on this column
+    enableSorting: false,
+    enableHiding: false,
+  },
+]
+```
+
+## Fill and header-fit
+
+Fill and header-fit come with `<DataTableColumnResize />`. You need no extra install or config.
+
+- **Flex column:** one column takes the leftover width. This is layout only. It is never written to `columnSizing`.
+- **Still resizable:** dragging its grip pins it at a set width and passes the fill to the next eligible column.
+- **Default target:** the first column that can be resized and is not pinned.
+
+Steer the fill per column with `meta`:
+
+```ts
+// Point the fill at a specific column
+{ accessorKey: "description", meta: { flex: true } },
+
+// Opt a column out of being auto-picked
+{ accessorKey: "notes", meta: { flex: false } },
+```
+
+To turn filling off for the whole table (for example a wide table meant to scroll sideways), pass `disableFlexFill` in the **table's** `meta`. That is an option of the table, not of a column, so it goes in `:options`:
 
 ```vue-html
-<DataTableRoot :data="data" :columns="columns">
+<DataTableRoot
+  :data="orders"
+  :columns="columns"
+  :options="{ meta: { disableFlexFill: true } }"
+>
+```
+
+**Header-fit** keeps labels readable.
+
+- Columns you have not resized never go below their header label width.
+- A column the user has resized keeps exactly that width.
+- If the visible title comes from `<DataTableColumnTitle title="..." />` and not `meta.label`, copy it into `meta.label`. Header-fit then measures the right text.
+
+## Auto-fit
+
+By default one flex column takes the leftover width. To share it evenly across every resizable column, put **`<DataTableColumnAutoFit />`** next to `<DataTableColumnResize />`. The **resizable** columns then grow to fill the container on load.
+
+- **Opt-in:** without it, the default single-flex-column fill applies, and none of the auto-fit code ships.
+- **Fixed columns** (`enableResizing: false`) keep their size.
+- **Re-fits** when the container grows or other columns show.
+- **Backs off** once the user drags a column or a saved `columnSizing` is restored. Manual and saved widths win, until the table is mounted again.
+- **Wide tables:** columns wider than the container scroll horizontally.
+
+Install it alongside resize:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-auto-fit" />
+
+```vue-html
+<DataTableRoot :data="orders" :columns="columns">
   <DataTableColumnResize />
+  <DataTableColumnAutoFit />
   <DataTable>
     <DataTableHeader />
     <DataTableBody />
@@ -30,43 +235,154 @@ Put `DataTableColumnResize` anywhere in the root:
 </DataTableRoot>
 ```
 
-Set where each column starts, and its limits:
-
-```ts
-{ accessorKey: "customer", size: 160, minSize: 80, maxSize: 400 },
-{ id: "actions", size: 70, enableResizing: false },
-```
-
-A column never starts narrower than its title.
-
-## With the keyboard
-
-Tab to the edge of a header, then:
-
-- **Left and Right** change the width by 8 pixels, with **Shift** by 40.
-- **Enter** fits the column to its text.
-
-## Who gets the space left over
-
-The first column that can be resized fills the table. To pick another one, set `meta: { flex: true }` on it. Once someone resizes it, the next column fills.
-
-To share the space between all of them, add `DataTableColumnAutoFit`:
-
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-auto-fit" />
+These columns have small `size` values but still fill the width:
 
 <VuePreview demo="column-resize-autofit" />
 
-## Save the widths
+## Controlled Sizing
 
-`useColumnSizingPersistence` keeps them in this browser:
+Hold `columnSizing` yourself to save it, such as on your server, or to inspect it live. Use `v-model:column-sizing`. Restored widths beat automatic sizing (the default fill and auto-fit), so a saved layout is never overwritten on reload:
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sizing-persistence" />
+```vue title="ControlledResizeTable.vue"
+<script setup lang="ts">
+import { ref, watch } from "vue"
+import type { ColumnSizingState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Order } from "./columns"
+
+const props = defineProps<{
+  orders: Order[]
+  savedWidths: ColumnSizingState
+}>()
+const emit = defineEmits<{ save: [widths: ColumnSizingState] }>()
+
+// Starts with the saved widths. After that, the table's own.
+const columnSizing = ref(props.savedWidths)
+watch(columnSizing, widths => emit("save", widths))
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:column-sizing="columnSizing"
+    :data="orders"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+
+    <DataTableColumnResize />
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+It holds only the columns someone resized, in pixels: `{ customer: 240 }`. `{}` puts all of them back.
+
+## Persist Widths
+
+To keep resized widths after a reload, install the opt-in **`useColumnSizingPersistence`** composable. Bind its `columnSizing` to `DataTableRoot`. The composable:
+
+- Uses `localStorage`.
+- Writes right away.
+- Syncs across tabs.
+- Ignores corrupt storage.
+- Reads the widths once the page is mounted, so the server's HTML and the first render agree.
+
+Resize a column below, then reload:
 
 <VuePreview demo="column-resize-persisted" />
 
-Give each table its own key. To keep the widths on your server, bind `v-model:column-sizing` to a ref of your own.
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sizing-persistence" />
 
-## Next steps
+```vue title="OrdersTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { useColumnSizingPersistence } from "@/components/niko-table/lib/use-column-sizing-persistence"
+import { Button } from "@/components/ui/button"
+import { columns, type Order } from "./columns"
 
-- [Pin columns](/vue/examples/column-pinning-table)
+const props = defineProps<{ orders: Order[]; orgId: string }>()
+
+// Scope the key per table (and per tenant or user if widths shouldn't be shared).
+const { columnSizing, resetColumnSizing } = useColumnSizingPersistence(
+  () => `orders-table:${props.orgId}`,
+)
+</script>
+
+<template>
+  <Button @click="resetColumnSizing">Reset widths</Button>
+
+  <DataTableRoot
+    v-model:column-sizing="columnSizing"
+    :data="orders"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+
+    <DataTableColumnResize />
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+Give each table its own key. The key is a function here, so it follows `orgId`. For a key that never changes, give the text itself.
+
+The composable also returns `resetColumnSizing()` to clear the saved widths.
+
+Widths are a per-user preference, so they **sync across tabs**. Resizing or resetting the table in one tab updates the others through the native `storage` event.
+
+Want to own the storage (for example a per-user settings API instead of `localStorage`)? Bind `v-model:column-sizing` to a ref of your own, as in [Controlled Sizing](#controlled-sizing).
+
+With persistence and `<DataTableColumnAutoFit />` together, the fitted widths are saved and restored like any user resize. So it fits on the first visit only, and after a reset not until the table is mounted again.
+
+> Persist column **width** like visibility and order. It is a per-user preference, not URL state. Restored widths beat automatic sizing, so a saved layout is never overwritten.
+
+## When to Use
+
+**✅ Use Column Resize when:**
+
+- The table has many columns and users need to fit widths to content
+- You want drag-to-resize and double-click autosize without a custom header
+- Some columns (row number, actions) should stay fixed-width via `enableResizing: false`
+
+**Works with:**
+
+- [Row DnD](/vue/examples/row-dnd-table): the same `<DataTableColumnResize />` (opt out on drag-handle columns)
+- [Column DnD](/vue/examples/column-dnd-table): the grip does not start a reorder
+
+**❌ Consider other options when:**
+
+- All columns fit and widths never need tuning
+- You only need sticky identifier or action columns: see [Column Pinning](/vue/examples/column-pinning-table)
+
+## Virtualization
+
+You do **not** need a separate “virtualized column resize” example. Put `DataTableVirtualizedBody` in place of `DataTableBody`, and give `DataTable` a fixed height. The header stays the same, and so does `<DataTableColumnResize />`. See [Virtualization Table](/vue/examples/virtualization-table) and [Composed Grid](/vue/examples/composed-grid).
+
+## Next Steps
+
+- [Column Pinning Table](/vue/examples/column-pinning-table): keep key columns visible while scrolling
+- [Virtualization Table](/vue/examples/virtualization-table): the same resizing with a virtualized body
+- [Composed Grid](/vue/examples/composed-grid): resize plus editable grid cells
 - [The resizing pieces](/vue/niko-table/overview/components#resizing)

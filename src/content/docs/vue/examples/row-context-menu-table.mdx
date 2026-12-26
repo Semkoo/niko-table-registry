@@ -6,19 +6,33 @@ description: "One row menu for a shadcn-vue data table, for both the \"...\" but
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Write the actions of a row once. The same menu opens from the "…" button and on right-click. The Vue version is **experimental**.
+Gives every row a right-click context menu that matches its "…" actions. You write the actions **once** and they show in both places. Right-click a row or open the ⋯ menu: both run the same actions. The Vue version is **experimental**.
+
+## Overview
 
 <VuePreview demo="row-context-menu" />
 
-## Installation
+## Introduction
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table button" />
+This is the composable, shadcn-style way to do row actions. Write each action as a small component. Put them together once, with VueUse's `createReusableTemplate()`. Then use that same `<RowMenu />` in the "…" cell and in the body's context-menu slot. No copied item lists.
 
-> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+Three pieces make it work:
 
-## One piece per action
+- **`DataTableRowContextMenuSlot`**: nest it inside a `DataTableBody` or `DataTableVirtualizedBody`.
+  - It adds a right-click menu to every row, and tells the actions which row it is for.
+  - There is one menu for the whole table, so it costs nothing per row.
+  - On a phone, hold a finger on the row.
+- **`DataTableRowMenuScope`**: gives the nested pieces the current `row` and the `surface` (`"dropdown"` or `"context"`).
+  - The right-click menu sets this up for you.
+  - For the "…" menu, you wrap it around the items in your `DropdownMenuContent`.
+- **`RowMenuItem`, `RowMenuSeparator`, `RowMenuSub` and the rest**: each draws the dropdown piece or the context-menu piece, depending on the menu it is in. Use them like `DropdownMenuItem`s.
+  - `RowMenuLabel` is a heading. Put it inside a `RowMenuGroup`.
 
-`useDataTableRow()` gives the row, and the `RowMenu*` pieces become whichever menu they are in:
+Read the row inside an action with **`useDataTableRow<T>()`**. The same component then works for every row.
+
+## Anatomy
+
+**1. Write one component per action.** It reads its row by itself:
 
 ```vue title="ViewProfileItem.vue"
 <script setup lang="ts">
@@ -35,78 +49,151 @@ const player = useDataTableRow<Player>()
 </template>
 ```
 
-`RemovePlayerItem.vue` is the same, with `variant="destructive"`.
+```vue title="RemovePlayerItem.vue"
+<script setup lang="ts">
+import RowMenuItem from "@/components/niko-table/components/RowMenuItem.vue"
+import { useDataTableRow } from "@/components/niko-table/lib/row-menu"
+import type { Player } from "./players"
 
-## Put them together once
+const emit = defineEmits<{ select: [player: Player] }>()
+const player = useDataTableRow<Player>()
+</script>
 
-`createReusableTemplate` from VueUse gives a template a name, to use it in more than one place. Write this before the table, in the same component:
+<template>
+  <RowMenuItem variant="destructive" @select="emit('select', player)">
+    Remove player
+  </RowMenuItem>
+</template>
+```
 
-```vue
+`useDataTableRow()` gives a `computed`: in the script, read `player.value`. The type is in a file of its own:
+
+```ts title="players.ts"
+export type Player = {
+  id: string
+  name: string
+  team: string
+  status: "Active" | "Injured"
+}
+```
+
+**2. Put them together once.** `createReusableTemplate` from VueUse gives a template a name, to use it in more than one place. Write `<DefineRowMenu>` before the table, in the same component.
+
+**3. Use it twice:** behind the "…" button in `#actions-cell`, and on right-click in `DataTableRowContextMenuSlot`.
+
+```vue title="PlayersTable.vue"
 <script setup lang="ts">
 import { createReusableTemplate } from "@vueuse/core"
+import { MoreHorizontal } from "@lucide/vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableRowContextMenuSlot from "@/components/niko-table/components/DataTableRowContextMenuSlot.vue"
+import DataTableRowMenuScope from "@/components/niko-table/components/DataTableRowMenuScope.vue"
+import RowMenuSeparator from "@/components/niko-table/components/RowMenuSeparator.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import type { Player } from "./players"
+import RemovePlayerItem from "./RemovePlayerItem.vue"
+import ViewProfileItem from "./ViewProfileItem.vue"
+
+defineProps<{ players: Player[]; canRemove: boolean }>()
+const emit = defineEmits<{ view: [player: Player]; remove: [player: Player] }>()
+
+const columns: DataTableColumns<Player> = [
+  { accessorKey: "name" },
+  { accessorKey: "team" },
+  { accessorKey: "status" },
+  { id: "actions", size: 56, enableSorting: false, enableHiding: false },
+]
 
 const [DefineRowMenu, RowMenu] = createReusableTemplate()
 </script>
 
 <template>
+  <!-- The actions, put together once. Each menu shows the same ones. -->
   <DefineRowMenu>
-    <ViewProfileItem @select="view" />
-    <RowMenuSeparator />
-    <RemovePlayerItem v-if="canRemove" @select="remove" />
+    <ViewProfileItem @select="emit('view', $event)" />
+    <template v-if="canRemove">
+      <RowMenuSeparator />
+      <RemovePlayerItem @select="emit('remove', $event)" />
+    </template>
   </DefineRowMenu>
+
+  <DataTableRoot :data="players" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon"
+            :aria-label="`Open actions for ${row.original.name}`"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DataTableRowMenuScope :row="row.original" surface="dropdown">
+            <RowMenu />
+          </DataTableRowMenuScope>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableRowContextMenuSlot>
+          <RowMenu />
+        </DataTableRowContextMenuSlot>
+      </DataTableBody>
+    </DataTable>
+  </DataTableRoot>
 </template>
 ```
 
-Leave out an action that the person may not take, with `v-if`. It is then gone from every menu.
+- **Leave out an action** that the person may not take, with `v-if`. It is then gone from every menu.
+- **Keep the "…" button.** A right-click menu alone cannot be reached with a keyboard on every system, and people do not see that it is there.
 
-## On right-click
+## Per-row opt-out
+
+To hide the right-click menu for some rows (locked, read-only, and so on), pass an `enabled-for` function to the slot. Return `false` and that row gets the browser's own menu:
 
 ```vue-html
-<DataTableBody>
-  <DataTableRowContextMenuSlot>
-    <RowMenu />
-  </DataTableRowContextMenuSlot>
-</DataTableBody>
+<DataTableRowContextMenuSlot
+  :enabled-for="(player: Player) => player.status === 'Active'"
+>
+  <RowMenu />
+</DataTableRowContextMenuSlot>
 ```
 
-On a phone, hold a finger on the row.
+Write the type: the slot does not know your rows. It is about right-click only, so leave the "…" button out of the same rows with a `v-if` in `#actions-cell`.
 
-## Behind a button
+To turn the menu off for the whole table (for example, no manage permission), don't render the slot.
 
-```vue
-<template #actions-cell="{ row }">
-  <DropdownMenu>
-    <DropdownMenuTrigger as-child>
-      <Button
-        variant="ghost"
-        size="icon"
-        :aria-label="`Open actions for ${row.original.name}`"
-      >
-        <MoreHorizontal />
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end">
-      <DataTableRowMenuScope :row="row.original" surface="dropdown">
-        <RowMenu />
-      </DataTableRowMenuScope>
-    </DropdownMenuContent>
-  </DropdownMenu>
-</template>
-```
+## Installation
 
-Keep this button. A right-click menu alone cannot be reached with a keyboard on every system, and people do not see that it is there.
+The row menu ships with the Niko Table core:
 
-## Rows without a menu
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table button" />
 
-```vue
-<DataTableRowContextMenuSlot :enabled-for="(player: Player) => !player.isLocked">
-```
-
-The other rows get the browser's own menu.
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
 ## On a card
 
-The same menu works outside a table:
+The same menu works outside a table. Give it the row, and nest shadcn-vue's own trigger and content:
 
 ```vue-html
 <DataTableRowContextMenu :row="player">
@@ -115,7 +202,8 @@ The same menu works outside a table:
 </DataTableRowContextMenu>
 ```
 
-## Next steps
+## Next Steps
 
 - [All row menu pieces](/vue/niko-table/overview/core#row-menus)
-- [Edit a row in place](/vue/examples/inline-edit-table)
+- [Inline Edit Table](/vue/examples/inline-edit-table): edit a row in place
+- [Row Expansion Table](/vue/examples/row-expansion-table): rows that open to show more
