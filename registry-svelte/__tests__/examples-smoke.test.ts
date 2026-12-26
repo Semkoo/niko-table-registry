@@ -47,6 +47,8 @@ const FIRST_ROW: Record<string, string> = {
   "grid-validation-state": "2026-07-20",
   "grid-server-side-state": "Bailey Chen",
   "grid-all-features": "Bailey",
+  "grid-showcase": "Bailey",
+  "table-showcase": "iPhone 15 Pro",
   "row-dnd": "TASK-001",
   "column-dnd": "EMP-001",
   "virtualized-row-dnd": "TASK-0001",
