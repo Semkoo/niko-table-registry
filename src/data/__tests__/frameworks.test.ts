@@ -234,6 +234,10 @@ const notInSvelte: Record<string, Record<string, string>> = {
 
 /** React's sections on an example page that have another title in Svelte. */
 const renamedInSvelte: Record<string, Record<string, string>> = {
+  "/examples/advanced-nuqs-table": { useQueryStates: "useUrlTableState" },
+  "/examples/server-side-table": {
+    "Fetching with TanStack Query": "Fetching with useLatest",
+  },
   "/examples/cell-types-grid": {
     "Validity via `resolve`": "Validity via `resolveCell`",
   },
