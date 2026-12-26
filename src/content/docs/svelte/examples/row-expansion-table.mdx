@@ -6,57 +6,210 @@ description: "Rows that open to show more in a shadcn-svelte data table: a detai
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Open a row to show more about it, right under the row. The Svelte version is **experimental**.
+Lets each row open an inline detail area behind a chevron button. It can hold any Svelte: a table, charts, key-value details. Use it when users jump often between row detail and the list. It is lighter than a side panel or modal, because nothing leaves the page. The Svelte version is **experimental**.
 
 <SveltePreview demo="row-expansion" />
 
+## Introduction
+
+The Row Expansion Table lets users expand a row to see more details inline. It shows extra information without leaving the page or opening a modal.
+
+This is not a [Tree Table](/svelte/examples/tree-table) (nested `getSubRows`) or [Grouping](/svelte/examples/grouping-table) (rows that share a value). Expansion here opens an **inline detail panel** for one flat row.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## What an open row shows
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-Draw it in the `expandedRow` snippet of `DataTableRoot`. The snippet turns row expansion on:
+## Prerequisites
+
+We are going to build a table of orders with expandable items. Here's what our data looks like:
+
+```ts
+type OrderItem = {
+  id: string
+  productName: string
+  category: string
+  price: number
+  quantity: number
+}
+
+type Order = {
+  id: string
+  orderNumber: string
+  customer: string
+  email: string
+  total: number
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled"
+  date: string
+  items: OrderItem[]
+}
+```
+
+## Basic Table with Row Expansion
+
+Start with a table that has expandable rows.
+
+### Column Definitions
+
+First, define the columns, including one for the button. It has only an `id`.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type OrderItem = {
+  id: string
+  productName: string
+  category: string
+  price: number
+  quantity: number
+}
+
+export type Order = {
+  id: string
+  orderNumber: string
+  customer: string
+  email: string
+  total: number
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled"
+  date: string
+  items: OrderItem[]
+}
+
+export const columns: DataTableColumns<Order> = [
+  { id: "expand", size: 50, enableSorting: false, enableHiding: false },
+  { accessorKey: "orderNumber", meta: { label: "Order #" } },
+  { accessorKey: "customer" },
+  { accessorKey: "total", meta: { variant: "number" } },
+  { accessorKey: "status" },
+]
+```
+
+What an open row shows is a component of its own:
+
+```svelte title="order-details.svelte"
+<script lang="ts">
+  import type { Order } from "./columns.js"
+
+  let { order }: { order: Order } = $props()
+</script>
+
+<div class="space-y-2 bg-muted/30 p-6">
+  <h3 class="font-semibold">Order Items</h3>
+  {#each order.items as item (item.id)}
+    <div class="flex justify-between">
+      <span>{item.productName}</span>
+      <span class="font-mono">${item.price.toFixed(2)}</span>
+    </div>
+  {/each}
+</div>
+```
+
+### `<DataTable />` component
+
+Next, create the table. `expandCell` draws the button, and `expandedRow` what opens under the row.
+
+```svelte title="row-expansion-table.svelte"
+<script lang="ts">
+  import ChevronDown from "@lucide/svelte/icons/chevron-down"
+  import ChevronRight from "@lucide/svelte/icons/chevron-right"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Order } from "./columns.js"
+  import OrderDetails from "./order-details.svelte"
+
+  let { data }: { data: Order[] } = $props()
+</script>
+
+<DataTableRoot
+  {data}
+  {columns}
+  getRowCanExpand={row => row.original.items.length > 0}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet expandHeader()}<span class="sr-only">Details</span>{/snippet}
+  {#snippet expandCell({ row })}
+    {#if row.getCanExpand()}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-expanded={row.getIsExpanded()}
+        aria-label={`Details of ${row.original.orderNumber}`}
+        onclick={() => row.toggleExpanded()}
+      >
+        {#if row.getIsExpanded()}<ChevronDown />{:else}<ChevronRight />{/if}
+      </Button>
+    {/if}
+  {/snippet}
+  {#snippet totalCell({ row })}
+    <span class="font-mono">${row.original.total.toFixed(2)}</span>
+  {/snippet}
+  {#snippet expandedRow({ row })}<OrderDetails order={row.original} />{/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search orders..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No orders found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## How Row Expansion Works
+
+Row expansion works like this:
+
+1. Give `DataTableRoot` an `expandedRow` snippet. It turns row expansion on, so you need no config flag.
+2. Add a column for the button, such as `{ id: "expand", size: 50 }`.
+3. Call `row.toggleExpanded()` in the button.
+
+### Expanded Content
+
+The expanded content comes from the `expandedRow` snippet. It gets the `row`, and your data is `row.original`:
 
 ```svelte
 <DataTableRoot data={orders} {columns}>
   {#snippet expandedRow({ row })}
-    <ul class="space-y-2 bg-muted/30 p-6">
-      {#each row.original.items as item (item.id)}
-        <li>{item.productName}</li>
-      {/each}
-    </ul>
+    <OrderDetails order={row.original} />
   {/snippet}
   <!-- … -->
 </DataTableRoot>
 ```
 
-## The button
+It fills one cell as wide as the table.
 
-Add a column for it, `{ id: "expand", size: 50 }`, and draw the button in its snippets:
+### Conditional Expansion
 
-```svelte
-{#snippet expandHeader()}<span class="sr-only">Details</span>{/snippet}
-{#snippet expandCell({ row })}
-  {#if row.getCanExpand()}
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-expanded={row.getIsExpanded()}
-      aria-label={`Details of ${row.original.orderNumber}`}
-      onclick={() => row.toggleExpanded()}
-    >
-      {#if row.getIsExpanded()}<ChevronDown />{:else}<ChevronRight />{/if}
-    </Button>
-  {/if}
-{/snippet}
-```
-
-## Only some rows
-
-Every row can open. To choose, give the root a function:
+Every row can open. To choose which ones, give the root a function:
 
 ```svelte
 <DataTableRoot
@@ -64,24 +217,174 @@ Every row can open. To choose, give the root a function:
   {columns}
   getRowCanExpand={row => row.original.items.length > 0}
 >
+  <!-- … -->
+</DataTableRoot>
 ```
 
-## Open rows from outside
+In the button's cell, `{#if row.getCanExpand()}` leaves the button out of the other rows.
+
+## Controlled Expansion State
 
 `bind:expanded` holds the open rows by id. Set it to `true` to open all of them:
 
-```svelte
+```svelte title="controlled-expansion-table.svelte"
 <script lang="ts">
+  import type { ExpandedState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Order } from "./columns.js"
+  import OrderDetails from "./order-details.svelte"
+
+  let { data }: { data: Order[] } = $props()
+
+  // The order with the id "42" starts open.
   let expanded = $state.raw<ExpandedState>({ "42": true })
 </script>
 
-<Button onclick={() => (expanded = {})}>Close all</Button>
+<Button type="button" onclick={() => (expanded = true)}>Open all</Button>
+<Button type="button" onclick={() => (expanded = {})}>Close all</Button>
+
 <DataTableRoot bind:expanded {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+  {/snippet}
+  {#snippet expandHeader()}<span class="sr-only">Details</span>{/snippet}
+  {#snippet expandCell({ row })}
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      aria-expanded={row.getIsExpanded()}
+      aria-label={`Details of ${row.original.orderNumber}`}
+      onclick={() => row.toggleExpanded()}
+    >
+      {row.getIsExpanded() ? "Close" : "Open"}
+    </Button>
+  {/snippet}
+  {#snippet expandedRow({ row })}<OrderDetails order={row.original} />{/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No orders found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
 ```
 
-`ExpandedState` comes from `@tanstack/svelte-table`.
+`ExpandedState` comes from `@tanstack/svelte-table`. To close every row when the data changes, set `config={{ autoResetExpanded: true }}`.
 
-## Next steps
+## Exporting Data
 
-- [Rows inside rows](/svelte/examples/tree-table)
-- [Rows in groups](/svelte/examples/grouping-table)
+You can export table data to CSV. For row expansion tables, keep these in mind:
+
+- **Expanded content is not exported.** The CSV has only the main row data.
+- **The expand column is left out by itself.** It has no value of its own, only a button.
+- **Export respects filters.** It exports every matching row on every page, not just the current page.
+
+### Using DataTableExportButton
+
+The easiest way to add export. Install it, and put it in the toolbar:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-export-button.json" />
+
+```svelte
+<DataTableToolbarSection>
+  <DataTableSearchFilter placeholder="Search orders..." />
+  <DataTableExportButton filename="orders" />
+  <DataTableViewMenu />
+</DataTableToolbarSection>
+```
+
+To leave out a column with data, name it: `excludeColumns={["email"]}`.
+
+### Using exportTableToCSV Directly
+
+For more control, call the `exportTableToCSV` function directly, in a component of your own:
+
+```svelte title="export-button.svelte"
+<script lang="ts">
+  import Download from "@lucide/svelte/icons/download"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { exportTableToCSV } from "#lib/components/niko-table/lib/export-csv.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  const { table } = useDataTable()
+
+  function handleExport() {
+    exportTableToCSV(table, { filename: "orders", useHeaderLabels: true })
+  }
+</script>
+
+<Button type="button" size="sm" variant="outline" onclick={handleExport}>
+  <Download class="mr-2 h-4 w-4" />
+  Export CSV
+</Button>
+```
+
+Nest `<ExportButton />` anywhere in `DataTableRoot`, such as in the toolbar. With `useHeaderLabels`, the file has each column's `meta.label` in place of its id.
+
+### Exporting Only Selected Rows
+
+If row selection is on, you can export only the selected rows:
+
+```svelte title="export-selected-button.svelte"
+<script lang="ts">
+  import Download from "@lucide/svelte/icons/download"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { exportTableToCSV } from "#lib/components/niko-table/lib/export-csv.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+
+  const { table } = useDataTable()
+
+  const selectedCount = $derived(
+    table.getFilteredSelectedRowModel().rows.length,
+  )
+
+  function handleExport() {
+    exportTableToCSV(table, { filename: "selected-orders", onlySelected: true })
+  }
+</script>
+
+{#if selectedCount > 0}
+  <Button type="button" size="sm" variant="outline" onclick={handleExport}>
+    <Download class="mr-2 h-4 w-4" />
+    Export Selected ({selectedCount})
+  </Button>
+{/if}
+```
+
+`DataTableExportButton` does the same with `onlySelected`. See [Row Selection](/svelte/examples/row-selection-table) for the checkboxes.
+
+### Important Notes
+
+1. **Expanded content is not included.** The CSV has only the main row data. Expanded content (like order items) is not exported. To export nested data, flatten it into extra columns or write a custom export function.
+2. **Hidden columns are not in the file.** It has the visible columns with data, in the order on screen.
+3. **Export respects current filters.** It follows active filters and sorting. It exports every matching row on every page, not just the current page.
+
+## When to Use
+
+**✅ Use Row Expansion Table when:**
+
+- You need to show extra details for some rows
+- You want to keep users in context (no navigation)
+- The expanded content is directly tied to the row
+- You prefer inline expansion over sidebars
+
+**❌ Consider other options when:**
+
+- The data is parent and child rows: use [Tree Table](/svelte/examples/tree-table)
+- You want to put flat rows that share a value together: use [Grouping Table](/svelte/examples/grouping-table)
+- The expanded content is very large or always visible: use [Aside Table](/svelte/examples/aside-table)
+
+## Next Steps
+
+- [Aside Table](/svelte/examples/aside-table): show details in a sidebar
+- [Tree Table](/svelte/examples/tree-table): nested data with `getSubRows`
+- [Grouping Table](/svelte/examples/grouping-table): put rows that share a value in groups
