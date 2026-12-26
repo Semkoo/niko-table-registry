@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url"
 const root = join(import.meta.dirname, "..")
 const LEFT_OUT = ["niko-table-artifacts", "niko-table-vue", "niko-table-svelte"]
 const REACT_ONLY =
-  "**This plugin is for React only.** In a Vue, Nuxt, Svelte or SvelteKit project, do not use its skills: say that Vue and Svelte each have a skill of their own, for the user: https://niko-table.com/vue/getting-started/skills or https://niko-table.com/svelte/getting-started/skills."
+  "**This plugin is for React only.** In a Vue, Nuxt, Svelte or SvelteKit project, do not use its skills: say that there is another skill. The one for Vue, for the user: https://niko-table.com/vue/getting-started/skills. The one for Svelte, for the user: https://niko-table.com/svelte/getting-started/skills."
 const ARTIFACTS =
   "This plugin does not cover tables in artifacts or single-file HTML pages. If the user wants one, tell them so."
 
