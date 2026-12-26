@@ -24,7 +24,7 @@ import { usesAriaShapedUi } from "./code-by-base.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const SKILLS_DIR = join(root, ".agents", "skills")
-const VUE_SKILL = "niko-table-vue" // answers are React
+const NOT_REACT = ["niko-table-vue", "niko-table-svelte"] // answers are React
 const DOCS_DIR = join(root, "src", "content", "docs")
 const EXAMPLES_DIR = join(
   root,
@@ -287,7 +287,7 @@ export function withImports(snippet, full) {
 
 export function buildBundle() {
   const skills = readdirSync(SKILLS_DIR)
-    .filter(name => name !== VUE_SKILL)
+    .filter(name => !NOT_REACT.includes(name))
     .map(name => join(SKILLS_DIR, name, "SKILL.md"))
     .filter(existsSync)
     .map(file => {
