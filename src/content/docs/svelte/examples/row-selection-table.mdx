@@ -6,19 +6,199 @@ description: "Select rows with checkboxes in a shadcn-svelte data table and act 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Pick rows with checkboxes, then act on all of them. The Svelte version is **experimental**.
+Adds a checkbox column tied to the table's `rowSelection` state. The header has a "select all" checkbox, with a dash when only some rows are selected. Add `DataTableSelectionBar` to show bulk actions (export, delete, update) only while a row is selected. The Svelte version is **experimental**.
 
 <SveltePreview demo="row-selection" />
 
+## Introduction
+
+The Row Selection Table adds a checkbox to each row. Users select one or many rows and run bulk actions like delete, export, or update.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-selection-bar.json https://niko-table.com/r-svelte/data-table-export-button.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json button card checkbox collapsible" />
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## The checkbox column
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
 
-A column with the id `select` turns row selection on: `{ id: "select", size: 40 }`. Draw its checkboxes in snippets of `DataTableRoot`:
+## Prerequisites
+
+We are going to build a table of customers with row selection. Here's what our data looks like:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const customers: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "555-0100",
+  },
+  // ...
+]
+```
+
+A selected row is kept by its `id`. If yours is called something else, set `getRowId` on the root: `getRowId={customer => customer.email}`.
+
+## Basic Table with Row Selection
+
+Start with a table that has row selection.
+
+### Column Definitions
+
+First, define the columns. The one with the id `select` is for the checkboxes. A column says which data it shows. How its cells and header look comes in the next step, in snippets.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  // This id turns row selection on.
+  { id: "select", size: 40, enableSorting: false, enableHiding: false },
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the table. The `selectHeader` and `selectCell` snippets draw the checkboxes, and `header` draws every other header.
+
+```svelte title="row-selection-table.svelte"
+<script lang="ts">
+  import Trash2 from "@lucide/svelte/icons/trash-2"
+  import type { RowSelectionState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSelectionBar from "#lib/components/niko-table/components/data-table-selection-bar.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { Checkbox } from "#lib/components/ui/checkbox/index.js"
+  import { columns, type Customer } from "./columns.js"
+
+  let { data = $bindable() }: { data: Customer[] } = $props()
+
+  let rowSelection = $state.raw<RowSelectionState>({})
+  let selected = $state.raw<Customer[]>([])
+
+  function deleteSelected() {
+    const ids = new Set(selected.map(({ id }) => id))
+    data = data.filter(({ id }) => !ids.has(id))
+    // The ids stay selected until you clear them.
+    rowSelection = {}
+  }
+</script>
+
+<DataTableRoot
+  bind:rowSelection
+  {data}
+  {columns}
+  onRowSelection={rows => (selected = rows)}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet selectHeader({ table })}
+    <Checkbox
+      bind:checked={
+        () => table.getIsAllPageRowsSelected(),
+        checked => table.toggleAllPageRowsSelected(checked)
+      }
+      bind:indeterminate={
+        () =>
+          table.getIsSomePageRowsSelected() &&
+          !table.getIsAllPageRowsSelected(),
+        () => {}
+      }
+      aria-label="Select all"
+    />
+  {/snippet}
+  {#snippet selectCell({ row })}
+    <Checkbox
+      bind:checked={
+        () => row.getIsSelected(), checked => row.toggleSelected(checked)
+      }
+      aria-label={`Select ${row.original.name}`}
+    />
+  {/snippet}
+
+  <DataTableToolbarSection class="justify-between">
+    <DataTableSearchFilter placeholder="Search customers..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <DataTableSelectionBar
+    selectedCount={selected.length}
+    onClear={() => (rowSelection = {})}
+  >
+    <Button
+      type="button"
+      size="sm"
+      variant="destructive"
+      onclick={deleteSelected}
+    >
+      <Trash2 class="mr-2 h-4 w-4" />
+      Delete Selected
+    </Button>
+  </DataTableSelectionBar>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>No customers found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+Use it with `<RowSelectionTable bind:data={customers} />`.
+
+## Row Selection Column
+
+The table detects the select column when you use `id: "select"`. You need no config flag:
+
+```ts
+const columns: DataTableColumns<Customer> = [
+  { id: "select", size: 40, enableSorting: false, enableHiding: false },
+  // ... other columns
+]
+```
+
+Draw its checkboxes in two snippets of `DataTableRoot`:
 
 ```svelte
 {#snippet selectHeader({ table })}
@@ -44,39 +224,46 @@ A column with the id `select` turns row selection on: `{ id: "select", size: 40 
 
 `bind:` with two functions keeps the checkbox equal to the table. With `checked` and `onCheckedChange`, it would stay checked when the table refuses the row.
 
-## Read the selection
+## Getting Selected Rows
+
+Outside the table, ask the root for them:
 
 - **The ids:** `bind:rowSelection`, an object such as `{ "42": true }`. Set it to `{}` to clear it.
 - **The rows:** `onRowSelection={rows => (selected = rows)}`.
 
-Ids come from each row's `id`. If yours is called something else, set `getRowId` on the root.
+In a component of your own inside `DataTableRoot`, get them from the table:
 
-## Act on the selected rows
-
-```svelte
+```svelte title="bulk-actions.svelte"
 <script lang="ts">
-  let rowSelection = $state<RowSelectionState>({})
-  let selected = $state.raw<Customer[]>([])
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import type { Customer } from "./columns.js"
 
-  function deleteSelected() {
-    const ids = new Set(selected.map(({ id }) => id))
-    data = data.filter(({ id }) => !ids.has(id))
-    // The ids stay selected until you clear them.
-    rowSelection = {}
-  }
+  let { onDelete }: { onDelete: (customers: Customer[]) => void } = $props()
+
+  const { table } = useDataTable<Customer>()
+  const selectedRows = $derived(table.getFilteredSelectedRowModel().rows)
 </script>
 
-<DataTableRoot
-  bind:rowSelection
-  {data}
-  {columns}
-  onRowSelection={rows => (selected = rows)}
->
+{#if selectedRows.length}
+  <div class="flex items-center gap-2">
+    <span>{selectedRows.length} selected</span>
+    <Button
+      type="button"
+      size="sm"
+      onclick={() => onDelete(selectedRows.map(row => row.original))}
+    >
+      Delete Selected
+    </Button>
+  </div>
+{/if}
 ```
 
-`RowSelectionState` comes from `@tanstack/svelte-table`.
+`getFilteredSelectedRowModel()` leaves out a selected row that the search or a filter hides. `onRowSelection` has it.
 
-Put your buttons in the selection bar. It shows only while a row is selected:
+## Selection Bar
+
+Use `DataTableSelectionBar` to show a selection bar. It shows only while a row is selected:
 
 ```svelte
 <DataTableSelectionBar
@@ -86,12 +273,7 @@ Put your buttons in the selection bar. It shows only while a row is selected:
   <DataTableExportButton filename="customers" onlySelected>
     Export Selected
   </DataTableExportButton>
-  <Button
-    type="button"
-    size="sm"
-    variant="destructive"
-    onclick={deleteSelected}
-  >
+  <Button type="button" size="sm" variant="destructive" onclick={deleteSelected}>
     Delete Selected
   </Button>
 </DataTableSelectionBar>
@@ -99,17 +281,74 @@ Put your buttons in the selection bar. It shows only while a row is selected:
 
 [The export button](/svelte/niko-table/overview/components#datatableexportbutton) writes a CSV file. With `onlySelected`, only the selected rows are in it, also those on other pages.
 
-## Rows that cannot be selected
+## Controlled Selection State
+
+Control row selection yourself with `bind:rowSelection`:
+
+```svelte title="controlled-selection-table.svelte"
+<script lang="ts">
+  import type { RowSelectionState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { Checkbox } from "#lib/components/ui/checkbox/index.js"
+  import { columns, type Customer } from "./columns.js"
+
+  let { data }: { data: Customer[] } = $props()
+
+  // The first customer starts selected.
+  let rowSelection = $state.raw<RowSelectionState>({ "1": true })
+
+  /** Every row, also those on other pages. */
+  function selectAll() {
+    rowSelection = Object.fromEntries(data.map(({ id }) => [id, true]))
+  }
+</script>
+
+<Button type="button" onclick={selectAll}>Select All</Button>
+<Button type="button" onclick={() => (rowSelection = {})}>Select None</Button>
+
+<DataTableRoot bind:rowSelection {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+  {/snippet}
+  {#snippet selectHeader()}<span class="sr-only">Selected</span>{/snippet}
+  {#snippet selectCell({ row })}
+    <Checkbox
+      bind:checked={
+        () => row.getIsSelected(), checked => row.toggleSelected(checked)
+      }
+      aria-label={`Select ${row.original.name}`}
+    />
+  {/snippet}
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+To only listen, use `onRowSelectionChange={value => save(value)}`. It gets the new object.
+
+## Rows That Cannot Be Selected
+
+Pass `enableRowSelection` a function to lock some rows. The function turns selection on by itself. A locked row is skipped by its own checkbox, by select all and by a Shift-click range.
 
 ```svelte
 <DataTableRoot
   {data}
   {columns}
-  enableRowSelection={row => !row.original.isLocked}
+  enableRowSelection={row => row.original.status !== "archived"}
 >
+  <!-- … -->
+</DataTableRoot>
 ```
 
-Turn off the checkbox of such a row:
+Turn off the row's checkbox too, so a locked row looks locked:
 
 ```svelte
 {#snippet selectCell({ row })}
@@ -135,8 +374,7 @@ Turn off the checkbox of such a row:
   const { table, toggleRowSelection } = useDataTable()
   // A checkbox does not say which key was held, so note it first.
   let isShift = false
-  const noteShift = (event: { shiftKey: boolean }) =>
-    (isShift = event.shiftKey)
+  const noteShift = (event: { shiftKey: boolean }) => (isShift = event.shiftKey)
 </script>
 
 <Checkbox
@@ -158,7 +396,23 @@ Put it in the column's snippet:
 {/snippet}
 ```
 
-## Next steps
+## When to Use
 
-- [The selection bar](/svelte/niko-table/overview/components#datatableselectionbar)
+**✅ Use Row Selection Table when:**
+
+- Users need bulk actions (delete, export, update)
+- You want to show a selection count
+- Several rows must be selected at once
+- You need to track which rows are selected
+
+**❌ Consider other options when:**
+
+- You don't need bulk actions (use [Basic Table](/svelte/examples/basic-table))
+- Only one row can be selected (use [`onRowClick`](/svelte/niko-table/overview/core#datatablebody) on the body)
+
+## Next Steps
+
+- [Advanced Table](/svelte/examples/advanced-table): combine selection with filters
+- [Tree Table](/svelte/examples/tree-table): hierarchical selection
+- [The selection bar](/svelte/niko-table/overview/components#datatableselectionbar): every prop
 - [All components](/svelte/niko-table/overview/components)
