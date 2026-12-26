@@ -61,7 +61,7 @@ const sources = await Promise.all(
   <p>
     A script or an AI agent has no terminal to answer in, and the CLI then stops
     before it installs the packages. Add <code>-y -o</code> to the command:{" "}
-    <code>npx {install.replace(" add ", " add -y -o ")}</code>. This also
+    <code>pnpm dlx {install.replace(" add ", " add -y -o ")}</code>. This also
     replaces shadcn-svelte components you have changed, so commit first.
   </p>
 
