@@ -13,8 +13,21 @@ const renamed: Record<string, Record<string, string>> = {
     "`<DataTableBody />` with `onScrolledBottom` + `<DataTableLoadingMore />`":
       "`<DataTableBody />` with `@scrolled-bottom` + `<DataTableLoadingMore />`",
   },
+  "/examples/infinite-scroll-virtualized-table": {
+    "`<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableVirtualizedLoadingMore />`":
+      "`<DataTableVirtualizedBody />` with `@near-end` + `<DataTableLoadingMore />`",
+    "How `DataTableVirtualizedLoadingMore` works with the virtualizer":
+      "How `DataTableLoadingMore` works with the virtualizer",
+    "`onNearEnd` vs `onScrolledBottom`": "`@near-end` vs `@scrolled-bottom`",
+  },
   "/examples/server-side-table": {
     "Fetching with TanStack Query": "Fetching with useLatest",
+  },
+  "/examples/virtualization-table": {
+    DataTableVirtualizedHeader: "DataTableHeader",
+    DataTableVirtualizedEmptyBody: "DataTableEmptyBody",
+    DataTableVirtualizedSkeleton: "DataTableSkeleton",
+    DataTableVirtualizedLoading: "DataTableLoading",
   },
 }
 
