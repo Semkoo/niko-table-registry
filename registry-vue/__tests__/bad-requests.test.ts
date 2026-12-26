@@ -28,6 +28,7 @@ it("leaves out what Postgres would refuse", () => {
     ["price", "between", [{}, 5]],
     ["price", "in", ["abc"]],
     ["inStock", "eq", "maybe"],
+    ["inStock", "eq", "toString"],
     ["releaseDate", "eq", "8640000000000000"],
   ] as const)
     expect(rule(id, operator, value), `${id} ${operator}`).toBeUndefined()
@@ -35,6 +36,9 @@ it("leaves out what Postgres would refuse", () => {
   expect(where("price", true)).toBeUndefined()
   expect(where("price", ["abc"])).toBeUndefined()
   expect(where("releaseDate", 8.64e15)).toBeUndefined()
+  expect(where("inStock", ["constructor"])).toBeUndefined()
+  expect(where("releaseDate", [1])).toBeUndefined()
+  expect(where("releaseDate", [1, 2, 3])).toBeUndefined()
   expect(where("constructor", "x")).toBeUndefined()
   expect(
     buildOrderBy({ ...request, sorting: [{ id: "constructor", desc: false }] }),
@@ -98,4 +102,9 @@ it("asks for the filters again after they failed, not for more of the old rows",
   await settle()
   expect(list.hasFailed.value).toBe(false)
   app.unmount()
+})
+
+it("drops the NUL character, which Postgres text cannot hold", () => {
+  expect(where("name", "a\0b")?.params).toEqual(["%ab%"])
+  expect(rule("name", "eq", "a\0b")?.params).toEqual(["ab"])
 })
