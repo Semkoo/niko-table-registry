@@ -245,6 +245,12 @@ const renamedInSvelte: Record<string, Record<string, string>> = {
     "Pattern: wiring TanStack Query's `useInfiniteQuery`":
       "Pattern: wiring TanStack Query's `createInfiniteQuery`",
   },
+  "/examples/virtualization-table": {
+    DataTableVirtualizedHeader: "DataTableHeader",
+    DataTableVirtualizedEmptyBody: "DataTableEmptyBody",
+    DataTableVirtualizedSkeleton: "DataTableSkeleton",
+    DataTableVirtualizedLoading: "DataTableLoading",
+  },
 }
 
 /** A page's section titles, as plain letters: `<DataGrid>` is "datagrid". */
