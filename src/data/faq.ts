@@ -125,12 +125,77 @@ export const vueFaq = [
   },
 ] as const
 
+/** And for the Svelte docs, on /svelte/getting-started/faq. */
+export const svelteFaq = [
+  {
+    question: "Is Niko Table free?",
+    answer:
+      "Yes. Niko Table is MIT licensed, so you can use it in personal and commercial projects.",
+  },
+  {
+    question: "Is Niko Table for Svelte an npm package?",
+    answer:
+      'No. The shadcn-svelte CLI copies the source into your project, so you own the code and can change it. It also installs what the code needs, such as <code>@tanstack/svelte-table</code>. See <a href="/svelte/getting-started/installation">Installation</a>.',
+  },
+  {
+    question: "Is the Svelte version ready to use?",
+    answer:
+      'It is experimental: it has the same table, grid and blocks as the React version and passes its own tests, but its parts may still change. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
+  },
+  {
+    question: "Which component library does it use?",
+    answer:
+      'Your own <a href="https://www.shadcn-svelte.com">shadcn-svelte</a> components, on Bits UI and Tailwind CSS 4. The table follows your theme.',
+  },
+  {
+    question: "How many rows can it handle?",
+    answer:
+      'With virtual scrolling only the rows in view are drawn, and people can scroll up to a million rows in the browser. For more rows, load them page by page from your server. See <a href="/svelte/getting-started/performance">Performance</a>.',
+  },
+  {
+    question: "Does it support server-side pagination, sorting and filtering?",
+    answer:
+      'Yes, with any API or database. See the <a href="/svelte/examples/server-side-table">Server-Side Table</a> and <a href="/svelte/examples/drizzle-orm">Drizzle ORM</a>.',
+  },
+  {
+    question: "Can I keep filters and sorting in the URL?",
+    answer:
+      'Yes, with a small file you copy, and one for SvelteKit. See <a href="/svelte/examples/advanced-url-table">Advanced URL Table</a> and <a href="/svelte/examples/server-side-url-table">Server-Side URL Table</a>.',
+  },
+  {
+    question: "Should I use Niko Table or Niko Grid?",
+    answer:
+      'Use Niko Table when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/svelte/getting-started/table-or-grid">Table or Grid?</a>.',
+  },
+  {
+    question: "Does it work with SvelteKit?",
+    answer:
+      "Yes, in SvelteKit and in Vite. In SvelteKit the server sends the right rows in the first HTML.",
+  },
+  {
+    question: "Which TanStack Table version does it use?",
+    answer:
+      "TanStack Table v9. You choose which features to keep in <code>lib/data-table-features.ts</code>.",
+  },
+  {
+    question: "Is it accessible?",
+    answer:
+      'It uses the accessible components of Bits UI and gives every control a name, and a browser test uses them with the keyboard only. There is no third-party WCAG certification, so test complex tables in your own app. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
+  },
+  {
+    question: "What is different from the React version?",
+    answer:
+      'The names and the nesting are the same. Cells are snippets, state is <code>bind:</code>, and callbacks get the new value. See <a href="/svelte#if-you-know-the-react-version">the list</a>.',
+  },
+] as const
+
 type Faq = ReadonlyArray<{ question: string; answer: string }>
 
 /** The FAQ pages by address, for their contents list and structured data. */
 export const faqPages: Record<string, Faq | undefined> = {
   "/getting-started/faq": faq,
   "/vue/getting-started/faq": vueFaq,
+  "/svelte/getting-started/faq": svelteFaq,
 }
 
 /** The heading id of a question, shared by the page and its "On this page" list. */

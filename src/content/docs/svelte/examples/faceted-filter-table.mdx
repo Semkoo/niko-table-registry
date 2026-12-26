@@ -1,0 +1,440 @@
+---
+title: Faceted Filter Table for Svelte
+description: "Filter a shadcn-svelte data table by picking values with live counts, by a price slider or by dates, in the toolbar or the column header. Live Svelte example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This example puts filter buttons next to the search box. Each one lists the values of a column, with a live count beside each. Numbers get a slider, and dates a calendar. Use it when people should see which values exist before they filter. The Svelte version is **experimental**.
+
+<SveltePreview demo="faceted" />
+
+## Introduction
+
+Each filter shows its options with counts. People see what they can filter by, and how many rows match each option.
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-clear-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-slider-filter.json https://niko-table.com/r-svelte/data-table-date-filter.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+The live example also uses these from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add badge button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build a product table with faceted filters. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+```
+
+## Basic Table with Faceted Filters
+
+Start with a table that has faceted filters.
+
+### Column Definitions
+
+`meta` says what each column holds, and what its filter offers:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  releaseDate: Date
+}
+
+export const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      options: categoryOptions,
+      mergeStrategy: "augment", // your labels, with counts from the rows
+    },
+  },
+  // No options: they come from the rows, with counts.
+  { accessorKey: "brand", meta: { label: "Brand" } },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", unit: "$", variant: "range" },
+  },
+  {
+    accessorKey: "releaseDate",
+    meta: { label: "Release Date", variant: "dateRange" },
+  },
+]
+```
+
+### `<DataTable />` component
+
+Add the filters. The toolbar and the header show the same filter, so use one or both:
+
+```svelte title="faceted-filter-table.svelte"
+<script lang="ts">
+  import DataTableClearFilter from "#lib/components/niko-table/components/data-table-clear-filter.svelte"
+  import DataTableColumnDateFilterMenu from "#lib/components/niko-table/components/data-table-column-date-filter-menu.svelte"
+  import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/data-table-column-faceted-filter-menu.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSliderFilterMenu from "#lib/components/niko-table/components/data-table-column-slider-filter-menu.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableDateFilter from "#lib/components/niko-table/components/data-table-date-filter.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTableFacetedFilter from "#lib/components/niko-table/components/data-table-faceted-filter.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSliderFilter from "#lib/components/niko-table/components/data-table-slider-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { categoryOptions, columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header({ column })}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+      {#if column.id === "category"}
+        <DataTableColumnFacetedFilterMenu multiple />
+      {:else if column.id === "brand"}
+        <DataTableColumnFacetedFilterMenu />
+      {:else if column.id === "price"}
+        <DataTableColumnSliderFilterMenu />
+      {:else if column.id === "releaseDate"}
+        <DataTableColumnDateFilterMenu />
+      {/if}
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet categoryCell({ row })}
+    {categoryOptions.find(({ value }) => value === row.original.category)
+      ?.label}
+  {/snippet}
+  {#snippet releaseDateCell({ row })}
+    {row.original.releaseDate.toLocaleDateString("en-US")}
+  {/snippet}
+
+  <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+    <DataTableToolbarSection class="px-0">
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTableToolbarSection class="px-0">
+      <!-- Several categories. All of them stay in the list. -->
+      <DataTableFacetedFilter accessorKey="category" multiple />
+      <!-- One brand. Only the brands that the other filters leave. -->
+      <DataTableFacetedFilter accessorKey="brand" />
+      <DataTableSliderFilter accessorKey="price" />
+      <DataTableDateFilter accessorKey="releaseDate" multiple />
+      <DataTableClearFilter />
+    </DataTableToolbarSection>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>
+        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          No matches
+        </DataTableEmptyFilteredMessage>
+      </DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## Faceted Filter Component
+
+### DataTableFacetedFilter
+
+This piece shows a column's values with counts.
+
+**Props:**
+
+| Name                  | Type                                     | Default                             | Description                                                            |
+| --------------------- | ---------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
+| `accessorKey`         | `string`                                 | Required                            | The column to filter: its `accessorKey` or `id`                        |
+| `title`               | `string`                                 | The column's title                  | The text on the button                                                 |
+| `options`             | `Option[]`                               | `meta.options`, else from the rows  | Your own options                                                       |
+| `multiple`            | `boolean`                                | `false`                             | Pick several values. The list stays open                               |
+| `showCounts`          | `boolean`                                | `true`                              | Counts beside the options                                              |
+| `dynamicCounts`       | `boolean`                                | `true`                              | Counts follow the other filters                                        |
+| `limitToFilteredRows` | `boolean`                                | On for one pick, off for `multiple` | Only offer values that are left after the other filters                |
+| `onValueChange`       | `(value: string[] \| undefined) => void` | -                                   | Gets the picked values, or `undefined` when nothing is picked any more |
+| `trigger`             | `Snippet<[{ props }]>`                   | The built-in button                 | A button of your own. Spread `props` on it                             |
+
+In a column's header, use `DataTableColumnFacetedFilterMenu`. It finds its column by itself, so it takes no `accessorKey`. To put the filter and the sort in one menu, see the `brand` column in the example's code.
+
+**Your own options.** Without `options`, the values come from the rows. To word them yourself, add icons or set the order, put them on the column:
+
+```ts
+meta: {
+  options: [
+    { label: "Electronics", value: "electronics" },
+    { label: "Home & Garden", value: "home-garden" },
+  ],
+  mergeStrategy: "augment", // your labels, with counts from the rows
+}
+```
+
+Without `mergeStrategy: "augment"`, your options show without counts.
+
+### limitToFilteredRows
+
+`limitToFilteredRows` decides whether the filter offers values from all rows, or only from the rows that the other filters leave.
+
+**When it is on (the default for one pick):**
+
+- Options come from rows that match the other filters.
+- Good for filters like "Brand" or "Rating", where you only want options that lead to something.
+- Example: filter by "Category: Electronics", and the brand filter only shows brands in Electronics.
+
+**When it is off (the default with `multiple`):**
+
+- Options come from all rows, whatever the other filters say.
+- Good for filters like "Category", where you want to see every category.
+
+With `manualFiltering` it is off too: the table does not know your server's rows.
+
+```svelte
+<!-- Always show all categories: the default with `multiple`. -->
+<DataTableFacetedFilter accessorKey="category" multiple />
+
+<!-- Several brands, but only from the rows that are left. -->
+<DataTableFacetedFilter accessorKey="brand" multiple limitToFilteredRows />
+```
+
+### DataTableClearFilter
+
+A button that clears the search, the filters and the sort. It shows only when there is something to clear.
+
+```svelte
+<DataTableClearFilter />
+```
+
+To leave the sort alone, set `enableResetSorting={false}`. Text of your own goes inside it. Without any, it says "Reset".
+
+## Filter Functions
+
+Most tables do not need a `filterFn`. The table's own, `extended`, handles what every Niko Table filter sends. Add one only for special logic.
+
+A `filterFn` of yours works as you write it. A faceted filter sends it a rule, with the picks in `value`: one text, or a list with `multiple`.
+
+```ts title="category-column.ts"
+import type {
+  DataTableColumnDef,
+  ExtendedColumnFilter,
+} from "#lib/components/niko-table/types.js"
+import type { Product } from "./columns.js"
+
+export const categoryColumn: DataTableColumnDef<Product> = {
+  accessorKey: "category",
+  // Not needed for this: the table's own does the same.
+  filterFn: (row, id, rule: ExtendedColumnFilter<Product>) => {
+    const picks = [rule.value].flat()
+    return picks.includes(String(row.getValue(id)))
+  },
+}
+```
+
+**Set for you by `meta.variant`:**
+
+- **`"number"`** or **`"range"`** gets `numberRange` (numbers, such as a price)
+- **`"date"`** or **`"dateRange"`** gets `dateRange` (dates)
+
+```ts
+{
+  accessorKey: "price",
+  meta: { label: "Price", variant: "range", unit: "$" },
+  // No filterFn needed: it is set for you.
+}
+```
+
+## Multiple Selection
+
+Let people pick several values with `multiple`. The list then stays open. Without it, the list closes after one pick.
+
+```svelte
+<DataTableFacetedFilter accessorKey="category" multiple />
+```
+
+## Controlled State
+
+Hold the filters yourself to save them, or to put them in the address. Bind each part you want:
+
+```svelte title="controlled-faceted-filter-table.svelte"
+<script lang="ts">
+  import type {
+    ColumnFiltersState,
+    ColumnVisibilityState,
+    PaginationState,
+    SortingState,
+  } from "@tanstack/svelte-table"
+  import DataTableClearFilter from "#lib/components/niko-table/components/data-table-clear-filter.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableDateFilter from "#lib/components/niko-table/components/data-table-date-filter.svelte"
+  import DataTableFacetedFilter from "#lib/components/niko-table/components/data-table-faceted-filter.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSliderFilter from "#lib/components/niko-table/components/data-table-slider-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { GlobalFilter } from "#lib/components/niko-table/types.js"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+
+  let globalFilter = $state.raw<GlobalFilter>("")
+  let sorting = $state.raw<SortingState>([])
+  let columnFilters = $state.raw<ColumnFiltersState>([])
+  let columnVisibility = $state.raw<ColumnVisibilityState>({})
+  let pagination = $state.raw<PaginationState>({ pageIndex: 0, pageSize: 10 })
+
+  function toFirstPage() {
+    pagination = { ...pagination, pageIndex: 0 }
+  }
+</script>
+
+<DataTableRoot
+  bind:globalFilter
+  bind:sorting
+  bind:columnFilters
+  bind:columnVisibility
+  bind:pagination
+  onGlobalFilterChange={toFirstPage}
+  onColumnFiltersChange={toFirstPage}
+  {data}
+  {columns}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet releaseDateCell({ row })}
+    {row.original.releaseDate.toLocaleDateString("en-US")}
+  {/snippet}
+
+  <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+    <DataTableToolbarSection class="px-0">
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTableToolbarSection class="px-0">
+      <DataTableFacetedFilter accessorKey="category" multiple />
+      <DataTableFacetedFilter accessorKey="brand" />
+      <DataTableSliderFilter accessorKey="price" />
+      <DataTableDateFilter accessorKey="releaseDate" multiple />
+      <DataTableClearFilter />
+    </DataTableToolbarSection>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+The callbacks get the new value, after the variable has it. Here they go back to the first page when a filter or the search changes.
+
+## Numbers and dates
+
+```svelte
+<DataTableSliderFilter accessorKey="price" />
+<DataTableDateFilter
+  accessorKey="releaseDate"
+  multiple
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+- **The slider's ends** come from the rows. Set them with `min` and `max`.
+- **`multiple`** on the date filter picks a first and a last day.
+- **`options`** adds other choices, such as rows with no date.
+
+Both need the column's `meta.variant`:
+
+```ts
+{ accessorKey: "price", meta: { unit: "$", variant: "range" } },
+{ accessorKey: "releaseDate", meta: { variant: "dateRange" } },
+```
+
+In a header, use `DataTableColumnSliderFilterMenu` and `DataTableColumnDateFilterMenu`.
+
+## Filter on your server
+
+Set `config={{ manualFiltering: true }}` on the root, and pass `options` with a `count` for each. Your counts are shown as they are. See the [Server-Side Table](/svelte/examples/server-side-table#cross-filter-facets).
+
+## When to Use
+
+**✅ Use Faceted Filter Table when:**
+
+- You have data in groups (categories, tags, statuses)
+- Users need to see the options and counts
+- You want filters that are always in view
+- Users often pick several options
+
+**❌ Consider other options when:**
+
+- You need rules with "and" and "or": use [Advanced Table](/svelte/examples/advanced-table)
+- You want the filters in one menu: use [Advanced Table](/svelte/examples/advanced-table)
+- You only need search: use [Search Table](/svelte/examples/search-table)
+
+## Next Steps
+
+- [Advanced Table](/svelte/examples/advanced-table): add a filter menu and a sort menu
+- [Search Table](/svelte/examples/search-table): one box over every column
+- [Faceted filters](/svelte/niko-table/overview/filters#faceted-filters), [slider filter](/svelte/niko-table/overview/filters#slider-filter) and [date filter](/svelte/niko-table/overview/filters#date-filter): every prop and column setting

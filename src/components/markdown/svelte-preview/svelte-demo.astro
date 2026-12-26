@@ -1,0 +1,75 @@
+---
+import type { Component } from "svelte"
+
+/** One Svelte example, running: `<SvelteDemo demo="basic" />`. */
+type Props = {
+  demo: string
+  /** Start it when it comes into view, for a page with many. */
+  whenVisible?: boolean
+}
+
+const { demo, whenVisible = false } = Astro.props
+const examples = import.meta.glob<Component>(
+  "../../../registry/svelte/examples/niko-table/*.svelte",
+  { import: "default" },
+)
+const load =
+  examples[`../../../registry/svelte/examples/niko-table/${demo}.svelte`]
+if (!load) throw new Error(`No Svelte example "${demo}"`)
+const Example = await load()
+---
+
+<div
+  class={whenVisible ? undefined : "contents"}
+  data-svelte-demo={demo}
+  data-when-visible={whenVisible || undefined}
+>
+  <Example />
+</div>
+
+<script>
+  /**
+   * Makes each example interactive. No `client:load`: that needs one component
+   * for every example, and Svelte has no async component that keeps the
+   * server's HTML. Each example is its own chunk, so a page loads only its own.
+   */
+  import { hydrate, mount, unmount, type Component } from "svelte"
+
+  const examples = import.meta.glob<Component>(
+    "../../../registry/svelte/examples/niko-table/*.svelte",
+    { import: "default" },
+  )
+  async function start(target: HTMLElement) {
+    const { svelteDemo } = target.dataset
+    const load =
+      examples[
+        `../../../registry/svelte/examples/niko-table/${svelteDemo}.svelte`
+      ]
+    const Example = await load!()
+    let app = hydrate(Example, { target })
+    target.dataset.ready = ""
+
+    // In a tab it starts over when the tab is hidden, so it never keeps filters
+    // or a million rows from an earlier visit.
+    const panel = target.closest<HTMLElement>("[role=tabpanel]")
+    if (!panel) return
+    new MutationObserver(() => {
+      if (!panel.hidden) return
+      void unmount(app)
+      app = mount(Example, { target })
+    }).observe(panel, { attributeFilter: ["hidden"] })
+  }
+
+  const visible = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue
+      visible.unobserve(target)
+      void start(target as HTMLElement)
+    }
+  })
+  for (const target of document.querySelectorAll<HTMLElement>(
+    "[data-svelte-demo]",
+  ))
+    if ("whenVisible" in target.dataset) visible.observe(target)
+    else void start(target)
+</script>

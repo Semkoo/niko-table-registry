@@ -1,0 +1,61 @@
+---
+title: Performance for Svelte
+description: "What keeps a Niko Table for Svelte fast with many rows in the browser, how to keep your own table fast, and an example with 100,000 rows to try."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+A table or grid for Svelte can hold up to a million rows in the browser, because it draws only the rows in view. **We have not measured its speed yet,** so this page has no numbers. The [measured numbers](/getting-started/performance) we do have are for the React version.
+
+## Test your own device
+
+Open the [Composed Grid](/svelte/examples/composed-grid), pick **1M rows** under "Stress test", and use it: scroll, sort, search and type. For a table people only read, open the [Virtualization Table](/svelte/examples/virtualization-table) with its 100,000 rows.
+
+The [benchmark that runs by itself](/getting-started/performance#test-your-own-device) tests the React version only, for now.
+
+### How to read the results
+
+Judge by eye, or with your browser's own tools:
+
+- **Scrolling** is smooth when you see no jumps and no empty rows.
+- **A click, an edit or a sort** should show at once. Up to 200 ms is good and past 500 ms is poor, the limits of [Interaction to Next Paint](https://web.dev/articles/inp).
+- **For a number,** open the Performance panel of Chrome's DevTools and use the table. It lists each interaction with its time.
+
+### For fair numbers
+
+1. Close other heavy tabs and apps.
+2. Plug in a laptop. Battery saving slows the screen down.
+3. Measure a production build. The development build of Svelte does more work.
+4. Compare numbers from the same device and browser only.
+
+## How Niko Grid scrolls past 1,000,000 rows
+
+Browsers cap the height of one element, and a million rows are taller than that. So past 8.9 million pixels, `DataTableVirtualizedBody` keeps its scroll area at that height and scales the way through it. The scrollbar still shows where you are, the wheel still moves the rows pixel for pixel, and every row can be reached and edited. The table does the same.
+
+For really large data, load it page by page from your server, as in the [Server-Side Grid](/svelte/examples/server-side-grid) and [Server-Side Table](/svelte/examples/server-side-table).
+
+## Where the speed comes from
+
+- **Virtual scrolling.** Only the rows in view, and 10 past each edge, are on the page. Use [`DataTableVirtualizedBody`](/svelte/niko-table/overview/core#long-tables).
+- **Only what changed is redone.** An edit remakes the row it touched, and a sort looks at each different value once. See [faster rows on big tables](/svelte/niko-table/overview/lib#faster-rows-on-big-tables).
+- **Svelte redraws only the cells that read what changed.** Selecting one row does not redraw the others.
+- **Letters first.** The search box shows what you type before it searches.
+- **Pieces you leave out cost nothing.** A grid feature you do not nest adds no listeners.
+
+## Keep your own table fast
+
+- **Hold big lists in `$state.raw`,** so Svelte does not watch every field of every row. [Set a new array](/svelte/examples/virtualization-table#keep-the-data-in-raw-state) to change them.
+- **Give rows an `id`,** or set `getRowId`.
+- **Use `fixedRowHeight`** when every row is equally tall.
+- **For more rows than a browser should hold,** load them page by page, as in the [Server-Side Table](/svelte/examples/server-side-table) and [Server-Side Grid](/svelte/examples/server-side-grid).
+
+## Related
+
+- [How it is tested](/svelte/getting-started/testing)
+- [Table or Grid?](/svelte/getting-started/table-or-grid)
+- [FAQ](/svelte/getting-started/faq)
+- [Changelog](/changelog)

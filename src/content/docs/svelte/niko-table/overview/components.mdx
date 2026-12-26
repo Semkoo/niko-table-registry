@@ -1,0 +1,1138 @@
+---
+title: "Components for Svelte"
+description: "Ready-to-use Niko Table components for Svelte that find the table by themselves: column headers, pagination, menus, export and side panels, with every prop."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+The pieces you nest in `DataTableRoot`. Each one finds the table by itself. The root, the table and its body are in [Core](/svelte/niko-table/overview/core). To use a control outside a root, take its `Table*` twin from [Filters](/svelte/niko-table/overview/filters).
+
+Every piece that draws something takes `class`, so the tables below leave it out.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/components`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataTableToolbarSection
+
+A row for the controls above a table. It wraps on a small screen.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-toolbar-section.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableToolbarSection class="justify-between">
+  <DataTableSearchFilter />
+  <DataTableViewMenu />
+</DataTableToolbarSection>
+```
+
+It comes with `data-table`. It takes every attribute of a `<div>`, such as `aria-label`, and has the role `toolbar`.
+
+## DataTablePagination
+
+Page size, page number, and the buttons for the next and previous page. Adding it turns pages on.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-pagination.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-pagination.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTablePagination pageSizeOptions={[10, 20, 50]} />
+```
+
+#### Props
+
+| Prop                           | What it does                                                                                                                                                                                                                | Type                                            | Default                |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------- |
+| `pageSizeOptions`              | The sizes to pick from.                                                                                                                                                                                                     | `number[]`                                      | `[10, 25, 50, 100]`    |
+| `defaultPageSize`              | Switches to this size once the page has loaded. To start with it, also on the server, set `config.initialPageSize` on the root. Use one of `pageSizeOptions`: with any other size, the table switches to the first of them. | `number`                                        | -                      |
+| `totalCount`                   | All rows on your server.                                                                                                                                                                                                    | `number`                                        | The rows it has        |
+| `isLoading`                    | Shows a skeleton.                                                                                                                                                                                                           | `boolean`                                       | The root's `isLoading` |
+| `isFetching`                   | A page is on its way: the bar does nothing until it is here, and keeps the keyboard focus.                                                                                                                                  | `boolean`                                       | `false`                |
+| `disableNextPage`              | Turns the next button off yourself.                                                                                                                                                                                         | `boolean`                                       | `false`                |
+| `disablePreviousPage`          | Turns the previous button off yourself.                                                                                                                                                                                     | `boolean`                                       | `false`                |
+| `onPageChange`                 | Someone typed a page number. Pages count from 0.                                                                                                                                                                            | `(pageIndex: number) => void`                   | -                      |
+| `onNextPage`, `onPreviousPage` | Someone pressed that button. Gets the new page.                                                                                                                                                                             | `(pageIndex: number) => void`                   | -                      |
+| `onPageSizeChange`             | Someone picked a size.                                                                                                                                                                                                      | `(pageSize: number, pageIndex: number) => void` | -                      |
+| `onPaginationReady`            | Comes once, when the starting size is set.                                                                                                                                                                                  | `() => void`                                    | -                      |
+
+To follow every move, use `bind:pagination` on the root.
+
+**Rows from a server:** use `isLoading` for the first load only, and `isFetching` for every page after it. `isLoading` swaps the bar for a skeleton, so someone on "next" with the keyboard loses their place. `isFetching` keeps the buttons and the focus.
+
+## Filters stay in sync
+
+Every filter piece reads and changes the same table. Pick a value in a column's header, and the toolbar filter and the filter menu show it too. You can mix them freely:
+
+```svelte
+<DataTableToolbarSection>
+  <DataTableSearchFilter />
+  <DataTableFacetedFilter accessorKey="category" multiple />
+  <DataTableFilterMenu />
+  <DataTableClearFilter />
+</DataTableToolbarSection>
+```
+
+Adding one turns filtering on. What the filters have in common, and what they save, is in [Filters](/svelte/niko-table/overview/filters#in-a-datatableroot).
+
+## DataTableSearchFilter
+
+The search box. It looks in every column with data.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-search-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-search-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableSearchFilter bind:value={search} placeholder="Search products..." />
+```
+
+#### Props
+
+| Prop              | What it does                                                                                    | Type                     | Default         |
+| ----------------- | ----------------------------------------------------------------------------------------------- | ------------------------ | --------------- |
+| `bind:value`      | The search text. Your variable and the table's search are always the same. Clear it with `""`.  | `string`                 | The table's own |
+| `placeholder`     | The text in the empty box.                                                                      | `string`                 | `"Search..."`   |
+| `debounceMs`      | How long to wait after the last letter before searching, in milliseconds. Letters show at once. | `number`                 | `0`             |
+| `isSearching`     | Shows a spinner while results load.                                                             | `boolean`                | `false`         |
+| `showClearButton` | A button that empties the box.                                                                  | `boolean`                | `true`          |
+| `onValueChange`   | Gets the text after each search.                                                                | `(text: string) => void` | -               |
+
+## DataTableFilterMenu
+
+A menu of rules, such as "Price is greater than 100, or Brand is Nike". People add, change and remove them, and drag them into another order.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-menu.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-filter-menu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableFilterMenu mergeStrategy="augment" />
+```
+
+#### Props
+
+| Prop                  | What it does                                                               | Type                                   | Default         |
+| --------------------- | -------------------------------------------------------------------------- | -------------------------------------- | --------------- |
+| `bind:filters`        | The rules, to save or set yourself.                                        | `ExtendedColumnFilter<TData>[]`        | The table's own |
+| `autoOptions`         | `false` offers only a column's `meta.options`, never values from the rows. | `boolean`                              | `true`          |
+| `includeColumns`      | The only columns to take values from the rows for.                         | `string[]`                             | Every column    |
+| `excludeColumns`      | Columns not to take values from the rows for.                              | `string[]`                             | -               |
+| `limitPerColumn`      | At most this many values to pick from.                                     | `number`                               | -               |
+| `limitToFilteredRows` | Only offer values that are left after the other filters.                   | `boolean`                              | `true`          |
+| `showCounts`          | Counts beside values from the rows.                                        | `boolean`                              | `true`          |
+| `dynamicCounts`       | Counts follow the other filters.                                           | `boolean`                              | `true`          |
+| `mergeStrategy`       | What to do with a column's `meta.options`. See below.                      | `"preserve" \| "augment" \| "replace"` | `"preserve"`    |
+
+A column's own `meta` wins over these. Keys, and where the rules are kept: [Filter rules](/svelte/niko-table/overview/filters#filter-rules).
+
+#### Merge Strategy
+
+For a column with `meta.options`:
+
+- **`"preserve"`** shows your options as they are, without counts.
+- **`"augment"`** adds counts to your options.
+- **`"replace"`** takes the values from the rows, not your options.
+
+## DataTableFacetedFilter
+
+A button that opens a list of a column's values to pick from.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-faceted-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-faceted-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableFacetedFilter accessorKey="category" />
+<DataTableFacetedFilter accessorKey="brand" title="Brand" multiple />
+```
+
+#### Props
+
+| Prop                  | What it does                                                            | Type                                     | Default                     |
+| --------------------- | ----------------------------------------------------------------------- | ---------------------------------------- | --------------------------- |
+| `accessorKey`         | The column to filter: its `accessorKey` or `id`.                        | `string`                                 | Required                    |
+| `title`               | The text on the button.                                                 | `string`                                 | The column's title          |
+| `multiple`            | Pick several values.                                                    | `boolean`                                | `false`                     |
+| `options`             | Your own options.                                                       | `Option[]`                               | From the column or the rows |
+| `showCounts`          | Counts beside the options.                                              | `boolean`                                | `true`                      |
+| `dynamicCounts`       | Counts follow the other filters.                                        | `boolean`                                | `true`                      |
+| `limitToFilteredRows` | Only offers values that are left after the other filters.               | `boolean`                                | See below                   |
+| `onValueChange`       | Gets the picked values, or `undefined` when nothing is picked any more. | `(value: string[] \| undefined) => void` | -                           |
+| `trigger`             | A button of your own. Spread `props` on it.                             | `Snippet<[{ props }]>`                   | The built-in button         |
+
+#### limitToFilteredRows
+
+- **On** for one pick: a choice that would leave no rows is not offered.
+- **Off** for several, so people can still add a value that the other filters hide now.
+- **Off** with `manualFiltering`: the table does not know your server's rows.
+
+See the [faceted filter example](/svelte/examples/faceted-filter-table).
+
+## TableFacetedFilterContent
+
+The searchable list inside a faceted filter, for a popover or a panel of your own. It draws the options you give it, and tells you what was picked. [`useTableFacetedFilter`](/svelte/niko-table/overview/hooks#usetablefacetedfilter) keeps the picks:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-faceted-filter-content.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<script lang="ts">
+  import TableFacetedFilterContent from "#lib/components/niko-table/filters/table-faceted-filter-content.svelte"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { useTableFacetedFilter } from "#lib/components/niko-table/hooks/use-table-faceted-filter.svelte.js"
+  import type { Option } from "#lib/components/niko-table/types.js"
+
+  let { options }: { options: Option[] } = $props()
+
+  const { table } = useDataTable<User>()
+  const roles = useTableFacetedFilter({
+    column: () => table.getColumn("role")!,
+    multiple: () => true,
+  })
+</script>
+
+<TableFacetedFilterContent
+  title="Role"
+  {options}
+  selectedValues={roles.selectedValues}
+  hasFilter={roles.hasFilter}
+  multiple
+  onSelect={roles.toggle}
+  onReset={roles.clear}
+/>
+```
+
+#### Props
+
+| Prop             | What it does                                      | Type                       | Default  |
+| ---------------- | ------------------------------------------------- | -------------------------- | -------- |
+| `title`          | Names the list and its search box.                | `string`                   | Required |
+| `options`        | The values to pick from.                          | `Option[]`                 | Required |
+| `selectedValues` | The picked values.                                | `Set<string>`              | Required |
+| `onSelect`       | An option was picked, or picked again to drop it. | `(option: Option) => void` | Required |
+| `hasFilter`      | Shows a choice that drops every pick.             | `boolean`                  | `false`  |
+| `onReset`        | That choice was used.                             | `() => void`               | -        |
+| `multiple`       | Shows "Select one or more" under the list.        | `boolean`                  | `false`  |
+| `bind:search`    | The text in the search box.                       | `string`                   | `""`     |
+
+## DataTableSortMenu
+
+A toolbar menu with every sort in it. People add one, change its column or direction, and drag to set which comes first.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-sort-menu.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-sort-menu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableSortMenu class="ml-auto" />
+```
+
+- **Keys:** <kbd>S</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>S</kbd> resets the sort. <kbd>Delete</kbd> on a sort removes it.
+- **To drag by keyboard,** press <kbd>Space</kbd> on the handle, use the arrow keys, and press <kbd>Space</kbd> again.
+- **`onSortingChange`** gets the new sort after a change in this menu. To follow every change, use `bind:sorting` on the root.
+- **Reset** goes back to the root's `initialState`.
+- **With `enableMultiSort: false`** in the root's `config`, it offers one sort only.
+
+## DataTableViewMenu
+
+A menu to show and hide columns. It lists the columns that have data and can hide.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-view-menu.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-view-menu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableViewMenu>
+  {#snippet trigger({ props })}
+    <Button
+      {...props}
+      type="button"
+      size="icon"
+      variant="outline"
+      aria-label="Columns"
+    >
+      <Settings2 />
+    </Button>
+  {/snippet}
+</DataTableViewMenu>
+```
+
+#### Props
+
+| Prop                       | What it does                                              | Type                                             | Default               |
+| -------------------------- | --------------------------------------------------------- | ------------------------------------------------ | --------------------- |
+| `lockedColumnIds`          | Columns that are listed, but always stay on.              | `string[]`                                       | `[]`                  |
+| `onReset`                  | Adds a reset button to the menu. You decide what it does. | `() => void`                                     | -                     |
+| `resetLabel`               | The text on that button.                                  | `string`                                         | `"Reset to defaults"` |
+| `onColumnVisibilityChange` | A column was shown or hidden in this menu.                | `(columnId: string, isVisible: boolean) => void` | -                     |
+| `trigger`                  | A button of your own. Spread `props` on it.               | `Snippet<[{ props }]>`                           | The built-in button   |
+
+## DataTableViewDndMenu
+
+`DataTableViewMenu` with a grip on each column, to put the columns in another order.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-view-dnd-menu.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-view-dnd-menu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableViewDndMenu onReset={() => (columnOrder = [])} />
+```
+
+The order is the root's `bind:columnOrder`. It takes the same props as [`DataTableViewMenu`](#datatableviewmenu): `lockedColumnIds`, `resetLabel`, `onReset`, `onColumnVisibilityChange` and `trigger`.
+
+## DataTableInlineFilter
+
+The same rules as the filter menu, as chips in the toolbar. Each one is changed in place.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-inline-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-inline-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableInlineFilter>
+  <DataTableViewMenu />
+</DataTableInlineFilter>
+```
+
+It takes the same props as [`DataTableFilterMenu`](#datatablefiltermenu): `bind:filters`, `autoOptions`, `includeColumns`, `excludeColumns`, `limitPerColumn`, `limitToFilteredRows`, `showCounts`, `dynamicCounts` and `mergeStrategy`. What you put inside it goes to the right end. Use one of the two: they have the same keys.
+
+## DataTableFilterPrompt
+
+An add-on that turns "under $100, in stock" into filters, with an AI model. See the [filter prompt example](/svelte/examples/filter-prompt-table).
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-filter-prompt.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableFilterPrompt {models}>
+  <TableFilterPromptInput />
+  <TableFilterPromptSetup />
+  <TableFilterPromptStatus />
+</DataTableFilterPrompt>
+```
+
+#### Props
+
+| Prop           | What it does                                                                                        | Type                            | Default         |
+| -------------- | --------------------------------------------------------------------------------------------------- | ------------------------------- | --------------- |
+| `models`       | The models to try, best one first.                                                                  | `FilterPromptModel[]`           | Required        |
+| `bind:filters` | Rules you hold yourself, `[]` at first. The prompt then changes those, and leaves the table to you. | `ExtendedColumnFilter<TData>[]` | The table's own |
+
+What goes inside it is in [Filters](/svelte/niko-table/overview/filters#datatablefilterprompt).
+
+## DataTableSliderFilter
+
+A button that opens a slider and two number fields, to filter a column of numbers by a range.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-slider-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-slider-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableSliderFilter accessorKey="price" unit="$" />
+<DataTableSliderFilter accessorKey="rating" min={1} max={5} step={0.5} />
+```
+
+#### Props
+
+| Prop            | What it does                                                         | Type                                             | Default                          |
+| --------------- | -------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------- |
+| `accessorKey`   | The column to filter: its `accessorKey` or `id`.                     | `string`                                         | Required                         |
+| `title`         | The text on the button.                                              | `string`                                         | The column's title               |
+| `range`         | The slider's ends. Wins over `min` and `max`.                        | `[number, number]`                               | `meta.range`, else from the rows |
+| `min`, `max`    | The same, as two props. Give both.                                   | `number`                                         | -                                |
+| `step`          | How far one move goes.                                               | `number`                                         | Fits the range                   |
+| `unit`          | Shown beside the numbers, such as `"$"`.                             | `string`                                         | `meta.unit`                      |
+| `onValueChange` | Gets `[lowest, highest]`, or `undefined` when the filter is cleared. | `(value: [number, number] \| undefined) => void` | -                                |
+| `trigger`       | A button of your own. Spread `props` on it.                          | `Snippet<[{ props }]>`                           | The built-in button              |
+
+See the [slider filter example](/svelte/examples/faceted-filter-table#numbers-and-dates).
+
+## DataTableDateFilter
+
+A button that opens a calendar, to filter a column of dates by one day, or by a first and a last day.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-date-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-date-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableDateFilter accessorKey="releaseDate" multiple />
+```
+
+#### Rows with no date
+
+A day cannot find rows without one. Add a choice for them beside the calendar, with the value `"empty"`:
+
+```svelte
+<DataTableDateFilter
+  accessorKey="releaseDate"
+  options={[{ label: "No date set", value: "empty" }]}
+/>
+```
+
+Any other value finds rows whose cell is that text, such as `"tba"`.
+
+#### Props
+
+| Prop          | What it does                                     | Type                   | Default             |
+| ------------- | ------------------------------------------------ | ---------------------- | ------------------- |
+| `accessorKey` | The column to filter: its `accessorKey` or `id`. | `string`               | Required            |
+| `title`       | The text on the button.                          | `string`               | The column's title  |
+| `multiple`    | Pick a first and a last day.                     | `boolean`              | `false`             |
+| `options`     | Choices beside the calendar.                     | `Option[]`             | -                   |
+| `trigger`     | A button of your own. Spread `props` on it.      | `Snippet<[{ props }]>` | The built-in button |
+
+See the [date filter example](/svelte/examples/faceted-filter-table#numbers-and-dates).
+
+## DataTableClearFilter
+
+Clears the search, and puts the filters and the sort back to `initialState`. It shows only when there is something to reset.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-clear-filter.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-clear-filter.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableClearFilter enableResetSorting={false}>Clear all</DataTableClearFilter>
+```
+
+#### Props
+
+| Prop                       | What it does                                           | Type                                | Default     |
+| -------------------------- | ------------------------------------------------------ | ----------------------------------- | ----------- |
+| `enableResetColumnFilters` | Resets the filters.                                    | `boolean`                           | `true`      |
+| `enableResetGlobalFilter`  | Clears the search.                                     | `boolean`                           | `true`      |
+| `enableResetSorting`       | Resets the sort.                                       | `boolean`                           | `true`      |
+| `excludeColumnIds`         | Columns it never clears, such as one behind your tabs. | `string[]`                          | `[]`        |
+| `variant`                  | How the button looks.                                  | `"default" \| "outline" \| "ghost"` | `"outline"` |
+| `size`                     | How big it is.                                         | `"default" \| "sm" \| "lg"`         | `"sm"`      |
+| `showIcon`                 | The icon in it.                                        | `boolean`                           | `true`      |
+
+Its text goes inside. Without any, it is "Reset".
+
+## DataTableExportButton
+
+Downloads a CSV file with every row that passes the filters, on all pages, in sort order. It has the columns on screen, and leaves out hidden columns and columns with no value, such as checkboxes.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-export-button.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-export-button.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableExportButton filename="users" excludeColumns={["notes"]}>
+  Download
+</DataTableExportButton>
+```
+
+#### Props
+
+| Prop              | What it does                                              | Type                                                                          | Default     |
+| ----------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------- |
+| `filename`        | The file's name, without `.csv`.                          | `string`                                                                      | `"table"`   |
+| `onlySelected`    | Only the selected rows.                                   | `boolean`                                                                     | `false`     |
+| `excludeColumns`  | Ids of columns to leave out.                              | `string[]`                                                                    | `[]`        |
+| `useHeaderLabels` | Names the columns by their `meta.label`, not by their id. | `boolean`                                                                     | `false`     |
+| `variant`         | As on a `Button`.                                         | `"default" \| "outline" \| "secondary" \| "ghost" \| "link" \| "destructive"` | `"outline"` |
+| `size`            | As on a `Button`.                                         | `"default" \| "sm" \| "lg" \| "icon"`                                         | `"sm"`      |
+| `showIcon`        | The icon in it.                                           | `boolean`                                                                     | `true`      |
+
+Its text goes inside. To export from your own code, call [`exportTableToCSV`](/svelte/niko-table/overview/lib#exporttabletocsv).
+
+A value that a spreadsheet would run as a formula, such as `=1+1`, gets a `'` in front. Negative numbers stay as they are.
+
+## DataTableColumnHeader
+
+Lays out a column's title and its buttons, and turns sorting on. Put it in the root's `header` snippet, and every plain-text header is drawn with it:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-column-header.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<script lang="ts">
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", meta: { label: "Name" } },
+    { accessorKey: "email" },
+  ]
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+### Composition
+
+Build the header from parts to choose what is in it. To give one column a header of its own, use the snippet with its id, such as `statusHeader`:
+
+```svelte
+{#snippet statusHeader()}
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnFacetedFilterOptions />
+      <DataTableColumnSortOptions />
+      <DataTableColumnPinOptions />
+      <DataTableColumnGroupOptions />
+      <DataTableColumnHideOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+{/snippet}
+```
+
+**The `*Menu` pieces** are buttons of their own, and need no `DataTableColumnActions`. The snippet gets the column, so one header can fit them all:
+
+```svelte
+{#snippet header({ column })}
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnSortMenu />
+    {#if column.id === "category"}
+      <DataTableColumnFacetedFilterMenu multiple />
+    {:else if column.id === "price"}
+      <DataTableColumnSliderFilterMenu />
+    {:else if column.id === "releaseDate"}
+      <DataTableColumnDateFilterMenu />
+    {/if}
+  </DataTableColumnHeader>
+{/snippet}
+```
+
+### How Context Works
+
+`DataTableHeader` draws your header snippets, and tells everything in them which column they are for. So `DataTableColumnTitle` and the others find their column by themselves. The same holds for a component of your own, however deep you nest it.
+
+### Advanced: Context Provider and Hook
+
+For a header you draw yourself, or a header piece somewhere else, such as in a toolbar.
+
+#### DataTableColumnHeaderRoot
+
+Tells the pieces inside it their `column`. `DataTableHeader` adds it for you.
+
+```svelte
+<DataTableColumnHeaderRoot {column}>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+  </DataTableColumnHeader>
+</DataTableColumnHeaderRoot>
+```
+
+#### useColumnHeader
+
+Gives a piece of your own its column. It throws outside a header.
+
+```svelte
+<script lang="ts">
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
+
+  const header = useColumnHeader()
+</script>
+
+<button type="button" onclick={() => header.column.toggleSorting()}>
+  Sort
+</button>
+```
+
+More about it in [Hooks](/svelte/niko-table/overview/hooks#usecolumnheader).
+
+### Sub-Components
+
+The `*Menu` pieces are buttons that stand in the header. The `*Options` pieces are the same choices, to put inside `DataTableColumnActions`. Each of those starts with a line that separates it from the one above. Turn it off with `withSeparator={false}`.
+
+#### DataTableColumnTitle
+
+The column's title, cut off with an ellipsis when it does not fit. It shows `title`, else `meta.label`, else the column's id in words. What you put inside it shows in place of the title.
+
+#### DataTableColumnActions
+
+One menu for several actions.
+
+| Prop       | What it does                                                        | Type                           | Default                                           |
+| ---------- | ------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------- |
+| `label`    | The heading of the menu, also the button's name for screen readers. | `string`                       | `"Column Actions"`                                |
+| `align`    | Where the menu opens.                                               | `"start" \| "center" \| "end"` | `"end"`                                           |
+| `isActive` | Shows the button as on. Otherwise it shows on hover and focus.      | `boolean`                      | On while the column is sorted, pinned or filtered |
+
+#### DataTableColumnFilter
+
+Holds a filter of your own, such as an input, as plain content inside `DataTableColumnActions`.
+
+#### DataTableColumnFilterTrigger
+
+The funnel button. It shows as on while the column is filtered, and takes what a `Button` takes. It opens nothing by itself, so nest it in a popover of your own:
+
+```svelte
+<Popover>
+  <PopoverTrigger>
+    {#snippet child({ props })}
+      <DataTableColumnFilterTrigger {...props} />
+    {/snippet}
+  </PopoverTrigger>
+  <PopoverContent>…</PopoverContent>
+</Popover>
+```
+
+### Sorting
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+- **`DataTableColumnSortMenu`** is a button with the choices. **`DataTableColumnSortOptions`** are the same choices for `DataTableColumnActions`.
+- **Hold Shift** while choosing to sort by several columns. `DataTableSortHint` tells your users, and hides when the table sorts by one column only.
+- **`variant`** words the choices: `"number"` gives "Low to High". Left out, it is the column's `meta.variant`.
+
+### Pinning
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-pin.json" />
+
+`DataTableColumnPinMenu` is a button that pins its column to the left or right. `DataTableColumnPinOptions` are the same choices for `DataTableColumnActions`. Neither shows on a column with `enablePinning: false`. Give pinned columns a `size`. See the [pinning example](/svelte/examples/column-pinning-table).
+
+### Grouping
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-group.json" />
+
+`DataTableColumnGroupMenu` and `DataTableColumnGroupOptions` group the rows by their column, or stop it. Neither shows on a column with `enableGrouping: false`. Nest [`DataTableGroupedRows`](#datatablegroupedrows) in the body, so each group gets a row.
+
+### Hiding
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-hide.json" />
+
+`DataTableColumnHideMenu` and `DataTableColumnHideOptions` hide their column. Neither shows on a column with `enableHiding: false`. Add a [view menu](#datatableviewmenu), so people can bring the column back.
+
+### Filters in a header
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+| A button of its own                | In the actions menu                   |
+| ---------------------------------- | ------------------------------------- |
+| `DataTableColumnFacetedFilterMenu` | `DataTableColumnFacetedFilterOptions` |
+| `DataTableColumnSliderFilterMenu`  | `DataTableColumnSliderFilterOptions`  |
+| `DataTableColumnDateFilterMenu`    | `DataTableColumnDateFilterOptions`    |
+
+They take the props of the toolbar filters:
+
+- **Faceted**, as [`DataTableFacetedFilter`](#datatablefacetedfilter): `title`, `options`, `multiple`, `showCounts`, `dynamicCounts`, `limitToFilteredRows` and `onValueChange`.
+- **Slider**, as [`DataTableSliderFilter`](#datatablesliderfilter): `title`, `range`, `min`, `max`, `step`, `unit` and `onValueChange`.
+- **Date**, as [`DataTableDateFilter`](#datatabledatefilter): `title` and `multiple`.
+
+They know their column, so leave out `accessorKey`. They have their own buttons, so there is no `trigger` snippet.
+
+- **`multiple`** is on by default in `DataTableColumnFacetedFilterOptions` and in both date pieces. In `DataTableColumnFacetedFilterMenu` it is off.
+- **You choose the filter.** A header never picks one by the column's `meta.variant`.
+
+## DataTableAside
+
+A panel beside the table, for filters or a row's details. See the [aside example](/svelte/examples/aside-table).
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-aside.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-aside.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableAside bind:open>
+  <DataTableAsideTrigger>
+    {#snippet child({ props })}
+      <Button {...props} type="button" variant="outline">Details</Button>
+    {/snippet}
+  </DataTableAsideTrigger>
+  <DataTableAsideContent width="w-80" aria-label="Details">
+    <DataTableAsideHeader>
+      <DataTableAsideTitle>{user.name}</DataTableAsideTitle>
+      <DataTableAsideDescription>{user.email}</DataTableAsideDescription>
+      <DataTableAsideClose />
+    </DataTableAsideHeader>
+  </DataTableAsideContent>
+</DataTableAside>
+```
+
+#### DataTableAside Props
+
+It goes around the others and draws nothing itself.
+
+| Prop           | What it does                                                                                                                                            | Type                      | Default   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |
+| `bind:open`    | Whether the panel is open. Bind it when a row click opens the panel, or when the button and the panel sit apart. Left out, the panel keeps this itself. | `boolean`                 | `false`   |
+| `onOpenChange` | A piece opened or closed it.                                                                                                                            | `(open: boolean) => void` | -         |
+| `side`         | The side it slides in from. It does not move the panel: put the panel before or after the table.                                                        | `"left" \| "right"`       | `"right"` |
+
+`open` without `bind:` starts it open.
+
+#### DataTableAsideTrigger Props
+
+A plain button that opens and closes it. For your own button, use its `child` snippet and spread `props` on the button. An `onclick` of yours runs too.
+
+#### DataTableAsideContent Props
+
+The panel. It is not in the page while it is closed. Give it an `aria-label`, so screen readers can name it.
+
+| Prop     | What it does                          | Type      | Default   |
+| -------- | ------------------------------------- | --------- | --------- |
+| `width`  | Tailwind width classes.               | `string`  | `"w-1/2"` |
+| `sticky` | Stays in view while the page scrolls. | `boolean` | `false`   |
+
+#### The other pieces
+
+- **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
+- **`DataTableAsideClose`** closes it. Your own text goes inside. Turn the icon off with `showIcon={false}`.
+
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/niko-table/overview/hooks#usedatatableaside).
+
+## DataTableSelectionBar
+
+Says how many rows are selected. Your buttons go inside, and it hides itself at 0.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-selection-bar.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-selection-bar.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableSelectionBar
+  selectedCount={Object.keys(rowSelection).length}
+  onClear={() => (rowSelection = {})}
+>
+  <Button type="button" size="sm">Delete</Button>
+</DataTableSelectionBar>
+```
+
+| Prop            | What it does                                  | Type         | Default  |
+| --------------- | --------------------------------------------- | ------------ | -------- |
+| `selectedCount` | How many rows are selected.                   | `number`     | Required |
+| `onClear`       | Adds a Clear button. You empty the selection. | `() => void` | -        |
+
+See the [row selection example](/svelte/examples/row-selection-table).
+
+**Select many rows with Shift.** Click one checkbox, hold <kbd>Shift</kbd> and click another, and every row between them is selected. The checkbox is yours, so let it [remember Shift](/svelte/examples/row-selection-table#select-a-range-with-shift).
+
+## DataTableEmptyState Components
+
+What an empty table says. Nest them in [`DataTableEmptyBody`](/svelte/niko-table/overview/core#datatableemptybody), which shows them when there are no rows:
+
+```svelte
+<DataTableEmptyBody>
+  <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
+  <DataTableEmptyMessage>
+    <DataTableEmptyTitle>No products yet</DataTableEmptyTitle>
+    <DataTableEmptyDescription>Add your first one.</DataTableEmptyDescription>
+  </DataTableEmptyMessage>
+  <DataTableEmptyFilteredMessage>
+    <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+  </DataTableEmptyFilteredMessage>
+  <DataTableEmptyActions>
+    <Button type="button" onclick={addProduct}>Add product</Button>
+  </DataTableEmptyActions>
+</DataTableEmptyBody>
+```
+
+- **`DataTableEmptyIcon`** holds a picture.
+- **`DataTableEmptyMessage`** shows when there is no data at all.
+- **`DataTableEmptyFilteredMessage`** shows when a search or filter is why it is empty.
+- **`DataTableEmptyTitle`** and **`DataTableEmptyDescription`** are the first and second line.
+- **`DataTableEmptyActions`** holds buttons or links under them.
+
+#### DataTableEmptyState
+
+For an empty state outside the table, put the same pieces in `DataTableEmptyState`, and say with `isFiltered` whether a filter is on:
+
+```svelte
+<DataTableEmptyState isFiltered={search !== ""}>
+  <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+  <DataTableEmptyFilteredMessage>No matches found</DataTableEmptyFilteredMessage>
+</DataTableEmptyState>
+```
+
+## Resizing
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
+
+Both go anywhere in the root and draw nothing themselves:
+
+```svelte
+<DataTableRoot bind:columnSizing {data} {columns}>
+  <DataTableColumnResize />
+  <DataTableColumnAutoFit />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+See the [resizing example](/svelte/examples/column-resize-table).
+
+### DataTableColumnResize
+
+Lets people drag the edge of a header to change its column's width.
+
+- **By keyboard,** the arrow keys do the same, with bigger steps while <kbd>Shift</kbd> is held.
+- **A double-click** or <kbd>Enter</kbd> fits the column to its text.
+- **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
+- **One column takes the width the others leave.** Choose it with [`meta.flex`](/svelte/niko-table/overview/config#column-settings).
+- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/niko-table/overview/hooks#usecolumnsizingpersistence).
+
+### DataTableColumnAutoFit
+
+Shares the width that is left over between all columns, in place of giving it to one. Put it next to `DataTableColumnResize`.
+
+It stops once someone resizes a column. With saved widths it fits on the first visit only, and after a reset not until the table is mounted again.
+
+## Drag-and-Drop Components
+
+How to put them together: [Dragging rows and columns](/svelte/niko-table/overview/core#dnd-components).
+
+### DataTableRowDndProvider
+
+Goes around `DataTable`, and people drag its rows into another order.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-row-dnd-provider.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+| Prop        | What it does                                                                 | Type                                                                  | Default          |
+| ----------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------- |
+| `bind:data` | The same array as the root's `data`. It gets the new order on a drop.        | `TData[]`                                                             | Required         |
+| `onReorder` | A row was dropped. Gets the new array and which row took the place of which. | `(data: TData[], move: { activeId: string; overId: string }) => void` | -                |
+| `modifiers` | dnd-kit modifiers.                                                           | `DragDropManagerInput["modifiers"]`                                   | Up and down only |
+
+To save the new order, send it in `onReorder`:
+
+```svelte
+<DataTableRowDndProvider
+  bind:data={tasks}
+  onReorder={next => saveOrder(next.map(task => task.id))}
+>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRowDndProvider>
+```
+
+### DataTableRowDragHandle
+
+The button a row is dragged by. Put it in a cell. It takes what a `Button` takes, and your own icon goes inside. A row without one stays where it is.
+
+```svelte
+{#snippet dragCell({ row })}
+  <DataTableRowDragHandle aria-label={`Move ${row.original.title}`} />
+{/snippet}
+```
+
+### DataTableColumnDndProvider
+
+Goes around `DataTable`, and people drag its headers. The order is the root's `bind:columnOrder`.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-dnd.json" />
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-column-dnd-provider.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+| Prop        | What it does       | Type                                | Default       |
+| ----------- | ------------------ | ----------------------------------- | ------------- |
+| `modifiers` | dnd-kit modifiers. | `DragDropManagerInput["modifiers"]` | Sideways only |
+
+### DataTableDraggableRow
+
+The row the body draws inside a `DataTableRowDndProvider`. You never nest it yourself.
+
+## Row Menus
+
+Write a row's actions once and show them in two places: the "…" menu in a cell and the right-click menu on the row. Each `RowMenu*` piece draws a dropdown item or a context menu item, depending on where it is.
+
+1. Write one small component per action. It reads its row with `useDataTableRow()`.
+2. Put the actions together once, in a snippet.
+3. Draw that snippet inside `DataTableRowMenuScope` in your `DropdownMenuContent`, and inside `DataTableRowContextMenuSlot` in the body.
+
+One action:
+
+```svelte title="remove-player-item.svelte"
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
+
+  let { onSelect }: { onSelect: (player: Player) => void } = $props()
+
+  const player = useDataTableRow<Player>()
+</script>
+
+<RowMenuItem variant="destructive" onSelect={() => onSelect(player.current)}>
+  Remove player
+</RowMenuItem>
+```
+
+The table:
+
+```svelte
+{#snippet rowMenu()}
+  <ViewProfileItem onSelect={view} />
+  <RowMenuSeparator />
+  {#if canRemove}<RemovePlayerItem onSelect={remove} />{/if}
+{/snippet}
+
+<DataTableRoot data={players} {columns}>
+  {#snippet actionsCell({ row })}
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        {#snippet child({ props })}
+          <Button
+            {...props}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Actions for ${row.original.name}`}
+          >
+            <Ellipsis />
+          </Button>
+        {/snippet}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DataTableRowMenuScope row={row.original} surface="dropdown">
+          {@render rowMenu()}
+        </DataTableRowMenuScope>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableRowContextMenuSlot>
+        {@render rowMenu()}
+      </DataTableRowContextMenuSlot>
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+See the [row menu example](/svelte/examples/row-context-menu-table).
+
+### DataTableRowMenuScope
+
+Tells the pieces inside it which row and which kind of menu they are for. Wrap the items of a "…" menu in it. The right-click menu has its own.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-row-menu-scope.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+| Prop      | What it does                    | Type                      | Default  |
+| --------- | ------------------------------- | ------------------------- | -------- |
+| `row`     | The row's data, `row.original`. | `unknown`                 | Required |
+| `surface` | Which menu the pieces are in.   | `"dropdown" \| "context"` | Required |
+
+### useDataTableRow
+
+Gives an action its row, as `current`: `player.current.name`. It throws outside a row menu. More about it in [Hooks](/svelte/niko-table/overview/hooks#usedatatablerow).
+
+### RowMenuItem, RowMenuSeparator, RowMenuGroup, RowMenuLabel
+
+They take what shadcn-svelte's own menu pieces take.
+
+- **`onSelect`** on `RowMenuItem` runs on a click and on <kbd>Enter</kbd>.
+- **`variant="destructive"`** is for a delete action. `disabled` and `inset` work too.
+- **`RowMenuLabel`** is a heading, and goes inside a `RowMenuGroup`.
+
+### RowMenuSub, RowMenuSubTrigger, RowMenuSubContent
+
+A menu in the menu. An action in it reads the same row:
+
+```svelte title="move-player-item.svelte"
+<script lang="ts">
+  let { onMove }: { onMove: (player: Player, to: string) => void } = $props()
+
+  const player = useDataTableRow<Player>()
+</script>
+
+<RowMenuSub>
+  <RowMenuSubTrigger>Move to</RowMenuSubTrigger>
+  <RowMenuSubContent>
+    <RowMenuItem onSelect={() => onMove(player.current, "bench")}>
+      Bench
+    </RowMenuItem>
+  </RowMenuSubContent>
+</RowMenuSub>
+```
+
+### DataTableRowContextMenuSlot
+
+The right-click menu of a table's rows. On a touch screen, holding a finger on a row opens it. It works in every kind of body.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-row-context-menu-slot.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody>
+  <DataTableRowContextMenuSlot
+    enabledFor={(order: Order) => !order.isLocked}
+  >
+    {@render rowMenu()}
+  </DataTableRowContextMenuSlot>
+</DataTableBody>
+```
+
+| Prop         | What it does                                    | Type                      | Default   |
+| ------------ | ----------------------------------------------- | ------------------------- | --------- |
+| `enabledFor` | `false` leaves that row the browser's own menu. | `(row: TData) => boolean` | Every row |
+
+There is one menu for the whole table, so it costs nothing per row. Group rows get none.
+
+### DataTableRowContextMenu
+
+The same menu for one record outside a table, such as a card. Give it the `row`, and nest shadcn-svelte's own trigger and content:
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-row-context-menu.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableRowContextMenu row={player}>
+  <ContextMenuTrigger><PlayerCard {player} /></ContextMenuTrigger>
+  <ContextMenuContent>{@render rowMenu()}</ContextMenuContent>
+</DataTableRowContextMenu>
+```
+
+## Grouped Rows
+
+### DataTableGroupedRows
+
+Turns grouping on, and draws a row for each group. Nest it in a body. Pair it with a [group menu](#grouping), so people can pick the column. See the [grouping example](/svelte/examples/grouping-table).
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/components/data-table-grouped-rows.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody>
+  <DataTableGroupedRows>
+    {#snippet children({ groupLabel, count, isExpanded, toggle })}
+      <TableCell colspan={4}>
+        <button type="button" aria-expanded={isExpanded} onclick={toggle}>
+          {groupLabel} ({count})
+        </button>
+      </TableCell>
+    {/snippet}
+  </DataTableGroupedRows>
+</DataTableBody>
+```
+
+| Prop         | What it does                               | Type                                    | Default            |
+| ------------ | ------------------------------------------ | --------------------------------------- | ------------------ |
+| `enabledFor` | `false` gives that group the built-in row. | `(row: DataTableRow<TData>) => boolean` | Every group        |
+| `children`   | Your own cells for a group's row.          | `Snippet<[DataTableGroupRow<TData>]>`   | The built-in cells |
+
+- **A click on the row** opens or closes the group, also on a row of your own. For people who use a keyboard, put a button in it that calls `toggle`.
+- **To reuse the built-in cells,** nest [`DataTableGroupedRowCells`](/svelte/niko-table/overview/core#datatablegroupedrowcells).
+
+### useDataTableGroupRow
+
+Reads the group in a component of yours inside `DataTableGroupedRows`. The snippet gets the same:
+
+| Name           | What it is                                     | Type                  |
+| -------------- | ---------------------------------------------- | --------------------- |
+| `row`          | The grouped row.                               | `DataTableRow<TData>` |
+| `groupValue`   | The value its rows share.                      | `unknown`             |
+| `groupLabel`   | That value as text.                            | `string`              |
+| `count`        | How many rows it holds, in its sub-groups too. | `number`              |
+| `isExpanded`   | Whether it is open.                            | `boolean`             |
+| `displayIndex` | Its place among the rows shown.                | `number`              |
+| `toggle`       | Opens or closes it.                            | `() => void`          |
+
+More about it in [Hooks](/svelte/niko-table/overview/hooks#usedatatablegrouprow).
+
+## Internal
+
+- **`useRowMenuSurface()`**, from `hooks/row-menu.svelte.js`, says which menu a piece is in: its `current` is `"dropdown"` or `"context"`. For a menu piece of your own.
+- **`setGroupRow()`**, from `hooks/grouped-rows.svelte.js`, is how a body shares a group with `useDataTableGroupRow()`.
+
+## Column Header Internal Helpers
+
+Every column header piece comes in two files.
+
+- **`DataTableColumn*`** in `components/` finds the column by itself. This is the one you nest in a header.
+- **`TableColumn*`** in `filters/` does the work, and takes the `column` as a prop. Use it outside `DataTableRoot`, or with a table of your own. See [column-level filter components](/svelte/niko-table/overview/filters#column-level-filter-components).
+
+A hide, pin or group piece shows only when its column can do that, and so does `DataTableColumnSortMenu`. The others always show.
+
+## TableDndList
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-dnd-list.json" />
+
+A list whose rows people drag into another order. The sort menu and the filter menu use it. It needs no table, so you can use it anywhere:
+
+```svelte
+<TableDndList bind:items={tasks}>
+  {#snippet children({ items })}
+    {#each items as task, index (task.id)}
+      <TableDndListItem rowId={task.id} {index}>
+        {task.name}
+        <TableDndListHandle aria-label={`Reorder ${task.name}`} />
+      </TableDndListItem>
+    {/each}
+  {/snippet}
+</TableDndList>
+```
+
+- **`TableDndList`** holds the array in `bind:items`, and sets it to the new order. Draw the `items` it gives you: during a drag they are already in the new order. `bind:ref` gives its element.
+- **`TableDndListItem`** is one row. It needs `rowId`, the same as its key, and `index`.
+- **`TableDndListHandle`** is the button to drag by. Its children take your own icon.
+- **By keyboard:** <kbd>Space</kbd> picks a row up, the arrow keys move it, <kbd>Space</kbd> drops it, and <kbd>Escape</kbd> puts it back.
+
+## In your own components
+
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Hooks](/svelte/niko-table/overview/hooks#usedatatable).

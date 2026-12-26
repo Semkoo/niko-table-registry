@@ -1,4 +1,5 @@
 import { blocks } from "@/data/blocks"
+import { svelteBlocks } from "@/data/svelte-blocks"
 import { vueBlocks } from "@/data/vue-blocks"
 import { exampleGallery } from "@/data/example-gallery"
 import type { Crumb } from "@/lib/breadcrumbs"
@@ -14,6 +15,7 @@ export const galleries: Record<string, string[]> = {
   "/data-grid/examples": galleryPaths(group => group.startsWith("grid-")),
   "/blocks": blocks.map(block => `/blocks/${block.name}`),
   "/vue/blocks": vueBlocks.map(block => `/vue/blocks/${block.name}`),
+  "/svelte/blocks": svelteBlocks.map(block => `/svelte/blocks/${block.name}`),
 }
 
 // Grid groups are named grid-* (see src/data/example-gallery.ts).

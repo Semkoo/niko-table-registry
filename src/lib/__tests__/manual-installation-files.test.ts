@@ -71,11 +71,18 @@ describe.each([
   })
 })
 
-it("lists the Vue files, highlighted as Vue", async () => {
-  const vue = await getManualInstallationFiles("vue")
-  const root = vue.find(({ id }) => id === "core/DataTableRoot.vue")
-  expect(root?.path).toBe("components/niko-table/core/DataTableRoot.vue")
-  expect(vue.some(({ id }) => id === "lib/use-data-table.ts")).toBe(true)
-  expect(vue.some(({ id }) => id.endsWith(".tsx"))).toBe(false)
-  expect(await highlightFile(root!)).toContain("dark-only")
-}, 60_000)
+it.each([
+  ["vue", "core/DataTableRoot.vue", "lib/use-data-table.ts"],
+  ["svelte", "core/data-table-root.svelte", "hooks/use-data-table.svelte.ts"],
+] as const)(
+  "lists the %s files, highlighted",
+  async (framework, component, helper) => {
+    const files = await getManualInstallationFiles(framework)
+    const root = files.find(({ id }) => id === component)
+    expect(root?.path).toBe(`components/niko-table/${component}`)
+    expect(files.some(({ id }) => id === helper)).toBe(true)
+    expect(files.some(({ id }) => id.endsWith(".tsx"))).toBe(false)
+    expect(await highlightFile(root!)).toContain("dark-only")
+  },
+  60_000,
+)

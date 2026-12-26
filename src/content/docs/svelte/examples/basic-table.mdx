@@ -1,0 +1,282 @@
+---
+title: Basic Table for Svelte
+description: "A shadcn-svelte data table with sorting, pages and a menu to show or hide columns, built on TanStack Table. Live example and code for Svelte 5 and SvelteKit."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This is the usual starting point. Use it for most app tables. The Svelte version is **experimental**. It has three add-ons:
+
+- **Pages:** `DataTablePagination`
+- **Sorting per column:** `DataTableColumnSortMenu`
+- **Show and hide columns:** `DataTableViewMenu`
+
+<SveltePreview demo="basic" />
+
+## Introduction
+
+The Basic Table builds on the [Simple Table](/svelte/examples/simple-table). It adds pages, sorting and column visibility.
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+The live example also uses `button`, `card` and `collapsible` from shadcn-svelte, for the state it shows under the table:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build a product table. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+}
+
+const data: Product[] = [
+  { id: "1", name: "Laptop", category: "Electronics", price: 999, stock: 50 },
+  { id: "2", name: "Mouse", category: "Electronics", price: 29, stock: 150 },
+  // ...
+]
+```
+
+## Basic Table
+
+Start with a basic table that has pages and sorting.
+
+### Column Definitions
+
+Define the columns. How a header or a cell looks is not in here: that goes in snippets, in the next step.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+}
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product" } },
+  { accessorKey: "category", meta: { label: "Category" } },
+  { accessorKey: "price", meta: { label: "Price", variant: "number" } },
+  { accessorKey: "stock", meta: { label: "Stock", variant: "number" } },
+]
+```
+
+- **`label`** is the title in the header and in the menus. Without it, the title is the column's id in words.
+- **`variant: "number"`** words the sort choices: "Low to High".
+
+### `<DataTable />` component
+
+Nest the pieces you want. Each one turns its own feature on, so there is no `config` to set:
+
+```svelte title="basic-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet priceCell({ row })}
+    <span class="font-medium">${row.original.price.toFixed(2)}</span>
+  {/snippet}
+
+  <DataTableToolbarSection class="justify-between">
+    <h2 class="text-lg font-semibold">Products</h2>
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+
+  <DataTablePagination pageSizeOptions={[5, 10, 20]} />
+</DataTableRoot>
+```
+
+- **The `header` snippet** draws the header of every column. For one that differs, add a snippet with the column's id: `priceHeader`.
+- **`priceCell`** draws the cells of the `price` column.
+
+## Pagination
+
+Nest `DataTablePagination` in the root, and the table has pages of 10 rows. It gives you:
+
+- Previous and next buttons
+- A page size selector
+- A box with the page number, to go to another page
+- What is shown now, such as "1-10 of 100 items"
+
+### Custom Page Sizes
+
+Change the page sizes people can pick. Without `pageSizeOptions`, they are 10, 25, 50 and 100:
+
+```svelte
+<DataTablePagination pageSizeOptions={[10, 20, 40]} />
+```
+
+To start with another size than 10, say so on the root. It has to be one of the sizes people can pick:
+
+```svelte
+<DataTableRoot {data} {columns} config={{ initialPageSize: 20 }}>
+```
+
+## Sorting
+
+Put `DataTableColumnSortMenu` in the header to turn sorting on. Open a column's sort menu in its header and pick a direction.
+
+### Multi-Column Sorting
+
+Hold <kbd>Shift</kbd> while you pick a direction, to add that column to the sort. This is on by default. To allow one column at a time:
+
+```svelte
+<DataTableRoot {data} {columns} config={{ enableMultiSort: false }}>
+```
+
+### Disable Sorting
+
+Turn sorting off for one column. Its header then has no sort menu:
+
+```ts
+{
+  accessorKey: "id",
+  enableSorting: false, // This column cannot be sorted
+}
+```
+
+## Column Visibility
+
+`DataTableViewMenu` adds a menu to show and hide columns:
+
+```svelte
+<DataTableToolbarSection class="justify-between">
+  <h2 class="text-lg font-semibold">Products</h2>
+  <DataTableViewMenu />
+</DataTableToolbarSection>
+```
+
+### Disable Column Hiding
+
+Keep a column out of that menu, so it always shows:
+
+```ts
+{
+  accessorKey: "id",
+  enableHiding: false, // This column cannot be hidden
+}
+```
+
+## Controlled State
+
+Hold the state yourself to save it, or to put it in the address. Use `bind:` for each part you want:
+
+```svelte title="controlled-basic-table.svelte"
+<script lang="ts">
+  import type {
+    ColumnVisibilityState,
+    PaginationState,
+    SortingState,
+  } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+
+  let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 })
+  let sorting = $state<SortingState>([])
+  let columnVisibility = $state<ColumnVisibilityState>({})
+</script>
+
+<DataTableRoot
+  bind:pagination
+  bind:sorting
+  bind:columnVisibility
+  {data}
+  {columns}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableToolbarSection class="justify-between">
+    <h2 class="text-lg font-semibold">Products</h2>
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+- **To only hear about a change,** use `onSortingChange`, `onPaginationChange` or `onColumnVisibilityChange`. They get the new value.
+- **To only set the start,** use `initialState={{ sorting: [{ id: "price", desc: true }] }}`.
+
+## When to Use
+
+**✅ Use Basic Table when:**
+
+- You have 50+ rows that need pages
+- Users need to sort
+- You want people to show and hide columns
+- You do not need search or filters
+
+**❌ Consider other options when:**
+
+- You have fewer than 50 rows: use [Simple Table](/svelte/examples/simple-table)
+- Users need to search: use [Search Table](/svelte/examples/search-table)
+- You need filter rules: use [Advanced Table](/svelte/examples/advanced-table)
+
+## Next Steps
+
+- [Search Table](/svelte/examples/search-table): add one search box for every column
+- [Advanced Table](/svelte/examples/advanced-table): add filter rules
+- [Change your data](/svelte#change-your-data): add, edit and remove rows

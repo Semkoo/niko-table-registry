@@ -1,18 +1,18 @@
 import { defineRouteMiddleware } from "@astrojs/starlight/route-data"
 import { faqPages, faqSlug } from "@/data/faq"
-import { isVuePage } from "@/data/frameworks"
+import { frameworkOf } from "@/data/framework-switch"
 import { pagePath } from "@/lib/page-path"
 
 type Route = Parameters<
   Parameters<typeof defineRouteMiddleware>[0]
 >[0]["locals"]["starlightRoute"]
 
-/** React pages list and lead to React pages, Vue pages to Vue pages. */
+/** A page lists and leads to pages for its own framework only. */
 function keepFramework(route: Route, path: string) {
-  const isVue = isVuePage(path)
+  const own = frameworkOf(path)
   const isOwn = ({ href }: { href: string }) =>
-    isVuePage(pagePath(href)) === isVue
-  // A group is for the framework of its first page. Contributing is for both.
+    frameworkOf(pagePath(href)) === own
+  // A group is for the framework of its first page. Contributing is for all.
   const holdsOwn = (entry: Route["sidebar"][number]): boolean =>
     entry.type === "link"
       ? isOwn(entry) || pagePath(entry.href).startsWith("/contributing")

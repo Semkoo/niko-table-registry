@@ -1,6 +1,6 @@
 ---
 /**
- * Replaces Starlight's SocialIcons: the React | Vue switch, and the GitHub link also shows the repo's
+ * Replaces Starlight's SocialIcons: the React | Vue | Svelte switch, and the GitHub link also shows the repo's
  * star count (fetched at build time; just the icon if the fetch fails).
  * shortcut: renders only the GitHub link (the site's one social link); render
  * the others too if `social` in astro.config.mts ever grows.
@@ -43,6 +43,12 @@ const stars = await getGitHubStars(GITHUB_REPO_URL)
   }
   .github-link:hover {
     color: var(--sl-color-white);
+  }
+  /* No room beside the switch here: the footer has the link too. */
+  @media (max-width: 30rem), (min-width: 50rem) and (max-width: 72rem) {
+    .github-link {
+      display: none;
+    }
   }
   .count {
     display: inline-flex;

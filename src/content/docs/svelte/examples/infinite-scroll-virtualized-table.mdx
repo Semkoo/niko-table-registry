@@ -1,0 +1,366 @@
+---
+title: Virtualized Infinite Scroll for Svelte
+description: "Load pages of rows while people scroll a shadcn-svelte data table that draws only the rows in view, however many are loaded. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Draws only the rows in view, and loads the next page as people near the end. Use it for any API that answers page by page and can grow past a few hundred rows. It stays fast however many pages are loaded. The Svelte version is **experimental**.
+
+<SveltePreview demo="infinite-scroll-virtualized-table" />
+
+## Introduction
+
+The Infinite Scroll Virtualized Table does two things that have nothing to do with each other:
+
+- **Virtualization**: only the rows in view are in the page, however many are loaded. You need it for thousands of rows.
+- **Infinite loading**: rows load while people scroll, so you never load the whole list at once.
+
+You get both with two pieces:
+
+- **`DataTableVirtualizedBody`**: the body that draws only the rows in view. Its `onNearEnd` says that the last rows are near.
+- **`DataTableLoadingMore`**: the "loading more" row, the same one as in a plain body.
+
+The example loads 5,000 products from a mock server with a delay, 100 at a time, so you can see both work together.
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## Prerequisites
+
+We are going to build a virtualized table that loads a long list of products page by page. Here's what our data looks like:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+```
+
+## Implementation
+
+### Deterministic mock data generator
+
+As in the [Infinite Scroll Table](/svelte/examples/infinite-scroll-table#deterministic-mock-data-generator), every value comes from the index: no `Math.random()`, no `Date.now()`. SvelteKit then draws the same rows on the server and in the browser.
+
+```ts title="products.ts"
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+const CATEGORIES = [
+  "Electronics",
+  "Clothing",
+  "Food",
+  "Books",
+  "Sports",
+  "Home",
+  "Toys",
+  "Beauty",
+]
+
+function generateMockProducts(count: number): Product[] {
+  return Array.from({ length: count }, (_, i) => {
+    const stock = (i * 37) % 150
+    return {
+      id: `product-${i + 1}`,
+      name: `Product ${i + 1}`,
+      category: CATEGORIES[i % CATEGORIES.length] ?? "",
+      price: ((i * 13) % 490) + 10,
+      stock,
+      status:
+        stock === 0 ? "out-of-stock" : stock < 20 ? "low-stock" : "in-stock",
+    }
+  })
+}
+
+// More than in the plain example: 5,000 products in 50 pages.
+const ALL_PRODUCTS = generateMockProducts(5000)
+const PAGE_SIZE = 100
+
+/** The products from `offset` on, as a paginated API gives them. */
+export function fetchNextPage(offset: number): Promise<Product[]> {
+  return new Promise(resolve =>
+    setTimeout(
+      () => resolve(ALL_PRODUCTS.slice(offset, offset + PAGE_SIZE)),
+      800,
+    ),
+  )
+}
+```
+
+With a real API, ask your server in place of the mock:
+
+```ts
+export async function fetchNextPage(offset: number): Promise<Product[]> {
+  const response = await fetch(`/api/products?offset=${offset}`)
+  if (!response.ok) throw new Error(`Products: ${response.status}`)
+  return response.json()
+}
+```
+
+### Pagination state + `loadMore` handler
+
+The same as in the plain example: `products`, `isLoading`, `isFetching` and `hasMore`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
+
+```ts
+let products = $state.raw<Product[]>([])
+let isLoading = $state(true)
+let isFetching = $state(false)
+let hasMore = $state(true)
+
+async function loadMore() {
+  // One request at a time, and none after the last page.
+  if (isFetching || !hasMore) return
+  isFetching = true
+  try {
+    const page = await fetchNextPage(products.length)
+    products = [...products, ...page]
+    hasMore = page.length > 0
+    isLoading = false
+  } finally {
+    isFetching = false
+  }
+}
+
+// The first page.
+onMount(() => void loadMore())
+```
+
+`$state.raw` keeps Svelte from following every field of thousands of rows.
+
+### `<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableLoadingMore />`
+
+The virtualized body has a better trigger than `onScrolledBottom`: **`onNearEnd`**. It goes by rows, not by pixels, and comes when the last row in view is within `prefetchThreshold` rows of the end. Set it higher for a slow server.
+
+How it compares to `onScrolledBottom`:
+
+| Scenario                                 | `onScrolledBottom`                           | `onNearEnd`                     |
+| ---------------------------------------- | -------------------------------------------- | ------------------------------- |
+| People scroll slowly to the end          | comes near the last pixels                   | comes some rows earlier         |
+| The first page is shorter than the box   | never comes: nothing scrolls                 | comes at once                   |
+| A filter leaves only a few rows          | never comes: nothing scrolls                 | comes at once                   |
+| New rows came, and the end is still near | not until people leave the end and come back | comes again at once             |
+| Rows open, close or change height        | the distance changes with them               | counts rows, so nothing changes |
+
+```svelte title="infinite-scroll-virtualized-table.svelte"
+<script lang="ts">
+  import { onMount } from "svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableLoadingMore from "#lib/components/niko-table/core/data-table-loading-more.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { fetchNextPage, type Product } from "./products.js"
+
+  let products = $state.raw<Product[]>([])
+  let isLoading = $state(true)
+  let isFetching = $state(false)
+  let hasMore = $state(true)
+
+  async function loadMore() {
+    // One request at a time, and none after the last page.
+    if (isFetching || !hasMore) return
+    isFetching = true
+    try {
+      const page = await fetchNextPage(products.length)
+      products = [...products, ...page]
+      hasMore = page.length > 0
+      isLoading = false
+    } finally {
+      isFetching = false
+    }
+  }
+
+  // The first page.
+  onMount(() => void loadMore())
+
+  const columns: DataTableColumns<Product> = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "category", header: "Category" },
+    { accessorKey: "price", header: "Price" },
+    { accessorKey: "stock", header: "Stock" },
+    { accessorKey: "status", header: "Status" },
+  ]
+</script>
+
+<DataTableRoot data={products} {columns} {isLoading}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet nameCell({ row })}
+    <span class="font-medium">{row.original.name}</span>
+  {/snippet}
+  {#snippet priceCell({ row })}${row.original.price.toFixed(2)}{/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search products..." />
+    <DataTableViewMenu />
+  </DataTableToolbarSection>
+  <DataTable height={600}>
+    <DataTableHeader />
+    <DataTableVirtualizedBody
+      estimateSize={42}
+      prefetchThreshold={15}
+      onNearEnd={loadMore}
+    >
+      <DataTableSkeleton rows={15} />
+      <DataTableEmptyBody>
+        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          No matches
+        </DataTableEmptyFilteredMessage>
+      </DataTableEmptyBody>
+      <DataTableLoadingMore isFetching={isFetching && !isLoading}>
+        Loading more products...
+      </DataTableLoadingMore>
+    </DataTableVirtualizedBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+- **`estimateSize`** is about how tall a row is, in pixels. Each row is measured once it is drawn, so it need not be exact.
+- **Leave out the pagination bar.** Without `DataTablePagination` the table shows all rows it has, so there is no page size to set. With it, the table shows one page of what is loaded.
+- **The header, the skeleton and the empty rows** are the same pieces as in a plain table. Only the body is another one.
+
+## Required: Fixed Height
+
+A virtualized table **always** needs a height on `DataTable`. It has to know how much fits in the box to know which rows to draw. Without a height every row is in view.
+
+```svelte
+<DataTable height={600}>
+  <!-- … -->
+</DataTable>
+```
+
+## How `DataTableLoadingMore` works with the virtualizer
+
+`DataTableLoadingMore` is a **plain row at the end of the `<tbody>`**. The virtualizer does not count it. This matters because:
+
+1. **It does not move other rows.** The height of the whole list comes from the rows of your data alone.
+2. **It comes after the last loaded row**, at the end of the list.
+3. **It shows itself while `isFetching` is true.** Leave it in the body all the time.
+
+## `onNearEnd` vs `onScrolledBottom`
+
+Both work on `DataTableVirtualizedBody`. For infinite scroll, use `onNearEnd`:
+
+- **`onNearEnd`**: goes by rows. It comes when the last row in view is within `prefetchThreshold` rows of the end, 10 unless you set it.
+  - It comes for a first page that does not fill the box, and for a filter that leaves few rows.
+  - It comes once for each number of rows. When a request fails, it comes again after people scroll away from the end and back.
+- **`onScrolledBottom`**: goes by pixels. It comes when people scroll to within `scrollThreshold` pixels of the end, 50 unless you set it.
+  - Fine for other uses, such as counting who reads to the end.
+  - It never comes when there is nothing to scroll.
+
+## Pattern: wiring TanStack Query's `createInfiniteQuery`
+
+With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framework/svelte/overview) can hold the pages for you. `createInfiniteQuery` is its infinite query for Svelte:
+
+```svelte title="infinite-query-table.svelte"
+<script lang="ts">
+  import { createInfiniteQuery } from "@tanstack/svelte-query"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableLoadingMore from "#lib/components/niko-table/core/data-table-loading-more.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import type { Product } from "./products.js"
+
+  type ProductPage = { rows: Product[]; nextCursor?: string }
+
+  async function fetchPage(cursor: string): Promise<ProductPage> {
+    const response = await fetch(`/api/products?cursor=${cursor}`)
+    if (!response.ok) throw new Error(`Products: ${response.status}`)
+    return response.json()
+  }
+
+  const query = createInfiniteQuery(() => ({
+    queryKey: ["products"],
+    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    initialPageParam: "",
+    getNextPageParam: (page: ProductPage) => page.nextCursor,
+  }))
+  const products = $derived(query.data?.pages.flatMap(page => page.rows) ?? [])
+
+  function loadMore() {
+    if (query.hasNextPage && !query.isFetchingNextPage) {
+      void query.fetchNextPage()
+    }
+  }
+
+  const columns: DataTableColumns<Product> = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "category", header: "Category" },
+    { accessorKey: "price", header: "Price" },
+  ]
+</script>
+
+<DataTableRoot data={products} {columns} isLoading={query.isLoading}>
+  <DataTable height={600}>
+    <DataTableHeader />
+    <DataTableVirtualizedBody prefetchThreshold={15} onNearEnd={loadMore}>
+      <DataTableSkeleton rows={15} />
+      <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+      <DataTableLoadingMore isFetching={query.isFetchingNextPage}>
+        Loading more products...
+      </DataTableLoadingMore>
+    </DataTableVirtualizedBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+There is no state of your own left: `isFetching` comes from the query, and `onNearEnd` asks for the next page. Read values off `query`, as in `query.data`. `const { data } = query` would never change.
+
+## When to Use
+
+**✅ Use Infinite Scroll Virtualized Table when:**
+
+- Your API can give thousands of rows in one visit
+- Having every loaded row in the page would make it slow
+- People should scroll smoothly through a list that grows
+- You already use the virtualized body elsewhere
+
+**❌ Don't use it when:**
+
+- There are only some hundred rows: the plain [Infinite Scroll Table](/svelte/examples/infinite-scroll-table) is simpler, and needs one package less
+- People sort, search or filter all rows. The table only sees the loaded ones, so [leave it to your server](/svelte/niko-table/overview/core#leave-the-work-to-your-server)
+- People drag rows into another order: rows that still load have no place in it yet
+
+Rows of different heights are fine. They are measured once they are drawn.
+
+## Next Steps
+
+- [Infinite Scroll Table](/svelte/examples/infinite-scroll-table): every loaded row in the page, for shorter lists
+- [Virtualization Table](/svelte/examples/virtualization-table): 100,000 rows, all loaded
+- [Server-Side Table](/svelte/examples/server-side-table): pages, with the server sorting and filtering
+- [Every prop of the body](/svelte/niko-table/overview/core#long-tables)

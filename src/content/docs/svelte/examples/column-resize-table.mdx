@@ -1,0 +1,373 @@
+---
+title: Column Resize Table for Svelte
+description: "Resize columns in a shadcn-svelte data table by dragging, with the keyboard or with a double-click, and save the widths. Live Svelte 5 example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Users drag a header's right edge to resize a column. Double-clicking the grip fits the column to its widest visible content. Use this when column content varies in length. The Svelte version is **experimental**.
+
+Add `<DataTableColumnResize />` inside `DataTableRoot` to turn it on.
+
+- It works with the regular `DataTableHeader` and `DataTableBody`. You do not need virtualization.
+- Turn it off for one column with `enableResizing: false`.
+- **Minimum width:** columns default to a **40px** drag floor (`minSize`). Override it per column with `minSize` and `maxSize`.
+- **Long text:** body cells use `truncate`, so long text ends in an ellipsis instead of spilling into the next column.
+
+**Fill is on by default.** With resize on, the table stretches to its container.
+
+- One **flex column** (the first column that can be resized and is not pinned) takes the leftover width. A trailing actions column then sits at the right edge with no dead space.
+- Columns you have not resized never get narrower than their **header width**, so labels do not truncate on load.
+
+See [Fill and header-fit](#fill-and-header-fit) to point the fill at another column, opt columns out, or turn filling off.
+
+Want to spread the extra width across every resizable column instead? Add **`<DataTableColumnAutoFit />`**. It gives each an equal share on load and stops once you drag a column or restore a saved layout. See [Auto-fit](#auto-fit) and [Persist Widths](#persist-widths).
+
+<SveltePreview demo="column-resize" />
+
+## Introduction
+
+Resizing helps with dense tables where content length varies (emails, notes, product names).
+
+- Set `size` on columns to make the first layout predictable.
+- The resize add-on handles drag, keyboard and double-click autosize.
+
+## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-svelte components it uses:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json badge button card collapsible dropdown-menu" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons or manual copy-paste, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build an orders table. This is the data:
+
+```ts
+type Order = {
+  id: string
+  customer: string
+  email: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  notes: string
+}
+
+const orders: Order[] = [
+  {
+    id: "ORD-001",
+    customer: "John Doe",
+    email: "john.doe@example.com",
+    product: "Premium Widget",
+    amount: 299.99,
+    status: "delivered",
+    notes: "Leave at front desk",
+  },
+  // ...
+]
+```
+
+## Enable Column Resize
+
+Put `<DataTableColumnResize />` anywhere in `DataTableRoot`. Its presence turns on `enableColumnResizing`. You need no config flag.
+
+```svelte title="column-resize.svelte"
+<script lang="ts">
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableColumnSortOptions from "#lib/components/niko-table/components/data-table-column-sort-options.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Order } from "./columns.js"
+
+  let { data, onView }: { data: Order[]; onView: (order: Order) => void } =
+    $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnActions>
+        <DataTableColumnSortOptions />
+      </DataTableColumnActions>
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet amountCell({ row })}${row.original.amount.toFixed(2)}{/snippet}
+  {#snippet actionsHeader()}<span class="sr-only">Actions</span>{/snippet}
+  {#snippet actionsCell({ row })}
+    <Button
+      type="button"
+      size="sm"
+      variant="ghost"
+      aria-label={`View ${row.original.id}`}
+      onclick={() => onView(row.original)}
+    >
+      View
+    </Button>
+  {/snippet}
+
+  <DataTableColumnResize />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+While you drag, a guide line follows the cursor. The column takes its new width on release. Widths are not rewritten on every mouse move, so large and virtualized tables stay smooth.
+
+## Keyboard
+
+You can resize with the keyboard. Tab to the grip on a header's edge (it follows WAI-ARIA separator rules), then use these keys:
+
+| Key                    | Action                  |
+| ---------------------- | ----------------------- |
+| `Arrow Left` / `Right` | Nudge the width by 8px  |
+| `Shift` + `Arrow`      | Nudge by 40px           |
+| `Enter`                | Autosize to fit content |
+
+## Column Definitions
+
+Set `size` on columns so the first layout makes sense and horizontal scroll appears when needed. Turn resizing off for fixed columns (for example actions):
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Order = {
+  id: string
+  customer: string
+  email: string
+  product: string
+  amount: number
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  notes: string
+}
+
+export const columns: DataTableColumns<Order> = [
+  { accessorKey: "id", size: 110, meta: { label: "Order ID" } },
+  // Between 80 and 400 pixels wide.
+  { accessorKey: "customer", size: 160, minSize: 80, maxSize: 400 },
+  { accessorKey: "email", size: 220 },
+  { accessorKey: "product", size: 180 },
+  { accessorKey: "amount", size: 120, meta: { variant: "number" } },
+  { accessorKey: "status", size: 120 },
+  { accessorKey: "notes", size: 200 },
+  {
+    id: "actions",
+    size: 70,
+    enableResizing: false, // no resize grip on this column
+    enableSorting: false,
+    enableHiding: false,
+  },
+]
+```
+
+## Fill and header-fit
+
+Fill and header-fit come with `<DataTableColumnResize />`. You need no extra install or config.
+
+- **Flex column:** one column takes the leftover width. This is layout only. It is never written to `columnSizing`.
+- **Still resizable:** dragging its grip pins it at a set width and passes the fill to the next eligible column.
+- **Default target:** the first column that can be resized and is not pinned.
+
+Steer the fill per column with `meta`:
+
+```ts
+// Point the fill at a specific column
+{ accessorKey: "description", meta: { flex: true } },
+
+// Opt a column out of being auto-picked
+{ accessorKey: "notes", meta: { flex: false } },
+```
+
+To turn filling off for the whole table (for example a wide table meant to scroll sideways), pass `disableFlexFill` in the **table's** `meta`. That is an option of the table, not of a column:
+
+```svelte
+<DataTableRoot
+  {data}
+  {columns}
+  options={{ meta: { disableFlexFill: true } }}
+>
+```
+
+**Header-fit** keeps labels readable.
+
+- Columns you have not resized never go below their header label width.
+- A column the user has resized keeps exactly that width.
+- If the visible title comes from `<DataTableColumnTitle title="..." />` and not `meta.label`, copy it into `meta.label`. Header-fit then measures the right text.
+
+## Auto-fit
+
+By default one flex column takes the leftover width. To share it evenly across every resizable column, put **`<DataTableColumnAutoFit />`** next to `<DataTableColumnResize />`. The **resizable** columns then grow to fill the container on load.
+
+- **Opt-in:** without it, the default single-flex-column fill applies, and none of the auto-fit code ships.
+- **Fixed columns** (`enableResizing: false`) keep their size.
+- **Re-fits** when the container grows or other columns show.
+- **Backs off** once the user drags a column or a saved `columnSizing` is restored. Manual and saved widths win, until the table is mounted again.
+- **Wide tables:** columns wider than the container scroll horizontally.
+
+Install it alongside resize:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-auto-fit.json" />
+
+```svelte
+<DataTableRoot {data} {columns}>
+  <DataTableColumnResize />
+  <DataTableColumnAutoFit />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+These columns have small `size` values but still fill the width:
+
+<SveltePreview demo="column-resize-autofit" />
+
+## Controlled Sizing
+
+Hold `columnSizing` yourself to save it, such as on your server, or to inspect it live. Use `bind:columnSizing`. Restored widths beat automatic sizing (the default fill and auto-fit), so a saved layout is never overwritten on reload:
+
+```svelte title="column-resize-state.svelte"
+<script lang="ts">
+  import type { ColumnSizingState } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Order } from "./columns.js"
+
+  let {
+    data,
+    savedWidths,
+    onSave,
+  }: {
+    data: Order[]
+    savedWidths: ColumnSizingState
+    onSave: (widths: ColumnSizingState) => void
+  } = $props()
+
+  // Starts with the saved widths. After that, the table's own.
+  // svelte-ignore state_referenced_locally
+  let columnSizing = $state.raw(savedWidths)
+</script>
+
+<DataTableRoot bind:columnSizing {data} {columns} onColumnSizingChange={onSave}>
+  {#snippet header()}
+    <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableColumnResize />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+It holds only the columns someone resized, in pixels: `{ customer: 240 }`. `{}` puts all of them back.
+
+## Persist Widths
+
+To keep resized widths after a reload, install the opt-in **`useColumnSizingPersistence`** hook. Bind its `columnSizing` to `DataTableRoot`. The hook:
+
+- Uses `localStorage`.
+- Writes right away.
+- Syncs across tabs.
+- Ignores corrupt storage.
+
+Resize a column below, then reload:
+
+<SveltePreview demo="column-resize-persisted" />
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sizing-persistence.json" />
+
+```svelte title="orders-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { useColumnSizingPersistence } from "#lib/components/niko-table/hooks/use-column-sizing-persistence.svelte.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { columns, type Order } from "./columns.js"
+
+  let { data, orgId }: { data: Order[]; orgId: string } = $props()
+
+  // Scope the key per table (and per tenant or user if widths shouldn't be shared).
+  const saved = useColumnSizingPersistence(() => `orders-table:${orgId}`)
+</script>
+
+<Button type="button" onclick={saved.resetColumnSizing}>Reset widths</Button>
+
+<DataTableRoot bind:columnSizing={saved.columnSizing} {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableColumnResize />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+The key is a function here, so it follows `orgId`. For a key that never changes, give the text itself. Read `saved.columnSizing` where you use it: taken off `saved`, it stays what it was.
+
+The hook also returns `resetColumnSizing()` to clear the saved widths.
+
+Widths are a per-user preference, so they **sync across tabs**. Resizing or resetting the table in one tab updates the others through the native `storage` event.
+
+Want to own the storage (for example a per-user settings API instead of `localStorage`)? Use `bind:columnSizing` with state of your own, as in [Controlled Sizing](#controlled-sizing).
+
+With persistence and `<DataTableColumnAutoFit />` together, the fitted widths are saved and restored like any user resize. So it fits on the first visit only, and after a reset not until the table is mounted again.
+
+> Persist column **width** like visibility and order. It is a per-user preference, not URL state. Restored widths beat automatic sizing, so a saved layout is never overwritten.
+
+## When to Use
+
+**✅ Use Column Resize when:**
+
+- The table has many columns and users need to fit widths to content
+- You want drag-to-resize and double-click autosize without a custom header
+- Some columns (row number, actions) should stay fixed-width via `enableResizing: false`
+
+**Works with:**
+
+- [Row DnD](/svelte/examples/row-dnd-table): the same `<DataTableColumnResize />` (opt out on drag-handle columns)
+- [Column DnD](/svelte/examples/column-dnd-table): the grip does not start a reorder
+
+**❌ Consider other options when:**
+
+- All columns fit and widths never need tuning
+- You only need sticky identifier or action columns: see [Column Pinning](/svelte/examples/column-pinning-table)
+
+## Virtualization
+
+You do **not** need a separate “virtualized column resize” example. Put `DataTableVirtualizedBody` in place of `DataTableBody`, and give `DataTable` a fixed height. The header stays the same, and so does `<DataTableColumnResize />`. See [Virtualization Table](/svelte/examples/virtualization-table) and [Composed Grid](/svelte/examples/composed-grid).
+
+## Next Steps
+
+- [Column Pinning Table](/svelte/examples/column-pinning-table): keep key columns visible while scrolling
+- [Virtualization Table](/svelte/examples/virtualization-table): the same resizing with a virtualized body
+- [Composed Grid](/svelte/examples/composed-grid): resize plus editable grid cells
+- [The resizing pieces](/svelte/niko-table/overview/components#resizing)

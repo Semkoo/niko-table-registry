@@ -1,0 +1,339 @@
+---
+title: Search Table for Svelte
+description: "A shadcn-svelte data table with a search box over every column, a loading skeleton and empty states, built on TanStack Table. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+`DataTableSearchFilter` is one box that searches every column, hidden ones too. Use it when people mostly want to "just find this thing" and do not need a filter per column. The Svelte version is **experimental**.
+
+<SveltePreview demo="search" />
+
+## Introduction
+
+The Search Table adds one search box over all columns. People find what they want without complex filters.
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json" />
+
+The live example also uses `button`, `card` and `collapsible` from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+We are going to build a table of customers. This is the data:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const data: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "+1 234-567-8900",
+  },
+  // ...
+]
+```
+
+## Basic Table with Search
+
+Start with a table that has one search box.
+
+### Column Definitions
+
+First, define the columns:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, add the search box. It turns the search on by itself, so there is no `config` to set:
+
+```svelte title="search-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Customer } from "./columns.js"
+
+  let { data }: { data: Customer[] } = $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter placeholder="Search customers..." />
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>
+        <DataTableEmptyMessage>No customers yet</DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          No matches
+        </DataTableEmptyFilteredMessage>
+      </DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## How Search Works
+
+The search works like this:
+
+1. It turns the value of each column into text. A date reads as its day, such as "Mon Jan 05 2026"
+2. It looks for what was typed in every column
+3. It shows the rows where at least one column matches
+4. Capitals make no difference, and neither do spaces before or after
+
+It searches the value in your data, not what a cell snippet makes of it. A price of `999` that shows as "$999.00" is found by "999" and not by "$".
+
+### Controlling Searchable Columns
+
+All columns with data are searched. To leave one out:
+
+```ts
+{
+  accessorKey: "id",
+  enableGlobalFilter: false, // Not searched
+}
+```
+
+`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
+
+## Controlled Search State
+
+Bind the text to hold it yourself:
+
+```svelte title="controlled-search-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Customer } from "./columns.js"
+
+  let { data }: { data: Customer[] } = $props()
+
+  let search = $state("")
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableToolbarSection>
+    <DataTableSearchFilter
+      bind:value={search}
+      placeholder="Search customers..."
+    />
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+- **To clear it,** set `search = ""`.
+- **To only hear about a change,** use `onValueChange`. It gets the text.
+
+## Custom Search Input
+
+Build a search box of your own with `useDataTable`, and nest it in the root:
+
+```svelte title="custom-search-input.svelte"
+<script lang="ts">
+  import Search from "@lucide/svelte/icons/search"
+  import X from "@lucide/svelte/icons/x"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { useTableFeature } from "#lib/components/niko-table/hooks/use-table-feature.svelte.js"
+  import {
+    getSearchText,
+    withSearchText,
+  } from "#lib/components/niko-table/lib/data-table.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import { Input } from "#lib/components/ui/input/index.js"
+
+  // Turns the search on in the table around this component.
+  useTableFeature({ enableFilters: true })
+
+  const { table } = useDataTable()
+  const filter = $derived(table.atoms.globalFilter.get())
+  const text = $derived(getSearchText(filter))
+  const search = (next: string) =>
+    table.setGlobalFilter(withSearchText(filter, next))
+</script>
+
+<div class="relative">
+  <Search
+    class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+  />
+  <Input
+    bind:value={() => text, search}
+    placeholder="Search..."
+    aria-label="Search"
+    class="px-9"
+  />
+  {#if text}
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="absolute top-1/2 right-1 size-7 -translate-y-1/2 p-0"
+      aria-label="Clear search"
+      onclick={() => search("")}
+    >
+      <X class="size-4" />
+    </Button>
+  {/if}
+</div>
+```
+
+`globalFilter` can also hold rules of the [filter menu](/svelte/examples/advanced-table). `getSearchText` and `withSearchText` read and change the text, and leave the rules alone.
+
+## Search on your server
+
+Bind the search, tell the root that your server does the filtering, and wait a moment after the last letter:
+
+```svelte title="server-search-table.svelte"
+<script lang="ts">
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Customer } from "./columns.js"
+
+  let search = $state("")
+  let customers = $state.raw<Customer[]>([])
+  let isSearching = $state(false)
+  let failed = $state(false)
+
+  async function load(text: string, signal: AbortSignal) {
+    isSearching = true
+    failed = false
+    try {
+      const response = await fetch(
+        `/api/customers?search=${encodeURIComponent(text)}`,
+        { signal },
+      )
+      if (!response.ok) throw new Error(response.statusText)
+      customers = await response.json()
+    } catch {
+      if (signal.aborted) return
+      failed = true
+      customers = []
+    }
+    isSearching = false
+  }
+
+  $effect(() => {
+    // Stops this request when a newer one starts.
+    const request = new AbortController()
+    load(search, request.signal)
+    return () => request.abort()
+  })
+</script>
+
+{#if failed}<p role="alert">The search did not work. Try again.</p>{/if}
+
+<DataTableRoot data={customers} {columns} config={{ manualFiltering: true }}>
+  <DataTableSearchFilter bind:value={search} debounceMs={300} {isSearching} />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+For pages and filters from a server too, see the [Server-Side Table](/svelte/examples/server-side-table). For what shows while rows load, see [loading and empty states](/svelte/niko-table/overview/core#loading-and-empty-states).
+
+## When to Use
+
+**✅ Use Search Table when:**
+
+- Users need quick, simple search
+- The data is mostly text (names, descriptions, and so on)
+- You want a clean, minimal look
+- The browser has all the rows
+
+**❌ Consider other options when:**
+
+- You need a filter per column (use [Faceted Filter Table](/svelte/examples/faceted-filter-table) or [Advanced Table](/svelte/examples/advanced-table))
+- Your server has the rows (use [Server-Side Table](/svelte/examples/server-side-table))
+- Search is not the main use (use [Basic Table](/svelte/examples/basic-table))
+
+## Next Steps
+
+- [Faceted Filter Table](/svelte/examples/faceted-filter-table): add filters per column
+- [Advanced Table](/svelte/examples/advanced-table): add filter rules and a sort menu
+- [The search box](/svelte/niko-table/overview/filters#datatablesearchfilter): every prop

@@ -1,5 +1,5 @@
 import type { StarlightRouteData } from "@astrojs/starlight/route-data"
-import { isVuePage, pageFor } from "@/data/frameworks"
+import { frameworkOf, pageFor, type Framework } from "@/data/framework-switch"
 import { pagePath } from "@/lib/page-path"
 
 type SidebarEntry = StarlightRouteData["sidebar"][number]
@@ -16,8 +16,11 @@ const groupPages: Record<string, Crumb> = {
   },
 }
 
-const DOCS: Crumb = { label: "Docs", href: "/getting-started/introduction" }
-const VUE_DOCS: Crumb = { label: "Vue", href: "/vue" }
+const HOMES: Record<Framework, Crumb> = {
+  react: { label: "Docs", href: "/getting-started/introduction" },
+  vue: { label: "Vue", href: "/vue" },
+  svelte: { label: "Svelte", href: "/svelte" },
+}
 
 function holdsCurrent(entry: SidebarEntry): boolean {
   return entry.type === "link"
@@ -53,7 +56,7 @@ function groupTrail(entries: SidebarEntry[]): SidebarGroup[] {
 /**
  * Breadcrumb trail for a docs page, excluding the page itself:
  * Docs › <sidebar groups holding the page> (each linking to its landing page
- * or first page). /blocks/<name>/ and /vue/blocks/<name>/ pages aren't in the sidebar and get Blocks.
+ * or first page). /blocks/<name>/ pages, of any framework, aren't in the sidebar and get Blocks.
  * Used by the visible breadcrumb and the BreadcrumbList JSON-LD.
  */
 export function getBreadcrumbs(
@@ -62,13 +65,14 @@ export function getBreadcrumbs(
   title: string,
 ): Crumb[] {
   const path = pagePath(pathname)
+  const framework = frameworkOf(path)
   const landings = Object.fromEntries(
     Object.entries(groupPages).map(([group, { label, href }]) => [
       group,
-      { label, href: pageFor(isVuePage(path), href) },
+      { label, href: pageFor(framework, href) },
     ]),
   )
-  const blocks = /^(?:\/vue)?\/blocks(?=\/)/.exec(path)?.[0]
+  const blocks = /^(?:\/(?:vue|svelte))?\/blocks(?=\/)/.exec(path)?.[0]
   const sections: Crumb[] = blocks
     ? [{ label: "Blocks", href: blocks }]
     : groupTrail(sidebar).reduce<Crumb[]>((trail, group) => {
@@ -86,14 +90,15 @@ export function getBreadcrumbs(
         return [...trail, landing ?? { label: group.label, href }]
       }, [])
 
+  const home = HOMES[framework]
   // Drop sections that point at this page or just repeat its title.
   return [
-    isVuePage(path) ? VUE_DOCS : DOCS,
+    home,
     ...sections.filter(
       crumb =>
         crumb.href !== path &&
         crumb.label !== title &&
-        crumb.href !== VUE_DOCS.href,
+        (home === HOMES.react || crumb.href !== home.href),
     ),
   ]
 }

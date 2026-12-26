@@ -1,0 +1,376 @@
+---
+title: Advanced URL Table for Svelte
+description: "Keep the filters, sort and page of a shadcn-svelte data table in the address bar, so a link opens the same view. For Vite and SvelteKit, with a live example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+The filters, the sort, the search and the page live in the address bar. A link opens the same view, and a reload keeps it. The Svelte version is **experimental**.
+
+<SveltePreview demo="advanced-url-table" />
+
+Filter something, then copy the address into a new tab.
+
+## Introduction
+
+This example puts the [filter menu](/svelte/examples/advanced-table) and the address bar together. It needs no package: two small files that you copy do the work.
+
+- **`useUrlQuery`** is the query as one text, such as `page=2&search=pro`, in `current`. This is the part that depends on your router.
+- **`useUrlTableState`** turns it into the table's state, and back.
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-inline-filter.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+The live example also uses these from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add alert badge button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Setup
+
+Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` from the example's Code tab. Which `useUrlQuery` you need depends on your app:
+
+- **Vite, or any app without a router:** the one in the example. It writes with `history`.
+- **SvelteKit:** [the one below](#with-sveltekit). It reads `page.url` and writes with `goto`.
+- **Another router:** write your own. It is an object with a `current` that you can read and set.
+
+There is nothing to wrap around your app.
+
+## Prerequisites
+
+You build a product table whose state lives in the address. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+}
+```
+
+## Basic Table with URL State
+
+Start with a table that keeps its state in the address.
+
+### Column Definitions
+
+Define the columns, and list their ids. A filter or a sort on a column that is not in that list is left out:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+}
+
+export const columnIds = ["name", "category", "price"]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: [
+        { label: "Electronics", value: "electronics" },
+        { label: "Clothing", value: "clothing" },
+      ],
+    },
+  },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+### URL State Parsers
+
+You write no parsers: `useUrlTableState` reads, checks and writes these params:
+
+| Param             | What it holds                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `page`, `perPage` | The page, from 0, and its size                                                        |
+| `sort`            | `[{ "id": "price", "desc": true }]`                                                   |
+| `search`          | The search text                                                                       |
+| `filters`         | Filters in headers, and the filter menu's rules while all of them are joined by "and" |
+| `global`          | The filter menu's rules when there is an "or"                                         |
+| `cols`, `pin`     | Hidden and pinned columns                                                             |
+
+- **What is as it started is left out,** so the address stays short. Params of your own are kept.
+- **A new filter, sort or search** goes back to the first page.
+- **What is not valid is ignored.** Anyone can type in the address bar, so an unknown column, a page size that is not offered or broken text counts as not there. The sizes are in `PAGE_SIZES` in that file: change them there when you change `pageSizeOptions`.
+
+### `<DataTable />` component
+
+Bind each part of the state to the table:
+
+```svelte title="advanced-url-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/data-table-filter-menu.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columnIds, columns, type Product } from "./columns.js"
+  import { useUrlQuery } from "./use-url-query.svelte.js"
+  import { useUrlTableState } from "./use-url-table-state.svelte.js"
+
+  let { data }: { data: Product[] } = $props()
+
+  const {
+    pagination,
+    sorting,
+    columnFilters,
+    globalFilter,
+    columnVisibility,
+    columnPinning,
+  } = useUrlTableState(useUrlQuery(), columnIds)
+</script>
+
+<DataTableRoot
+  bind:pagination={pagination.current}
+  bind:sorting={sorting.current}
+  bind:columnFilters={columnFilters.current}
+  bind:globalFilter={globalFilter.current}
+  bind:columnVisibility={columnVisibility.current}
+  bind:columnPinning={columnPinning.current}
+  {data}
+  {columns}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+    <DataTableToolbarSection class="px-0">
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTableToolbarSection class="px-0">
+      <DataTableSortMenu class="ml-auto" />
+      <DataTableFilterMenu />
+    </DataTableToolbarSection>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>
+        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          No matches
+        </DataTableEmptyFilteredMessage>
+      </DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## URL State Management
+
+### useUrlTableState
+
+It takes the query and the column ids, and gives each part of the state in `current`:
+
+```ts
+const { pagination, sorting } = useUrlTableState(useUrlQuery(), columnIds)
+
+sorting.current // [{ id: "price", desc: true }]
+sorting.current = [] // takes `sort` out of the address
+```
+
+You can take the parts out of the object, as here. Do not take `current` out of a part: it would never change.
+
+**Two tables on one page** share one `useUrlQuery()`. Give the second a prefix, so its page is in `orders-page`:
+
+```ts
+const query = useUrlQuery()
+const users = useUrlTableState(query, userColumnIds)
+const orders = useUrlTableState(query, orderColumnIds, "orders-")
+```
+
+### State Parsers
+
+To add a param of your own, use `useUrlParam`. It holds one text:
+
+```ts
+import { useUrlParam, useUrlQuery } from "./use-url-query.svelte.js"
+
+const query = useUrlQuery()
+const mode = useUrlParam(query, "mode") // mode.current is "" when it is not there
+```
+
+The example keeps in `mode` which filter bar shows. For a value that is not text, check it where you read it:
+
+```ts
+const filterMode = $derived(mode.current === "inline" ? "inline" : "standard")
+```
+
+## With SvelteKit
+
+The demo's `useUrlQuery` is for an app **without** a router. It writes with `history`, and SvelteKit warns about that in development (`history_api_conflict`): its `page.url` would not know what changed. It also reads the address after the page is mounted, so the first HTML would show no filters.
+
+In SvelteKit, use this one in its place. It reads `page.url` and writes with `goto`:
+
+```ts title="use-url-query.svelte.ts"
+import { onDestroy } from "svelte"
+import { afterNavigate, goto } from "$app/navigation"
+import { navigating, page } from "$app/state"
+
+/** Params by name. `null` takes one out of the address. */
+type Changes = ReadonlyMap<string, string | null>
+
+/** The query of the address bar, such as `page=2&search=pro`, in `current`. */
+export function useUrlQuery(): { current: string } {
+  /** What changed here, until the address says it too. */
+  let changes = $state.raw<Changes>(new Map())
+  let written: Changes = new Map()
+  let writes = 0
+  let writing = ""
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const current = $derived.by(() => {
+    const params = new URLSearchParams(page.url.search)
+    for (const [name, value] of changes) {
+      if (value === null) params.delete(name)
+      else params.set(name, value)
+    }
+    return params.toString()
+  })
+
+  function writeSoon() {
+    clearTimeout(timer)
+    timer = changes.size ? setTimeout(write, 200) : undefined
+  }
+
+  function write() {
+    timer = undefined
+    // Another page of the app is on its way. `goto` would stop it: wait for it.
+    // Not for a link that leaves the app: a download never ends.
+    const { to, willUnload } = navigating
+    if (to && !willUnload && to.url.href !== writing) return
+    const url = new URL(page.url.href)
+    url.search = current
+    written = changes
+    writing = url.href
+    // Runs `load` again. SvelteKit drops an answer that a newer one overtakes.
+    const state = { ...page.state, tableWrite: ++writes }
+    void goto(url, { replace: true, reset: false, state }).then(() => {
+      // Stopped by a link that leaves the app. This page stays for a download.
+      if (navigating.willUnload) writeSoon()
+    })
+  }
+
+  afterNavigate(({ type, from, to }) => {
+    if (type === "enter") return
+    const isOurs =
+      "tableWrite" in page.state && page.state.tableWrite === writes
+    if (type === "goto" && from?.url.pathname === to?.url.pathname) {
+      // Ours: what it wrote is done. Your app's own `goto`: ours comes after.
+      changes = new Map(
+        [...changes].filter(
+          ([name, value]) => !isOurs || written.get(name) !== value,
+        ),
+      )
+      if (!timer) writeSoon()
+      return
+    }
+    // A link or the back button wins.
+    changes = new Map()
+    writeSoon()
+  })
+  onDestroy(() => clearTimeout(timer))
+
+  return {
+    get current() {
+      return current
+    },
+    set current(next) {
+      const before = new URLSearchParams(current)
+      const after = new URLSearchParams(next)
+      const names = new Set([...before.keys(), ...after.keys()])
+      const changed = [...names].filter(
+        name => before.get(name) !== after.get(name),
+      )
+      if (!changed.length) return
+      changes = new Map([
+        ...changes,
+        ...changed.map(name => [name, after.get(name)] as const),
+      ])
+      writeSoon()
+    },
+  }
+}
+```
+
+- **The first HTML is right,** because the server knows the address too.
+- **`goto` runs `load` again** when it reads `url`, so [the server can make the rows](/svelte/examples/server-side-url-table#with-sveltekit). `replaceState` from `$app/navigation` would not: it leaves `page.url` as it was.
+- **It writes only what changed here,** on top of the address of that moment. Your own `goto("?tab=2")` keeps its param, also when it runs while someone types.
+- **A link or the back button wins** over a letter that is not in the address yet.
+- **Give a link to a file the `download` attribute.** SvelteKit then leaves it to the browser. With `data-sveltekit-reload`, a click while rows load can show the error page in Firefox and Safari.
+- **`reset: false`** keeps the focus in the search box and the page where it is.
+- **In SvelteKit 2,** the options have other names: `goto(url, { replaceState: true, keepFocus: true, noScroll: true, state })`. Keep `state`: without it, the table does not know its own writes and repeats them.
+- **Does your app cancel navigations,** such as for a form that is not saved? In that `beforeNavigate`, let go when `to?.url.pathname === from?.url.pathname`. If not, the table shows a filter that the address and the rows do not have.
+- **Not on a page with `prerender = true`.** It is made once, for no address, and SvelteKit does not let it read the search params.
+- **Need `useUrlParam`?** Copy it from the demo's file.
+
+## The back button
+
+The table follows the back and forward buttons. A filter does not add a step of its own, so "back" leaves the page, as people expect.
+
+To make every change a step, use `useUrlQuery("push")`. In SvelteKit, take `replace: true` out of `goto`.
+
+## Why not a package?
+
+- **nuqs**, which the [React version](/examples/advanced-nuqs-table) uses, is for React.
+- **A package for search params** gives you a value per param. The checks above, for columns and rules, are yours to write anyway, and they are most of the code.
+
+## When to Use
+
+**✅ Use Advanced URL Table when:**
+
+- People share or bookmark a filtered or sorted view
+- The view should be there again after a reload
+- You want the back and forward buttons to step through views (use `useUrlQuery("push")`)
+- Your server should make the first rows from the address
+
+**❌ Consider other options when:**
+
+- Nobody needs a link to a view: use [Advanced Filter Table](/svelte/examples/advanced-table), which has less code
+- The state does not belong in a link, such as selected rows and open menus
+- The address would get very long. Some apps cut it at about 2,000 characters: the example warns from 1,500
+
+## Next Steps
+
+- [Server-Side URL Table](/svelte/examples/server-side-url-table): the same with rows from a server
+- [Advanced Filter Table](/svelte/examples/advanced-table): the filter menu, without the address
+- [Inline Filter Table](/svelte/examples/advanced-inline-table): the rules as chips

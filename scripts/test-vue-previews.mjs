@@ -29,8 +29,9 @@
  *     [--browser firefox|webkit]
  */
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, realpathSync } from "node:fs"
 import { readFile } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
 import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
@@ -150,7 +151,7 @@ const FEATURES = {
   "grid-basic": ["grid"],
   "grid-cell-types": ["grid-cells"],
   "grid-all-features": ["grid-all"],
-  "grid-dynamic-columns": ["grid-columns"],
+  "grid-dynamic-columns": ["grid-columns", "grid-columns-drag"],
   "grid-save": ["grid-save"],
   "grid-server-side-state": ["grid-server"],
   "grid-validation": ["grid-validation"],
@@ -169,8 +170,8 @@ const FEATURES = {
  * A stand-in for the browser's own AI, which needs a download first. The real
  * ones are gigabytes: `MODEL_HOSTS` must never be asked for one.
  */
-const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
-function fakeModel() {
+export const MODEL_HOSTS = /huggingface|hf\.co|mlc-ai|githubusercontent/
+export function fakeModel() {
   window.__modelStarts = 0
   const session = {
     clone: async () => session,
@@ -192,6 +193,28 @@ async function isLoaded(root) {
   await expect(
     root.getByText(/^(Fetching\.\.\.|Executing\.\.\.|Searching)$/),
   ).toHaveCount(0)
+}
+
+/** Scrolls to the end for the next page. Returns how many rows are loaded then. */
+async function loadNext(root, size) {
+  const loading = root.getByText("Loading more products")
+  const loaded = async () =>
+    Number(/Loaded (\d+) of/.exec(await root.innerText())?.[1])
+  await expect.poll(loaded, { timeout: WAIT }).toBeGreaterThan(0)
+  // A search before this makes the list short, and that can load a page too.
+  await expect(loading).toHaveCount(0)
+  const before = await loaded()
+  // Through the rows, as a person does: a jump from a list that was short a
+  // moment ago is no arrival at the end.
+  await root.locator("[data-slot=table-container]").evaluate(async el => {
+    el.scrollTo(0, 1)
+    await new Promise(done => setTimeout(done, 100))
+    el.scrollTo(0, el.scrollHeight)
+  })
+  await loading.waitFor({ timeout: WAIT })
+  await expect(loading).toHaveCount(0)
+  assert.equal(await loaded(), before + size)
+  return before + size
 }
 
 /** Every button that opens something. */
@@ -305,7 +328,7 @@ async function checkAria(page, name) {
     problems.every(
       line =>
         line.includes("inside a menu, which owns only") ||
-        line.includes("focus went to input[role=combobox]"),
+        /focus went to input(#\S+)?\[role=combobox\]/.test(line),
     )
   )
     return
@@ -514,19 +537,11 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("load-more")) {
-    await root.getByText("Loaded 20 of 500").waitFor({ timeout: WAIT })
-    await box().evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 40 of 500").waitFor({ timeout: WAIT })
-    await expect(rows).toHaveCount(40)
+    await expect(rows).toHaveCount(await loadNext(root, 20))
   }
 
   if (features.includes("near-end")) {
-    const box = root.locator("[data-slot=table-container]")
-    await root.getByText("Loaded 100 of 5000").waitFor({ timeout: WAIT })
-    await box.evaluate(el => el.scrollTo(0, el.scrollHeight))
-    await root.getByText("Loading more products").waitFor({ timeout: WAIT })
-    await root.getByText("Loaded 200 of 5000").waitFor({ timeout: WAIT })
+    await loadNext(root, 100)
     assert.ok((await rows.count()) < 60, "too many rows on the page")
   }
 
@@ -575,11 +590,11 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("resize")) await exerciseResize(page, root)
-  if (features.some(name => name.startsWith("grid")))
-    await exerciseGrid(page, root, features[0])
+  for (const name of features)
+    if (name.startsWith("grid")) await exerciseGrid(page, root, name)
 
   if (features.includes("row-drag")) {
-    for (const demo of await page.locator("[data-vue-preview]").all()) {
+    for (const demo of await page.locator(PREVIEWS).all()) {
       await demo.locator("thead").scrollIntoViewIfNeeded()
       await exerciseDrag(
         page,
@@ -594,7 +609,7 @@ async function exerciseFeatures(page, root, features, script) {
   }
 
   if (features.includes("column-drag")) {
-    for (const demo of await page.locator("[data-vue-preview]").all()) {
+    for (const demo of await page.locator(PREVIEWS).all()) {
       const heads = demo.locator("thead th:not([data-dnd-placeholder])")
       const order = () => idsOf(heads, "colId")
       await heads.first().scrollIntoViewIfNeeded()
@@ -665,7 +680,9 @@ async function exerciseGrid(page, root, feature) {
     expect(cell(row, column)).toContainText(text)
   /** Another demo on the page, opened if it is in a closed box. */
   const demo = async name => {
-    const box = page.locator(`[data-vue-preview=${name}]`)
+    const box = page.locator(
+      `[data-vue-preview=${name}], [data-svelte-preview=${name}]`,
+    )
     const details = page.locator("details", { has: box })
     if (await details.count()) await details.locator("summary").first().click()
     await box.scrollIntoViewIfNeeded()
@@ -821,6 +838,10 @@ async function exerciseGrid(page, root, feature) {
     await headers.last().getByRole("button").last().click()
     await page.getByRole("menuitem", { name: /^Delete/ }).click()
     await expect(headers).toHaveCount(count)
+  }
+
+  if (feature === "grid-columns-drag") {
+    const headers = root.locator("thead th")
     // The columns move with their names in the view menu.
     const names = () => headers.allInnerTexts()
     const before = await names()
@@ -908,7 +929,8 @@ async function exerciseResize(page, root) {
   await handleOf(root, "customer").dblclick()
   await expect.poll(() => widthOf(root, "customer")).not.toBe(before + 28)
 
-  const demo = name => page.locator(`[data-vue-preview=${name}]`)
+  const demo = name =>
+    page.locator(`[data-vue-preview=${name}], [data-svelte-preview=${name}]`)
   const fitted = demo("column-resize-autofit")
   await fitted.scrollIntoViewIfNeeded()
   if (page.viewportSize().width === DESKTOP.width) {
@@ -935,6 +957,9 @@ const orderOf = list =>
         item => item.querySelector("button[aria-haspopup=dialog]").textContent,
       ),
     )
+
+/** Every preview on a page: Svelte's pages use this file too. */
+const PREVIEWS = "[data-vue-preview], [data-svelte-preview]"
 
 /**
  * What browsers say by themselves: there is no GPU here; the page draws only
@@ -1011,6 +1036,12 @@ async function exerciseDrag(page, handles, order, axis = "y") {
       await byKeys(forth, "Space")
     },
   }
+  // To the middle: near an edge of the window the page scrolls during a drag, as
+  // it should, and then the rows are not where these steps go.
+  await handles
+    .first()
+    .evaluate(el => el.scrollIntoView({ block: "center", inline: "nearest" }))
+  await page.waitForTimeout(100)
   for (const [how, drag] of Object.entries(drags)) {
     const [first, second, ...rest] = await order()
     await drag()
@@ -1030,7 +1061,9 @@ async function exerciseDrag(page, handles, order, axis = "y") {
 
 /** Type a number with a decimal, key by key, as a person does. */
 async function typeNumber(field, text) {
-  await field.click({ clickCount: 3 })
+  // By key: Firefox may take the first of three quick clicks for the only one.
+  await field.click()
+  await field.press("ControlOrMeta+a")
   // Slowly: a rewrite of the field between two keys has to show.
   await field.pressSequentially(text, { delay: 60 })
   assert.equal(await field.inputValue(), text)
@@ -1187,6 +1220,9 @@ async function exerciseFilters(page, root, features) {
   }
 }
 
+/** The preview on a Vue page or a Svelte page. */
+const PREVIEW = ":is([data-vue-preview], [data-svelte-preview])"
+
 /** The state in the address bar, and what a server's table shows. */
 async function exerciseServer(page, root, features) {
   const body = () => root.locator("tbody").innerText()
@@ -1265,7 +1301,7 @@ async function exerciseServer(page, root, features) {
     const tab = await page.context().newPage()
     await tab.goto(page.url())
     await expect
-      .poll(() => tab.locator("[data-vue-preview] tbody").first().innerText(), {
+      .poll(() => tab.locator(`${PREVIEW} tbody`).first().innerText(), {
         timeout: TIMEOUT,
       })
       .toBe(shown)
@@ -1288,7 +1324,7 @@ async function exerciseServer(page, root, features) {
     await alert.getByText(/Failed to fetch/).waitFor({ timeout: TIMEOUT })
     await tab.getByRole("button", { name: "Retry" }).press("Enter")
     await alert.waitFor({ state: "detached", timeout: WAIT })
-    await expect(rowsOf(tab.locator("[data-vue-preview]"))).toHaveCount(10)
+    await expect(rowsOf(tab.locator(PREVIEW))).toHaveCount(10)
     await tab.close()
   }
 }
@@ -1420,19 +1456,29 @@ async function checkBlockPage(browser, url, name) {
   }
 }
 
-/** The switches around the demo of the Vue home page. */
-async function checkShowcase(browser, url, viewport) {
+/**
+ * The switches around the demo of a home page, by mouse or by keyboard. Svelte's
+ * page has the same demo.
+ */
+export async function checkShowcase(
+  browser,
+  url,
+  viewport,
+  { path = "/vue", isReady = isInteractive, byKeyboard = false } = {},
+) {
   const page = await browser.newPage({ viewport })
   const errors = []
   page.on("pageerror", error => errors.push(error.message))
   try {
-    await page.goto(`${url}/vue`, { timeout: TIMEOUT })
+    await page.goto(url + path, { timeout: TIMEOUT })
     const demo = page.locator(".home-showcase")
+    const activate = control =>
+      byKeyboard ? control.press("Enter") : control.click()
     const press = name =>
-      demo.getByRole("button", { name, exact: true }).click()
+      activate(demo.getByRole("button", { name, exact: true }))
     const shows = text =>
       expect(demo.getByText(text)).toBeVisible({ timeout: TIMEOUT })
-    await isInteractive(page)
+    await isReady(page)
     await shows("1-10 of 500 items")
 
     // The filters of one style are on in the next one.
@@ -1449,7 +1495,7 @@ async function checkShowcase(browser, url, viewport) {
       await press(source)
       await press("1M rows")
       await shows("1-10 of 1000000 items")
-      await demo.getByRole("button", { name: /next page/i }).click()
+      await activate(demo.getByRole("button", { name: /next page/i }))
       await shows("11-20 of 1000000 items")
       await press("500 rows")
       await shows("1-10 of 500 items")
@@ -1460,7 +1506,7 @@ async function checkShowcase(browser, url, viewport) {
     await rowsOf(grid).first().waitFor({ timeout: TIMEOUT })
     assert.match(page.url(), /[?]demo=grid/)
     await grid.getByText("data-table-grid").waitFor()
-    await grid.getByRole("button", { name: "Faceted" }).click()
+    await activate(grid.getByRole("button", { name: "Faceted" }))
     await expect(
       grid.locator("button", { hasText: "Home Team" }).first(),
     ).toBeVisible()
@@ -1469,7 +1515,9 @@ async function checkShowcase(browser, url, viewport) {
     await checkPhoneWidth(page)
 
     // Back to a clean table.
-    await demo.getByRole("tab", { name: "Table" }).click()
+    if (byKeyboard)
+      await demo.getByRole("tab", { name: "Grid" }).press("ArrowLeft")
+    else await demo.getByRole("tab", { name: "Table" }).click()
     await shows("1-10 of 500 items")
     assert.deepEqual(errors, [])
     return "table and grid"
@@ -1488,7 +1536,7 @@ async function checkNoVue(browser, url) {
   })
   await page.goto(`${url}/examples/basic-table`, { waitUntil: "networkidle" })
   const vue = (await Promise.all(files)).filter(([, text]) =>
-    text.includes("__vueParentComponent"),
+    text.includes("__vue_app__"),
   )
   await page.close()
   assert.deepEqual(
@@ -1551,7 +1599,20 @@ async function main() {
   if (failed) process.exit(1)
 }
 
-main().catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+// Run only as a script: `test-svelte-previews.mjs` imports these.
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
+  main().catch(error => {
+    console.error(error)
+    process.exit(1)
+  })
+
+export {
+  exerciseFeatures,
+  exerciseFilters,
+  exercisePopups,
+  exerciseServer,
+  rowsOf,
+}

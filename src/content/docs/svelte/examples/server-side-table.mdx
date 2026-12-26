@@ -1,0 +1,383 @@
+---
+title: Server-Side Table for Svelte
+description: "Let your server sort, filter and page a shadcn-svelte data table of any size, with counts, errors and no stale answers. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Your server sorts, filters and pages, and the table shows one page. Use it for large sets of rows behind an API. The table calls one function with plain JSON, so it works with **any database or backend**: SQL, Prisma, Drizzle, Supabase, REST, GraphQL. The Svelte version is **experimental**.
+
+The state lives in the component, so a reload starts again. To keep it in the address, use the [Server-Side URL Table](/svelte/examples/server-side-url-table).
+
+## Live demo (mocked)
+
+The demo has 2,000 products behind a **mock server** that runs in your browser, with a delay. Every filter, sort and page works without a database. All of it is in `mock-server.ts`, which stands in for your backend.
+
+<SveltePreview demo="server-side-table" />
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+The live example also uses these from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add alert badge button card" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Setup
+
+There is no provider to wrap around your app, and no package to add. Copy `use-latest.svelte.ts` from the example's Code tab, or [from below](#fetching-with-uselatest). It is one short file that asks your server and keeps the newest answer.
+
+## The wire contract
+
+This is the core of the example. The table never talks to a database. On every change it sends one object, as plain JSON:
+
+```ts title="products-api.ts"
+import type { ColumnFiltersState, SortingState } from "@tanstack/svelte-table"
+import type { GlobalFilter } from "#lib/components/niko-table/types.js"
+import type { Product } from "./products.js"
+
+export type ProductQuery = {
+  /** The first page is 0. */
+  page: number
+  pageSize: number
+  sorting: SortingState
+  /**
+   * The search text. While the filter menu joins rules with "or" it is
+   * `{ filters, joinOperator, search? }`, with the text in `search`.
+   */
+  search: GlobalFilter
+  /** All of these have to match. */
+  columnFilters: ColumnFiltersState
+}
+
+export type ProductPage = {
+  data: Product[]
+  /** All the rows that match, on every page. */
+  total: number
+  /** What a filter can still offer, counted without that filter itself. */
+  facets: {
+    select: Record<string, { value: string; count: number }[]>
+    range: Record<string, [number, number]>
+  }
+}
+```
+
+To use a real backend, swap `fetchProducts` from `mock-server.ts` for your own:
+
+```ts title="api.ts"
+import type { ProductPage, ProductQuery } from "./products-api.js"
+
+export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
+  const answer = await fetch("/api/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(query),
+    signal,
+  })
+  if (!answer.ok) throw new Error("Failed to fetch products")
+  return (await answer.json()) as ProductPage
+}
+```
+
+JSON has no dates: `releaseDate` arrives as text. Make it a `Date` again if your cells need one.
+
+In SvelteKit, the other end is a `+server.ts`:
+
+```ts title="src/routes/api/products/+server.ts"
+import { error, json } from "@sveltejs/kit"
+import { findProducts } from "#lib/server/products/find-products.js"
+import { readQuery } from "#lib/server/products/read-query.js"
+import type { RequestHandler } from "./$types"
+
+export const POST: RequestHandler = async ({ request, locals }) => {
+  if (!locals.user) error(401)
+  const body: unknown = await request.json().catch(() => undefined)
+  return json(await findProducts(readQuery(body), locals.user.organizationId))
+}
+```
+
+**A route is open to everyone** until you check who asks. `locals.user` comes from your own sign-in, and so does the organization. Never take either from the request.
+
+[The Drizzle guide](/svelte/examples/drizzle-orm) has both functions in full: `readQuery` checks the request, and `findProducts` asks the database for that organization's rows only.
+
+### What arrives in `columnFilters`
+
+Each entry is `{ id, value }`. Look at the value to see which filter sent it:
+
+| Filter                        | Value                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Faceted filter                | A rule: `{ id, operator: "in", value: ["apple", "sony"], joinOperator }`. Without `multiple`: `"eq"` and one value |
+| Slider, or a range of dates   | `[min, max]`, as numbers or timestamps. `null` is an open end                                                      |
+| One date                      | A timestamp                                                                                                        |
+| Text                          | A string                                                                                                           |
+| Filter menu, rules with "and" | A rule: `{ id, operator, value, joinOperator }`                                                                    |
+
+The operators in SQL:
+
+```text
+ilike / not.ilike    name ILIKE '%' || $1 || '%'
+eq / neq             brand = $1 / brand <> $1
+gt / gte / lt / lte  price > $1 ...
+in / not.in          category = ANY($1)
+between, [min, max]  price BETWEEN $1 AND $2
+empty / not.empty    brand IS NULL OR brand = ''
+```
+
+### OR / MIXED logic rides in `search`
+
+TanStack Table joins `columnFilters` with AND only, and holds one filter for each column. So when the filter menu has an OR, or two rules on the same column, its rules go to `globalFilter`. `query.search` is then one of these:
+
+- **Only a search:** the text, such as `"sony"`.
+- **Rules:** `{ filters, joinOperator: "or" | "mixed" }`.
+- **Both:** the same object, with the text in `search`. A row must match the rules and the text.
+
+`getSearchText(query.search)` from `lib/data-table` gives the text in all three cases. Trim it, so a search of only spaces hides nothing.
+
+AND goes before OR, as in SQL: `A AND B OR C` is `(A AND B) OR C`. Skip a rule with no value, and ignore the join of the first rule. See [the code that does this](#the-advanced-filter-menu-controlled).
+
+## Manual modes
+
+Tell the table that the server does the paging, sorting and filtering:
+
+```svelte
+<DataTableRoot
+  bind:pagination
+  bind:sorting
+  bind:columnFilters
+  bind:globalFilter
+  onSortingChange={toFirstPage}
+  onColumnFiltersChange={toFirstPage}
+  onGlobalFilterChange={toFirstPage}
+  data={answer.data?.data ?? []}
+  {columns}
+  {isLoading}
+  config={{
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    pageCount,
+  }}
+>
+  <!-- the toolbar and the table -->
+  <DataTablePagination totalCount={answer.data?.total} />
+</DataTableRoot>
+```
+
+- **`pageCount`** and **`totalCount`** come from the server. The table sees one page only.
+- **`isLoading`** is for the first load, when there is nothing to show yet: `!answer.data && answer.isFetching`.
+- **Go back to the first page** when a filter, the sort or the search changes. The old page may not be there any more:
+
+```ts
+function toFirstPage() {
+  pagination = { ...pagination, pageIndex: 0 }
+}
+```
+
+Do this in the callbacks and not in an `$effect`. An effect runs later, so the server would be asked twice.
+
+## Fetching with useLatest
+
+Someone types "pro", and the answer for "p" comes last. Without care, the table shows the wrong rows. So each new request stops the one before it, and an answer that still comes is dropped. This is the whole file:
+
+```ts title="use-latest.svelte.ts"
+import { untrack } from "svelte"
+
+/** Changes that come faster than this wait for a pause. */
+const PAUSE_MS = 300
+
+/**
+ * Loads again each time `input` changes, and only shows the newest answer: a
+ * new load aborts the one before it, and an answer that still comes is dropped.
+ *
+ * The first change asks at once. More in a row, such as typing, wait for a
+ * pause. `data` stays while the next answer is on its way.
+ */
+export function useLatest<Input, Output>(
+  input: () => Input,
+  load: (input: Input, signal: AbortSignal) => Promise<Output>,
+) {
+  let data = $state.raw<Output>()
+  let error = $state.raw<string>()
+  let isFetching = $state(true)
+  let attempt = $state(0)
+  let changedAt = -PAUSE_MS
+  // As text, so the same question in a new object asks nothing.
+  const question = $derived(JSON.stringify(input()))
+
+  async function ask(signal: AbortSignal) {
+    isFetching = true
+    const isBurst = performance.now() - changedAt < PAUSE_MS
+    changedAt = performance.now()
+    try {
+      if (isBurst) await new Promise(next => setTimeout(next, PAUSE_MS))
+      if (signal.aborted) return
+      const answer = await load(input(), signal)
+      if (signal.aborted) return
+      data = answer
+      error = undefined
+    } catch (reason) {
+      if (signal.aborted) return
+      error = reason instanceof Error ? reason.message : String(reason)
+    }
+    isFetching = false
+  }
+
+  // An effect runs in the browser only: a server would not wait for the answer.
+  $effect(() => {
+    void question
+    void attempt
+    const controller = new AbortController()
+    untrack(() => void ask(controller.signal))
+    return () => controller.abort()
+  })
+
+  return {
+    get data() {
+      return data
+    },
+    get error() {
+      return error
+    },
+    get isFetching() {
+      return isFetching
+    },
+    retry: () => void attempt++,
+  }
+}
+```
+
+```ts
+const query: ProductQuery = $derived({
+  page: pagination.pageIndex,
+  pageSize: pagination.pageSize,
+  sorting,
+  search: globalFilter,
+  columnFilters,
+})
+const answer = useLatest(() => query, fetchProducts)
+```
+
+- **`query` is a `$derived`,** so a change asks again.
+- **Do not destructure `answer`.** `const { data } = answer` reads it once, and never again.
+- **While someone types,** the first letter asks at once. The letters after it are one request, when they pause.
+- **For a cache,** or a refresh in the background, use [TanStack Query for Svelte](https://tanstack.com/query/latest/docs/framework/svelte/overview) in place of `useLatest`. Pass its `signal` to `fetchProducts`.
+
+`useLatest` asks in the browser, so the first HTML has a skeleton and no rows. To send the rows with the page, use a [SvelteKit `load`](/svelte/examples/server-side-url-table#with-sveltekit).
+
+## Cross-filter facets
+
+The table has 10 rows, so it cannot know how many products each brand has. The server says so in `facets`: which values are left for each column under every **other** filter that is on. Picking a brand narrows the category counts, as in a web shop.
+
+**Count a column without its own filter.** Otherwise, after picking Apple, every other brand would say 0.
+
+```sql
+-- for each column, with that column's own filter left out:
+SELECT category, COUNT(*) FROM products WHERE <other filters> GROUP BY category
+```
+
+Put each answer's counts in the columns:
+
+```ts
+const columns = $derived(serverColumns(answer.data?.facets))
+```
+
+`serverColumns` is in the example. It sets a column's `meta.options`, each with its `count`, and `autoOptions: false`, so the table never takes choices from its rows. Every filter reads them from there. The price slider takes the ends of its range:
+
+```svelte
+<DataTableColumnSliderFilterMenu range={answer.data?.facets.range.price} />
+```
+
+## The advanced filter menu, controlled
+
+`DataTableFilterMenu` needs nothing more. It reads and writes the two states you bound on the root: rules with AND go to `columnFilters`, and rules with OR to `globalFilter`. So they are in the query with the rest, and the search text stays.
+
+```svelte
+<DataTableFilterMenu />
+```
+
+On the server, read the rules in `query.search` like SQL. Skip rules with no value, split the rest at each OR, and keep a row when every rule in one group matches. When the top `joinOperator` is `"or"`, every rule is its own group:
+
+```ts title="or-groups.ts"
+import { getValidFilters } from "#lib/components/niko-table/lib/data-table.js"
+import type { ExtendedColumnFilter } from "#lib/components/niko-table/types.js"
+import type { Product } from "./products.js"
+import type { ProductQuery } from "./products-api.js"
+
+type Rule = ExtendedColumnFilter<Product>
+
+/** A row matches when it matches every rule of one group, or there are none. */
+export function orGroups(search: ProductQuery["search"]): Rule[][] {
+  if (typeof search === "string" || !Array.isArray(search.filters)) return []
+  const groups: Rule[][] = []
+  for (const rule of getValidFilters(search.filters as Rule[])) {
+    const startsGroup =
+      !groups.length ||
+      search.joinOperator === "or" ||
+      rule.joinOperator === "or"
+    if (startsGroup) groups.push([rule])
+    else groups.at(-1)?.push(rule)
+  }
+  return groups
+}
+```
+
+This is what `mock-server.ts` does. For the same in SQL, with the checks a real server needs, see [the Drizzle guide](/svelte/examples/drizzle-orm).
+
+## Error handling
+
+`useLatest` gives `error` and `retry`. Show both, and keep the rows that were there:
+
+```svelte
+{#if answer.error}
+  <Alert variant="destructive">
+    <AlertTitle>Error loading data</AlertTitle>
+    <AlertDescription>{answer.error}</AlertDescription>
+    <AlertAction>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={answer.isFetching}
+        onclick={answer.retry}
+      >
+        Retry
+      </Button>
+    </AlertAction>
+  </Alert>
+{/if}
+```
+
+Every 20th page of the demo fails once, so you can see this. What shows at other times:
+
+- **First load:** `isLoading` on the root shows `DataTableSkeleton`.
+- **Next loads:** the old rows stay. `isSearching` on the search box shows that something is on its way. `isFetching` on `DataTablePagination` makes the page buttons wait meanwhile. They keep the keyboard focus.
+- **No rows:** `DataTableEmptyMessage`, or `DataTableEmptyFilteredMessage` when a filter or search is on. Hide both after an error: nobody knows if there are none.
+
+## When to Use
+
+**✅ Use Server-Side Table when:**
+
+- You work with thousands of rows or more
+- The rows are behind an API or a database
+- You do not need the state in the address
+
+**❌ Consider other options when:**
+
+- You have under about 1,000 rows: let the table do it, as in the [Advanced Table](/svelte/examples/advanced-table), which needs less code
+- People share or bookmark a view: use [Server-Side URL Table](/svelte/examples/server-side-url-table)
+
+## Next Steps
+
+- [Drizzle ORM](/svelte/examples/drizzle-orm): the server's side, with Drizzle and Postgres
+- [Drizzle ORM with the URL](/svelte/examples/drizzle-orm-url): the same, with the state in the address
+- [Server-Side URL Table](/svelte/examples/server-side-url-table): this table, with its state in the address
+- [Server-Side Grid](/svelte/examples/server-side-grid): edit cells against a server
+- [Advanced Table](/svelte/examples/advanced-table): more on the filter menu
+- [Every `config` option](/svelte/niko-table/overview/config#table-config)

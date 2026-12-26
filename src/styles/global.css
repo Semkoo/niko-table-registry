@@ -15,6 +15,10 @@
 /* @custom-variant dark (&:where(.dark *)); */
 @custom-variant dark (&:where([data-theme="dark"] *));
 
+/* shadcn's own, and the items of Bits UI's Command, which leaves it empty: the lists
+   of the Svelte previews are in popovers, outside of the preview. */
+@custom-variant data-selected (&:where([data-selected="true"], [data-command-item][data-selected]));
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -489,4 +493,11 @@ html[data-base="ui-sdk"] [data-bases]:not([data-bases~="ui-sdk"]) {
 .pagination-links a {
   min-width: 0;
   white-space: normal;
+}
+
+/* The header's links stay on one line beside the framework switch. */
+@media (min-width: 72rem) and (max-width: 85rem) {
+  header site-search button[data-open-modal] {
+    width: 13rem;
+  }
 }

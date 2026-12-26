@@ -1,0 +1,215 @@
+---
+title: Row Menu Table for Svelte
+description: "One row menu for a shadcn-svelte data table, for both the button in the row and right-click. Write the actions once. Live Svelte 5 example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+Gives every row a right-click context menu that matches its "…" actions. You write the actions **once** and they show in both places. Right-click a row or open the ⋯ menu: both run the same actions. The Svelte version is **experimental**.
+
+## Overview
+
+<SveltePreview demo="row-context-menu" />
+
+## Introduction
+
+This is the composable way to do row actions. Write each action as a small component. Put them together once, in a snippet. Then render that snippet in the "…" cell and in the body's context-menu slot. No copied item lists.
+
+Three pieces make it work:
+
+- **`DataTableRowContextMenuSlot`**: nest it inside a `DataTableBody` or `DataTableVirtualizedBody`.
+  - It adds a right-click menu to every row, and tells the actions which row it is for.
+  - There is one menu for the whole table, so it costs nothing per row.
+  - On a phone, hold a finger on the row.
+- **`DataTableRowMenuScope`**: gives the nested pieces the current `row` and the `surface` (`"dropdown"` or `"context"`).
+  - The right-click menu sets this up for you.
+  - For the "…" menu, you wrap it around the items in your `DropdownMenuContent`.
+- **`RowMenuItem`, `RowMenuSeparator`, `RowMenuSub` and the rest**: each draws the dropdown piece or the context-menu piece, depending on the menu it is in. Use them like `DropdownMenuItem`s.
+  - `RowMenuLabel` is a heading. Put it inside a `RowMenuGroup`.
+
+Read the row inside an action with **`useDataTableRow<T>()`**. The same component then works for every row.
+
+## Anatomy
+
+**1. Write one component per action.** It reads its row by itself:
+
+```svelte title="view-profile-item.svelte"
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
+  import type { Player } from "./players.js"
+
+  let { onSelect }: { onSelect?: (player: Player) => void } = $props()
+
+  const player = useDataTableRow<Player>()
+</script>
+
+<RowMenuItem onSelect={() => onSelect?.(player.current)}>
+  View profile
+</RowMenuItem>
+```
+
+```svelte title="remove-player-item.svelte"
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
+  import type { Player } from "./players.js"
+
+  let { onSelect }: { onSelect?: (player: Player) => void } = $props()
+
+  const player = useDataTableRow<Player>()
+</script>
+
+<RowMenuItem variant="destructive" onSelect={() => onSelect?.(player.current)}>
+  Remove player
+</RowMenuItem>
+```
+
+Read `player.current` where you use it: it follows new data. The type is in a file of its own:
+
+```ts title="players.ts"
+export type Player = {
+  id: string
+  name: string
+  team: string
+  status: "Active" | "Injured"
+}
+```
+
+**2. Put them together once,** in the `rowMenu` snippet before the table. **3. Render it twice:** behind the "…" button in `actionsCell`, and on right-click in `DataTableRowContextMenuSlot`.
+
+```svelte title="players-table.svelte"
+<script lang="ts">
+  import Ellipsis from "@lucide/svelte/icons/ellipsis"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import DataTableRowMenuScope from "#lib/components/niko-table/components/data-table-row-menu-scope.svelte"
+  import RowMenuSeparator from "#lib/components/niko-table/components/row-menu-separator.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
+  import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+  } from "#lib/components/ui/dropdown-menu/index.js"
+  import type { Player } from "./players.js"
+  import RemovePlayerItem from "./remove-player-item.svelte"
+  import ViewProfileItem from "./view-profile-item.svelte"
+
+  let {
+    players,
+    canRemove,
+    onView,
+    onRemove,
+  }: {
+    players: Player[]
+    canRemove: boolean
+    onView: (player: Player) => void
+    onRemove: (player: Player) => void
+  } = $props()
+
+  const columns: DataTableColumns<Player> = [
+    { accessorKey: "name" },
+    { accessorKey: "team" },
+    { accessorKey: "status" },
+    { id: "actions", size: 56, enableSorting: false, enableHiding: false },
+  ]
+</script>
+
+<!-- The actions, put together once. Each menu shows the same ones. -->
+{#snippet rowMenu()}
+  <ViewProfileItem onSelect={onView} />
+  {#if canRemove}
+    <RowMenuSeparator />
+    <RemovePlayerItem onSelect={onRemove} />
+  {/if}
+{/snippet}
+
+<DataTableRoot data={players} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+  {/snippet}
+  {#snippet actionsHeader()}<span class="sr-only">Actions</span>{/snippet}
+  {#snippet actionsCell({ row })}
+    <DropdownMenu>
+      <DropdownMenuTrigger>
+        {#snippet child({ props })}
+          <Button
+            {...props}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Open actions for ${row.original.name}`}
+          >
+            <Ellipsis />
+          </Button>
+        {/snippet}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DataTableRowMenuScope row={row.original} surface="dropdown">
+          {@render rowMenu()}
+        </DataTableRowMenuScope>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableRowContextMenuSlot>
+        {@render rowMenu()}
+      </DataTableRowContextMenuSlot>
+    </DataTableBody>
+  </DataTable>
+</DataTableRoot>
+```
+
+- **Leave out an action** that the person may not take, with `{#if}`. It is then gone from every menu.
+- **Keep the "…" button.** A right-click menu alone cannot be reached with a keyboard on every system, and people do not see that it is there.
+
+## Per-row opt-out
+
+To hide the right-click menu for some rows (locked, read-only, and so on), pass an `enabledFor` function to the slot. Return `false` and that row gets the browser's own menu:
+
+```svelte
+<DataTableRowContextMenuSlot
+  enabledFor={(player: Player) => player.status === "Active"}
+>
+  {@render rowMenu()}
+</DataTableRowContextMenuSlot>
+```
+
+Write the type: the slot does not know your rows. It is about right-click only, so leave the "…" button out of the same rows with an `{#if}` in `actionsCell`.
+
+To turn the menu off for the whole table (for example, no manage permission), don't render the slot.
+
+## Installation
+
+The row menu ships with the Niko Table core:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json button" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## On a card
+
+The same menu works outside a table. Give it the row, and nest shadcn-svelte's own trigger and content:
+
+```svelte
+<DataTableRowContextMenu row={player}>
+  <ContextMenuTrigger><PlayerCard {player} /></ContextMenuTrigger>
+  <ContextMenuContent>{@render rowMenu()}</ContextMenuContent>
+</DataTableRowContextMenu>
+```
+
+## Next Steps
+
+- [Every row menu piece](/svelte/niko-table/overview/components#row-menus)
+- [Inline Edit Table](/svelte/examples/inline-edit-table): edit a row in place
+- [Row Expansion Table](/svelte/examples/row-expansion-table): rows that open to show more

@@ -1,0 +1,162 @@
+---
+title: Validation Grid for Svelte
+description: "Check the cells of an editable shadcn-svelte grid with Zod, also when people paste: wrong cells turn red and say why. Live Svelte example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+Check cells as people type and paste. Wrong ones turn red, say why in a tooltip, and keep what was typed. Use Zod or anything else: the grid only wants to know if a cell is right. The Svelte version is **experimental**.
+
+<SveltePreview demo="grid-validation" />
+
+<CollapsiblePreview>
+  <SveltePreview demo="grid-validation-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-column-resize.json https://niko-table.com/r-svelte/data-table-grid.json badge card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+The example checks with [Zod](https://zod.dev). The grid does not need it: any code that returns a cell will do.
+
+<CliCommandCode action="install" command="zod" />
+
+## CellState
+
+What your `resolveCell` returns for a text:
+
+```ts
+interface CellState<T> {
+  raw: string // the text, as typed or pasted
+  value: T | null // what you save, or null when it is wrong
+  status: "valid" | "invalid" | "empty"
+  error?: string // the reason, in a tooltip when invalid
+}
+```
+
+Use `"empty"` for a needed cell that nobody filled in yet. It stays neutral until you save.
+
+## Per-field (Zod)
+
+`resolveCell` gets the text of one cell and says if it is right:
+
+```ts title="resolve-cell.ts"
+import { z } from "zod"
+import type { CellState } from "#lib/components/niko-table/grid/types/grid-cell.js"
+
+const time = /^([01]\d|2[0-3]):[0-5]\d$/
+const schemas: Record<string, z.ZodType<string>> = {
+  // Checks the format, and that the day exists.
+  date: z.iso.date("Use a real date, as YYYY-MM-DD"),
+  start: z.string().regex(time, "Use 24-hour time, e.g. 09:30"),
+  end: z.string().regex(time, "Use 24-hour time, e.g. 17:00"),
+  email: z.email("This is no email address"),
+}
+const REQUIRED = ["date", "start", "end"]
+
+export function resolveCell(columnId: string, raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) {
+    const status = REQUIRED.includes(columnId) ? "empty" : "valid"
+    return { raw, value: null, status }
+  }
+  const { success, error } = (schemas[columnId] ?? z.string()).safeParse(text)
+  return success
+    ? { raw, value: text, status: "valid" }
+    : { raw, value: null, status: "invalid", error: error.issues[0]?.message }
+}
+```
+
+Give it to the cells and to `DataGridClipboard`. Pasted text is then checked too.
+
+## Cross-field
+
+`resolveCell` sees one cell. An end time must also be after the start time of its row, so write a function that checks a row:
+
+```ts title="check-end.ts"
+import type {
+  CellState,
+  GridRow,
+} from "#lib/components/niko-table/grid/types/grid-cell.js"
+import { resolveCell } from "./resolve-cell.js"
+
+const cellOf = (row: GridRow, id: string) =>
+  row[id] as CellState<string> | undefined
+
+/** The end time against the start time of its row. */
+export function checkEnd(row: GridRow): GridRow {
+  const now = cellOf(row, "end")
+  if (!now) return row
+  // From the text, not from the status it has: that may be this rule's own.
+  let end = resolveCell("end", now.raw)
+  const start = cellOf(row, "start")
+  if (
+    end.status === "valid" &&
+    start?.status === "valid" &&
+    (end.value ?? "") <= (start.value ?? "")
+  ) {
+    const error = "End time must be after the start time"
+    end = { ...end, status: "invalid", error }
+  }
+  // The same row when nothing changed, or the effect below never stops.
+  if (end.status === now.status && end.error === now.error) return row
+  return { ...row, end }
+}
+```
+
+Look at the rows after each change, in an effect:
+
+```ts
+$effect(() => {
+  void grid.lastCommit
+  grid.updateRows(rows => rows.map(checkEnd), { history: false })
+})
+```
+
+- **Return the same row** when nothing about it changed. Otherwise the effect never stops.
+- **Start from the text of the cell,** not from the status it has. That can be this check's own, and the error would come and go.
+- **`history: false`** keeps the check out of undo.
+- **If you hold the rows yourself,** keep or refuse the change at once in `onRowsChange`. A page that drops it later, each time, is asked again without end.
+- **Check your first rows too,** before you give them to the grid. Effects do not run on the server: `initialRows: rows.map(checkEnd)`.
+
+## Required fields
+
+Add `required` for screen readers, and a star for everyone:
+
+```svelte
+{#snippet dateHeader()}
+  Date <span aria-hidden="true" class="text-destructive">*</span>
+{/snippet}
+{#snippet dateCell({ row })}
+  <DataGridCell row={row.original} columnId="date" required>
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
+```
+
+`required` does not check anything by itself. A blank cell stays `"empty"` and not red while people type. Look for blanks when you save.
+
+## Count what needs fixing
+
+```ts
+const invalidCount = $derived(
+  grid.rows.filter(row =>
+    Object.values(row).some(
+      cell => typeof cell === "object" && cell.status === "invalid",
+    ),
+  ).length,
+)
+```
+
+Use it to keep the Save button off until all rows are right. Check again on your server.
+
+## Next
+
+- [Cell Types](/svelte/examples/cell-types-grid): other kinds of cell
+- [Persistence](/svelte/examples/persistence-grid): save the rows
+- [Server-Side Grid](/svelte/examples/server-side-grid): load and save with a server
+- [API Reference](/svelte/data-grid/api)

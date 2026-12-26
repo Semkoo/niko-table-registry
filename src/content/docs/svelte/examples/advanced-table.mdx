@@ -1,0 +1,396 @@
+---
+title: Advanced Filter Table for Svelte
+description: "Let people write their own filter rules and sorts for a shadcn-svelte data table, joined by and and or, from two toolbar menus. Live Svelte example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
+
+This example puts `DataTableFilterMenu` and `DataTableSortMenu` in the toolbar. Use it when people need to stack several filter rules (text, numbers, dates, lists) and join them with AND or OR. The Svelte version is **experimental**.
+
+The state stays in the table. Use the [Advanced URL Table](/svelte/examples/advanced-url-table) if the address should hold it too.
+
+<SveltePreview demo="advanced" />
+
+## Introduction
+
+People can:
+
+- Add several filter rules with `DataTableFilterMenu`.
+- Join the rules with [AND or OR](#how-and-or-and-search-work-together).
+- Search at the same time.
+- Sort by several columns with `DataTableSortMenu`.
+
+## How AND, OR and search work together
+
+| The user asks for                                                       | The table shows                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------ |
+| Brand is Apple **AND** price is over 1000                               | Rows that match both.                                  |
+| Brand is Apple **OR** category is Sports                                | Rows that match at least one.                          |
+| Category is Electronics **AND** price is over 1000 **OR** brand is Nike | Expensive electronics, plus everything from Nike.      |
+| Brand is Nike **OR** brand is Adidas                                    | Both brands.                                           |
+| Brand is Nike **AND** brand is Adidas                                   | Nothing. One product cannot be both brands, so use OR. |
+| Any rules, plus "pro" in the search box                                 | Rows that match the rules and contain "pro".           |
+
+AND goes before OR, as in SQL. `A AND B OR C` means `(A AND B) OR C`.
+
+### Why the OR rules are in `globalFilter`
+
+You only need this if you hold the filter state yourself or filter on a server.
+
+- **TanStack's `columnFilters` can only do AND.** It keeps one value per column, and a row must match all of them.
+- **So it cannot hold an OR**, or two rules on one column.
+- **`globalFilter` can.** It looks at the whole row, so Niko Table puts those rules there.
+- **The search text is in `globalFilter` too.** TanStack has only one, so it holds both: `{ filters, joinOperator, search }`.
+
+Use [`getSearchText` and `withSearchText`](/svelte/niko-table/overview/lib#getsearchtext-and-withsearchtext) to change one and keep the other. On a server, see [how to read the rules](/svelte/examples/server-side-table#or--mixed-logic-rides-in-search).
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json" />
+
+The live example also uses these from shadcn-svelte:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add badge button card collapsible" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/svelte/getting-started/installation).
+
+## Prerequisites
+
+You build a product table with filter rules. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  inStock: boolean
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+// The brands need no list: the table takes them from the rows.
+```
+
+## Basic Table with Advanced Filters
+
+Start with a table that has filter rules.
+
+### Column Definitions
+
+Tell the table what each column holds. `meta.variant` decides which comparisons a rule offers, and how its value is entered:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  inStock: boolean
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: categoryOptions,
+      mergeStrategy: "augment", // your labels, with counts from the rows
+    },
+  },
+  // No options: they come from the rows.
+  { accessorKey: "brand", meta: { label: "Brand", variant: "select" } },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+  { accessorKey: "inStock", meta: { label: "In Stock", variant: "boolean" } },
+  {
+    accessorKey: "releaseDate",
+    meta: { label: "Release Date", variant: "date" },
+  },
+]
+```
+
+### `<DataTable />` component
+
+Add the filter menu and the sort menu:
+
+```svelte title="advanced-table.svelte"
+<script lang="ts">
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/data-table-filter-menu.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+</script>
+
+<DataTableRoot {data} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet inStockCell({ row })}
+    {row.original.inStock ? "Yes" : "No"}
+  {/snippet}
+  {#snippet releaseDateCell({ row })}
+    {row.original.releaseDate.toLocaleDateString("en-US")}
+  {/snippet}
+
+  <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+    <DataTableToolbarSection class="px-0">
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTableToolbarSection class="px-0">
+      <DataTableSortMenu class="ml-auto" />
+      <DataTableFilterMenu />
+    </DataTableToolbarSection>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableEmptyBody>
+        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyFilteredMessage>
+          No matches
+        </DataTableEmptyFilteredMessage>
+      </DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+## Filter Components
+
+### DataTableFilterMenu
+
+This menu lets people build a filter from several rules. Press <kbd>F</kbd> to open it. Drag a rule by its handle, or press <kbd>Space</kbd> on the handle and use the arrow keys.
+
+**Props:**
+
+| Name                  | Type                                   | Default         | Description                                                    |
+| --------------------- | -------------------------------------- | --------------- | -------------------------------------------------------------- |
+| `bind:filters`        | `ExtendedColumnFilter<TData>[]`        | The table's own | The rules, to save or set yourself                             |
+| `autoOptions`         | `boolean`                              | `true`          | `false` offers only `meta.options`, never values from the rows |
+| `showCounts`          | `boolean`                              | `true`          | Counts beside values from the rows                             |
+| `dynamicCounts`       | `boolean`                              | `true`          | Counts follow the other filters                                |
+| `limitToFilteredRows` | `boolean`                              | `true`          | Only offer values that are left after the other filters        |
+| `includeColumns`      | `string[]`                             | Every column    | The only columns to take values from the rows for              |
+| `excludeColumns`      | `string[]`                             | -               | Columns not to take values from the rows for                   |
+| `limitPerColumn`      | `number`                               | -               | At most this many values to pick from                          |
+| `mergeStrategy`       | `"preserve" \| "augment" \| "replace"` | `"preserve"`    | What to do with a column's `meta.options`                      |
+| `class`               | `ClassValue`                           | -               | Your own classes for the button                                |
+
+A column's own `meta` wins over these.
+
+**Merge Strategy:**
+
+- **`preserve`**: show your options as they are, without counts (default)
+- **`augment`**: add counts to your options
+- **`replace`**: take the values from the rows, not your options
+
+```svelte
+<DataTableFilterMenu mergeStrategy="augment" limitPerColumn={50} />
+```
+
+### DataTableSortMenu
+
+This menu lets people sort by several columns, and drag to set which one comes first. Press <kbd>S</kbd> to open it.
+
+**Props:**
+
+| Name              | Type                              | Description                     |
+| ----------------- | --------------------------------- | ------------------------------- |
+| `class`           | `ClassValue`                      | Your own classes for the button |
+| `onSortingChange` | `(sorting: ColumnSort[]) => void` | A change made in this menu      |
+
+```svelte
+<DataTableSortMenu class="ml-auto" />
+```
+
+## Column Meta for Filters
+
+Set the filter fields in your column definitions:
+
+```ts
+{
+  accessorKey: "category",
+  meta: {
+    label: "Category",
+    variant: "select",
+    options: [
+      { label: "Electronics", value: "electronics" },
+      { label: "Clothing", value: "clothing" },
+    ],
+  },
+}
+```
+
+**Variants:**
+
+- **`"text"`**: a text field
+- **`"select"`**: a list, from `options` or else from the rows
+- **`"multiSelect"`**: a list with several picks
+- **`"number"`** and **`"range"`**: a number field, or two for "is between". `unit` shows in the slider filter
+- **`"boolean"`**: True or False
+- **`"date"`** and **`"dateRange"`**: a calendar
+
+To keep a column out of the menu, set `enableColumnFilter: false` on it.
+
+**Set for you by `meta.variant`:**
+
+- **`"number"`** or **`"range"`** gets the `numberRange` filter function (numbers, such as a price)
+- **`"date"`** or **`"dateRange"`** gets `dateRange` (dates)
+
+A `filterFn` of your own wins over these.
+
+## Controlled State
+
+Hold the table's state yourself. Rules joined with OR are in `globalFilter` and the others in `columnFilters`, so bind both:
+
+```svelte title="controlled-advanced-table.svelte"
+<script lang="ts">
+  import type {
+    ColumnFiltersState,
+    PaginationState,
+    SortingState,
+  } from "@tanstack/svelte-table"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/data-table-filter-menu.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { GlobalFilter } from "#lib/components/niko-table/types.js"
+  import { columns, type Product } from "./columns.js"
+
+  let { data }: { data: Product[] } = $props()
+
+  let globalFilter = $state.raw<GlobalFilter>("")
+  let sorting = $state.raw<SortingState>([])
+  let columnFilters = $state.raw<ColumnFiltersState>([])
+  let pagination = $state.raw<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<DataTableRoot
+  bind:globalFilter
+  bind:sorting
+  bind:columnFilters
+  bind:pagination
+  {data}
+  {columns}
+>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet releaseDateCell({ row })}
+    {row.original.releaseDate.toLocaleDateString("en-US")}
+  {/snippet}
+
+  <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+    <DataTableToolbarSection class="px-0">
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <DataTableToolbarSection class="px-0">
+      <DataTableSortMenu class="ml-auto" />
+      <DataTableFilterMenu />
+    </DataTableToolbarSection>
+  </DataTableToolbarSection>
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+**Only the rules?** Bind them on the menu, to save them or to start with some:
+
+```svelte
+<script lang="ts">
+  import type { ExtendedColumnFilter } from "#lib/components/niko-table/types.js"
+
+  let filters = $state<ExtendedColumnFilter<Product>[]>([])
+</script>
+
+<DataTableFilterMenu bind:filters />
+```
+
+A rule without a value is in that list too, but does not filter yet.
+
+## When to Use
+
+**✅ Use Advanced Table when:**
+
+- Users need filters made of rules
+- Several conditions must be combined
+- Users sort by several columns, and set which comes first
+- You hold the filter state outside the table
+
+**❌ Consider other options when:**
+
+- Simple filters are enough: use [Faceted Filter Table](/svelte/examples/faceted-filter-table)
+- You want the rules always in view: use [Inline Filter Table](/svelte/examples/advanced-inline-table)
+- The address should keep the filters: use [Advanced URL Table](/svelte/examples/advanced-url-table)
+
+## Next Steps
+
+- [Inline Filter Table](/svelte/examples/advanced-inline-table): the same rules, as chips in the toolbar
+- [Advanced URL Table](/svelte/examples/advanced-url-table): keep the filters in the address
+- [Filter rules](/svelte/niko-table/overview/filters#filter-rules) and [the sort menu](/svelte/niko-table/overview/components#datatablesortmenu): every prop and key
