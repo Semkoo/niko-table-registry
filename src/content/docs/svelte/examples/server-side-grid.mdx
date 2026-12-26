@@ -6,7 +6,11 @@ description: "An editable shadcn-svelte grid on server data: rows load as you sc
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Rows come from your server as people scroll, and only their changes go back. The Svelte version is **experimental**.
+Rows come from your server as people scroll, and only their changes go back: the rows to create, update and delete. The server checks each row. One it refuses stays unsaved and marked, so people can fix it and try again. Any server will do, because the grid only calls two functions that you write. The Svelte version is **experimental**.
+
+## Live demo (mocked)
+
+The demo has a mock server with 400 employees in the browser. It keeps what you save until you reload the page. Scroll, edit and save: all of it works. The part of the code under `Mock server` stands in for your server.
 
 <SveltePreview demo="grid-server-side-state" />
 
@@ -16,32 +20,71 @@ Rows come from your server as people scroll, and only their changes go back. The
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-The demo has a mock server with 400 employees in the browser. It keeps what you save until you reload the page.
+## The wire contract
 
-## Write two functions
-
-The grid needs nothing else from your server. They take and give plain JSON, so any database or API will do:
+Write two functions. The grid needs nothing else from your server. They take and give plain JSON, so any database or API will do, with SQL, Drizzle, Prisma, Supabase, REST or GraphQL:
 
 ```ts
 type Employee = { id: string; name: string; email: string; role: string }
 
+/** `LIMIT` and `OFFSET`, and a `COUNT(*)` for the total. */
 declare function fetchEmployees(
   offset: number,
   limit: number,
 ): Promise<{ data: Employee[]; total: number }>
 
-declare function saveEmployees(changes: {
-  created: Employee[]
-  updated: Employee[]
-  deleted: string[]
-}): Promise<{ succeededIds: string[]; failedIds: string[] }>
+type EmployeeChanges = {
+  created: Employee[] // INSERT
+  updated: Employee[] // UPDATE … WHERE id
+  deleted: string[] // DELETE … WHERE id
+}
+type SaveResult = {
+  succeededIds: string[]
+  failedIds: string[] // the rows the server refused: they stay unsaved
+  failReason?: string
+}
+declare function saveEmployees(changes: EmployeeChanges): Promise<SaveResult>
 ```
 
 - **Sort by a column that never changes,** such as `id`. Otherwise a page can repeat or skip rows.
 - **Check every row on the server.** What the grid checks is a help for people, not a guard.
 - **Check on the server that this person may change these rows.**
 
-## Load more near the end
+## Streaming rows on scroll
+
+The code below is from the demo. Its Code tab has the whole component. This is what it starts with: the grid, its changes, and the rows as the server has them.
+
+```ts
+const PAGE_SIZE = 50
+/** The rows as the server has them. */
+let saved = $state.raw<GridRow[]>([])
+let total = $state(0)
+
+const grid = useDataGrid<GridRow>({
+  columnIds: ["name", "email", "role"],
+  createEmptyRow: id => ({ id }),
+  initialRows: [],
+  maxRows: 1000,
+})
+const changes = useGridChanges(grid)
+
+const toGridRow = ({ id, name, email, role }: Employee): GridRow => ({
+  id,
+  name: resolveCell("name", name),
+  email: resolveCell("email", email),
+  role: resolveCell("role", role),
+})
+const textOf = (row: GridRow, id: string) =>
+  (row[id] as CellState<string> | undefined)?.raw.trim() ?? ""
+const toEmployee = (row: GridRow): Employee => ({
+  id: row.id,
+  name: textOf(row, "name"),
+  email: textOf(row, "email"),
+  role: textOf(row, "role"),
+})
+```
+
+`resolveCell` is the function [your cells use](/svelte/examples/validation-grid#per-field-zod). Ask for the next page near the end:
 
 ```svelte
 <DataTableVirtualizedBody
@@ -51,9 +94,48 @@ declare function saveEmployees(changes: {
 />
 ```
 
-`onNearEnd` comes again after new rows, while people are still near the end. Skip it when a page is already loading, or when there are no more.
+`onNearEnd` comes again after new rows, while people are still near the end. Skip it when a page is already loading, or when there are no more. It also comes when the first page is too short to scroll.
 
-## Keep edits when rows arrive
+```ts
+let isFirstLoad = $state(true)
+let isFetching = $state(false)
+let isSaving = $state(false)
+let isPageWanted = false
+/**
+ * Rows made here are at the end of the server's list once saved: they do not
+ * count for where the next page starts.
+ */
+const fetchedIds = new Set<string>()
+
+async function loadMore() {
+  const hasMore = isFirstLoad || saved.length < total
+  // Not while saving: a delete moves the server's rows, and a page would skip
+  // one. It loads right after.
+  if (isSaving) isPageWanted = true
+  if (isSaving || isFetching || !hasMore) return
+  isFetching = true
+  try {
+    const offset = saved.filter(({ id }) => fetchedIds.has(id)).length
+    const page = await fetchEmployees(offset, PAGE_SIZE)
+    const known = new Set(saved.map(({ id }) => id))
+    for (const { id } of page.data) fetchedIds.add(id)
+    total = page.total
+    showSaved([
+      ...saved,
+      ...page.data.filter(({ id }) => !known.has(id)).map(toGridRow),
+    ])
+    isFirstLoad = false
+  } finally {
+    isFetching = false
+  }
+}
+onMount(() => void loadMore())
+```
+
+- **The page starts at the number of fetched rows,** not of all rows. Rows made in the grid are at the end of the server's list once saved.
+- **Call it once yourself,** in `onMount`, for the first page.
+
+## Merging chunks without losing edits
 
 People edit while the next page loads. So do not just replace the rows:
 
@@ -61,14 +143,114 @@ People edit while the next page loads. So do not just replace the rows:
 2. Call `changes.reset(rows)` with what the server has now.
 3. Call `grid.updateRows()` and keep the edited version of the unsaved rows. Also keep new rows that are still empty: they are not in `dirtyRowIds`. Use `{ history: false }`: loading is no undo step.
 
-The demo's `showSaved()` does this. Copy it as it is.
+`showSaved()` does this. Copy it as it is:
+
+```ts
+/** Show the server's rows, but keep what is not saved yet. */
+function showSaved(rows: GridRow[], keepEdits = true) {
+  const unsaved = keepEdits ? changes.dirtyRowIds : new Set<string>()
+  const before = new Set(saved.map(({ id }) => id))
+  // A row nobody typed in yet is nothing to save, but it stays.
+  const isLocal = ({ id }: GridRow) =>
+    unsaved.has(id) || (keepEdits && !before.has(id))
+  saved = rows
+  changes.reset(rows)
+  grid.updateRows(
+    shown => {
+      const local = new Map(shown.filter(isLocal).map(row => [row.id, row]))
+      const isRemoved = (id: string) => unsaved.has(id) && !local.has(id)
+      const known = new Set(rows.map(({ id }) => id))
+      return [
+        ...rows
+          .filter(({ id }) => !isRemoved(id))
+          .map(row => local.get(row.id) ?? row),
+        ...[...local.values()].filter(({ id }) => !known.has(id)),
+      ]
+    },
+    // Loading is no undo step.
+    { history: false },
+  )
+}
+```
+
+## Saving with reconcile
+
+```ts
+let result = $state<{ saved: number; failed: number; reason?: string }>()
+
+async function save() {
+  const sent = changes.getChangeSet()
+  const sentIds = [...changes.dirtyRowIds]
+  isSaving = true
+  const { succeededIds, failedIds, failReason } = await saveEmployees({
+    created: sent.created.map(toEmployee),
+    updated: sent.updated.map(toEmployee),
+    deleted: sent.deleted,
+  }).catch(() => ({
+    succeededIds: [],
+    failedIds: sentIds,
+    failReason: "The server did not answer. Your changes are still here.",
+  }))
+  // `sent`: what someone typed while the save ran stays unsaved.
+  changes.reconcile({ succeededIds, failedIds, sent })
+  isSaving = false
+  result = {
+    saved: succeededIds.length,
+    failed: failedIds.length,
+    reason: failReason,
+  }
+
+  const done = new Set<string>(succeededIds)
+  const deleted = new Set(sent.deleted.filter(id => done.has(id)))
+  const updated = new Map(
+    sent.updated.filter(({ id }) => done.has(id)).map(row => [row.id, row]),
+  )
+  const created = sent.created.filter(({ id }) => done.has(id))
+  saved = [
+    ...saved
+      .filter(({ id }) => !deleted.has(id))
+      .map(row => updated.get(row.id) ?? row),
+    ...created,
+  ]
+  total += created.length - deleted.size
+
+  if (isPageWanted) {
+    isPageWanted = false
+    void loadMore()
+  }
+}
+```
+
+```svelte
+<Button
+  disabled={!changes.isDirty || !!invalidCount || isSaving || isFetching}
+  onclick={save}
+>
+  Save
+</Button>
+```
+
+- **Keep the button off** while a page loads or a save runs, and while [a cell is wrong](/svelte/examples/validation-grid#count-what-needs-fixing).
+- **Saved rows count as saved, and refused ones stay unsaved.** Mark those with `changes.failedRowIds` in the body's `rowClass`.
+- **`sent`** matters: what people type while the save runs stays unsaved.
+- **`saved` gets the same changes,** so the next page that loads compares with what the server has now.
+- **When the server does not answer,** nothing is lost: every row stays unsaved.
+
+## Key points
+
+- **Take `onNearEnd` and not `onScrolledBottom`.** It goes by rows, and comes again after each page while the end is near.
+- **Convert in one place.** Your API has plain JSON, and a grid row has a `CellState` for each column. Keep two small functions for it, `toGridRow` and `toEmployee`, as [above](#streaming-rows-on-scroll). The rest of your code then never mixes the two.
+- **The server has the last word.** The demo's server refuses a row without a name or a right email. `reconcile` keeps it unsaved, and `failedRowIds` marks it.
+- **Raise `maxRows`.** A grid does not grow past 200 rows unless you say so. Set it above the number of rows people can load.
+- **New rows keep the id that the grid gave them.** Store that id on your server, or load the rows again after a save.
 
 ## Do not load and save at once
 
-A saved delete moves the rows after it up by one. A page that loads at that moment would skip a row. The demo waits: `loadMore` does nothing while a save runs, and runs right after.
+A saved delete moves the rows after it up by one. A page that loads at that moment would skip a row. The demo waits: `loadMore` does nothing while a save runs, and runs right after. The Save button is off while a page loads.
 
-## Next steps
+## Next
 
-- [Saving, step by step](/svelte/examples/persistence-grid)
-- [Infinite scroll for a table](/svelte/examples/infinite-scroll-virtualized-table)
+- [Persistence](/svelte/examples/persistence-grid): saving, step by step
+- [Server-Side Table](/svelte/examples/server-side-table): a table people only read, with the server sorting and filtering
+- [Infinite Scroll Virtualized Table](/svelte/examples/infinite-scroll-virtualized-table): the same loading for a table
 - [Everything `useDataGrid` gives you](/svelte/data-grid/overview/hooks#usedatagrid)

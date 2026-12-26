@@ -7,7 +7,7 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-Know which rows changed, and send only those to your server. The Svelte version is **experimental**.
+The grid does not know what is saved. Add `useGridChanges()`, and you get exactly the rows to create, update and delete. Send only those to your server. It is an item of its own, so a grid that saves nothing does not have it. The Svelte version is **experimental**.
 
 <SveltePreview demo="grid-save" />
 
@@ -21,7 +21,7 @@ Know which rows changed, and send only those to your server. The Svelte version 
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Follow the changes
+## Usage
 
 Give `useGridChanges()` the same rows you gave the grid. Those are the ones your server has. A row with another id is new:
 
@@ -29,6 +29,18 @@ Give `useGridChanges()` the same rows you gave the grid. Those are the ones your
 const grid = useDataGrid<GridRow>({ columnIds, createEmptyRow, initialRows })
 const changes = useGridChanges(grid, { initialRows })
 ```
+
+**A row with a wrong cell is in the changes too,** and the `value` of that cell is `null`. If you send it, you lose what your server had there. So keep the Save button off until [all cells are right](/svelte/examples/validation-grid#count-what-needs-fixing), or leave those rows out and add their ids to `failedIds`.
+
+| Member                                         | What it is                                             |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| `dirtyRowIds` and `isDirty`                    | The ids of the rows to save, and whether there are any |
+| `getChangeSet()`                               | What to send: `{ created, updated, deleted }`          |
+| `reconcile({ succeededIds, failedIds, sent })` | Say how a save went                                    |
+| `failedRowIds`                                 | The rows the last save could not store                 |
+| `reset(rows?)`                                 | Everything is saved: after you load other rows         |
+
+Read values off `changes`, as in `changes.isDirty`. Taken out, they would never change.
 
 Show it on your page:
 
@@ -40,30 +52,9 @@ Show it on your page:
 
 New rows that are still blank do not count, so an empty line is never sent.
 
-## From your data to grid rows, and back
+## Staging save
 
-A grid row holds a cell for each column: the text, the value, and whether it is fine. Your server wants plain values, so write one function for each way:
-
-```ts
-type Task = { id: string; name: string | null }
-
-const toRow = (task: Task): GridRow => ({
-  id: task.id,
-  name: resolveCell("name", task.name ?? ""),
-})
-const toTask = (row: GridRow): Task => ({
-  id: row.id,
-  name: (row.name as CellState<string> | undefined)?.value ?? null,
-})
-
-const initialRows = tasks.map(toRow)
-```
-
-`resolveCell` is the function [your cells use](/svelte/examples/basic-grid#make-a-cell).
-
-## Save with a button
-
-`api.save` stands for your own request. Here it answers with the ids it saved and the ids it refused:
+Let people edit, and save all of it with a button. `api.save` stands for your own request. Here it answers with the ids it saved and the ids it refused. `toTask` makes [plain values of a row](#from-your-data-to-grid-rows-and-back):
 
 ```ts
 let isSaving = $state(false)
@@ -92,9 +83,14 @@ async function save() {
 - **`reconcile()`** tells the grid which rows were saved. The ones that failed stay unsaved.
 - **`sent`** matters: what people type while the save runs stays unsaved.
 
-## Save on each edit
+```svelte
+<Button disabled={!changes.isDirty || isSaving} onclick={save}>Save</Button>
+{#if saveError}<p role="alert">{saveError}</p>{/if}
+```
 
-`dirtyRowIds` is a new set after each edit. Read it in an effect, and wait for a pause:
+## Autosave
+
+Save on each edit, with no button. `dirtyRowIds` is a new set after each edit. Read it in an effect, and wait for a pause. `save` is the function from [Staging save](#staging-save):
 
 ```ts
 let lastSave = Promise.resolve()
@@ -112,6 +108,37 @@ $effect(() => {
 
 - **One save at a time.** `lastSave` makes the next one wait. Two at once would create a new row twice.
 - **No endless retries.** When the server cannot be reached, the page waits for the next edit.
+
+## Signal
+
+`grid.lastCommit` says what the last change did: `{ kind, ids?, seq }`. `seq` goes up each time the rows change: an edit, an undo, but also a check in an effect or a page of rows that you load. Not when people only move or select. `useGridChanges` does not need it. Read it yourself, in the markup or an effect, for a badge or for statistics:
+
+```ts
+$effect(() => {
+  if (grid.lastCommit) console.log(grid.lastCommit.kind, grid.lastCommit.seq)
+})
+```
+
+## From your data to grid rows, and back
+
+A grid row holds a cell for each column: the text, the value, and whether it is fine. Your server wants plain values, so write one function for each way:
+
+```ts
+type Task = { id: string; name: string | null }
+
+const toRow = (task: Task): GridRow => ({
+  id: task.id,
+  name: resolveCell("name", task.name ?? ""),
+})
+const toTask = (row: GridRow): Task => ({
+  id: row.id,
+  name: (row.name as CellState<string> | undefined)?.value ?? null,
+})
+
+const initialRows = tasks.map(toRow)
+```
+
+`resolveCell` is the function [your cells use](/svelte/examples/basic-grid#make-a-cell).
 
 ## Mark the rows that failed
 
@@ -147,8 +174,9 @@ const grid = useDataGrid<GridRow>({
 })
 ```
 
-## Next steps
+## Next
 
-- [Load rows from a server too](/svelte/examples/server-side-grid)
-- [Check cells before you save](/svelte/examples/validation-grid)
+- [Server-Side Grid](/svelte/examples/server-side-grid): load rows from a server too
+- [Validation](/svelte/examples/validation-grid): check cells before you save
 - [Everything `useGridChanges` gives you](/svelte/data-grid/overview/hooks#usegridchanges)
+- [API Reference](/svelte/data-grid/api)

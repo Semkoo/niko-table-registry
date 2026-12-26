@@ -7,7 +7,15 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-An editable table with the least code. Click a cell and type, or paste a block from a spreadsheet. The Svelte version is **experimental**.
+This is the smallest useful Niko Grid: an editable table with the least code. Click a cell and type, or paste a block from a spreadsheet. The Svelte version is **experimental**.
+
+It uses `useDataGrid`, `DataGrid` and `GridTextCell`. You get:
+
+- Keyboard navigation
+- Undo and redo
+- A virtualized body (only the rows in view are in the page)
+
+Copy and paste, the fill handle, the toolbar and the row menu are pieces you can add. The demo has the common ones. Leave out what you do not need.
 
 <SveltePreview demo="grid-basic" />
 
@@ -23,18 +31,90 @@ An editable table with the least code. Click a cell and type, or paste a block f
 
 The `card` and `collapsible` pieces are only for the demo that shows the state.
 
-## Make a grid
+## What’s included
+
+| Piece                      | Role                                                                       |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `useDataGrid`              | Holds the rows, the active cell, the open editor, and undo and redo        |
+| `DataGrid`                 | The keyboard and the selection around `DataTable`                          |
+| `DataGridCell`             | One cell, found by its row's id and not by its place                       |
+| `GridTextCell`             | Text. The editor is only there while someone edits                         |
+| `DataTableVirtualizedBody` | The rows in view. It needs a height on `DataTable`                         |
+| Pieces you can add         | The demo has copy and paste, the fill handle, the toolbar and the row menu |
+
+## Composition
 
 `useDataGrid()` holds the rows and what people do with them. Give `grid.rows` to the table, and `grid` to `DataGrid`:
 
-```svelte
+```svelte title="basic-grid.svelte"
 <script lang="ts">
-  const grid = useDataGrid<GridRow>({
-    columnIds: ["task", "status"],
-    createEmptyRow: id => ({ id }),
-    initialRows,
+  import { renderSnippet } from "@tanstack/svelte-table"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import type {
+    CellState,
+    GridRow,
+  } from "#lib/components/niko-table/grid/types/grid-cell.js"
+  import type {
+    DataTableCellContext,
+    DataTableColumns,
+  } from "#lib/components/niko-table/types.js"
+
+  const FIELDS = [
+    { id: "task", label: "Task" },
+    { id: "assignee", label: "Assignee" },
+    { id: "status", label: "Status" },
+  ]
+
+  /** What someone typed or pasted, as a cell. Any text is fine here. */
+  const resolveCell = (_columnId: string, raw: string): CellState<string> => ({
+    raw,
+    value: raw || null,
+    status: raw ? "valid" : "empty",
   })
+
+  const task = (
+    id: string,
+    name: string,
+    assignee: string,
+    status: string,
+  ) => ({
+    id,
+    task: resolveCell("task", name),
+    assignee: resolveCell("assignee", assignee),
+    status: resolveCell("status", status),
+  })
+
+  const grid = useDataGrid<GridRow>({
+    columnIds: FIELDS.map(field => field.id),
+    createEmptyRow: id => ({ id }),
+    initialRows: [
+      task("r1", "Draft proposal", "Bailey", "In progress"),
+      task("r2", "Review PR", "Noah", "Blocked"),
+      task("r3", "Ship release", "Mia", "Todo"),
+    ],
+  })
+
+  const columns: DataTableColumns<GridRow> = FIELDS.map(({ id, label }) => ({
+    id,
+    accessorFn: row => (row[id] as CellState<string> | undefined)?.raw ?? "",
+    header: label,
+    size: 200,
+    cell: context => renderSnippet(gridCell, context),
+  }))
 </script>
+
+{#snippet gridCell({ row, column }: DataTableCellContext<GridRow>)}
+  <DataGridCell row={row.original} columnId={column.id}>
+    <GridTextCell {resolveCell} />
+  </DataGridCell>
+{/snippet}
 
 <DataTableRoot data={grid.rows} {columns}>
   <DataGrid {grid}>
@@ -43,16 +123,22 @@ The `card` and `collapsible` pieces are only for the demo that shows the state.
       <DataTableVirtualizedBody
         estimateSize={37}
         fixedRowHeight
-        cellClass={() => "p-0"}
+        cellClass={() => "border-r p-0 last:border-r-0"}
       />
     </DataTable>
   </DataGrid>
 </DataTableRoot>
 ```
 
+Cells are found by the row's `id`, so the active cell and every edit stay right after you sort or filter. Read values off `grid`, as in `grid.rows`. `const { rows } = grid` would never change.
+
+:::tip
+**Add only what you need.** Copy and paste, the fill handle, the toolbar and the row menu are pieces inside `DataGrid`. Leave one out, and it adds nothing to your page. The keyboard, selection, editing and undo are always there. See [Composed Grid](/svelte/examples/composed-grid).
+:::
+
 ## Make a cell
 
-Each cell is a snippet in `DataTableRoot`. Put the kind of cell you want in a `DataGridCell`:
+Each cell is a snippet. Put the kind of cell you want in a `DataGridCell`. With a snippet of its own for each column, in `DataTableRoot`, it looks like this:
 
 ```svelte
 {#snippet taskCell({ row })}
@@ -62,6 +148,8 @@ Each cell is a snippet in `DataTableRoot`. Put the kind of cell you want in a `D
 {/snippet}
 ```
 
+When many columns have the same cell, write one snippet at the top of your file and give it to each column with `renderSnippet`. The grid above does this.
+
 `resolveCell` turns typed or pasted text into a cell. A cell keeps the text, the value, and whether it is fine:
 
 ```ts
@@ -70,26 +158,6 @@ const resolveCell = (columnId: string, raw: string): CellState<string> => ({
   value: raw || null,
   status: raw ? "valid" : "empty",
 })
-```
-
-When many columns have the same cell, write one snippet at the top of your file and give it to each column. The example above does this:
-
-```ts
-import { renderSnippet } from "@tanstack/svelte-table"
-
-const columns: DataTableColumns<GridRow> = FIELDS.map(({ id, label }) => ({
-  id,
-  header: label,
-  cell: context => renderSnippet(gridCell, context),
-}))
-```
-
-```svelte
-{#snippet gridCell({ row, column }: DataTableCellContext<GridRow>)}
-  <DataGridCell row={row.original} columnId={column.id}>
-    <GridTextCell {resolveCell} />
-  </DataGridCell>
-{/snippet}
 ```
 
 ## Let columns read the text
@@ -106,13 +174,11 @@ const columns: DataTableColumns<GridRow> = [
 ]
 ```
 
-## Add only what you need
+## Next
 
-Copy and paste, the fill handle, the toolbar and the row menu are pieces inside `DataGrid`. Leave one out, and it adds nothing to your page. The keyboard, selection, editing and undo are always there.
-
-## Next steps
-
-- [All pieces in one grid](/svelte/examples/composed-grid)
-- [Numbers, dates, lists and your own cells](/svelte/examples/cell-types-grid)
-- [Save the changes](/svelte/examples/persistence-grid)
-- [Every prop of every piece](/svelte/data-grid/overview/components)
+- [Composed Grid](/svelte/examples/composed-grid): all pieces in one grid
+- [Cell Types](/svelte/examples/cell-types-grid): numbers, dates, lists and your own cells
+- [Validation](/svelte/examples/validation-grid): check what people type
+- [Dynamic Columns](/svelte/examples/dynamic-columns-grid): let people change the columns
+- [Persistence](/svelte/examples/persistence-grid): save the changes
+- [Hooks](/svelte/data-grid/overview/hooks) and [Components](/svelte/data-grid/overview/components): every prop of every piece
