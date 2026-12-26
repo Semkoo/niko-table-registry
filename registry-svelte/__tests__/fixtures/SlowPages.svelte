@@ -7,7 +7,7 @@
 
 <script lang="ts">
   /** 25 people on a server that answers when the test says so. */
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
   import { columns, people, type Person } from "../helpers"
   import Table from "./Table.svelte"
 

@@ -56,9 +56,9 @@ Both hide themselves on a column with `enablePinning: false`.
   that unpins them. Put a reset button outside the table.
 </Aside>
 
-```svelte title="ResetPinning.svelte"
+```svelte title="reset-pinning.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const { table } = useDataTable()

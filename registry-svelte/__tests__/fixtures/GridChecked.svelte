@@ -3,7 +3,7 @@
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import { rawOf, resolveCell } from "../grid/values"
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useKeyboardShortcuts } from "#lib/components/niko-table/lib/use-keyboard-shortcuts.js"
+  import { useKeyboardShortcuts } from "#lib/components/niko-table/hooks/use-keyboard-shortcuts.js"
 
   let {
     onF,

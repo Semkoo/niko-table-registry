@@ -1,13 +1,13 @@
 <script lang="ts">
   /** One menu, for the "…" button and the right-click. */
-  import RowMenuGroup from "#lib/components/niko-table/components/RowMenuGroup.svelte"
-  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import RowMenuLabel from "#lib/components/niko-table/components/RowMenuLabel.svelte"
-  import RowMenuSeparator from "#lib/components/niko-table/components/RowMenuSeparator.svelte"
-  import RowMenuSub from "#lib/components/niko-table/components/RowMenuSub.svelte"
-  import RowMenuSubContent from "#lib/components/niko-table/components/RowMenuSubContent.svelte"
-  import RowMenuSubTrigger from "#lib/components/niko-table/components/RowMenuSubTrigger.svelte"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import RowMenuGroup from "#lib/components/niko-table/components/row-menu-group.svelte"
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
+  import RowMenuLabel from "#lib/components/niko-table/components/row-menu-label.svelte"
+  import RowMenuSeparator from "#lib/components/niko-table/components/row-menu-separator.svelte"
+  import RowMenuSub from "#lib/components/niko-table/components/row-menu-sub.svelte"
+  import RowMenuSubContent from "#lib/components/niko-table/components/row-menu-sub-content.svelte"
+  import RowMenuSubTrigger from "#lib/components/niko-table/components/row-menu-sub-trigger.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
   import type { Person } from "../helpers"
 
   let { onEdit }: { onEdit?: (id: string) => void } = $props()

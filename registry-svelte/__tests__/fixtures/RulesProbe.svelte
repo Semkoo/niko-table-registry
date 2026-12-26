@@ -1,8 +1,8 @@
 <script lang="ts">
   /** Hands `useFilterRules` to the test. */
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-  import { useFilterRules } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
-  import { useTableFeature } from "#lib/components/niko-table/lib/use-table-feature.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { useFilterRules } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
+  import { useTableFeature } from "#lib/components/niko-table/hooks/use-table-feature.svelte.js"
   import type { ExtendedColumnFilter } from "#lib/components/niko-table/types.js"
   import type { Person } from "../helpers"
 

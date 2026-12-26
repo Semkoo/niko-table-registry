@@ -9,8 +9,8 @@
 
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableFacetedFilter from "#lib/components/niko-table/components/DataTableFacetedFilter.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableFacetedFilter from "#lib/components/niko-table/components/data-table-faceted-filter.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { DataTableInstance } from "#lib/components/niko-table/types.js"
   import Grab from "./Grab.svelte"
 

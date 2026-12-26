@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A grip for `DataGridRowReorder`. */
-  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
 
   const cell = useGridCell()
   const reorder = useDataGridRowReorder()

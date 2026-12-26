@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
 import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 import type {
   CellState,

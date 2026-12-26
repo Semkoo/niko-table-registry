@@ -5,12 +5,12 @@
    * from a wrong estimate, and `?uneven` makes some taller. `?small` has 1,000 of
    * them. `?few` has 3, on a page that is taller than the window.
    */
-  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import MillionButtons from "./MillionButtons.svelte"

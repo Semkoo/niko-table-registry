@@ -1,12 +1,12 @@
 <script lang="ts">
   /** The same menu on right-click and behind a button. */
-  import DataTableGroupedRows from "#lib/components/niko-table/components/DataTableGroupedRows.svelte"
-  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import DataTableRowMenuScope from "#lib/components/niko-table/components/DataTableRowMenuScope.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableGroupedRows from "#lib/components/niko-table/components/data-table-grouped-rows.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import DataTableRowMenuScope from "#lib/components/niko-table/components/data-table-row-menu-scope.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import {
     DropdownMenu,
     DropdownMenuContent,

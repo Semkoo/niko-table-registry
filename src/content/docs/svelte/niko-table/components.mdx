@@ -1,6 +1,6 @@
 ---
 title: "Niko Table Components for Svelte"
-description: "A map of every Niko Table component for Svelte, grouped by folder (core, components, filters, lib), with a link to the section that explains each one."
+description: "A map of every Niko Table component for Svelte, grouped by folder (core, components, filters, hooks), with a link to the section that explains each one."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -27,14 +27,15 @@ The components live in folders under `src/lib/components/niko-table`, the folder
 - **`core/`**: the root, the table, its header and its bodies
 - **`components/`**: pieces that find the table by themselves, with `useDataTable`
 - **`filters/`**: the same controls with a `table` or `column` prop (used by `components/`)
-- **`lib/`**: functions for your own pieces, helper functions and constants
+- **`hooks/`**: `use…` hooks for your own pieces
+- **`lib/`**: helper functions and constants
 - **`types.ts`**: the TypeScript types
 - **`config/`**: words, icons and feature detection
 - **`grid/`**: [Niko Grid](/svelte/data-grid/introduction), if you install it. Its pieces have [their own page](/svelte/data-grid/overview/components).
 
 Good to know:
 
-- **One component per file.** Import `DataTablePagination` from `#lib/components/niko-table/components/DataTablePagination.svelte`.
+- **One component per file.** Import `DataTablePagination` from `#lib/components/niko-table/components/data-table-pagination.svelte`.
 - **You only get what you add.** An item of the registry copies its own files and the ones they need. [Components](/svelte/getting-started/components) lists the items.
 - **Copying by hand?** [Manual Installation](/svelte/getting-started/manual-installation#all-components) lists every file.
 
@@ -199,25 +200,25 @@ The same controls with a `table` or `column` prop. The user-facing components us
 | `TableSortMenuItem`, `TableViewMenuItem`                                      | One line of the sort menu, and of the view menu                                        |
 | `TableColumnOptionsLabel`                                                     | The heading of a group of column options                                               |
 
-### [Functions](/svelte/niko-table/overview/functions)
+### [Hooks](/svelte/niko-table/overview/hooks)
 
-The `use…` functions for pieces of your own. They are in `lib/`.
+For pieces of your own. They are in `hooks/`.
 
-- [`useDataTable`](/svelte/niko-table/overview/functions#usedatatable): the table, in a component of yours
-- [`useColumnHeader`](/svelte/niko-table/overview/functions#usecolumnheader): the column a header piece is in
-- [`useDataTableRow`](/svelte/niko-table/overview/functions#usedatatablerow): the row a menu is for
-- [`useDataTableGroupRow`](/svelte/niko-table/overview/functions#usedatatablegrouprow): the group a group row is for
-- [`useDataTableFlash`](/svelte/niko-table/overview/functions#usedatatableflash): light up a row or a cell
-- [`useDataTableScroll`](/svelte/niko-table/overview/functions#usedatatablescroll): bring a row into view
-- [`useDataTableAside`](/svelte/niko-table/overview/functions#usedatatableaside): open and close the panel beside the table
-- [`useColumnSizingPersistence`](/svelte/niko-table/overview/functions#usecolumnsizingpersistence): remember the widths people set
-- [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules): the rules of the filter menu
-- [`useTableFacetedFilter`](/svelte/niko-table/overview/functions#usetablefacetedfilter): the options of a faceted filter, for a list of your own
-- [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext): the filter prompt, for a piece of your own
-- [`useKeyboardShortcuts`](/svelte/niko-table/overview/functions#usekeyboardshortcuts): open a menu with a key
-- [`useTableFeature`](/svelte/niko-table/overview/functions#usetablefeature): turn on a table feature your piece needs
+- [`useDataTable`](/svelte/niko-table/overview/hooks#usedatatable): the table, in a component of yours
+- [`useColumnHeader`](/svelte/niko-table/overview/hooks#usecolumnheader): the column a header piece is in
+- [`useDataTableRow`](/svelte/niko-table/overview/hooks#usedatatablerow): the row a menu is for
+- [`useDataTableGroupRow`](/svelte/niko-table/overview/hooks#usedatatablegrouprow): the group a group row is for
+- [`useDataTableFlash`](/svelte/niko-table/overview/hooks#usedatatableflash): light up a row or a cell
+- [`useDataTableScroll`](/svelte/niko-table/overview/hooks#usedatatablescroll): bring a row into view
+- [`useDataTableAside`](/svelte/niko-table/overview/hooks#usedatatableaside): open and close the panel beside the table
+- [`useColumnSizingPersistence`](/svelte/niko-table/overview/hooks#usecolumnsizingpersistence): remember the widths people set
+- [`useFilterRules`](/svelte/niko-table/overview/hooks#usefilterrules): the rules of the filter menu
+- [`useTableFacetedFilter`](/svelte/niko-table/overview/hooks#usetablefacetedfilter): the options of a faceted filter, for a list of your own
+- [`useFilterPromptContext`](/svelte/niko-table/overview/hooks#usefilterpromptcontext): the filter prompt, for a piece of your own
+- [`useKeyboardShortcuts`](/svelte/niko-table/overview/hooks#usekeyboardshortcuts): open a menu with a key
+- [`useTableFeature`](/svelte/niko-table/overview/hooks#usetablefeature): turn on a table feature your piece needs
 
-Looking for a React hook by name? The [Functions page](/svelte/niko-table/overview/functions) lists them all, with what to use in Svelte.
+Looking for a React hook by name? The [Hooks page](/svelte/niko-table/overview/hooks) lists them all, with what to use in Svelte.
 
 ## Credits and Inspirations
 

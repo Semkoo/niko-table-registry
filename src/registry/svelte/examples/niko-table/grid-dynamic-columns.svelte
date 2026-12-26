@@ -1,35 +1,35 @@
 <script lang="ts">
   import type { Snippet } from "svelte"
   import { renderSnippet } from "@tanstack/svelte-table"
-  import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnHideOptions from "#lib/components/niko-table/components/DataTableColumnHideOptions.svelte"
-  import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
-  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import DataTableViewDndMenu from "#lib/components/niko-table/components/DataTableViewDndMenu.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
-  import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import DataGridAddColumnButton from "#lib/components/niko-table/grid/components/DataGridAddColumnButton.svelte"
-  import DataGridAddRows from "#lib/components/niko-table/grid/components/DataGridAddRows.svelte"
-  import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
-  import DataGridToolbar from "#lib/components/niko-table/grid/components/DataGridToolbar.svelte"
-  import GridColumnMenuOptions from "#lib/components/niko-table/grid/components/GridColumnMenuOptions.svelte"
-  import GridRowMenu from "#lib/components/niko-table/grid/components/GridRowMenu.svelte"
-  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
-  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import DataGridColumns from "#lib/components/niko-table/grid/core/DataGridColumns.svelte"
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnHideOptions from "#lib/components/niko-table/components/data-table-column-hide-options.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/data-table-view-dnd-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGridAddColumnButton from "#lib/components/niko-table/grid/components/data-grid-add-column-button.svelte"
+  import DataGridAddRows from "#lib/components/niko-table/grid/components/data-grid-add-rows.svelte"
+  import DataGridClipboard from "#lib/components/niko-table/grid/components/data-grid-clipboard.svelte"
+  import DataGridToolbar from "#lib/components/niko-table/grid/components/data-grid-toolbar.svelte"
+  import GridColumnMenuOptions from "#lib/components/niko-table/grid/components/grid-column-menu-options.svelte"
+  import GridRowMenu from "#lib/components/niko-table/grid/components/grid-row-menu.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
+  import DataGridColumns from "#lib/components/niko-table/grid/core/data-grid-columns.svelte"
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import {
     useGridColumns,
     type GridColumns,
-  } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
   import type {
     CellState,
     GridRow,

@@ -51,7 +51,7 @@ describe("the r-svelte registry", () => {
   it("leaves the app's own aliases to the CLI", () => {
     for (const { target, content } of files)
       expect(content, target).not.toMatch(/"(#lib|\$lib|@)\/(components|utils)/)
-    const root = files.find(({ target }) => /DataTableRoot/.test(target))!
+    const root = files.find(({ target }) => /data-table-root/.test(target))!
     expect(root.content).toContain('from "$UI$/tooltip/index.js"')
     expect(root.content).toContain('from "$UTILS$.js"')
   })

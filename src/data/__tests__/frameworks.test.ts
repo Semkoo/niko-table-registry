@@ -13,6 +13,7 @@ import {
   svelteSidebar,
   vueSidebar,
 } from "@/data/sidebar"
+import { componentIn } from "../../../registry-svelte/names"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"
 
@@ -137,7 +138,7 @@ it.each(["vue", "svelte"])(
     const pieces = ["core", "components", "filters"].flatMap(folder =>
       readdirSync(`src/registry/${name}/niko-table/${folder}`)
         .filter(file => file.endsWith(`.${name}`))
-        .map(file => file.replace(`.${name}`, "")),
+        .map(componentIn),
     )
     expect(pieces.length).toBeGreaterThan(100)
     expect(pieces.filter(piece => !map.includes(`\`${piece}\``))).toEqual([])
@@ -247,7 +248,7 @@ const notInSvelte: Record<string, Record<string, string>> = {
   },
   "/niko-table/overview/config": {
     detectFeatures: "no such function: each piece turns its feature on",
-    registerComponentFeatures: "no such function: useTableFeature does it",
+    registerComponentFeatures: "no such hook: useTableFeature does it",
   },
 }
 
@@ -265,7 +266,7 @@ const sections = (path: string) => {
 const plain = (title: string) =>
   title
     .replace(/\]\([^)]*\)/g, "")
-    .replace(/\b(hooks?|composables|functions)\b/gi, "functions")
+    .replace(/\b(hooks?|composables)\b/gi, "hooks")
     .replace(/\W/g, "")
     .toLowerCase()
 

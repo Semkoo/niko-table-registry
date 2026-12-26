@@ -7,7 +7,7 @@ import {
 } from "./invoices-data.js"
 
 /**
- * In the order shown. InvoicesTable.svelte draws the cells, in snippets by id. Only
+ * In the order shown. invoices-table.svelte draws the cells, in snippets by id. Only
  * the status column can be grouped.
  */
 export const columns: DataTableColumns<Invoice> = [
@@ -51,7 +51,7 @@ export const columns: DataTableColumns<Invoice> = [
     size: 130,
     meta: { label: "Amount" },
     enableGrouping: false,
-    // InvoiceGroupRow.svelte shows the sum of each group.
+    // invoice-group-row.svelte shows the sum of each group.
     aggregationFn: "sum",
   },
   {

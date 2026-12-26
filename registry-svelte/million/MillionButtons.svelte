@@ -3,7 +3,7 @@
   import {
     useDataTable,
     useDataTableScroll,
-  } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const { table } = useDataTable()

@@ -26,7 +26,7 @@ vi.mock(
 )
 
 const pages = import.meta.glob<Component>(
-  "../../src/registry/svelte/blocks/*/*{Table,Grid}.svelte",
+  "../../src/registry/svelte/blocks/*/*-{table,grid}.svelte",
   { eager: true, import: "default" },
 )
 const blockNames = Object.keys(pages).map(path => path.split("/").at(-2)!)

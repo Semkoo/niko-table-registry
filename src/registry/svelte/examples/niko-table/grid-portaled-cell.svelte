@@ -1,21 +1,21 @@
 <script lang="ts">
-  import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
-  import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import DataGridAddRows from "#lib/components/niko-table/grid/components/DataGridAddRows.svelte"
-  import DataGridToolbar from "#lib/components/niko-table/grid/components/DataGridToolbar.svelte"
-  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
-  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGridAddRows from "#lib/components/niko-table/grid/components/data-grid-add-rows.svelte"
+  import DataGridToolbar from "#lib/components/niko-table/grid/components/data-grid-toolbar.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellState,
     GridRow,
   } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
-  import SwatchCell from "./grid-portaled-cell/SwatchCell.svelte"
+  import SwatchCell from "./grid-portaled-cell/swatch-cell.svelte"
 
   const PALETTE = [
     { name: "Red", hex: "#ef4444" },

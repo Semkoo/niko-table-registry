@@ -1,15 +1,15 @@
 <script lang="ts">
   /** The other rows a body can hold. */
   import type { ComponentProps } from "svelte"
-  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/DataTableEmptyFilteredMessage.svelte"
-  import DataTableEmptyMessage from "#lib/components/niko-table/components/DataTableEmptyMessage.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
-  import DataTableLoading from "#lib/components/niko-table/core/DataTableLoading.svelte"
-  import DataTableLoadingMore from "#lib/components/niko-table/core/DataTableLoadingMore.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableSkeleton from "#lib/components/niko-table/core/DataTableSkeleton.svelte"
+  import DataTableEmptyFilteredMessage from "#lib/components/niko-table/components/data-table-empty-filtered-message.svelte"
+  import DataTableEmptyMessage from "#lib/components/niko-table/components/data-table-empty-message.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableLoading from "#lib/components/niko-table/core/data-table-loading.svelte"
+  import DataTableLoadingMore from "#lib/components/niko-table/core/data-table-loading-more.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
   import type { Person } from "../helpers"
 
   let {

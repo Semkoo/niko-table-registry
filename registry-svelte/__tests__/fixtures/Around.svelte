@@ -1,15 +1,15 @@
 <script lang="ts">
   /** One piece, with all around it that any piece asks for. */
   import type { Component } from "svelte"
-  import DataTableAside from "#lib/components/niko-table/components/DataTableAside.svelte"
-  import DataTableRowDndProvider from "#lib/components/niko-table/components/DataTableRowDndProvider.svelte"
-  import DataTableRowMenuScope from "#lib/components/niko-table/components/DataTableRowMenuScope.svelte"
-  import RowMenuSub from "#lib/components/niko-table/components/RowMenuSub.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import TableDndList from "#lib/components/niko-table/filters/TableDndList.svelte"
-  import TableDndListItem from "#lib/components/niko-table/filters/TableDndListItem.svelte"
+  import DataTableAside from "#lib/components/niko-table/components/data-table-aside.svelte"
+  import DataTableRowDndProvider from "#lib/components/niko-table/components/data-table-row-dnd-provider.svelte"
+  import DataTableRowMenuScope from "#lib/components/niko-table/components/data-table-row-menu-scope.svelte"
+  import RowMenuSub from "#lib/components/niko-table/components/row-menu-sub.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import TableDndList from "#lib/components/niko-table/filters/table-dnd-list.svelte"
+  import TableDndListItem from "#lib/components/niko-table/filters/table-dnd-list-item.svelte"
   import {
     DropdownMenu,
     DropdownMenuContent,

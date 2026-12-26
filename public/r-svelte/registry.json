@@ -23,83 +23,83 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnHeader.svelte"
+          "target": "niko-table/components/data-table-column-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnHeaderRoot.svelte"
+          "target": "niko-table/components/data-table-column-header-root.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyActions.svelte"
+          "target": "niko-table/components/data-table-empty-actions.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyDescription.svelte"
+          "target": "niko-table/components/data-table-empty-description.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyFilteredMessage.svelte"
+          "target": "niko-table/components/data-table-empty-filtered-message.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyIcon.svelte"
+          "target": "niko-table/components/data-table-empty-icon.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyMessage.svelte"
+          "target": "niko-table/components/data-table-empty-message.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyState.svelte"
+          "target": "niko-table/components/data-table-empty-state.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableEmptyTitle.svelte"
+          "target": "niko-table/components/data-table-empty-title.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableGroupedRows.svelte"
+          "target": "niko-table/components/data-table-grouped-rows.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableRowContextMenu.svelte"
+          "target": "niko-table/components/data-table-row-context-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableRowContextMenuSlot.svelte"
+          "target": "niko-table/components/data-table-row-context-menu-slot.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableRowMenuScope.svelte"
+          "target": "niko-table/components/data-table-row-menu-scope.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuGroup.svelte"
+          "target": "niko-table/components/row-menu-group.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuItem.svelte"
+          "target": "niko-table/components/row-menu-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuLabel.svelte"
+          "target": "niko-table/components/row-menu-label.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuSeparator.svelte"
+          "target": "niko-table/components/row-menu-separator.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuSub.svelte"
+          "target": "niko-table/components/row-menu-sub.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuSubContent.svelte"
+          "target": "niko-table/components/row-menu-sub-content.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/RowMenuSubTrigger.svelte"
+          "target": "niko-table/components/row-menu-sub-trigger.svelte"
         },
         {
           "type": "registry:component",
@@ -111,67 +111,67 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableBody.svelte"
+          "target": "niko-table/core/data-table-body.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableBodyRow.svelte"
+          "target": "niko-table/core/data-table-body-row.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableCellContent.svelte"
+          "target": "niko-table/core/data-table-cell-content.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableColumnResizeHandle.svelte"
+          "target": "niko-table/core/data-table-column-resize-handle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableEmptyBody.svelte"
+          "target": "niko-table/core/data-table-empty-body.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableExpandedRow.svelte"
+          "target": "niko-table/core/data-table-expanded-row.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableGroupedCell.svelte"
+          "target": "niko-table/core/data-table-grouped-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableGroupedRow.svelte"
+          "target": "niko-table/core/data-table-grouped-row.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableGroupedRowCells.svelte"
+          "target": "niko-table/core/data-table-grouped-row-cells.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableHeader.svelte"
+          "target": "niko-table/core/data-table-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableLoading.svelte"
+          "target": "niko-table/core/data-table-loading.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableLoadingMore.svelte"
+          "target": "niko-table/core/data-table-loading-more.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableSkeleton.svelte"
+          "target": "niko-table/core/data-table-skeleton.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnFilterTrigger.svelte"
+          "target": "niko-table/filters/table-column-filter-trigger.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnOptionsLabel.svelte"
+          "target": "niko-table/filters/table-column-options-label.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterButton.svelte"
+          "target": "niko-table/filters/table-filter-button.svelte"
         },
         {
           "type": "registry:component",
@@ -231,7 +231,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/grouped-rows.svelte.ts"
+          "target": "niko-table/hooks/grouped-rows.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -239,7 +239,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/row-menu.svelte.ts"
+          "target": "niko-table/hooks/row-menu.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -259,51 +259,51 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-body-scroll.svelte.ts"
+          "target": "niko-table/hooks/use-body-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-header.svelte.ts"
+          "target": "niko-table/hooks/use-column-header.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-layout.svelte.ts"
+          "target": "niko-table/hooks/use-column-layout.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-data-table.svelte.ts"
+          "target": "niko-table/hooks/use-data-table.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-empty-state.svelte.ts"
+          "target": "niko-table/hooks/use-empty-state.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-filter-rules.svelte.ts"
+          "target": "niko-table/hooks/use-filter-rules.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-column.svelte.ts"
+          "target": "niko-table/hooks/use-table-column.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-flash-and-scroll.svelte.ts"
+          "target": "niko-table/hooks/use-flash-and-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-header-min-widths.svelte.ts"
+          "target": "niko-table/hooks/use-header-min-widths.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-keyboard-shortcuts.ts"
+          "target": "niko-table/hooks/use-keyboard-shortcuts.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-feature.svelte.ts"
+          "target": "niko-table/hooks/use-table-feature.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-state.svelte.ts"
+          "target": "niko-table/hooks/use-table-state.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -331,47 +331,47 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnActions.svelte"
+          "target": "niko-table/components/data-table-column-actions.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnFilter.svelte"
+          "target": "niko-table/components/data-table-column-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnTitle.svelte"
+          "target": "niko-table/components/data-table-column-title.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableToolbarSection.svelte"
+          "target": "niko-table/components/data-table-toolbar-section.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTable.svelte"
+          "target": "niko-table/core/data-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableColumnResizeLine.svelte"
+          "target": "niko-table/core/data-table-column-resize-line.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableErrorBoundary.svelte"
+          "target": "niko-table/core/data-table-error-boundary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableReady.svelte"
+          "target": "niko-table/core/data-table-ready.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableRoot.svelte"
+          "target": "niko-table/core/data-table-root.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnActions.svelte"
+          "target": "niko-table/filters/table-column-actions.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnTitle.svelte"
+          "target": "niko-table/filters/table-column-title.svelte"
         },
         {
           "type": "registry:component",
@@ -398,11 +398,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTablePagination.svelte"
+          "target": "niko-table/components/data-table-pagination.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TablePagination.svelte"
+          "target": "niko-table/filters/table-pagination.svelte"
         }
       ]
     },
@@ -425,23 +425,23 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnSortMenu.svelte"
+          "target": "niko-table/components/data-table-column-sort-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnSortOptions.svelte"
+          "target": "niko-table/components/data-table-column-sort-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableSortHint.svelte"
+          "target": "niko-table/components/data-table-sort-hint.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnSortMenu.svelte"
+          "target": "niko-table/filters/table-column-sort-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnSortOptions.svelte"
+          "target": "niko-table/filters/table-column-sort-options.svelte"
         }
       ]
     },
@@ -462,11 +462,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableSearchFilter.svelte"
+          "target": "niko-table/components/data-table-search-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableSearchFilter.svelte"
+          "target": "niko-table/filters/table-search-filter.svelte"
         }
       ]
     },
@@ -488,15 +488,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableViewMenu.svelte"
+          "target": "niko-table/components/data-table-view-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableViewMenu.svelte"
+          "target": "niko-table/filters/table-view-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableViewMenuItem.svelte"
+          "target": "niko-table/filters/table-view-menu-item.svelte"
         }
       ]
     },
@@ -516,11 +516,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableClearFilter.svelte"
+          "target": "niko-table/components/data-table-clear-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableClearFilter.svelte"
+          "target": "niko-table/filters/table-clear-filter.svelte"
         }
       ]
     },
@@ -543,15 +543,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableFacetedFilter.svelte"
+          "target": "niko-table/components/data-table-faceted-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFacetedFilter.svelte"
+          "target": "niko-table/filters/table-faceted-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFacetedFilterContent.svelte"
+          "target": "niko-table/filters/table-faceted-filter-content.svelte"
         },
         {
           "type": "registry:component",
@@ -559,7 +559,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-faceted-filter.svelte.ts"
+          "target": "niko-table/hooks/use-table-faceted-filter.svelte.ts"
         }
       ]
     },
@@ -580,23 +580,23 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
+          "target": "niko-table/components/data-table-column-faceted-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnFacetedFilterOptions.svelte"
+          "target": "niko-table/components/data-table-column-faceted-filter-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnFilterTrigger.svelte"
+          "target": "niko-table/components/data-table-column-filter-trigger.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnFacetedFilterMenu.svelte"
+          "target": "niko-table/filters/table-column-faceted-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnFacetedFilterOptions.svelte"
+          "target": "niko-table/filters/table-column-faceted-filter-options.svelte"
         }
       ]
     },
@@ -617,19 +617,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnHideMenu.svelte"
+          "target": "niko-table/components/data-table-column-hide-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnHideOptions.svelte"
+          "target": "niko-table/components/data-table-column-hide-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnHideMenu.svelte"
+          "target": "niko-table/filters/table-column-hide-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnHideOptions.svelte"
+          "target": "niko-table/filters/table-column-hide-options.svelte"
         }
       ]
     },
@@ -650,19 +650,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnPinMenu.svelte"
+          "target": "niko-table/components/data-table-column-pin-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnPinOptions.svelte"
+          "target": "niko-table/components/data-table-column-pin-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnPinMenu.svelte"
+          "target": "niko-table/filters/table-column-pin-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnPinOptions.svelte"
+          "target": "niko-table/filters/table-column-pin-options.svelte"
         }
       ]
     },
@@ -683,19 +683,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnGroupMenu.svelte"
+          "target": "niko-table/components/data-table-column-group-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnGroupOptions.svelte"
+          "target": "niko-table/components/data-table-column-group-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnGroupMenu.svelte"
+          "target": "niko-table/filters/table-column-group-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnGroupOptions.svelte"
+          "target": "niko-table/filters/table-column-group-options.svelte"
         }
       ]
     },
@@ -711,7 +711,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnResize.svelte"
+          "target": "niko-table/components/data-table-column-resize.svelte"
         }
       ]
     },
@@ -729,11 +729,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnAutoFit.svelte"
+          "target": "niko-table/components/data-table-column-auto-fit.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-auto-fit.svelte.ts"
+          "target": "niko-table/hooks/use-column-auto-fit.svelte.ts"
         }
       ]
     },
@@ -749,7 +749,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-sizing-persistence.svelte.ts"
+          "target": "niko-table/hooks/use-column-sizing-persistence.svelte.ts"
         }
       ]
     },
@@ -767,7 +767,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableSelectionBar.svelte"
+          "target": "niko-table/components/data-table-selection-bar.svelte"
         }
       ]
     },
@@ -787,11 +787,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableExportButton.svelte"
+          "target": "niko-table/components/data-table-export-button.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableExportButton.svelte"
+          "target": "niko-table/filters/table-export-button.svelte"
         },
         {
           "type": "registry:component",
@@ -813,35 +813,35 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAside.svelte"
+          "target": "niko-table/components/data-table-aside.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideClose.svelte"
+          "target": "niko-table/components/data-table-aside-close.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideContent.svelte"
+          "target": "niko-table/components/data-table-aside-content.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideDescription.svelte"
+          "target": "niko-table/components/data-table-aside-description.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideHeader.svelte"
+          "target": "niko-table/components/data-table-aside-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideTitle.svelte"
+          "target": "niko-table/components/data-table-aside-title.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableAsideTrigger.svelte"
+          "target": "niko-table/components/data-table-aside-trigger.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-data-table-aside.svelte.ts"
+          "target": "niko-table/hooks/use-data-table-aside.svelte.ts"
         }
       ]
     },
@@ -864,19 +864,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableSliderFilter.svelte"
+          "target": "niko-table/components/data-table-slider-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableSliderFilter.svelte"
+          "target": "niko-table/filters/table-slider-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableSliderFilterFields.svelte"
+          "target": "niko-table/filters/table-slider-filter-fields.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-slider-filter.svelte.ts"
+          "target": "niko-table/hooks/use-slider-filter.svelte.ts"
         }
       ]
     },
@@ -898,19 +898,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnSliderFilterMenu.svelte"
+          "target": "niko-table/components/data-table-column-slider-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnSliderFilterOptions.svelte"
+          "target": "niko-table/components/data-table-column-slider-filter-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnSliderFilterMenu.svelte"
+          "target": "niko-table/filters/table-column-slider-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnSliderFilterOptions.svelte"
+          "target": "niko-table/filters/table-column-slider-filter-options.svelte"
         }
       ]
     },
@@ -936,15 +936,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableDateFilter.svelte"
+          "target": "niko-table/components/data-table-date-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableDateCalendar.svelte"
+          "target": "niko-table/filters/table-date-calendar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableDateFilter.svelte"
+          "target": "niko-table/filters/table-date-filter.svelte"
         },
         {
           "type": "registry:component",
@@ -971,19 +971,19 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnDateFilterMenu.svelte"
+          "target": "niko-table/components/data-table-column-date-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnDateFilterOptions.svelte"
+          "target": "niko-table/components/data-table-column-date-filter-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnDateFilterMenu.svelte"
+          "target": "niko-table/filters/table-column-date-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableColumnDateFilterOptions.svelte"
+          "target": "niko-table/filters/table-column-date-filter-options.svelte"
         }
       ]
     },
@@ -1005,15 +1005,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableDndList.svelte"
+          "target": "niko-table/filters/table-dnd-list.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableDndListHandle.svelte"
+          "target": "niko-table/filters/table-dnd-list-handle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableDndListItem.svelte"
+          "target": "niko-table/filters/table-dnd-list-item.svelte"
         },
         {
           "type": "registry:component",
@@ -1049,7 +1049,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFieldList.svelte"
+          "target": "niko-table/filters/table-field-list.svelte"
         }
       ]
     },
@@ -1075,15 +1075,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableSortMenu.svelte"
+          "target": "niko-table/components/data-table-sort-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableSortMenu.svelte"
+          "target": "niko-table/filters/table-sort-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableSortMenuItem.svelte"
+          "target": "niko-table/filters/table-sort-menu-item.svelte"
         }
       ]
     },
@@ -1110,35 +1110,35 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRangeFilter.svelte"
+          "target": "niko-table/filters/table-range-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleDate.svelte"
+          "target": "niko-table/filters/table-rule-date.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleField.svelte"
+          "target": "niko-table/filters/table-rule-field.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleJoin.svelte"
+          "target": "niko-table/filters/table-rule-join.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleOperator.svelte"
+          "target": "niko-table/filters/table-rule-operator.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleOptions.svelte"
+          "target": "niko-table/filters/table-rule-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableRuleValue.svelte"
+          "target": "niko-table/filters/table-rule-value.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-rule-editor.svelte.ts"
+          "target": "niko-table/hooks/use-rule-editor.svelte.ts"
         }
       ]
     },
@@ -1162,11 +1162,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableFilterMenu.svelte"
+          "target": "niko-table/components/data-table-filter-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterMenu.svelte"
+          "target": "niko-table/filters/table-filter-menu.svelte"
         }
       ]
     },
@@ -1192,15 +1192,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableInlineFilter.svelte"
+          "target": "niko-table/components/data-table-inline-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableInlineFilter.svelte"
+          "target": "niko-table/filters/table-inline-filter.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableInlineFilterAdd.svelte"
+          "target": "niko-table/filters/table-inline-filter-add.svelte"
         }
       ]
     },
@@ -1220,7 +1220,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableVirtualizedBody.svelte"
+          "target": "niko-table/core/data-table-virtualized-body.svelte"
         },
         {
           "type": "registry:component",
@@ -1232,7 +1232,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-row-virtualizer.svelte.ts"
+          "target": "niko-table/hooks/use-row-virtualizer.svelte.ts"
         }
       ]
     },
@@ -1262,55 +1262,55 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridCellButton.svelte"
+          "target": "niko-table/grid/cells/grid-cell-button.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridCellDisplay.svelte"
+          "target": "niko-table/grid/cells/grid-cell-display.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridCheckboxCell.svelte"
+          "target": "niko-table/grid/cells/grid-checkbox-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridComboboxCell.svelte"
+          "target": "niko-table/grid/cells/grid-combobox-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridComboboxEditor.svelte"
+          "target": "niko-table/grid/cells/grid-combobox-editor.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridDateCell.svelte"
+          "target": "niko-table/grid/cells/grid-date-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridDateEditor.svelte"
+          "target": "niko-table/grid/cells/grid-date-editor.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridEditorTrigger.svelte"
+          "target": "niko-table/grid/cells/grid-editor-trigger.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridMarchingAnts.svelte"
+          "target": "niko-table/grid/cells/grid-marching-ants.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridNumberCell.svelte"
+          "target": "niko-table/grid/cells/grid-number-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridSelectCell.svelte"
+          "target": "niko-table/grid/cells/grid-select-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridTextCell.svelte"
+          "target": "niko-table/grid/cells/grid-text-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/cells/GridTextEditor.svelte"
+          "target": "niko-table/grid/cells/grid-text-editor.svelte"
         },
         {
           "type": "registry:component",
@@ -1322,71 +1322,71 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridAddColumnButton.svelte"
+          "target": "niko-table/grid/components/data-grid-add-column-button.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridAddRows.svelte"
+          "target": "niko-table/grid/components/data-grid-add-rows.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridClearAll.svelte"
+          "target": "niko-table/grid/components/data-grid-clear-all.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridClipboard.svelte"
+          "target": "niko-table/grid/components/data-grid-clipboard.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridCrossHighlight.svelte"
+          "target": "niko-table/grid/components/data-grid-cross-highlight.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridFillHandle.svelte"
+          "target": "niko-table/grid/components/data-grid-fill-handle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridMove.svelte"
+          "target": "niko-table/grid/components/data-grid-move.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridPasteHint.svelte"
+          "target": "niko-table/grid/components/data-grid-paste-hint.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridRedo.svelte"
+          "target": "niko-table/grid/components/data-grid-redo.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridRowReorder.svelte"
+          "target": "niko-table/grid/components/data-grid-row-reorder.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridShortcutsButton.svelte"
+          "target": "niko-table/grid/components/data-grid-shortcuts-button.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridStatusBar.svelte"
+          "target": "niko-table/grid/components/data-grid-status-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridToolbar.svelte"
+          "target": "niko-table/grid/components/data-grid-toolbar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/DataGridUndo.svelte"
+          "target": "niko-table/grid/components/data-grid-undo.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/GridColumnMenuOptions.svelte"
+          "target": "niko-table/grid/components/grid-column-menu-options.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/GridRowMenu.svelte"
+          "target": "niko-table/grid/components/grid-row-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/components/GridShortcutsList.svelte"
+          "target": "niko-table/grid/components/grid-shortcuts-list.svelte"
         },
         {
           "type": "registry:component",
@@ -1394,19 +1394,19 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/core/DataGrid.svelte"
+          "target": "niko-table/grid/core/data-grid.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/core/DataGridCell.svelte"
+          "target": "niko-table/grid/core/data-grid-cell.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/core/DataGridColumns.svelte"
+          "target": "niko-table/grid/core/data-grid-columns.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/core/GridColumnRename.svelte"
+          "target": "niko-table/grid/core/grid-column-rename.svelte"
         },
         {
           "type": "registry:component",
@@ -1414,43 +1414,43 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid-columns.ts"
+          "target": "niko-table/grid/hooks/use-data-grid-columns.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid-context.ts"
+          "target": "niko-table/grid/hooks/use-data-grid-context.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid.svelte.ts"
+          "target": "niko-table/grid/hooks/use-data-grid.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-cell.ts"
+          "target": "niko-table/grid/hooks/use-grid-cell.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-columns.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-columns.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-drag.ts"
+          "target": "niko-table/grid/hooks/use-grid-drag.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-keyboard.ts"
+          "target": "niko-table/grid/hooks/use-grid-keyboard.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-navigation.ts"
+          "target": "niko-table/grid/hooks/use-grid-navigation.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-scroll.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-selection.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-selection.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -1471,7 +1471,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-changes.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-changes.svelte.ts"
         }
       ]
     },
@@ -1493,23 +1493,23 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableFilterPrompt.svelte"
+          "target": "niko-table/components/data-table-filter-prompt.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterPrompt.svelte"
+          "target": "niko-table/filters/table-filter-prompt.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterPromptInput.svelte"
+          "target": "niko-table/filters/table-filter-prompt-input.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterPromptSetup.svelte"
+          "target": "niko-table/filters/table-filter-prompt-setup.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableFilterPromptStatus.svelte"
+          "target": "niko-table/filters/table-filter-prompt-status.svelte"
         },
         {
           "type": "registry:component",
@@ -1521,7 +1521,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-filter-prompt.svelte.ts"
+          "target": "niko-table/hooks/use-filter-prompt.svelte.ts"
         }
       ]
     },
@@ -1568,15 +1568,15 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableRowDndProvider.svelte"
+          "target": "niko-table/components/data-table-row-dnd-provider.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableRowDragHandle.svelte"
+          "target": "niko-table/components/data-table-row-drag-handle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableDraggableRow.svelte"
+          "target": "niko-table/core/data-table-draggable-row.svelte"
         }
       ]
     },
@@ -1598,11 +1598,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableColumnDndProvider.svelte"
+          "target": "niko-table/components/data-table-column-dnd-provider.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/core/DataTableDraggableHead.svelte"
+          "target": "niko-table/core/data-table-draggable-head.svelte"
         }
       ]
     },
@@ -1647,11 +1647,11 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/components/DataTableViewDndMenu.svelte"
+          "target": "niko-table/components/data-table-view-dnd-menu.svelte"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/filters/TableViewDndMenu.svelte"
+          "target": "niko-table/filters/table-view-dnd-menu.svelte"
         }
       ]
     },
@@ -1688,39 +1688,39 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "customers-table/CustomersTable.svelte"
+          "target": "customers-table/customers-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/CustomersHeader.svelte"
+          "target": "customers-table/customers-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/CustomersSelectionBar.svelte"
+          "target": "customers-table/customers-selection-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/row-actions/CancelSubscriptionItem.svelte"
+          "target": "customers-table/row-actions/cancel-subscription-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/row-actions/CopyEmailItem.svelte"
+          "target": "customers-table/row-actions/copy-email-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/row-actions/ViewCustomerItem.svelte"
+          "target": "customers-table/row-actions/view-customer-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/CustomerSheet.svelte"
+          "target": "customers-table/customer-sheet.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/CustomerDetail.svelte"
+          "target": "customers-table/customer-detail.svelte"
         },
         {
           "type": "registry:component",
-          "target": "customers-table/AddCustomerSheet.svelte"
+          "target": "customers-table/add-customer-sheet.svelte"
         },
         {
           "type": "registry:component",
@@ -1779,31 +1779,31 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "orders-table/OrdersTable.svelte"
+          "target": "orders-table/orders-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/OrdersSummary.svelte"
+          "target": "orders-table/orders-summary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/OrdersSelectionBar.svelte"
+          "target": "orders-table/orders-selection-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/row-actions/CopyOrderIdItem.svelte"
+          "target": "orders-table/row-actions/copy-order-id-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/row-actions/RefundOrderItem.svelte"
+          "target": "orders-table/row-actions/refund-order-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/row-actions/ShipOrderItem.svelte"
+          "target": "orders-table/row-actions/ship-order-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "orders-table/OrderDetails.svelte"
+          "target": "orders-table/order-details.svelte"
         },
         {
           "type": "registry:component",
@@ -1862,39 +1862,39 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "invoices-table/InvoicesTable.svelte"
+          "target": "invoices-table/invoices-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/InvoicesSummary.svelte"
+          "target": "invoices-table/invoices-summary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/InvoicesGroupToggle.svelte"
+          "target": "invoices-table/invoices-group-toggle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/InvoicesSelectionBar.svelte"
+          "target": "invoices-table/invoices-selection-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/InvoiceGroupRow.svelte"
+          "target": "invoices-table/invoice-group-row.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/row-actions/CopyInvoiceLinkItem.svelte"
+          "target": "invoices-table/row-actions/copy-invoice-link-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/row-actions/MarkInvoicePaidItem.svelte"
+          "target": "invoices-table/row-actions/mark-invoice-paid-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/row-actions/SendReminderItem.svelte"
+          "target": "invoices-table/row-actions/send-reminder-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "invoices-table/row-actions/VoidInvoiceItem.svelte"
+          "target": "invoices-table/row-actions/void-invoice-item.svelte"
         },
         {
           "type": "registry:component",
@@ -1952,23 +1952,23 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "shipments-table/ShipmentsTable.svelte"
+          "target": "shipments-table/shipments-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "shipments-table/ShipmentsHeader.svelte"
+          "target": "shipments-table/shipments-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "shipments-table/row-actions/CopyTrackingIdItem.svelte"
+          "target": "shipments-table/row-actions/copy-tracking-id-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "shipments-table/row-actions/FlagExceptionItem.svelte"
+          "target": "shipments-table/row-actions/flag-exception-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "shipments-table/row-actions/MarkDeliveredItem.svelte"
+          "target": "shipments-table/row-actions/mark-delivered-item.svelte"
         },
         {
           "type": "registry:component",
@@ -2033,35 +2033,35 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "team-table/TeamTable.svelte"
+          "target": "team-table/team-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/TeamHeader.svelte"
+          "target": "team-table/team-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/TeamSelectionBar.svelte"
+          "target": "team-table/team-selection-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/row-actions/MemberRoleSub.svelte"
+          "target": "team-table/row-actions/member-role-sub.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/row-actions/RemoveMemberItem.svelte"
+          "target": "team-table/row-actions/remove-member-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/row-actions/ResendInviteItem.svelte"
+          "target": "team-table/row-actions/resend-invite-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/row-actions/ToggleSuspendedItem.svelte"
+          "target": "team-table/row-actions/toggle-suspended-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "team-table/InviteMemberDialog.svelte"
+          "target": "team-table/invite-member-dialog.svelte"
         },
         {
           "type": "registry:component",
@@ -2119,35 +2119,35 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "tickets-table/TicketsTable.svelte"
+          "target": "tickets-table/tickets-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/TicketsHeader.svelte"
+          "target": "tickets-table/tickets-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/TicketViews.svelte"
+          "target": "tickets-table/ticket-views.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/TicketsSelectionBar.svelte"
+          "target": "tickets-table/tickets-selection-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/row-actions/AssignToMeItem.svelte"
+          "target": "tickets-table/row-actions/assign-to-me-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/row-actions/SolveTicketItem.svelte"
+          "target": "tickets-table/row-actions/solve-ticket-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/row-actions/TicketPrioritySub.svelte"
+          "target": "tickets-table/row-actions/ticket-priority-sub.svelte"
         },
         {
           "type": "registry:component",
-          "target": "tickets-table/TicketPerson.svelte"
+          "target": "tickets-table/ticket-person.svelte"
         },
         {
           "type": "registry:component",
@@ -2203,31 +2203,31 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "request-logs-table/RequestLogsTable.svelte"
+          "target": "request-logs-table/request-logs-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/LogsSummary.svelte"
+          "target": "request-logs-table/logs-summary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/row-actions/CopyRequestIdItem.svelte"
+          "target": "request-logs-table/row-actions/copy-request-id-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/row-actions/FilterByPathItem.svelte"
+          "target": "request-logs-table/row-actions/filter-by-path-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/row-actions/ViewLogItem.svelte"
+          "target": "request-logs-table/row-actions/view-log-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/LogSheet.svelte"
+          "target": "request-logs-table/log-sheet.svelte"
         },
         {
           "type": "registry:component",
-          "target": "request-logs-table/LogDetail.svelte"
+          "target": "request-logs-table/log-detail.svelte"
         },
         {
           "type": "registry:component",
@@ -2281,31 +2281,31 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "transactions-table/TransactionsTable.svelte"
+          "target": "transactions-table/transactions-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/TransactionsSummary.svelte"
+          "target": "transactions-table/transactions-summary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/row-actions/CopyTransactionIdItem.svelte"
+          "target": "transactions-table/row-actions/copy-transaction-id-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/row-actions/ShowOnlyCategoryItem.svelte"
+          "target": "transactions-table/row-actions/show-only-category-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/row-actions/ViewTransactionItem.svelte"
+          "target": "transactions-table/row-actions/view-transaction-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/TransactionSheet.svelte"
+          "target": "transactions-table/transaction-sheet.svelte"
         },
         {
           "type": "registry:component",
-          "target": "transactions-table/TransactionDetail.svelte"
+          "target": "transactions-table/transaction-detail.svelte"
         },
         {
           "type": "registry:component",
@@ -2368,31 +2368,31 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "backlog-table/BacklogTable.svelte"
+          "target": "backlog-table/backlog-table.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/BacklogHeader.svelte"
+          "target": "backlog-table/backlog-header.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/IssueDragHandle.svelte"
+          "target": "backlog-table/issue-drag-handle.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/row-actions/IssueStatusSub.svelte"
+          "target": "backlog-table/row-actions/issue-status-sub.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/row-actions/MoveToBottomItem.svelte"
+          "target": "backlog-table/row-actions/move-to-bottom-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/row-actions/MoveToTopItem.svelte"
+          "target": "backlog-table/row-actions/move-to-top-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "backlog-table/row-actions/RemoveIssueItem.svelte"
+          "target": "backlog-table/row-actions/remove-issue-item.svelte"
         },
         {
           "type": "registry:component",
@@ -2446,23 +2446,23 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "inventory-grid/InventoryGrid.svelte"
+          "target": "inventory-grid/inventory-grid.svelte"
         },
         {
           "type": "registry:component",
-          "target": "inventory-grid/InventorySummary.svelte"
+          "target": "inventory-grid/inventory-summary.svelte"
         },
         {
           "type": "registry:component",
-          "target": "inventory-grid/InventorySaveBar.svelte"
+          "target": "inventory-grid/inventory-save-bar.svelte"
         },
         {
           "type": "registry:component",
-          "target": "inventory-grid/row-actions/DeleteProductItem.svelte"
+          "target": "inventory-grid/row-actions/delete-product-item.svelte"
         },
         {
           "type": "registry:component",
-          "target": "inventory-grid/row-actions/DuplicateProductItem.svelte"
+          "target": "inventory-grid/row-actions/duplicate-product-item.svelte"
         },
         {
           "type": "registry:component",

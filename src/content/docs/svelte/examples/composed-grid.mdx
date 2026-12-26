@@ -49,9 +49,9 @@ The grid finds rows by their id. Editing, copying and filling stay right while t
 
 `useDataGridContext()` gives your own cells the grid. This one selects its row:
 
-```svelte title="RowNumber.svelte"
+```svelte title="row-number.svelte"
 <script lang="ts">
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 
   let { rowId }: { rowId: string } = $props()
   const { selectRow, displayIndexOf } = useDataGridContext()

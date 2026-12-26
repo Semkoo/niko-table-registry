@@ -29,15 +29,15 @@ Gives every piece inside it the table. Always put your table in one.
 - **It turns features on:** a piece inside, such as `DataTablePagination`, turns on what it needs.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableRoot.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-root.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
 <script lang="ts">
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 
   let { data }: { data: User[] } = $props()
@@ -215,7 +215,7 @@ Made a table with TanStack's `createTable`? Give it to the root as `table`, and 
 ```svelte
 <script lang="ts">
   import { createTable } from "@tanstack/svelte-table"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import { features } from "#lib/components/niko-table/lib/data-table-features.js"
 
   const table = createTable({
@@ -248,7 +248,7 @@ Made a table with TanStack's `createTable`? Give it to the root as `table`, and 
 What the root shares with every piece inside it: the table, its columns, whether it is loading, and more. Read it with `useDataTable()`:
 
 ```ts
-import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 const context = useDataTable<User>()
 ```
@@ -260,21 +260,21 @@ import { getContext } from "svelte"
 import {
   dataTableKey,
   type DataTableContext,
-} from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+} from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 // undefined outside a DataTableRoot
 const context = getContext<DataTableContext<User> | undefined>(dataTableKey)
 ```
 
-See [`useDataTable`](/svelte/niko-table/overview/functions#usedatatable) for all of it.
+See [`useDataTable`](/svelte/niko-table/overview/hooks#usedatatable) for all of it.
 
 ## Read values that change
 
-There is no special function for this in Svelte. Read the table, a column or a row in the markup, a `$derived` or an `$effect`, and Svelte draws again when it changes:
+There is no hook for this in Svelte. Read the table, a column or a row in the markup, a `$derived` or an `$effect`, and Svelte draws again when it changes:
 
 ```svelte
 <script lang="ts">
-  import { useColumnHeader } from "#lib/components/niko-table/lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
 
   const header = useColumnHeader()
   const isFiltered = $derived(header.column.getIsFiltered())
@@ -296,7 +296,7 @@ There is no special function for this in Svelte. Read the table, a column or a r
 The scroll box and the `<table>` in it.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTable.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -320,7 +320,7 @@ A height class with a fixed value, such as `h-[600px]` or `max-h-[400px]`, works
 The header rows. They stay in view while the rows scroll.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableHeader.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-header.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -340,7 +340,7 @@ What a header shows is up to you: see [cells and headers](#cells-and-headers).
 Draws the rows. The loading and empty pieces go inside it.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableBody.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-body.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -412,7 +412,7 @@ These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only whe
 Grey rows in place of the real ones. Shows while the root has `isLoading`.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableSkeleton.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-skeleton.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -437,7 +437,7 @@ Put content inside it, and it draws one row with that in place of the bars.
 Shows when there are no rows and nothing is loading.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableEmptyBody.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-empty-body.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -466,7 +466,7 @@ Shows when there are no rows and nothing is loading.
 One row with a spinner and "Loading...", in place of the skeleton. Shows while the root has `isLoading`.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableLoading.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-loading.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -488,7 +488,7 @@ What you put inside it replaces the spinner and the text.
 A row at the end that says more is on its way, for [infinite scroll](/svelte/examples/infinite-scroll-table).
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableLoadingMore.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-loading-more.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -509,7 +509,7 @@ A row at the end that says more is on its way, for [infinite scroll](/svelte/exa
 Goes around a table, and shows a message if the table cannot be drawn, or if an `$effect` in it throws.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableErrorBoundary.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-error-boundary.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -558,7 +558,7 @@ The header, and everything you nest in a `DataTableBody`, stays the same. See th
 ### DataTableVirtualizedBody
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableVirtualizedBody.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-virtualized-body.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 #### Props
@@ -667,7 +667,7 @@ See the [grouping example](/svelte/examples/grouping-table) and [every prop](/sv
 The cells of the built-in group row: a button that opens it, the group's value, how many rows, and each column's total. Use it inside your own group row, for the groups you do not change. It has no props.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/DataTableGroupedRowCells.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-grouped-row-cells.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte

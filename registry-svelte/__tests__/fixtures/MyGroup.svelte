@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { useDataTableGroupRow } from "#lib/components/niko-table/lib/grouped-rows.svelte.js"
+  import { useDataTableGroupRow } from "#lib/components/niko-table/hooks/grouped-rows.svelte.js"
 
   const group = useDataTableGroupRow()
 </script>

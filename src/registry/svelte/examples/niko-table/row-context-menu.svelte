@@ -1,14 +1,14 @@
 <script lang="ts">
   import Ellipsis from "@lucide/svelte/icons/ellipsis"
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import DataTableRowMenuScope from "#lib/components/niko-table/components/DataTableRowMenuScope.svelte"
-  import RowMenuSeparator from "#lib/components/niko-table/components/RowMenuSeparator.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import DataTableRowMenuScope from "#lib/components/niko-table/components/data-table-row-menu-scope.svelte"
+  import RowMenuSeparator from "#lib/components/niko-table/components/row-menu-separator.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import {
@@ -17,8 +17,8 @@
     DropdownMenuTrigger,
   } from "#lib/components/ui/dropdown-menu/index.js"
   import { players, type Player } from "./row-context-menu/players.js"
-  import RemovePlayerItem from "./row-context-menu/RemovePlayerItem.svelte"
-  import ViewProfileItem from "./row-context-menu/ViewProfileItem.svelte"
+  import RemovePlayerItem from "./row-context-menu/remove-player-item.svelte"
+  import ViewProfileItem from "./row-context-menu/view-profile-item.svelte"
 
   const columns: DataTableColumns<Player> = [
     { accessorKey: "name" },

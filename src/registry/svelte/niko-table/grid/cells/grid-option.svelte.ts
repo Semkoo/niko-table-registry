@@ -1,4 +1,4 @@
-import { useGridCell } from "../lib/use-grid-cell.js"
+import { useGridCell } from "../hooks/use-grid-cell.js"
 
 /** One choice of a `GridComboboxCell` or `GridSelectCell`. */
 export interface GridOption {

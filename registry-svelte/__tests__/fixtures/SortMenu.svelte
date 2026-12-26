@@ -12,8 +12,8 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
   import type { SortingState } from "@tanstack/svelte-table"
-  import DataTableSortMenu from "#lib/components/niko-table/components/DataTableSortMenu.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
 
   let {
     root,

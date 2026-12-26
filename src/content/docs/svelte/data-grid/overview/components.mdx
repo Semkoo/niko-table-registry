@@ -26,7 +26,8 @@ Use this page to find the grid piece you need. Each piece is one file: the piece
 - **`grid/components/`**: copy and paste, fill, move, toolbar, status bar, menus
 - **`grid/cells/`**: the kinds of cell (`GridTextCell` and the others)
 - **`grid/core/`**: [Core](/svelte/data-grid/overview/core) (`DataGrid`, `DataGridCell`, `DataGridColumns`)
-- **`grid/lib/`**: [Functions](/svelte/data-grid/overview/functions) and [Library](/svelte/data-grid/overview/lib)
+- **`grid/hooks/`**: [Hooks](/svelte/data-grid/overview/hooks)
+- **`grid/lib/`**: [Library](/svelte/data-grid/overview/lib)
 - **`grid/types/`**: [Types](/svelte/data-grid/overview/types)
 - **`grid/config/`**: [Config](/svelte/data-grid/overview/config)
 
@@ -46,7 +47,7 @@ Put these anywhere in `DataGrid`. They have no buttons of their own.
 ### DataGridClipboard
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridClipboard.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-clipboard.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -67,9 +68,9 @@ A copied block repeats to fill a larger selection. Pasting past the last row add
 ### DataGridFillHandle / DataGridMove / DataGridRowReorder
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridFillHandle.svelte`} external>Fill ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridMove.svelte`} external>Move ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridRowReorder.svelte`} external>Reorder ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-fill-handle.svelte`} external>Fill ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-move.svelte`} external>Move ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-row-reorder.svelte`} external>Reorder ↗</DocsLink>
 </div>
 
 Put them in `DataGrid`, next to the table. The first two take no props. All three scroll the table when you drag near its edge.
@@ -86,9 +87,9 @@ Drag the border of the selection to move the cells. Hold Cmd or Ctrl to copy the
 
 Drag rows to another place. Put a grip in a cell of your own:
 
-```svelte title="RowGrip.svelte"
+```svelte title="row-grip.svelte"
 <script lang="ts">
-  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 
   let { rowId }: { rowId: string } = $props()
   const reorder = useDataGridRowReorder()
@@ -108,8 +109,8 @@ It moves the rows of your data, so leave the grip out while the table is sorted.
 ### DataGridCrossHighlight / DataGridStatusBar
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridCrossHighlight.svelte`} external>Cross highlight ↗</DocsLink>
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/DataGridStatusBar.svelte`} external>Status bar ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-cross-highlight.svelte`} external>Cross highlight ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/data-grid-status-bar.svelte`} external>Status bar ↗</DocsLink>
 </div>
 
 #### DataGridCrossHighlight
@@ -175,7 +176,7 @@ Columns people can add, rename, move and delete. Both need [`DataGridColumns`](/
 ## Row menu
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/GridRowMenu.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/components/grid-row-menu.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 `GridRowMenu` is the right-click menu for the selected cells: Copy, Cut, Paste, Insert rows above and below, Clear contents, and Delete rows. Copy and Cut show with `DataGridClipboard`, and Paste only when that has `resolveCell`. It takes no props.

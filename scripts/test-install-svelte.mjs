@@ -60,13 +60,13 @@ const people = (count, word) => `
 /** The app's own components, with its own alias for `lib`. */
 const files = lib => ({
   "PeopleTable.svelte": `<script lang="ts">
-  import DataTableColumnHeader from "${lib}/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnSortMenu from "${lib}/components/niko-table/components/DataTableColumnSortMenu.svelte"
-  import DataTableColumnTitle from "${lib}/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTable from "${lib}/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "${lib}/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "${lib}/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "${lib}/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnHeader from "${lib}/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "${lib}/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "${lib}/components/niko-table/components/data-table-column-title.svelte"
+  import DataTable from "${lib}/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "${lib}/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "${lib}/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "${lib}/components/niko-table/core/data-table-root.svelte"
   import type { DataTableColumns } from "${lib}/components/niko-table/types.js"
   import type { Snippet } from "svelte"
   import TableBar from "./TableBar.svelte"
@@ -93,7 +93,7 @@ ${people(25, "Person")}</script>
 </section>
 `,
   "TableBar.svelte": `<script lang="ts">
-  import DataTablePagination from "${lib}/components/niko-table/components/DataTablePagination.svelte"
+  import DataTablePagination from "${lib}/components/niko-table/components/data-table-pagination.svelte"
 </script>
 
 <footer><DataTablePagination /></footer>
@@ -529,11 +529,13 @@ async function testApp(name, dir, registry) {
     await runInTerminal([...add, ...urls], [css], cwd)
   }
   const installed = join(cwd, "src/lib/components/niko-table")
-  expect(
-    "a file is there",
-    existsSync(join(installed, "core/DataTableRoot.svelte")),
-    true,
-  )
+  // The hooks too: with the table, and not in the app's own hooks folder.
+  for (const file of [
+    "core/data-table-root.svelte",
+    "hooks/use-data-table.svelte.ts",
+    "grid/hooks/use-data-grid.svelte.ts",
+  ])
+    expect(`${file} is there`, existsSync(join(installed, file)), true)
   for (const [file, source] of Object.entries(files(lib)))
     writeFileSync(join(cwd, "src/lib", file), source)
   app.write(cwd)

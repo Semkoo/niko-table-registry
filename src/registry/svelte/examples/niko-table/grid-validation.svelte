@@ -2,23 +2,23 @@
   import type { Snippet } from "svelte"
   import { renderSnippet } from "@tanstack/svelte-table"
   import { z } from "zod"
-  import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
-  import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import DataGridAddRows from "#lib/components/niko-table/grid/components/DataGridAddRows.svelte"
-  import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
-  import DataGridFillHandle from "#lib/components/niko-table/grid/components/DataGridFillHandle.svelte"
-  import DataGridPasteHint from "#lib/components/niko-table/grid/components/DataGridPasteHint.svelte"
-  import DataGridToolbar from "#lib/components/niko-table/grid/components/DataGridToolbar.svelte"
-  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
-  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGridAddRows from "#lib/components/niko-table/grid/components/data-grid-add-rows.svelte"
+  import DataGridClipboard from "#lib/components/niko-table/grid/components/data-grid-clipboard.svelte"
+  import DataGridFillHandle from "#lib/components/niko-table/grid/components/data-grid-fill-handle.svelte"
+  import DataGridPasteHint from "#lib/components/niko-table/grid/components/data-grid-paste-hint.svelte"
+  import DataGridToolbar from "#lib/components/niko-table/grid/components/data-grid-toolbar.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellState,
     GridRow,

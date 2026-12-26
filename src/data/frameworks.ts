@@ -83,7 +83,7 @@ export const svelteNotYet: string[] = []
 
 /** React page to the Svelte page about the same thing. */
 export const sveltePages = Object.fromEntries(
-  Object.entries(twins(SVELTE_HOME, "functions")).filter(
+  Object.entries(twins(SVELTE_HOME, "hooks")).filter(
     ([page]) => !svelteNotYet.includes(page),
   ),
 )

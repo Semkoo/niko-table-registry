@@ -2,7 +2,7 @@
   /** Sets the page size while it is set up, and hears of every page state. */
   import { onDestroy } from "svelte"
   import type { PaginationState } from "@tanstack/svelte-table"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { columns, people } from "../helpers"
   import Self from "./Listens.svelte"
   import Table from "./Table.svelte"

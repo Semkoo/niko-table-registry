@@ -1,6 +1,6 @@
 ---
 title: "Niko Grid API Reference for Svelte"
-description: "All of Niko Grid for Svelte on one page: every function, component and kind of cell, what it is for, and a link to its props and options."
+description: "All of Niko Grid for Svelte on one page: every hook, component and kind of cell, what it is for, and a link to its props and options."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -17,7 +17,7 @@ Everything in one place. For a walkthrough, start with the [Introduction](/svelt
 | Components | [Overview](/svelte/data-grid/overview/components)                |
 | Core       | [Overview](/svelte/data-grid/overview/core)                      |
 | Filters    | [Overview](/svelte/data-grid/overview/filters) (from Niko Table) |
-| Functions  | [Overview](/svelte/data-grid/overview/functions)                 |
+| Hooks      | [Overview](/svelte/data-grid/overview/hooks)                     |
 | Library    | [Overview](/svelte/data-grid/overview/lib)                       |
 | Types      | [Overview](/svelte/data-grid/overview/types)                     |
 | Config     | [Overview](/svelte/data-grid/overview/config)                    |
@@ -42,7 +42,7 @@ const grid = useDataGrid<GridRow>({
 - Blank rows at the start get fixed ids, such as `row-0`, so the server and the browser agree.
 - `addRows`, `insertRows` and `clearAll` use `makeId`.
 - Do not take the values out of it: `grid.rows`, not `const { rows } = grid`.
-- With [your own rows](/svelte/data-grid/overview/functions#your-own-rows), set them at once in `onRowsChange`, and save after. What you leave as it was is taken back.
+- With [your own rows](/svelte/data-grid/overview/hooks#your-own-rows), set them at once in `onRowsChange`, and save after. What you leave as it was is taken back.
 
 | Name                                                                         | What it is                                                                               |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -59,9 +59,9 @@ const grid = useDataGrid<GridRow>({
 
 - `updateRows(fn, { history: false })` adds no undo step. Use it for [checks across cells](/svelte/examples/validation-grid) and rows from a server. Rows it adds stay when you undo: `fn` also runs on the undo history, so it must have no side effects.
 - `clearAll` puts blank rows in place of all rows, as many as the grid started with.
-- Selecting a whole row or column, and filling the selection, are on [`useDataGridContext()`](/svelte/data-grid/overview/functions#usedatagridcontext), not here.
+- Selecting a whole row or column, and filling the selection, are on [`useDataGridContext()`](/svelte/data-grid/overview/hooks#usedatagridcontext), not here.
 
-See [every option and function](/svelte/data-grid/overview/functions#usedatagrid).
+See [every option and method](/svelte/data-grid/overview/hooks#usedatagrid).
 
 ## `DataGrid` / `DataGridCell`
 
@@ -81,12 +81,12 @@ See [every option and function](/svelte/data-grid/overview/functions#usedatagrid
 {/snippet}
 ```
 
-In a component of your own, two functions give you what is around it:
+In a component of your own, two hooks give you what is around it:
 
-| Name                                                                            | What it is for                                                                        |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`useGridCell`](/svelte/data-grid/overview/functions#usegridcell)               | The cell, in an editor of your own                                                    |
-| [`useDataGridContext`](/svelte/data-grid/overview/functions#usedatagridcontext) | The grid: `selectRow`, `selectColumn`, `fillSelectionWith`, `displayIndexOf` and more |
+| Name                                                                        | What it is for                                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`useGridCell`](/svelte/data-grid/overview/hooks#usegridcell)               | The cell, in an editor of your own                                                    |
+| [`useDataGridContext`](/svelte/data-grid/overview/hooks#usedatagridcontext) | The grid: `selectRow`, `selectColumn`, `fillSelectionWith`, `displayIndexOf` and more |
 
 ## Cell editors
 
@@ -118,7 +118,7 @@ Put these in `DataGrid`. What you leave out is not in your bundle. See their [pr
 
 ## Dynamic columns
 
-[`useGridColumns({ initialColumns })`](/svelte/data-grid/overview/functions#usegridcolumns), [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns) with its result as `columns`, `GridColumnMenuOptions` and `DataGridAddColumnButton`. See [Dynamic Columns](/svelte/examples/dynamic-columns-grid).
+[`useGridColumns({ initialColumns })`](/svelte/data-grid/overview/hooks#usegridcolumns), [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns) with its result as `columns`, `GridColumnMenuOptions` and `DataGridAddColumnButton`. See [Dynamic Columns](/svelte/examples/dynamic-columns-grid).
 
 ## Toolbar
 
@@ -146,7 +146,7 @@ const sent = changes.getChangeSet() // { created, updated, deleted }
 changes.reconcile({ succeededIds, failedIds, sent }) // after your server answered
 ```
 
-It reads `grid.lastCommit`, whose `seq` goes up with each real change. See [all of it](/svelte/data-grid/overview/functions#usegridchanges), and [Persistence](/svelte/examples/persistence-grid).
+It reads `grid.lastCommit`, whose `seq` goes up with each real change. See [all of it](/svelte/data-grid/overview/hooks#usegridchanges), and [Persistence](/svelte/examples/persistence-grid).
 
 ## Core deps
 

@@ -12,10 +12,10 @@ import {
   type,
   type MountGridOptions,
 } from "./grid-helpers"
-import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
-import DataGridCrossHighlight from "#lib/components/niko-table/grid/components/DataGridCrossHighlight.svelte"
-import DataGridFillHandle from "#lib/components/niko-table/grid/components/DataGridFillHandle.svelte"
-import DataGridMove from "#lib/components/niko-table/grid/components/DataGridMove.svelte"
+import DataGridClipboard from "#lib/components/niko-table/grid/components/data-grid-clipboard.svelte"
+import DataGridCrossHighlight from "#lib/components/niko-table/grid/components/data-grid-cross-highlight.svelte"
+import DataGridFillHandle from "#lib/components/niko-table/grid/components/data-grid-fill-handle.svelte"
+import DataGridMove from "#lib/components/niko-table/grid/components/data-grid-move.svelte"
 
 /** The cells whose own content read something new. */
 let contents: string[] = []

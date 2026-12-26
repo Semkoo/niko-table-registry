@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableViewDndMenu from "#lib/components/niko-table/components/DataTableViewDndMenu.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/data-table-view-dnd-menu.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import { columns, people } from "../helpers"
   import Capture from "./Capture.svelte"
 

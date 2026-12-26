@@ -1,5 +1,5 @@
 import { on } from "svelte/events"
-import { useColumnSizingPersistence } from "#lib/components/niko-table/lib/use-column-sizing-persistence.svelte.js"
+import { useColumnSizingPersistence } from "#lib/components/niko-table/hooks/use-column-sizing-persistence.svelte.js"
 import { columns } from "./shipments-columns.js"
 
 type Layout = {

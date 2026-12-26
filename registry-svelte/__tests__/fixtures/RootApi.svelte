@@ -3,7 +3,7 @@
     useDataTable,
     useDataTableFlash,
     useDataTableScroll,
-  } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { rootApi } from "../helpers"
 
   const { registerRowScroller, toggleRowSelection } = useDataTable()

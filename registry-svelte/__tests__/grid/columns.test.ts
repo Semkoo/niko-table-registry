@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest"
 import GridColumns from "../fixtures/GridColumns.svelte"
 import { watched } from "../state.svelte"
 import { rawOf, valid } from "./values"
-import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
-import { useGridColumns } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+import { useGridColumns } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
 import type {
   CellState,
   GridRow,

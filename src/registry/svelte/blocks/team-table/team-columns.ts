@@ -13,7 +13,7 @@ const roleRank: Record<MemberRole, number> = {
   viewer: 3,
 }
 
-/** In the order shown. TeamTable.svelte draws the cells, in snippets by id. */
+/** In the order shown. team-table.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<Member> = [
   { id: "select", size: 40, enableSorting: false, enableHiding: false },
   {

@@ -1,24 +1,24 @@
 <script lang="ts">
   import type { Snippet } from "svelte"
-  import DataTableColumnResize from "#lib/components/niko-table/components/DataTableColumnResize.svelte"
-  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/DataTableRowContextMenuSlot.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableVirtualizedBody from "#lib/components/niko-table/core/DataTableVirtualizedBody.svelte"
-  import GridCheckboxCell from "#lib/components/niko-table/grid/cells/GridCheckboxCell.svelte"
-  import GridDateCell from "#lib/components/niko-table/grid/cells/GridDateCell.svelte"
-  import GridNumberCell from "#lib/components/niko-table/grid/cells/GridNumberCell.svelte"
-  import GridSelectCell from "#lib/components/niko-table/grid/cells/GridSelectCell.svelte"
-  import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
-  import GridRowMenu from "#lib/components/niko-table/grid/components/GridRowMenu.svelte"
-  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
-  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
+  import DataTableColumnResize from "#lib/components/niko-table/components/data-table-column-resize.svelte"
+  import DataTableRowContextMenuSlot from "#lib/components/niko-table/components/data-table-row-context-menu-slot.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridCheckboxCell from "#lib/components/niko-table/grid/cells/grid-checkbox-cell.svelte"
+  import GridDateCell from "#lib/components/niko-table/grid/cells/grid-date-cell.svelte"
+  import GridNumberCell from "#lib/components/niko-table/grid/cells/grid-number-cell.svelte"
+  import GridSelectCell from "#lib/components/niko-table/grid/cells/grid-select-cell.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGridClipboard from "#lib/components/niko-table/grid/components/data-grid-clipboard.svelte"
+  import GridRowMenu from "#lib/components/niko-table/grid/components/grid-row-menu.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellState,
     GridRow,

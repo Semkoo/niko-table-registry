@@ -1,6 +1,6 @@
 <script lang="ts">
   import GridSave from "./grid-save.svelte"
-  import GridStateCard from "./grid-basic-state/GridStateCard.svelte"
+  import GridStateCard from "./grid-basic-state/grid-state-card.svelte"
 
   let version = $state(0)
 </script>

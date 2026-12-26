@@ -125,9 +125,9 @@ Turn off the checkbox of such a row:
 
 `useDataTable()` gives you `toggleRowSelection(rowId, shiftKey)`. With Shift, it selects every row from the last one to this one, in the order shown:
 
-```svelte title="SelectRow.svelte"
+```svelte title="select-row.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
 
   let { id, name }: { id: string; name: string } = $props()

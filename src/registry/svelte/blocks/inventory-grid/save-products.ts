@@ -1,4 +1,4 @@
-import type { GridChangeSet } from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+import type { GridChangeSet } from "#lib/components/niko-table/grid/hooks/use-grid-changes.svelte.js"
 import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
 
 /**

@@ -26,8 +26,8 @@ You need:
 
 Niko Table has two layers:
 
-- **Components** (`DataTable*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
-- **Filters** (`Table*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
+- **Components** (`data-table*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
+- **Filters** (`table-*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
 - **Copy both.** Most files in `components/` import their twin in `filters/`.
 
 ## Installation Steps
@@ -69,12 +69,12 @@ Niko Table has two layers:
 
    Show a small table to check that it works:
 
-   ```svelte title="TestTable.svelte"
+   ```svelte title="test-table.svelte"
    <script lang="ts">
-     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+     import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
 
      const columns = [
        { accessorKey: "name", header: "Name" },
@@ -116,36 +116,39 @@ your-project/
 │   │   │   │
 │   │   │   └── niko-table/
 │   │   │       ├── core/               # The table itself
-│   │   │       │   ├── DataTableRoot.svelte      # Holds the table and its options
-│   │   │       │   ├── DataTable.svelte          # Scroll box + <table>
-│   │   │       │   ├── DataTableHeader.svelte
-│   │   │       │   ├── DataTableBody.svelte
-│   │   │       │   ├── DataTableVirtualizedBody.svelte   # For long tables
-│   │   │       │   ├── DataTableSkeleton.svelte  # (+ Loading, LoadingMore, EmptyBody)
-│   │   │       │   ├── DataTableErrorBoundary.svelte
-│   │   │       │   └── ...                       # Rows, cells and drag pieces
+│   │   │       │   ├── data-table-root.svelte                 # Holds the table and its options
+│   │   │       │   ├── data-table.svelte                      # Scroll box + <table>
+│   │   │       │   ├── data-table-header.svelte
+│   │   │       │   ├── data-table-body.svelte
+│   │   │       │   ├── data-table-virtualized-body.svelte     # For long tables
+│   │   │       │   ├── data-table-skeleton.svelte             # (also loading, loading-more and empty-body)
+│   │   │       │   ├── data-table-error-boundary.svelte
+│   │   │       │   └── ...                                    # Rows, cells and drag pieces
 │   │   │       │
 │   │   │       ├── components/         # Pieces that find the table themselves
-│   │   │       │   ├── DataTableToolbarSection.svelte
-│   │   │       │   ├── DataTableSearchFilter.svelte
-│   │   │       │   ├── DataTablePagination.svelte
-│   │   │       │   ├── DataTableColumn*.svelte   # Header pieces: title, sort, hide, pin, group, resize, filters
-│   │   │       │   ├── DataTableAside*.svelte    # A panel beside the table
-│   │   │       │   ├── DataTableEmptyState.svelte   # What an empty table says, with its title, icon and so on
-│   │   │       │   ├── DataTableRow*.svelte      # Dragging rows, and the row menu
-│   │   │       │   ├── RowMenu*.svelte           # The row menu's items
-│   │   │       │   └── ...                       # Filters, menus, export button
+│   │   │       │   ├── data-table-toolbar-section.svelte
+│   │   │       │   ├── data-table-search-filter.svelte
+│   │   │       │   ├── data-table-pagination.svelte
+│   │   │       │   ├── data-table-column-*.svelte             # Header pieces: title, sort, hide, pin, group, resize, filters
+│   │   │       │   ├── data-table-aside*.svelte               # A panel beside the table
+│   │   │       │   ├── data-table-empty-state.svelte          # What an empty table says, with its title, icon and so on
+│   │   │       │   ├── data-table-row-*.svelte                # Dragging rows, and the row menu
+│   │   │       │   ├── row-menu-*.svelte                      # The row menu's items
+│   │   │       │   └── ...                                    # Filters, menus, export button
 │   │   │       │
 │   │   │       ├── filters/            # The same controls, with a `table` prop
-│   │   │       │   ├── TableSearchFilter.svelte
-│   │   │       │   ├── TablePagination.svelte
-│   │   │       │   ├── TableDndList.svelte       # A list people drag into order
+│   │   │       │   ├── table-search-filter.svelte
+│   │   │       │   ├── table-pagination.svelte
+│   │   │       │   ├── table-dnd-list.svelte                  # A list people drag into order
 │   │   │       │   └── ...
 │   │   │       │
-│   │   │       ├── lib/                # Functions for your own pieces
-│   │   │       │   ├── use-data-table.svelte.ts  # useDataTable()
-│   │   │       │   ├── row-menu.svelte.ts        # useDataTableRow()
-│   │   │       │   ├── data-table-features.ts    # The TanStack Table features you use
+│   │   │       ├── hooks/              # Hooks for your own pieces
+│   │   │       │   ├── use-data-table.svelte.ts               # useDataTable()
+│   │   │       │   ├── row-menu.svelte.ts                     # useDataTableRow()
+│   │   │       │   └── ...
+│   │   │       │
+│   │   │       ├── lib/                # Helper functions and constants
+│   │   │       │   ├── data-table-features.ts                 # The TanStack Table features you use
 │   │   │       │   ├── constants.ts
 │   │   │       │   └── ...
 │   │   │       │
@@ -178,7 +181,7 @@ No package. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` f
 
 ### Virtualization
 
-For `DataTableVirtualizedBody.svelte`, the body for long tables:
+For `data-table-virtualized-body.svelte`, the body for long tables:
 
 <CliCommandCode action="install" command="@tanstack/svelte-virtual@^3.14.4" />
 

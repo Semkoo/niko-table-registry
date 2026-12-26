@@ -7,44 +7,44 @@
       "title": "Data Table Core",
       "description": "What every Niko Table for Svelte piece shares: context, header, body, empty and loading states, types and table logic.",
       "files": [
-        "components/DataTableColumnHeader.svelte",
-        "components/DataTableColumnHeaderRoot.svelte",
-        "components/DataTableEmptyActions.svelte",
-        "components/DataTableEmptyDescription.svelte",
-        "components/DataTableEmptyFilteredMessage.svelte",
-        "components/DataTableEmptyIcon.svelte",
-        "components/DataTableEmptyMessage.svelte",
-        "components/DataTableEmptyState.svelte",
-        "components/DataTableEmptyTitle.svelte",
-        "components/DataTableGroupedRows.svelte",
-        "components/DataTableRowContextMenu.svelte",
-        "components/DataTableRowContextMenuSlot.svelte",
-        "components/DataTableRowMenuScope.svelte",
-        "components/RowMenuGroup.svelte",
-        "components/RowMenuItem.svelte",
-        "components/RowMenuLabel.svelte",
-        "components/RowMenuSeparator.svelte",
-        "components/RowMenuSub.svelte",
-        "components/RowMenuSubContent.svelte",
-        "components/RowMenuSubTrigger.svelte",
+        "components/data-table-column-header.svelte",
+        "components/data-table-column-header-root.svelte",
+        "components/data-table-empty-actions.svelte",
+        "components/data-table-empty-description.svelte",
+        "components/data-table-empty-filtered-message.svelte",
+        "components/data-table-empty-icon.svelte",
+        "components/data-table-empty-message.svelte",
+        "components/data-table-empty-state.svelte",
+        "components/data-table-empty-title.svelte",
+        "components/data-table-grouped-rows.svelte",
+        "components/data-table-row-context-menu.svelte",
+        "components/data-table-row-context-menu-slot.svelte",
+        "components/data-table-row-menu-scope.svelte",
+        "components/row-menu-group.svelte",
+        "components/row-menu-item.svelte",
+        "components/row-menu-label.svelte",
+        "components/row-menu-separator.svelte",
+        "components/row-menu-sub.svelte",
+        "components/row-menu-sub-content.svelte",
+        "components/row-menu-sub-trigger.svelte",
         "config/data-table.ts",
         "config/feature-detection.ts",
-        "core/DataTableBody.svelte",
-        "core/DataTableBodyRow.svelte",
-        "core/DataTableCellContent.svelte",
-        "core/DataTableColumnResizeHandle.svelte",
-        "core/DataTableEmptyBody.svelte",
-        "core/DataTableExpandedRow.svelte",
-        "core/DataTableGroupedCell.svelte",
-        "core/DataTableGroupedRow.svelte",
-        "core/DataTableGroupedRowCells.svelte",
-        "core/DataTableHeader.svelte",
-        "core/DataTableLoading.svelte",
-        "core/DataTableLoadingMore.svelte",
-        "core/DataTableSkeleton.svelte",
-        "filters/TableColumnFilterTrigger.svelte",
-        "filters/TableColumnOptionsLabel.svelte",
-        "filters/TableFilterButton.svelte",
+        "core/data-table-body.svelte",
+        "core/data-table-body-row.svelte",
+        "core/data-table-cell-content.svelte",
+        "core/data-table-column-resize-handle.svelte",
+        "core/data-table-empty-body.svelte",
+        "core/data-table-expanded-row.svelte",
+        "core/data-table-grouped-cell.svelte",
+        "core/data-table-grouped-row.svelte",
+        "core/data-table-grouped-row-cells.svelte",
+        "core/data-table-header.svelte",
+        "core/data-table-loading.svelte",
+        "core/data-table-loading-more.svelte",
+        "core/data-table-skeleton.svelte",
+        "filters/table-column-filter-trigger.svelte",
+        "filters/table-column-options-label.svelte",
+        "filters/table-filter-button.svelte",
         "lib/build-faceted-options.ts",
         "lib/autosize-column.ts",
         "lib/column-title.ts",
@@ -59,25 +59,25 @@
         "lib/format.ts",
         "lib/matches-search.ts",
         "lib/flex-columns.ts",
-        "lib/grouped-rows.svelte.ts",
+        "hooks/grouped-rows.svelte.ts",
         "lib/row-click.ts",
-        "lib/row-menu.svelte.ts",
+        "hooks/row-menu.svelte.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
         "lib/styles.ts",
         "lib/unique.ts",
-        "lib/use-body-scroll.svelte.ts",
-        "lib/use-column-header.svelte.ts",
-        "lib/use-column-layout.svelte.ts",
-        "lib/use-data-table.svelte.ts",
-        "lib/use-empty-state.svelte.ts",
-        "lib/use-filter-rules.svelte.ts",
-        "lib/use-table-column.svelte.ts",
-        "lib/use-flash-and-scroll.svelte.ts",
-        "lib/use-header-min-widths.svelte.ts",
-        "lib/use-keyboard-shortcuts.ts",
-        "lib/use-table-feature.svelte.ts",
-        "lib/use-table-state.svelte.ts",
+        "hooks/use-body-scroll.svelte.ts",
+        "hooks/use-column-header.svelte.ts",
+        "hooks/use-column-layout.svelte.ts",
+        "hooks/use-data-table.svelte.ts",
+        "hooks/use-empty-state.svelte.ts",
+        "hooks/use-filter-rules.svelte.ts",
+        "hooks/use-table-column.svelte.ts",
+        "hooks/use-flash-and-scroll.svelte.ts",
+        "hooks/use-header-min-widths.svelte.ts",
+        "hooks/use-keyboard-shortcuts.ts",
+        "hooks/use-table-feature.svelte.ts",
+        "hooks/use-table-state.svelte.ts",
         "types.ts"
       ]
     },
@@ -86,17 +86,17 @@
       "title": "Data Table",
       "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
       "files": [
-        "components/DataTableColumnActions.svelte",
-        "components/DataTableColumnFilter.svelte",
-        "components/DataTableColumnTitle.svelte",
-        "components/DataTableToolbarSection.svelte",
-        "core/DataTable.svelte",
-        "core/DataTableColumnResizeLine.svelte",
-        "core/DataTableErrorBoundary.svelte",
-        "core/DataTableReady.svelte",
-        "core/DataTableRoot.svelte",
-        "filters/TableColumnActions.svelte",
-        "filters/TableColumnTitle.svelte",
+        "components/data-table-column-actions.svelte",
+        "components/data-table-column-filter.svelte",
+        "components/data-table-column-title.svelte",
+        "components/data-table-toolbar-section.svelte",
+        "core/data-table.svelte",
+        "core/data-table-column-resize-line.svelte",
+        "core/data-table-error-boundary.svelte",
+        "core/data-table-ready.svelte",
+        "core/data-table-root.svelte",
+        "filters/table-column-actions.svelte",
+        "filters/table-column-title.svelte",
         "lib/column-snippets.ts"
       ]
     },
@@ -105,8 +105,8 @@
       "title": "Data Table Pagination",
       "description": "Page size, page number and next/previous buttons.",
       "files": [
-        "components/DataTablePagination.svelte",
-        "filters/TablePagination.svelte"
+        "components/data-table-pagination.svelte",
+        "filters/table-pagination.svelte"
       ]
     },
     {
@@ -114,11 +114,11 @@
       "title": "Data Table Column Sort",
       "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
       "files": [
-        "components/DataTableColumnSortMenu.svelte",
-        "components/DataTableColumnSortOptions.svelte",
-        "components/DataTableSortHint.svelte",
-        "filters/TableColumnSortMenu.svelte",
-        "filters/TableColumnSortOptions.svelte"
+        "components/data-table-column-sort-menu.svelte",
+        "components/data-table-column-sort-options.svelte",
+        "components/data-table-sort-hint.svelte",
+        "filters/table-column-sort-menu.svelte",
+        "filters/table-column-sort-options.svelte"
       ]
     },
     {
@@ -126,8 +126,8 @@
       "title": "Data Table Search Filter",
       "description": "A search box over every column.",
       "files": [
-        "components/DataTableSearchFilter.svelte",
-        "filters/TableSearchFilter.svelte"
+        "components/data-table-search-filter.svelte",
+        "filters/table-search-filter.svelte"
       ]
     },
     {
@@ -135,9 +135,9 @@
       "title": "Data Table View Menu",
       "description": "A searchable menu to show and hide columns.",
       "files": [
-        "components/DataTableViewMenu.svelte",
-        "filters/TableViewMenu.svelte",
-        "filters/TableViewMenuItem.svelte"
+        "components/data-table-view-menu.svelte",
+        "filters/table-view-menu.svelte",
+        "filters/table-view-menu-item.svelte"
       ]
     },
     {
@@ -145,8 +145,8 @@
       "title": "Data Table Clear Filter",
       "description": "A reset button that shows only while there is a search, filter or sort to clear.",
       "files": [
-        "components/DataTableClearFilter.svelte",
-        "filters/TableClearFilter.svelte"
+        "components/data-table-clear-filter.svelte",
+        "filters/table-clear-filter.svelte"
       ]
     },
     {
@@ -154,11 +154,11 @@
       "title": "Data Table Faceted Filter",
       "description": "Filter a column by picking from its values, with counts.",
       "files": [
-        "components/DataTableFacetedFilter.svelte",
-        "filters/TableFacetedFilter.svelte",
-        "filters/TableFacetedFilterContent.svelte",
+        "components/data-table-faceted-filter.svelte",
+        "filters/table-faceted-filter.svelte",
+        "filters/table-faceted-filter-content.svelte",
         "lib/faceted-options.ts",
-        "lib/use-table-faceted-filter.svelte.ts"
+        "hooks/use-table-faceted-filter.svelte.ts"
       ]
     },
     {
@@ -166,11 +166,11 @@
       "title": "Data Table Column Faceted Filter",
       "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
       "files": [
-        "components/DataTableColumnFacetedFilterMenu.svelte",
-        "components/DataTableColumnFacetedFilterOptions.svelte",
-        "components/DataTableColumnFilterTrigger.svelte",
-        "filters/TableColumnFacetedFilterMenu.svelte",
-        "filters/TableColumnFacetedFilterOptions.svelte"
+        "components/data-table-column-faceted-filter-menu.svelte",
+        "components/data-table-column-faceted-filter-options.svelte",
+        "components/data-table-column-filter-trigger.svelte",
+        "filters/table-column-faceted-filter-menu.svelte",
+        "filters/table-column-faceted-filter-options.svelte"
       ]
     },
     {
@@ -178,10 +178,10 @@
       "title": "Data Table Column Hide",
       "description": "Hide a column from its header.",
       "files": [
-        "components/DataTableColumnHideMenu.svelte",
-        "components/DataTableColumnHideOptions.svelte",
-        "filters/TableColumnHideMenu.svelte",
-        "filters/TableColumnHideOptions.svelte"
+        "components/data-table-column-hide-menu.svelte",
+        "components/data-table-column-hide-options.svelte",
+        "filters/table-column-hide-menu.svelte",
+        "filters/table-column-hide-options.svelte"
       ]
     },
     {
@@ -189,10 +189,10 @@
       "title": "Data Table Column Pin",
       "description": "Pin a column to the left or right from its header.",
       "files": [
-        "components/DataTableColumnPinMenu.svelte",
-        "components/DataTableColumnPinOptions.svelte",
-        "filters/TableColumnPinMenu.svelte",
-        "filters/TableColumnPinOptions.svelte"
+        "components/data-table-column-pin-menu.svelte",
+        "components/data-table-column-pin-options.svelte",
+        "filters/table-column-pin-menu.svelte",
+        "filters/table-column-pin-options.svelte"
       ]
     },
     {
@@ -200,46 +200,46 @@
       "title": "Data Table Column Group",
       "description": "Group the rows by a column from its header.",
       "files": [
-        "components/DataTableColumnGroupMenu.svelte",
-        "components/DataTableColumnGroupOptions.svelte",
-        "filters/TableColumnGroupMenu.svelte",
-        "filters/TableColumnGroupOptions.svelte"
+        "components/data-table-column-group-menu.svelte",
+        "components/data-table-column-group-options.svelte",
+        "filters/table-column-group-menu.svelte",
+        "filters/table-column-group-options.svelte"
       ]
     },
     {
       "name": "data-table-column-resize",
       "title": "Data Table Column Resize",
       "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
-      "files": ["components/DataTableColumnResize.svelte"]
+      "files": ["components/data-table-column-resize.svelte"]
     },
     {
       "name": "data-table-column-auto-fit",
       "title": "Data Table Column Auto-fit",
       "description": "Shares the width that is left over between the columns that can be resized.",
       "files": [
-        "components/DataTableColumnAutoFit.svelte",
-        "lib/use-column-auto-fit.svelte.ts"
+        "components/data-table-column-auto-fit.svelte",
+        "hooks/use-column-auto-fit.svelte.ts"
       ]
     },
     {
       "name": "data-table-column-sizing-persistence",
       "title": "Data Table Column Sizing Persistence",
       "description": "Remembers column widths in the browser, in step with other tabs.",
-      "files": ["lib/use-column-sizing-persistence.svelte.ts"]
+      "files": ["hooks/use-column-sizing-persistence.svelte.ts"]
     },
     {
       "name": "data-table-selection-bar",
       "title": "Data Table Selection Bar",
       "description": "Says how many rows are selected, with a Clear button and room for your actions.",
-      "files": ["components/DataTableSelectionBar.svelte"]
+      "files": ["components/data-table-selection-bar.svelte"]
     },
     {
       "name": "data-table-export-button",
       "title": "Data Table Export Button",
       "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
       "files": [
-        "components/DataTableExportButton.svelte",
-        "filters/TableExportButton.svelte",
+        "components/data-table-export-button.svelte",
+        "filters/table-export-button.svelte",
         "lib/export-csv.ts"
       ]
     },
@@ -248,14 +248,14 @@
       "title": "Data Table Aside",
       "description": "A panel beside the table, for filters or a row's details.",
       "files": [
-        "components/DataTableAside.svelte",
-        "components/DataTableAsideClose.svelte",
-        "components/DataTableAsideContent.svelte",
-        "components/DataTableAsideDescription.svelte",
-        "components/DataTableAsideHeader.svelte",
-        "components/DataTableAsideTitle.svelte",
-        "components/DataTableAsideTrigger.svelte",
-        "lib/use-data-table-aside.svelte.ts"
+        "components/data-table-aside.svelte",
+        "components/data-table-aside-close.svelte",
+        "components/data-table-aside-content.svelte",
+        "components/data-table-aside-description.svelte",
+        "components/data-table-aside-header.svelte",
+        "components/data-table-aside-title.svelte",
+        "components/data-table-aside-trigger.svelte",
+        "hooks/use-data-table-aside.svelte.ts"
       ]
     },
     {
@@ -263,10 +263,10 @@
       "title": "Data Table Slider Filter",
       "description": "A slider to filter a column of numbers by a range.",
       "files": [
-        "components/DataTableSliderFilter.svelte",
-        "filters/TableSliderFilter.svelte",
-        "filters/TableSliderFilterFields.svelte",
-        "lib/use-slider-filter.svelte.ts"
+        "components/data-table-slider-filter.svelte",
+        "filters/table-slider-filter.svelte",
+        "filters/table-slider-filter-fields.svelte",
+        "hooks/use-slider-filter.svelte.ts"
       ]
     },
     {
@@ -274,10 +274,10 @@
       "title": "Data Table Column Slider Filter",
       "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
       "files": [
-        "components/DataTableColumnSliderFilterMenu.svelte",
-        "components/DataTableColumnSliderFilterOptions.svelte",
-        "filters/TableColumnSliderFilterMenu.svelte",
-        "filters/TableColumnSliderFilterOptions.svelte"
+        "components/data-table-column-slider-filter-menu.svelte",
+        "components/data-table-column-slider-filter-options.svelte",
+        "filters/table-column-slider-filter-menu.svelte",
+        "filters/table-column-slider-filter-options.svelte"
       ]
     },
     {
@@ -285,9 +285,9 @@
       "title": "Data Table Date Filter",
       "description": "A calendar to filter a column by a day, or by a first and a last day.",
       "files": [
-        "components/DataTableDateFilter.svelte",
-        "filters/TableDateCalendar.svelte",
-        "filters/TableDateFilter.svelte",
+        "components/data-table-date-filter.svelte",
+        "filters/table-date-calendar.svelte",
+        "filters/table-date-filter.svelte",
         "lib/date-filter.ts"
       ]
     },
@@ -296,10 +296,10 @@
       "title": "Data Table Column Date Filter",
       "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
       "files": [
-        "components/DataTableColumnDateFilterMenu.svelte",
-        "components/DataTableColumnDateFilterOptions.svelte",
-        "filters/TableColumnDateFilterMenu.svelte",
-        "filters/TableColumnDateFilterOptions.svelte"
+        "components/data-table-column-date-filter-menu.svelte",
+        "components/data-table-column-date-filter-options.svelte",
+        "filters/table-column-date-filter-menu.svelte",
+        "filters/table-column-date-filter-options.svelte"
       ]
     },
     {
@@ -307,9 +307,9 @@
       "title": "Data Table Drag List",
       "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
       "files": [
-        "filters/TableDndList.svelte",
-        "filters/TableDndListHandle.svelte",
-        "filters/TableDndListItem.svelte",
+        "filters/table-dnd-list.svelte",
+        "filters/table-dnd-list-handle.svelte",
+        "filters/table-dnd-list-item.svelte",
         "lib/dnd-collision.ts",
         "lib/dnd-list.ts",
         "lib/drag-sensors.ts",
@@ -320,16 +320,16 @@
       "name": "data-table-field-list",
       "title": "Data Table Field List",
       "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
-      "files": ["filters/TableFieldList.svelte"]
+      "files": ["filters/table-field-list.svelte"]
     },
     {
       "name": "data-table-sort-menu",
       "title": "Data Table Sort Menu",
       "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
       "files": [
-        "components/DataTableSortMenu.svelte",
-        "filters/TableSortMenu.svelte",
-        "filters/TableSortMenuItem.svelte"
+        "components/data-table-sort-menu.svelte",
+        "filters/table-sort-menu.svelte",
+        "filters/table-sort-menu-item.svelte"
       ]
     },
     {
@@ -337,14 +337,14 @@
       "title": "Data Table Filter Rules",
       "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
       "files": [
-        "filters/TableRangeFilter.svelte",
-        "filters/TableRuleDate.svelte",
-        "filters/TableRuleField.svelte",
-        "filters/TableRuleJoin.svelte",
-        "filters/TableRuleOperator.svelte",
-        "filters/TableRuleOptions.svelte",
-        "filters/TableRuleValue.svelte",
-        "lib/use-rule-editor.svelte.ts"
+        "filters/table-range-filter.svelte",
+        "filters/table-rule-date.svelte",
+        "filters/table-rule-field.svelte",
+        "filters/table-rule-join.svelte",
+        "filters/table-rule-operator.svelte",
+        "filters/table-rule-options.svelte",
+        "filters/table-rule-value.svelte",
+        "hooks/use-rule-editor.svelte.ts"
       ]
     },
     {
@@ -352,8 +352,8 @@
       "title": "Data Table Filter Menu",
       "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
       "files": [
-        "components/DataTableFilterMenu.svelte",
-        "filters/TableFilterMenu.svelte"
+        "components/data-table-filter-menu.svelte",
+        "filters/table-filter-menu.svelte"
       ]
     },
     {
@@ -361,9 +361,9 @@
       "title": "Data Table Inline Filter",
       "description": "The filter rules as chips in the toolbar, each one edited in place.",
       "files": [
-        "components/DataTableInlineFilter.svelte",
-        "filters/TableInlineFilter.svelte",
-        "filters/TableInlineFilterAdd.svelte"
+        "components/data-table-inline-filter.svelte",
+        "filters/table-inline-filter.svelte",
+        "filters/table-inline-filter-add.svelte"
       ]
     },
     {
@@ -371,10 +371,10 @@
       "title": "Data Table Virtualized",
       "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
       "files": [
-        "core/DataTableVirtualizedBody.svelte",
+        "core/data-table-virtualized-body.svelte",
         "lib/measure-row-with-expansion.ts",
         "lib/scaled-scroll.ts",
-        "lib/use-row-virtualizer.svelte.ts"
+        "hooks/use-row-virtualizer.svelte.ts"
       ]
     },
     {
@@ -382,54 +382,54 @@
       "title": "Data Grid (editable)",
       "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
       "files": [
-        "grid/cells/GridCellButton.svelte",
-        "grid/cells/GridCellDisplay.svelte",
-        "grid/cells/GridCheckboxCell.svelte",
-        "grid/cells/GridComboboxCell.svelte",
-        "grid/cells/GridComboboxEditor.svelte",
-        "grid/cells/GridDateCell.svelte",
-        "grid/cells/GridDateEditor.svelte",
-        "grid/cells/GridEditorTrigger.svelte",
-        "grid/cells/GridMarchingAnts.svelte",
-        "grid/cells/GridNumberCell.svelte",
-        "grid/cells/GridSelectCell.svelte",
-        "grid/cells/GridTextCell.svelte",
-        "grid/cells/GridTextEditor.svelte",
+        "grid/cells/grid-cell-button.svelte",
+        "grid/cells/grid-cell-display.svelte",
+        "grid/cells/grid-checkbox-cell.svelte",
+        "grid/cells/grid-combobox-cell.svelte",
+        "grid/cells/grid-combobox-editor.svelte",
+        "grid/cells/grid-date-cell.svelte",
+        "grid/cells/grid-date-editor.svelte",
+        "grid/cells/grid-editor-trigger.svelte",
+        "grid/cells/grid-marching-ants.svelte",
+        "grid/cells/grid-number-cell.svelte",
+        "grid/cells/grid-select-cell.svelte",
+        "grid/cells/grid-text-cell.svelte",
+        "grid/cells/grid-text-editor.svelte",
         "grid/cells/cell-styles.ts",
         "grid/cells/grid-option.svelte.ts",
-        "grid/components/DataGridAddColumnButton.svelte",
-        "grid/components/DataGridAddRows.svelte",
-        "grid/components/DataGridClearAll.svelte",
-        "grid/components/DataGridClipboard.svelte",
-        "grid/components/DataGridCrossHighlight.svelte",
-        "grid/components/DataGridFillHandle.svelte",
-        "grid/components/DataGridMove.svelte",
-        "grid/components/DataGridPasteHint.svelte",
-        "grid/components/DataGridRedo.svelte",
-        "grid/components/DataGridRowReorder.svelte",
-        "grid/components/DataGridShortcutsButton.svelte",
-        "grid/components/DataGridStatusBar.svelte",
-        "grid/components/DataGridToolbar.svelte",
-        "grid/components/DataGridUndo.svelte",
-        "grid/components/GridColumnMenuOptions.svelte",
-        "grid/components/GridRowMenu.svelte",
-        "grid/components/GridShortcutsList.svelte",
+        "grid/components/data-grid-add-column-button.svelte",
+        "grid/components/data-grid-add-rows.svelte",
+        "grid/components/data-grid-clear-all.svelte",
+        "grid/components/data-grid-clipboard.svelte",
+        "grid/components/data-grid-cross-highlight.svelte",
+        "grid/components/data-grid-fill-handle.svelte",
+        "grid/components/data-grid-move.svelte",
+        "grid/components/data-grid-paste-hint.svelte",
+        "grid/components/data-grid-redo.svelte",
+        "grid/components/data-grid-row-reorder.svelte",
+        "grid/components/data-grid-shortcuts-button.svelte",
+        "grid/components/data-grid-status-bar.svelte",
+        "grid/components/data-grid-toolbar.svelte",
+        "grid/components/data-grid-undo.svelte",
+        "grid/components/grid-column-menu-options.svelte",
+        "grid/components/grid-row-menu.svelte",
+        "grid/components/grid-shortcuts-list.svelte",
         "grid/config/grid-shortcuts.svelte.ts",
-        "grid/core/DataGrid.svelte",
-        "grid/core/DataGridCell.svelte",
-        "grid/core/DataGridColumns.svelte",
-        "grid/core/GridColumnRename.svelte",
+        "grid/core/data-grid.svelte",
+        "grid/core/data-grid-cell.svelte",
+        "grid/core/data-grid-columns.svelte",
+        "grid/core/grid-column-rename.svelte",
         "grid/lib/grid-clipboard.ts",
-        "grid/lib/use-data-grid-columns.ts",
-        "grid/lib/use-data-grid-context.ts",
-        "grid/lib/use-data-grid.svelte.ts",
-        "grid/lib/use-grid-cell.ts",
-        "grid/lib/use-grid-columns.svelte.ts",
-        "grid/lib/use-grid-drag.ts",
-        "grid/lib/use-grid-keyboard.ts",
-        "grid/lib/use-grid-navigation.ts",
-        "grid/lib/use-grid-scroll.svelte.ts",
-        "grid/lib/use-grid-selection.svelte.ts",
+        "grid/hooks/use-data-grid-columns.ts",
+        "grid/hooks/use-data-grid-context.ts",
+        "grid/hooks/use-data-grid.svelte.ts",
+        "grid/hooks/use-grid-cell.ts",
+        "grid/hooks/use-grid-columns.svelte.ts",
+        "grid/hooks/use-grid-drag.ts",
+        "grid/hooks/use-grid-keyboard.ts",
+        "grid/hooks/use-grid-navigation.ts",
+        "grid/hooks/use-grid-scroll.svelte.ts",
+        "grid/hooks/use-grid-selection.svelte.ts",
         "grid/types/grid-cell.ts"
       ]
     },
@@ -437,21 +437,21 @@
       "name": "data-table-grid-changes",
       "title": "Data Grid Changes",
       "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
-      "files": ["grid/lib/use-grid-changes.svelte.ts"]
+      "files": ["grid/hooks/use-grid-changes.svelte.ts"]
     },
     {
       "name": "data-table-filter-prompt",
       "title": "Data Table Filter Prompt",
       "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
       "files": [
-        "components/DataTableFilterPrompt.svelte",
-        "filters/TableFilterPrompt.svelte",
-        "filters/TableFilterPromptInput.svelte",
-        "filters/TableFilterPromptSetup.svelte",
-        "filters/TableFilterPromptStatus.svelte",
+        "components/data-table-filter-prompt.svelte",
+        "filters/table-filter-prompt.svelte",
+        "filters/table-filter-prompt-input.svelte",
+        "filters/table-filter-prompt-setup.svelte",
+        "filters/table-filter-prompt-status.svelte",
         "lib/filter-prompt-models.ts",
         "lib/filter-prompt.ts",
-        "lib/use-filter-prompt.svelte.ts"
+        "hooks/use-filter-prompt.svelte.ts"
       ]
     },
     {
@@ -468,9 +468,9 @@
       "title": "Data Table Row Drag and Drop",
       "description": "Put the rows in another order by mouse, touch or keyboard.",
       "files": [
-        "components/DataTableRowDndProvider.svelte",
-        "components/DataTableRowDragHandle.svelte",
-        "core/DataTableDraggableRow.svelte"
+        "components/data-table-row-dnd-provider.svelte",
+        "components/data-table-row-drag-handle.svelte",
+        "core/data-table-draggable-row.svelte"
       ]
     },
     {
@@ -478,8 +478,8 @@
       "title": "Data Table Column Drag and Drop",
       "description": "Drag a header to put the columns in another order.",
       "files": [
-        "components/DataTableColumnDndProvider.svelte",
-        "core/DataTableDraggableHead.svelte"
+        "components/data-table-column-dnd-provider.svelte",
+        "core/data-table-draggable-head.svelte"
       ]
     },
     {
@@ -499,8 +499,8 @@
       "title": "Data Table View Menu with Reordering",
       "description": "A searchable menu to show, hide and reorder columns.",
       "files": [
-        "components/DataTableViewDndMenu.svelte",
-        "filters/TableViewDndMenu.svelte"
+        "components/data-table-view-dnd-menu.svelte",
+        "filters/table-view-dnd-menu.svelte"
       ]
     },
     {
@@ -508,15 +508,15 @@
       "title": "Customers Table for Svelte",
       "description": "A customers screen for shadcn-svelte: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
       "files": [
-        "blocks/customers-table/CustomersTable.svelte",
-        "blocks/customers-table/CustomersHeader.svelte",
-        "blocks/customers-table/CustomersSelectionBar.svelte",
-        "blocks/customers-table/row-actions/CancelSubscriptionItem.svelte",
-        "blocks/customers-table/row-actions/CopyEmailItem.svelte",
-        "blocks/customers-table/row-actions/ViewCustomerItem.svelte",
-        "blocks/customers-table/CustomerSheet.svelte",
-        "blocks/customers-table/CustomerDetail.svelte",
-        "blocks/customers-table/AddCustomerSheet.svelte",
+        "blocks/customers-table/customers-table.svelte",
+        "blocks/customers-table/customers-header.svelte",
+        "blocks/customers-table/customers-selection-bar.svelte",
+        "blocks/customers-table/row-actions/cancel-subscription-item.svelte",
+        "blocks/customers-table/row-actions/copy-email-item.svelte",
+        "blocks/customers-table/row-actions/view-customer-item.svelte",
+        "blocks/customers-table/customer-sheet.svelte",
+        "blocks/customers-table/customer-detail.svelte",
+        "blocks/customers-table/add-customer-sheet.svelte",
         "blocks/customers-table/customers-columns.ts",
         "blocks/customers-table/customers-data.ts",
         "blocks/customers-table/customers-format.ts"
@@ -527,13 +527,13 @@
       "title": "Orders Table for Svelte",
       "description": "An orders screen for shadcn-svelte: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
       "files": [
-        "blocks/orders-table/OrdersTable.svelte",
-        "blocks/orders-table/OrdersSummary.svelte",
-        "blocks/orders-table/OrdersSelectionBar.svelte",
-        "blocks/orders-table/row-actions/CopyOrderIdItem.svelte",
-        "blocks/orders-table/row-actions/RefundOrderItem.svelte",
-        "blocks/orders-table/row-actions/ShipOrderItem.svelte",
-        "blocks/orders-table/OrderDetails.svelte",
+        "blocks/orders-table/orders-table.svelte",
+        "blocks/orders-table/orders-summary.svelte",
+        "blocks/orders-table/orders-selection-bar.svelte",
+        "blocks/orders-table/row-actions/copy-order-id-item.svelte",
+        "blocks/orders-table/row-actions/refund-order-item.svelte",
+        "blocks/orders-table/row-actions/ship-order-item.svelte",
+        "blocks/orders-table/order-details.svelte",
         "blocks/orders-table/orders-columns.ts",
         "blocks/orders-table/orders-data.ts",
         "blocks/orders-table/orders-format.ts"
@@ -544,15 +544,15 @@
       "title": "Invoices Table for Svelte",
       "description": "An invoices screen for shadcn-svelte: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
       "files": [
-        "blocks/invoices-table/InvoicesTable.svelte",
-        "blocks/invoices-table/InvoicesSummary.svelte",
-        "blocks/invoices-table/InvoicesGroupToggle.svelte",
-        "blocks/invoices-table/InvoicesSelectionBar.svelte",
-        "blocks/invoices-table/InvoiceGroupRow.svelte",
-        "blocks/invoices-table/row-actions/CopyInvoiceLinkItem.svelte",
-        "blocks/invoices-table/row-actions/MarkInvoicePaidItem.svelte",
-        "blocks/invoices-table/row-actions/SendReminderItem.svelte",
-        "blocks/invoices-table/row-actions/VoidInvoiceItem.svelte",
+        "blocks/invoices-table/invoices-table.svelte",
+        "blocks/invoices-table/invoices-summary.svelte",
+        "blocks/invoices-table/invoices-group-toggle.svelte",
+        "blocks/invoices-table/invoices-selection-bar.svelte",
+        "blocks/invoices-table/invoice-group-row.svelte",
+        "blocks/invoices-table/row-actions/copy-invoice-link-item.svelte",
+        "blocks/invoices-table/row-actions/mark-invoice-paid-item.svelte",
+        "blocks/invoices-table/row-actions/send-reminder-item.svelte",
+        "blocks/invoices-table/row-actions/void-invoice-item.svelte",
         "blocks/invoices-table/invoices-columns.ts",
         "blocks/invoices-table/invoices-data.ts",
         "blocks/invoices-table/invoices-format.ts"
@@ -563,11 +563,11 @@
       "title": "Shipments Table for Svelte",
       "description": "A shipments screen for shadcn-svelte whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
       "files": [
-        "blocks/shipments-table/ShipmentsTable.svelte",
-        "blocks/shipments-table/ShipmentsHeader.svelte",
-        "blocks/shipments-table/row-actions/CopyTrackingIdItem.svelte",
-        "blocks/shipments-table/row-actions/FlagExceptionItem.svelte",
-        "blocks/shipments-table/row-actions/MarkDeliveredItem.svelte",
+        "blocks/shipments-table/shipments-table.svelte",
+        "blocks/shipments-table/shipments-header.svelte",
+        "blocks/shipments-table/row-actions/copy-tracking-id-item.svelte",
+        "blocks/shipments-table/row-actions/flag-exception-item.svelte",
+        "blocks/shipments-table/row-actions/mark-delivered-item.svelte",
         "blocks/shipments-table/shipments-columns.ts",
         "blocks/shipments-table/use-shipments-layout.svelte.ts",
         "blocks/shipments-table/shipments-data.ts",
@@ -579,14 +579,14 @@
       "title": "Team Table for Svelte",
       "description": "A team members screen for shadcn-svelte: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
       "files": [
-        "blocks/team-table/TeamTable.svelte",
-        "blocks/team-table/TeamHeader.svelte",
-        "blocks/team-table/TeamSelectionBar.svelte",
-        "blocks/team-table/row-actions/MemberRoleSub.svelte",
-        "blocks/team-table/row-actions/RemoveMemberItem.svelte",
-        "blocks/team-table/row-actions/ResendInviteItem.svelte",
-        "blocks/team-table/row-actions/ToggleSuspendedItem.svelte",
-        "blocks/team-table/InviteMemberDialog.svelte",
+        "blocks/team-table/team-table.svelte",
+        "blocks/team-table/team-header.svelte",
+        "blocks/team-table/team-selection-bar.svelte",
+        "blocks/team-table/row-actions/member-role-sub.svelte",
+        "blocks/team-table/row-actions/remove-member-item.svelte",
+        "blocks/team-table/row-actions/resend-invite-item.svelte",
+        "blocks/team-table/row-actions/toggle-suspended-item.svelte",
+        "blocks/team-table/invite-member-dialog.svelte",
         "blocks/team-table/team-columns.ts",
         "blocks/team-table/team-data.ts",
         "blocks/team-table/team-format.ts"
@@ -597,14 +597,14 @@
       "title": "Tickets Table for Svelte",
       "description": "A support inbox for shadcn-svelte: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
       "files": [
-        "blocks/tickets-table/TicketsTable.svelte",
-        "blocks/tickets-table/TicketsHeader.svelte",
-        "blocks/tickets-table/TicketViews.svelte",
-        "blocks/tickets-table/TicketsSelectionBar.svelte",
-        "blocks/tickets-table/row-actions/AssignToMeItem.svelte",
-        "blocks/tickets-table/row-actions/SolveTicketItem.svelte",
-        "blocks/tickets-table/row-actions/TicketPrioritySub.svelte",
-        "blocks/tickets-table/TicketPerson.svelte",
+        "blocks/tickets-table/tickets-table.svelte",
+        "blocks/tickets-table/tickets-header.svelte",
+        "blocks/tickets-table/ticket-views.svelte",
+        "blocks/tickets-table/tickets-selection-bar.svelte",
+        "blocks/tickets-table/row-actions/assign-to-me-item.svelte",
+        "blocks/tickets-table/row-actions/solve-ticket-item.svelte",
+        "blocks/tickets-table/row-actions/ticket-priority-sub.svelte",
+        "blocks/tickets-table/ticket-person.svelte",
         "blocks/tickets-table/tickets-columns.ts",
         "blocks/tickets-table/tickets-data.ts",
         "blocks/tickets-table/tickets-format.ts"
@@ -615,13 +615,13 @@
       "title": "Request Logs Table for Svelte",
       "description": "An API request log for shadcn-svelte: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
       "files": [
-        "blocks/request-logs-table/RequestLogsTable.svelte",
-        "blocks/request-logs-table/LogsSummary.svelte",
-        "blocks/request-logs-table/row-actions/CopyRequestIdItem.svelte",
-        "blocks/request-logs-table/row-actions/FilterByPathItem.svelte",
-        "blocks/request-logs-table/row-actions/ViewLogItem.svelte",
-        "blocks/request-logs-table/LogSheet.svelte",
-        "blocks/request-logs-table/LogDetail.svelte",
+        "blocks/request-logs-table/request-logs-table.svelte",
+        "blocks/request-logs-table/logs-summary.svelte",
+        "blocks/request-logs-table/row-actions/copy-request-id-item.svelte",
+        "blocks/request-logs-table/row-actions/filter-by-path-item.svelte",
+        "blocks/request-logs-table/row-actions/view-log-item.svelte",
+        "blocks/request-logs-table/log-sheet.svelte",
+        "blocks/request-logs-table/log-detail.svelte",
         "blocks/request-logs-table/logs-columns.ts",
         "blocks/request-logs-table/logs-data.ts",
         "blocks/request-logs-table/logs-format.ts"
@@ -632,13 +632,13 @@
       "title": "Transactions Table for Svelte",
       "description": "A bank ledger for shadcn-svelte: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
       "files": [
-        "blocks/transactions-table/TransactionsTable.svelte",
-        "blocks/transactions-table/TransactionsSummary.svelte",
-        "blocks/transactions-table/row-actions/CopyTransactionIdItem.svelte",
-        "blocks/transactions-table/row-actions/ShowOnlyCategoryItem.svelte",
-        "blocks/transactions-table/row-actions/ViewTransactionItem.svelte",
-        "blocks/transactions-table/TransactionSheet.svelte",
-        "blocks/transactions-table/TransactionDetail.svelte",
+        "blocks/transactions-table/transactions-table.svelte",
+        "blocks/transactions-table/transactions-summary.svelte",
+        "blocks/transactions-table/row-actions/copy-transaction-id-item.svelte",
+        "blocks/transactions-table/row-actions/show-only-category-item.svelte",
+        "blocks/transactions-table/row-actions/view-transaction-item.svelte",
+        "blocks/transactions-table/transaction-sheet.svelte",
+        "blocks/transactions-table/transaction-detail.svelte",
         "blocks/transactions-table/transactions-columns.ts",
         "blocks/transactions-table/use-transactions.svelte.ts",
         "blocks/transactions-table/transactions-filters.ts",
@@ -651,13 +651,13 @@
       "title": "Backlog Table for Svelte",
       "description": "A sprint backlog for shadcn-svelte: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
       "files": [
-        "blocks/backlog-table/BacklogTable.svelte",
-        "blocks/backlog-table/BacklogHeader.svelte",
-        "blocks/backlog-table/IssueDragHandle.svelte",
-        "blocks/backlog-table/row-actions/IssueStatusSub.svelte",
-        "blocks/backlog-table/row-actions/MoveToBottomItem.svelte",
-        "blocks/backlog-table/row-actions/MoveToTopItem.svelte",
-        "blocks/backlog-table/row-actions/RemoveIssueItem.svelte",
+        "blocks/backlog-table/backlog-table.svelte",
+        "blocks/backlog-table/backlog-header.svelte",
+        "blocks/backlog-table/issue-drag-handle.svelte",
+        "blocks/backlog-table/row-actions/issue-status-sub.svelte",
+        "blocks/backlog-table/row-actions/move-to-bottom-item.svelte",
+        "blocks/backlog-table/row-actions/move-to-top-item.svelte",
+        "blocks/backlog-table/row-actions/remove-issue-item.svelte",
         "blocks/backlog-table/backlog-columns.ts",
         "blocks/backlog-table/backlog-data.ts",
         "blocks/backlog-table/backlog-format.ts"
@@ -668,11 +668,11 @@
       "title": "Inventory Grid for Svelte",
       "description": "A stock sheet for shadcn-svelte: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
       "files": [
-        "blocks/inventory-grid/InventoryGrid.svelte",
-        "blocks/inventory-grid/InventorySummary.svelte",
-        "blocks/inventory-grid/InventorySaveBar.svelte",
-        "blocks/inventory-grid/row-actions/DeleteProductItem.svelte",
-        "blocks/inventory-grid/row-actions/DuplicateProductItem.svelte",
+        "blocks/inventory-grid/inventory-grid.svelte",
+        "blocks/inventory-grid/inventory-summary.svelte",
+        "blocks/inventory-grid/inventory-save-bar.svelte",
+        "blocks/inventory-grid/row-actions/delete-product-item.svelte",
+        "blocks/inventory-grid/row-actions/duplicate-product-item.svelte",
         "blocks/inventory-grid/inventory-columns.ts",
         "blocks/inventory-grid/save-products.ts",
         "blocks/inventory-grid/inventory-data.ts",

@@ -1,16 +1,16 @@
 <script lang="ts">
   /** One grid piece, with all around it that any grid piece asks for. */
   import { untrack, type Component } from "svelte"
-  import DataTableColumnHeaderRoot from "#lib/components/niko-table/components/DataTableColumnHeaderRoot.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
-  import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import DataGridColumns from "#lib/components/niko-table/grid/core/DataGridColumns.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
-  import { useGridColumns } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+  import DataTableColumnHeaderRoot from "#lib/components/niko-table/components/data-table-column-header-root.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
+  import DataGridColumns from "#lib/components/niko-table/grid/core/data-grid-columns.svelte"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import { useGridColumns } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import {
     DropdownMenu,

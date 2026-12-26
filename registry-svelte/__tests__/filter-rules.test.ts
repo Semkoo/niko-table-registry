@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/svelte"
 import { flushSync, type ComponentProps } from "svelte"
 import { describe, expect, it, vi } from "vitest"
-import { setTableFilters } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+import { setTableFilters } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
 import type {
   DataTableColumns,
   ExtendedColumnFilter,

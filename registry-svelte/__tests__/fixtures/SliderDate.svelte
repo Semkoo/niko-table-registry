@@ -5,18 +5,18 @@
 <script lang="ts">
   /** Slider and date filters in the toolbar, or in the headers of a table. */
   import type { ComponentProps } from "svelte"
-  import DataTableColumnActions from "#lib/components/niko-table/components/DataTableColumnActions.svelte"
-  import DataTableColumnDateFilterMenu from "#lib/components/niko-table/components/DataTableColumnDateFilterMenu.svelte"
-  import DataTableColumnDateFilterOptions from "#lib/components/niko-table/components/DataTableColumnDateFilterOptions.svelte"
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnSliderFilterMenu from "#lib/components/niko-table/components/DataTableColumnSliderFilterMenu.svelte"
-  import DataTableColumnSliderFilterOptions from "#lib/components/niko-table/components/DataTableColumnSliderFilterOptions.svelte"
-  import DataTableDateFilter from "#lib/components/niko-table/components/DataTableDateFilter.svelte"
-  import DataTableSliderFilter from "#lib/components/niko-table/components/DataTableSliderFilter.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnDateFilterMenu from "#lib/components/niko-table/components/data-table-column-date-filter-menu.svelte"
+  import DataTableColumnDateFilterOptions from "#lib/components/niko-table/components/data-table-column-date-filter-options.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSliderFilterMenu from "#lib/components/niko-table/components/data-table-column-slider-filter-menu.svelte"
+  import DataTableColumnSliderFilterOptions from "#lib/components/niko-table/components/data-table-column-slider-filter-options.svelte"
+  import DataTableDateFilter from "#lib/components/niko-table/components/data-table-date-filter.svelte"
+  import DataTableSliderFilter from "#lib/components/niko-table/components/data-table-slider-filter.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type {
     DataTableColumns,
     DateFilterProps,

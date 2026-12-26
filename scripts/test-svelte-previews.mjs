@@ -655,7 +655,7 @@ async function main() {
         "/svelte/data-grid/introduction",
         "/svelte/data-grid/api",
         "/svelte/data-grid/overview/components",
-        "/svelte/data-grid/overview/functions",
+        "/svelte/data-grid/overview/hooks",
       ].map(path => [
         `${path} at 390px`,
         () => checkTextPage(browser, server.url, path),

@@ -19,18 +19,18 @@ import {
   valid,
   type MountGridOptions,
 } from "./grid-helpers"
-import DataGridAddRows from "#lib/components/niko-table/grid/components/DataGridAddRows.svelte"
-import DataGridClearAll from "#lib/components/niko-table/grid/components/DataGridClearAll.svelte"
-import DataGridClipboard from "#lib/components/niko-table/grid/components/DataGridClipboard.svelte"
-import DataGridCrossHighlight from "#lib/components/niko-table/grid/components/DataGridCrossHighlight.svelte"
-import DataGridFillHandle from "#lib/components/niko-table/grid/components/DataGridFillHandle.svelte"
-import DataGridMove from "#lib/components/niko-table/grid/components/DataGridMove.svelte"
-import DataGridRedo from "#lib/components/niko-table/grid/components/DataGridRedo.svelte"
-import DataGridRowReorder from "#lib/components/niko-table/grid/components/DataGridRowReorder.svelte"
-import DataGridShortcutsButton from "#lib/components/niko-table/grid/components/DataGridShortcutsButton.svelte"
-import DataGridStatusBar from "#lib/components/niko-table/grid/components/DataGridStatusBar.svelte"
-import DataGridUndo from "#lib/components/niko-table/grid/components/DataGridUndo.svelte"
-import GridShortcutsList from "#lib/components/niko-table/grid/components/GridShortcutsList.svelte"
+import DataGridAddRows from "#lib/components/niko-table/grid/components/data-grid-add-rows.svelte"
+import DataGridClearAll from "#lib/components/niko-table/grid/components/data-grid-clear-all.svelte"
+import DataGridClipboard from "#lib/components/niko-table/grid/components/data-grid-clipboard.svelte"
+import DataGridCrossHighlight from "#lib/components/niko-table/grid/components/data-grid-cross-highlight.svelte"
+import DataGridFillHandle from "#lib/components/niko-table/grid/components/data-grid-fill-handle.svelte"
+import DataGridMove from "#lib/components/niko-table/grid/components/data-grid-move.svelte"
+import DataGridRedo from "#lib/components/niko-table/grid/components/data-grid-redo.svelte"
+import DataGridRowReorder from "#lib/components/niko-table/grid/components/data-grid-row-reorder.svelte"
+import DataGridShortcutsButton from "#lib/components/niko-table/grid/components/data-grid-shortcuts-button.svelte"
+import DataGridStatusBar from "#lib/components/niko-table/grid/components/data-grid-status-bar.svelte"
+import DataGridUndo from "#lib/components/niko-table/grid/components/data-grid-undo.svelte"
+import GridShortcutsList from "#lib/components/niko-table/grid/components/grid-shortcuts-list.svelte"
 
 const mount = (
   pieces: NonNullable<MountGridOptions["pieces"]> = [],

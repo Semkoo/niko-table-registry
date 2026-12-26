@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { people, type Person } from "../helpers"
   import Table from "./Table.svelte"

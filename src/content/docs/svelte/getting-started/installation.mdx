@@ -242,8 +242,8 @@ A `*Menu` piece is a button of its own in the header. An `*Options` piece goes i
 
 Niko Table has two layers:
 
-- **Components** (`DataTable*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
-- **Filters** (`Table*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
+- **Components** (`data-table*.svelte` in `core/` and `components/`) find the table of the `DataTableRoot` around them. You do not pass it down. This is the recommended layer.
+- **Filters** (`table-*.svelte` in `filters/`) take a `table` prop. Use them with a TanStack table of your own.
 
 Learn more in [How It Works](/svelte#how-it-works).
 
@@ -288,7 +288,7 @@ Build a simple table first. Add features later.
 
    This is a list of users:
 
-   ```svelte title="UsersTable.svelte"
+   ```svelte title="users-table.svelte"
    <script lang="ts">
      type User = {
        id: string
@@ -309,7 +309,7 @@ Build a simple table first. Add features later.
 
    A column says which field it shows, and what its title is. Add this to the same script:
 
-   ```ts title="UsersTable.svelte"
+   ```ts title="users-table.svelte"
    import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 
    const columns: DataTableColumns<User> = [
@@ -323,12 +323,12 @@ Build a simple table first. Add features later.
 
    Import each piece from its own file, and nest them. How a cell looks goes in a snippet named after its column:
 
-   ```svelte title="UsersTable.svelte"
+   ```svelte title="users-table.svelte"
    <script lang="ts">
-     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+     import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
 
      // the data and the columns from above
    </script>
@@ -365,20 +365,20 @@ It says that some files already exist, such as `data-table-core`: the first step
 
 Then nest them. Each one turns its own feature on:
 
-```svelte title="UsersTable.svelte"
+```svelte title="users-table.svelte"
 <script lang="ts">
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
-  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
-  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 
   type User = { id: string; name: string; email: string }
@@ -482,7 +482,8 @@ src/
 │   │       ├── core/
 │   │       ├── components/
 │   │       ├── filters/
-│   │       ├── lib/        # functions for your own pieces
+│   │       ├── hooks/      # hooks for your own pieces
+│   │       ├── lib/        # helper functions
 │   │       ├── config/
 │   │       ├── grid/       # only with data-table-grid
 │   │       └── types.ts
@@ -494,12 +495,12 @@ src/
 
 Show a small table to check that it works:
 
-```svelte title="TestTable.svelte"
+```svelte title="test-table.svelte"
 <script lang="ts">
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
 
   const columns = [
     { accessorKey: "name", header: "Name" },
