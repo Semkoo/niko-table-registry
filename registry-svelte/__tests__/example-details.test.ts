@@ -164,6 +164,17 @@ describe("the inline edit table", () => {
     return { user, name, container }
   }
 
+  it("keeps editing on the keys that confirm Japanese text", async () => {
+    const { user, name } = await start()
+    await user.keyboard("Trail Shoes")
+    for (const key of ["Enter", "Escape"])
+      for (const init of [{ isComposing: true }, { keyCode: 229 }])
+        await fireEvent.keyDown(name, { key, ...init })
+    expect(screen.getByLabelText("Name")).toBe(name)
+    await user.keyboard("{Enter}")
+    expect(screen.queryByLabelText("Name")).toBeNull()
+  })
+
   it.each([
     ["Enter", (user: UserEvent) => user.keyboard("Trail Shoes{Enter}")],
     ["Escape", (user: UserEvent) => user.keyboard("{Escape}")],
