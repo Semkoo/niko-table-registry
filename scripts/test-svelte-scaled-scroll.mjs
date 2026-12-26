@@ -182,10 +182,7 @@ async function check(browser, url) {
   const failures = []
   const errors = []
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  page.on("pageerror", ({ message }) => {
-    // WebKit's, for rows that are measured a frame later.
-    if (!message.includes("ResizeObserver loop")) errors.push(message)
-  })
+  page.on("pageerror", ({ message }) => errors.push(message))
   await page.goto(url)
   await page
     .getByRole("button", { name: "Select row 1", exact: true })

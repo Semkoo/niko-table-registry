@@ -7,7 +7,7 @@ import type { PageDates } from "@/lib/docs-dates"
 
 const REPO_URL = "https://github.com/Semkoo/niko-table-registry"
 const SITE_DESCRIPTION =
-  "Composable React data table components for shadcn/ui (Base UI, Radix UI, React Aria, UI SDK), built with TanStack Table. Copy source via the registry CLI."
+  "Composable data table and data grid components for React, Vue and Svelte (shadcn/ui, shadcn-vue, shadcn-svelte), built with TanStack Table. Copy source via the registry CLI."
 
 /** Gallery pages and the pages they list, by path. */
 export const galleries: Record<string, string[]> = {
@@ -84,14 +84,14 @@ export function buildGraph(page: PageInput) {
       url: site,
       codeRepository: REPO_URL,
       programmingLanguage: "TypeScript",
-      runtimePlatform: "React",
+      runtimePlatform: ["React", "Vue", "Svelte"],
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       license: "https://opensource.org/licenses/MIT",
       isAccessibleForFree: true,
       keywords:
-        "react data table, shadcn/ui, TanStack Table, data grid, virtualization, tailwind css",
+        "react data table, vue data table, svelte data table, shadcn/ui, shadcn-vue, shadcn-svelte, TanStack Table, data grid, virtualization, tailwind css",
       author: id("org"),
       publisher: id("org"),
     },

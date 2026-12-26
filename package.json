@@ -6,16 +6,20 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "description": "Niko Table - Nobody's table, everyone's solution. Advanced React table components built for use with Shadcn",
+  "description": "Niko Table - Nobody's table, everyone's solution. Data table and data grid components for React, Vue and Svelte, built for shadcn/ui, shadcn-vue and shadcn-svelte",
   "author": "Semir N. <https://github.com/Semkoo>",
   "license": "MIT",
   "homepage": "https://niko-table.com",
   "keywords": [
     "react",
+    "vue",
+    "svelte",
     "data-table",
     "data-grid",
     "shadcn",
     "shadcn-ui",
+    "shadcn-vue",
+    "shadcn-svelte",
     "tanstack-table",
     "tailwindcss",
     "typescript"

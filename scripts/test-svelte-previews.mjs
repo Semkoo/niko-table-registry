@@ -191,7 +191,7 @@ const MARKS = {
  * load (WebKit); there is no graphics card. The Vue pages have the same.
  */
 const BROWSER_NOTICE =
-  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|ResizeObserver loop completed|was preloaded using link preload/
+  /^No available adapters\.$|WebGPU is disabled|scroll-linked positioning effect|was preloaded using link preload/
 
 /** Watches for errors and warnings, but for the browsers' own. */
 function watch(page) {
