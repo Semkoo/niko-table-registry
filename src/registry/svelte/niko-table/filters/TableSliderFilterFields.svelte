@@ -7,7 +7,7 @@
   import { cn } from "#lib/utils.js"
   import { columnTitle } from "../lib/column-title.js"
   import { cleanNumber } from "../lib/slider-range.js"
-  import { useSliderFilter } from "../lib/use-slider-filter.svelte.js"
+  import { useSliderFilter } from "../hooks/use-slider-filter.svelte.js"
   import type { DataTableColumn, SliderFilterProps } from "../types.js"
 
   const ENDS = ["minimum", "maximum"] as const

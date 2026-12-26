@@ -16,22 +16,22 @@
   import type { ClassValue } from "svelte/elements"
   import { TooltipProvider } from "#lib/components/ui/tooltip/index.js"
   import { cn } from "#lib/utils.js"
-  import { useDataTable } from "../../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../../hooks/use-data-table.svelte.js"
   import type { DataTableRow } from "../../types.js"
   import {
     dataGridKey,
     type DataGridContext,
     type GridFeatures,
-  } from "../lib/use-data-grid-context.js"
-  import type { DataGridState } from "../lib/use-data-grid.svelte.js"
-  import { cellAtPoint, useGridDrag } from "../lib/use-grid-drag.js"
-  import { useGridKeyboard } from "../lib/use-grid-keyboard.js"
-  import { useGridNavigation } from "../lib/use-grid-navigation.js"
-  import { useGridScroll } from "../lib/use-grid-scroll.svelte.js"
+  } from "../hooks/use-data-grid-context.js"
+  import type { DataGridState } from "../hooks/use-data-grid.svelte.js"
+  import { cellAtPoint, useGridDrag } from "../hooks/use-grid-drag.js"
+  import { useGridKeyboard } from "../hooks/use-grid-keyboard.js"
+  import { useGridNavigation } from "../hooks/use-grid-navigation.js"
+  import { useGridScroll } from "../hooks/use-grid-scroll.svelte.js"
   import {
     useGridSelection,
     type GridDisplay,
-  } from "../lib/use-grid-selection.svelte.js"
+  } from "../hooks/use-grid-selection.svelte.js"
   import {
     isCellInBounds,
     type CellPosition,

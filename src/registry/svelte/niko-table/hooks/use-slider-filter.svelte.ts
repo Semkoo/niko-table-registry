@@ -1,7 +1,7 @@
 import type { RowData } from "@tanstack/svelte-table"
 import type { DataTableColumn, SliderFilterProps } from "../types.js"
-import { rangeFilterValue } from "./filter-functions.js"
-import { getSliderRange } from "./slider-range.js"
+import { rangeFilterValue } from "../lib/filter-functions.js"
+import { getSliderRange } from "../lib/slider-range.js"
 
 type Range = [min: number, max: number]
 

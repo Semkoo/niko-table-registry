@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A slider for the column's range, for `DataTableColumnActions`. */
   import TableColumnSliderFilterOptions from "../filters/TableColumnSliderFilterOptions.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
   import type { SliderFilterProps } from "../types.js"
 
   let props: SliderFilterProps & { withSeparator?: boolean } = $props()

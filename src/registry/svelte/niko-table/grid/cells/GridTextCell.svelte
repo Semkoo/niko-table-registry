@@ -8,7 +8,7 @@
    * </DataGridCell>
    */
   import type { ClassValue, HTMLInputAttributes } from "svelte/elements"
-  import { useGridCell, type ResolveCell } from "../lib/use-grid-cell.js"
+  import { useGridCell, type ResolveCell } from "../hooks/use-grid-cell.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridTextEditor from "./GridTextEditor.svelte"
 

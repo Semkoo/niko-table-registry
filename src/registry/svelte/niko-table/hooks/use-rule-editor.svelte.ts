@@ -12,14 +12,14 @@ import {
   FILTER_VARIANTS,
   JOIN_OPERATORS,
   KEYBOARD_SHORTCUTS,
-} from "./constants.js"
+} from "../lib/constants.js"
 import {
   createFilterId,
   expandMergedEqualityFilters,
   getDefaultFilterOperator,
-} from "./data-table.js"
-import { facetedOptions } from "./faceted-options.js"
-import { formatLabel } from "./format.js"
+} from "../lib/data-table.js"
+import { facetedOptions } from "../lib/faceted-options.js"
+import { formatLabel } from "../lib/format.js"
 import { useFilterRules } from "./use-filter-rules.svelte.js"
 import { useKeyboardShortcuts } from "./use-keyboard-shortcuts.js"
 

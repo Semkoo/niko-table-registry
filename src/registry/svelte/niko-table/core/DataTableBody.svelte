@@ -9,8 +9,8 @@
   import {
     useBodyScroll,
     type BodyScrollProps,
-  } from "../lib/use-body-scroll.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  } from "../hooks/use-body-scroll.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import DataTableBodyRow from "./DataTableBodyRow.svelte"
   import DataTableExpandedRow from "./DataTableExpandedRow.svelte"
   import DataTableGroupedRow from "./DataTableGroupedRow.svelte"

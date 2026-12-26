@@ -11,7 +11,7 @@
   import type { ClassValue } from "svelte/elements"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
 
   let {
     class: className,

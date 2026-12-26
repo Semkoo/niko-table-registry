@@ -5,7 +5,7 @@
    */
   import type { RowData } from "@tanstack/svelte-table"
   import { TableCell, TableRow } from "#lib/components/ui/table/index.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { DataTableRow } from "../types.js"
 
   let { row }: { row: DataTableRow<TData> } = $props()

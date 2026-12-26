@@ -7,7 +7,7 @@
   import type { ClassValue } from "svelte/elements"
   import Columns3 from "@lucide/svelte/icons/columns-3"
   import { Button } from "#lib/components/ui/button/index.js"
-  import { useDataGridColumns } from "../lib/use-data-grid-columns.js"
+  import { useDataGridColumns } from "../hooks/use-data-grid-columns.js"
 
   let {
     class: className,

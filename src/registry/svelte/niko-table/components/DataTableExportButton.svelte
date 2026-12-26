@@ -12,7 +12,7 @@
   import type { ClassValue } from "svelte/elements"
   import TableExportButton from "../filters/TableExportButton.svelte"
   import type { TableExportButtonProps } from "../lib/export-csv.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let props: TableExportButtonProps & {
     class?: ClassValue

@@ -9,16 +9,16 @@ import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
   JOIN_OPERATORS,
-} from "./constants.js"
+} from "../lib/constants.js"
 import {
   getSearchText,
   getValidFilters,
   normalizeFiltersFromUrl,
   processFiltersForLogic,
   withSearchText,
-} from "./data-table.js"
-import { isDateChoice } from "./filter-functions.js"
-import { uniqueKeys } from "./unique.js"
+} from "../lib/data-table.js"
+import { isDateChoice } from "../lib/filter-functions.js"
+import { uniqueKeys } from "../lib/unique.js"
 import { useTableState } from "./use-table-state.svelte.js"
 
 /** True when `value` is the `{ filters, joinOperator }` object these hooks write. */

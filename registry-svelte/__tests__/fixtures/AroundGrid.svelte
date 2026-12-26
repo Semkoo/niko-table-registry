@@ -9,8 +9,8 @@
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
   import DataGridColumns from "#lib/components/niko-table/grid/core/DataGridColumns.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
-  import { useGridColumns } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import { useGridColumns } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import {
     DropdownMenu,

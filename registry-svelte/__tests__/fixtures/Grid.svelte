@@ -21,7 +21,7 @@
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
   import GridRowMenu from "#lib/components/niko-table/grid/components/GridRowMenu.svelte"
-  import type { DataGridState } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import type { DataGridState } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import type {
     DataTableCellContext,

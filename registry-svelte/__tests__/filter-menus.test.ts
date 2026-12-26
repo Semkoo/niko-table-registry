@@ -8,11 +8,11 @@ import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { tick, type ComponentProps } from "svelte"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import * as builder from "#lib/components/niko-table/lib/build-faceted-options.js"
-import { filtersFromTable } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+import { filtersFromTable } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
 import {
   reorderRules,
   withNewRule,
-} from "#lib/components/niko-table/lib/use-rule-editor.svelte.js"
+} from "#lib/components/niko-table/hooks/use-rule-editor.svelte.js"
 import type {
   DataTableColumns,
   DataTableInstance,

@@ -13,7 +13,7 @@
   import { Popover, PopoverContent } from "#lib/components/ui/popover/index.js"
   import { matchesSearch } from "../../lib/matches-search.js"
   import { uniqueBy } from "../../lib/unique.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import type { GridOption } from "./grid-option.svelte.js"
   import GridEditorTrigger from "./GridEditorTrigger.svelte"
 

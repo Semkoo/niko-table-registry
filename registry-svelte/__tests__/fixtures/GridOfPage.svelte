@@ -11,7 +11,7 @@
 <script lang="ts">
   /** A grid with a page's own rows. The view is drawn anew for another record. */
   import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import { piece } from "../grid/grid-helpers"
   import { resolveCell } from "../grid/values"
   import Grid from "./Grid.svelte"

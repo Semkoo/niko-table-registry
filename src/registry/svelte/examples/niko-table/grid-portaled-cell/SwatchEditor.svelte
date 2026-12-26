@@ -1,6 +1,6 @@
 <script lang="ts">
   import { cellTriggerClass } from "#lib/components/niko-table/grid/cells/cell-styles.js"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import {
     Popover,

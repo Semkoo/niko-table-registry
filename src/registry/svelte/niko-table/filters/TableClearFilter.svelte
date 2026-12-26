@@ -5,7 +5,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { Button } from "#lib/components/ui/button/index.js"
   import { cn } from "#lib/utils.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableInstance, TableClearFilterProps } from "../types.js"
 
   let {

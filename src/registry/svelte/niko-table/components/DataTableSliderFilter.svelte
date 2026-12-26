@@ -8,7 +8,7 @@
    * <DataTableSliderFilter accessorKey="rating" min={1} max={5} step={0.5} />
    */
   import TableSliderFilter from "../filters/TableSliderFilter.svelte"
-  import { useTableColumn } from "../lib/use-table-column.svelte.js"
+  import { useTableColumn } from "../hooks/use-table-column.svelte.js"
   import type { SliderFilterProps, TriggerSnippet } from "../types.js"
 
   let {

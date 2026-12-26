@@ -19,7 +19,7 @@
   import { isDateChoice, rangeFilterValue } from "../lib/filter-functions.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { uniqueBy } from "../lib/unique.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type {
     DataTableColumn,
     DateFilterProps,

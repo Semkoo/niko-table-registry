@@ -11,7 +11,7 @@
     TooltipContent,
     TooltipTrigger,
   } from "#lib/components/ui/tooltip/index.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import GridCellButton from "./GridCellButton.svelte"
 
   let {

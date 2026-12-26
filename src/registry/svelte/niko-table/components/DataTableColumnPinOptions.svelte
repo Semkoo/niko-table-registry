@@ -2,7 +2,7 @@
   /** The pin choices, for `DataTableColumnActions`. */
   import type { ClassValue } from "svelte/elements"
   import TableColumnPinOptions from "../filters/TableColumnPinOptions.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: { class?: ClassValue; withSeparator?: boolean } = $props()
 

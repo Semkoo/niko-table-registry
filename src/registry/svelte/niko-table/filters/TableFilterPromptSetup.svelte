@@ -9,7 +9,7 @@
   import { Button } from "#lib/components/ui/button/index.js"
   import { Progress } from "#lib/components/ui/progress/index.js"
   import { cn } from "#lib/utils.js"
-  import { useFilterPromptContext } from "../lib/use-filter-prompt.svelte.js"
+  import { useFilterPromptContext } from "../hooks/use-filter-prompt.svelte.js"
 
   let {
     class: className,

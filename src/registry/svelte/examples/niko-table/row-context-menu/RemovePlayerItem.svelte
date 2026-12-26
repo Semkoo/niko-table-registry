@@ -1,6 +1,6 @@
 <script lang="ts">
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
   import type { Player } from "./players.js"
 
   let { onSelect }: { onSelect?: (player: Player) => void } = $props()

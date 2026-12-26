@@ -1,11 +1,11 @@
 import type { RowData } from "@tanstack/svelte-table"
 import type { DataTableColumn, ExtendedColumnFilter, Option } from "../types.js"
-import { extractFilterSelectedValues } from "./build-faceted-options.js"
+import { extractFilterSelectedValues } from "../lib/build-faceted-options.js"
 import {
   FILTER_OPERATORS,
   FILTER_VARIANTS,
   JOIN_OPERATORS,
-} from "./constants.js"
+} from "../lib/constants.js"
 
 /**
  * The picks of a column's faceted filter, and how to change them. Read

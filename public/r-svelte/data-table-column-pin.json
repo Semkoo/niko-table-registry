@@ -15,12 +15,12 @@
   ],
   "files": [
     {
-      "content": "<script lang=\"ts\">\n  /** A button in the header that pins its column. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnPinMenu from \"../filters/TableColumnPinMenu.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinMenu {...props} column={header.column} />\n",
+      "content": "<script lang=\"ts\">\n  /** A button in the header that pins its column. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnPinMenu from \"../filters/TableColumnPinMenu.svelte\"\n  import { useColumnHeader } from \"../hooks/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinMenu {...props} column={header.column} />\n",
       "type": "registry:component",
       "target": "niko-table/components/DataTableColumnPinMenu.svelte"
     },
     {
-      "content": "<script lang=\"ts\">\n  /** The pin choices, for `DataTableColumnActions`. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnPinOptions from \"../filters/TableColumnPinOptions.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue; withSeparator?: boolean } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinOptions {...props} column={header.column} />\n",
+      "content": "<script lang=\"ts\">\n  /** The pin choices, for `DataTableColumnActions`. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnPinOptions from \"../filters/TableColumnPinOptions.svelte\"\n  import { useColumnHeader } from \"../hooks/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue; withSeparator?: boolean } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnPinOptions {...props} column={header.column} />\n",
       "type": "registry:component",
       "target": "niko-table/components/DataTableColumnPinOptions.svelte"
     },

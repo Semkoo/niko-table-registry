@@ -6,7 +6,7 @@
   import { columnTitle } from "../lib/column-title.js"
   import { toDate } from "../lib/date-filter.js"
   import { rangeFilterValue } from "../lib/filter-functions.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn, DateFilterProps } from "../types.js"
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
   import TableDateCalendar from "./TableDateCalendar.svelte"

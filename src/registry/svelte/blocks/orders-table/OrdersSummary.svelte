@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Totals for the orders that match the filters. */
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import type { Order } from "./orders-data.js"
   import { canShip, money } from "./orders-format.js"
 

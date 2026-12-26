@@ -2,7 +2,7 @@
   /** Tells the header pieces inside it which column they are for. */
   import type { Snippet } from "svelte"
   import type { RowData } from "@tanstack/svelte-table"
-  import { setColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { setColumnHeader } from "../hooks/use-column-header.svelte.js"
   import type { DataTableColumn } from "../types.js"
 
   let {

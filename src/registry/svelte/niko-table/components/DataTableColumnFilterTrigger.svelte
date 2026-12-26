@@ -3,7 +3,7 @@
   import type { ComponentProps } from "svelte"
   import type { Button } from "#lib/components/ui/button/index.js"
   import TableColumnFilterTrigger from "../filters/TableColumnFilterTrigger.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: ComponentProps<typeof Button> = $props()
 

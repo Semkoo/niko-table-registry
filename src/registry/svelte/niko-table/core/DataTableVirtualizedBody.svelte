@@ -20,9 +20,9 @@
   import {
     useBodyScroll,
     type BodyScrollProps,
-  } from "../lib/use-body-scroll.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
-  import { useRowVirtualizer } from "../lib/use-row-virtualizer.svelte.js"
+  } from "../hooks/use-body-scroll.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
+  import { useRowVirtualizer } from "../hooks/use-row-virtualizer.svelte.js"
   import type { DataTableRow } from "../types.js"
   import DataTableBodyRow from "./DataTableBodyRow.svelte"
   import DataTableExpandedRow from "./DataTableExpandedRow.svelte"

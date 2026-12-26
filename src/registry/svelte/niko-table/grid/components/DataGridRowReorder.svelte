@@ -8,12 +8,12 @@
    */
   import type { ClassValue } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useDataTable } from "../../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../../hooks/use-data-table.svelte.js"
   import {
     provideGridFeature,
     useDataGridContext,
-  } from "../lib/use-data-grid-context.js"
-  import { useGridDrag } from "../lib/use-grid-drag.js"
+  } from "../hooks/use-data-grid-context.js"
+  import { useGridDrag } from "../hooks/use-grid-drag.js"
 
   let {
     class: className,

@@ -16,7 +16,7 @@
   ],
   "files": [
     {
-      "content": "<script lang=\"ts\">\n  /**\n   * A menu to show and hide columns.\n   *\n   * @example\n   * <DataTableViewMenu>\n   *   {#snippet trigger({ props })}\n   *     <Button {...props} type=\"button\" size=\"icon\">…</Button>\n   *   {/snippet}\n   * </DataTableViewMenu>\n   */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableViewMenu from \"../filters/TableViewMenu.svelte\"\n  import { useDataTable } from \"../lib/use-data-table.svelte.js\"\n  import type { TableViewMenuProps } from \"../types.js\"\n\n  let props: TableViewMenuProps & { class?: ClassValue } = $props()\n\n  const { table } = useDataTable()\n</script>\n\n<TableViewMenu {...props} {table} />\n",
+      "content": "<script lang=\"ts\">\n  /**\n   * A menu to show and hide columns.\n   *\n   * @example\n   * <DataTableViewMenu>\n   *   {#snippet trigger({ props })}\n   *     <Button {...props} type=\"button\" size=\"icon\">…</Button>\n   *   {/snippet}\n   * </DataTableViewMenu>\n   */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableViewMenu from \"../filters/TableViewMenu.svelte\"\n  import { useDataTable } from \"../hooks/use-data-table.svelte.js\"\n  import type { TableViewMenuProps } from \"../types.js\"\n\n  let props: TableViewMenuProps & { class?: ClassValue } = $props()\n\n  const { table } = useDataTable()\n</script>\n\n<TableViewMenu {...props} {table} />\n",
       "type": "registry:component",
       "target": "niko-table/components/DataTableViewMenu.svelte"
     },

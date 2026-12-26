@@ -2,7 +2,7 @@
   /** Actions for the selected customers. Hidden while none are selected. */
   import Mail from "@lucide/svelte/icons/mail"
   import DataTableSelectionBar from "#lib/components/niko-table/components/DataTableSelectionBar.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import type { Customer } from "./customers-data.js"
 

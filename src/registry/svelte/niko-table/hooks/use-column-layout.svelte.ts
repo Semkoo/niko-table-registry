@@ -1,7 +1,10 @@
 import type { RowData } from "@tanstack/svelte-table"
 import type { DataTableInstance } from "../types.js"
-import { resolveColumnWidth, resolveFlexColumnIds } from "./flex-columns.js"
-import { getCommonPinningStyles, toStyle } from "./styles.js"
+import {
+  resolveColumnWidth,
+  resolveFlexColumnIds,
+} from "../lib/flex-columns.js"
+import { getCommonPinningStyles, toStyle } from "../lib/styles.js"
 import { useHeaderMinWidths } from "./use-header-min-widths.svelte.js"
 
 export interface ColumnBox {

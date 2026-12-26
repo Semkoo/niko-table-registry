@@ -231,7 +231,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/grouped-rows.svelte.ts"
+          "target": "niko-table/hooks/grouped-rows.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -239,7 +239,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/row-menu.svelte.ts"
+          "target": "niko-table/hooks/row-menu.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -259,51 +259,51 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-body-scroll.svelte.ts"
+          "target": "niko-table/hooks/use-body-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-header.svelte.ts"
+          "target": "niko-table/hooks/use-column-header.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-layout.svelte.ts"
+          "target": "niko-table/hooks/use-column-layout.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-data-table.svelte.ts"
+          "target": "niko-table/hooks/use-data-table.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-empty-state.svelte.ts"
+          "target": "niko-table/hooks/use-empty-state.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-filter-rules.svelte.ts"
+          "target": "niko-table/hooks/use-filter-rules.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-column.svelte.ts"
+          "target": "niko-table/hooks/use-table-column.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-flash-and-scroll.svelte.ts"
+          "target": "niko-table/hooks/use-flash-and-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-header-min-widths.svelte.ts"
+          "target": "niko-table/hooks/use-header-min-widths.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-keyboard-shortcuts.ts"
+          "target": "niko-table/hooks/use-keyboard-shortcuts.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-feature.svelte.ts"
+          "target": "niko-table/hooks/use-table-feature.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-state.svelte.ts"
+          "target": "niko-table/hooks/use-table-state.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -559,7 +559,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-table-faceted-filter.svelte.ts"
+          "target": "niko-table/hooks/use-table-faceted-filter.svelte.ts"
         }
       ]
     },
@@ -733,7 +733,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-auto-fit.svelte.ts"
+          "target": "niko-table/hooks/use-column-auto-fit.svelte.ts"
         }
       ]
     },
@@ -749,7 +749,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-column-sizing-persistence.svelte.ts"
+          "target": "niko-table/hooks/use-column-sizing-persistence.svelte.ts"
         }
       ]
     },
@@ -841,7 +841,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-data-table-aside.svelte.ts"
+          "target": "niko-table/hooks/use-data-table-aside.svelte.ts"
         }
       ]
     },
@@ -876,7 +876,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-slider-filter.svelte.ts"
+          "target": "niko-table/hooks/use-slider-filter.svelte.ts"
         }
       ]
     },
@@ -1138,7 +1138,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-rule-editor.svelte.ts"
+          "target": "niko-table/hooks/use-rule-editor.svelte.ts"
         }
       ]
     },
@@ -1232,7 +1232,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-row-virtualizer.svelte.ts"
+          "target": "niko-table/hooks/use-row-virtualizer.svelte.ts"
         }
       ]
     },
@@ -1414,43 +1414,43 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid-columns.ts"
+          "target": "niko-table/grid/hooks/use-data-grid-columns.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid-context.ts"
+          "target": "niko-table/grid/hooks/use-data-grid-context.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-data-grid.svelte.ts"
+          "target": "niko-table/grid/hooks/use-data-grid.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-cell.ts"
+          "target": "niko-table/grid/hooks/use-grid-cell.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-columns.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-columns.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-drag.ts"
+          "target": "niko-table/grid/hooks/use-grid-drag.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-keyboard.ts"
+          "target": "niko-table/grid/hooks/use-grid-keyboard.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-navigation.ts"
+          "target": "niko-table/grid/hooks/use-grid-navigation.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-scroll.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-scroll.svelte.ts"
         },
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-selection.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-selection.svelte.ts"
         },
         {
           "type": "registry:component",
@@ -1471,7 +1471,7 @@
       "files": [
         {
           "type": "registry:component",
-          "target": "niko-table/grid/lib/use-grid-changes.svelte.ts"
+          "target": "niko-table/grid/hooks/use-grid-changes.svelte.ts"
         }
       ]
     },
@@ -1521,7 +1521,7 @@
         },
         {
           "type": "registry:component",
-          "target": "niko-table/lib/use-filter-prompt.svelte.ts"
+          "target": "niko-table/hooks/use-filter-prompt.svelte.ts"
         }
       ]
     },

@@ -15,12 +15,12 @@
   ],
   "files": [
     {
-      "content": "<script lang=\"ts\">\n  /** A button in the header that hides its column. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnHideMenu from \"../filters/TableColumnHideMenu.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnHideMenu {...props} column={header.column} />\n",
+      "content": "<script lang=\"ts\">\n  /** A button in the header that hides its column. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnHideMenu from \"../filters/TableColumnHideMenu.svelte\"\n  import { useColumnHeader } from \"../hooks/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnHideMenu {...props} column={header.column} />\n",
       "type": "registry:component",
       "target": "niko-table/components/DataTableColumnHideMenu.svelte"
     },
     {
-      "content": "<script lang=\"ts\">\n  /** The \"Hide Column\" choice, for `DataTableColumnActions`. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnHideOptions from \"../filters/TableColumnHideOptions.svelte\"\n  import { useColumnHeader } from \"../lib/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue; withSeparator?: boolean } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnHideOptions {...props} column={header.column} />\n",
+      "content": "<script lang=\"ts\">\n  /** The \"Hide Column\" choice, for `DataTableColumnActions`. */\n  import type { ClassValue } from \"svelte/elements\"\n  import TableColumnHideOptions from \"../filters/TableColumnHideOptions.svelte\"\n  import { useColumnHeader } from \"../hooks/use-column-header.svelte.js\"\n\n  let props: { class?: ClassValue; withSeparator?: boolean } = $props()\n\n  const header = useColumnHeader()\n</script>\n\n<TableColumnHideOptions {...props} column={header.column} />\n",
       "type": "registry:component",
       "target": "niko-table/components/DataTableColumnHideOptions.svelte"
     },

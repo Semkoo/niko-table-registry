@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import TableColumnTitle from "../filters/TableColumnTitle.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: { class?: ClassValue; title?: string; children?: Snippet } =
     $props()

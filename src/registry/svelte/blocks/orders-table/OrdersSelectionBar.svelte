@@ -2,7 +2,7 @@
   /** Actions for the selected orders. Hidden while none are selected. */
   import PackageCheck from "@lucide/svelte/icons/package-check"
   import DataTableSelectionBar from "#lib/components/niko-table/components/DataTableSelectionBar.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import type { Order } from "./orders-data.js"
   import { canShip } from "./orders-format.js"

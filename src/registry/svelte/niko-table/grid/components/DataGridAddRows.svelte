@@ -4,7 +4,7 @@
   import type { ClassValue } from "svelte/elements"
   import Plus from "@lucide/svelte/icons/plus"
   import { Button } from "#lib/components/ui/button/index.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
 
   let {
     class: className,

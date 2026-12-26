@@ -6,21 +6,21 @@
 import { getContext, setContext, tick, untrack } from "svelte"
 import type { ColumnFilter, RowData } from "@tanstack/svelte-table"
 import type { DataTableInstance, ExtendedColumnFilter } from "../types.js"
-import { buildFacetedOptions } from "./build-faceted-options.js"
-import { FILTER_OPERATORS, FILTER_VARIANTS } from "./constants.js"
+import { buildFacetedOptions } from "../lib/build-faceted-options.js"
+import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants.js"
 import {
   getSearchText,
   getValidFilters,
   processFiltersForLogic,
-} from "./data-table.js"
-import type { FilterPromptModel } from "./filter-prompt-models.js"
+} from "../lib/data-table.js"
+import type { FilterPromptModel } from "../lib/filter-prompt-models.js"
 import {
   applyFilterPromptAnswer,
   createFilterPromptRequest,
   diffFilters,
   formatFilter,
   type FilterPromptColumn,
-} from "./filter-prompt.js"
+} from "../lib/filter-prompt.js"
 import {
   columnFiltersWithoutRow,
   filtersFromTable,

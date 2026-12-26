@@ -12,8 +12,8 @@
   import { setContext, type Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
-  import { gridCellKey, type GridCellContext } from "../lib/use-grid-cell.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
+  import { gridCellKey, type GridCellContext } from "../hooks/use-grid-cell.js"
   import {
     isCellInBounds,
     type CellPosition,

@@ -4,7 +4,7 @@
    * phone. Your `resolveCell` says what a number is.
    */
   import type { ClassValue } from "svelte/elements"
-  import type { ResolveCell } from "../lib/use-grid-cell.js"
+  import type { ResolveCell } from "../hooks/use-grid-cell.js"
   import GridTextCell from "./GridTextCell.svelte"
 
   let props: {

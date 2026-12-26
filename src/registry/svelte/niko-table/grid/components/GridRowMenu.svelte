@@ -12,7 +12,7 @@
   import Trash2 from "@lucide/svelte/icons/trash-2"
   import RowMenuItem from "../../components/RowMenuItem.svelte"
   import RowMenuSeparator from "../../components/RowMenuSeparator.svelte"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
 
   const context = useDataGridContext()
   const clipboard = $derived(context.features.clipboard)

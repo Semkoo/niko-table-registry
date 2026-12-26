@@ -5,7 +5,7 @@
   import { Button } from "#lib/components/ui/button/index.js"
   import { PopoverTrigger } from "#lib/components/ui/popover/index.js"
   import { cn } from "#lib/utils.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {

@@ -7,7 +7,7 @@
   import RowMenuSub from "#lib/components/niko-table/components/RowMenuSub.svelte"
   import RowMenuSubContent from "#lib/components/niko-table/components/RowMenuSubContent.svelte"
   import RowMenuSubTrigger from "#lib/components/niko-table/components/RowMenuSubTrigger.svelte"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
   import type { Person } from "../helpers"
 
   let { onEdit }: { onEdit?: (id: string) => void } = $props()

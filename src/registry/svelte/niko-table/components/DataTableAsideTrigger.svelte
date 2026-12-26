@@ -10,7 +10,7 @@
    * </DataTableAsideTrigger>
    */
   import type { HTMLButtonAttributes } from "svelte/elements"
-  import { useDataTableAside } from "../lib/use-data-table-aside.svelte.js"
+  import { useDataTableAside } from "../hooks/use-data-table-aside.svelte.js"
   import type { TriggerSnippet } from "../types.js"
 
   let {

@@ -4,7 +4,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter } from "../types.js"
 
   const ENDS = ["minimum", "maximum"] as const

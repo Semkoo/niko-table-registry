@@ -59,25 +59,25 @@
         "lib/format.ts",
         "lib/matches-search.ts",
         "lib/flex-columns.ts",
-        "lib/grouped-rows.svelte.ts",
+        "hooks/grouped-rows.svelte.ts",
         "lib/row-click.ts",
-        "lib/row-menu.svelte.ts",
+        "hooks/row-menu.svelte.ts",
         "lib/row-models.ts",
         "lib/slider-range.ts",
         "lib/styles.ts",
         "lib/unique.ts",
-        "lib/use-body-scroll.svelte.ts",
-        "lib/use-column-header.svelte.ts",
-        "lib/use-column-layout.svelte.ts",
-        "lib/use-data-table.svelte.ts",
-        "lib/use-empty-state.svelte.ts",
-        "lib/use-filter-rules.svelte.ts",
-        "lib/use-table-column.svelte.ts",
-        "lib/use-flash-and-scroll.svelte.ts",
-        "lib/use-header-min-widths.svelte.ts",
-        "lib/use-keyboard-shortcuts.ts",
-        "lib/use-table-feature.svelte.ts",
-        "lib/use-table-state.svelte.ts",
+        "hooks/use-body-scroll.svelte.ts",
+        "hooks/use-column-header.svelte.ts",
+        "hooks/use-column-layout.svelte.ts",
+        "hooks/use-data-table.svelte.ts",
+        "hooks/use-empty-state.svelte.ts",
+        "hooks/use-filter-rules.svelte.ts",
+        "hooks/use-table-column.svelte.ts",
+        "hooks/use-flash-and-scroll.svelte.ts",
+        "hooks/use-header-min-widths.svelte.ts",
+        "hooks/use-keyboard-shortcuts.ts",
+        "hooks/use-table-feature.svelte.ts",
+        "hooks/use-table-state.svelte.ts",
         "types.ts"
       ]
     },
@@ -158,7 +158,7 @@
         "filters/TableFacetedFilter.svelte",
         "filters/TableFacetedFilterContent.svelte",
         "lib/faceted-options.ts",
-        "lib/use-table-faceted-filter.svelte.ts"
+        "hooks/use-table-faceted-filter.svelte.ts"
       ]
     },
     {
@@ -218,14 +218,14 @@
       "description": "Shares the width that is left over between the columns that can be resized.",
       "files": [
         "components/DataTableColumnAutoFit.svelte",
-        "lib/use-column-auto-fit.svelte.ts"
+        "hooks/use-column-auto-fit.svelte.ts"
       ]
     },
     {
       "name": "data-table-column-sizing-persistence",
       "title": "Data Table Column Sizing Persistence",
       "description": "Remembers column widths in the browser, in step with other tabs.",
-      "files": ["lib/use-column-sizing-persistence.svelte.ts"]
+      "files": ["hooks/use-column-sizing-persistence.svelte.ts"]
     },
     {
       "name": "data-table-selection-bar",
@@ -255,7 +255,7 @@
         "components/DataTableAsideHeader.svelte",
         "components/DataTableAsideTitle.svelte",
         "components/DataTableAsideTrigger.svelte",
-        "lib/use-data-table-aside.svelte.ts"
+        "hooks/use-data-table-aside.svelte.ts"
       ]
     },
     {
@@ -266,7 +266,7 @@
         "components/DataTableSliderFilter.svelte",
         "filters/TableSliderFilter.svelte",
         "filters/TableSliderFilterFields.svelte",
-        "lib/use-slider-filter.svelte.ts"
+        "hooks/use-slider-filter.svelte.ts"
       ]
     },
     {
@@ -344,7 +344,7 @@
         "filters/TableRuleOperator.svelte",
         "filters/TableRuleOptions.svelte",
         "filters/TableRuleValue.svelte",
-        "lib/use-rule-editor.svelte.ts"
+        "hooks/use-rule-editor.svelte.ts"
       ]
     },
     {
@@ -374,7 +374,7 @@
         "core/DataTableVirtualizedBody.svelte",
         "lib/measure-row-with-expansion.ts",
         "lib/scaled-scroll.ts",
-        "lib/use-row-virtualizer.svelte.ts"
+        "hooks/use-row-virtualizer.svelte.ts"
       ]
     },
     {
@@ -420,16 +420,16 @@
         "grid/core/DataGridColumns.svelte",
         "grid/core/GridColumnRename.svelte",
         "grid/lib/grid-clipboard.ts",
-        "grid/lib/use-data-grid-columns.ts",
-        "grid/lib/use-data-grid-context.ts",
-        "grid/lib/use-data-grid.svelte.ts",
-        "grid/lib/use-grid-cell.ts",
-        "grid/lib/use-grid-columns.svelte.ts",
-        "grid/lib/use-grid-drag.ts",
-        "grid/lib/use-grid-keyboard.ts",
-        "grid/lib/use-grid-navigation.ts",
-        "grid/lib/use-grid-scroll.svelte.ts",
-        "grid/lib/use-grid-selection.svelte.ts",
+        "grid/hooks/use-data-grid-columns.ts",
+        "grid/hooks/use-data-grid-context.ts",
+        "grid/hooks/use-data-grid.svelte.ts",
+        "grid/hooks/use-grid-cell.ts",
+        "grid/hooks/use-grid-columns.svelte.ts",
+        "grid/hooks/use-grid-drag.ts",
+        "grid/hooks/use-grid-keyboard.ts",
+        "grid/hooks/use-grid-navigation.ts",
+        "grid/hooks/use-grid-scroll.svelte.ts",
+        "grid/hooks/use-grid-selection.svelte.ts",
         "grid/types/grid-cell.ts"
       ]
     },
@@ -437,7 +437,7 @@
       "name": "data-table-grid-changes",
       "title": "Data Grid Changes",
       "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
-      "files": ["grid/lib/use-grid-changes.svelte.ts"]
+      "files": ["grid/hooks/use-grid-changes.svelte.ts"]
     },
     {
       "name": "data-table-filter-prompt",
@@ -451,7 +451,7 @@
         "filters/TableFilterPromptStatus.svelte",
         "lib/filter-prompt-models.ts",
         "lib/filter-prompt.ts",
-        "lib/use-filter-prompt.svelte.ts"
+        "hooks/use-filter-prompt.svelte.ts"
       ]
     },
     {

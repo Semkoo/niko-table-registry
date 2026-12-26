@@ -3,13 +3,13 @@
    * Copy, cut and paste, also from and to Excel and Google Sheets. Put it inside
    * `DataGrid`. It draws nothing itself; the copied cells get an outline.
    */
-  import { useDataTableFlash } from "../../lib/use-data-table.svelte.js"
+  import { useDataTableFlash } from "../../hooks/use-data-table.svelte.js"
   import { parseTsv, serializeSelection } from "../lib/grid-clipboard.js"
   import {
     provideGridFeature,
     useDataGridContext,
-  } from "../lib/use-data-grid-context.js"
-  import type { ResolveCell } from "../lib/use-grid-cell.js"
+  } from "../hooks/use-data-grid-context.js"
+  import type { ResolveCell } from "../hooks/use-grid-cell.js"
   import {
     applyRowPatches,
     type CellState,

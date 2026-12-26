@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Where the edge of the column being dragged will go. */
   import { toStyle } from "../lib/styles.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   const context = useDataTable()
 

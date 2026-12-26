@@ -12,7 +12,7 @@
   import type { Snippet } from "svelte"
   import { cn } from "#lib/utils.js"
   import { toStyle } from "../lib/styles.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import DataTableColumnResizeLine from "./DataTableColumnResizeLine.svelte"
 
   let {

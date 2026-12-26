@@ -5,8 +5,8 @@
    * `group-data-[active-row=true]:font-semibold`. Put it inside `DataGrid`; it
    * draws nothing itself.
    */
-  import { useDataTable } from "../../lib/use-data-table.svelte.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataTable } from "../../hooks/use-data-table.svelte.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
 
   const context = useDataGridContext()
   const table = useDataTable()

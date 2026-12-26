@@ -9,7 +9,7 @@
   import DataGridToolbar from "#lib/components/niko-table/grid/components/DataGridToolbar.svelte"
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellState,
     GridRow,

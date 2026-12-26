@@ -16,8 +16,8 @@
   import type { ClassValue } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import TableFilterPrompt from "../filters/TableFilterPrompt.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
-  import type { TableFilterPromptProps } from "../lib/use-filter-prompt.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
+  import type { TableFilterPromptProps } from "../hooks/use-filter-prompt.svelte.js"
 
   let {
     filters = $bindable(),

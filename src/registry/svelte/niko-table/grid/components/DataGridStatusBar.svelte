@@ -21,7 +21,7 @@
    */
   import type { ClassValue } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
   import type { CellState } from "../types/grid-cell.js"
 
   let {

@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **The focus stays at the table** when an action takes its own control away, and in the pagination bar while the next page loads.
   - **Ten blocks** in `src/registry/svelte/blocks/`, with pages at `/svelte/blocks` and bare views at `/view/svelte/<name>`.
   - **State in the address bar**: the URL examples have `useUrlQuery` to copy.
+  - **Hooks** are in `hooks/` and `grid/hooks/`, as in React's tree, and plain helpers in `lib/`.
   - **Framework-free `lib/` files** are copies of the Vue tree's; `registry-svelte/__tests__/shared-logic.test.ts` fails when their code differs.
   - **Build**: `scripts/build-svelte-registry.mjs` (part of `registry:build`) writes `public/r-svelte`. `svelte-check --tsconfig tsconfig.svelte.json` checks the tree.
   - **Docs**: `src/content/docs/svelte/`, with live previews through `SveltePreview`. `src/data/frameworks.ts` pairs the pages for the header switch. `registry-svelte/__tests__/docs.test.ts` checks the names and links on them.

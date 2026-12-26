@@ -18,9 +18,9 @@
    */
   import type { Snippet } from "svelte"
   import type { RowData } from "@tanstack/svelte-table"
-  import type { DataTableGroupRow } from "../lib/grouped-rows.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import type { DataTableGroupRow } from "../hooks/grouped-rows.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableRow } from "../types.js"
 
   let {

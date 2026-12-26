@@ -1,8 +1,8 @@
 <script lang="ts">
   /** The state card of the other grid demos, with the state of the table too. */
-  import type { DataGridState } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import type { DataGridState } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import GridStateCard from "../grid-basic-state/GridStateCard.svelte"
 
   let {

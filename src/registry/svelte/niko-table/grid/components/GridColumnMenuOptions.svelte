@@ -22,8 +22,8 @@
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
   } from "#lib/components/ui/dropdown-menu/index.js"
-  import { useColumnHeader } from "../../lib/use-column-header.svelte.js"
-  import { useDataGridColumns } from "../lib/use-data-grid-columns.js"
+  import { useColumnHeader } from "../../hooks/use-column-header.svelte.js"
+  import { useDataGridColumns } from "../hooks/use-data-grid-columns.js"
 
   let {
     class: className,

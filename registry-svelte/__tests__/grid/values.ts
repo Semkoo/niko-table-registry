@@ -1,10 +1,10 @@
 /** The rows of the tests, for the fixtures too. */
-import type { DataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+import type { DataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 import type {
   CellState,
   GridRow,
 } from "#lib/components/niko-table/grid/types/grid-cell.js"
-import type { DataTableContext } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import type { DataTableContext } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 /** `GridProbe.svelte` puts what the last grid shares here. */
 export const probe = {} as {

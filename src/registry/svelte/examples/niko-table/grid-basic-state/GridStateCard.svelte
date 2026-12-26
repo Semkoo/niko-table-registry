@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Shows what a grid holds. All of it is on what `useDataGrid()` returns. */
   import ChevronRight from "@lucide/svelte/icons/chevron-right"
-  import type { DataGridState } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import type { DataGridState } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellPosition,
     GridRow,

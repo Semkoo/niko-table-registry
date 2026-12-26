@@ -12,7 +12,7 @@
     isRemoveKey,
     useRuleEditor,
     withNewRule,
-  } from "../lib/use-rule-editor.svelte.js"
+  } from "../hooks/use-rule-editor.svelte.js"
   import type { DataTableColumn } from "../types.js"
   import TableDateCalendar from "./TableDateCalendar.svelte"
   import TableFacetedFilterContent from "./TableFacetedFilterContent.svelte"

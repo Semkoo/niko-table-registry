@@ -8,7 +8,7 @@
   import { pastTheMiddle } from "../lib/dnd-collision.js"
   import { dndHandleKey, type DndHandle } from "../lib/dnd-list.js"
   import { cancelWhenGone, keepRaised } from "../lib/keep-raised.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import DataTableBodyRow from "./DataTableBodyRow.svelte"
 
   let {

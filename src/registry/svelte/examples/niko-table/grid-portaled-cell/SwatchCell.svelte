@@ -5,7 +5,7 @@
 <script lang="ts">
   /** A cell of your own: a colour, picked from a palette. */
   import GridCellDisplay from "#lib/components/niko-table/grid/cells/GridCellDisplay.svelte"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
   import SwatchEditor from "./SwatchEditor.svelte"
 
   let { palette }: { palette: Swatch[] } = $props()

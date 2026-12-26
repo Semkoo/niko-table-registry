@@ -4,8 +4,8 @@
   import { Button } from "#lib/components/ui/button/index.js"
   import { TableCell } from "#lib/components/ui/table/index.js"
   import { cn } from "#lib/utils.js"
-  import { useDataTableGroupRow } from "../lib/grouped-rows.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTableGroupRow } from "../hooks/grouped-rows.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import DataTableCellContent from "./DataTableCellContent.svelte"
 
   const context = useDataTable()

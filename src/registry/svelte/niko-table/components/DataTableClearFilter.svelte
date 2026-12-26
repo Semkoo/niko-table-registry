@@ -8,7 +8,7 @@
    */
   import type { ClassValue } from "svelte/elements"
   import TableClearFilter from "../filters/TableClearFilter.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { TableClearFilterProps } from "../types.js"
 
   let props: TableClearFilterProps & { class?: ClassValue } = $props()

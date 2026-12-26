@@ -3,7 +3,7 @@
   import type { ComponentProps } from "svelte"
   import { ContextMenuLabel } from "#lib/components/ui/context-menu/index.js"
   import { DropdownMenuLabel } from "#lib/components/ui/dropdown-menu/index.js"
-  import { useRowMenuSurface } from "../lib/row-menu.svelte.js"
+  import { useRowMenuSurface } from "../hooks/row-menu.svelte.js"
 
   let props: ComponentProps<typeof DropdownMenuLabel> = $props()
 

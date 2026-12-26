@@ -7,7 +7,7 @@
   import type { ClassValue } from "svelte/elements"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
   import { cn } from "#lib/utils.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {

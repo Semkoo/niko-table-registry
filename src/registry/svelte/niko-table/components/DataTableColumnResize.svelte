@@ -13,7 +13,7 @@
    *   <DataTable><DataTableHeader /><DataTableBody /></DataTable>
    * </DataTableRoot>
    */
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
 
   useTableFeature({ enableColumnResizing: true })
 </script>

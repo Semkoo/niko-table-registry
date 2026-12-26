@@ -10,7 +10,7 @@
   import { pastTheMiddle } from "../lib/dnd-collision.js"
   import type { DragHead } from "../lib/drag.js"
   import { cancelWhenGone, keepRaised } from "../lib/keep-raised.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let {
     "data-col-id": columnId,

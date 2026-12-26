@@ -15,7 +15,7 @@
   import { Skeleton } from "#lib/components/ui/skeleton/index.js"
   import { cn } from "#lib/utils.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableInstance, TablePaginationProps } from "../types.js"
 
   let {

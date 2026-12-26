@@ -5,7 +5,7 @@
    */
   import type { HTMLButtonAttributes } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {

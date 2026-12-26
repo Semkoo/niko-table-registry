@@ -10,7 +10,7 @@
    */
   import type { ComponentProps } from "svelte"
   import TableColumnActions from "../filters/TableColumnActions.svelte"
-  import { useOptionalColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useOptionalColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let { isActive, ...props }: ComponentProps<typeof TableColumnActions> =
     $props()

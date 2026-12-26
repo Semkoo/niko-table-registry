@@ -1,5 +1,5 @@
 import { onDestroy } from "svelte"
-import { useDataTable } from "../../lib/use-data-table.svelte.js"
+import { useDataTable } from "../../hooks/use-data-table.svelte.js"
 import type { CellPosition } from "../types/grid-cell.js"
 
 /** How near an edge of the table a drag scrolls it, in pixels. */

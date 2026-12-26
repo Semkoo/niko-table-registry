@@ -8,7 +8,7 @@
     PopoverTrigger,
   } from "#lib/components/ui/popover/index.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn, SliderFilterProps } from "../types.js"
   import TableColumnFilterTrigger from "./TableColumnFilterTrigger.svelte"
   import TableColumnSliderFilterOptions from "./TableColumnSliderFilterOptions.svelte"

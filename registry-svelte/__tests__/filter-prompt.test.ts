@@ -26,7 +26,7 @@ import { webLlmModel } from "#lib/components/niko-table/lib/filter-prompt-web-ll
 import {
   filtersFromTable,
   setTableFilters,
-} from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+} from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
 import type {
   DataTableColumns,
   DataTableInstance,

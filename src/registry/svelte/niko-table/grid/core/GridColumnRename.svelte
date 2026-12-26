@@ -11,7 +11,7 @@
     DialogTitle,
   } from "#lib/components/ui/dialog/index.js"
   import { Input } from "#lib/components/ui/input/index.js"
-  import { useDataGridColumns } from "../lib/use-data-grid-columns.js"
+  import { useDataGridColumns } from "../hooks/use-data-grid-columns.js"
 
   const context = useDataGridColumns()
   const { columns } = context

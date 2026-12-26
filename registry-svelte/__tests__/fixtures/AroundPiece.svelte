@@ -3,9 +3,9 @@
   import type { Component } from "svelte"
   import DataTableColumnHeaderRoot from "#lib/components/niko-table/components/DataTableColumnHeaderRoot.svelte"
   import TableFilterPrompt from "#lib/components/niko-table/filters/TableFilterPrompt.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-  import { setEmptyState } from "#lib/components/niko-table/lib/use-empty-state.svelte.js"
-  import { provideRuleEditor } from "#lib/components/niko-table/lib/use-rule-editor.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { setEmptyState } from "#lib/components/niko-table/hooks/use-empty-state.svelte.js"
+  import { provideRuleEditor } from "#lib/components/niko-table/hooks/use-rule-editor.svelte.js"
   import type { Person } from "../helpers"
 
   let {

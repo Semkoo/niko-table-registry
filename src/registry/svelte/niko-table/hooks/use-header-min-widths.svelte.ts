@@ -1,6 +1,6 @@
 import type { RowData } from "@tanstack/svelte-table"
 import type { DataTableInstance } from "../types.js"
-import { columnTitle } from "./column-title.js"
+import { columnTitle } from "../lib/column-title.js"
 
 /** Padding, the resize handle and a little room. */
 const HEADER_CHROME = 28

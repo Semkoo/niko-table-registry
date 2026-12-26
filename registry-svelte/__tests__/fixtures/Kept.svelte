@@ -3,7 +3,7 @@
   import {
     useRowVirtualizer,
     type RowVirtualizerOptions,
-  } from "#lib/components/niko-table/lib/use-row-virtualizer.svelte.js"
+  } from "#lib/components/niko-table/hooks/use-row-virtualizer.svelte.js"
 
   let { options }: { options: RowVirtualizerOptions } = $props()
 

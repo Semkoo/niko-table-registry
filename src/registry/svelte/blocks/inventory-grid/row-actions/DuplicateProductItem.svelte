@@ -1,9 +1,9 @@
 <script lang="ts">
   import Copy from "@lucide/svelte/icons/copy"
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
 
   let { onSelect }: { onSelect?: (product: GridRow) => void } = $props()
 

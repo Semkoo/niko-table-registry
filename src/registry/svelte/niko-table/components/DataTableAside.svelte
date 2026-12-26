@@ -18,7 +18,7 @@
   import {
     dataTableAsideKey,
     type DataTableAsideContext,
-  } from "../lib/use-data-table-aside.svelte.js"
+  } from "../hooks/use-data-table-aside.svelte.js"
 
   let {
     open = $bindable(),

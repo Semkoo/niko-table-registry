@@ -12,7 +12,7 @@
    * </DropdownMenuContent>
    */
   import type { Snippet } from "svelte"
-  import { setRowMenu, type RowMenuSurface } from "../lib/row-menu.svelte.js"
+  import { setRowMenu, type RowMenuSurface } from "../hooks/row-menu.svelte.js"
 
   let {
     row,

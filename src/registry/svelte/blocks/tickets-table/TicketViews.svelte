@@ -5,7 +5,7 @@
     FILTER_VARIANTS,
     JOIN_OPERATORS,
   } from "#lib/components/niko-table/lib/constants.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import type { ExtendedColumnFilter } from "#lib/components/niko-table/types.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import { ButtonGroup } from "#lib/components/ui/button-group/index.js"

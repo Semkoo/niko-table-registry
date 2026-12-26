@@ -8,7 +8,7 @@ import {
   observeElementOffset,
   observeElementRect,
 } from "@tanstack/svelte-virtual"
-import { measureRowWithExpansion } from "./measure-row-with-expansion.js"
+import { measureRowWithExpansion } from "../lib/measure-row-with-expansion.js"
 import {
   getEdge,
   getJumpThreshold,
@@ -17,7 +17,7 @@ import {
   MAX_SCROLL_HEIGHT,
   toListElement,
   type ScaledScrollMetrics,
-} from "./scaled-scroll.js"
+} from "../lib/scaled-scroll.js"
 import type { ScrollRowIntoView } from "./use-flash-and-scroll.svelte.js"
 
 export interface RowVirtualizerOptions {

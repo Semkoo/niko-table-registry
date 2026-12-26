@@ -1,6 +1,6 @@
 /**
  * The grid's keys as a list, for a help dialog. The keys themselves are handled
- * in `lib/use-grid-keyboard.ts`: change both together.
+ * in `hooks/use-grid-keyboard.ts`: change both together.
  */
 import { onMount } from "svelte"
 

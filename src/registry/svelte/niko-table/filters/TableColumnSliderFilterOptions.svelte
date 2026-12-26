@@ -3,7 +3,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { DropdownMenuSeparator } from "#lib/components/ui/dropdown-menu/index.js"
   import { columnTitle } from "../lib/column-title.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn, SliderFilterProps } from "../types.js"
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
   import TableSliderFilterFields from "./TableSliderFilterFields.svelte"

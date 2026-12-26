@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The title, with totals that follow the filters. Buttons go inside. */
   import type { Snippet } from "svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import type { Customer } from "./customers-data.js"
   import { money } from "./customers-format.js"
 

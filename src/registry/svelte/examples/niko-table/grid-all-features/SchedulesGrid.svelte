@@ -48,11 +48,11 @@
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import {
     useGridColumns,
     type GridColumnSpec,
-  } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
   import type {
     CellState,
     GridRow,

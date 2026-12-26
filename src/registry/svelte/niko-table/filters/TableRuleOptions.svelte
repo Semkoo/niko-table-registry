@@ -13,7 +13,7 @@
   import { cn } from "#lib/utils.js"
   import { FILTER_VARIANTS } from "../lib/constants.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter, Option } from "../types.js"
   import TableFacetedFilterContent from "./TableFacetedFilterContent.svelte"
 

@@ -7,8 +7,8 @@
   } from "#lib/components/ui/dropdown-menu/index.js"
   import { columnTitle } from "../lib/column-title.js"
   import { facetedOptions } from "../lib/faceted-options.js"
-  import { useTableFacetedFilter } from "../lib/use-table-faceted-filter.svelte.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFacetedFilter } from "../hooks/use-table-faceted-filter.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type {
     DataTableColumn,
     DataTableInstance,

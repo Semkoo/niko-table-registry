@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Totals for the invoices that match the filters. */
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { canMarkPaid, TODAY, type Invoice } from "./invoices-data.js"
   import { formatMoney } from "./invoices-format.js"
 

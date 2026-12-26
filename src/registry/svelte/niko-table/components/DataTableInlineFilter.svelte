@@ -9,7 +9,7 @@
   import type { ClassValue } from "svelte/elements"
   import type { RowData } from "@tanstack/svelte-table"
   import TableInlineFilter from "../filters/TableInlineFilter.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { RuleEditorProps } from "../types.js"
 
   let {

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/svelte"
 import { flushSync, tick } from "svelte"
 import { describe, expect, it, vi } from "vitest"
-import { isSame } from "#lib/components/niko-table/lib/use-table-state.svelte.js"
+import { isSame } from "#lib/components/niko-table/hooks/use-table-state.svelte.js"
 import Bound from "./fixtures/Bound.svelte"
 import Held from "./fixtures/Held.svelte"
 import Table from "./fixtures/Table.svelte"

@@ -7,7 +7,7 @@
    * <DataTableDateFilter accessorKey="releaseDate" multiple />
    */
   import TableDateFilter from "../filters/TableDateFilter.svelte"
-  import { useTableColumn } from "../lib/use-table-column.svelte.js"
+  import { useTableColumn } from "../hooks/use-table-column.svelte.js"
   import type { DateFilterProps, Option, TriggerSnippet } from "../types.js"
 
   let {

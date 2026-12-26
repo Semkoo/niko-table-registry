@@ -19,8 +19,8 @@
     provideFilterPrompt,
     useFilterPrompt,
     type TableFilterPromptProps,
-  } from "../lib/use-filter-prompt.svelte.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  } from "../hooks/use-filter-prompt.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableInstance } from "../types.js"
 
   let {

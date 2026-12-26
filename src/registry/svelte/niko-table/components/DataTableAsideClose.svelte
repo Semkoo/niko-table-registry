@@ -4,7 +4,7 @@
   import type { ClassValue } from "svelte/elements"
   import X from "@lucide/svelte/icons/x"
   import { cn } from "#lib/utils.js"
-  import { useDataTableAside } from "../lib/use-data-table-aside.svelte.js"
+  import { useDataTableAside } from "../hooks/use-data-table-aside.svelte.js"
 
   let {
     class: className,

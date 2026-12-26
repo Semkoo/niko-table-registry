@@ -2,7 +2,7 @@
   /** The "Group by" choice, for `DataTableColumnActions`. */
   import type { ClassValue } from "svelte/elements"
   import TableColumnGroupOptions from "../filters/TableColumnGroupOptions.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: { class?: ClassValue; withSeparator?: boolean } = $props()
 

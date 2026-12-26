@@ -12,7 +12,7 @@
   import { cn } from "#lib/utils.js"
   import { columnTitle } from "../lib/column-title.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { emptyRule, useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { emptyRule, useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { DataTableColumn, ExtendedColumnFilter } from "../types.js"
   import TableFieldList from "./TableFieldList.svelte"
 

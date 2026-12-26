@@ -12,7 +12,7 @@
   import { dataTableConfig } from "../config/data-table.js"
   import { JOIN_OPERATORS } from "../lib/constants.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter } from "../types.js"
 
   let {

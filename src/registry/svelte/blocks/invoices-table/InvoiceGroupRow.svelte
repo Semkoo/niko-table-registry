@@ -4,7 +4,7 @@
    * the Amount column. The cells before Amount are one wide cell.
    */
   import ChevronRight from "@lucide/svelte/icons/chevron-right"
-  import { useDataTableGroupRow } from "#lib/components/niko-table/lib/grouped-rows.svelte.js"
+  import { useDataTableGroupRow } from "#lib/components/niko-table/hooks/grouped-rows.svelte.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import { TableCell } from "#lib/components/ui/table/index.js"

@@ -1,8 +1,8 @@
 <script lang="ts">
   /** The column's values to pick, for `DataTableColumnActions`. */
   import TableColumnFacetedFilterOptions from "../filters/TableColumnFacetedFilterOptions.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { FacetedFilterProps } from "../types.js"
 
   let props: FacetedFilterProps & { withSeparator?: boolean } = $props()

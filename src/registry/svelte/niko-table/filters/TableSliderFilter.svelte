@@ -14,8 +14,8 @@
   import { toNumber } from "../lib/filter-functions.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { cleanNumber } from "../lib/slider-range.js"
-  import { useSliderFilter } from "../lib/use-slider-filter.svelte.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useSliderFilter } from "../hooks/use-slider-filter.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type {
     DataTableColumn,
     SliderFilterProps,

@@ -13,7 +13,7 @@
     DropdownMenuTrigger,
   } from "#lib/components/ui/dropdown-menu/index.js"
   import { cn } from "#lib/utils.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn } from "../types.js"
   import TableColumnGroupOptions from "./TableColumnGroupOptions.svelte"
 

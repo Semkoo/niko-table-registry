@@ -13,7 +13,7 @@
   import { FILTER_OPERATORS } from "../lib/constants.js"
   import { dateText, toDate } from "../lib/date-filter.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter } from "../types.js"
   import TableDateCalendar from "./TableDateCalendar.svelte"
 

@@ -5,8 +5,8 @@
    * nothing itself. It stops once someone resizes a column, and leaves saved
    * widths alone.
    */
-  import { useColumnAutoFit } from "../lib/use-column-auto-fit.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useColumnAutoFit } from "../hooks/use-column-auto-fit.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   const context = useDataTable()
   useColumnAutoFit(context.table, () => context.scrollContainer)

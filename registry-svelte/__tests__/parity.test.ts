@@ -25,7 +25,7 @@ it("has every page Vue has", () => {
     .filter(([, page]) => {
       const twin = page
         .replace("/vue", "/svelte")
-        .replace("composables", "functions")
+        .replace("composables", "hooks")
       return !["", "/index"].some(end =>
         existsSync(resolve(root, `src/content/docs${twin}${end}.mdx`)),
       )
@@ -71,9 +71,29 @@ const filesOf = (tree: string) =>
       .map(({ parentPath, name }) =>
         `${parentPath}/${name}`
           .slice(resolve(root, `src/registry/${tree}`).length + 1)
-          .replace(/(\.svelte)?\.(vue|svelte|ts)$/, ""),
+          .replace(/(\.svelte)?\.(vue|svelte|ts)$/, "")
+          // Svelte's hooks have a folder of their own, as React's do.
+          .replace("/hooks/", "/lib/"),
       ),
   )
+
+it("has its hooks in hooks/, and its plain helpers in lib/", () => {
+  for (const [folder, areHooks] of [
+    ["hooks", true],
+    ["grid/hooks", true],
+    ["lib", false],
+    ["grid/lib", false],
+  ] as const) {
+    const path = resolve(root, "src/registry/svelte/niko-table", folder)
+    const wrong = readdirSync(path).filter(
+      file =>
+        /^export (function|const) use[A-Z]/m.test(
+          readFileSync(resolve(path, file), "utf8"),
+        ) !== areHooks,
+    )
+    expect(wrong, folder).toEqual([])
+  }
+})
 
 it("has a file for each of Vue's, and no other", () => {
   const vue = filesOf("vue")

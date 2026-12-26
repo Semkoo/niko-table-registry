@@ -2,7 +2,7 @@
   /** The "Hide Column" choice, for `DataTableColumnActions`. */
   import type { ClassValue } from "svelte/elements"
   import TableColumnHideOptions from "../filters/TableColumnHideOptions.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: { class?: ClassValue; withSeparator?: boolean } = $props()
 

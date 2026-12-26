@@ -4,12 +4,12 @@
    * next to it, double-click it to fill down to the last row. Put it inside
    * `DataGrid`; it draws nothing itself.
    */
-  import { useDataTableFlash } from "../../lib/use-data-table.svelte.js"
+  import { useDataTableFlash } from "../../hooks/use-data-table.svelte.js"
   import {
     provideGridFeature,
     useDataGridContext,
-  } from "../lib/use-data-grid-context.js"
-  import { cellAtPoint, useGridDrag } from "../lib/use-grid-drag.js"
+  } from "../hooks/use-data-grid-context.js"
+  import { cellAtPoint, useGridDrag } from "../hooks/use-grid-drag.js"
   import {
     applyRowPatches,
     emptyCell,

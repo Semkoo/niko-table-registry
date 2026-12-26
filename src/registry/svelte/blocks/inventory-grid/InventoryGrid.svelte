@@ -34,8 +34,8 @@
   import DataGridUndo from "#lib/components/niko-table/grid/components/DataGridUndo.svelte"
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
-  import { useGridChanges } from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import { useGridChanges } from "#lib/components/niko-table/grid/hooks/use-grid-changes.svelte.js"
   import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import {

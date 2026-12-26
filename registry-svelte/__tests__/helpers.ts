@@ -1,6 +1,6 @@
 import { fireEvent } from "@testing-library/svelte"
 import { expect, vi } from "vitest"
-import type { DataTableContext } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import type { DataTableContext } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 import type {
   DataTableColumns,
   DataTableInstance,

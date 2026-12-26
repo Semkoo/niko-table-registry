@@ -4,7 +4,7 @@
    * in the list stays, in red.
    */
   import type { ClassValue } from "svelte/elements"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import { useOptionText, type GridOption } from "./grid-option.svelte.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridComboboxEditor from "./GridComboboxEditor.svelte"

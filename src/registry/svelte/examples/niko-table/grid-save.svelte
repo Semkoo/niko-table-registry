@@ -21,11 +21,11 @@
   import {
     useDataGrid,
     type DataGridState,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import {
     useGridChanges,
     type GridChanges,
-  } from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-grid-changes.svelte.js"
   import type {
     CellState,
     GridRow,

@@ -5,7 +5,7 @@
   import { parseDate, type DateValue } from "@internationalized/date"
   import { Calendar } from "#lib/components/ui/calendar/index.js"
   import { Popover, PopoverContent } from "#lib/components/ui/popover/index.js"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import GridEditorTrigger from "./GridEditorTrigger.svelte"
 
   let {

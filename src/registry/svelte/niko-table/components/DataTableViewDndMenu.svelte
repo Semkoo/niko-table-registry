@@ -8,7 +8,7 @@
    */
   import type { ClassValue } from "svelte/elements"
   import TableViewDndMenu from "../filters/TableViewDndMenu.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { TableViewMenuProps } from "../types.js"
 
   let props: TableViewMenuProps & { class?: ClassValue } = $props()

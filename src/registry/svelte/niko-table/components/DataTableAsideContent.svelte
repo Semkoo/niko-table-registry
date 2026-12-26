@@ -2,7 +2,7 @@
   /** The panel. Not in the page while it is closed. */
   import type { HTMLAttributes } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useDataTableAside } from "../lib/use-data-table-aside.svelte.js"
+  import { useDataTableAside } from "../hooks/use-data-table-aside.svelte.js"
 
   let {
     class: className,

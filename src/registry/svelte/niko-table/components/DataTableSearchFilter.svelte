@@ -8,7 +8,7 @@
    */
   import type { ClassValue } from "svelte/elements"
   import TableSearchFilter from "../filters/TableSearchFilter.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { TableSearchFilterProps } from "../types.js"
 
   let {

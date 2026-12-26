@@ -14,7 +14,7 @@
     getFilterOperators,
   } from "../lib/data-table.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter } from "../types.js"
 
   let {

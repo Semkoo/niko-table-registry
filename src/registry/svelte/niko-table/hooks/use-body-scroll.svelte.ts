@@ -1,7 +1,7 @@
 import {
   createScrollHandler,
   type ScrollEvent,
-} from "./create-scroll-handler.js"
+} from "../lib/create-scroll-handler.js"
 import { useDataTable } from "./use-data-table.svelte.js"
 
 export interface BodyScrollProps {

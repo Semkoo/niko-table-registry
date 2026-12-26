@@ -17,7 +17,7 @@
   import { TableCell, TableRow } from "#lib/components/ui/table/index.js"
   import DataTableEmptyState from "../components/DataTableEmptyState.svelte"
   import { isGlobalFilterActive } from "../lib/filter-functions.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let {
     class: className,

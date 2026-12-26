@@ -8,9 +8,9 @@
     countGroupRows,
     setGroupRow,
     type DataTableGroupRow,
-  } from "../lib/grouped-rows.svelte.js"
+  } from "../hooks/grouped-rows.svelte.js"
   import { isInteractiveClickTarget } from "../lib/row-click.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { DataTableRow } from "../types.js"
   import DataTableGroupedRowCells from "./DataTableGroupedRowCells.svelte"
 

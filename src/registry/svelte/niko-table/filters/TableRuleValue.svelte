@@ -14,7 +14,7 @@
   import { columnTitle } from "../lib/column-title.js"
   import { FILTER_OPERATORS, FILTER_VARIANTS } from "../lib/constants.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useRuleEditor } from "../lib/use-rule-editor.svelte.js"
+  import { useRuleEditor } from "../hooks/use-rule-editor.svelte.js"
   import type { ExtendedColumnFilter } from "../types.js"
   import TableRangeFilter from "./TableRangeFilter.svelte"
   import TableRuleDate from "./TableRuleDate.svelte"

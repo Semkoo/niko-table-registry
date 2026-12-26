@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
 
   let {
     class: className,

@@ -12,14 +12,14 @@
    * </DataGrid>
    */
   import { setContext, untrack, type Snippet } from "svelte"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
   import {
     dataGridColumnsKey,
     type DataGridColumnsContext,
     type GridColumnTypeOption,
-  } from "../lib/use-data-grid-columns.js"
-  import type { ResolveCell } from "../lib/use-grid-cell.js"
-  import type { GridColumns } from "../lib/use-grid-columns.svelte.js"
+  } from "../hooks/use-data-grid-columns.js"
+  import type { ResolveCell } from "../hooks/use-grid-cell.js"
+  import type { GridColumns } from "../hooks/use-grid-columns.svelte.js"
   import type { CellState, GridRow } from "../types/grid-cell.js"
   import GridColumnRename from "./GridColumnRename.svelte"
 

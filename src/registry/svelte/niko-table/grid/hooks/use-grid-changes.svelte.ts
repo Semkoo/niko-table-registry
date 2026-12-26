@@ -4,7 +4,7 @@
  * that saves nothing does not need this file.
  */
 import { untrack } from "svelte"
-import { isSame } from "../../lib/use-table-state.svelte.js"
+import { isSame } from "../../hooks/use-table-state.svelte.js"
 import type { CellState, GridRow } from "../types/grid-cell.js"
 import type { DataGridState } from "./use-data-grid.svelte.js"
 

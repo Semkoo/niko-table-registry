@@ -1,5 +1,5 @@
 import { untrack } from "svelte"
-import { useDataTable } from "../../lib/use-data-table.svelte.js"
+import { useDataTable } from "../../hooks/use-data-table.svelte.js"
 import type { GridRow } from "../types/grid-cell.js"
 import type { DataGridState } from "./use-data-grid.svelte.js"
 import type { GridDisplay } from "./use-grid-selection.svelte.js"

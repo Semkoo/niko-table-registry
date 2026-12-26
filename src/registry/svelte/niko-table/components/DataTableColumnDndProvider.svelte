@@ -30,7 +30,7 @@
     lookAgain,
     sensorsWithKeys,
   } from "../lib/drag-sensors.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let {
     modifiers = [RestrictToHorizontalAxis],

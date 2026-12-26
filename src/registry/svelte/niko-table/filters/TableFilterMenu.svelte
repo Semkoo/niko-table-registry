@@ -23,8 +23,8 @@
     provideRuleEditor,
     reorderRules,
     withNewRule,
-  } from "../lib/use-rule-editor.svelte.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  } from "../hooks/use-rule-editor.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableInstance, RuleEditorProps } from "../types.js"
   import TableDndList from "./TableDndList.svelte"
   import TableDndListHandle from "./TableDndListHandle.svelte"

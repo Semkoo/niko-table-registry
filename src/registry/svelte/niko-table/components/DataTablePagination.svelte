@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Page size, page number and next/previous. Turns pagination on. */
   import TablePagination from "../filters/TablePagination.svelte"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { TablePaginationProps } from "../types.js"
 
   let { isLoading, ...props }: TablePaginationProps = $props()

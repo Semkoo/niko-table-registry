@@ -8,7 +8,7 @@
    * <DataTableFacetedFilter accessorKey="brand" title="Brand" multiple />
    */
   import TableFacetedFilter from "../filters/TableFacetedFilter.svelte"
-  import { useTableColumn } from "../lib/use-table-column.svelte.js"
+  import { useTableColumn } from "../hooks/use-table-column.svelte.js"
   import type { FacetedFilterProps, TriggerSnippet } from "../types.js"
 
   let {

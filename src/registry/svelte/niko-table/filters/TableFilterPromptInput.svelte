@@ -10,7 +10,7 @@
   import {
     MAX_PROMPT_LENGTH,
     useFilterPromptContext,
-  } from "../lib/use-filter-prompt.svelte.js"
+  } from "../hooks/use-filter-prompt.svelte.js"
 
   let {
     class: className,

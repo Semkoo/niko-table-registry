@@ -1,6 +1,6 @@
 import type { ColumnSizingState, RowData } from "@tanstack/svelte-table"
 import type { DataTableInstance } from "../types.js"
-import { DEFAULT_MAX_COLUMN_SIZE } from "./constants.js"
+import { DEFAULT_MAX_COLUMN_SIZE } from "../lib/constants.js"
 
 /**
  * Grows the columns that can be resized by an equal share of the width that is

@@ -4,7 +4,7 @@
  * never by place, so they stay right when the table sorts or filters.
  */
 import { onDestroy, untrack } from "svelte"
-import { isSame } from "../../lib/use-table-state.svelte.js"
+import { isSame } from "../../hooks/use-table-state.svelte.js"
 import type { CellPosition, CellState, GridRow } from "../types/grid-cell.js"
 
 const MAX_HISTORY = 100

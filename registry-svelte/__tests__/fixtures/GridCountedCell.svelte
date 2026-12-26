@@ -2,7 +2,7 @@
   /** A text cell that says when it reads something new. */
   import { untrack, type ComponentProps } from "svelte"
   import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
 
   let {
     onRead,

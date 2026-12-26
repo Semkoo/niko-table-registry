@@ -2,8 +2,8 @@
   /** Shows when rows are ticked, and deletes them. */
   import Trash2 from "@lucide/svelte/icons/trash-2"
   import DataTableSelectionBar from "#lib/components/niko-table/components/DataTableSelectionBar.svelte"
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const { table } = useDataTable()

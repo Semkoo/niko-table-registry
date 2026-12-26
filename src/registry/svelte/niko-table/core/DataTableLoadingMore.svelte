@@ -4,7 +4,7 @@
   import type { ClassValue } from "svelte/elements"
   import { TableCell, TableRow } from "#lib/components/ui/table/index.js"
   import { cn } from "#lib/utils.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let {
     class: className,

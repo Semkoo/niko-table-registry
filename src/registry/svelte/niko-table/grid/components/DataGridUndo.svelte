@@ -8,7 +8,7 @@
     TooltipContent,
     TooltipTrigger,
   } from "#lib/components/ui/tooltip/index.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
 
   let { class: className }: { class?: ClassValue } = $props()
 

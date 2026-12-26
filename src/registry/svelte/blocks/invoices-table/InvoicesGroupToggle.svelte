@@ -1,7 +1,7 @@
 <script lang="ts">
   /** Groups the invoices by status, or lists them one by one. */
   import Layers from "@lucide/svelte/icons/layers"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const { table } = useDataTable()

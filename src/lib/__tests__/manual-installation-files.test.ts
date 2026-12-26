@@ -73,7 +73,7 @@ describe.each([
 
 it.each([
   ["vue", "lib/use-data-table.ts"],
-  ["svelte", "lib/use-data-table.svelte.ts"],
+  ["svelte", "hooks/use-data-table.svelte.ts"],
 ] as const)(
   "lists the %s files, highlighted",
   async (framework, helper) => {

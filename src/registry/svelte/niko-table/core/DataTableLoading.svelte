@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import { TableCell, TableRow } from "#lib/components/ui/table/index.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
 
   let {
     class: className = "h-24 text-center",

@@ -2,7 +2,7 @@
   /** Actions for the selected invoices. Hidden while none are selected. */
   import CheckCheck from "@lucide/svelte/icons/check-check"
   import DataTableSelectionBar from "#lib/components/niko-table/components/DataTableSelectionBar.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
   import { canMarkPaid, type Invoice } from "./invoices-data.js"
 

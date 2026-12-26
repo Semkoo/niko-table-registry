@@ -2,7 +2,7 @@
   /** A date cell with a calendar. It saves `YYYY-MM-DD`. */
   import type { ClassValue } from "svelte/elements"
   import type { DateValue } from "@internationalized/date"
-  import { useGridCell } from "../lib/use-grid-cell.js"
+  import { useGridCell } from "../hooks/use-grid-cell.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridDateEditor from "./GridDateEditor.svelte"
 

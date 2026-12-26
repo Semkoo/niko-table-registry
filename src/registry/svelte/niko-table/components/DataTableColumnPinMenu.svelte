@@ -2,7 +2,7 @@
   /** A button in the header that pins its column. */
   import type { ClassValue } from "svelte/elements"
   import TableColumnPinMenu from "../filters/TableColumnPinMenu.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
 
   let props: { class?: ClassValue } = $props()
 

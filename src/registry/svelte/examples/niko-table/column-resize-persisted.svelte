@@ -6,7 +6,7 @@
   import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
   import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import { useColumnSizingPersistence } from "#lib/components/niko-table/lib/use-column-sizing-persistence.svelte.js"
+  import { useColumnSizingPersistence } from "#lib/components/niko-table/hooks/use-column-sizing-persistence.svelte.js"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { Badge } from "#lib/components/ui/badge/index.js"
   import { Button } from "#lib/components/ui/button/index.js"

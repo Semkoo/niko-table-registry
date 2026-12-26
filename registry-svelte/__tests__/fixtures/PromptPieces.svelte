@@ -4,11 +4,11 @@
   import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
   import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
   import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import {
     filtersFromTable,
     setTableFilters,
-  } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+  } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
   import type { PromptPiecesProps } from "./FilterPrompt.svelte"
 
   let { models, mine, onWrite, onTable }: PromptPiecesProps<TData> = $props()

@@ -10,7 +10,7 @@
   import { cn } from "#lib/utils.js"
   import DataTableColumnHeaderRoot from "../components/DataTableColumnHeaderRoot.svelte"
   import { dragHeadKey, type DragHead } from "../lib/drag.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import DataTableColumnResizeHandle from "./DataTableColumnResizeHandle.svelte"
 
   let {

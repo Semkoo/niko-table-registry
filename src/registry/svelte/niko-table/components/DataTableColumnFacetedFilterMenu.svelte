@@ -1,8 +1,8 @@
 <script lang="ts">
   /** A funnel button in the header, with the column's values to pick. */
   import TableColumnFacetedFilterMenu from "../filters/TableColumnFacetedFilterMenu.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { FacetedFilterProps } from "../types.js"
 
   let props: FacetedFilterProps = $props()

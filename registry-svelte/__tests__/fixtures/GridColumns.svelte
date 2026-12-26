@@ -11,8 +11,8 @@
   import DataGridColumns from "#lib/components/niko-table/grid/core/DataGridColumns.svelte"
   import DataGridAddColumnButton from "#lib/components/niko-table/grid/components/DataGridAddColumnButton.svelte"
   import GridColumnMenuOptions from "#lib/components/niko-table/grid/components/GridColumnMenuOptions.svelte"
-  import type { DataGridState } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
-  import type { GridColumns } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+  import type { DataGridState } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import type { GridColumns } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
   import type {
     CellState,
     GridRow,

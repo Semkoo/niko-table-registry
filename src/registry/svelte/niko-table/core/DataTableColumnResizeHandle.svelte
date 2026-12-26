@@ -8,7 +8,7 @@
   import type { RowData } from "@tanstack/svelte-table"
   import { cn } from "#lib/utils.js"
   import { autosizeColumn, sizeLimits } from "../lib/autosize-column.js"
-  import { useDataTable } from "../lib/use-data-table.svelte.js"
+  import { useDataTable } from "../hooks/use-data-table.svelte.js"
   import type { DataTableHeader } from "../types.js"
 
   let {

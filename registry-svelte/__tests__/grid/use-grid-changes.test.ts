@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { saveOnEdit, watched } from "../state.svelte"
 import { rawOf, valid } from "./values"
-import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
 import {
   useGridChanges,
   type UseGridChangesOptions,
-} from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+} from "#lib/components/niko-table/grid/hooks/use-grid-changes.svelte.js"
 import type { GridRow } from "#lib/components/niko-table/grid/types/grid-cell.js"
 
 const row = (id: string, a: string): GridRow => ({ id, a: valid(a) })

@@ -7,8 +7,8 @@
   import {
     useDataGridContext,
     useDataGridRowReorder,
-  } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
 
   let { rowId, isSelected }: { rowId: string; isSelected: boolean } = $props()

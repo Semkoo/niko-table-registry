@@ -529,11 +529,13 @@ async function testApp(name, dir, registry) {
     await runInTerminal([...add, ...urls], [css], cwd)
   }
   const installed = join(cwd, "src/lib/components/niko-table")
-  expect(
-    "a file is there",
-    existsSync(join(installed, "core/DataTableRoot.svelte")),
-    true,
-  )
+  // The hooks too: with the table, and not in the app's own hooks folder.
+  for (const file of [
+    "core/DataTableRoot.svelte",
+    "hooks/use-data-table.svelte.ts",
+    "grid/hooks/use-data-grid.svelte.ts",
+  ])
+    expect(`${file} is there`, existsSync(join(installed, file)), true)
   for (const [file, source] of Object.entries(files(lib)))
     writeFileSync(join(cwd, "src/lib", file), source)
   app.write(cwd)

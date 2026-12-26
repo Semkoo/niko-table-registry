@@ -11,7 +11,7 @@
   import { cn } from "#lib/utils.js"
   import { SORT_ICONS, type SortIconVariant } from "../config/data-table.js"
   import { FILTER_VARIANTS } from "../lib/constants.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn, DataTableInstance } from "../types.js"
   import TableColumnSortOptions from "./TableColumnSortOptions.svelte"
 

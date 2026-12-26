@@ -13,7 +13,7 @@
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
   import { getSearchText, withSearchText } from "../lib/data-table.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableInstance, TableSearchFilterProps } from "../types.js"
 
   let {

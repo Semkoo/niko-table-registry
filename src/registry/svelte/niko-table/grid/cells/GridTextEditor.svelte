@@ -4,8 +4,8 @@
   import type { ClassValue, HTMLInputAttributes } from "svelte/elements"
   import { Input } from "#lib/components/ui/input/index.js"
   import { cn } from "#lib/utils.js"
-  import { useDataGridContext } from "../lib/use-data-grid-context.js"
-  import { useGridCell, type ResolveCell } from "../lib/use-grid-cell.js"
+  import { useDataGridContext } from "../hooks/use-data-grid-context.js"
+  import { useGridCell, type ResolveCell } from "../hooks/use-grid-cell.js"
   import { cellTriggerClass } from "./cell-styles.js"
 
   let {

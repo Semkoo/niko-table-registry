@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
   import { cn } from "#lib/utils.js"
-  import { setEmptyState } from "../lib/use-empty-state.svelte.js"
+  import { setEmptyState } from "../hooks/use-empty-state.svelte.js"
 
   let {
     class: className,

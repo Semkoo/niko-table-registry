@@ -9,7 +9,7 @@
     PopoverTrigger,
   } from "#lib/components/ui/popover/index.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
-  import { useTableFeature } from "../lib/use-table-feature.svelte.js"
+  import { useTableFeature } from "../hooks/use-table-feature.svelte.js"
   import type { DataTableColumn, DateFilterProps } from "../types.js"
   import TableColumnDateFilterOptions from "./TableColumnDateFilterOptions.svelte"
   import TableColumnFilterTrigger from "./TableColumnFilterTrigger.svelte"

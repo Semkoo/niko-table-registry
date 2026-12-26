@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A button in the header that opens a calendar to filter the column. */
   import TableColumnDateFilterMenu from "../filters/TableColumnDateFilterMenu.svelte"
-  import { useColumnHeader } from "../lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "../hooks/use-column-header.svelte.js"
   import type { DateFilterProps } from "../types.js"
 
   let props: DateFilterProps = $props()

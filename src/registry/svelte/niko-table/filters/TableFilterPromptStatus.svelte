@@ -4,7 +4,7 @@
   import Undo2 from "@lucide/svelte/icons/undo-2"
   import { Button } from "#lib/components/ui/button/index.js"
   import { cn } from "#lib/utils.js"
-  import { useFilterPromptContext } from "../lib/use-filter-prompt.svelte.js"
+  import { useFilterPromptContext } from "../hooks/use-filter-prompt.svelte.js"
 
   let { class: className }: { class?: ClassValue } = $props()
 

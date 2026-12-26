@@ -1,8 +1,8 @@
 <script lang="ts">
   /** A header title that selects the cells of its column. */
   import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
-  import { useColumnHeader } from "#lib/components/niko-table/lib/use-column-header.svelte.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
 
   const header = useColumnHeader()
   const { selectColumn } = useDataGridContext()
