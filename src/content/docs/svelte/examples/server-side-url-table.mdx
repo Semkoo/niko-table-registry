@@ -165,7 +165,7 @@ export const load: PageServerLoad = async ({
 }
 ```
 
-**Check who asks in `load` itself.** A check in a layout is not enough, since SvelteKit can run a page's `load` without it. `locals.user` comes from [your own sign-in](/svelte/examples/drizzle-orm#6-whose-rows).
+**Check who asks in `load` itself.** A check in a layout is not enough, since SvelteKit can run a page's `load` without it. `locals.user` comes from [your own sign-in](/svelte/examples/drizzle-orm#whose-rows).
 
 `readUrlTableState` is in `use-url-table-state.svelte.ts`. It reads the same params as the table, with the same checks. `readQuery` and `findProducts` are in the [Drizzle guide](/svelte/examples/drizzle-orm).
 
@@ -219,7 +219,7 @@ export const load: PageServerLoad = async ({
 
 - **A slow answer never replaces a newer one.** SvelteKit drops a `load` that a newer one overtakes, and the old rows stay until then.
 - **Dates stay dates.** `load` can send a `Date`, which JSON cannot.
-- **A link with a date** means a day where the reader is, and the server does not know that on a first visit. It uses UTC, then [the layout](/svelte/examples/drizzle-orm#8-connect-the-table) saves the time zone in a cookie and `load` runs once more. The rows can change a moment after the page opens.
+- **A link with a date** means a day where the reader is, and the server does not know that on a first visit. It uses UTC, then [the layout](/svelte/examples/drizzle-orm#7-point-the-example-at-it) saves the time zone in a cookie and `load` runs once more. The rows can change a moment after the page opens.
 - **An error** in `load` shows your `+error.svelte`. The address keeps the state, so a button with `onclick={() => location.reload()}` tries again.
 
 ## When to Use

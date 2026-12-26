@@ -6,7 +6,7 @@ description: "A full spreadsheet for Svelte and shadcn-svelte: fill, move, filte
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-Every piece of the grid at once. Use it to see what there is, then keep the pieces you need. The Svelte version is **experimental**.
+This is the full Niko Grid, with every piece at once. Use it to see what the grid can do, then keep the pieces you need. A piece you leave out adds nothing to your page. The Svelte version is **experimental**.
 
 <SveltePreview demo="grid-all-features" />
 
@@ -16,17 +16,18 @@ Every piece of the grid at once. Use it to see what there is, then keep the piec
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## What is in it
+## What's included
 
-| Part           | Pieces                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| The grid       | `useDataGrid`, `DataGrid`, `DataGridCell`                                                |
-| Cells          | Text, number, checkbox, date and select                                                  |
-| With the mouse | `DataGridFillHandle`, `DataGridMove`, `DataGridRowReorder`                               |
-| Copy and paste | `DataGridClipboard`, also from Excel and Google Sheets                                   |
-| To look at     | `DataGridCrossHighlight`, `DataGridStatusBar`                                            |
-| Columns        | `useGridColumns`, `DataGridColumns`, `DataGridAddColumnButton`, `GridColumnMenuOptions`  |
-| From the table | Search, filters, sort menu, view menu, CSV file, pinning, column widths and the row menu |
+| Part           | Pieces                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| The grid       | `useDataGrid`, `DataGrid`, `DataGridCell`                                                    |
+| Cells          | Text, number, checkbox, date and select                                                      |
+| With the mouse | `DataGridFillHandle`, `DataGridMove`, `DataGridRowReorder`                                   |
+| Copy and paste | `DataGridClipboard`, also from Excel and Google Sheets                                       |
+| To look at     | `DataGridCrossHighlight`, `DataGridStatusBar`                                                |
+| Columns        | `useGridColumns`, `DataGridColumns`, `DataGridAddColumnButton`, `GridColumnMenuOptions`      |
+| Unsaved rows   | `useGridChanges`, to [save the changes](/svelte/examples/persistence-grid). Not in this demo |
+| From the table | Search, filters, sort menu, view menu, CSV file, pinning, column widths and the row menu     |
 
 ## Mix table and grid pieces
 
@@ -75,8 +76,9 @@ The demo's `GutterCell` adds a checkbox and a grip to drag the row.
 - **`maxRows`** is 200 unless you set it. The demo sets a million.
 - **The rows keep their height,** so the body has `fixedRowHeight`.
 
-## Next steps
+## Next
 
-- [Start small instead](/svelte/examples/basic-grid)
-- [Save the changes](/svelte/examples/persistence-grid)
-- [Every prop of every piece](/svelte/data-grid/overview/components)
+- [Basic Grid](/svelte/examples/basic-grid): the smallest place to start
+- [Cell Types](/svelte/examples/cell-types-grid) and [Validation](/svelte/examples/validation-grid)
+- [Dynamic Columns](/svelte/examples/dynamic-columns-grid) and [Persistence](/svelte/examples/persistence-grid)
+- [Every prop of every piece](/svelte/data-grid/overview/components) and the [API Reference](/svelte/data-grid/api)

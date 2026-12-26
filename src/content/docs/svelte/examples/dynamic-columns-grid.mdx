@@ -7,7 +7,11 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-People change the columns themselves, as in a spreadsheet. The Svelte version is **experimental**.
+Use this when people should change the columns themselves, as in a spreadsheet. The Svelte version is **experimental**.
+
+- `useGridColumns()` holds the list of columns.
+- `DataGridColumns` connects it to the menu in the headers and to the "Add column" button.
+- A new column shows empty cells. The rows need no change.
 
 <SveltePreview demo="grid-dynamic-columns" />
 
@@ -21,77 +25,109 @@ People change the columns themselves, as in a spreadsheet. The Svelte version is
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## Hold the columns
+## Usage
 
-`useGridColumns()` has the list. Give the grid a function for `columnIds`, so it follows:
+`useGridColumns()` has the list. Give the grid a function for `columnIds`, so it follows. Make the table's columns from the list in a `$derived`:
 
-```ts
-const gridColumns = useGridColumns({
-  initialColumns: [
-    { id: "task", label: "Task", type: "text" },
-    { id: "status", label: "Status", type: "text" },
-  ],
-})
-const grid = useDataGrid<GridRow>({
-  columnIds: () => gridColumns.columnIds,
-  createEmptyRow: id => ({ id }),
-})
-```
+```svelte title="dynamic-columns-grid.svelte"
+<script lang="ts">
+  import { renderSnippet } from "@tanstack/svelte-table"
+  import DataTableColumnActions from "#lib/components/niko-table/components/data-table-column-actions.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnHideOptions from "#lib/components/niko-table/components/data-table-column-hide-options.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableViewDndMenu from "#lib/components/niko-table/components/data-table-view-dnd-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
+  import GridSelectCell from "#lib/components/niko-table/grid/cells/grid-select-cell.svelte"
+  import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
+  import DataGridAddColumnButton from "#lib/components/niko-table/grid/components/data-grid-add-column-button.svelte"
+  import DataGridToolbar from "#lib/components/niko-table/grid/components/data-grid-toolbar.svelte"
+  import GridColumnMenuOptions from "#lib/components/niko-table/grid/components/grid-column-menu-options.svelte"
+  import DataGrid from "#lib/components/niko-table/grid/core/data-grid.svelte"
+  import DataGridCell from "#lib/components/niko-table/grid/core/data-grid-cell.svelte"
+  import DataGridColumns from "#lib/components/niko-table/grid/core/data-grid-columns.svelte"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
+  import {
+    useGridColumns,
+    type GridColumnSpec,
+  } from "#lib/components/niko-table/grid/hooks/use-grid-columns.svelte.js"
+  import type {
+    CellState,
+    GridRow,
+  } from "#lib/components/niko-table/grid/types/grid-cell.js"
+  import type {
+    DataTableColumns,
+    DataTableRow,
+  } from "#lib/components/niko-table/types.js"
 
-Make the table's columns from it in a `$derived`:
+  const STATUSES = ["Todo", "Done"]
 
-```ts
-const columns: DataTableColumns<GridRow> = $derived(
-  gridColumns.columns.map(({ id, label }) => ({
-    id,
-    accessorFn: row => (row[id] as CellState<string> | undefined)?.raw ?? "",
-    header: label,
-    cell: context => renderSnippet(gridCell, context),
-  })),
-)
-```
+  const gridColumns = useGridColumns({
+    initialColumns: [
+      { id: "task", label: "Task", type: "text" },
+      { id: "status", label: "Status", type: "select", options: STATUSES },
+    ],
+  })
 
-A new column needs no change to the rows. A missing cell is empty.
+  /** What fits depends on the type the column has now. */
+  function resolveCell(columnId: string, raw: string): CellState<string> {
+    const column = gridColumns.columns.find(({ id }) => id === columnId)
+    const text = raw.trim()
+    if (!text) return { raw, value: null, status: "empty" }
+    if (column?.type === "select" && !column.options?.includes(text)) {
+      return { raw, value: null, status: "invalid", error: "Not in the list" }
+    }
+    return { raw, value: text, status: "valid" }
+  }
 
-## Draw the cells
+  const grid = useDataGrid<GridRow>({
+    columnIds: () => gridColumns.columnIds,
+    createEmptyRow: id => ({ id }),
+    initialRows: [
+      {
+        id: "r1",
+        task: resolveCell("task", "Ship it"),
+        status: resolveCell("status", "Todo"),
+      },
+    ],
+  })
 
-One snippet at the top of your file draws the cells of every column. `renderSnippet` is from `@tanstack/svelte-table`:
+  const columns: DataTableColumns<GridRow> = $derived(
+    gridColumns.columns.map(column => ({
+      id: column.id,
+      accessorFn: row =>
+        (row[column.id] as CellState<string> | undefined)?.raw ?? "",
+      header: column.label,
+      cell: ({ row }) => renderSnippet(gridCell, { row, column }),
+    })),
+  )
+</script>
 
-```svelte
-{#snippet gridCell({ row, column }: DataTableCellContext<GridRow>)}
+{#snippet gridCell({
+  row,
+  column,
+}: {
+  row: DataTableRow<GridRow>
+  column: GridColumnSpec
+})}
   <DataGridCell row={row.original} columnId={column.id}>
-    <GridTextCell {resolveCell} placeholder={column.columnDef.meta?.label} />
+    {#if column.type === "select"}
+      <GridSelectCell
+        options={(column.options ?? []).map(name => ({
+          label: name,
+          value: name,
+        }))}
+        placeholder="Select…"
+      />
+    {:else}
+      <GridTextCell {resolveCell} placeholder={column.label} />
+    {/if}
   </DataGridCell>
 {/snippet}
-```
 
-## Add the menu and the button
-
-Put `DataGridColumns` around the toolbar and the table. The button and the menu find the columns through it:
-
-```svelte
-<DataTableRoot data={grid.rows} {columns}>
-  {#snippet header()}
-    <DataTableColumnHeader>
-      <DataTableColumnTitle />
-      <DataTableColumnActions><GridColumnMenuOptions /></DataTableColumnActions>
-    </DataTableColumnHeader>
-  {/snippet}
-
-  <DataGrid {grid}>
-    <DataGridColumns columns={gridColumns}>
-      <DataGridAddColumnButton />
-      <DataTable maxHeight={360}>…</DataTable>
-    </DataGridColumns>
-  </DataGrid>
-</DataTableRoot>
-```
-
-## Drag columns in the view menu
-
-`DataTableViewDndMenu` shows, hides and moves columns. Give the table the order, and hand a new one back:
-
-```svelte
 <DataTableRoot
   data={grid.rows}
   {columns}
@@ -99,11 +135,52 @@ Put `DataGridColumns` around the toolbar and the table. The button and the menu 
     () => [...gridColumns.columnIds], ids => gridColumns.reorderColumns(ids)
   }
 >
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnActions>
+        <DataTableColumnHideOptions />
+        <GridColumnMenuOptions />
+      </DataTableColumnActions>
+    </DataTableColumnHeader>
+  {/snippet}
+
+  <DataGrid {grid}>
+    <DataGridColumns
+      columns={gridColumns}
+      columnTypes={[
+        { value: "text", label: "Text" },
+        { value: "select", label: "Select", options: STATUSES },
+      ]}
+      {resolveCell}
+    >
+      <DataGridToolbar>
+        <DataGridAddColumnButton />
+        <DataTableViewDndMenu />
+      </DataGridToolbar>
+      <DataTable maxHeight={360}>
+        <DataTableHeader />
+        <DataTableVirtualizedBody
+          estimateSize={37}
+          fixedRowHeight
+          cellClass={() => "border-r p-0 last:border-r-0"}
+        />
+      </DataTable>
+    </DataGridColumns>
+  </DataGrid>
+</DataTableRoot>
 ```
 
-## Change a column's type
+- **One snippet draws the cells of every column.** `renderSnippet` is from `@tanstack/svelte-table`.
+- **The rows need no change** for a new column. A missing cell is empty.
+- **Put `DataGridColumns` around the toolbar and the table.** The button and the header menu, `GridColumnMenuOptions`, find the columns through it.
+- **`DataTableViewDndMenu`** shows, hides and moves columns. `bind:columnOrder` gives the table the order, and hands a new one back to `reorderColumns`.
 
-Say which types there are, and the menu gets "Column type":
+`useGridColumns()` gives you `columns`, `columnIds`, `addColumn`, `renameColumn`, `moveColumn`, `removeColumn`, `reorderColumns` and `setColumnType`. Read `columns` and `columnIds` off it, as in `gridColumns.columns`: taken out, they would never change.
+
+## Retype
+
+Say which types there are, and the header menu gets "Column type":
 
 ```svelte
 <DataGridColumns
@@ -116,9 +193,10 @@ Say which types there are, and the menu gets "Column type":
 >
 ```
 
-With `resolveCell` the cells are checked again for the new type. One that does not fit turns red and keeps its text.
+With `resolveCell` the cells are checked again for the new type. One that does not fit turns red and keeps its text. Without it, they stay as they are until someone edits them.
 
-## Next steps
+## Next
 
-- [A cell for each type](/svelte/examples/cell-types-grid)
+- [Cell Types](/svelte/examples/cell-types-grid): a cell for each type
 - [Everything `useGridColumns` gives you](/svelte/data-grid/overview/hooks#usegridcolumns)
+- [API Reference](/svelte/data-grid/api)
