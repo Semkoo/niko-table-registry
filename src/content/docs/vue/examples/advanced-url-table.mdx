@@ -12,48 +12,89 @@ The filters, the sort, the search and the page live in the address bar. A link o
 
 Filter something, then copy the address into a new tab.
 
+## Introduction
+
+This example puts the [filter menu](/vue/examples/advanced-table) and the address bar together. It needs no package: two small files that you copy do the work.
+
+- **`useUrlQuery`** is the query as one ref, such as `page=2&search=pro`. This is the part that depends on your router.
+- **`useUrlTableState`** turns it into the table's state, for `v-model`.
+
 ## Installation
+
+Install the Niko Table core and the add-ons for this example. The last five names are from shadcn-vue:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-inline-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-The demo's own files are in its Code tab. Copy `use-url-query.ts` and `use-url-table-state.ts` with it.
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-## Use it
+## Setup
 
-```vue
-<script setup lang="ts">
-import { useUrlQuery } from "./use-url-query"
-import { useUrlTableState } from "./use-url-table-state"
+Copy `use-url-query.ts` and `use-url-table-state.ts` from the example's Code tab. Which `useUrlQuery` you need depends on your app:
 
-const query = useUrlQuery()
-const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
-  query,
-  ["name", "category", "price"], // your column ids
-)
-</script>
+- **Vite, or any app without a router:** the one in the example. It writes with `history`.
+- **Nuxt, or Vue Router:** [the one below](#with-a-router-or-nuxt). It reads the route and writes with the router.
+- **Another router:** write your own. It is a ref that holds the query as text.
 
-<template>
-  <DataTableRoot
-    v-model:pagination="pagination"
-    v-model:sorting="sorting"
-    v-model:column-filters="columnFilters"
-    v-model:global-filter="globalFilter"
-    :data="products"
-    :columns="columns"
-  >
-    <!-- the toolbar and the table -->
-  </DataTableRoot>
-</template>
+There is nothing to wrap around your app.
+
+## Prerequisites
+
+You build a product table whose state lives in the address. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+}
 ```
 
-There are two parts, so that you can change one:
+## Basic Table with URL State
 
-- **`useUrlQuery`** is the query as one ref, such as `page=2&search=pro`. This is the part that depends on your router.
-- **`useUrlTableState`** turns it into the table's state, for `v-model`.
+Start with a table that keeps its state in the address.
 
-## What is in the address
+### Column Definitions
+
+Define the columns, and list their ids. A filter or a sort on a column that is not in that list is left out:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+}
+
+export const columnIds = ["name", "category", "price"]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: [
+        { label: "Electronics", value: "electronics" },
+        { label: "Clothing", value: "clothing" },
+      ],
+    },
+  },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+### URL State Parsers
+
+You write no parsers: `useUrlTableState` reads, checks and writes these params:
 
 | Param             | What it holds                                                                         |
 | ----------------- | ------------------------------------------------------------------------------------- |
@@ -63,16 +104,127 @@ There are two parts, so that you can change one:
 | `filters`         | Filters in headers, and the filter menu's rules while all of them are joined by "and" |
 | `global`          | The filter menu's rules when there is an "or"                                         |
 | `cols`, `pin`     | Hidden and pinned columns                                                             |
-| `mode`            | In this demo: which filter bar shows                                                  |
 
 - **What is as it started is left out,** so the address stays short. Params of your own are kept.
 - **A new filter, sort or search** goes back to the first page.
-- **What is not valid is ignored.** Anyone can type in the address bar, so an unknown column, a page size that is not offered or broken text counts as not there.
+- **What is not valid is ignored.** Anyone can type in the address bar, so an unknown column, a page size that is not offered or broken text counts as not there. The sizes are in `PAGE_SIZES` in that file: change them there when you change the sizes of `DataTablePagination`.
 
-To add one of your own, use `useUrlParam`:
+### `<DataTable />` component
+
+Bind each part of the state to the table:
+
+```vue title="AdvancedUrlTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableFilterMenu from "@/components/niko-table/components/DataTableFilterMenu.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSortMenu from "@/components/niko-table/components/DataTableSortMenu.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columnIds, columns, type Product } from "./columns"
+import { useUrlQuery } from "./use-url-query"
+import { useUrlTableState } from "./use-url-table-state"
+
+defineProps<{ data: Product[] }>()
+
+const {
+  pagination,
+  sorting,
+  columnFilters,
+  globalFilter,
+  columnVisibility,
+  columnPinning,
+} = useUrlTableState(useUrlQuery(), columnIds)
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:pagination="pagination"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:global-filter="globalFilter"
+    v-model:column-visibility="columnVisibility"
+    v-model:column-pinning="columnPinning"
+    :data="data"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableSortMenu class="ml-auto" />
+        <DataTableFilterMenu />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>
+            No matches
+          </DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## URL State Management
+
+### useUrlTableState
+
+It takes the query and the column ids, and gives each part of the state as a ref that you can write to:
 
 ```ts
+const { pagination, sorting } = useUrlTableState(useUrlQuery(), columnIds)
+
+sorting.value // [{ id: "price", desc: true }]
+sorting.value = [] // takes `sort` out of the address
+```
+
+Take only the parts you want in the address. Leave the other ones out, and the table keeps them itself.
+
+### State Parsers
+
+To add a param of your own, use `useUrlParam`. It holds one text:
+
+```ts
+import { useUrlParam, useUrlQuery } from "./use-url-query"
+
+const query = useUrlQuery()
 const mode = useUrlParam(query, "mode") // "" when it is not there
+```
+
+The example keeps in `mode` which filter bar shows. For a value that is not text, check it where you read it:
+
+```ts
+const filterMode = computed(() =>
+  mode.value === "inline" ? "inline" : "standard",
+)
 ```
 
 ## With a router, or Nuxt
@@ -110,7 +262,7 @@ export function useUrlQuery() {
 }
 ```
 
-In a Vite app with Vue Router, the same code works. Import `useRoute` and `useRouter` from `vue-router`, and the rest from `vue`.
+In a Vite app with Vue Router, the same code works. Import `useRoute` and `useRouter` from `vue-router`, and the rest from `vue`. For a param of your own, copy `useUrlParam` from the demo's file.
 
 ## The back button
 
@@ -123,13 +275,23 @@ To make every change a step, use `useUrlQuery("push")`. In Nuxt, change `router.
 - **nuqs**, which the [React version](/examples/advanced-nuqs-table) uses, has no Vue version.
 - **`useUrlSearchParams` from VueUse** is empty on the server, so a shared link would first show the wrong rows. It does not tell Vue Router what it changed, and it holds plain text, so the checks above are yours to write anyway.
 
-## When to use it
+## When to Use
 
-- **Use it** when people share or bookmark a view, or lose it on a reload.
-- **Not for all state.** Selected rows and open menus do not belong in a link. Some apps cut an address at about 2,000 characters: the demo warns from 1,500.
-- **Without links to share,** the [plain version](/vue/examples/advanced-table) has less code.
+**✅ Use Advanced URL Table when:**
 
-## Next steps
+- People share or bookmark a filtered or sorted view
+- The view should be there again after a reload
+- You want the back and forward buttons to step through views (use `useUrlQuery("push")`)
+- Your server should make the first rows from the address
 
-- [The same with a server](/vue/examples/server-side-url-table)
-- [The filter menu](/vue/examples/advanced-table) and the [inline filter](/vue/examples/advanced-inline-table)
+**❌ Consider other options when:**
+
+- Nobody needs a link to a view: use [Advanced Filter Table](/vue/examples/advanced-table), which has less code
+- The state does not belong in a link, such as selected rows and open menus
+- The address would get very long. Some apps cut it at about 2,000 characters: the example warns from 1,500
+
+## Next Steps
+
+- [Server-Side URL Table](/vue/examples/server-side-url-table): the same with rows from a server
+- [Advanced Filter Table](/vue/examples/advanced-table): the filter menu, without the address
+- [Inline Filter Table](/vue/examples/advanced-inline-table): the rules as chips
