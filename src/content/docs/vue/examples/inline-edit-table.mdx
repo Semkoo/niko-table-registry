@@ -313,15 +313,22 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
 
 ## Composing multiple state sources
 
-A cell can read as many sources as you like. There is nothing to combine: read each one where you use it. A `Set` in a ref for the rows that are being saved:
+A cell can read as many sources as you like. There is nothing to combine: read each one where you use it. Two `Set`s in refs, for the rows that are being saved and the ones that were not:
 
 ```ts
 const savingIds = ref(new Set<string>())
+const failedIds = ref(new Set<string>())
 
 async function saveToServer(id: string, changes: ProductEdit) {
   savingIds.value.add(id)
+  failedIds.value.delete(id)
   try {
     await updateProduct(id, changes)
+    data.value = data.value.map(product =>
+      product.id === id ? { ...product, ...changes } : product,
+    )
+  } catch {
+    failedIds.value.add(id)
   } finally {
     savingIds.value.delete(id)
   }
@@ -330,11 +337,31 @@ async function saveToServer(id: string, changes: ProductEdit) {
 
 ```vue-html
 <template #stock-cell="{ row }">
-  {{ savingIds.has(row.id) ? "Saving..." : row.original.stock }}
+  <template v-if="savingIds.has(row.id)">Saving...</template>
+  <span v-else-if="failedIds.has(row.id)" role="alert">Not saved</span>
+  <template v-else>{{ row.original.stock }}</template>
 </template>
 ```
 
-Call `saveToServer` in `onSave`. It works the same in every kind of body, such as `DataTableVirtualizedBody` or a table with row DnD.
+Pass it as `onSave`, in place of the function above. The row changes once your server has saved it, and says so when it did not.
+
+Leave a row alone while it is being saved, so two saves of one row never run at the same time. `aria-disabled` keeps the focus on the button, where `disabled` would drop it:
+
+```vue-html
+<Button
+  :id="buttonId(row.id)"
+  type="button"
+  size="icon-sm"
+  variant="ghost"
+  :aria-label="`Edit ${row.original.name}`"
+  :aria-disabled="savingIds.has(row.id)"
+  @click="savingIds.has(row.id) || edit(row.original)"
+>
+  <Pencil />
+</Button>
+```
+
+This works the same in every kind of body, such as `DataTableVirtualizedBody` or a table with row DnD.
 
 ## Keyboard shortcuts
 

@@ -396,6 +396,7 @@ function show(next: Customer) {
     v-model:column-filters="columnFilters"
     :data="data"
     :columns="columns"
+    :config="{ enableFilters: true }"
   >
     <template #header>
       <DataTableColumnHeader>
@@ -438,6 +439,8 @@ function show(next: Customer) {
   </DataTableRoot>
 </template>
 ```
+
+`enableFilters` is there because no Niko Table filter is in this table to turn filtering on. In the first example the search box does it.
 
 Use `:open` with `@update:open` when no ref says "open". Here the panel is open while there is a customer, and closing it lets the customer go.
 

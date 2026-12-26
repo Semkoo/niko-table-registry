@@ -122,18 +122,20 @@ export async function fetchNextPage(offset: number): Promise<Product[]> {
 
 ### Pagination state + `loadMore` handler
 
-The component keeps four values:
+The component keeps five values:
 
 - `products`: the rows loaded so far.
 - `isLoading`: true until the first page is here. It shows `DataTableSkeleton`.
 - `isFetching`: true while any page is on its way. It shows `DataTableLoadingMore`.
 - `hasMore`: false after an empty page.
+- `hasFailed`: true after a page that did not load, until one does.
 
 ```ts
 const products = ref<Product[]>([])
 const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
+const hasFailed = ref(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -143,8 +145,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.value.length)
     products.value.push(...page)
     hasMore.value = page.length > 0
-    isLoading.value = false
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
   } finally {
+    isLoading.value = false
     isFetching.value = false
   }
 }
@@ -178,12 +183,14 @@ import DataTableLoadingMore from "@/components/niko-table/core/DataTableLoadingM
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
 import { fetchNextPage, type Product } from "./products"
 
 const products = ref<Product[]>([])
 const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
+const hasFailed = ref(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -193,8 +200,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.value.length)
     products.value.push(...page)
     hasMore.value = page.length > 0
-    isLoading.value = false
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
   } finally {
+    isLoading.value = false
     isFetching.value = false
   }
 }
@@ -230,12 +240,18 @@ const columns: DataTableColumns<Product> = [
       <DataTableSearchFilter placeholder="Search products..." />
       <DataTableViewMenu />
     </DataTableToolbarSection>
+    <div v-if="hasFailed" role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" @click="loadMore">
+        Try again
+      </Button>
+    </div>
     <DataTable :height="500">
       <DataTableHeader />
       <DataTableBody :scroll-threshold="200" @scrolled-bottom="loadMore">
         <DataTableSkeleton :rows="10" />
         <DataTableEmptyBody>
-          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyMessage>{{ hasFailed ? "Nothing loaded" : "No products yet" }}</DataTableEmptyMessage>
           <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
         </DataTableEmptyBody>
         <DataTableLoadingMore :is-fetching="isFetching && !isLoading">

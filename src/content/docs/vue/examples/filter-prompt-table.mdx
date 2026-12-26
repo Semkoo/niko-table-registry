@@ -236,6 +236,7 @@ import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
 import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
 import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import TableFilterPromptInput from "@/components/niko-table/filters/TableFilterPromptInput.vue"
+import TableFilterPromptSetup from "@/components/niko-table/filters/TableFilterPromptSetup.vue"
 import TableFilterPromptStatus from "@/components/niko-table/filters/TableFilterPromptStatus.vue"
 import { builtInModel } from "@/components/niko-table/lib/filter-prompt-models"
 import type { GlobalFilter } from "@/components/niko-table/types"
@@ -257,6 +258,7 @@ const globalFilter = ref<GlobalFilter>("")
   >
     <DataTableFilterPrompt :models="models">
       <TableFilterPromptInput />
+      <TableFilterPromptSetup />
       <TableFilterPromptStatus />
     </DataTableFilterPrompt>
     <DataTableFilterMenu />

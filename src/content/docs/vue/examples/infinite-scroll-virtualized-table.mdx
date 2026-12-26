@@ -123,13 +123,14 @@ export async function fetchNextPage(offset: number): Promise<Product[]> {
 
 ### Pagination state + `loadMore` handler
 
-The same as in the plain example: `products`, `isLoading`, `isFetching` and `hasMore`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
+The same as in the plain example: `products`, `isLoading`, `isFetching`, `hasMore` and `hasFailed`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
 
 ```ts
 const products = shallowRef<Product[]>([])
 const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
+const hasFailed = ref(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -139,8 +140,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.value.length)
     products.value = [...products.value, ...page]
     hasMore.value = page.length > 0
-    isLoading.value = false
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
   } finally {
+    isLoading.value = false
     isFetching.value = false
   }
 }
@@ -184,12 +188,14 @@ import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
 import { fetchNextPage, type Product } from "./products"
 
 const products = shallowRef<Product[]>([])
 const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
+const hasFailed = ref(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -199,8 +205,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.value.length)
     products.value = [...products.value, ...page]
     hasMore.value = page.length > 0
-    isLoading.value = false
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
   } finally {
+    isLoading.value = false
     isFetching.value = false
   }
 }
@@ -236,6 +245,12 @@ const columns: DataTableColumns<Product> = [
       <DataTableSearchFilter placeholder="Search products..." />
       <DataTableViewMenu />
     </DataTableToolbarSection>
+    <div v-if="hasFailed" role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" @click="loadMore">
+        Try again
+      </Button>
+    </div>
     <DataTable :height="600">
       <DataTableHeader />
       <DataTableVirtualizedBody
@@ -245,7 +260,7 @@ const columns: DataTableColumns<Product> = [
       >
         <DataTableSkeleton :rows="15" />
         <DataTableEmptyBody>
-          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyMessage>{{ hasFailed ? "Nothing loaded" : "No products yet" }}</DataTableEmptyMessage>
           <DataTableEmptyFilteredMessage>
             No matches
           </DataTableEmptyFilteredMessage>
@@ -314,7 +329,8 @@ import type { Product } from "./products"
 type ProductPage = { rows: Product[]; nextCursor?: string }
 
 async function fetchPage(cursor: string): Promise<ProductPage> {
-  const response = await fetch(`/api/products?cursor=${cursor}`)
+  const query = new URLSearchParams({ cursor })
+  const response = await fetch(`/api/products?${query}`)
   if (!response.ok) throw new Error(`Products: ${response.status}`)
   return response.json()
 }
