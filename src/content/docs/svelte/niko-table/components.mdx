@@ -81,7 +81,7 @@ Components that find the table on their own. Start here for most tables.
 - [`DataTableViewMenu`](/svelte/niko-table/overview/components#datatableviewmenu): show and hide columns
 - [`DataTableViewDndMenu`](/svelte/niko-table/overview/components#datatableviewdndmenu): the same menu, with a grip to reorder the columns
 - [`DataTableSortMenu`](/svelte/niko-table/overview/components#datatablesortmenu): sort by several columns, and drag them into order
-- [`DataTableSortHint`](/svelte/niko-table/overview/components#datatablesorthint): one line that explains sorting by several columns
+- [`DataTableSortHint`](/svelte/niko-table/overview/components#sorting): one line that explains sorting by several columns
 - [`DataTableExportButton`](/svelte/niko-table/overview/components#datatableexportbutton): download a CSV file
 - [`DataTableSelectionBar`](/svelte/niko-table/overview/components#datatableselectionbar): how many rows are selected, and your buttons
 
@@ -102,13 +102,13 @@ Components that find the table on their own. Start here for most tables.
 - [`DataTableColumnHeaderRoot`](/svelte/niko-table/overview/components#datatablecolumnheaderroot): tells the pieces inside it which column they are for
 - [`DataTableColumnTitle`](/svelte/niko-table/overview/components#datatablecolumntitle): the column's title
 - [`DataTableColumnActions`](/svelte/niko-table/overview/components#datatablecolumnactions): one menu for several actions
-- [`DataTableColumnSortMenu`](/svelte/niko-table/overview/components#datatablecolumnsortmenu), [`DataTableColumnSortOptions`](/svelte/niko-table/overview/components#datatablecolumnsortoptions): sort
-- [`DataTableColumnPinMenu`](/svelte/niko-table/overview/components#datatablecolumnpinmenu), [`DataTableColumnPinOptions`](/svelte/niko-table/overview/components#datatablecolumnpinoptions): pin to a side
-- [`DataTableColumnHideMenu`](/svelte/niko-table/overview/components#datatablecolumnhidemenu), [`DataTableColumnHideOptions`](/svelte/niko-table/overview/components#datatablecolumnhideoptions): hide
-- [`DataTableColumnGroupMenu`](/svelte/niko-table/overview/components#datatablecolumngroupmenu), [`DataTableColumnGroupOptions`](/svelte/niko-table/overview/components#datatablecolumngroupoptions): group rows by the column
-- [`DataTableColumnFacetedFilterMenu`](/svelte/niko-table/overview/components#datatablecolumnfacetedfiltermenu), [`DataTableColumnFacetedFilterOptions`](/svelte/niko-table/overview/components#datatablecolumnfacetedfilteroptions): the faceted filter
-- [`DataTableColumnSliderFilterMenu`](/svelte/niko-table/overview/components#datatablecolumnsliderfiltermenu), [`DataTableColumnSliderFilterOptions`](/svelte/niko-table/overview/components#datatablecolumnsliderfilteroptions): the slider filter
-- [`DataTableColumnDateFilterMenu`](/svelte/niko-table/overview/components#datatablecolumndatefiltermenu), [`DataTableColumnDateFilterOptions`](/svelte/niko-table/overview/components#datatablecolumndatefilteroptions): the date filter
+- [`DataTableColumnSortMenu`](/svelte/niko-table/overview/components#sorting), [`DataTableColumnSortOptions`](/svelte/niko-table/overview/components#sorting): sort
+- [`DataTableColumnPinMenu`](/svelte/niko-table/overview/components#pinning), [`DataTableColumnPinOptions`](/svelte/niko-table/overview/components#pinning): pin to a side
+- [`DataTableColumnHideMenu`](/svelte/niko-table/overview/components#hiding), [`DataTableColumnHideOptions`](/svelte/niko-table/overview/components#hiding): hide
+- [`DataTableColumnGroupMenu`](/svelte/niko-table/overview/components#grouping), [`DataTableColumnGroupOptions`](/svelte/niko-table/overview/components#grouping): group rows by the column
+- [`DataTableColumnFacetedFilterMenu`](/svelte/niko-table/overview/components#filters-in-a-header), [`DataTableColumnFacetedFilterOptions`](/svelte/niko-table/overview/components#filters-in-a-header): the faceted filter
+- [`DataTableColumnSliderFilterMenu`](/svelte/niko-table/overview/components#filters-in-a-header), [`DataTableColumnSliderFilterOptions`](/svelte/niko-table/overview/components#filters-in-a-header): the slider filter
+- [`DataTableColumnDateFilterMenu`](/svelte/niko-table/overview/components#filters-in-a-header), [`DataTableColumnDateFilterOptions`](/svelte/niko-table/overview/components#filters-in-a-header): the date filter
 - [`DataTableColumnFilter`](/svelte/niko-table/overview/components#datatablecolumnfilter): holds a filter of your own in the menu
 - [`DataTableColumnFilterTrigger`](/svelte/niko-table/overview/components#datatablecolumnfiltertrigger): a funnel button for a popover of your own
 - [`DataTableColumnResize`](/svelte/niko-table/overview/components#datatablecolumnresize): drag a header's edge to change the width
@@ -138,12 +138,12 @@ Components that find the table on their own. Start here for most tables.
 
 **An empty table.** These go inside `DataTableEmptyBody`:
 
-- [`DataTableEmptyIcon`](/svelte/niko-table/overview/components#datatableemptyicon): a picture
-- [`DataTableEmptyTitle`](/svelte/niko-table/overview/components#datatableemptytitle): a heading
-- [`DataTableEmptyMessage`](/svelte/niko-table/overview/components#datatableemptymessage): what it says when there are no rows
-- [`DataTableEmptyFilteredMessage`](/svelte/niko-table/overview/components#datatableemptyfilteredmessage): what it says when a search or filter matches nothing
-- [`DataTableEmptyDescription`](/svelte/niko-table/overview/components#datatableemptydescription): a line of text under it
-- [`DataTableEmptyActions`](/svelte/niko-table/overview/components#datatableemptyactions): buttons or links
+- [`DataTableEmptyIcon`](/svelte/niko-table/overview/components#datatableemptystate-components): a picture
+- [`DataTableEmptyTitle`](/svelte/niko-table/overview/components#datatableemptystate-components): a heading
+- [`DataTableEmptyMessage`](/svelte/niko-table/overview/components#datatableemptystate-components): what it says when there are no rows
+- [`DataTableEmptyFilteredMessage`](/svelte/niko-table/overview/components#datatableemptystate-components): what it says when a search or filter matches nothing
+- [`DataTableEmptyDescription`](/svelte/niko-table/overview/components#datatableemptystate-components): a line of text under it
+- [`DataTableEmptyActions`](/svelte/niko-table/overview/components#datatableemptystate-components): buttons or links
 - [`DataTableEmptyState`](/svelte/niko-table/overview/components#datatableemptystate): holds the same pieces outside a table
 
 ### [Filter Components](/svelte/niko-table/overview/filters)
