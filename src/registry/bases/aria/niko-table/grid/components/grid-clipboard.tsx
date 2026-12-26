@@ -257,9 +257,19 @@ export function DataGridClipboard({ resolveCell }: DataGridClipboardProps) {
   React.useEffect(() => {
     // Only intercept when the grid actually has focus — the listeners live on
     // `document`, so without this guard a grid with a lingering selection
-    // would hijack copy/paste aimed at other inputs on the page.
-    const gridHasFocus = () =>
-      wrapperRef.current?.contains(document.activeElement) ?? false
+    // would hijack copy/paste aimed at other inputs on the page. A text field
+    // in the grid (a toolbar search box, a column rename) keeps its own
+    // clipboard too; a checkbox has none, and React Aria's is a real input.
+    const gridHasFocus = () => {
+      const active = document.activeElement
+      return (
+        !!active &&
+        !!wrapperRef.current?.contains(active) &&
+        !active.matches(
+          "input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]:not([contenteditable=false])",
+        )
+      )
+    }
 
     const onCopy = (e: ClipboardEvent) => {
       const s = clipboardRef.current
