@@ -64,6 +64,16 @@ const canGoPrevious = computed(
     props.table.getCanPreviousPage(),
 )
 
+// A disabled control loses the focus, so the one that has it says
+// `aria-disabled` in its place, and does nothing, until the focus leaves.
+const focused = ref<"previous" | "next" | "page">()
+function leave(event: FocusEvent) {
+  // Still the active one: only the window went to the background.
+  if (document.activeElement !== event.target) focused.value = undefined
+}
+const LOOKS_DISABLED =
+  "aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-transparent dark:aria-disabled:hover:bg-transparent"
+
 onMounted(() => {
   // A given `defaultPageSize` wins. Without one, keep the size the table has
   // (it may come from the URL) if it is an option, so the select can show it.
@@ -112,22 +122,31 @@ function changePageSize(value: unknown) {
 /** What is being typed, until it is left. */
 const typed = ref<string>()
 
-function leavePageInput() {
+function goToTyped() {
   const page = Number.parseInt(typed.value ?? "", 10)
-  if (page >= 1 && page <= totalPages.value) {
+  if (!isBusy.value && page >= 1 && page <= totalPages.value) {
     props.table.setPageIndex(page - 1)
     emit("pageChange", page - 1)
   }
   typed.value = undefined
 }
 
+function handlePageKey(event: KeyboardEvent) {
+  // Not the Enter that confirms Japanese or Chinese digits. Safari sends that
+  // one as keyCode 229.
+  if (event.isComposing || event.keyCode === 229) return
+  if (event.key === "Enter") goToTyped()
+}
+
 function goPrevious() {
+  if (!canGoPrevious.value) return
   const index = pageIndex.value - 1
   props.table.previousPage()
   emit("previousPage", index)
 }
 
 function goNext() {
+  if (!canGoNext.value) return
   const index = pageIndex.value + 1
   props.table.nextPage()
   emit("nextPage", index)
@@ -210,13 +229,16 @@ function goNext() {
           min="1"
           :max="totalPages"
           :model-value="typed ?? String(page)"
-          class="h-8 min-w-12 text-center"
+          class="h-8 min-w-12 text-center aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           :style="{ width: `${Math.max(String(totalPages).length, 2) + 1}ch` }"
-          :disabled="totalPages === 0 || isBusy"
+          :disabled="totalPages === 0 || (isBusy && focused !== 'page')"
+          :readonly="isBusy"
+          :aria-disabled="isBusy || undefined"
           :aria-label="`Page ${page} of ${Math.max(1, totalPages)}`"
           @update:model-value="typed = String($event)"
-          @blur="leavePageInput"
-          @keydown.enter="($event.currentTarget as HTMLInputElement).blur()"
+          @focus="focused = 'page'"
+          @blur="(goToTyped(), leave($event))"
+          @keydown="handlePageKey"
         />
         <span class="whitespace-nowrap" aria-hidden="true">
           of {{ Math.max(1, totalPages) }} pages
@@ -228,10 +250,13 @@ function goNext() {
           type="button"
           variant="ghost"
           size="sm"
-          class="h-8 w-8 p-0"
-          :disabled="!canGoPrevious"
+          :class="['h-8 w-8 p-0', LOOKS_DISABLED]"
+          :disabled="!canGoPrevious && focused !== 'previous'"
+          :aria-disabled="!canGoPrevious || undefined"
           :aria-label="`Go to previous page, page ${pageIndex}`"
           title="Go to previous page"
+          @focus="focused = 'previous'"
+          @blur="leave"
           @click="goPrevious"
         >
           <ChevronLeft class="h-4 w-4" aria-hidden="true" />
@@ -240,10 +265,13 @@ function goNext() {
           type="button"
           variant="ghost"
           size="sm"
-          class="h-8 w-8 p-0"
-          :disabled="!canGoNext"
+          :class="['h-8 w-8 p-0', LOOKS_DISABLED]"
+          :disabled="!canGoNext && focused !== 'next'"
+          :aria-disabled="!canGoNext || undefined"
           :aria-label="`Go to next page, page ${pageIndex + 2}`"
           title="Go to next page"
+          @focus="focused = 'next'"
+          @blur="leave"
           @click="goNext"
         >
           <ChevronRight class="h-4 w-4" aria-hidden="true" />

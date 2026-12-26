@@ -49,20 +49,57 @@ const tableText = computed(() =>
 const typed = ref<string>()
 const text = computed(() => typed.value ?? tableText.value)
 
+/** How long an owner of the table's search may take to pass it back. */
+const OWNER_TIMEOUT = 2000
+
 let timer: ReturnType<typeof setTimeout> | undefined
-let sent = ""
 function stopWaiting() {
   clearTimeout(timer)
   timer = undefined
 }
-onUnmounted(stopWaiting)
 
-function search(value: string) {
+/** What was sent and the table does not keep yet, oldest first. */
+let sent: string[] = []
+/** What the table showed before that. */
+let before = ""
+let giveUp: ReturnType<typeof setTimeout> | undefined
+function stopAsking() {
+  clearTimeout(giveUp)
+  sent = []
+}
+function showTable() {
+  stopAsking()
+  // Not over a letter that is still to be sent.
+  if (timer === undefined) typed.value = undefined
+}
+/**
+ * The table shows a new search at once, and a tick later the owner's again if
+ * that has not taken it yet.
+ */
+async function checkKept(value: string) {
+  await nextTick()
+  await nextTick()
+  if (sent.at(-1) === value && tableText.value === value) showTable()
+}
+onUnmounted(() => {
   stopWaiting()
-  sent = value
+  stopAsking()
+})
+
+function setSearch(value: string) {
+  stopWaiting()
   // The filter now, not when the letter was typed: its rules may be new.
   const filter = props.table.atoms.globalFilter?.get()
   props.table.setGlobalFilter(withSearchText(filter, value))
+}
+
+function search(value: string) {
+  if (!sent.length) before = tableText.value
+  sent.push(value)
+  clearTimeout(giveUp)
+  giveUp = setTimeout(showTable, OWNER_TIMEOUT)
+  setSearch(value)
+  void checkKept(value)
 }
 
 function type(value: string | number) {
@@ -78,8 +115,9 @@ function clear() {
 }
 
 function follow(owner = "") {
+  stopAsking()
   typed.value = undefined
-  search(owner)
+  setSearch(owner)
 }
 
 // The owner's text, at the start and when it changes.
@@ -94,7 +132,7 @@ watch(
 )
 
 // The table has a new search: show it, also when it was set elsewhere (the URL,
-// a reset button). Not when it is our last one and a letter came since.
+// a reset button). Not when it is one of ours and a letter came since.
 watch(tableText, value => {
   if (value !== (props.modelValue ?? "")) {
     emit("update:modelValue", value)
@@ -106,9 +144,14 @@ watch(tableText, value => {
       if (value === tableText.value && kept !== value) follow(kept)
     })
   }
-  if (timer !== undefined && value === sent) return
+  // Ours, or the old one while its owner takes its time.
+  if (sent.length && (value === before || sent.includes(value))) {
+    if (value === sent.at(-1)) void checkKept(value)
+    else before = value
+    return
+  }
   stopWaiting()
-  typed.value = undefined
+  showTable()
 })
 </script>
 

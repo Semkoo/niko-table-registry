@@ -144,6 +144,13 @@ The short version of each release. For every technical detail, see the [full cha
   - After "Hide Column", focus stays in the table. Before, it jumped to the top of the page.
   - Sliders, selects and search boxes have names.
 - **React Aria and UI SDK.** Menus, date and slider filters, and grid focus work as they do on Base UI.
+- **[AI filter prompt](/examples/filter-prompt-table).** An odd answer from the model no longer freezes the page.
+- **[Vue](/vue).** Reinstall your Niko Table items to get these.
+  - Buttons and inputs in a header you can drag work with the mouse again.
+  - A row dropped after the table scrolled lands where you let go.
+  - The search box keeps every letter when your app passes the search back late.
+  - Keyboard focus stays in place when a page loads, a row is deleted or the table scrolls.
+  - Opening the last row of a very long table no longer hides it.
 - **Server examples.** Copied the [server-side grid](/examples/server-side-grid) or [Drizzle](/examples/drizzle-orm) example? Copy its row sync code or its `contains` helper again.
   - Server-side grid: when a save gets no answer, Save works again and your changes stay. Copy `onSave` again.
   - Drizzle: a filter in an edited link that does not fit its column is left out, not a server error. Copy `build-where.ts` and `column-map.ts` again.

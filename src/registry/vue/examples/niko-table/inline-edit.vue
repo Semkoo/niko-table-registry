@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue"
+import { nextTick, reactive, ref, useId } from "vue"
 import {
   AlertCircle,
   Check,
@@ -112,8 +112,13 @@ function edit({ id, name, price }: Product) {
   Object.assign(errors, { name: "", price: "" })
 }
 
-function cancel() {
+const uid = useId()
+async function close() {
+  const button = `${uid}-edit-${editingId.value}`
   editingId.value = undefined
+  // The field is gone: keep the focus in its row.
+  await nextTick()
+  document.getElementById(button)?.focus()
 }
 
 function save() {
@@ -125,7 +130,18 @@ function save() {
   data.value = data.value.map(product =>
     product.id === editingId.value ? { ...product, name, price } : product,
   )
-  cancel()
+  void close()
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  // The keys that confirm Japanese or Chinese text are not ours. Safari sends
+  // that Enter after the composition ends, as keyCode 229.
+  if (event.isComposing || event.keyCode === 229) return
+  if (event.key === "Enter") {
+    // Else the same key press also clicks the Edit button it goes back to.
+    event.preventDefault()
+    save()
+  } else if (event.key === "Escape") void close()
 }
 
 const vFocus = { mounted: (el: HTMLElement) => el.focus() }
@@ -147,8 +163,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
           class="h-7 w-36"
           aria-label="Name"
           :aria-invalid="!!errors.name"
-          @keydown.enter="save"
-          @keydown.esc="cancel"
+          @keydown="handleKeydown"
         />
         <p
           v-if="errors.name"
@@ -174,8 +189,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
           class="h-7 w-20"
           aria-label="Price in dollars"
           :aria-invalid="!!errors.price"
-          @keydown.enter="save"
-          @keydown.esc="cancel"
+          @keydown="handleKeydown"
         />
         <p
           v-if="errors.price"
@@ -201,12 +215,13 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
             size="icon-sm"
             variant="ghost"
             aria-label="Cancel"
-            @click="cancel"
+            @click="close"
             ><X
           /></Button>
         </template>
         <Button
           v-else
+          :id="`${uid}-edit-${row.id}`"
           size="icon-sm"
           variant="ghost"
           :aria-label="`Edit ${row.original.name}`"
@@ -246,7 +261,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
-    <TableStateCard @reset="cancel">
+    <TableStateCard @reset="editingId = undefined">
       <dt>Editing row:</dt>
       <dd>{{ editingId ?? "None" }}</dd>
     </TableStateCard>
