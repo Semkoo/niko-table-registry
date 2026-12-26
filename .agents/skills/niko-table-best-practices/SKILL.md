@@ -6,13 +6,14 @@ description: >-
   niko-table.com, a data table with shadcn, TanStack Table, faceted filters,
   server-side pagination, nuqs, Drizzle ORM, an editable spreadsheet grid, or a
   table in an artifact. Routes to niko-data-table, niko-table-server-nuqs,
-  niko-data-grid, niko-table-artifacts, tanstack-table-to-niko-table, or
-  niko-table-vue in a Vue or Nuxt project.
+  niko-data-grid, niko-table-artifacts, tanstack-table-to-niko-table,
+  niko-table-vue in a Vue or Nuxt project, or niko-table-svelte in a Svelte or
+  SvelteKit project.
 ---
 
 # Niko Table: which skill to use
 
-**In a Vue or Nuxt project, use only `niko-table-vue`.** The others are for React.
+**In a Vue or Nuxt project, use only `niko-table-vue`. In a Svelte or SvelteKit project, use only `niko-table-svelte`.** The others are for React.
 
 This skill only routes. Read the one that matches the task:
 

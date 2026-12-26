@@ -33,17 +33,18 @@ It covers both **tables** and the **Niko Grid**.
 
 <CliCommandCode action="run" command="skills add Semkoo/niko-table-registry" />
 
-The CLI finds seven skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
+The CLI finds eight skills in this repo and installs them into your agent’s skills directory (Cursor, Claude Code, Windsurf and others supported by [skills.sh](https://skills.sh)).
 
-| Skill                          | Use it for                                                        |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `niko-table-best-practices`    | Entry point. Points the agent to the right one below.             |
-| `niko-data-table`              | Install, bases, structure, imports, filters, drag and drop.       |
-| `niko-table-server-nuqs`       | Server-side data and URL state with nuqs.                         |
-| `niko-data-grid`               | The editable Niko Grid.                                           |
-| `niko-table-artifacts`         | Tables and grids in artifacts and single-file HTML pages.         |
-| `tanstack-table-to-niko-table` | Move a table you already have to Niko Table.                      |
-| `niko-table-vue`               | Tables and grids in a [Vue project](/vue/getting-started/skills). |
+| Skill                          | Use it for                                                              |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `niko-table-best-practices`    | Entry point. Points the agent to the right one below.                   |
+| `niko-data-table`              | Install, bases, structure, imports, filters, drag and drop.             |
+| `niko-table-server-nuqs`       | Server-side data and URL state with nuqs.                               |
+| `niko-data-grid`               | The editable Niko Grid.                                                 |
+| `niko-table-artifacts`         | Tables and grids in artifacts and single-file HTML pages.               |
+| `tanstack-table-to-niko-table` | Move a table you already have to Niko Table.                            |
+| `niko-table-vue`               | Tables and grids in a [Vue project](/vue/getting-started/skills).       |
+| `niko-table-svelte`            | Tables and grids in a [Svelte project](/svelte/getting-started/skills). |
 
 After that, a new chat that mentions data tables, Niko Table or editable grids picks it up on its own.
 
@@ -65,7 +66,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
    npx skills list
    ```
 
-   You should see the seven skills above.
+   You should see the eight skills above.
 
 2. **Smoke-test in chat**
 
@@ -73,7 +74,7 @@ Learn about the skills format at [skills.sh](https://skills.sh).
 
 3. **Optional: manual install**
 
-   Copy the folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-data-table`, `niko-table-server-nuqs`, `niko-data-grid`, `niko-table-artifacts` and `tanstack-table-to-niko-table`, or only `niko-table-vue` for Vue) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
+   Copy the folders in [`.agents/skills`](https://github.com/Semkoo/niko-table-registry/tree/main/.agents/skills) (`niko-table-best-practices`, `niko-data-table`, `niko-table-server-nuqs`, `niko-data-grid`, `niko-table-artifacts` and `tanstack-table-to-niko-table`, or only `niko-table-vue` for Vue, or `niko-table-svelte` for Svelte) into your agent’s skills directory. Copy each folder whole: `niko-table-artifacts` needs its `scripts` and `assets` too.
 
    | Agent              | Project path                          | Global (all projects) |
    | ------------------ | ------------------------------------- | --------------------- |

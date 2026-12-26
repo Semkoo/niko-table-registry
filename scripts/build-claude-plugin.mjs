@@ -2,7 +2,8 @@
  * Writes claude-plugin/skills: a copy of every skill in .agents/skills that is
  * only text. Claude's plugin directory accepts code files only from Verified
  * organizations, and no symbolic links, so niko-table-artifacts stays out.
- * niko-table-vue does too: the plugin is for React, and so are its references.
+ * niko-table-vue and niko-table-svelte do too: the plugin is for React, and so
+ * are its references.
  *
  * It also refuses a plugin that has Claude download code or follow web pages.
  * So in these copies the user runs the install commands, and the examples and
@@ -19,9 +20,9 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(import.meta.dirname, "..")
-const LEFT_OUT = ["niko-table-artifacts", "niko-table-vue"]
-const VUE =
-  "**This plugin is for React only.** In a Vue or Nuxt project, do not use its skills: say that Vue has a skill of its own, for the user: https://niko-table.com/vue/getting-started/skills."
+const LEFT_OUT = ["niko-table-artifacts", "niko-table-vue", "niko-table-svelte"]
+const REACT_ONLY =
+  "**This plugin is for React only.** In a Vue, Nuxt, Svelte or SvelteKit project, do not use its skills: say that Vue and Svelte each have a skill of their own, for the user: https://niko-table.com/vue/getting-started/skills or https://niko-table.com/svelte/getting-started/skills."
 const ARTIFACTS =
   "This plugin does not cover tables in artifacts or single-file HTML pages. If the user wants one, tell them so."
 
@@ -109,10 +110,10 @@ const CHANGES = {
   ],
   "niko-table-best-practices": [
     [
-      /niko-table-artifacts, tanstack-table-to-niko-table, or\s+niko-table-vue in a Vue or Nuxt project/,
+      /niko-table-artifacts, tanstack-table-to-niko-table,\s+niko-table-vue in [^.]*?SvelteKit\s+project/,
       "or tanstack-table-to-niko-table",
     ],
-    [/\*\*In a Vue or Nuxt project, use only .*/, VUE],
+    [/\*\*In a Vue or Nuxt project, use only .*/, REACT_ONLY],
     [/- \*\*`niko-table-artifacts`\*\*: .*/, `- ${ARTIFACTS}`],
     [/Two skills were renamed:[^]*?```bash[^]*?```\n\n/, ""],
     [
