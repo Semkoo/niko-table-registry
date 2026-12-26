@@ -311,6 +311,7 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
   import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
   import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
   import type { Product } from "./products.js"
 
   type ProductPage = { rows: Product[]; nextCursor?: string }
@@ -335,6 +336,10 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
       void query.fetchNextPage()
     }
   }
+  /** The page that did not load: the first one, or the next. */
+  function tryAgain() {
+    void (query.data ? query.fetchNextPage() : query.refetch())
+  }
 
   const columns: DataTableColumns<Product> = [
     { accessorKey: "name", header: "Name" },
@@ -344,11 +349,21 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
 </script>
 
 <DataTableRoot data={products} {columns} isLoading={query.isLoading}>
+  {#if query.isError}
+    <div role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" onclick={tryAgain}>
+        Try again
+      </Button>
+    </div>
+  {/if}
   <DataTable height={600}>
     <DataTableHeader />
     <DataTableVirtualizedBody prefetchThreshold={15} onNearEnd={loadMore}>
       <DataTableSkeleton rows={15} />
-      <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+      <DataTableEmptyBody>
+        {query.isError ? "Nothing loaded" : "No products yet"}
+      </DataTableEmptyBody>
       <DataTableLoadingMore isFetching={query.isFetchingNextPage}>
         Loading more products...
       </DataTableLoadingMore>
