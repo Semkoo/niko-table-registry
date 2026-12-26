@@ -6,7 +6,7 @@ type Props = { file: string }
 
 const { file } = Astro.props
 const blocks = import.meta.glob<Component>(
-  "../../registry/svelte/blocks/*/*{Table,Grid}.svelte",
+  "../../registry/svelte/blocks/*/*-{table,grid}.svelte",
   { import: "default" },
 )
 const load = blocks[`../../registry/svelte/blocks/${file}`]
@@ -23,7 +23,7 @@ const Block = await load()
   import { hydrate, type Component } from "svelte"
 
   const blocks = import.meta.glob<Component>(
-    "../../registry/svelte/blocks/*/*{Table,Grid}.svelte",
+    "../../registry/svelte/blocks/*/*-{table,grid}.svelte",
     { import: "default" },
   )
   for (const target of document.querySelectorAll<HTMLElement>(

@@ -24,7 +24,7 @@ it("maps a Vue or Svelte block's files to its page for lastmod", () => {
     "/vue/blocks/a-table",
   )
   expect(pageForFile("src/pages/svelte/blocks.astro")).toBe("/svelte/blocks")
-  expect(pageForFile("src/registry/svelte/blocks/a-table/A.svelte")).toBe(
+  expect(pageForFile("src/registry/svelte/blocks/a-table/a-table.svelte")).toBe(
     "/svelte/blocks/a-table",
   )
 })
