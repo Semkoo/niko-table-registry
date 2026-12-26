@@ -247,7 +247,7 @@ const notInSvelte: Record<string, Record<string, string>> = {
   },
   "/niko-table/overview/config": {
     detectFeatures: "no such function: each piece turns its feature on",
-    registerComponentFeatures: "no such function: useTableFeature does it",
+    registerComponentFeatures: "no such hook: useTableFeature does it",
   },
 }
 
@@ -265,7 +265,7 @@ const sections = (path: string) => {
 const plain = (title: string) =>
   title
     .replace(/\]\([^)]*\)/g, "")
-    .replace(/\b(hooks?|composables|functions)\b/gi, "functions")
+    .replace(/\b(hooks?|composables)\b/gi, "hooks")
     .replace(/\W/g, "")
     .toLowerCase()
 

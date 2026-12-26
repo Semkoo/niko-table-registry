@@ -1,6 +1,6 @@
 ---
-title: "Niko Table Functions for Svelte"
-description: "Functions for your own pieces in a Svelte table: reach the table, a header, a row or a group, flash and scroll to rows, save widths and add shortcuts."
+title: "Niko Table Hooks for Svelte"
+description: "Hooks for your own pieces in a Svelte table: reach the table, a header, a row or a group, flash and scroll to rows, save widths and add shortcuts."
 ---
 
 import { Aside } from "@astrojs/starlight/components"
@@ -11,10 +11,12 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-What React calls hooks and Vue calls composables. Call them at the top of the script of a component inside `DataTableRoot`. They are in `lib/`. The plain functions are in [Library](/svelte/niko-table/overview/lib).
+Call these hooks at the top of the script of a component inside `DataTableRoot`. They are in `hooks/`. Vue calls them composables. The plain functions are in [Library](/svelte/niko-table/overview/lib).
+
+They are Svelte 5 hooks: reactive functions for a component's script. SvelteKit's own `src/hooks.server.ts` is something else.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/lib`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/hooks`} external>Source Code ↗</DocsLink>
 </div>
 
 ## useDataTable
@@ -22,12 +24,12 @@ What React calls hooks and Vue calls composables. Call them at the top of the sc
 The table, in any component of yours inside `DataTableRoot`. It throws outside one.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/use-data-table.svelte.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/hooks/use-data-table.svelte.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte title="RowCount.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
   const { table } = useDataTable<User>()
 </script>
@@ -62,7 +64,7 @@ A checkbox that selects a range with Shift, by mouse or with <kbd>Shift</kbd> <k
 
 ```svelte title="SelectRow.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
 
   let { id, name }: { id: string; name: string } = $props()
@@ -87,11 +89,11 @@ A checkbox that selects a range with Shift, by mouse or with <kbd>Shift</kbd> <k
 
 ## useDataTableActiveCell
 
-There is no function of this name in Svelte. The columns and rows that light up are `activeCell` from `useDataTable()`. It is `null` until you set it:
+There is no hook of this name in Svelte. The columns and rows that light up are `activeCell` from `useDataTable()`. It is `null` until you set it:
 
 ```svelte title="HeaderMark.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
   let { columnId }: { columnId: string } = $props()
 
@@ -187,7 +189,7 @@ Builds the options of a filter from your rows, with counts. In Svelte it is a pl
 ```svelte title="FilterPanel.svelte"
 <script lang="ts">
   import { facetedOptions } from "#lib/components/niko-table/lib/faceted-options.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
   const { table } = useDataTable<Product>()
 
@@ -215,7 +217,7 @@ useKeyboardShortcuts(() => [{ key: "f", onTrigger: () => (isOpen = true) }])
 Keys for the whole page. They do nothing while someone types in a field or is in a menu.
 
 ```ts
-import { useKeyboardShortcuts } from "#lib/components/niko-table/lib/use-keyboard-shortcuts.js"
+import { useKeyboardShortcuts } from "#lib/components/niko-table/hooks/use-keyboard-shortcuts.js"
 
 useKeyboardShortcuts(() => [
   { key: "f", onTrigger: () => (isOpen = true) },
@@ -245,7 +247,7 @@ The column a header piece is in. For your own piece in a header snippet:
 
 ```svelte title="ClearSortButton.svelte"
 <script lang="ts">
-  import { useColumnHeader } from "#lib/components/niko-table/lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const header = useColumnHeader()
@@ -274,7 +276,7 @@ The row a row menu is for, as you gave it to the table:
 ```svelte title="EditOrderItem.svelte"
 <script lang="ts">
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
 
   let { onSelect }: { onSelect: (order: Order) => void } = $props()
 
@@ -297,7 +299,7 @@ See [Row menus](/svelte/niko-table/overview/core#row-menus).
 The group, in a component of yours inside `DataTableGroupedRows`. In a snippet, you get the same: `{#snippet children({ groupLabel, count })}`.
 
 ```ts
-import { useDataTableGroupRow } from "#lib/components/niko-table/lib/grouped-rows.svelte.js"
+import { useDataTableGroupRow } from "#lib/components/niko-table/hooks/grouped-rows.svelte.js"
 
 const group = useDataTableGroupRow<Order>()
 ```
@@ -309,7 +311,7 @@ It has `row`, `groupValue`, `groupLabel` (the value as text), `count` (rows in t
 Highlights rows or cells for a moment, such as the ones a save changed. It scrolls to the first one.
 
 ```ts
-import { useDataTableFlash } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useDataTableFlash } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 const { flashRows, flashCells } = useDataTableFlash()
 
@@ -324,7 +326,7 @@ The highlight lasts 1400 ms. Pass `scrollIntoView: false` to stay where you are.
 Scrolls to a row by its place among the rows shown, after sorting and filters:
 
 ```ts
-import { useDataTableScroll } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useDataTableScroll } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 const { scrollRowIntoView } = useDataTableScroll()
 
@@ -339,7 +341,7 @@ Column widths that this browser remembers, also for other tabs with the same tab
 
 ```svelte
 <script lang="ts">
-  import { useColumnSizingPersistence } from "#lib/components/niko-table/lib/use-column-sizing-persistence.svelte.js"
+  import { useColumnSizingPersistence } from "#lib/components/niko-table/hooks/use-column-sizing-persistence.svelte.js"
 
   const saved = useColumnSizingPersistence("orders-table")
 </script>
@@ -364,8 +366,8 @@ Lets a component of yours turn a table feature on, as the pagination bar does:
 
 ```svelte title="MyPager.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-  import { useTableFeature } from "#lib/components/niko-table/lib/use-table-feature.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { useTableFeature } from "#lib/components/niko-table/hooks/use-table-feature.svelte.js"
 
   useTableFeature({ enablePagination: true })
 
@@ -388,7 +390,7 @@ Call it at the top of the script. It counts for the server's HTML too, except in
 The picks of one column, for a faceted filter with your own look:
 
 ```ts
-import { useTableFacetedFilter } from "#lib/components/niko-table/lib/use-table-faceted-filter.svelte.js"
+import { useTableFacetedFilter } from "#lib/components/niko-table/hooks/use-table-faceted-filter.svelte.js"
 
 const { table } = useDataTable<User>()
 const roles = useTableFacetedFilter({
@@ -407,7 +409,7 @@ The rules of a filter menu, for a menu with your own look. Set `current`, and th
 
 ```svelte
 <script lang="ts">
-  import { useFilterRules } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+  import { useFilterRules } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
 
   let { filters = $bindable() }: { filters?: ExtendedColumnFilter<User>[] } =
     $props()
@@ -423,7 +425,7 @@ The rules of a filter menu, for a menu with your own look. Set `current`, and th
 </script>
 ```
 
-To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `lib/use-filter-rules.svelte.ts`.
+To set them from outside once, call `setTableFilters(table, rules)`. To read them, call `filtersFromTable(table)`. Both are in `hooks/use-filter-rules.svelte.ts`.
 
 ### useDataTableAside
 
@@ -431,7 +433,7 @@ The panel around a component of yours. It throws outside `DataTableAside`:
 
 ```svelte title="DoneButton.svelte"
 <script lang="ts">
-  import { useDataTableAside } from "#lib/components/niko-table/lib/use-data-table-aside.svelte.js"
+  import { useDataTableAside } from "#lib/components/niko-table/hooks/use-data-table-aside.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const aside = useDataTableAside()
@@ -449,7 +451,7 @@ The state of the [filter prompt](/svelte/niko-table/overview/filters#datatablefi
 ```svelte title="PromptIdea.svelte"
 <script lang="ts">
   import { Button } from "#lib/components/ui/button/index.js"
-  import { useFilterPromptContext } from "#lib/components/niko-table/lib/use-filter-prompt.svelte.js"
+  import { useFilterPromptContext } from "#lib/components/niko-table/hooks/use-filter-prompt.svelte.js"
 
   let { text }: { text: string } = $props()
 

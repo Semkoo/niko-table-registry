@@ -305,7 +305,7 @@ The names and the nesting are the same. These parts are different:
 - **Other TanStack options** go in one `options` prop.
 - **`onRowClick` needs the type of the row:** `onRowClick={(user: User) => open(user)}`.
 - **What an open row shows** is the `expandedRow` snippet, in place of `meta.expandedContent`. A total is `[id]Aggregated`, in place of `aggregatedCell`.
-- **A menu's row** is read as `row.current`, from [`useDataTableRow()`](/svelte/niko-table/overview/functions#usedatatablerow).
+- **A menu's row** is read as `row.current`, from [`useDataTableRow()`](/svelte/niko-table/overview/hooks#usedatatablerow).
 - **Dragging has no bodies or headers of its own.** Nest the usual ones in `DataTableRowDndProvider` or `DataTableColumnDndProvider`.
 - **There is no `getRowMemoKey`.** Svelte tracks what each cell reads.
 

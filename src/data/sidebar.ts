@@ -270,7 +270,7 @@ export const vueSidebar = menuFor(vuePages, label =>
   label.replace("Nuqs", "URL").replace(/^Hooks$/, "Composables"),
 )
 export const svelteSidebar = menuFor(sveltePages, label =>
-  label.replace("Nuqs", "URL").replace(/^Hooks$/, "Functions"),
+  label.replace("Nuqs", "URL"),
 )
 
 export const sidebar: Group[] = [

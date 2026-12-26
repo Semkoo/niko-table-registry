@@ -309,7 +309,7 @@ The `config` prop takes a `DataTableConfig` object:
 
 ```svelte title="RowCount.svelte"
 <script lang="ts">
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
   const context = useDataTable()
 </script>
@@ -328,7 +328,7 @@ The `config` prop takes a `DataTableConfig` object:
 
 **Read them where you use them:** `context.isLoading`, not `const { isLoading } = useDataTable()`, which never changes. Only `table` may be taken out.
 
-It also highlights rows and cells, scrolls to a row, and more. See [Functions](/svelte/niko-table/overview/functions#usedatatable) for the full list.
+It also highlights rows and cells, scrolls to a row, and more. See [Hooks](/svelte/niko-table/overview/hooks#usedatatable) for the full list.
 
 ## Controlled State
 
@@ -513,7 +513,8 @@ The files go to `src/lib/components/niko-table`. Import each piece from its own 
 - **`core/`**: the root, the table, its header and its bodies
 - **`components/`**: pieces that find the table by themselves
 - **`filters/`**: the same controls with a `table` prop
-- **`lib/`**: functions for your own pieces, helper functions and constants
+- **`hooks/`**: `use…` hooks for your own pieces
+- **`lib/`**: helper functions and constants
 - **`config/`**: words, icons and feature detection
 - **`types.ts`**: the TypeScript types
 
@@ -572,9 +573,9 @@ The same controls with a `table` prop. The user-facing components use them insid
 - `TableRangeFilter`: two number boxes, from and to
 - `TablePagination`, `TableSortMenu`, `TableViewMenu`, `TableExportButton`: the other controls
 
-### [Functions](/svelte/niko-table/overview/functions)
+### [Hooks](/svelte/niko-table/overview/hooks)
 
-The `use…` functions for pieces of your own. They are in `lib/`.
+For pieces of your own. They are in `hooks/`.
 
 - `useDataTable`: the table, in a component of yours
 - `useColumnHeader`: the column a header piece is in

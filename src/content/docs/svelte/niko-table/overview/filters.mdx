@@ -150,7 +150,7 @@ The list inside `TableFacetedFilter`, without the button and the popover. It tak
 
 ### useTableFacetedFilter
 
-Reads and changes the picks of a column, for a faceted filter with your own look. See [Functions](/svelte/niko-table/overview/functions#usetablefacetedfilter).
+Reads and changes the picks of a column, for a faceted filter with your own look. See [Hooks](/svelte/niko-table/overview/hooks#usetablefacetedfilter).
 
 ### TableSliderFilter
 
@@ -304,7 +304,7 @@ The two number fields of an "is between" rule. The filter menu and the inline fi
 ```svelte title="PriceRange.svelte"
 <script lang="ts">
   import TableRangeFilter from "#lib/components/niko-table/filters/TableRangeFilter.svelte"
-  import { provideRuleEditor } from "#lib/components/niko-table/lib/use-rule-editor.svelte.js"
+  import { provideRuleEditor } from "#lib/components/niko-table/hooks/use-rule-editor.svelte.js"
   import type { DataTableInstance } from "#lib/components/niko-table/types.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
@@ -541,7 +541,7 @@ Give each column a `meta.variant`. It decides which comparisons a rule offers, a
 - **Keys:** <kbd>F</kbd> opens and closes it, <kbd>Shift</kbd> <kbd>F</kbd> removes the last rule. <kbd>Delete</kbd> on a rule removes it.
 - **Filters set elsewhere show up here,** such as a pick in a column's header.
 - **"And" goes before "or",** as in SQL.
-- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/niko-table/overview/functions#usefilterrules).
+- **Where the rules are:** with "and" only, in `columnFilters`. With an "or", or two rules on one column, in `globalFilter`, next to the search text. For a menu with your own look, see [`useFilterRules`](/svelte/niko-table/overview/hooks#usefilterrules).
 - **Turn a column off** with `enableColumnFilter: false`.
 - **To save rules late,** in a URL or a request, set the table's state at once and delay only the URL or the request. A late `bind:columnFilters` loses letters while people type.
 
@@ -564,4 +564,4 @@ These go inside it:
 - **`TableFilterPromptSetup`** shows until a model is ready: the download button and its progress, or that no model works here. What you put inside it shows with it.
 - **`TableFilterPromptStatus`** says what changed, with an Undo button.
 
-Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/niko-table/overview/functions#usefilterpromptcontext).
+Outside `DataTableRoot`, use `TableFilterPrompt` with a `table` prop. For a piece of your own, see [`useFilterPromptContext`](/svelte/niko-table/overview/hooks#usefilterpromptcontext).

@@ -15,7 +15,7 @@ Import each from its own file, such as `#lib/components/niko-table/grid/types/gr
 
 <div class="not-content mb-6 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/types/grid-cell.ts`} external>Source Code ↗</DocsLink>
-  <DocsLink href="/svelte/data-grid/overview/functions">Functions ↗</DocsLink>
+  <DocsLink href="/svelte/data-grid/overview/hooks">Hooks ↗</DocsLink>
 </div>
 
 ## CellStatus
@@ -98,14 +98,14 @@ See [Library](/svelte/data-grid/overview/lib#cell-and-row-helpers) for the other
 
 ## Related types elsewhere
 
-| File                          | Types                                                                                                       |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `lib/use-data-grid.svelte`    | `UseDataGridOptions`, `DataGridState`, `GridCommit`                                                         |
-| `lib/use-grid-cell`           | `ResolveCell`, which is `(columnId, raw) => CellState<string>`, and `GridCellContext`                       |
-| `lib/use-grid-columns.svelte` | `GridColumnSpec`, which is `{ id, label, type, width, options }`, `UseGridColumnsOptions` and `GridColumns` |
-| `lib/use-data-grid-columns`   | `GridColumnTypeOption`, which is `{ value, label, options }`                                                |
-| `lib/use-grid-changes.svelte` | `GridChangeSet` and `GridReconcileResult` (what to save, and how it went), `GridChanges`                    |
-| `lib/use-data-grid-context`   | `DataGridContext`, `GridFeatures`                                                                           |
-| `cells/grid-option.svelte`    | `GridOption`, which is `{ label, value }`                                                                   |
+| File                            | Types                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `hooks/use-data-grid.svelte`    | `UseDataGridOptions`, `DataGridState`, `GridCommit`                                                         |
+| `hooks/use-grid-cell`           | `ResolveCell`, which is `(columnId, raw) => CellState<string>`, and `GridCellContext`                       |
+| `hooks/use-grid-columns.svelte` | `GridColumnSpec`, which is `{ id, label, type, width, options }`, `UseGridColumnsOptions` and `GridColumns` |
+| `hooks/use-data-grid-columns`   | `GridColumnTypeOption`, which is `{ value, label, options }`                                                |
+| `hooks/use-grid-changes.svelte` | `GridChangeSet` and `GridReconcileResult` (what to save, and how it went), `GridChanges`                    |
+| `hooks/use-data-grid-context`   | `DataGridContext`, `GridFeatures`                                                                           |
+| `cells/grid-option.svelte`      | `GridOption`, which is `{ label, value }`                                                                   |
 
 For the types of the table, see [Niko Table Types](/svelte/niko-table/overview/types).

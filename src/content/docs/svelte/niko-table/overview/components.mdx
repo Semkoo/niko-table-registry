@@ -188,7 +188,7 @@ See the [faceted filter example](/svelte/examples/faceted-filter-table).
 
 ## TableFacetedFilterContent
 
-The searchable list inside a faceted filter, for a popover or a panel of your own. It draws the options you give it, and tells you what was picked. [`useTableFacetedFilter`](/svelte/niko-table/overview/functions#usetablefacetedfilter) keeps the picks:
+The searchable list inside a faceted filter, for a popover or a panel of your own. It draws the options you give it, and tells you what was picked. [`useTableFacetedFilter`](/svelte/niko-table/overview/hooks#usetablefacetedfilter) keeps the picks:
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableFacetedFilterContent.svelte`} external>Source Code ↗</DocsLink>
@@ -197,8 +197,8 @@ The searchable list inside a faceted filter, for a popover or a panel of your ow
 ```svelte
 <script lang="ts">
   import TableFacetedFilterContent from "#lib/components/niko-table/filters/TableFacetedFilterContent.svelte"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-  import { useTableFacetedFilter } from "#lib/components/niko-table/lib/use-table-faceted-filter.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+  import { useTableFacetedFilter } from "#lib/components/niko-table/hooks/use-table-faceted-filter.svelte.js"
   import type { Option } from "#lib/components/niko-table/types.js"
 
   let { options }: { options: Option[] } = $props()
@@ -574,7 +574,7 @@ Gives a piece of your own its column. It throws outside a header.
 
 ```svelte
 <script lang="ts">
-  import { useColumnHeader } from "#lib/components/niko-table/lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
 
   const header = useColumnHeader()
 </script>
@@ -584,7 +584,7 @@ Gives a piece of your own its column. It throws outside a header.
 </button>
 ```
 
-More about it in [Functions](/svelte/niko-table/overview/functions#usecolumnheader).
+More about it in [Hooks](/svelte/niko-table/overview/hooks#usecolumnheader).
 
 ### Sub-Components
 
@@ -727,7 +727,7 @@ The panel. It is not in the page while it is closed. Give it an `aria-label`, so
 - **`DataTableAsideHeader`**, **`DataTableAsideTitle`** and **`DataTableAsideDescription`** go at its top.
 - **`DataTableAsideClose`** closes it. Your own text goes inside. Turn the icon off with `showIcon={false}`.
 
-For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/niko-table/overview/functions#usedatatableaside).
+For a piece of your own that opens or closes the panel, see [`useDataTableAside`](/svelte/niko-table/overview/hooks#usedatatableaside).
 
 ## DataTableSelectionBar
 
@@ -821,7 +821,7 @@ Lets people drag the edge of a header to change its column's width.
 - **A double-click** or <kbd>Enter</kbd> fits the column to its text.
 - **A column opts out** with `enableResizing: false`. `minSize` and `maxSize` are its limits.
 - **One column takes the width the others leave.** Choose it with [`meta.flex`](/svelte/niko-table/overview/config#column-settings).
-- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/niko-table/overview/functions#usecolumnsizingpersistence).
+- **The widths** are in `bind:columnSizing`. To save them, use [`useColumnSizingPersistence`](/svelte/niko-table/overview/hooks#usecolumnsizingpersistence).
 
 ### DataTableColumnAutoFit
 
@@ -904,7 +904,7 @@ One action:
 ```svelte title="RemovePlayerItem.svelte"
 <script lang="ts">
   import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
-  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
 
   let { onSelect }: { onSelect: (player: Player) => void } = $props()
 
@@ -977,7 +977,7 @@ Tells the pieces inside it which row and which kind of menu they are for. Wrap t
 
 ### useDataTableRow
 
-Gives an action its row, as `current`: `player.current.name`. It throws outside a row menu. More about it in [Functions](/svelte/niko-table/overview/functions#usedatatablerow).
+Gives an action its row, as `current`: `player.current.name`. It throws outside a row menu. More about it in [Hooks](/svelte/niko-table/overview/hooks#usedatatablerow).
 
 ### RowMenuItem, RowMenuSeparator, RowMenuGroup, RowMenuLabel
 
@@ -1093,12 +1093,12 @@ Reads the group in a component of yours inside `DataTableGroupedRows`. The snipp
 | `displayIndex` | Its place among the rows shown.                | `number`              |
 | `toggle`       | Opens or closes it.                            | `() => void`          |
 
-More about it in [Functions](/svelte/niko-table/overview/functions#usedatatablegrouprow).
+More about it in [Hooks](/svelte/niko-table/overview/hooks#usedatatablegrouprow).
 
 ## Internal
 
-- **`useRowMenuSurface()`**, from `lib/row-menu.svelte.js`, says which menu a piece is in: its `current` is `"dropdown"` or `"context"`. For a menu piece of your own.
-- **`setGroupRow()`**, from `lib/grouped-rows.svelte.js`, is how a body shares a group with `useDataTableGroupRow()`.
+- **`useRowMenuSurface()`**, from `hooks/row-menu.svelte.js`, says which menu a piece is in: its `current` is `"dropdown"` or `"context"`. For a menu piece of your own.
+- **`setGroupRow()`**, from `hooks/grouped-rows.svelte.js`, is how a body shares a group with `useDataTableGroupRow()`.
 
 ## Column Header Internal Helpers
 
@@ -1135,4 +1135,4 @@ A list whose rows people drag into another order. The sort menu and the filter m
 
 ## In your own components
 
-Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Functions](/svelte/niko-table/overview/functions#usedatatable).
+Reach the table with `useDataTable()`, anywhere inside `DataTableRoot`. See [Hooks](/svelte/niko-table/overview/hooks#usedatatable).

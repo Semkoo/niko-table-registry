@@ -51,7 +51,7 @@ The grid finds rows by their id. Editing, copying and filling stay right while t
 
 ```svelte title="RowNumber.svelte"
 <script lang="ts">
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 
   let { rowId }: { rowId: string } = $props()
   const { selectRow, displayIndexOf } = useDataGridContext()

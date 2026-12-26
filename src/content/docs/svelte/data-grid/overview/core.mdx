@@ -73,30 +73,30 @@ The cell fills its box. Give the body, `DataTableBody` or `DataTableVirtualizedB
 ## useDataGridContext
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/hooks/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 The grid, for a piece of your own inside `DataGrid`, such as a row number that selects its row. It throws outside one.
 
 ```ts
-import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 
 const { grid, selectRow, fillSelectionWith } = useDataGridContext()
 ```
 
-See [all it gives you](/svelte/data-grid/overview/functions#usedatagridcontext).
+See [all it gives you](/svelte/data-grid/overview/hooks#usedatagridcontext).
 
 ## provideGridFeature / features
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/hooks/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
 </div>
 
 `DataGridClipboard`, `DataGridFillHandle`, `DataGridMove` and `DataGridRowReorder` add what they do to the grid with `provideGridFeature(name, feature)`. The cells and menus read it from `features`:
 
 ```svelte title="CopyButton.svelte"
 <script lang="ts">
-  import { useDataGridContext } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridContext } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
   import { Button } from "#lib/components/ui/button/index.js"
 
   const context = useDataGridContext()
@@ -140,4 +140,4 @@ Columns people can change. Put it in `DataGrid`, around the toolbar and the tabl
 
 `GridColumnMenuOptions` goes in `DataTableColumnActions`: rename, column type, insert, move and delete. `withSeparator={false}` takes the line above it away.
 
-[`useDataGridColumns()`](/svelte/data-grid/overview/functions#usegridcolumns) gives a component inside it the columns. It throws outside `DataGridColumns`.
+[`useDataGridColumns()`](/svelte/data-grid/overview/hooks#usegridcolumns) gives a component inside it the columns. It throws outside `DataGridColumns`.

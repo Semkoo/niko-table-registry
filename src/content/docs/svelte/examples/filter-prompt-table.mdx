@@ -239,11 +239,11 @@ To see or change what the prompt does before the table gets it, bind the prompt'
   import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
   import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
   import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
-  import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+  import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import {
     filtersFromTable,
     setTableFilters,
-  } from "#lib/components/niko-table/lib/use-filter-rules.svelte.js"
+  } from "#lib/components/niko-table/hooks/use-filter-rules.svelte.js"
 
   type Product = { name: string; price: number }
 

@@ -26,7 +26,8 @@ Use this page to find the grid piece you need. Each piece is one file: the piece
 - **`grid/components/`**: copy and paste, fill, move, toolbar, status bar, menus
 - **`grid/cells/`**: the kinds of cell (`GridTextCell` and the others)
 - **`grid/core/`**: [Core](/svelte/data-grid/overview/core) (`DataGrid`, `DataGridCell`, `DataGridColumns`)
-- **`grid/lib/`**: [Functions](/svelte/data-grid/overview/functions) and [Library](/svelte/data-grid/overview/lib)
+- **`grid/hooks/`**: [Hooks](/svelte/data-grid/overview/hooks)
+- **`grid/lib/`**: [Library](/svelte/data-grid/overview/lib)
 - **`grid/types/`**: [Types](/svelte/data-grid/overview/types)
 - **`grid/config/`**: [Config](/svelte/data-grid/overview/config)
 
@@ -88,7 +89,7 @@ Drag rows to another place. Put a grip in a cell of your own:
 
 ```svelte title="RowGrip.svelte"
 <script lang="ts">
-  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/lib/use-data-grid-context.js"
+  import { useDataGridRowReorder } from "#lib/components/niko-table/grid/hooks/use-data-grid-context.js"
 
   let { rowId }: { rowId: string } = $props()
   const reorder = useDataGridRowReorder()

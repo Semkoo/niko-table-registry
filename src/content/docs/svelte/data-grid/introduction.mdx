@@ -169,7 +169,7 @@ One column, with every import:
   import DataGridFillHandle from "#lib/components/niko-table/grid/components/DataGridFillHandle.svelte"
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import { useDataGrid } from "#lib/components/niko-table/grid/hooks/use-data-grid.svelte.js"
   import type {
     CellState,
     GridRow,
@@ -240,7 +240,7 @@ Do **not** put `DataGridUndo`, `DataGridAddRows` or `DataGridClipboard` outside 
 
 There is more you can add: [checks](/svelte/examples/validation-grid) that turn a wrong cell red, [columns](/svelte/examples/dynamic-columns-grid) people can change, and [cells of your own](/svelte/examples/cell-types-grid#write-your-own-cell).
 
-By layer: [Components](/svelte/data-grid/overview/components), [Core](/svelte/data-grid/overview/core), [Functions](/svelte/data-grid/overview/functions). On one page: [API Reference](/svelte/data-grid/api).
+By layer: [Components](/svelte/data-grid/overview/components), [Core](/svelte/data-grid/overview/core), [Hooks](/svelte/data-grid/overview/hooks). On one page: [API Reference](/svelte/data-grid/api).
 
 ## Keyboard
 
@@ -272,7 +272,7 @@ To save your data:
 - **With a button:** read `grid.rows`, or what changed from `useGridChanges().getChangeSet()`.
 - **On each edit:** wait a moment before you send, not before you show.
 
-To keep the rows yourself, pass `rows: () => rows` and set them in `onRowsChange`. Set them at once, and save after: see [your own rows](/svelte/data-grid/overview/functions#your-own-rows).
+To keep the rows yourself, pass `rows: () => rows` and set them in `onRowsChange`. Set them at once, and save after: see [your own rows](/svelte/data-grid/overview/hooks#your-own-rows).
 
 See [Persistence](/svelte/examples/persistence-grid).
 
@@ -288,7 +288,7 @@ See [Persistence](/svelte/examples/persistence-grid).
 
 ## Next
 
-- [Components](/svelte/data-grid/overview/components), [Core](/svelte/data-grid/overview/core), [Functions](/svelte/data-grid/overview/functions): the API by layer
+- [Components](/svelte/data-grid/overview/components), [Core](/svelte/data-grid/overview/core), [Hooks](/svelte/data-grid/overview/hooks): the API by layer
 - [Basic Grid](/svelte/examples/basic-grid) and [Composed Grid](/svelte/examples/composed-grid): the smallest one, and every piece at once
 - [Cell Types Grid](/svelte/examples/cell-types-grid) and [Validation Grid](/svelte/examples/validation-grid)
 - [Dynamic Columns Grid](/svelte/examples/dynamic-columns-grid) and [Persistence Grid](/svelte/examples/persistence-grid)

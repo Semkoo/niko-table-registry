@@ -141,7 +141,7 @@ A piece turns on what it needs by itself. So a table with `DataTablePagination` 
 
 ### How features turn on
 
-- **A piece says what it needs** with `useTableFeature({ enablePagination: true })`. A piece of your own [can do the same](/svelte/niko-table/overview/functions#usetablefeature).
+- **A piece says what it needs** with `useTableFeature({ enablePagination: true })`. A piece of your own [can do the same](/svelte/niko-table/overview/hooks#usetablefeature).
 - **A column can too.** `enableColumnFilter: true` on a column turns filtering on.
 - **Your `config` wins.** Set `enableSorting: false`, and no piece turns it on.
 - **A piece in a cell, or after one that uses `await`,** is not seen on the server. Say what it needs in `config`. See [On the server](/svelte#on-the-server).

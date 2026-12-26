@@ -11,7 +11,7 @@ import { GITHUB_REPO_URL } from "@/data/env"
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-The plain functions and constants in `lib/`. Most tables never import one. They are here for pieces of your own. The ones that go in a component's script are in [Functions](/svelte/niko-table/overview/functions).
+The plain functions and constants in `lib/`. Most tables never import one. They are here for pieces of your own. The ones that go in a component's script are in [Hooks](/svelte/niko-table/overview/hooks).
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/lib`} external>Source Code ↗</DocsLink>
@@ -335,7 +335,7 @@ const {
 ```
 
 - **"And" goes before "or",** as in SQL: `A and B or C` is `(A and B) or C`. Let your server read them the same way.
-- **To set rules in one go,** use `setTableFilters(table, rules)` from `lib/use-filter-rules.svelte.ts`. It calls this for you.
+- **To set rules in one go,** use `setTableFilters(table, rules)` from `hooks/use-filter-rules.svelte.ts`. It calls this for you.
 
 ### getSearchText and withSearchText
 
@@ -358,7 +358,7 @@ const next = withSearchText({ filters, joinOperator: "mixed" }, text)
 
 ### getCommonPinningStyles
 
-The styles that keep a pinned column in place, and no styles for any other column. `toStyle`, in the same file, turns them into text for `style`. For a cell inside `DataTableRoot`, `layout` from [`useDataTable()`](/svelte/niko-table/overview/functions#usedatatable) already has them.
+The styles that keep a pinned column in place, and no styles for any other column. `toStyle`, in the same file, turns them into text for `style`. For a cell inside `DataTableRoot`, `layout` from [`useDataTable()`](/svelte/niko-table/overview/hooks#usedatatable) already has them.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/styles.ts`} external>Source Code ↗</DocsLink>
@@ -389,7 +389,7 @@ Makes a scroll listener that calls `onScroll`, `onScrolledTop` and `onScrolledBo
 ```ts
 import { on } from "svelte/events"
 import { createScrollHandler } from "#lib/components/niko-table/lib/create-scroll-handler.js"
-import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 const context = useDataTable()
 const handler = createScrollHandler({
@@ -405,7 +405,7 @@ $effect(() => {
 
 - **Listen on the box itself,** not on something around it.
 - **For a long table,** use `onNearEnd` on [`DataTableVirtualizedBody`](/svelte/niko-table/overview/core#datatablevirtualizedbody). It follows the rows in view, so it also comes after a jump.
-- **`useBodyScroll`**, in `lib/use-body-scroll.svelte.ts`, does all of this for a table body.
+- **`useBodyScroll`**, in `hooks/use-body-scroll.svelte.ts`, does all of this for a table body.
 
 ## Row Click Guard
 
@@ -454,7 +454,7 @@ Texts for errors about filters, for pieces of your own: `DEPRECATED_GLOBAL_JOIN_
 
 ### buildFacetedOptions
 
-The values of a column with their counts. For a filter of your own, [`facetedOptions`](/svelte/niko-table/overview/functions#usegeneratedoptions) is shorter: it reads the column's `meta` and the table's filters for you. Use this one to say everything yourself:
+The values of a column with their counts. For a filter of your own, [`facetedOptions`](/svelte/niko-table/overview/hooks#usegeneratedoptions) is shorter: it reads the column's `meta` and the table's filters for you. Use this one to say everything yourself:
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/build-faceted-options.ts`} external>Source Code ↗</DocsLink>
@@ -509,7 +509,7 @@ const rows = getFilteredRowsExcludingColumn(
 
 ## Column Sizing Layout
 
-How a table with columns that can be resized fills its box. `DataTableRoot` does this for you, and `layout` from [`useDataTable()`](/svelte/niko-table/overview/functions#usedatatable) has the result. In `lib/flex-columns.ts`:
+How a table with columns that can be resized fills its box. `DataTableRoot` does this for you, and `layout` from [`useDataTable()`](/svelte/niko-table/overview/hooks#usedatatable) has the result. In `lib/flex-columns.ts`:
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/flex-columns.ts`} external>Source Code ↗</DocsLink>
@@ -525,11 +525,11 @@ How wide to draw one column: the width someone gave it, else its `size`, but nev
 
 ### useHeaderMinWidths
 
-Measures the titles, so no column starts narrower than its own. It gives a `Map` from column id to pixels. In `lib/use-header-min-widths.svelte.ts`:
+Measures the titles, so no column starts narrower than its own. It gives a `Map` from column id to pixels. In `hooks/use-header-min-widths.svelte.ts`:
 
 ```ts
-import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
-import { useHeaderMinWidths } from "#lib/components/niko-table/lib/use-header-min-widths.svelte.js"
+import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+import { useHeaderMinWidths } from "#lib/components/niko-table/hooks/use-header-min-widths.svelte.js"
 
 const context = useDataTable()
 const minWidths = useHeaderMinWidths(
@@ -546,7 +546,7 @@ Shares the space left over between all columns that can be resized. [`DataTableC
 
 ### useColumnSizingPersistence
 
-Column widths that this browser remembers. See [Functions](/svelte/niko-table/overview/functions#usecolumnsizingpersistence).
+Column widths that this browser remembers. See [Hooks](/svelte/niko-table/overview/hooks#usecolumnsizingpersistence).
 
 ## exportTableToCSV
 

@@ -248,7 +248,7 @@ Made a table with TanStack's `createTable`? Give it to the root as `table`, and 
 What the root shares with every piece inside it: the table, its columns, whether it is loading, and more. Read it with `useDataTable()`:
 
 ```ts
-import { useDataTable } from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 const context = useDataTable<User>()
 ```
@@ -260,21 +260,21 @@ import { getContext } from "svelte"
 import {
   dataTableKey,
   type DataTableContext,
-} from "#lib/components/niko-table/lib/use-data-table.svelte.js"
+} from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
 // undefined outside a DataTableRoot
 const context = getContext<DataTableContext<User> | undefined>(dataTableKey)
 ```
 
-See [`useDataTable`](/svelte/niko-table/overview/functions#usedatatable) for all of it.
+See [`useDataTable`](/svelte/niko-table/overview/hooks#usedatatable) for all of it.
 
 ## Read values that change
 
-There is no special function for this in Svelte. Read the table, a column or a row in the markup, a `$derived` or an `$effect`, and Svelte draws again when it changes:
+There is no hook for this in Svelte. Read the table, a column or a row in the markup, a `$derived` or an `$effect`, and Svelte draws again when it changes:
 
 ```svelte
 <script lang="ts">
-  import { useColumnHeader } from "#lib/components/niko-table/lib/use-column-header.svelte.js"
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
 
   const header = useColumnHeader()
   const isFiltered = $derived(header.column.getIsFiltered())

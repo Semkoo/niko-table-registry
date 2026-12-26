@@ -86,7 +86,7 @@ A cell is a small component. `useGridCell()` tells it everything about the cell 
 ```svelte title="StarsCell.svelte"
 <script lang="ts">
   import GridCellDisplay from "#lib/components/niko-table/grid/cells/GridCellDisplay.svelte"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
   import StarsEditor from "./StarsEditor.svelte"
 
   const grid = useGridCell()
@@ -102,7 +102,7 @@ A cell is a small component. `useGridCell()` tells it everything about the cell 
 ```svelte title="StarsEditor.svelte"
 <script lang="ts">
   import { Button } from "#lib/components/ui/button/index.js"
-  import { useGridCell } from "#lib/components/niko-table/grid/lib/use-grid-cell.js"
+  import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
 
   const grid = useGridCell()
 
