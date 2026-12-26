@@ -10,28 +10,187 @@ Filter by picking from a column's values, with a count beside each. Numbers get 
 
 <VuePreview demo="faceted" />
 
+## Introduction
+
+Each filter shows its options with counts. People see what they can filter by, and how many rows match each option.
+
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter @niko-table/data-table-clear-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter @niko-table/data-table-clear-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+
+The live example also uses these from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## In the toolbar
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-```vue-html
-<DataTableToolbarSection>
-  <DataTableFacetedFilter accessor-key="category" multiple />
-  <DataTableFacetedFilter accessor-key="brand" />
-  <DataTableClearFilter />
-</DataTableToolbarSection>
+## Prerequisites
+
+You build a product table with faceted filters. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
 ```
 
-- **`multiple`** lets people pick several values. The list stays open.
-- **Without `multiple`**, it closes after one pick.
+## Basic Table with Faceted Filters
 
-## In a column's header
+Start with a table that has faceted filters.
 
-```vue
+### Column Definitions
+
+`meta` says what each column holds, and what its filter offers:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  releaseDate: Date
+}
+
+export const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      options: categoryOptions,
+      mergeStrategy: "augment", // your labels, with counts from the rows
+    },
+  },
+  // No options: they come from the rows, with counts.
+  { accessorKey: "brand", meta: { label: "Brand" } },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", unit: "$", variant: "range" },
+  },
+  {
+    accessorKey: "releaseDate",
+    meta: { label: "Release Date", variant: "dateRange" },
+  },
+]
+```
+
+### `<DataTable />` component
+
+Add the filters. The toolbar and the header show the same filter, so use one or both:
+
+```vue title="FacetedFilterTable.vue"
+<script setup lang="ts">
+import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
+import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
+import DataTableColumnFacetedFilterMenu from "@/components/niko-table/components/DataTableColumnFacetedFilterMenu.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSliderFilterMenu from "@/components/niko-table/components/DataTableColumnSliderFilterMenu.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableDateFilter from "@/components/niko-table/components/DataTableDateFilter.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableFacetedFilter from "@/components/niko-table/components/DataTableFacetedFilter.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSliderFilter from "@/components/niko-table/components/DataTableSliderFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { categoryOptions, columns, type Product } from "./columns"
+
+defineProps<{ data: Product[] }>()
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header="{ column }">
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+        <DataTableColumnFacetedFilterMenu
+          v-if="column.id === 'category'"
+          multiple
+        />
+        <DataTableColumnFacetedFilterMenu v-else-if="column.id === 'brand'" />
+        <DataTableColumnSliderFilterMenu v-else-if="column.id === 'price'" />
+        <DataTableColumnDateFilterMenu
+          v-else-if="column.id === 'releaseDate'"
+        />
+      </DataTableColumnHeader>
+    </template>
+    <template #category-cell="{ row }">
+      {{
+        categoryOptions.find(({ value }) => value === row.original.category)
+          ?.label
+      }}
+    </template>
+    <template #releaseDate-cell="{ row }">
+      {{ row.original.releaseDate.toLocaleDateString("en-US") }}
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <!-- Several categories. All of them stay in the list. -->
+        <DataTableFacetedFilter accessor-key="category" multiple />
+        <!-- One brand. Only the brands that the other filters leave. -->
+        <DataTableFacetedFilter accessor-key="brand" />
+        <DataTableSliderFilter accessor-key="price" />
+        <DataTableDateFilter accessor-key="releaseDate" multiple />
+        <DataTableClearFilter />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+One `#header` slot draws every header, and `column.id` says which one. A column can also have a slot of its own:
+
+```vue-html
 <template #category-header>
   <DataTableColumnHeader>
     <DataTableColumnTitle />
@@ -40,11 +199,29 @@ Filter by picking from a column's values, with a count beside each. Numbers get 
 </template>
 ```
 
-The toolbar and the header show the same filter. Use one or both.
+## Faceted Filter Component
 
-## Your own options
+### DataTableFacetedFilter
 
-Without `options`, the values come from the rows. To word them yourself, add icons or set the order, put them on the column:
+This piece shows a column's values with counts.
+
+**Props, events and slots:**
+
+| Name                     | Gives or takes          | Default                             | Description                                                             |
+| ------------------------ | ----------------------- | ----------------------------------- | ----------------------------------------------------------------------- |
+| `accessor-key`           | `string`                | Required                            | The column to filter: its `accessorKey` or `id`                         |
+| `title`                  | `string`                | The column's title                  | The text on the button                                                  |
+| `options`                | `Option[]`              | `meta.options`, else from the rows  | Your own options                                                        |
+| `multiple`               | `boolean`               | `false`                             | Pick several values. The list stays open                                |
+| `show-counts`            | `boolean`               | `true`                              | Counts beside the options                                               |
+| `dynamic-counts`         | `boolean`               | `true`                              | Counts follow the other filters                                         |
+| `limit-to-filtered-rows` | `boolean`               | On for one pick, off for `multiple` | Only offer values that are left after the other filters                 |
+| `@value-change`          | `string[] \| undefined` | -                                   | Gives the picked values, or `undefined` when nothing is picked any more |
+| `#trigger`               | A slot                  | The built-in button                 | A button of your own                                                    |
+
+In a column's header, use `DataTableColumnFacetedFilterMenu`. It finds its column by itself, so it takes no `accessor-key`. To put the filter and the sort in one menu, see the `brand` column in the example's code.
+
+**Your own options.** Without `options`, the values come from the rows. To word them yourself, add icons or set the order, put them on the column:
 
 ```ts
 meta: {
@@ -56,9 +233,179 @@ meta: {
 }
 ```
 
+Without `mergeStrategy: "augment"`, your options show without counts.
+
+### limitToFilteredRows
+
+`limit-to-filtered-rows` decides whether the filter offers values from all rows, or only from the rows that the other filters leave.
+
+**When it is on (the default for one pick):**
+
+- Options come from rows that match the other filters.
+- Good for filters like "Brand" or "Rating", where you only want options that lead to something.
+- Example: filter by "Category: Electronics", and the brand filter only shows brands in Electronics.
+
+**When it is off (the default with `multiple`):**
+
+- Options come from all rows, whatever the other filters say.
+- Good for filters like "Category", where you want to see every category.
+
+With `manualFiltering` it is off too: the table does not know your server's rows.
+
+```vue-html
+<!-- Always show all categories: the default with `multiple`. -->
+<DataTableFacetedFilter accessor-key="category" multiple />
+
+<!-- Several brands, but only from the rows that are left. -->
+<DataTableFacetedFilter accessor-key="brand" multiple limit-to-filtered-rows />
+```
+
+### DataTableClearFilter
+
+A button that clears the search, the filters and the sort. It shows only when there is something to clear.
+
+```vue-html
+<DataTableClearFilter />
+```
+
+To leave the sort alone, set `:enable-reset-sorting="false"`. Text of your own goes in its slot. Without any, it says "Reset".
+
+## Filter Functions
+
+Most tables do not need a `filterFn`. The table's own, `extended`, handles what every Niko Table filter sends. Add one only for special logic.
+
+A `filterFn` of yours works as you write it. A faceted filter sends it a rule, with the picks in `value`: one text, or a list with `multiple`.
+
+```ts title="category-column.ts"
+import type {
+  DataTableColumnDef,
+  ExtendedColumnFilter,
+} from "@/components/niko-table/types"
+import type { Product } from "./columns"
+
+export const categoryColumn: DataTableColumnDef<Product> = {
+  accessorKey: "category",
+  // Not needed for this: the table's own does the same.
+  filterFn: (row, id, rule: ExtendedColumnFilter<Product>) => {
+    const picks = [rule.value].flat()
+    return picks.includes(String(row.getValue(id)))
+  },
+}
+```
+
+**Set for you by `meta.variant`:**
+
+- **`"number"`** or **`"range"`** gets `numberRange` (numbers, such as a price)
+- **`"date"`** or **`"dateRange"`** gets `dateRange` (dates)
+
+```ts
+{
+  accessorKey: "price",
+  meta: { label: "Price", variant: "range", unit: "$" },
+  // No filterFn needed: it is set for you.
+}
+```
+
+## Multiple Selection
+
+Let people pick several values with `multiple`. The list then stays open. Without it, the list closes after one pick.
+
+```vue-html
+<DataTableFacetedFilter accessor-key="category" multiple />
+```
+
+## Controlled State
+
+Hold the filters yourself to save them, or to put them in the address. Use a `v-model` for each part you want:
+
+```vue title="ControlledFacetedFilterTable.vue"
+<script setup lang="ts">
+import { ref, watch } from "vue"
+import type {
+  ColumnFiltersState,
+  ColumnVisibilityState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/vue-table"
+import DataTableClearFilter from "@/components/niko-table/components/DataTableClearFilter.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableDateFilter from "@/components/niko-table/components/DataTableDateFilter.vue"
+import DataTableFacetedFilter from "@/components/niko-table/components/DataTableFacetedFilter.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSliderFilter from "@/components/niko-table/components/DataTableSliderFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { GlobalFilter } from "@/components/niko-table/types"
+import { columns, type Product } from "./columns"
+
+defineProps<{ data: Product[] }>()
+
+const globalFilter = ref<GlobalFilter>("")
+const sorting = ref<SortingState>([])
+const columnFilters = ref<ColumnFiltersState>([])
+const columnVisibility = ref<ColumnVisibilityState>({})
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+
+// Go back to the first page when a filter or the search changes.
+watch([globalFilter, columnFilters], () => {
+  pagination.value = { ...pagination.value, pageIndex: 0 }
+})
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:global-filter="globalFilter"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:column-visibility="columnVisibility"
+    v-model:pagination="pagination"
+    :data="data"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #releaseDate-cell="{ row }">
+      {{ row.original.releaseDate.toLocaleDateString("en-US") }}
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableFacetedFilter accessor-key="category" multiple />
+        <DataTableFacetedFilter accessor-key="brand" />
+        <DataTableSliderFilter accessor-key="price" />
+        <DataTableDateFilter accessor-key="releaseDate" multiple />
+        <DataTableClearFilter />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
 ## Numbers and dates
 
-```vue
+```vue-html
 <DataTableSliderFilter accessor-key="price" />
 <DataTableDateFilter
   accessor-key="releaseDate"
@@ -82,10 +429,25 @@ In a header, use `DataTableColumnSliderFilterMenu` and `DataTableColumnDateFilte
 
 ## Filter on your server
 
-Set `:config="{ manualFiltering: true }"` on the root, and pass `options` with a `count` for each. Your counts are shown as they are.
+Set `:config="{ manualFiltering: true }"` on the root, and pass `options` with a `count` for each. Your counts are shown as they are. See the [Server-Side Table](/vue/examples/server-side-table#cross-filter-facets).
 
-## Next steps
+## When to Use
 
-- [Faceted filters](/vue/niko-table/overview/filters#faceted-filters): every prop and column setting.
-- [Slider filter](/vue/niko-table/overview/filters#slider-filter) and [date filter](/vue/niko-table/overview/filters#date-filter)
-- [Advanced Filter Table](/vue/examples/advanced-table): rules with "and" and "or".
+**✅ Use Faceted Filter Table when:**
+
+- You have data in groups (categories, tags, statuses)
+- Users need to see the options and counts
+- You want filters that are always in view
+- Users often pick several options
+
+**❌ Consider other options when:**
+
+- You need rules with "and" and "or": use [Advanced Table](/vue/examples/advanced-table)
+- You want the filters in one menu: use [Advanced Table](/vue/examples/advanced-table)
+- You only need search: use [Search Table](/vue/examples/search-table)
+
+## Next Steps
+
+- [Advanced Table](/vue/examples/advanced-table): add a filter menu and a sort menu
+- [Search Table](/vue/examples/search-table): one box over every column
+- [Faceted filters](/vue/niko-table/overview/filters#faceted-filters), [slider filter](/vue/niko-table/overview/filters#slider-filter) and [date filter](/vue/niko-table/overview/filters#date-filter): every prop and column setting

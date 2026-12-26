@@ -6,72 +6,398 @@ description: "Let people write their own filter rules and sorts for a shadcn-vue
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-People stack filter rules and join them with "and" or "or". A second menu does the same for sorting. The Vue version is **experimental**.
+People stack filter rules and join them with AND or OR. A second menu does the same for sorting. The state stays in the table. Use the [Advanced URL Table](/vue/examples/advanced-url-table) if the address should hold it too. The Vue version is **experimental**.
 
 <VuePreview demo="advanced" />
 
+## Introduction
+
+People can:
+
+- Add several filter rules with `DataTableFilterMenu`.
+- Join the rules with [AND or OR](#how-and-or-and-search-work-together).
+- Search at the same time.
+- Sort by several columns with `DataTableSortMenu`.
+
+## How AND, OR and search work together
+
+| The user asks for                                                       | The table shows                                        |
+| ----------------------------------------------------------------------- | ------------------------------------------------------ |
+| Brand is Apple **AND** price is over 1000                               | Rows that match both.                                  |
+| Brand is Apple **OR** category is Sports                                | Rows that match at least one.                          |
+| Category is Electronics **AND** price is over 1000 **OR** brand is Nike | Expensive electronics, plus everything from Nike.      |
+| Brand is Nike **OR** brand is Adidas                                    | Both brands.                                           |
+| Brand is Nike **AND** brand is Adidas                                   | Nothing. One product cannot be both brands, so use OR. |
+| Any rules, plus "pro" in the search box                                 | Rows that match the rules and contain "pro".           |
+
+AND goes before OR, as in SQL. `A AND B OR C` means `(A AND B) OR C`.
+
+### Why the OR rules are in `globalFilter`
+
+You only need this if you hold the filter state yourself or filter on a server.
+
+- **TanStack's `columnFilters` can only do AND.** It keeps one value per column, and a row must match all of them.
+- **So it cannot hold an OR**, or two rules on one column.
+- **`globalFilter` can.** It looks at the whole row, so Niko Table puts those rules there.
+- **The search text is in `globalFilter` too.** TanStack has only one, so it holds both: `{ filters, joinOperator, search }`.
+
+Use [`getSearchText` and `withSearchText`](/vue/niko-table/overview/lib#getsearchtext-and-withsearchtext) to change one and keep the other. On a server, the [Server-Side Table](/vue/examples/server-side-table#or--mixed-logic-rides-in-search) shows how to read the rules.
+
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter badge button card collapsible" />
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+
+The live example also uses these from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Add the menus
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-```vue-html
-<DataTableToolbarSection>
-  <DataTableSortMenu class="ml-auto" />
-  <DataTableFilterMenu />
-</DataTableToolbarSection>
-```
+## Prerequisites
 
-Press <kbd>F</kbd> for the filters and <kbd>S</kbd> for the sort. Drag a rule or a sort by its handle, or press <kbd>Space</kbd> on the handle and use the arrow keys.
-
-## Tell each column what it holds
-
-`meta.variant` decides which comparisons a rule offers, and how its value is entered:
+You build a product table with filter rules. This is the data:
 
 ```ts
-const columns: DataTableColumns<Product> = [
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  inStock: boolean
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+// The brands need no list: the table takes them from the rows.
+```
+
+## Basic Table with Advanced Filters
+
+Start with a table that has filter rules.
+
+### Column Definitions
+
+Tell the table what each column holds. `meta.variant` decides which comparisons a rule offers, and how its value is entered:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+  inStock: boolean
+  releaseDate: Date
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+export const columns: DataTableColumns<Product> = [
   { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
-  { accessorKey: "brand", meta: { variant: "select" } },
-  { accessorKey: "price", meta: { variant: "number", unit: "$" } },
-  { accessorKey: "inStock", meta: { variant: "boolean" } },
-  { accessorKey: "releaseDate", meta: { variant: "date" } },
+  {
+    accessorKey: "category",
+    meta: {
+      label: "Category",
+      variant: "select",
+      options: categoryOptions,
+      mergeStrategy: "augment", // your labels, with counts from the rows
+    },
+  },
+  // No options: they come from the rows.
+  { accessorKey: "brand", meta: { label: "Brand", variant: "select" } },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+  { accessorKey: "inStock", meta: { label: "In Stock", variant: "boolean" } },
+  {
+    accessorKey: "releaseDate",
+    meta: { label: "Release Date", variant: "date" },
+  },
 ]
 ```
 
-A `select` column lists the values in the rows. For your own wording, set `meta.options`.
+### `<DataTable />` component
 
-## How "and", "or" and search work together
+Add the filter menu and the sort menu:
 
-| The user asks for                                                       | The table shows                                   |
-| ----------------------------------------------------------------------- | ------------------------------------------------- |
-| Brand is Apple **and** price is over 1000                               | Rows that match both.                             |
-| Brand is Apple **or** category is Sports                                | Rows that match at least one.                     |
-| Category is Electronics **and** price is over 1000 **or** brand is Nike | Expensive electronics, plus everything from Nike. |
-| Brand is Nike **and** brand is Adidas                                   | Nothing. Use "or" for this.                       |
-| Any rules, plus "pro" in the search box                                 | Rows that match the rules and contain "pro".      |
+```vue title="AdvancedTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableFilterMenu from "@/components/niko-table/components/DataTableFilterMenu.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSortMenu from "@/components/niko-table/components/DataTableSortMenu.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Product } from "./columns"
 
-"And" goes before "or", as in SQL.
+defineProps<{ data: Product[] }>()
+</script>
 
-## Keep the rules yourself
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #inStock-cell="{ row }">
+      {{ row.original.inStock ? "Yes" : "No" }}
+    </template>
+    <template #releaseDate-cell="{ row }">
+      {{ row.original.releaseDate.toLocaleDateString("en-US") }}
+    </template>
 
-Bind them to save them, or to start with some:
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableSortMenu class="ml-auto" />
+        <DataTableFilterMenu />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## Filter Components
+
+### DataTableFilterMenu
+
+This menu lets people build a filter from several rules. Press <kbd>F</kbd> to open it. Drag a rule by its handle, or press <kbd>Space</kbd> on the handle and use the arrow keys.
+
+**Props:**
+
+| Name                     | Type                                   | Default         | Description                                                    |
+| ------------------------ | -------------------------------------- | --------------- | -------------------------------------------------------------- |
+| `v-model:filters`        | `ExtendedColumnFilter<TData>[]`        | The table's own | The rules, to save or set yourself                             |
+| `auto-options`           | `boolean`                              | `true`          | `false` offers only `meta.options`, never values from the rows |
+| `show-counts`            | `boolean`                              | `true`          | Counts beside values from the rows                             |
+| `dynamic-counts`         | `boolean`                              | `true`          | Counts follow the other filters                                |
+| `limit-to-filtered-rows` | `boolean`                              | `true`          | Only offer values that are left after the other filters        |
+| `include-columns`        | `string[]`                             | Every column    | The only columns to take values from the rows for              |
+| `exclude-columns`        | `string[]`                             | -               | Columns not to take values from the rows for                   |
+| `limit-per-column`       | `number`                               | -               | At most this many values to pick from                          |
+| `merge-strategy`         | `"preserve" \| "augment" \| "replace"` | `"preserve"`    | What to do with a column's `meta.options`                      |
+| `class`                  | Any class value                        | -               | Your own classes for the button                                |
+
+A column's own `meta` wins over these.
+
+**Merge Strategy:**
+
+- **`preserve`**: show your options as they are, without counts (default)
+- **`augment`**: add counts to your options
+- **`replace`**: take the values from the rows, not your options
+
+```vue-html
+<DataTableFilterMenu merge-strategy="augment" :limit-per-column="50" />
+```
+
+### DataTableSortMenu
+
+This menu lets people sort by several columns, and drag to set which one comes first. Press <kbd>S</kbd> to open it.
+
+**Props and events:**
+
+| Name              | Gives or takes  | Description                     |
+| ----------------- | --------------- | ------------------------------- |
+| `class`           | Any class value | Your own classes for the button |
+| `@sorting-change` | `ColumnSort[]`  | A change made in this menu      |
+
+```vue-html
+<DataTableSortMenu class="ml-auto" />
+```
+
+## Column Meta for Filters
+
+Set the filter fields in your column definitions:
+
+```ts
+{
+  accessorKey: "category",
+  meta: {
+    label: "Category",
+    variant: "select",
+    options: [
+      { label: "Electronics", value: "electronics" },
+      { label: "Clothing", value: "clothing" },
+    ],
+  },
+}
+```
+
+**Variants:**
+
+- **`"text"`**: a text field
+- **`"select"`**: a list, from `options` or else from the rows
+- **`"multiSelect"`**: a list with several picks
+- **`"number"`** and **`"range"`**: a number field, or two for "is between". `unit` shows in the slider filter
+- **`"boolean"`**: True or False
+- **`"date"`** and **`"dateRange"`**: a calendar
+
+To keep a column out of the menu, set `enableColumnFilter: false` on it.
+
+**Set for you by `meta.variant`:**
+
+- **`"number"`** or **`"range"`** gets the `numberRange` filter function (numbers, such as a price)
+- **`"date"`** or **`"dateRange"`** gets `dateRange` (dates)
+
+A `filterFn` of your own wins over these.
+
+## Controlled State
+
+Hold the table's state yourself. Rules joined with OR are in `globalFilter` and the others in `columnFilters`, so use a `v-model` for both:
+
+```vue title="ControlledAdvancedTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableFilterMenu from "@/components/niko-table/components/DataTableFilterMenu.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSortMenu from "@/components/niko-table/components/DataTableSortMenu.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { GlobalFilter } from "@/components/niko-table/types"
+import { columns, type Product } from "./columns"
+
+defineProps<{ data: Product[] }>()
+
+const globalFilter = ref<GlobalFilter>("")
+const sorting = ref<SortingState>([])
+const columnFilters = ref<ColumnFiltersState>([])
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:global-filter="globalFilter"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:pagination="pagination"
+    :data="data"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #releaseDate-cell="{ row }">
+      {{ row.original.releaseDate.toLocaleDateString("en-US") }}
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableSortMenu class="ml-auto" />
+        <DataTableFilterMenu />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+**Only the rules?** Bind them on the menu, to save them or to start with some:
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue"
+import DataTableFilterMenu from "@/components/niko-table/components/DataTableFilterMenu.vue"
+import type { ExtendedColumnFilter } from "@/components/niko-table/types"
+import type { Product } from "./columns"
+
 const filters = ref<ExtendedColumnFilter<Product>[]>([])
 </script>
 
 <template>
+  <!-- inside DataTableRoot -->
   <DataTableFilterMenu v-model:filters="filters" />
 </template>
 ```
 
-A rule without a value is in the list too, but does not filter yet.
+A rule without a value is in that list too, but does not filter yet.
 
-## Next steps
+## When to Use
 
-- [Filter rules](/vue/niko-table/overview/filters#filter-rules) and [the sort menu](/vue/niko-table/overview/components#datatablesortmenu): every prop.
-- [Inline Filter Table](/vue/examples/advanced-inline-table): the same rules, always in view.
+**✅ Use Advanced Table when:**
+
+- Users need filters made of rules
+- Several conditions must be combined
+- Users sort by several columns, and set which comes first
+- You hold the filter state outside the table
+
+**❌ Consider other options when:**
+
+- Simple filters are enough: use [Faceted Filter Table](/vue/examples/faceted-filter-table)
+- You want the rules always in view: use [Inline Filter Table](/vue/examples/advanced-inline-table)
+- The address should keep the filters: use [Advanced URL Table](/vue/examples/advanced-url-table)
+
+## Next Steps
+
+- [Inline Filter Table](/vue/examples/advanced-inline-table): the same rules, as chips in the toolbar
+- [Advanced URL Table](/vue/examples/advanced-url-table): keep the filters in the address
+- [Filter rules](/vue/niko-table/overview/filters#filter-rules) and [the sort menu](/vue/niko-table/overview/components#datatablesortmenu): every prop and key

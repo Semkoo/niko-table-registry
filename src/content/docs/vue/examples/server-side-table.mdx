@@ -6,21 +6,36 @@ description: "Let your server sort, filter and page a shadcn-vue data table of a
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-The server sorts, filters and pages, and the table shows one page. It works with any backend. The Vue version is **experimental**.
+Your server sorts, filters and pages, and the table shows one page. Use it for large sets of rows behind an API. The table calls one function with plain JSON, so it works with **any database or backend**: SQL, Prisma, Drizzle, Supabase, REST, GraphQL. The Vue version is **experimental**.
+
+The state lives in the component, so a reload starts again. To keep it in the address, use the [Server-Side URL Table](/vue/examples/server-side-url-table).
+
+## Live demo (mocked)
+
+The demo has 2,000 products behind a **mock server** that runs in your browser, with a delay. Every filter, sort and page works without a database. All of it is in `mock-server.ts`, which stands in for your backend.
 
 <VuePreview demo="server-side-table" />
 
-The demo has 2,000 products behind a server that runs in your browser. Every 20th page fails once, so you can see the error.
-
 ## Installation
+
+Install the Niko Table core and the add-ons for this example. The last four names are from shadcn-vue:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## What the table asks, and the answer
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-The table never talks to a database. On every change it sends one object, as plain JSON:
+## Setup
+
+There is no provider to wrap around your app, and no package to add. Something has to ask your server and keep only the newest answer:
+
+- **In a Vite app,** copy `use-latest.ts` from the example's Code tab, or [from below](#fetching-with-uselatest). It is one short file.
+- **In Nuxt,** use its own [`useFetch`](#in-nuxt).
+
+## The wire contract
+
+This is the core of the example. The table never talks to a database. On every change it sends one object, as plain JSON:
 
 ```ts title="products-api.ts"
 import type { ColumnFiltersState, SortingState } from "@tanstack/vue-table"
@@ -53,14 +68,11 @@ export type ProductPage = {
 }
 ```
 
-To use your own backend, replace one function:
+To use a real backend, swap `fetchProducts` from `mock-server.ts` for your own. In a Vite app:
 
-```ts title="Nuxt"
-export const fetchProducts = (query: ProductQuery, signal: AbortSignal) =>
-  $fetch<ProductPage>("/api/products", { method: "POST", body: query, signal })
-```
+```ts title="api.ts"
+import type { ProductPage, ProductQuery } from "./products-api"
 
-```ts title="Vite"
 export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
   const answer = await fetch("/api/products", {
     method: "POST",
@@ -73,7 +85,16 @@ export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
 }
 ```
 
+Nuxt has `$fetch`, which does the same in one line:
+
+```ts
+export const fetchProducts = (query: ProductQuery, signal: AbortSignal) =>
+  $fetch<ProductPage>("/api/products", { method: "POST", body: query, signal })
+```
+
 JSON has no dates: `releaseDate` arrives as text. Make it a `Date` again if your cells need one.
+
+**A route is open to everyone** until you check who asks. Do that on your server, and never take the user or the organization from the request.
 
 ### What arrives in `columnFilters`
 
@@ -98,19 +119,21 @@ between, [min, max]  price BETWEEN $1 AND $2
 empty / not.empty    brand IS NULL OR brand = ''
 ```
 
-### Rules joined with "or" are in `search`
+### OR / MIXED logic rides in `search`
 
-TanStack Table joins `columnFilters` with "and" only, and holds one filter for each column. So when the filter menu has an "or", or two rules on the same column, its rules go to `globalFilter`, and `query.search` is one of these:
+TanStack Table joins `columnFilters` with AND only, and holds one filter for each column. So when the filter menu has an OR, or two rules on the same column, its rules go to `globalFilter`. `query.search` is then one of these:
 
 - **Only a search:** the text, such as `"sony"`.
 - **Rules:** `{ filters, joinOperator: "or" | "mixed" }`.
-- **Both:** the same object, with the text in `search`. A row must match both.
+- **Both:** the same object, with the text in `search`. A row must match the rules and the text.
 
-`getSearchText(query.search)` from `lib/data-table` gives the text in all three cases.
+`getSearchText(query.search)` from `lib/data-table` gives the text in all three cases. Trim it, so a search of only spaces hides nothing.
 
-"And" goes before "or", as in SQL: `A and B or C` is `(A and B) or C`. Skip a rule with no value, and ignore the join of the first rule. `mock-server.ts` in the example does all of this.
+AND goes before OR, as in SQL: `A AND B OR C` is `(A AND B) OR C`. Skip a rule with no value, and ignore the join of the first rule. See [the code that does this](#the-advanced-filter-menu-controlled).
 
-## Tell the table that the server does it
+## Manual modes
+
+Tell the table that the server does the paging, sorting and filtering:
 
 ```vue-html
 <DataTableRoot
@@ -134,6 +157,7 @@ TanStack Table joins `columnFilters` with "and" only, and holds one filter for e
 ```
 
 - **`pageCount`** and **`total-count`** come from the server. The table sees one page only.
+- **`is-loading`** is for the first load, when there is nothing to show yet: `!page.value && isFetching.value`.
 - **Go back to the first page** when a filter, the sort or the search changes. The old page may not be there any more:
 
 ```ts
@@ -144,11 +168,9 @@ watch(
 )
 ```
 
-## Never show an old answer
+## Fetching with useLatest
 
-Someone types "pro", and the answer for "p" comes last. Without care, the table shows the wrong rows. So each new request stops the one before it, and an answer that still comes is dropped.
-
-**In a Vite app**, `onWatcherCleanup` does it. This is the whole file:
+Someone types "pro", and the answer for "p" comes last. Without care, the table shows the wrong rows. So each new request stops the one before it, and an answer that still comes is dropped. In a Vite app, `onWatcherCleanup` does it. This is the whole file:
 
 ```ts title="use-latest.ts"
 import { onMounted, onWatcherCleanup, ref, shallowRef, watch } from "vue"
@@ -208,14 +230,31 @@ export function useLatest<Input, Output>(
 }
 ```
 
+Make the query from the state, and give it to `useLatest`:
+
 ```ts
-const { data: page, error, isFetching, retry } = useLatest(
-  () => query.value,
-  fetchProducts,
-)
+const query = computed<ProductQuery>(() => ({
+  page: pagination.value.pageIndex,
+  pageSize: pagination.value.pageSize,
+  sorting: sorting.value,
+  search: globalFilter.value,
+  columnFilters: columnFilters.value,
+}))
+const {
+  data: page,
+  error,
+  isFetching,
+  retry,
+} = useLatest(() => query.value, fetchProducts)
 ```
 
-**In Nuxt**, `useFetch` does it for you. It also fetches on the server, so the first page is in the HTML:
+- **`query` is a `computed`,** so a change asks again.
+- **While someone types,** the first letter asks at once. The letters after it are one request, when they pause.
+- **For a cache,** or a refresh in the background, use [TanStack Query for Vue](https://tanstack.com/query/latest/docs/framework/vue/overview) in place of `useLatest`. Pass its `signal` to `fetchProducts`.
+
+### In Nuxt
+
+`useFetch` drops old answers for you. It also fetches on the server, so the first page is in the HTML:
 
 ```ts
 const { data: page, error, status, refresh } = await useFetch<ProductPage>(
@@ -234,45 +273,107 @@ const { data: page, error, status, refresh } = await useFetch<ProductPage>(
 )
 ```
 
-- **`query` is a `computed`,** so a change asks again.
-- **Typing** is one request per pause: `useLatest` waits by itself, and with `useFetch`, `refDebounced` does.
-- **For a cache,** or a refresh in the background, use [TanStack Query for Vue](https://tanstack.com/query/latest/docs/framework/vue/overview) in place of `useLatest`. Pass its `signal` to `fetchProducts`.
+`useFetch` asks again when `body` changes. `refDebounced` waits for a pause, so typing is one request.
 
-## Choices and counts from the server
+## Cross-filter facets
 
-The table has 10 rows, so it cannot know how many products each brand has. The server says so in `facets`, and the example puts it in the columns:
+The table has 10 rows, so it cannot know how many products each brand has. The server says so in `facets`: which values are left for each column under every **other** filter that is on. Picking a brand narrows the category counts, as in a web shop.
+
+**Count a column without its own filter.** Otherwise, after picking Apple, every other brand would say 0.
+
+```sql
+-- for each column, with that column's own filter left out:
+SELECT category, COUNT(*) FROM products WHERE <other filters> GROUP BY category
+```
+
+Put each answer's counts in the columns:
 
 ```ts
 const columns = computed(() => serverColumns(page.value?.facets))
 ```
 
-`serverColumns` sets a column's `meta.options`, each with its `count`, and `autoOptions: false`, so the table never takes choices from its rows. Every filter reads them from there. The price slider takes the ends of its range:
+`serverColumns` is in the example. It sets a column's `meta.options`, each with its `count`, and `autoOptions: false`, so the table never takes choices from its rows. Every filter reads them from there. The price slider takes the ends of its range:
 
-```vue
+```vue-html
 <DataTableColumnSliderFilterMenu :range="page?.facets.range.price" />
 ```
 
-**Count a column without its own filter.** Otherwise, after picking Apple, every other brand would say 0.
+## The advanced filter menu, controlled
 
-## The filter menu
+`DataTableFilterMenu` needs nothing more. It reads and writes the two states you bound on the root: rules with AND go to `columnFilters`, and rules with OR to `globalFilter`. So they are in the query with the rest, and the search text stays.
 
-`DataTableFilterMenu` needs nothing more. It reads and writes `columnFilters` and `globalFilter`, so its rules are in the query with the rest.
+```vue-html
+<DataTableFilterMenu />
+```
 
-## Loading, errors and no rows
+On the server, read the rules in `query.search` like SQL. Skip rules with no value, split the rest at each OR, and keep a row when every rule in one group matches. When the top `joinOperator` is `"or"`, every rule is its own group:
+
+```ts title="or-groups.ts"
+import { getValidFilters } from "@/components/niko-table/lib/data-table"
+import type { ExtendedColumnFilter } from "@/components/niko-table/types"
+import type { Product } from "./products"
+import type { ProductQuery } from "./products-api"
+
+type Rule = ExtendedColumnFilter<Product>
+
+/** A row matches when it matches every rule of one group, or there are none. */
+export function orGroups(search: ProductQuery["search"]): Rule[][] {
+  if (typeof search === "string" || !Array.isArray(search.filters)) return []
+  const groups: Rule[][] = []
+  for (const rule of getValidFilters(search.filters as Rule[])) {
+    const startsGroup =
+      !groups.length ||
+      search.joinOperator === "or" ||
+      rule.joinOperator === "or"
+    if (startsGroup) groups.push([rule])
+    else groups.at(-1)?.push(rule)
+  }
+  return groups
+}
+```
+
+This is what `mock-server.ts` does. For the same in SQL, with the checks a real server needs, see [the Drizzle guide](/vue/examples/drizzle-orm).
+
+## Error handling
+
+`useLatest` gives `error` and `retry`. With `useFetch`, they are `error` and `refresh`. Show both, and keep the rows that were there:
+
+```vue-html
+<Alert v-if="error" variant="destructive">
+  <AlertTitle>Error loading data</AlertTitle>
+  <AlertDescription>{{ error }}</AlertDescription>
+  <AlertAction>
+    <Button variant="outline" size="sm" :disabled="isFetching" @click="retry">
+      Retry
+    </Button>
+  </AlertAction>
+</Alert>
+```
+
+Every 20th page of the demo fails once, so you can see this. What shows at other times:
 
 - **First load:** `is-loading` on the root shows `DataTableSkeleton`.
-- **Next loads:** the old rows stay. `is-searching` on the search box and `is-fetching` on the pages show that something is on its way.
-- **An error:** the rows stay, and a message offers "Retry". Hide the "no products" text after an error: nobody knows if there are none.
-- **No rows:** `DataTableEmptyMessage`, or `DataTableEmptyFilteredMessage` when a filter or search is on.
+- **Next loads:** the old rows stay. `is-searching` on the search box and `is-fetching` on `DataTablePagination` show that something is on its way.
+- **No rows:** `DataTableEmptyMessage`, or `DataTableEmptyFilteredMessage` when a filter or search is on. Hide both after an error: nobody knows if there are none.
 
-## When to use it
+## When to Use
 
-- **Use it** for thousands of rows or more, or when the rows are behind an API.
-- **Under about 1,000 rows,** let the table do it: [advanced filters](/vue/examples/advanced-table) need less code.
-- **To share a view as a link,** see [state in the address bar](/vue/examples/server-side-url-table).
+**✅ Use Server-Side Table when:**
 
-## Next steps
+- You work with thousands of rows or more
+- The rows are behind an API or a database
+- You do not need the state in the address
 
-- [The server's side with Drizzle and Postgres](/vue/examples/drizzle-orm)
-- [The same table, with its state in the address](/vue/examples/server-side-url-table)
+**❌ Consider other options when:**
+
+- You have under about 1,000 rows: let the table do it, as in the [Advanced Table](/vue/examples/advanced-table), which needs less code
+- People share or bookmark a view: use [Server-Side URL Table](/vue/examples/server-side-url-table)
+
+## Next Steps
+
+- [Drizzle ORM](/vue/examples/drizzle-orm): the server's side, with Drizzle and Postgres
+- [Drizzle ORM with the URL](/vue/examples/drizzle-orm-url): the same, with the state in the address
+- [Server-Side URL Table](/vue/examples/server-side-url-table): this table, with its state in the address
+- [Server-Side Grid](/vue/examples/server-side-grid): edit cells against a server
+- [Advanced Table](/vue/examples/advanced-table): more on the filter menu
 - [Every `config` option](/vue/niko-table/overview/config#table-config)

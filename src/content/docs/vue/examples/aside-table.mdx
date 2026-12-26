@@ -10,70 +10,459 @@ Panels beside the table: filters on the left, a customer's details on the right.
 
 <VuePreview demo="aside" />
 
+## Introduction
+
+Side panels hold filters, details or other context without cluttering the table.
+
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-aside @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card checkbox collapsible scroll-area" />
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-aside @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+
+The live example also uses these from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add badge button card checkbox collapsible scroll-area" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Put a panel beside the table
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
+
+## Prerequisites
+
+You build a customer table with side panels. This is the data:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const data: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "555-0100",
+  },
+  // ...
+]
+```
+
+## Basic Table with Sidebars
+
+Start with a table that has a panel on the left and one on the right.
+
+### Column Definitions
+
+Define the columns. The last one has only an `id`: it holds a button.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+  { id: "actions" },
+]
+```
+
+### `<DataTable />` component with Sidebars
+
+What goes in the left panel is a small component of its own. It finds the table with `useDataTable`:
+
+```vue title="CompanyFilter.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import type { Customer } from "./columns"
+
+defineProps<{ companies: string[] }>()
+
+const { table } = useDataTable<Customer>()
+const column = computed(() => table.getColumn("company"))
+const picked = computed(
+  () => (column.value?.getFilterValue() as string[] | undefined) ?? [],
+)
+
+function toggle(company: string, isOn: boolean) {
+  const others = picked.value.filter(name => name !== company)
+  const next = isOn ? [...others, company] : others
+  // `undefined` clears the filter.
+  column.value?.setFilterValue(next.length ? next : undefined)
+}
+</script>
+
+<template>
+  <h4 class="my-4 text-sm font-medium">Company</h4>
+  <ScrollArea class="h-[400px]">
+    <div class="flex flex-col gap-4 pr-4">
+      <label
+        v-for="company in companies"
+        :key="company"
+        class="flex items-center gap-2 text-sm leading-none font-medium"
+      >
+        <Checkbox
+          :model-value="picked.includes(company)"
+          @update:model-value="toggle(company, $event === true)"
+        />
+        {{ company }}
+      </label>
+    </div>
+  </ScrollArea>
+</template>
+```
+
+Now put the panels and the table in one `flex` box:
+
+```vue title="AsideTable.vue"
+<script setup lang="ts">
+import { computed, ref, shallowRef } from "vue"
+import { Eye, Funnel } from "@lucide/vue"
+import DataTableAside from "@/components/niko-table/components/DataTableAside.vue"
+import DataTableAsideClose from "@/components/niko-table/components/DataTableAsideClose.vue"
+import DataTableAsideContent from "@/components/niko-table/components/DataTableAsideContent.vue"
+import DataTableAsideHeader from "@/components/niko-table/components/DataTableAsideHeader.vue"
+import DataTableAsideTitle from "@/components/niko-table/components/DataTableAsideTitle.vue"
+import DataTableAsideTrigger from "@/components/niko-table/components/DataTableAsideTrigger.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { columns, type Customer } from "./columns"
+import CompanyFilter from "./CompanyFilter.vue"
+
+const props = defineProps<{ data: Customer[] }>()
+
+const customer = shallowRef<Customer>()
+const isFiltersOpen = ref(false)
+const companies = computed(() =>
+  [...new Set(props.data.map(({ company }) => company))].sort(),
+)
+
+function show(next: Customer) {
+  customer.value = next
+  isFiltersOpen.value = false // one panel at a time
+}
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #actions-header><div class="text-right">Actions</div></template>
+    <template #actions-cell="{ row }">
+      <div class="flex justify-end">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          :aria-label="`View ${row.original.name}`"
+          @click="show(row.original)"
+        >
+          <Eye class="mr-2 size-4" />
+          View
+        </Button>
+      </div>
+    </template>
+
+    <DataTableToolbarSection class="justify-between">
+      <div class="flex items-center gap-2">
+        <!-- The button for the left panel -->
+        <DataTableAside v-model:open="isFiltersOpen">
+          <DataTableAsideTrigger as-child>
+            <Button type="button" variant="outline" size="sm">
+              <Funnel class="mr-2 size-4" />
+              Filters
+            </Button>
+          </DataTableAsideTrigger>
+        </DataTableAside>
+        <DataTableSearchFilter placeholder="Search customers..." />
+      </div>
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+
+    <!-- Beside each other, or on a phone below each other -->
+    <div class="flex flex-col gap-4 sm:min-h-[600px] sm:flex-row">
+      <!-- Left panel: filters -->
+      <DataTableAside v-model:open="isFiltersOpen" side="left">
+        <DataTableAsideContent width="w-full sm:w-64" aria-label="Filters">
+          <DataTableAsideHeader>
+            <div class="flex items-center justify-between">
+              <DataTableAsideTitle>Filters</DataTableAsideTitle>
+              <DataTableAsideClose />
+            </div>
+          </DataTableAsideHeader>
+          <CompanyFilter :companies="companies" />
+        </DataTableAsideContent>
+      </DataTableAside>
+
+      <!-- The table -->
+      <DataTable class="flex-1">
+        <DataTableHeader />
+        <DataTableBody @row-click="show">
+          <DataTableEmptyBody>No customers found</DataTableEmptyBody>
+        </DataTableBody>
+      </DataTable>
+
+      <!-- Right panel: the customer's details -->
+      <DataTableAside :open="!!customer" @update:open="customer = undefined">
+        <DataTableAsideContent
+          v-if="customer"
+          width="w-full sm:w-64"
+          aria-label="Customer"
+        >
+          <DataTableAsideHeader>
+            <div class="flex items-center justify-between">
+              <DataTableAsideTitle>{{ customer.name }}</DataTableAsideTitle>
+              <DataTableAsideClose />
+            </div>
+            <Badge class="mt-2 w-fit">Customer ID: {{ customer.id }}</Badge>
+          </DataTableAsideHeader>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div>
+              <dt class="font-medium text-muted-foreground">Email</dt>
+              <dd>{{ customer.email }}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Company</dt>
+              <dd>{{ customer.company }}</dd>
+            </div>
+            <div>
+              <dt class="font-medium text-muted-foreground">Phone</dt>
+              <dd>{{ customer.phone }}</dd>
+            </div>
+          </dl>
+        </DataTableAsideContent>
+      </DataTableAside>
+    </div>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## Sidebar Components
+
+### DataTableAside
+
+It goes around the other pieces, and draws nothing itself.
+
+**Props:**
+
+- `v-model:open`: `boolean`. Whether the panel is open. Left out, the panel keeps this itself.
+- `side`: `"left" | "right"`, by default `"right"`. The side it slides in from. Where it sits is up to you: put it before or after `DataTable`.
+
+To only hear that a piece opened or closed the panel, use `@update:open`. The panel itself goes inside it:
 
 ```vue-html
 <DataTableAside v-model:open="open" side="left">
   <DataTableAsideContent width="w-80" aria-label="Filters">
-    <DataTableAsideHeader>
-      <DataTableAsideTitle>Filters</DataTableAsideTitle>
-      <DataTableAsideClose />
-    </DataTableAsideHeader>
     <!-- Anything you like -->
   </DataTableAsideContent>
 </DataTableAside>
 ```
 
-`side` is the side it slides in from. Where it sits is up to you: put it before or after `DataTable`, in a `flex` box.
+### DataTableAsideTrigger
 
-## A button somewhere else
+The button that opens and closes the panel. For a button of your own, add `as-child` and put it inside.
 
 The button and its panel often sit apart. Give each its own `DataTableAside`, with the same `v-model:open`:
 
 ```vue-html
-<DataTableToolbarSection>
-  <DataTableAside v-model:open="open">
-    <DataTableAsideTrigger as-child>
-      <Button variant="outline" size="sm">Filters</Button>
-    </DataTableAsideTrigger>
-  </DataTableAside>
-</DataTableToolbarSection>
+<DataTableAside v-model:open="isFiltersOpen">
+  <DataTableAsideTrigger as-child>
+    <Button type="button" variant="outline" size="sm">Filters</Button>
+  </DataTableAsideTrigger>
+</DataTableAside>
 ```
 
-## Show the row someone clicks
+### DataTableAsideContent
 
-```vue
+The panel. It is not in the page while it is closed.
+
+**Props:**
+
+- `width`: Tailwind width classes, such as `"w-80"`. By default `"w-1/2"`.
+- `sticky`: `boolean`, by default `false`. The panel stays in view while the page scrolls.
+- `aria-label`: names the panel for screen readers. Always give it one.
+
+### DataTableAsideHeader, DataTableAsideTitle, DataTableAsideClose
+
+The pieces at the top of the panel. `DataTableAsideDescription` is a line under the title.
+
+```vue-html
+<DataTableAsideHeader>
+  <div class="flex items-center justify-between">
+    <DataTableAsideTitle>Filters</DataTableAsideTitle>
+    <DataTableAsideClose />
+  </div>
+</DataTableAsideHeader>
+```
+
+## Row Click Handler
+
+Use `@row-click` on `DataTableBody` to open the right panel:
+
+```vue-html
+<DataTableBody
+  @row-click="
+    (row: Customer) => {
+      customer = row
+      isFiltersOpen = false // Close the left panel
+    }
+  "
+/>
+```
+
+- **Write the type of the row.** The body does not know it.
+- **A keyboard cannot click a row.** Add a button to each row too, as the **View** button above.
+- **A click on a button, link or field** in the row does not count as a click on the row.
+
+## Controlled State
+
+The two panels above already live in your own refs, `customer` and `isFiltersOpen`. Bind the table's state beside them:
+
+```vue title="ControlledAsideTable.vue"
 <script setup lang="ts">
+import { computed, ref, shallowRef } from "vue"
+import type { ColumnFiltersState, SortingState } from "@tanstack/vue-table"
+import DataTableAside from "@/components/niko-table/components/DataTableAside.vue"
+import DataTableAsideClose from "@/components/niko-table/components/DataTableAsideClose.vue"
+import DataTableAsideContent from "@/components/niko-table/components/DataTableAsideContent.vue"
+import DataTableAsideTitle from "@/components/niko-table/components/DataTableAsideTitle.vue"
+import DataTableAsideTrigger from "@/components/niko-table/components/DataTableAsideTrigger.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Customer } from "./columns"
+import CompanyFilter from "./CompanyFilter.vue"
+
+const props = defineProps<{ data: Customer[] }>()
+
 const customer = shallowRef<Customer>()
+const isFiltersOpen = ref(false)
+const sorting = ref<SortingState>([])
+const columnFilters = ref<ColumnFiltersState>([])
+const companies = computed(() =>
+  [...new Set(props.data.map(({ company }) => company))].sort(),
+)
+
+function show(next: Customer) {
+  customer.value = next
+  isFiltersOpen.value = false
+}
 </script>
 
 <template>
-  <DataTable class="flex-1">
-    <DataTableHeader />
-    <DataTableBody @row-click="(row: Customer) => (customer = row)" />
-  </DataTable>
-  <DataTableAside :open="!!customer" @update:open="customer = undefined">
-    <DataTableAsideContent v-if="customer" aria-label="Customer">
-      <DataTableAsideTitle>{{ customer.name }}</DataTableAsideTitle>
-      <DataTableAsideClose />
-    </DataTableAsideContent>
-  </DataTableAside>
+  <DataTableRoot
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    :data="data"
+    :columns="columns"
+    :config="{ enableFilters: true }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableAside v-model:open="isFiltersOpen">
+        <DataTableAsideTrigger>Filters</DataTableAsideTrigger>
+      </DataTableAside>
+    </DataTableToolbarSection>
+
+    <div class="flex flex-col gap-4 sm:min-h-[600px] sm:flex-row">
+      <DataTableAside v-model:open="isFiltersOpen" side="left">
+        <DataTableAsideContent width="w-full sm:w-64" aria-label="Filters">
+          <CompanyFilter :companies="companies" />
+        </DataTableAsideContent>
+      </DataTableAside>
+
+      <DataTable class="flex-1">
+        <DataTableHeader />
+        <DataTableBody @row-click="show" />
+      </DataTable>
+
+      <DataTableAside :open="!!customer" @update:open="customer = undefined">
+        <DataTableAsideContent
+          v-if="customer"
+          width="w-full sm:w-64"
+          aria-label="Customer"
+        >
+          <DataTableAsideTitle>{{ customer.name }}</DataTableAsideTitle>
+          <DataTableAsideClose />
+        </DataTableAsideContent>
+      </DataTableAside>
+    </div>
+
+    <DataTablePagination />
+  </DataTableRoot>
 </template>
 ```
 
-A keyboard cannot click a row. Add a button to each row too, as the **View** button above.
+`enableFilters` is there because no Niko Table filter is in this table to turn filtering on. In the first example the search box does it.
+
+Use `:open` with `@update:open` when no ref says "open". Here the panel is open while there is a customer, and closing it lets the customer go.
 
 ## On a phone
 
 Two columns do not fit. The example puts them below each other with `flex-col sm:flex-row` on the box, and `width="w-full sm:w-64"` on the panel.
 
-## Next steps
+## When to Use
 
-- [Every piece of the panel](/vue/niko-table/overview/components#datatableaside)
-- [Row selection](/vue/examples/row-selection-table)
+**✅ Use Aside Table when:**
+
+- You want to show details without cluttering the table
+- You want filters in their own panel
+- You need context that is not part of the table itself
+
+**❌ Consider other options when:**
+
+- You do not need extra panels: use [Basic Table](/vue/examples/basic-table)
+- You want the details under the row: use [Row Expansion Table](/vue/examples/row-expansion-table)
+
+## Next Steps
+
+- [Row Expansion Table](/vue/examples/row-expansion-table): open a row in place
+- [Row Selection Table](/vue/examples/row-selection-table): act on several rows
+- [Every piece of the panel](/vue/niko-table/overview/components#datatableaside), with its props

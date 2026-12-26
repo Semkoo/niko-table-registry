@@ -6,23 +6,35 @@ description: "Share a filtered page of a server-side shadcn-vue data table as a 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-The server does the work, as in the [server-side table](/vue/examples/server-side-table), and the state is in the address bar. The Vue version is **experimental**.
+The server does the work, as in the [server-side table](/vue/examples/server-side-table), and the page, sort, search and filters are in the address bar. A link opens the same view. The Vue version is **experimental**.
+
+## Live demo (mocked)
+
+The demo has 2,000 products behind a mock server that runs in your browser. Filter something and watch the address. Open page 21 (`?page=20`) to see an error and "Retry".
 
 <VuePreview demo="server-side-url-table" />
 
-Open page 21 (`?page=20`) to see an error and "Retry".
-
 ## Installation
+
+Install the Niko Table core and the add-ons for this example. The last four names are from shadcn-vue:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-The demo's own files are in its Code tab.
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-## From the address to the rows
+## Setup
 
-The address is the only place that holds the state. The query is made from it, and the query fetches the rows:
+There is nothing to wrap around your app. Copy three files from the example's Code tab:
+
+- **`use-url-query.ts`** reads and writes the address. In Nuxt, or with Vue Router, take [this one](/vue/examples/advanced-url-table#with-a-router-or-nuxt) in its place.
+- **`use-url-table-state.ts`** turns the address into the table's state, and back.
+- **`use-latest.ts`** asks your server. You do not need it in Nuxt, where [`useFetch`](#with-server-rendering) gets the rows.
+
+## URL state parsers
+
+You write no parsers. `useUrlTableState` reads and checks each param, given the ids of your columns:
 
 ```ts
 const urlQuery = useUrlQuery()
@@ -30,7 +42,53 @@ const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
   urlQuery,
   columnIds,
 )
+```
 
+See [what each param holds](/vue/examples/advanced-url-table#url-state-parsers). A filtered view makes an address like this, before the browser escapes it:
+
+```text
+?page=2&sort=[{"id":"price","desc":true}]&search=pro
+```
+
+## URL → table state, table state → URL
+
+Each part is a ref that you can write to. Bind it with `v-model`: reading it reads the address, and a change in the table writes to it.
+
+```vue-html
+<DataTableRoot
+  v-model:pagination="pagination"
+  v-model:sorting="sorting"
+  v-model:column-filters="columnFilters"
+  v-model:global-filter="globalFilter"
+  :data="page?.data ?? []"
+  :columns="columns"
+  :config="{
+    manualPagination: true,
+    manualSorting: true,
+    manualFiltering: true,
+    pageCount,
+  }"
+>
+  <!-- the toolbar and the table -->
+</DataTableRoot>
+```
+
+- **You do not need the `watch` that goes back to the first page.** `useUrlTableState` does that when a filter, the sort or the search changes.
+- **What is as it started** is left out of the address.
+
+## Serializing filters for the URL
+
+- **The filter menu gives each rule an id** to keep its place on the page. `useUrlTableState` leaves it out of the address, and makes it again when a link is opened.
+- **While you type,** the table keeps the rule itself and not a copy from the address. So the field keeps its focus.
+- **The other filters** are short lists and numbers, and go in as they are.
+
+Rules with AND go in `filters`, and rules with OR in `global`. The search text stays in `search`, so both can be on at once.
+
+## Fetching
+
+As in the [Server-Side Table](/vue/examples/server-side-table#fetching-with-uselatest). The address is the only place that holds the state. The query is made from it, and the query fetches the rows:
+
+```ts
 const query = computed<ProductQuery>(() => ({
   page: pagination.value.pageIndex,
   pageSize: pagination.value.pageSize,
@@ -38,16 +96,13 @@ const query = computed<ProductQuery>(() => ({
   search: globalFilter.value,
   columnFilters: columnFilters.value,
 }))
-const { data: page, error, isFetching, retry } = useLatest(
-  () => query.value,
-  fetchProducts,
-)
+const {
+  data: page,
+  error,
+  isFetching,
+  retry,
+} = useLatest(() => query.value, fetchProducts)
 ```
-
-- [What each param holds, and `useUrlQuery` for Nuxt](/vue/examples/advanced-url-table#what-is-in-the-address)
-- [`useLatest`, and what the server gets](/vue/examples/server-side-table#never-show-an-old-answer)
-
-You do not need the `watch` that goes back to the first page: `useUrlTableState` does that.
 
 ## An old link
 
@@ -61,11 +116,7 @@ watch(page, () => {
 })
 ```
 
-## Filters in the address
-
-- **The filter menu gives each rule an id** to keep its place on the page. `useUrlTableState` leaves it out of the address, and makes it again when a link is opened.
-- **While you type,** the table keeps the rule itself and not a copy from the address. So the field keeps its focus.
-- **The other filters** are short lists and numbers, and go in as they are.
+`pageCount` is `Math.max(1, Math.ceil(total / pageSize))`, so there is always a first page.
 
 ## With server rendering
 
@@ -88,13 +139,23 @@ const { data: page, error, status, refresh } = await useFetch<ProductPage>(
 )
 ```
 
-## When to use it
+## When to Use
 
-- **Use it** when the rows are on a server and people share, bookmark or reload a view.
-- **For a short address,** use the [server-side table](/vue/examples/server-side-table) without it.
-- **If all rows fit in the browser,** use the [advanced URL table](/vue/examples/advanced-url-table).
+**✅ Use Server-Side URL Table when:**
 
-## Next steps
+- The rows are on a server, as in the [Server-Side Table](/vue/examples/server-side-table), and
+- People share, bookmark or reload a view
+- You want back and forward to step through views (use `useUrlQuery("push")`)
 
-- [The server's side with Drizzle and Postgres](/vue/examples/drizzle-orm)
-- [Drizzle, with the state in the address](/vue/examples/drizzle-orm-url)
+**❌ Consider other options when:**
+
+- A short address matters more: use [Server-Side Table](/vue/examples/server-side-table)
+- All rows fit in the browser: use [Advanced URL Table](/vue/examples/advanced-url-table)
+
+## Next Steps
+
+- [Server-Side Table](/vue/examples/server-side-table): the wire contract, filter values and counts in full
+- [Drizzle ORM](/vue/examples/drizzle-orm): the server's side, with Drizzle and Postgres
+- [Drizzle ORM with the URL](/vue/examples/drizzle-orm-url): the same address, over a real database
+- [Server-Side Grid](/vue/examples/server-side-grid): edit cells against a server
+- [Advanced URL Table](/vue/examples/advanced-url-table): state in the address, with all rows in the browser

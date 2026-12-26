@@ -6,11 +6,24 @@ description: "Group rows by a column in a shadcn-vue data table, open and close 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Rows that share a value go in one group, with its own row and totals. The Vue version is **experimental**.
+This example groups orders into region, status or calendar-month groups from the column actions menu. Use it to summarize large lists. It uses the same **Group by** and **Stop grouping by** pattern as MUI X and other data grids. The Vue version is **experimental**.
+
+- Nested groups follow the order you group columns.
+- Numeric columns can roll up with TanStack `aggregationFn`. The demo sums **Amount**.
 
 <VuePreview demo="grouping" />
 
+## Introduction
+
+Grouping folds rows that share a value into one expandable group. The group's row can show a rollup (sum, count, and so on).
+
+- Add **Group by** to a column's actions menu. Users choose the grouping at runtime.
+- Group by more than one column to nest groups.
+- It uses TanStack Table's grouped row model. You add one registry piece and nest the option where you want it.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-group @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
 
@@ -18,67 +31,87 @@ Rows that share a value go in one group, with its own row and totals. The Vue ve
 
 ## Group rows
 
-Nest `DataTableGroupedRows` in the body, and say which column to group by:
+Nest `DataTableGroupedRows` in the body. That one line turns grouping on, with no config flag, and draws the groups. Say which column to group by in `grouping`:
 
-```vue-html
-<DataTableRoot
-  :data="orders"
-  :columns="columns"
-  :initial-state="{ grouping: ['region'], expanded: true }"
->
-  <DataTable>
-    <DataTableHeader />
-    <DataTableBody>
-      <DataTableGroupedRows />
-    </DataTableBody>
-  </DataTable>
-</DataTableRoot>
+```vue title="GroupingTable.vue"
+<script setup lang="ts">
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
+import DataTableColumnGroupOptions from "@/components/niko-table/components/DataTableColumnGroupOptions.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortOptions from "@/components/niko-table/components/DataTableColumnSortOptions.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableGroupedRows from "@/components/niko-table/components/DataTableGroupedRows.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type Order = {
+  id: string
+  customer: string
+  region: string
+  status: "pending" | "shipped" | "delivered" | "cancelled"
+  date: string
+  amount: number
+}
+
+defineProps<{ orders: Order[] }>()
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
+const columns: DataTableColumns<Order> = [
+  { accessorKey: "id", enableGrouping: false, meta: { label: "Order ID" } },
+  { accessorKey: "customer", enableGrouping: false },
+  { accessorKey: "region", size: 200 },
+  { accessorKey: "status" },
+  { accessorKey: "amount", enableGrouping: false, aggregationFn: "sum" },
+]
+</script>
+
+<template>
+  <DataTableRoot
+    :data="orders"
+    :columns="columns"
+    :initial-state="{ grouping: ['region'], expanded: true }"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions>
+          <DataTableColumnSortOptions />
+          <DataTableColumnGroupOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template #amount-cell="{ row }">
+      {{ usd.format(row.original.amount) }}
+    </template>
+    <template #amount-aggregated="{ getValue }">
+      <span class="font-medium">{{ usd.format(Number(getValue())) }}</span>
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableGroupedRows />
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
 ```
 
 Two columns, `["region", "status"]`, make groups inside groups.
 
-## Let people choose
+The built-in group row shows a chevron, the group value and a `· N rows` count. It also shows each column's total. A click anywhere on it opens or closes the group.
 
-Put `DataTableColumnGroupOptions` in the menu of each header:
-
-```vue
-<template #header>
-  <DataTableColumnHeader>
-    <DataTableColumnTitle />
-    <DataTableColumnActions><DataTableColumnGroupOptions /></DataTableColumnActions>
-  </DataTableColumnHeader>
-</template>
-```
-
-It hides itself on a column with `enableGrouping: false`. To follow the choice, or keep it in the address, bind `v-model:grouping`.
-
-## Totals
-
-Give a column an `aggregationFn`, such as `"sum"`, `"mean"`, `"min"`, `"max"` or `"count"`:
-
-```ts
-{ accessorKey: "amount", aggregationFn: "sum" }
-```
-
-The slot `#[id]-aggregated` draws it in the group's row:
-
-```vue
-<template #amount-aggregated="{ getValue }">
-  {{ usd.format(Number(getValue())) }}
-</template>
-```
-
-Without that slot, the column's own cell draws the total. That cell must then use `getValue()`: `row.original` is the group's first row.
-
-## Group by month
-
-`getGroupingValue` decides what counts as the same:
-
-```ts
-{ accessorKey: "date", getGroupingValue: order => order.date.slice(0, 7) }
-```
-
-## Your own group row
+### Your own group row
 
 Fill the slot of `DataTableGroupedRows` with the row's cells. It gets the group:
 
@@ -97,14 +130,209 @@ Fill the slot of `DataTableGroupedRows` with the row's cells. It gets the group:
 </DataTableGroupedRows>
 ```
 
-A component inside can get the same with [`useDataTableGroupRow`](/vue/niko-table/overview/composables#usedatatablegrouprow).
+A component of your own inside can read the same with [`useDataTableGroupRow()`](/vue/niko-table/overview/composables#usedatatablegrouprow):
 
-## Good to know
+```vue title="RegionGroupRow.vue"
+<script setup lang="ts">
+import { useDataTableGroupRow } from "@/components/niko-table/lib/grouped-rows"
+import { Button } from "@/components/ui/button"
+import { TableCell } from "@/components/ui/table"
 
+const group = useDataTableGroupRow()
+</script>
+
+<template>
+  <TableCell :colspan="group.row.getVisibleCells().length">
+    <Button
+      variant="ghost"
+      size="sm"
+      :aria-expanded="group.isExpanded"
+      @click="group.toggle()"
+    >
+      {{ group.groupLabel }}: {{ group.count }} orders
+    </Button>
+  </TableCell>
+</template>
+```
+
+```vue-html
+<DataTableGroupedRows><RegionGroupRow /></DataTableGroupedRows>
+```
+
+Your component draws the row's cells. The body keeps the `<tr>` around them. Read `group.count` where you use it: taken off `group`, it stops following the table.
+
+Two ways to keep the built-in row for some groups:
+
+- `:enabled-for`: a check for each group. Return `false` and that group uses the built-in row.
+- [`DataTableGroupedRowCells`](/vue/niko-table/overview/core#datatablegroupedrowcells) is the built-in cells. A row of your own can draw them for the groups it does not change.
+
+## Column menu: Group by
+
+Add the group actions to the header menu like other column controls. One `#header` slot does it for every column:
+
+```vue-html
+<template #header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnActions>
+      <DataTableColumnSortOptions />
+      <DataTableColumnGroupOptions />
+    </DataTableColumnActions>
+  </DataTableColumnHeader>
+</template>
+```
+
+Set `enableGrouping: false` on a column to hide **Group by** for it (IDs, free-text fields, and so on).
+
+## Expand / collapse all
+
+Each group has its own toggle. A toolbar button to expand or collapse all is handy. A component inside `DataTableRoot` finds the table by itself, so you need no extra state:
+
+```vue title="GroupingExpansionControls.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Button } from "@/components/ui/button"
+
+const { table } = useDataTable()
+const hasGrouping = computed(() => table.atoms.grouping.get().length > 0)
+</script>
+
+<template>
+  <Button
+    variant="outline"
+    size="sm"
+    :disabled="!hasGrouping"
+    @click="table.toggleAllRowsExpanded(true)"
+  >
+    Expand All
+  </Button>
+  <Button
+    variant="outline"
+    size="sm"
+    :disabled="!hasGrouping"
+    @click="table.toggleAllRowsExpanded(false)"
+  >
+    Collapse All
+  </Button>
+</template>
+```
+
+Put `<GroupingExpansionControls />` inside `DataTableToolbarSection`, next to the search input.
+
+## Aggregations
+
+Set `aggregationFn` on columns that should roll up on group rows. Built-ins include `sum`, `count`, `min`, `max`, `mean`, `median` and more. See [TanStack Grouping](https://tanstack.com/table/latest/docs/guide/grouping).
+
+```ts
+{ accessorKey: "amount", aggregationFn: "sum" }
+```
+
+The slot `#[id]-aggregated` draws it in the group's row:
+
+```vue-html
+<template #amount-aggregated="{ getValue }">
+  <span class="font-medium tabular-nums">
+    {{ usd.format(Number(getValue())) }}
+  </span>
+</template>
+```
+
+Without that slot, the column's own cell draws the total. That cell must then use `getValue()`: `row.original` is the group's first row.
+
+## Group by month
+
+Use `getGroupingValue` to decide what counts as the same (for example `YYYY-MM`). The rows in the group keep their own day:
+
+```ts
+{ accessorKey: "date", getGroupingValue: order => order.date.slice(0, 7) }
+```
+
+The group's row has the first order's date, so show only its month there. The function goes in the script:
+
+```ts
+const inUTC = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(date).toLocaleDateString("en-US", { timeZone: "UTC", ...options })
+```
+
+```vue-html
+<template #date-cell="{ row }">
+  {{
+    row.getIsGrouped()
+      ? inUTC(row.original.date, { year: "numeric", month: "long" })
+      : inUTC(row.original.date, { dateStyle: "medium" })
+  }}
+</template>
+```
+
+## Controlled state
+
+Hold both in refs of your own:
+
+```ts
+const grouping = ref<GroupingState>(["region"])
+const expanded = ref<ExpandedState>(true)
+```
+
+```vue-html
+<DataTableRoot
+  v-model:grouping="grouping"
+  v-model:expanded="expanded"
+  :data="orders"
+  :columns="columns"
+>
+```
+
+Use it to follow what people choose, or to keep it in the address. Or set the starting state once with `:initial-state="{ grouping: ['region'], expanded: true }"`.
+
+## Config
+
+| Option                     | Purpose                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `config.enableGrouping`    | Force grouping on or off. Usually not needed: `DataTableGroupedRows` or a column group menu turns it on |
+| `config.groupedColumnMode` | `"reorder"` (default) puts grouped columns first, `"remove"` hides them, `false` leaves them            |
+| `config.enableExpanding`   | Always on when grouping is on, so groups can close                                                      |
+
+## Tree vs Grouping
+
+Both expand and collapse, but they are different features. Use **one per table**:
+
+|                       | [Tree Table](/vue/examples/tree-table) | Grouping                                            |
+| --------------------- | -------------------------------------- | --------------------------------------------------- |
+| Source                | Nested data via `get-sub-rows`         | Flat data, and rows that share a value              |
+| Who defines structure | Your data model                        | User / `grouping` state                             |
+| Aggregations          | Not the main model                     | `aggregationFn` and an `#[id]-aggregated` slot      |
+| Typical UI            | Indent + chevron per level             | **Group by** in the column menu + `· n rows` counts |
+
+[Row Expansion](/vue/examples/row-expansion-table) is a third pattern. One flat row opens an inline detail panel. It has no nested rows and no groups.
+
+## Constraints
+
+- **Bodies:** `DataTableGroupedRows` works in `DataTableBody` and `DataTableVirtualizedBody`.
+- **Virtualized body:** leave `fixed-row-height` off. A group's row is not as tall as a normal row, so the body must measure it.
+- **Row DnD:** do **not** combine it with grouping. Manual order and grouped order conflict. The same advice applies to sorting with row DnD.
+- **Still works:** column DnD, sorting, filtering and pagination.
 - **Pages count what you see:** group rows and open rows together.
-- **Groups are made in the browser.** With pages from your server, a group only holds the rows of that page.
+- **Server-side:** groups are made in the browser. With pages from your server, a group only holds the rows of that page.
+
+## When to use
+
+**✅ Use grouping when:**
+
+- You summarize large lists by region, status, category or month
+- You want rollups (sum of amount, count of rows) on group rows
+- You are moving from a data grid with **Group by** in the column menu
+
+**❌ Consider other options when:**
+
+- Rows form a fixed parent and child hierarchy: use a [Tree Table](/vue/examples/tree-table)
+- You need a detail panel per row: use [Row Expansion](/vue/examples/row-expansion-table)
+- The server must make the groups
 
 ## Next steps
 
-- [Group pieces](/vue/niko-table/overview/core#groups)
-- [Rows inside rows](/vue/examples/tree-table)
+- [Tree Table](/vue/examples/tree-table): nested data with `get-sub-rows`
+- [Row Expansion Table](/vue/examples/row-expansion-table): inline detail panels
+- [Column Pinning Table](/vue/examples/column-pinning-table): keep ID columns visible while scrolling grouped views
+- [Faceted Filter Table](/vue/examples/faceted-filter-table): narrow the rows before grouping
+- [Group pieces](/vue/niko-table/overview/core#groups): every prop

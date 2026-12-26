@@ -6,46 +6,202 @@ description: "The smallest shadcn-vue data table on TanStack Table: columns and 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-The smallest table: columns and rows, nothing else. Use it for short lists. The Vue version is **experimental**.
+The smallest install: only `@niko-table/data-table`, no add-ons. It draws a table with a header and rows, and nothing more: no pages, sorting or filters. Use it when the list is short. The Vue version is **experimental**.
 
 <VuePreview demo="simple" />
 
+## Introduction
+
+The Simple Table is the most basic setup. It shows your data in a clean, accessible table. Use it for small datasets (under 50 rows), or when you only need to display data.
+
 ## Installation
+
+Install the Niko Table core:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Format a cell
+For add-ons (pages, filters, long lists and more), or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-Add a slot to `DataTableRoot`, named after the column's id:
+## Prerequisites
+
+We are going to build a table of users. This is the data:
+
+```ts
+type User = {
+  id: string
+  name: string
+  email: string
+  status: "active" | "inactive"
+}
+
+const data: User[] = [
+  { id: "1", name: "John Doe", email: "john@example.com", status: "active" },
+  { id: "2", name: "Jane Smith", email: "jane@example.com", status: "active" },
+  {
+    id: "3",
+    name: "Bob Johnson",
+    email: "bob@example.com",
+    status: "inactive",
+  },
+]
+```
+
+Give each row an `id`. If yours has another name, tell the root: `:get-row-id="row => row.sku"`.
+
+## Basic Table
+
+Start with a basic table.
+
+### Column Definitions
+
+First, define the columns. This is plain data, so it goes in a `.ts` file:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type User = {
+  id: string
+  name: string
+  email: string
+  status: "active" | "inactive"
+}
+
+export const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "status", header: "Status" },
+]
+```
+
+### `<DataTable />` component
+
+Next, create a component that draws the table:
+
+```vue title="SimpleTable.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import { columns, type User } from "./columns"
+
+defineProps<{ data: User[] }>()
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableSkeleton />
+        <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+## Cell Formatting
+
+Now show the status in a colour. Add a slot to `DataTableRoot`, named after the column's id with `-cell` after it:
 
 ```vue-html
 <DataTableRoot :data="data" :columns="columns">
   <template #status-cell="{ row }">
-    <span class="font-medium">{{ row.original.status }}</span>
+    <span
+      :class="
+        row.original.status === 'active'
+          ? 'text-success'
+          : 'text-muted-foreground'
+      "
+    >
+      {{ row.original.status }}
+    </span>
   </template>
-  <!-- … -->
+  <!-- the table -->
 </DataTableRoot>
 ```
 
-`row.original` is your row, with its own type. See [Cells and headers](/vue/niko-table/overview/core#cells-and-headers).
+- **`row.original`** is your row, with its own type.
+- **`#status-header`** draws that column's header the same way.
+- **A dot in the key becomes `_`:** the slot of `user.city` is `#user_city-cell`.
+- **`text-success`** is not in every project. [Add the colour](/vue/getting-started/installation#colours-in-the-examples), or use one of your own.
 
-## Loading and empty states
+Use the same approach for other cells. See [Cells and headers](/vue/niko-table/overview/core#cells-and-headers).
 
-Put a piece for each in the body. It shows only when it is its turn:
+## Loading State
 
-```vue-html
-<DataTableBody>
-  <DataTableSkeleton />
-  <DataTableEmptyBody>No users yet</DataTableEmptyBody>
-</DataTableBody>
+Show grey bars while the data is on its way. Give the root `is-loading`:
+
+```vue title="LoadingTable.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import { columns, type User } from "./columns"
+
+defineProps<{ data: User[]; isLoading?: boolean }>()
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns" :is-loading="isLoading">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableSkeleton />
+        <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+  </DataTableRoot>
+</template>
 ```
 
-- **Loading:** `DataTableSkeleton` shows while `DataTableRoot` has `is-loading`.
-- **Empty:** `DataTableEmptyBody` shows when there are no rows.
+`DataTableSkeleton` shows by itself while `is-loading` is on. It draws 5 rows. For another number, set `:rows`.
 
-## Next steps
+## Empty State
 
-- [Basic Table](/vue/examples/basic-table) adds sorting and pages.
-- [All components](/vue/niko-table/overview/components)
+`DataTableEmptyBody` shows by itself when there are no rows. What it says goes in its slot: some text, or the pieces the example above uses:
+
+```vue-html
+<DataTableEmptyBody>
+  <DataTableEmptyMessage>
+    <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
+    <DataTableEmptyTitle>No users found</DataTableEmptyTitle>
+    <DataTableEmptyDescription>
+      There are no users to display at this time.
+    </DataTableEmptyDescription>
+  </DataTableEmptyMessage>
+</DataTableEmptyBody>
+```
+
+When a filter or a search is why there are no rows, `DataTableEmptyFilteredMessage` shows in place of `DataTableEmptyMessage`. See [every piece](/vue/niko-table/overview/components#datatableemptystate-components).
+
+## When to Use
+
+**✅ Use Simple Table when:**
+
+- You have a small dataset (under 50 rows)
+- You don't need sorting or filters
+- You want the fastest, simplest setup
+- You're building a prototype
+
+**❌ Don't use Simple Table when:**
+
+- You have more than 50 rows (use [Basic Table](/vue/examples/basic-table) with pages)
+- Users need to search or filter (use [Search Table](/vue/examples/search-table))
+- Users need to sort columns (use [Basic Table](/vue/examples/basic-table))
+
+## Next Steps
+
+Once you're comfortable with the Simple Table, add more features:
+
+- [Basic Table](/vue/examples/basic-table): add pages and sorting
+- [Search Table](/vue/examples/search-table): add search
+- [All components](/vue/niko-table/overview/components): every piece you can nest

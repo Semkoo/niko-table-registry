@@ -6,34 +6,159 @@ description: "Let people drag the rows of a shadcn-vue data table into their own
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-People drag rows into the order they want. Use it for task lists, playlists and priorities. The Vue version is **experimental**.
+Lets users reorder rows by drag and drop, using `DataTableRowDndProvider` and a column with a drag handle. Use it for task lists, playlists, and anything where order matters. **Important**: don't combine row DnD with sorting. The table's sort would put the rows back. Column resize is fine: add `<DataTableColumnResize />` as in other tables, and keep `enableResizing: false` on the drag-handle and `#` columns. The Vue version is **experimental**.
+
+## Overview
 
 <VuePreview demo="row-dnd" />
 
+## Virtualized Row DnD
+
+For large datasets, put `DataTableVirtualizedBody` in place of `DataTableBody`. The provider, the handle and `DataTableHeader` stay the same. Only the rows in view are drawn, and the dragged row stays on the page when you scroll far. Hold a row near the edge, and the table scrolls. `<DataTableColumnResize />` works here too.
+
+<VuePreview demo="virtualized-row-dnd" />
+
+One command installs both parts:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-column-resize badge" />
+
+## Introduction
+
+Row DnD lets users reorder table rows by dragging, with a mouse, a finger or the keyboard. It is built with `@dnd-kit/vue` and composable pieces that follow the shadcn-vue open-code pattern: copy the code and change it freely.
+
 ## Installation
+
+Install the Niko Table core and the row DnD add-on, with the shadcn-vue components this example uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-row-dnd @niko-table/data-table-column-resize badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Add dragging
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-Two pieces do it:
+## Prerequisites
 
-1. **`DataTableRowDndProvider`** goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
-2. **`DataTableRowDragHandle`** goes in a cell. It is the button to drag by.
+We'll build a task board with draggable rows:
 
-```vue
+```ts title="tasks.ts"
+export type Task = {
+  id: string
+  title: string
+  status: "todo" | "in-progress" | "done" | "cancelled"
+  priority: "low" | "medium" | "high"
+}
+
+export const initialTasks: Task[] = [
+  { id: "1", title: "Design schema", status: "done", priority: "high" },
+  { id: "2", title: "Write tests", status: "todo", priority: "low" },
+  // ...
+]
+```
+
+## Basic Row DnD
+
+Two components do it:
+
+1. **`DataTableRowDndProvider`**: goes around `DataTable`. Its `v-model` is the same array as the root's `data`.
+2. **`DataTableRowDragHandle`**: goes in a cell. It is the button to drag by.
+
+The header and the body are the ones every table has.
+
+```vue title="RowDndTable.vue"
 <script setup lang="ts">
-const tasks = ref<Task[]>([/* … */])
+import { ref } from "vue"
+import DataTableColumnResize from "@/components/niko-table/components/DataTableColumnResize.vue"
+import DataTableRowDndProvider from "@/components/niko-table/components/DataTableRowDndProvider.vue"
+import DataTableRowDragHandle from "@/components/niko-table/components/DataTableRowDragHandle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { initialTasks, type Task } from "./tasks"
+
+const tasks = ref(initialTasks)
 
 const columns: DataTableColumns<Task> = [
   { id: "drag", size: 40, enableHiding: false, enableResizing: false },
+  { accessorKey: "title", header: "Title", size: 240 },
+  { accessorKey: "status", header: "Status", size: 130 },
+  { accessorKey: "priority", header: "Priority", size: 110 },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="tasks" :columns="columns">
+    <template #drag-header><span class="sr-only">Reorder</span></template>
+    <template #drag-cell><DataTableRowDragHandle /></template>
+
+    <DataTableColumnResize />
+    <DataTableRowDndProvider v-model="tasks">
+      <DataTable>
+        <DataTableHeader />
+        <DataTableBody />
+      </DataTable>
+    </DataTableRowDndProvider>
+  </DataTableRoot>
+</template>
+```
+
+## Key Points
+
+- **Give each row an `id`,** or pass `get-row-id` to the root. Use stable, unique ids (for example, database ids). A place in the array will not do, since it changes with each drop.
+- **`DataTableRowDndProvider` goes around `DataTable`,** not inside it.
+- **The `v-model` gets the new array** after a drop. To hear of it too, use [`@reorder`](#save-the-order).
+- **Rows inside another row** (a tree) do not move. Only rows that are in the array itself do.
+
+## Drag Handle Column
+
+The drag handle is its own column with `DataTableRowDragHandle`:
+
+```ts
+{ id: "drag", size: 40, enableHiding: false, enableResizing: false }
+```
+
+Draw it in the column's slot. The handle finds its row by itself:
+
+```vue-html
+<template #drag-header><span class="sr-only">Reorder</span></template>
+<template #drag-cell="{ row }">
+  <DataTableRowDragHandle :aria-label="`Move ${row.original.title}`" />
+</template>
+```
+
+A row without a handle cannot be dragged. It still moves over when another row is dropped past it. Your own icon goes inside the handle.
+
+## Controlled State
+
+The order is the array you bind, so you hold it already. To put the rows back, set the array:
+
+```vue title="RowDndStateTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import DataTableRowDndProvider from "@/components/niko-table/components/DataTableRowDndProvider.vue"
+import DataTableRowDragHandle from "@/components/niko-table/components/DataTableRowDragHandle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
+import { initialTasks, type Task } from "./tasks"
+
+const tasks = ref(initialTasks)
+
+const columns: DataTableColumns<Task> = [
+  { id: "drag", size: 40, enableHiding: false },
   { accessorKey: "title", header: "Title" },
 ]
 </script>
 
 <template>
+  <!-- Back to the original order. -->
+  <Button @click="tasks = initialTasks">Reset order</Button>
+  <p>{{ tasks.map(task => task.title).join(" → ") }}</p>
+
   <DataTableRoot :data="tasks" :columns="columns">
     <template #drag-header><span class="sr-only">Reorder</span></template>
     <template #drag-cell><DataTableRowDragHandle /></template>
@@ -48,31 +173,27 @@ const columns: DataTableColumns<Task> = [
 </template>
 ```
 
-The header and the body are the ones every table has.
+## Best Practices
+
+**Don't combine sorting with row DnD.** It overrides the manual row order. If a user drags row 3 to position 1 and then a sort runs, the reorder is lost.
+
+- Leave `DataTableColumnSortMenu` and `DataTableSortMenu` out of DnD tables
+- Filter with care: a row takes the place of the one it is dropped on, also when hidden rows are between them
+- Column DnD is safe with sorting and filtering, because column order is independent of data order
 
 ## Save the order
 
 `@reorder` comes once, after a drop that changed something:
 
-```vue
+```vue-html
 <DataTableRowDndProvider
   v-model="tasks"
   @reorder="(tasks, { activeId, overId }) => save(activeId, overId)"
-/>
+>
 ```
 
 - **The first argument** is the new array.
 - **`activeId`** is the row that moved. **`overId`** is the row whose place it took.
-
-## Long tables
-
-The same two pieces work with `DataTableVirtualizedBody`, which draws only the rows in view. Hold a row near the edge, and the table scrolls:
-
-<VuePreview demo="virtualized-row-dnd" />
-
-One command installs both parts:
-
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized-row-dnd @niko-table/data-table-column-resize badge" />
 
 ## By keyboard
 
@@ -80,16 +201,24 @@ One command installs both parts:
 2. Move the row with the arrow keys.
 3. Press <kbd>Space</kbd> to drop it, or <kbd>Escape</kbd> to put it back.
 
-Screen readers hear each step.
+Screen readers hear each step, by its place in the list.
 
-## Good to know
+## When to Use
 
-- **Do not sort such a table.** The sort would put the rows back. Leave out the sort menus.
-- **Give each row an `id`,** or pass `get-row-id`. A place in the array will not do, since it changes with each drop.
-- **Filter with care.** A row takes the place of the one it is dropped on, also when hidden rows are between them.
+**✅ Use Row DnD when:**
 
-## Next steps
+- Users need to manually prioritize or reorder items
+- You are building task lists, playlists or priority lists
+- Order matters and should be saved
 
+**❌ Consider other options when:**
+
+- The data has a natural sort order (use sorting instead)
+- The table is read-only and order doesn't matter
+
+## Next Steps
+
+- [Column DnD Table](/vue/examples/column-dnd-table): drag-and-drop column reordering
+- [Row Selection Table](/vue/examples/row-selection-table): combine with row selection
+- [Virtualization Table](/vue/examples/virtualization-table): scroll long tables
 - [Every prop and event](/vue/niko-table/overview/core#dragging-rows)
-- [Let people drag columns](/vue/examples/column-dnd-table)
-- [Scroll long tables](/vue/examples/virtualization-table)

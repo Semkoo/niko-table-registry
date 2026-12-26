@@ -10,23 +10,155 @@ Each filter rule is a chip in the toolbar, so people always see what is filtered
 
 <VuePreview demo="advanced-inline" />
 
+## Introduction
+
+`DataTableInlineFilter` draws the rules and their fields for you, inside the table's toolbar. You decide where it goes. The rules are the same as in the [filter menu](/vue/examples/advanced-table), with the same [AND and OR](/vue/examples/advanced-table#how-and-or-and-search-work-together).
+
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-inline-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter badge button card collapsible" />
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-inline-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter" />
+
+The live example also uses these from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Add the filter
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-```vue-html
-<DataTableToolbarSection>
-  <DataTableInlineFilter />
-</DataTableToolbarSection>
+## Prerequisites
+
+You build a product table with inline filters. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
 ```
+
+## Basic Table with Inline Filters
+
+Start with a table that has the inline filter.
+
+### Column Definitions
+
+Tell the table what each column holds:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  brand: string
+  price: number
+}
+
+const categoryOptions = [
+  { label: "Electronics", value: "electronics" },
+  { label: "Clothing", value: "clothing" },
+  { label: "Sports", value: "sports" },
+]
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
+  {
+    accessorKey: "category",
+    meta: { label: "Category", variant: "select", options: categoryOptions },
+  },
+  // No options: they come from the rows.
+  { accessorKey: "brand", meta: { label: "Brand", variant: "select" } },
+  {
+    accessorKey: "price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+### `<DataTable />` component
+
+Add the inline filter:
+
+```vue title="AdvancedInlineTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableInlineFilter from "@/components/niko-table/components/DataTableInlineFilter.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Product } from "./columns"
+
+defineProps<{ data: Product[] }>()
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableInlineFilter />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## Inline Filter Component
+
+### DataTableInlineFilter
+
+This piece makes the fields of each rule from the column's `meta`.
 
 - **Add a rule:** press <kbd>F</kbd>, pick a column, then a value. <kbd>Backspace</kbd> in the empty field goes back to the columns.
 - **Change it:** click any part of the chip.
 - **Remove it:** use its cross, or press <kbd>Delete</kbd> on it. <kbd>Shift</kbd> <kbd>F</kbd> removes the last one.
+
+**Props:** it takes `class`, and the same props as [`DataTableFilterMenu`](/vue/examples/advanced-table#datatablefiltermenu), such as `v-model:filters` and `merge-strategy`. Use one of the two: they have the same keys.
 
 Your own pieces go in the slot, and sit at the right end:
 
@@ -36,19 +168,123 @@ Your own pieces go in the slot, and sit at the right end:
 </DataTableInlineFilter>
 ```
 
-## Tell each column what it holds
+It reads these `meta` fields:
+
+- `variant`: the kind of filter, such as `"text"`, `"select"`, `"number"`, `"boolean"` or `"date"`
+- `label`: the column's name on the chip
+- `options`: the values to pick from in a `"select"` column. Without them, they come from the rows
+- `placeholder`: the text in an empty field
+- `icon`: an icon on the column's chips and in the list of columns
+
+## Column Meta for Inline Filters
+
+Set the filter fields in your column definitions:
 
 ```ts
-const columns: DataTableColumns<Product> = [
-  { accessorKey: "name", meta: { label: "Product Name", variant: "text" } },
-  { accessorKey: "brand", meta: { variant: "select" } },
-  { accessorKey: "price", meta: { variant: "number", unit: "$" } },
-]
+{
+  accessorKey: "category",
+  meta: {
+    label: "Category",
+    variant: "select",
+    options: [
+      { label: "Electronics", value: "electronics" },
+      { label: "Clothing", value: "clothing" },
+    ],
+  },
+}
 ```
 
-`meta.icon` puts an icon on the column's chips and in the list of columns.
+`meta.variant` decides which comparisons a rule offers, and how its value is entered. See [every variant](/vue/examples/advanced-table#column-meta-for-filters). To keep a column out of the filters, set `enableColumnFilter: false` on it.
 
-## Next steps
+## Controlled State
 
-- [Filter rules](/vue/niko-table/overview/filters#filter-rules): every prop, and how "and" and "or" work.
-- [Advanced Filter Table](/vue/examples/advanced-table): the same rules in a menu, with a sort menu.
+Hold the table's state yourself. Rules joined with OR are in `globalFilter` and the others in `columnFilters`, so use a `v-model` for both:
+
+```vue title="ControlledInlineTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type {
+  ColumnFiltersState,
+  PaginationState,
+  SortingState,
+} from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableInlineFilter from "@/components/niko-table/components/DataTableInlineFilter.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { GlobalFilter } from "@/components/niko-table/types"
+import { columns, type Product } from "./columns"
+
+defineProps<{ data: Product[] }>()
+
+const globalFilter = ref<GlobalFilter>("")
+const sorting = ref<SortingState>([])
+const columnFilters = ref<ColumnFiltersState>([])
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 10 })
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:global-filter="globalFilter"
+    v-model:sorting="sorting"
+    v-model:column-filters="columnFilters"
+    v-model:pagination="pagination"
+    :data="data"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection class="w-full flex-col justify-between gap-2">
+      <DataTableToolbarSection class="px-0">
+        <DataTableSearchFilter placeholder="Search products..." />
+        <DataTableViewMenu />
+      </DataTableToolbarSection>
+      <DataTableToolbarSection class="px-0">
+        <DataTableInlineFilter />
+      </DataTableToolbarSection>
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+To hold only the rules, use `v-model:filters` on `DataTableInlineFilter`.
+
+## When to Use
+
+**✅ Use Inline Filter Table when:**
+
+- You want the filters in view in the toolbar
+- Users need rules with AND and OR
+- Users change a filter often
+
+**❌ Consider other options when:**
+
+- The toolbar has little room, or users put rules in another order: use [Advanced Filter Table](/vue/examples/advanced-table)
+- You need a sort menu beside it: use [Advanced Filter Table](/vue/examples/advanced-table)
+- The address should keep the filters: use [Advanced URL Table](/vue/examples/advanced-url-table)
+
+## Next Steps
+
+- [Advanced Filter Table](/vue/examples/advanced-table): the same rules in a menu, with a sort menu
+- [Advanced URL Table](/vue/examples/advanced-url-table): keep the filters in the address
+- [Filter rules](/vue/niko-table/overview/filters#filter-rules): every key, and where the rules are kept

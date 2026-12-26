@@ -10,66 +10,312 @@ More rows load when you scroll near the end. The Vue version is **experimental**
 
 <VuePreview demo="infinite-scroll-table" />
 
+:::caution[Prefer the virtualized variant]
+For most tables with infinite scroll, use the [Infinite Scroll Virtualized Table](/vue/examples/infinite-scroll-virtualized-table) instead. Here **every loaded row is in the page**. After some thousands of rows, scrolling gets slower. The virtualized one draws only the rows in view, so it stays fast.
+
+Use this one when there are only some hundred rows in all, or when you have a reason to have every row in the page.
+:::
+
+## Introduction
+
+The Infinite Scroll Table loads the next rows while people scroll. It fits activity feeds, long product lists and any API that answers page by page, where loading all rows at once is a waste.
+
+Niko Table gives you two pieces for this:
+
+- **`@scrolled-bottom`** on `DataTableBody`: says that the end is near.
+- **`DataTableLoadingMore`**: the "loading more" row.
+
+Give the body one function and one child, and it works.
+
 ## Installation
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Load more at the end
+## Prerequisites
 
-```vue-html
-<DataTable :height="500">
-  <DataTableHeader />
-  <DataTableBody :scroll-threshold="200" @scrolled-bottom="loadMore">
-    <DataTableSkeleton :rows="10" />
-    <DataTableLoadingMore :is-fetching="isFetching" />
-  </DataTableBody>
-</DataTable>
+We are going to build a table that loads a list of products page by page. This is the data:
+
+```ts
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
 ```
 
-- **`height`** is needed. Without it, there is nothing to scroll and nothing loads.
-- **`scroll-threshold`** is how near the end it starts, in pixels.
-- **`DataTableSkeleton`** shows while the root has `is-loading`, so for the first page only.
+## Implementation
 
-## One request at a time
+### Deterministic mock data generator
 
-`@scrolled-bottom` can come many times. Ignore it while a page is on its way:
+One rule for demos: **don't use `Math.random()` or `Date.now()` in mock data**. Nuxt draws the page on the server first, and there those calls give other values than in the browser. The rows would change while the page loads. Use values that come from the index instead:
+
+```ts title="products.ts"
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  status: "in-stock" | "low-stock" | "out-of-stock"
+}
+
+const CATEGORIES = [
+  "Electronics",
+  "Clothing",
+  "Food",
+  "Books",
+  "Sports",
+  "Home",
+  "Toys",
+  "Beauty",
+]
+
+function generateMockProducts(count: number): Product[] {
+  return Array.from({ length: count }, (_, i) => {
+    const stock = (i * 37) % 150
+    return {
+      id: `product-${i + 1}`,
+      name: `Product ${i + 1}`,
+      category: CATEGORIES[i % CATEGORIES.length] ?? "",
+      price: ((i * 13) % 490) + 10,
+      stock,
+      status:
+        stock === 0 ? "out-of-stock" : stock < 20 ? "low-stock" : "in-stock",
+    }
+  })
+}
+
+// The "server": 500 products, 20 at a time.
+const ALL_PRODUCTS = generateMockProducts(500)
+const PAGE_SIZE = 20
+
+/** The products from `offset` on, as a paginated API gives them. */
+export function fetchNextPage(offset: number): Promise<Product[]> {
+  return new Promise(resolve =>
+    setTimeout(
+      () => resolve(ALL_PRODUCTS.slice(offset, offset + PAGE_SIZE)),
+      800,
+    ),
+  )
+}
+```
+
+With a real API, ask your server in place of the mock. `$fetch` comes with Nuxt. In a Vite app, use `fetch`:
+
+```ts title="Nuxt"
+export const fetchNextPage = (offset: number) =>
+  $fetch<Product[]>("/api/products", { query: { offset } })
+```
+
+```ts title="Vite"
+export async function fetchNextPage(offset: number): Promise<Product[]> {
+  const response = await fetch(`/api/products?offset=${offset}`)
+  if (!response.ok) throw new Error(`Products: ${response.status}`)
+  return response.json()
+}
+```
+
+### Pagination state + `loadMore` handler
+
+The component keeps five values:
+
+- `products`: the rows loaded so far.
+- `isLoading`: true until the first page is here. It shows `DataTableSkeleton`.
+- `isFetching`: true while any page is on its way. It shows `DataTableLoadingMore`.
+- `hasMore`: false after an empty page.
+- `hasFailed`: true after a page that did not load, until one does.
 
 ```ts
 const products = ref<Product[]>([])
+const isLoading = ref(true)
 const isFetching = ref(false)
 const hasMore = ref(true)
+const hasFailed = ref(false)
 
 async function loadMore() {
+  // One request at a time, and none after the last page.
   if (isFetching.value || !hasMore.value) return
   isFetching.value = true
   try {
-    const page = await $fetch<Product[]>("/api/products", {
-      query: { offset: products.value.length },
-    })
+    const page = await fetchNextPage(products.value.length)
     products.value.push(...page)
     hasMore.value = page.length > 0
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
   } finally {
+    isLoading.value = false
     isFetching.value = false
   }
 }
+
+// The first page.
 onMounted(loadMore)
 ```
 
-`$fetch` comes with Nuxt. In a Vite app, use `fetch`.
+`push` works, because `products` is a `ref`. With a `shallowRef`, set a new array.
+
+### `<DataTableBody />` with `@scrolled-bottom` + `<DataTableLoadingMore />`
+
+`DataTableBody` sends `@scrolled-bottom` when people scroll to within `scroll-threshold` pixels of the end. `DataTableLoadingMore` shows itself while its `is-fetching` is true, so you can leave it in the body all the time.
+
+```vue title="InfiniteScrollTable.vue"
+<script setup lang="ts">
+import { onMounted, ref } from "vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableLoadingMore from "@/components/niko-table/core/DataTableLoadingMore.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
+import { fetchNextPage, type Product } from "./products"
+
+const products = ref<Product[]>([])
+const isLoading = ref(true)
+const isFetching = ref(false)
+const hasMore = ref(true)
+const hasFailed = ref(false)
+
+async function loadMore() {
+  // One request at a time, and none after the last page.
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
+  try {
+    const page = await fetchNextPage(products.value.length)
+    products.value.push(...page)
+    hasMore.value = page.length > 0
+    hasFailed.value = false
+  } catch {
+    hasFailed.value = true
+  } finally {
+    isLoading.value = false
+    isFetching.value = false
+  }
+}
+
+// The first page.
+onMounted(loadMore)
+
+const columns: DataTableColumns<Product> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "category", header: "Category" },
+  { accessorKey: "price", header: "Price" },
+  { accessorKey: "stock", header: "Stock" },
+  { accessorKey: "status", header: "Status" },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <span class="font-medium">{{ row.original.name }}</span>
+    </template>
+    <template #price-cell="{ row }">
+      ${{ row.original.price.toFixed(2) }}
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search products..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+    <div v-if="hasFailed" role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" @click="loadMore">
+        Try again
+      </Button>
+    </div>
+    <DataTable :height="500">
+      <DataTableHeader />
+      <DataTableBody :scroll-threshold="200" @scrolled-bottom="loadMore">
+        <DataTableSkeleton :rows="10" />
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>{{ hasFailed ? "Nothing loaded" : "No products yet" }}</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+        <DataTableLoadingMore :is-fetching="isFetching && !isLoading">
+          Loading more products...
+        </DataTableLoadingMore>
+      </DataTableBody>
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+- **`DataTableSkeleton`** shows while the root has `is-loading`, so for the first page only.
+- **Leave out the pagination bar.** Without `DataTablePagination` the table shows all rows it has, so there is no page size to set. With it, the table shows one page of what is loaded.
+
+## Required: Fixed Height
+
+**Infinite scroll needs a box that scrolls.** Without a height on `DataTable`, the table grows with its rows. There is nothing to scroll, `@scrolled-bottom` never comes, and nothing more loads.
+
+```vue-html
+<DataTable :height="500">
+  <!-- the header and the body -->
+</DataTable>
+```
+
+`max-height`, or a class such as `h-[500px]` or `max-h-[500px]`, works too. Make the first page taller than the box, or there is nothing to scroll either.
+
+## Guard Against Double-Fetches
+
+Always let `loadMore` do nothing while a page is on its way. `@scrolled-bottom` comes each time people reach the end, and they can scroll up and down again before the page is here. Two requests at once would load the same rows twice.
+
+```ts
+async function loadMore() {
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
+  // ...
+}
+```
+
+`isFetching` changes at once, not at the next draw. So this one check is enough, and the body can take `loadMore` as it is: `@scrolled-bottom="loadMore"`.
 
 ## Open a row
 
-An `expand` column and the `#expanded` slot, as in [row expansion](/vue/examples/row-expansion-table). Open rows stay open while more load.
+The example's rows also open. Add an `expand` column and the `#expanded` slot, as in [row expansion](/vue/examples/row-expansion-table). Open rows stay open while more load.
 
-## Good to know
+## When to Use
 
-- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
-- **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/examples/server-side-table).
-- **Every loaded row is in the page.** After some thousands, scrolling gets slower.
+**✅ Use this non-virtualized variant when:**
 
-## Next steps
+- There are only some hundred rows in all
+- Every loaded row should be in the page, for the browser's own search or to print it
+- You want the simplest setup, without the `@tanstack/vue-virtual` package
 
-- [All body events](/vue/niko-table/overview/core#table)
-- [Loading states](/vue/niko-table/overview/core#loading-and-empty-states)
+**⚠️ For most infinite-scroll tables, use the [Infinite Scroll Virtualized Table](/vue/examples/infinite-scroll-virtualized-table) instead.** It draws only the rows in view, so it stays fast after thousands of rows.
+
+**❌ Don't use Infinite Scroll Table when:**
+
+- People sort, search or filter all rows. The table only sees the loaded ones. [Ask your server](/vue/examples/server-side-table) instead, or load all rows at once
+- People bookmark or link to a place in the list (infinite scroll has no pages to link to)
+- All rows fit in one request (use the [Basic Table](/vue/examples/basic-table))
+
+## Next Steps
+
+- [Virtualization Table](/vue/examples/virtualization-table): for many rows that are all loaded
+- [Infinite Scroll Virtualized Table](/vue/examples/infinite-scroll-virtualized-table): both together, for very long lists
+- [Server-Side Table](/vue/examples/server-side-table): the server sorts, filters and makes the pages
+- [Row Expansion Table](/vue/examples/row-expansion-table): rows that open to show more
+- [All body events](/vue/niko-table/overview/core#table) and [loading states](/vue/niko-table/overview/core#loading-and-empty-states)

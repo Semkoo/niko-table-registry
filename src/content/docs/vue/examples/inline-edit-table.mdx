@@ -10,63 +10,384 @@ Edit a row in the table itself. Enter saves, Escape cancels. The Vue version is 
 
 <VuePreview demo="inline-edit" />
 
+## Introduction
+
+The Inline Edit Table lets users edit row fields directly in the table, with no dialog and no page change.
+
+The draft and the errors live next to the table, in refs. The cells read them, and Vue redraws only the cells that read what changed. So there is nothing to tell the table: React's `getRowMemoKey` has no counterpart here, because Vue does not need one.
+
+## Design decisions
+
+A common approach is to put edit state in the data array. Each row object carries an `isEditing: boolean` flag. Starting an edit means replacing the row to flip the flag, and the table then filters and sorts all rows again.
+
+We do it differently: edit state lives _outside_ the data.
+
+- `editingId`, `draft` and `errors` are state of their own.
+- The data array changes once, on `save()`, not on every keystroke.
+- The cells are slots, so they read that state directly.
+
+The result: typing in an input redraws that input's cell, and nothing else in the table.
+
+| Concern             | Embedded state                                          | Our approach                                         |
+| ------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| Edit state location | Inside the data array (`isEditing` on each row)         | Outside data (`editingId` + `draft`)                 |
+| Update on keystroke | A new data array, so the table works its rows out again | Only `draft` changes, and the cells that read it     |
+| Draft & validation  | No concept, changes write directly to data              | Staged draft with error validation before committing |
+| Data mutation       | On every interaction                                    | Once, on explicit `save()`                           |
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible input" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Keep the edit in refs
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
 
-Hold the row's id and a draft. The cells read them, and Vue redraws them:
+## Prerequisites
+
+We are going to build a table to show products with inline editing. This is the data:
 
 ```ts
-const editingId = ref<string>()
-const draft = reactive({ name: "", price: "" })
-
-function edit(product: Product) {
-  editingId.value = product.id
-  Object.assign(draft, { name: product.name, price: String(product.price) })
+type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
 }
 ```
 
-## Show an input in the cell
+## Building `useInlineEdit`
 
-```vue
+Put all edit logic in a composable, so you can use it again:
+
+```ts title="use-inline-edit.ts"
+import { nextTick, reactive, ref } from "vue"
+import type { Product } from "./columns"
+
+export type ProductEdit = Pick<Product, "name" | "price">
+
+export function useInlineEdit({
+  onSave,
+  onClose,
+}: {
+  /** May be a request. The fields stay open until it is done. */
+  onSave: (id: string, edit: ProductEdit) => void | Promise<void>
+  /** The fields are gone, and the row is as it was. */
+  onClose: (id: string) => void
+}) {
+  const editingId = ref<string>()
+  // An empty number field gives "", so the price can be text too.
+  const draft = reactive<{ name: string; price: string | number }>({
+    name: "",
+    price: "",
+  })
+  const errors = reactive({ name: "", price: "", save: "" })
+  const isSaving = ref(false)
+
+  function edit({ id, name, price }: Product) {
+    // One at a time: the row before is still on its way.
+    if (isSaving.value) return
+    editingId.value = id
+    Object.assign(draft, { name, price })
+    Object.assign(errors, { name: "", price: "", save: "" })
+  }
+
+  async function close() {
+    if (isSaving.value) return
+    const id = editingId.value
+    editingId.value = undefined
+    await nextTick()
+    if (id) onClose(id)
+  }
+
+  async function save() {
+    const id = editingId.value
+    const name = draft.name.trim()
+    const price = Number(draft.price)
+    errors.name = name ? "" : "Name is required"
+    errors.price = price > 0 ? "" : "Enter a positive price"
+    if (!id || isSaving.value || errors.name || errors.price) return
+    errors.save = ""
+    isSaving.value = true
+    try {
+      await onSave(id, { name, price })
+    } catch {
+      errors.save = "Not saved. Try again."
+      return
+    } finally {
+      isSaving.value = false
+    }
+    await close()
+  }
+
+  return { editingId, draft, errors, isSaving, edit, close, save }
+}
+```
+
+- **`editingId`** is a ref, so taking it out of the result keeps it live.
+- **`draft` and `errors`** are reactive objects: `v-model="draft.name"` works.
+- **`save` waits for `onSave`.** When that is a request and it fails, the fields stay open with what was typed, and `errors.save` says so.
+
+## Column definitions
+
+The columns only say which data they show:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Product = {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+}
+
+export const columns: DataTableColumns<Product> = [
+  { accessorKey: "name" },
+  { accessorKey: "category" },
+  { accessorKey: "price", meta: { variant: "number" } },
+  { accessorKey: "stock", meta: { variant: "number" } },
+  { id: "actions", size: 88, enableSorting: false, enableHiding: false },
+]
+```
+
+The cells are slots of the root. They read `editingId`, and show either the input or the value:
+
+```vue-html
 <template #name-cell="{ row }">
   <Input
     v-if="row.id === editingId"
     v-model="draft.name"
+    v-focus
     aria-label="Name"
-    @keydown.enter="save"
-    @keydown.esc="cancel"
+    :aria-invalid="!!errors.name"
+    @keydown="handleKeydown"
   />
-  <span v-else>{{ row.original.name }}</span>
+  <template v-else>{{ row.original.name }}</template>
 </template>
 ```
 
-## Save
+`v-focus` is a small directive of your own. It puts the focus in the field when it appears.
 
-Put a new object in place of the old one, so sorting and filters see it:
+## Wiring it together
+
+Call the composable in the component with the table, and nest the pieces as in any table. The body needs no extra prop:
+
+```vue title="ProductsTable.vue"
+<script setup lang="ts">
+import { useId } from "vue"
+import { Check, Pencil, X } from "@lucide/vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { columns, type Product } from "./columns"
+import { useInlineEdit } from "./use-inline-edit"
+
+const data = defineModel<Product[]>("data", { required: true })
+
+const uid = useId()
+const buttonId = (id: string) => `${uid}-edit-${id}`
+
+const { editingId, draft, errors, isSaving, edit, close, save } = useInlineEdit({
+  // A new object in place of the old one, so sorting and search see it.
+  onSave(id, changes) {
+    data.value = data.value.map(product =>
+      product.id === id ? { ...product, ...changes } : product,
+    )
+  },
+  // The field is gone: keep the focus in its row.
+  onClose: id => document.getElementById(buttonId(id))?.focus(),
+})
+
+function handleKeydown(event: KeyboardEvent) {
+  // The keys that confirm Japanese or Chinese text are not ours. Safari sends
+  // that Enter after the composition ends, as keyCode 229.
+  if (event.isComposing || event.keyCode === 229) return
+  if (event.key === "Enter") {
+    // Else the same key press also clicks the Edit button it goes back to.
+    event.preventDefault()
+    void save()
+  } else if (event.key === "Escape") void close()
+}
+
+const vFocus = { mounted: (el: HTMLElement) => el.focus() }
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #name-cell="{ row }">
+      <template v-if="row.id === editingId">
+        <Input
+          v-model="draft.name"
+          v-focus
+          class="h-7 w-36"
+          :readonly="isSaving"
+          aria-label="Name"
+          :aria-invalid="!!errors.name"
+          @keydown="handleKeydown"
+        />
+        <p
+          v-if="errors.name || errors.save"
+          role="alert"
+          class="mt-1 text-xs text-destructive"
+        >
+          {{ errors.name || errors.save }}
+        </p>
+      </template>
+      <span v-else class="font-medium">{{ row.original.name }}</span>
+    </template>
+    <template #price-cell="{ row }">
+      <template v-if="row.id === editingId">
+        <Input
+          v-model="draft.price"
+          type="number"
+          min="0"
+          step="0.01"
+          class="h-7 w-20"
+          :readonly="isSaving"
+          aria-label="Price in dollars"
+          :aria-invalid="!!errors.price"
+          @keydown="handleKeydown"
+        />
+        <p v-if="errors.price" role="alert" class="mt-1 text-xs text-destructive">
+          {{ errors.price }}
+        </p>
+      </template>
+      <span v-else class="tabular-nums">
+        ${{ row.original.price.toFixed(2) }}
+      </span>
+    </template>
+    <template #actions-header><span class="sr-only">Actions</span></template>
+    <template #actions-cell="{ row }">
+      <div class="flex justify-end gap-1">
+        <template v-if="row.id === editingId">
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Save"
+            @click="save"
+          >
+            <Check />
+          </Button>
+          <Button
+            type="button"
+            size="icon-sm"
+            variant="ghost"
+            aria-label="Cancel"
+            @click="close"
+          >
+            <X />
+          </Button>
+        </template>
+        <Button
+          v-else
+          :id="buttonId(row.id)"
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          :aria-label="`Edit ${row.original.name}`"
+          @click="edit(row.original)"
+        >
+          <Pencil />
+        </Button>
+      </div>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search products..." />
+    </DataTableToolbarSection>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No products found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+- **The page holds the rows** and passes them with `v-model:data="products"`.
+- **Replace the row, do not change it.** Sorting and search may keep the old value of a row that changed inside.
+- **Give the focus back.** The field that had it is gone after a save, so `onClose` puts it on that row's Edit button. People on a keyboard stay where they were.
+- **Check the values on your server too.** The checks in the composable only help the person who types.
+
+## Composing multiple state sources
+
+A cell can read as many sources as you like. There is nothing to combine: read each one where you use it. A `Set` in a ref for the rows that are being saved:
 
 ```ts
-function save() {
-  data.value = data.value.map(product =>
-    product.id === editingId.value
-      ? { ...product, name: draft.name, price: Number(draft.price) }
-      : product,
-  )
-  editingId.value = undefined
+const savingIds = ref(new Set<string>())
+
+async function saveToServer(id: string, changes: ProductEdit) {
+  savingIds.value.add(id)
+  try {
+    await updateProduct(id, changes)
+    data.value = data.value.map(product =>
+      product.id === id ? { ...product, ...changes } : product,
+    )
+  } finally {
+    savingIds.value.delete(id)
+  }
 }
 ```
 
-Check the values first, as the example does. Your server must check them again.
+```vue-html
+<template #stock-cell="{ row }">
+  {{ savingIds.has(row.id) ? "Saving..." : row.original.stock }}
+</template>
+```
+
+Pass it as `onSave`, in place of the function above. The row changes once your server has saved it. When `updateProduct` fails, `save` hears of it, so do not catch the error here.
+
+This works the same in every kind of body, such as `DataTableVirtualizedBody` or a table with row DnD.
+
+## Keyboard shortcuts
+
+The example handles these keys in the input's `@keydown`:
+
+| Key      | Action            |
+| -------- | ----------------- |
+| `Enter`  | Save the edit     |
+| `Escape` | Cancel and revert |
 
 ## Tell people what was saved
 
-`flashRows([id])` highlights the row for a moment. See [useDataTableFlash](/vue/niko-table/overview/composables#usedatatableflash).
+A component of your own inside `DataTableRoot` can highlight a row for a moment:
 
-## Next steps
+```ts
+import { useDataTableFlash } from "@/components/niko-table/lib/use-data-table"
 
-- [A menu for each row](/vue/examples/row-context-menu-table)
+const { flashRows } = useDataTableFlash()
+// After saving:
+flashRows([id])
+```
+
+See [useDataTableFlash](/vue/niko-table/overview/composables#usedatatableflash).
+
+## Next Steps
+
+- [Row Menu Table](/vue/examples/row-context-menu-table): a menu for each row
 - [Change your data](/vue#change-your-data)
+- [Basic Grid](/vue/examples/basic-grid): every cell can be edited, as in a spreadsheet
