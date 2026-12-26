@@ -15,6 +15,7 @@ const fixtures = import.meta.glob<Component<Record<string, unknown>>>(
   [
     "./fixtures/*.svelte",
     "../../src/registry/svelte/examples/niko-table/*.svelte",
+    "../../src/registry/svelte/blocks/*/*.svelte",
   ],
   { import: "default" },
 )

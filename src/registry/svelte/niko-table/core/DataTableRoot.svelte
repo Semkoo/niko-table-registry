@@ -8,6 +8,14 @@
 
   /** Header tooltips open only on a considered hover, not while scanning. */
   const TABLE_TOOLTIP_DELAY_MS = 1000
+
+  const TABLE = "[data-niko-table]"
+  /** What opens over the page, and is not in the table that it belongs to. */
+  const LAYER =
+    ":is([role=menu], [role=dialog], [role=alertdialog], [data-slot=popover-content])"
+  const CLOSED_LAYER = `${LAYER}[data-state=closed]`
+  /** What had the focus before such a layer took it. */
+  let lastInPage: Element | null = null
 </script>
 
 <script lang="ts" generics="TData extends RowData">
@@ -25,6 +33,7 @@
     getAllContexts,
     onMount,
     setContext,
+    tick,
     untrack,
     type Snippet,
   } from "svelte"
@@ -263,6 +272,101 @@
         "DataTableRoot: to show another table, put it in a `{#key table}` block.",
       )
     })
+  }
+
+  /**
+   * Where the focus can go when its control goes away, nearest first: the layer
+   * the control is in, what opened that layer, and the tables around it. None
+   * when it is in no table.
+   */
+  function focusHomes(): Element[] {
+    const homes: Element[] = []
+    let element: Element | null | undefined = document.activeElement
+    let owner: Element | null | undefined
+    while (element) {
+      homes.push(element)
+      const near: Element | null = element.closest(`${LAYER}, ${TABLE}`)
+      if (!near?.matches(LAYER)) {
+        owner = near
+        break
+      }
+      homes.push(near)
+      const openers: (Element | null)[] = [
+        ...document.querySelectorAll(
+          `[aria-controls="${CSS.escape(near.id)}"]:not([aria-controls=""])`,
+        ),
+        // The right-click menu has no button. It marks its row.
+        near.matches("[role=menu]")
+          ? document.querySelector("tr[data-context-menu-open]")
+          : lastInPage,
+      ]
+      // Not one inside a layer already passed, such as its own close button:
+      // the walk would never end.
+      element = openers.find(
+        opener => opener && !homes.some(home => home.contains(opener)),
+      )
+    }
+    if (!owner) return []
+    for (; owner; owner = owner.parentElement?.closest(TABLE)) homes.push(owner)
+    return homes
+  }
+
+  // A change can take away the control that made it: a row's button, "Reset",
+  // the actions for the selected rows. The focus would go to the top of the
+  // page: keep it at the table. A row that only moves loses it too: give it back.
+  // Here, and not in a piece: it must run before any of them redraws.
+  $effect.pre(() => {
+    const { atoms } = table
+    for (const atom of [
+      atoms.rowSelection,
+      atoms.columnFilters,
+      atoms.globalFilter,
+      atoms.sorting,
+      atoms.columnVisibility,
+      atoms.columnPinning,
+      atoms.grouping,
+    ])
+      atom?.get()
+    void table.getRowModel().rows
+    void keepFocus(focusHomes())
+  })
+  // shortcut: a dialog that stays open after its opener's row went away leaves
+  // the focus on the page when it closes. Until bits-ui tells the page of that.
+  async function keepFocus(homes: Element[]) {
+    const [control] = homes
+    if (!control) return
+    await tick()
+    const isLost = () => document.activeElement === document.body
+    // Not when the page itself let go of a control that is still there.
+    const isStill =
+      control.isConnected &&
+      !control.closest(`${CLOSED_LAYER}, [data-slot=table-container]`)
+    if (!isLost() || isStill) return
+    for (const home of homes) {
+      if (!home.isConnected || home.closest(CLOSED_LAYER)) continue
+      const target = home.matches(TABLE)
+        ? home.querySelector<HTMLElement>("[data-slot=table-container]")
+        : (home as HTMLElement)
+      target?.focus({ preventScroll: true })
+      if (!isLost()) return
+    }
+  }
+  function rememberFocus({ target }: FocusEvent) {
+    if (!(target instanceof Element)) return
+    const near = target.closest(`${LAYER}, ${TABLE}`)
+    if (!near?.matches(LAYER)) lastInPage = target
+  }
+
+  // bits-ui moves the focus to the menu item under the mouse, also in a menu
+  // that is fading out: the focus is gone with it.
+  // shortcut: until bits-ui looks at the menu's state itself.
+  function ignoreClosing(event: PointerEvent) {
+    const { target } = event
+    if (
+      target instanceof Element &&
+      target.closest("[role=menu][data-state=closed]")
+    )
+      event.stopPropagation()
   }
 
   setContext(requireFeaturesKey, turnOn)
@@ -829,6 +933,11 @@
   }
 </script>
 
+<svelte:document
+  onfocusincapture={rememberFocus}
+  onpointermovecapture={ignoreClosing}
+  onpointerleavecapture={ignoreClosing}
+/>
 <TooltipProvider delayDuration={TABLE_TOOLTIP_DELAY_MS}>
   <div
     data-niko-table={uid}

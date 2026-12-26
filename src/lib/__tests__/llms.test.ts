@@ -18,10 +18,14 @@ it("maps the /ask page and its sources to /ask for lastmod", () => {
   expect(pageForFile("src/components/docs-chat/docs-chat.tsx")).toBe("/ask")
 })
 
-it("maps a Vue block's files to its page for lastmod", () => {
+it("maps a Vue or Svelte block's files to its page for lastmod", () => {
   expect(pageForFile("src/pages/vue/blocks.astro")).toBe("/vue/blocks")
   expect(pageForFile("src/registry/vue/blocks/a-table/ATable.vue")).toBe(
     "/vue/blocks/a-table",
+  )
+  expect(pageForFile("src/pages/svelte/blocks.astro")).toBe("/svelte/blocks")
+  expect(pageForFile("src/registry/svelte/blocks/a-table/A.svelte")).toBe(
+    "/svelte/blocks/a-table",
   )
 })
 

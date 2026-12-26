@@ -14,6 +14,8 @@
  * - the page does not scroll sideways and logs no error or warning;
  * - the filter prompt loads no AI code before someone asks for it.
  *
+ * Every block gets the same by itself, see test-svelte-blocks.mjs.
+ *
  * The header's controls lie apart at every width, and a tap opens the phone's
  * menu. And a page loads the code of its own framework only.
  *
@@ -35,6 +37,12 @@ import {
   checkSidebar,
   startPreview,
 } from "./test-previews.mjs"
+import {
+  blocks,
+  checkBlock,
+  checkBlockPage,
+  checkGallery,
+} from "./test-svelte-blocks.mjs"
 import {
   MODEL_HOSTS,
   exerciseFeatures,
@@ -347,6 +355,20 @@ async function visit(browser, url, path, viewport, script) {
   }
 }
 
+async function visitBlock(browser, viewport, check) {
+  const context = await browser.newContext({ viewport })
+  const page = await context.newPage()
+  const errors = watch(page)
+  try {
+    const result = await check(page)
+    await page.waitForTimeout(300)
+    assert.deepEqual(errors, [])
+    return result
+  } finally {
+    await context.close()
+  }
+}
+
 /**
  * Problems with the header's controls at the page's width: one is out of view,
  * cut off, over another, or something lies over its middle.
@@ -632,6 +654,33 @@ async function main() {
             `switch on ${path} at ${viewport.width}px`,
             () => visitSwitch(browser, server.url, path, viewport),
           ],
+        ]),
+      ),
+      [
+        "/svelte/blocks at 390px",
+        () =>
+          visitBlock(browser, PHONE, page => checkGallery(page, server.url)),
+      ],
+      ...blocks.map(name => [
+        `/svelte/blocks/${name}`,
+        () =>
+          visitBlock(browser, PHONE, page =>
+            checkBlockPage(page, server.url, name),
+          ),
+      ]),
+      ...[DESKTOP, PHONE].flatMap(viewport =>
+        blocks.map(name => [
+          `/view/svelte/${name} at ${viewport.width}px`,
+          () =>
+            visitBlock(browser, viewport, page =>
+              checkBlock(
+                page,
+                server.url,
+                name,
+                viewport,
+                viewport === DESKTOP && script,
+              ),
+            ),
         ]),
       ),
     ].filter(([name]) => !only || name.includes(only))

@@ -86,6 +86,9 @@ describe("getBreadcrumbs", () => {
     expect(
       trail("/vue/blocks/customers-table", "Customers Table for Vue").at(-1),
     ).toBe("Blocks /vue/blocks")
+    expect(
+      trail("/svelte/blocks/team-table", "Team Table for Svelte").at(-1),
+    ).toBe("Blocks /svelte/blocks")
   })
 
   it("starts a Vue or Svelte page at that framework's introduction", () => {

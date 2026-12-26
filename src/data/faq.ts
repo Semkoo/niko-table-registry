@@ -140,7 +140,7 @@ export const svelteFaq = [
   {
     question: "Is the Svelte version ready to use?",
     answer:
-      'It is experimental: it has the same table and grid as the React version and passes its own tests, but its parts may still change. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
+      'It is experimental: it has the same table, grid and blocks as the React version and passes its own tests, but its parts may still change. See <a href="/svelte/getting-started/testing">How it is tested</a>.',
   },
   {
     question: "Which component library does it use?",

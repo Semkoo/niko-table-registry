@@ -14,6 +14,9 @@
  * goes to a second page with a table, and builds again with Svelte's
  * experimental `await` on.
  *
+ * And both have a page with every block, one under the other: each shows its
+ * rows and its colours, and a right-click opens its menu.
+ *
  * Run `pnpm registry:build` first. Needs the network (npm, shadcn-svelte.com),
  * `npx playwright install chromium` once, and `expect`: the shadcn-svelte CLI
  * asks its questions only in a terminal.
@@ -106,6 +109,19 @@ ${extra}
 <PeopleTable id="all" />
 `
 
+const { items } = JSON.parse(readFileSync(join(built, "registry.json"), "utf8"))
+/** The blocks, whose first file is what an app shows. */
+const blocks = items
+  .filter(({ files: [file] }) => file && !file.target.startsWith("niko-table/"))
+  .map(({ name, files: [file] }) => ({ name, target: file.target }))
+/** Every block. A name like `T0` for each: only the file's name matters. */
+const blocksPage = lib => `<script lang="ts">
+${blocks.map(({ target }, i) => `  import T${i} from "${lib}/components/${target}"`).join("\n")}
+</script>
+
+${blocks.map(({ name }, i) => `<section id="${name}"><T${i} /></section>`).join("\n")}
+`
+
 const APPS = {
   kit: {
     lib: "#lib",
@@ -127,6 +143,8 @@ const APPS = {
         join(routes, "other/+page.svelte"),
         homePage("#lib").replace(/<PeopleTable id="all" \/>\n/, ""),
       )
+      mkdirSync(join(routes, "blocks"))
+      writeFileSync(join(routes, "blocks/+page.svelte"), blocksPage("#lib"))
     },
     client: ".svelte-kit/output/client",
     server: ".svelte-kit/output/server",
@@ -174,7 +192,18 @@ export default defineConfig({
       )
     },
     write(cwd) {
-      writeFileSync(join(cwd, "src/App.svelte"), homePage("$lib"))
+      writeFileSync(join(cwd, "src/lib/Home.svelte"), homePage("$lib"))
+      writeFileSync(join(cwd, "src/lib/Blocks.svelte"), blocksPage("$lib"))
+      writeFileSync(
+        join(cwd, "src/App.svelte"),
+        `<script lang="ts">
+  import Blocks from "$lib/Blocks.svelte"
+  import Home from "$lib/Home.svelte"
+</script>
+
+{#if location.pathname === "/blocks"}<Blocks />{:else}<Home />{/if}
+`,
+      )
     },
     client: "dist",
   },
@@ -365,6 +394,53 @@ async function checkInBrowser(name, url) {
   }
 }
 
+/** Every block in the app: its rows, its colours and its row menu. */
+async function checkBlocks(name, url) {
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage()
+    const logged = []
+    page.on("console", message => {
+      if (["error", "warning"].includes(message.type()))
+        logged.push(message.text())
+    })
+    page.on("pageerror", error => logged.push(error.message))
+    const response = await page.goto(`${url}blocks`, {
+      waitUntil: "networkidle",
+    })
+    const sent = (await response.text()).split("<section").slice(1)
+    for (const [i, block] of blocks.entries()) {
+      if (name === "kit")
+        expect(`${block.name} in the HTML`, rowsIn(sent[i]) > 0, true)
+      const row = page.locator(`#${block.name} tbody tr[data-row-id]`).last()
+      await row.evaluate(el => el.scrollIntoView({ block: "center" }))
+      await row.click({ button: "right", position: { x: 60, y: 10 } })
+      await page.getByRole("menuitem").first().waitFor()
+      await page.keyboard.press("Escape")
+      await page.getByRole("menu").waitFor({ state: "detached" })
+    }
+    expect(
+      "a colour of the blocks",
+      await page.evaluate(
+        () =>
+          !!getComputedStyle(document.documentElement).getPropertyValue(
+            "--success",
+          ),
+      ),
+      true,
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    expect(
+      "width of the blocks on a phone",
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      390,
+    )
+    expect("console of the blocks", logged.join("\n"), "")
+  } finally {
+    await browser.close()
+  }
+}
+
 /** Builds the app again with a component that uses `await` in its table. */
 async function checkAwait(cwd, say) {
   const config = join(cwd, "vite.config.ts")
@@ -433,10 +509,10 @@ async function testApp(name, dir, registry) {
   )
   say("app created")
 
-  const urls = JSON.parse(
-    readFileSync(join(built, "registry.json"), "utf8"),
-  ).items.map(item => `${registry}/${item.name}.json`)
+  const urls = items.map(item => `${registry}/${item.name}.json`)
   const add = `pnpm dlx ${CLI} add -y`.split(" ")
+  // The blocks' colours. Unanswered, the CLI ends before it adds the packages.
+  const css = ["Updates", "y"]
   if (name === "kit") {
     await run([...add, "button"], cwd)
     const button = join(cwd, "src/lib/components/ui/button/button.svelte")
@@ -445,15 +521,12 @@ async function testApp(name, dir, registry) {
     await runInTerminal(
       [...add, ...urls],
       // Decide for each, then keep each.
-      [
-        ["individually", "\\r"],
-        ["button", "n"],
-      ],
+      [["individually", "\\r"], ["button", "n"], css],
       cwd,
     )
     expect("the app's own button", readFileSync(button, "utf8"), mine)
   } else {
-    await run([...add, ...urls], cwd)
+    await runInTerminal([...add, ...urls], [css], cwd)
   }
   const installed = join(cwd, "src/lib/components/niko-table")
   expect(
@@ -469,7 +542,9 @@ async function testApp(name, dir, registry) {
   // One after the other: both write SvelteKit's generated files.
   await run("pnpm run check", cwd)
   const output = await run("pnpm run build", cwd)
-  const warnings = output.match(/^.*niko-table.*\n.*svelte\.dev\/e\/.*$/gm)
+  const warnings = output.match(
+    /^.*components\/(?!ui\/).*\n.*svelte\.dev\/e\/.*$/gm,
+  )
   if (warnings) throw new Error(warnings.join("\n"))
   expectNoServerCode(app, cwd)
   say("type-checked and built")
@@ -478,6 +553,7 @@ async function testApp(name, dir, registry) {
     const html = await waitFor(url)
     if (name === "kit") expect("rows in the HTML", rowsIn(html), 10 + 25)
     await checkInBrowser(name, url)
+    await checkBlocks(name, url)
     if (/warn|error/i.test(log())) throw new Error(`The server says:\n${log()}`)
   })
   say("works in the browser")

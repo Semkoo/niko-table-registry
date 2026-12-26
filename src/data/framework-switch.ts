@@ -10,22 +10,22 @@ import {
   VUE_HOME,
   vuePages,
 } from "./frameworks"
+import { svelteBlocks } from "./svelte-blocks"
 import { vueBlocks } from "./vue-blocks"
 
 export type Framework = "react" | "vue" | "svelte"
 
-/** Vue's blocks, by themselves: they are no docs pages, and not in the sidebar. */
-const VUE_BLOCKS = "/vue/blocks"
+/** A framework's blocks: they are no docs pages, and not in the sidebar. */
+const blockTwins = (home: string, blocks: readonly { name: string }[]) => ({
+  "/blocks": `${home}/blocks`,
+  ...Object.fromEntries(
+    blocks.map(({ name }) => [`/blocks/${name}`, `${home}/blocks/${name}`]),
+  ),
+})
 /** React page to its twin in each of the others. */
 const twins: Record<Exclude<Framework, "react">, Record<string, string>> = {
-  vue: {
-    ...vuePages,
-    "/blocks": VUE_BLOCKS,
-    ...Object.fromEntries(
-      vueBlocks.map(({ name }) => [`/blocks/${name}`, `${VUE_BLOCKS}/${name}`]),
-    ),
-  },
-  svelte: sveltePages,
+  vue: { ...vuePages, ...blockTwins(VUE_HOME, vueBlocks) },
+  svelte: { ...sveltePages, ...blockTwins(SVELTE_HOME, svelteBlocks) },
 }
 
 export const isVuePage = (path: string) => /^\/vue(\/|$)/.test(path)
@@ -44,12 +44,12 @@ export function counterpart(path: string): Record<Framework, string> {
     own === "react"
       ? path
       : Object.keys(twins[own]).find(key => twins[own][key] === path)
-  // A block Vue does not have yet leads to the ones it has.
-  const vueHome = react?.startsWith("/blocks/") ? VUE_BLOCKS : VUE_HOME
+  // A block a framework does not have yet leads to the ones it has.
+  const end = react?.startsWith("/blocks/") ? "/blocks" : ""
   return {
     react: react ?? REACT_HOME,
-    vue: (react && twins.vue[react]) ?? vueHome,
-    svelte: (react && twins.svelte[react]) ?? SVELTE_HOME,
+    vue: (react && twins.vue[react]) ?? VUE_HOME + end,
+    svelte: (react && twins.svelte[react]) ?? SVELTE_HOME + end,
     [own]: path,
   }
 }

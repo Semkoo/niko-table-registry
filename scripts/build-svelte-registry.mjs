@@ -4,16 +4,17 @@
  *
  * registry.svelte.json says which files each item owns. Everything else comes
  * from the files: a package, a shadcn-svelte component or another item's file
- * that they import becomes a dependency. `needs` is for an item that only brings
- * other items. Deterministic: a second run writes the
- * same bytes.
+ * that they import becomes a dependency. A block's files are listed as
+ * `blocks/<name>/…`; its colours are those of React's block. `needs` is for an
+ * item that only brings other items. Deterministic: a second run writes the same
+ * bytes.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const TREE = "src/registry/svelte/niko-table"
+const TREE = "src/registry/svelte"
 const LIVE = "https://niko-table.com/r-svelte"
 /** Packages that need a version, and `svelte`, which every app has. */
 const VERSIONS = {
@@ -35,6 +36,10 @@ const PLACEHOLDERS = [
   ["#lib/", "$LIB$/"],
 ]
 
+const isBlockFile = file => file.startsWith("blocks/")
+/** Where a file of registry.svelte.json is in the tree. */
+const inTree = file => (isBlockFile(file) ? file : `niko-table/${file}`)
+
 /** Everything a source imports, type-only imports too. */
 const importsOf = source => [
   ...new Set(
@@ -55,8 +60,8 @@ const withPlaceholders = source =>
     },
   )
 
-const readIndex = () =>
-  JSON.parse(readFileSync(join(repo, "registry.svelte.json"), "utf8"))
+const readJson = file => JSON.parse(readFileSync(join(repo, file), "utf8"))
+const readIndex = () => readJson("registry.svelte.json")
 
 /**
  * Every item with its content and dependencies.
@@ -66,25 +71,31 @@ const readIndex = () =>
  *   dependencies: string[]
  *   registryDependencies: string[]
  *   files: { target: string, type: string, content: string }[]
+ *   cssVars?: object
  * }[]}
  */
 export function buildItems() {
   const { items } = readIndex()
   const ownerOf = new Map(
-    items.flatMap(item => (item.files ?? []).map(file => [file, item.name])),
+    items.flatMap(item =>
+      (item.files ?? []).map(file => [inTree(file), item.name]),
+    ),
   )
+  const reactItems = readJson("registry.json").items
 
   return items.map(({ name, title, description, files = [], needs = [] }) => {
     const packages = new Set()
     const components = new Set()
     const others = new Set(needs.map(other => `${LIVE}/${other}.json`))
     const built = files.map(file => {
-      const source = readFileSync(join(repo, TREE, file), "utf8")
+      const source = readFileSync(join(repo, TREE, inTree(file)), "utf8")
       for (const path of importsOf(source)) {
         if (path.startsWith("#lib/components/ui/")) {
           components.add(path.split("/")[3])
-        } else if (path.startsWith(".")) {
-          const target = posix.join(posix.dirname(file), path)
+        } else if (/^(\.|#lib\/components\/)/.test(path)) {
+          const target = path.startsWith(".")
+            ? posix.join(posix.dirname(inTree(file)), path)
+            : path.slice("#lib/components/".length)
           const owner = [target, target.replace(/\.js$/, ".ts")]
             .map(candidate => ownerOf.get(candidate))
             .find(Boolean)
@@ -104,7 +115,7 @@ export function buildItems() {
         content: withPlaceholders(source),
         type: "registry:component",
         // From the app's components folder.
-        target: `niko-table/${file}`,
+        target: inTree(file).replace(/^blocks\//, ""),
       }
     })
     return {
@@ -116,6 +127,9 @@ export function buildItems() {
       dependencies: [...packages].sort(),
       registryDependencies: [...others].sort().concat([...components].sort()),
       files: built,
+      ...(files.some(isBlockFile) && {
+        cssVars: reactItems.find(item => item.name === name)?.cssVars,
+      }),
     }
   })
 }

@@ -171,6 +171,75 @@ it("draws the same menu in a dropdown", async () => {
   expect(onEdit).toHaveBeenCalledWith("p2")
 })
 
+it("keeps the focus in the table when a row with it moves or goes away", async () => {
+  const { container, getAllByText, rerender } = render(RowMenus, {
+    data: people(4),
+  })
+  const box = container.querySelector("[data-slot=table-container]")
+  const last = getAllByText("Actions")[3]!
+  last.focus()
+  await rerender({ data: people(4).reverse() })
+  await tick()
+  expect(document.activeElement).toBe(last)
+  await rerender({ data: people(4) })
+  await tick()
+
+  // With its menu open, and a submenu of it.
+  getAllByText("Actions")[1]!.focus()
+  await fireEvent.keyDown(document.activeElement!, { key: "Enter" })
+  await waitFor(() =>
+    expect(menu()?.contains(document.activeElement)).toBe(true),
+  )
+  const more = items().find(item => item.textContent.includes("More"))!
+  more.focus()
+  await fireEvent.keyDown(more, { key: "ArrowRight" })
+  await waitFor(() =>
+    expect(document.activeElement?.textContent).toContain("Archive"),
+  )
+  await rerender({ data: people(4).filter(({ id }) => id !== "p1") })
+  await waitFor(() => expect(menu()).toBeNull())
+  expect(document.activeElement).toBe(box)
+
+  getAllByText("Actions")[0]!.focus()
+  await rerender({ data: people(4).filter(({ id }) => id > "p1") })
+  await tick()
+  expect(document.activeElement).toBe(box)
+
+  // Not when the focus was elsewhere.
+  ;(document.activeElement as HTMLElement).blur()
+  await rerender({ data: [] })
+  await tick()
+  expect(document.activeElement).toBe(document.body)
+})
+
+it("leaves the focus alone when the mouse moves over a menu that fades out", async () => {
+  const { getAllByText } = render(RowMenus)
+  getAllByText("Actions")[0]!.focus()
+  await fireEvent.keyDown(document.activeElement!, { key: "Enter" })
+  await waitFor(() =>
+    expect(menu()?.contains(document.activeElement)).toBe(true),
+  )
+  const other = items()[1]!
+  const hover = (type: string) =>
+    other.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: type === "pointermove",
+        cancelable: true,
+        pointerType: "mouse",
+      }),
+    )
+  // jsdom has no animations: say by hand that the menu is on its way out.
+  menu()!.setAttribute("data-state", "closed")
+  const focus = vi.spyOn(HTMLElement.prototype, "focus")
+  hover("pointermove")
+  hover("pointerleave")
+  expect(focus).not.toHaveBeenCalled()
+  menu()!.setAttribute("data-state", "open")
+  hover("pointermove")
+  expect(document.activeElement).toBe(other)
+  focus.mockRestore()
+})
+
 it("gives a card the same menu, which follows its record", async () => {
   const [first, second] = people(2)
   const { getByText, rerender } = render(CardMenu, { person: first! })

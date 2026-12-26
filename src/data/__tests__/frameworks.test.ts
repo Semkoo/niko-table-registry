@@ -47,16 +47,20 @@ it("goes to a framework's home when there is no such page", () => {
     expect(counterpart(path)).toEqual({ ...homes, [name]: path })
 })
 
-it("pairs a block with its twin, and one without a twin with the Vue blocks", () => {
+it("pairs a block with its twins, and one without a twin with the other blocks", () => {
   const pair = {
     react: "/blocks/customers-table",
     vue: "/vue/blocks/customers-table",
+    svelte: "/svelte/blocks/customers-table",
   }
-  expect(counterpart(pair.react)).toMatchObject(pair)
-  expect(counterpart(pair.vue)).toMatchObject(pair)
-  expect(counterpart("/blocks").vue).toBe("/vue/blocks")
-  expect(counterpart("/vue/blocks").react).toBe("/blocks")
-  expect(counterpart("/blocks/not-in-vue").vue).toBe("/vue/blocks")
+  for (const path of Object.values(pair))
+    expect(counterpart(path)).toEqual(pair)
+  const all = { react: "/blocks", vue: "/vue/blocks", svelte: "/svelte/blocks" }
+  for (const path of Object.values(all)) expect(counterpart(path)).toEqual(all)
+  expect(counterpart("/blocks/not-there")).toEqual({
+    ...all,
+    react: "/blocks/not-there",
+  })
 })
 
 const slugsOf = (menu: unknown) =>
@@ -288,6 +292,7 @@ it.each(Object.entries(sveltePages))(
 it("keeps a reader in the docs of their framework", () => {
   expect(pageFor("vue", "/examples")).toBe("/vue/examples")
   expect(pageFor("vue", "/blocks")).toBe("/vue/blocks")
+  expect(pageFor("svelte", "/blocks")).toBe("/svelte/blocks")
   expect(pageFor("vue", "/contributing")).toBe("/contributing")
   expect(pageFor("svelte", "/examples/basic-table")).toBe(
     "/svelte/examples/basic-table",

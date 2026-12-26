@@ -1,0 +1,17 @@
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import type { Order } from "../orders-data.js"
+
+  let { onSelect }: { onSelect?: (order: Order) => void } = $props()
+
+  const order = useDataTableRow<Order>()
+</script>
+
+<RowMenuItem
+  variant="destructive"
+  disabled={order.current.payment !== "paid"}
+  onSelect={() => onSelect?.(order.current)}
+>
+  Refund order
+</RowMenuItem>
