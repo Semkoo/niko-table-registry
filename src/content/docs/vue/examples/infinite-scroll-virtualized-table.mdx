@@ -340,6 +340,7 @@ const {
   data,
   isLoading,
   isError,
+  isFetchNextPageError,
   isFetchingNextPage,
   hasNextPage,
   fetchNextPage,
@@ -357,9 +358,9 @@ const products = computed(
 function loadMore() {
   if (hasNextPage.value && !isFetchingNextPage.value) void fetchNextPage()
 }
-/** The page that did not load: the first one, or the next. */
+/** What did not load: the next page, or the ones before. */
 function tryAgain() {
-  void (data.value ? fetchNextPage() : refetch())
+  void (isFetchNextPageError.value ? fetchNextPage() : refetch())
 }
 
 const columns: DataTableColumns<Product> = [
