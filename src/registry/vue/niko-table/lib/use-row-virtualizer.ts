@@ -36,8 +36,8 @@ export interface RowVirtualizerOptions {
   overscan: number
   /** Every row is exactly `estimateSize` tall: none is measured. */
   isFixedHeight: boolean
-  /** The place of a row to draw also when it is out of view. */
-  keep?: number
+  /** The places of rows to draw also when they are out of view. */
+  keep?: readonly number[]
 }
 
 export interface RowWindow {
@@ -92,7 +92,13 @@ export function useRowVirtualizer(
 
   const virtualizer = useVirtualizer<HTMLElement, HTMLElement>(
     computed(() => {
-      const { count, estimateSize, overscan, isFixedHeight, keep } = options()
+      const {
+        count,
+        estimateSize,
+        overscan,
+        isFixedHeight,
+        keep = [],
+      } = options()
       return {
         count,
         estimateSize: () => estimateSize,
@@ -100,9 +106,7 @@ export function useRowVirtualizer(
         rangeExtractor: range => {
           const indexes = defaultRangeExtractor(range)
           lastDrawn = indexes.at(-1) ?? -1
-          return keep === undefined || indexes.includes(keep)
-            ? indexes
-            : [...indexes, keep].sort((a, b) => a - b)
+          return [...new Set([...indexes, ...keep])].sort((a, b) => a - b)
         },
         // Until the box is known, and on the server: the first rows.
         initialRect: { width: 0, height: estimateSize },
@@ -294,20 +298,30 @@ export function useRowVirtualizer(
 
   const rows = computed((): RowWindow => {
     const height = Math.min(total.value, MAX_SCROLL_HEIGHT)
-    const items = virtualizer.value
+    const kept = new Set(options().keep)
+    // Also one that begins in the box and ends below it: a row that opens at the
+    // end does until the shift follows, and must not go away with its focus.
+    const inBox = virtualizer.value
       .getVirtualItems()
       .filter(
-        item => item.start >= shift.value && item.end - shift.value <= height,
+        ({ index, start }) =>
+          kept.has(index) ||
+          (start >= shift.value && start - shift.value <= height),
       )
-    const [first] = items
-    const last = items.at(-1)
+    // A kept row can belong outside the box: it goes to the box's nearest edge.
+    let rest = inBox.reduce((sum, { size }) => sum + size, 0)
+    let end = 0
+    const items = inBox.map(({ index, start, size }) => {
+      const top = Math.max(end, Math.min(start - shift.value, height - rest))
+      const gap = top - end
+      rest -= size
+      end = top + size
+      return { index, gap }
+    })
     return {
-      items: items.map((item, i) => ({
-        index: item.index,
-        gap: i ? item.start - (items[i - 1]?.end ?? item.start) : 0,
-      })),
-      before: first ? first.start - shift.value : 0,
-      after: height - (last ? last.end - shift.value : 0),
+      items: items.map((item, i) => (i ? item : { ...item, gap: 0 })),
+      before: items[0]?.gap ?? 0,
+      after: Math.max(0, height - end),
       lastInView: lastDrawn,
     }
   })

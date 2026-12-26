@@ -14,6 +14,7 @@ import {
   computed,
   onBeforeUnmount,
   onMounted,
+  shallowRef,
   watch,
   type HTMLAttributes,
 } from "vue"
@@ -80,6 +81,28 @@ const { rows, BodyRow, draggedIndex } = useBodyRows()
 const data = computed(() => table.options.data)
 const groupedRows = useGroupedRows()
 
+// The row with the focus stays on the page out of view too: without it the focus
+// goes to the page, and the keys no longer scroll the table.
+const focusedId = shallowRef<string>()
+const focusedIndex = computed(() =>
+  focusedId.value === undefined
+    ? -1
+    : rows.value.findIndex(row => row.id === focusedId.value),
+)
+/** Keeps the row of this body that a node is in, or in what is open under it. */
+function keepRowOf(node: EventTarget | null, body: EventTarget | null) {
+  const row = [...(body as HTMLElement).children].find(child =>
+    child.contains(node as Node | null),
+  ) as HTMLElement | undefined
+  const own = row?.dataset.rowId ? row : row?.previousElementSibling
+  focusedId.value = (own as HTMLElement | null | undefined)?.dataset.rowId
+}
+function handleBlur({ relatedTarget, target, currentTarget }: FocusEvent) {
+  // Only the window lost the focus, which comes back to the same place.
+  if (!relatedTarget && document.activeElement === target) return
+  keepRowOf(relatedTarget, currentTarget)
+}
+
 const {
   rows: drawn,
   isReady,
@@ -90,7 +113,7 @@ const {
   estimateSize: props.estimateSize,
   overscan: props.overscan,
   isFixedHeight: props.fixedRowHeight,
-  keep: draggedIndex.value,
+  keep: [focusedIndex.value, draggedIndex.value ?? -1].filter(i => i >= 0),
 }))
 const drawnRows = computed(() =>
   drawn.value.items.flatMap(({ index, gap }) => {
@@ -149,6 +172,8 @@ function handleClick(event: MouseEvent) {
   <TableBody
     :class="props.class"
     v-bind="onRowClick ? { onClick: handleClick } : {}"
+    @focusin="keepRowOf($event.target, $event.currentTarget)"
+    @focusout="handleBlur"
   >
     <!-- The rows above, as one empty row. -->
     <tr v-if="drawn.before > 0" aria-hidden="true">
@@ -158,7 +183,7 @@ function handleClick(event: MouseEvent) {
       />
     </tr>
     <template v-for="{ row, index, gap } in drawnRows" :key="row.id">
-      <!-- Only next to a dragged row that is out of view. -->
+      <!-- Only next to a kept row that is out of view. -->
       <tr v-if="gap > 0" aria-hidden="true">
         <td
           :colspan="layout.columns.size"

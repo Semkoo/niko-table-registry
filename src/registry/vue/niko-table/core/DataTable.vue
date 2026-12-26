@@ -34,14 +34,35 @@ const setScrollContainer = (element: unknown) => {
   scrollContainer.value = element as HTMLElement | null
 }
 
-// Hiding a column removes the menu button that had focus, and the browser then
-// starts from the top of the page. Keep the keyboard in the table.
+/** The control in this table that has the focus, or opened the menu that has it. */
+function getFocusedControl() {
+  let element = document.activeElement
+  while (element && !scrollContainer.value?.contains(element)) {
+    const menu: Element | null = element.closest("[role=menu]")
+    if (!menu) return null
+    element =
+      document.querySelector(`[aria-controls="${CSS.escape(menu.id)}"]`) ??
+      // The right-click menu has no button. It marks its row.
+      document.querySelector("tr[data-context-menu-open]")
+    if (element && menu.contains(element)) return null
+  }
+  return element
+}
+
+// Hiding a column or removing a row takes the button away that had focus, and
+// the browser then starts from the top of the page. Keep the keyboard in the
+// table. A row that only moves loses it too: give it back.
 watch(
-  () => table.atoms.columnVisibility?.get(),
+  () => [table.atoms.columnVisibility?.get(), table.getRowModel().rows],
   async () => {
-    const hadFocus = document.activeElement !== document.body
+    const control = getFocusedControl()
+    if (!control) return
     await nextTick()
-    if (hadFocus && document.activeElement === document.body)
+    const isLost = document.activeElement === document.body
+    if (control.isConnected && isLost)
+      (control as HTMLElement).focus({ preventScroll: true })
+    // Also from a menu that is fading out: it has no button to go back to.
+    else if (!control.isConnected && (isLost || !getFocusedControl()))
       scrollContainer.value?.focus({ preventScroll: true })
   },
 )

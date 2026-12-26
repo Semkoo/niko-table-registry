@@ -140,6 +140,31 @@ describe("DataTablePagination", () => {
     }
   })
 
+  it("keeps the focus while the next page loads, and does nothing then", async () => {
+    const isFetching = ref(false)
+    const onNext = vi.fn()
+    const { getByRole, getByLabelText } = mountPaged(
+      `:is-fetching="isFetching" @next-page="onNext"`,
+      () => ({ isFetching, onNext }),
+    )
+    for (const control of [
+      getByRole("button", { name: /next page/ }),
+      getByLabelText(/^Page \d+ of/),
+    ]) {
+      control.focus()
+      isFetching.value = true
+      await tick()
+      expect((control as HTMLButtonElement).disabled).toBe(false)
+      expect(control.getAttribute("aria-disabled")).toBe("true")
+      await fireEvent.click(control)
+      isFetching.value = false
+      await tick()
+      expect(document.activeElement).toBe(control)
+      expect(control.getAttribute("aria-disabled")).toBeNull()
+    }
+    expect(onNext).not.toHaveBeenCalled()
+  })
+
   it("starts at a page size that is one of the options", async () => {
     mountPaged(`:page-size-options="[5, 20]"`)
     await tick()
