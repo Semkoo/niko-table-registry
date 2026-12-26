@@ -132,7 +132,7 @@ export function useRowVirtualizer(
       },
       measureElement: isFixedHeight
         ? undefined
-        : (row, entry) => {
+        : (row: Element, entry?: ResizeObserverEntry) => {
             if (entry) noteDelivery()
             return measureRowWithExpansion(row, entry)
           },
