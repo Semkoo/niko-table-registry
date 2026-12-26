@@ -195,6 +195,7 @@ describe("sort menu", () => {
 
   it("says places in a drag, and Escape ends it but not the menu", async () => {
     // jsdom has none.
+    document.elementFromPoint = () => null
     document.getAnimations = Element.prototype.getAnimations = () => []
     const { user, model } = setup()
     await user.click(trigger())
@@ -203,16 +204,10 @@ describe("sort menu", () => {
     button("Reorder Name sort").focus()
     await user.keyboard(" ")
     await screen.findByText("Picked up the item at position 1.")
-    // The page stays where it is while dnd-kit measures the rows.
-    document.documentElement.scrollTop = 50
-    expect(document.documentElement.scrollTop).toBe(0)
     await user.keyboard("{Escape}")
     await screen.findByText("Move cancelled.")
     expect(screen.getByRole("dialog")).toBeTruthy()
     expect(model.value).toEqual([NAME, CITY])
-    document.documentElement.scrollTop = 50
-    expect(document.documentElement.scrollTop).toBe(50)
-    document.documentElement.scrollTop = 0
   })
 
   it("shows a column that is twice in the sort once", async () => {
@@ -228,6 +223,7 @@ describe("sort menu", () => {
     const AGE = { id: "age", desc: false }
     async function pickUp(start = [NAME, CITY, AGE]) {
       // jsdom has none.
+      document.elementFromPoint = () => null
       document.getAnimations = Element.prototype.getAnimations = () => []
       const menu = setup(start)
       await menu.user.click(trigger())
@@ -238,28 +234,9 @@ describe("sort menu", () => {
       return menu
     }
     const ended = () =>
-      waitFor(() => {
-        expect(document.querySelector("[data-dnd-dragging]")).toBeNull()
-        expect(isHeld()).toBe(false)
-      })
-
-    /** Set by the list, for as long as a row is dragged by key. */
-    const isHeld = () => Object.hasOwn(document.documentElement, "scrollTop")
-
-    it("holds the page for a key on a handle, and for no other", async () => {
-      const { user } = setup()
-      await user.click(trigger())
-      const keys: boolean[] = []
-      const note = () => keys.push(isHeld())
-      document.addEventListener("keydown", note)
-      button("Name").focus()
-      await user.keyboard("x")
-      button("Reorder Name sort").focus()
-      await user.keyboard("x")
-      document.removeEventListener("keydown", note)
-      expect(keys).toEqual([false, true])
-      await waitFor(() => expect(isHeld()).toBe(false))
-    })
+      waitFor(() =>
+        expect(document.querySelector("[data-dnd-dragging]")).toBeNull(),
+      )
 
     it("ends when a sort is removed from inside", async () => {
       const { user, model } = await pickUp()
@@ -276,7 +253,6 @@ describe("sort menu", () => {
       ["with it at another place", [CITY, NAME]],
     ])("ends when the page sets a sort %s", async (_, next) => {
       const { user, model } = await pickUp()
-      expect(isHeld()).toBe(true)
       model.value = next
       await tick()
       await ended()

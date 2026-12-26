@@ -35,6 +35,7 @@
   import {
     cancelDrag,
     focusHandle,
+    letGo,
     lookAgain,
     sensorsWithKeys,
   } from "../lib/drag-sensors.js"
@@ -120,6 +121,7 @@
 
 <svelte:document
   onkeydowncapture={event => cancelDrag(event, manager)}
+  onpointerupcapture={() => letGo(manager, context.scrollContainer)}
   onscrollcapture={() => lookAgain(manager, context.scrollContainer)}
 />
 

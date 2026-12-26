@@ -9,6 +9,8 @@
  *   the header itself still drags;
  * - a row or column that goes away while it is dragged ends the drag: nothing
  *   stays behind, no order is saved, and the page gets its keys back;
+ * - what is let go while the table scrolls by itself lands at that moment's place,
+ *   and the table stops;
  * - what is dropped after a wheel scroll lands under the mouse, also when that has
  *   not moved since;
  * - the same in the view menu, and the page scrolls after it;
@@ -211,23 +213,57 @@ const checks = {
     assert.ok(distance <= place[size], `${distance}px from the mouse`)
   },
 
-  async "a drop outside"(page) {
-    const row = page.locator("tr[data-row-id='2']")
-    const box = page.locator("[data-slot=table-container]")
-    await press(page, row.getByRole("button", { name: /^Drag/ }), 400, "y")
-    // The table scrolls by itself, also with the mouse past its edge. To its end:
-    // on a slow machine, a drop between two steps lands one step behind.
+  async "a drop outside"(page, query) {
+    const isWide = query === "?wide"
+    const isList = query.includes("list")
+    const [axis, size, scroll] = isWide
+      ? ["x", "width", "scrollLeft"]
+      : ["y", "height", "scrollTop"]
+    const handle = isWide
+      ? head(page, "name")
+      : isList
+        ? page.getByRole("button", { name: "Move 2", exact: true })
+        : page
+            .locator("tr[data-row-id='2']")
+            .getByRole("button", { name: /^Drag/ })
+    const box = page.locator(
+      isList ? "[data-scroll]" : "[data-slot=table-container]",
+    )
+    if (isWide) await page.setViewportSize({ width: 900, height: 700 })
+    // The table scrolls by itself, also with the mouse past its edge.
+    await press(page, handle, isWide ? 640 : isList ? 90 : 400, axis)
+    if (isWide) await page.mouse.move(841, 133)
     await expect
-      .poll(() =>
-        box.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),
-      )
-      .toBeLessThan(2)
-    await page.waitForTimeout(200)
+      .poll(() => box.evaluate((el, scroll) => el[scroll], scroll))
+      .toBeGreaterThan(200)
+    await box.evaluate((el, scroll) => {
+      const note = () => (window.atDrop = el[scroll])
+      addEventListener("pointerup", note, { capture: true, once: true })
+    }, scroll)
     await page.mouse.up()
     await expect(dragged(page)).toHaveCount(0)
-    await page.waitForTimeout(100)
-    const last = page.locator("tbody tr[data-row-id]").last()
-    assert.equal(await last.getAttribute("data-row-id"), "2", "it is the last")
+    await page.waitForTimeout(200)
+    const place = await handle
+      .locator(
+        isList
+          ? "xpath=ancestor::*[@role='listitem']"
+          : "xpath=ancestor-or-self::*[self::tr or self::th][1]",
+      )
+      .boundingBox()
+    const view = await box.boundingBox()
+    assert.ok(place, "it is where the mouse is")
+    const after = await box.evaluate(
+      (el, scroll) => el[scroll] - window.atDrop,
+      scroll,
+    )
+    // Firefox itself moves the table by a part of it, for what it takes away.
+    const most = isWide ? 2 : place[size]
+    assert.ok(Math.abs(after) <= most, `it scrolled on, by ${after}px`)
+    const distance = place[axis] + place[size] / 2 - (view[axis] + view[size])
+    assert.ok(
+      Math.abs(distance) <= place[size] * (isWide ? 1 : 1.6),
+      `${distance}px from the edge`,
+    )
   },
 
   async "arrow keys"(page, query) {
@@ -326,10 +362,8 @@ const checks = {
     }
     if (query.includes("scroll")) {
       await page.keyboard.press("Space")
-      for (let i = 0; i < 9; i++) {
-        await page.keyboard.press(forth)
-        await page.waitForTimeout(150)
-      }
+      // Fast: none is left out.
+      for (let i = 0; i < 9; i++) await page.keyboard.press(forth)
       await page.waitForTimeout(300)
       const place = await dragged(page).boundingBox()
       const view = await page.locator("[data-scroll]").boundingBox()
@@ -340,6 +374,7 @@ const checks = {
       )
       await page.keyboard.press("Space")
       await expect(dragged(page)).toHaveCount(0)
+      assert.equal((await order()).indexOf(id), 10)
     }
     await scrolls("after")
   },
@@ -404,8 +439,10 @@ try {
         ["a drop after the wheel", "?long"],
         ["a drop after the wheel", "?box"],
         ["a drop after the wheel", "?wide"],
-        ["a drop outside", "?long&count=20"],
-        ["a drop outside", "?box&count=20"],
+        ["a drop outside", "?long"],
+        ["a drop outside", "?box"],
+        ["a drop outside", "?wide"],
+        ["a drop outside", "?list&scroll&count=100"],
         ["arrow keys", "?list"],
         ["arrow keys", "?list&scroll&count=20"],
         ["arrow keys", "?menu"],
