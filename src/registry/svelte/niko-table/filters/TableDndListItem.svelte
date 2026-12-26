@@ -1,6 +1,5 @@
 <script lang="ts">
   /** A row of `TableDndList`. Put a `TableDndListHandle` in it to drag it by. */
-  import { SortableKeyboardPlugin } from "@dnd-kit/dom/sortable"
   import { createSortable } from "@dnd-kit/svelte/sortable"
   import { setContext } from "svelte"
   import type { HTMLAttributes } from "svelte/elements"
@@ -28,7 +27,8 @@
       return index
     },
     collisionDetector: pastTheMiddle("y"),
-    plugins: [SortableKeyboardPlugin],
+    // The list takes the arrow keys.
+    plugins: [],
   })
   keepRaised(sortable.sortable, () => index)
   setContext<DndHandle>(dndHandleKey, sortable.attachHandle)

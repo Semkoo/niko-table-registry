@@ -2,11 +2,13 @@ import {
   KeyboardSensor,
   PointerActivationConstraints,
   PointerSensor,
+  Scroller,
   type DragDropManager,
   type DragEndEvent,
   type Draggable,
   type Droppable,
 } from "@dnd-kit/dom"
+import { flushSync } from "svelte"
 import { showPlace } from "./dnd-list.js"
 
 const { Delay, Distance } = PointerActivationConstraints
@@ -54,11 +56,15 @@ export function sensorsWithKeys({
       source: Draggable,
       options: Parameters<KeyboardSensor["bind"]>[1],
     ) {
-      // It scrolls to the element and takes its middle. For the handle, which
-      // has the focus and so is in view, that does nothing.
+      // It scrolls to the element and takes its middle. The handle has the focus,
+      // and so is in view: that does nothing, but for the page behind a menu,
+      // where it gets the place wrong.
       const { id, element, handle = element } = source
       const from = element?.getBoundingClientRect()
+      const { scrollX: left, scrollY: top } = window
       super.handleStart(event, { id, element: handle } as Draggable, options)
+      if (window.scrollX !== left || window.scrollY !== top)
+        window.scrollTo({ left, top, behavior: "instant" })
       if (!from || this.manager.dragOperation.status.idle) return
       // The order comes from the keys, not from what the element is over.
       this.manager.collisionObserver.disable()
@@ -68,6 +74,8 @@ export function sensorsWithKeys({
 
     protected override handleMove(direction: Direction, event: KeyboardEvent) {
       event.preventDefault()
+      // A menu around a list would go to another option, and scroll to it.
+      event.stopPropagation()
       const { source } = this.manager.dragOperation
       const by = steps[direction]
       if (!source || !by) return
@@ -134,6 +142,27 @@ export function cancelDrag(event: KeyboardEvent, manager: DragDropManager) {
   void manager.actions.stop({ event, canceled: true })
 }
 
+/** A drag by mouse or touch, and not by key. */
+const isByPointer = ({ dragOperation }: DragDropManager) =>
+  dragOperation.status.dragging &&
+  !(dragOperation.activatorEvent instanceof KeyboardEvent)
+
+/** Has the dragged one take the place it is over now. Gives whether it did. */
+function look(manager: DragDropManager, box: HTMLElement) {
+  const { actions, collisionObserver, registry } = manager
+  const view = box.getBoundingClientRect()
+  // As dnd-kit has it: what is out of view has no shape.
+  for (const droppable of registry.droppables as Iterable<Droppable>)
+    if (isInView(droppable.element, view)) droppable.refreshShape()
+    else if (droppable.shape) droppable.shape = undefined
+  const [over] = collisionObserver.computeCollisions()
+  if (!over) return false
+  // Off it first: dnd-kit does not say the same one twice.
+  void actions.setDropTarget(null)
+  void actions.setDropTarget(over.id)
+  return true
+}
+
 /** How many more looks each has coming, all in one frame at a time. */
 const looks = new WeakMap<DragDropManager, number>()
 
@@ -147,9 +176,7 @@ export function lookAgain(
   box: HTMLElement | null | undefined,
   times = 5,
 ) {
-  const { actions, collisionObserver, dragOperation, registry } = manager
-  if (!box || !dragOperation.status.dragging) return
-  if (dragOperation.activatorEvent instanceof KeyboardEvent) return
+  if (!box || !isByPointer(manager)) return
   const isWaiting = looks.has(manager)
   looks.set(manager, times)
   if (isWaiting) return
@@ -157,20 +184,28 @@ export function lookAgain(
   requestAnimationFrame(() => {
     const left = (looks.get(manager) ?? 1) - 1
     looks.delete(manager)
-    if (!dragOperation.status.dragging) return
-    const view = box.getBoundingClientRect()
-    // As dnd-kit has it: what is out of view has no shape.
-    for (const droppable of registry.droppables as Iterable<Droppable>)
-      if (isInView(droppable.element, view)) droppable.refreshShape()
-      else if (droppable.shape) droppable.shape = undefined
-    const [over] = collisionObserver.computeCollisions()
-    if (!over) return
-    // Off it first: dnd-kit does not say the same one twice.
-    void actions.setDropTarget(null)
-    void actions.setDropTarget(over.id)
-    // The order is another now, and so may be what it is over.
-    if (left) lookAgain(manager, box, left)
+    // The order is another after a look, and so may be what it is over.
+    if (isByPointer(manager) && look(manager, box) && left)
+      lookAgain(manager, box, left)
   })
+}
+
+/**
+ * For the moment the pointer lets go, before dnd-kit hears of it: the drop is at
+ * what people see then. A look may still be due, and dnd-kit would scroll on for
+ * one or two steps.
+ */
+export function letGo(
+  manager: DragDropManager,
+  box: HTMLElement | null | undefined,
+) {
+  if (!box || !isByPointer(manager)) return
+  const scroller = manager.registry.plugins.get(Scroller)
+  // By nothing: it forgets the step that is due. And then no new one.
+  scroller?.scroll({ by: { x: 0, y: 0 } })
+  scroller?.disable()
+  requestAnimationFrame(() => scroller?.enable())
+  for (let i = 0; i < 5 && look(manager, box); i++) flushSync()
 }
 
 function isInView(element: Element | undefined, view: DOMRect) {
