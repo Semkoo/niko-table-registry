@@ -6,21 +6,193 @@ description: "Select rows with checkboxes in a shadcn-vue data table and act on 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-Pick rows with checkboxes, then act on all of them. The Vue version is **experimental**.
+Adds a checkbox column tied to the table's `rowSelection` state. It includes a header "select all" with an indeterminate state for partial selection. Add `DataTableSelectionBar` to show bulk actions (export, delete, update) only when at least one row is checked. The Vue version is **experimental**.
 
 <VuePreview demo="row-selection" />
 
+## Introduction
+
+The Row Selection Table adds a checkbox to each row. Users select one or many rows and run bulk actions like delete, export, or update.
+
 ## Installation
+
+Install the Niko Table core and add-ons for this example, with the shadcn-vue components it uses:
 
 <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-selection-bar @niko-table/data-table-export-button @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort button card checkbox collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## The checkbox column
+For other add-ons or manual copy-paste, see the [Installation Guide](/vue/getting-started/installation).
 
-A column with the id `select` turns row selection on: `{ id: "select", size: 40 }`. Draw its checkboxes in slots of `DataTableRoot`:
+## Prerequisites
 
-```vue
+We are going to build a table of customers with row selection. Here's what our data looks like:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const customers: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "555-0100",
+  },
+  // ...
+]
+```
+
+A selected row is kept by its `id`. If yours is called something else, set `get-row-id` on the root: `:get-row-id="customer => customer.email"`.
+
+## Basic Table with Row Selection
+
+Start with a table that has row selection.
+
+### Column Definitions
+
+First, define the columns. The one with the id `select` is for the checkboxes. A column says which data it shows. How its cells and header look comes in the next step, in slots.
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  // This id turns row selection on.
+  { id: "select", size: 40, enableSorting: false, enableHiding: false },
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, create the table. The `#select-header` and `#select-cell` slots draw the checkboxes, and `#header` draws every other header.
+
+```vue title="RowSelectionTable.vue"
+<script setup lang="ts">
+import { ref, shallowRef } from "vue"
+import { Trash2 } from "@lucide/vue"
+import type { RowSelectionState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableSelectionBar from "@/components/niko-table/components/DataTableSelectionBar.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTableViewMenu from "@/components/niko-table/components/DataTableViewMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { columns, type Customer } from "./columns"
+
+const customers = defineModel<Customer[]>("customers", { required: true })
+
+const rowSelection = ref<RowSelectionState>({})
+const selected = shallowRef<Customer[]>([])
+
+function deleteSelected() {
+  const ids = new Set(selected.value.map(({ id }) => id))
+  customers.value = customers.value.filter(({ id }) => !ids.has(id))
+  // The ids stay selected until you clear them.
+  rowSelection.value = {}
+}
+</script>
+
+<template>
+  <DataTableRoot
+    v-model:row-selection="rowSelection"
+    :data="customers"
+    :columns="columns"
+    @row-selection="rows => (selected = rows)"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+    <template #select-header="{ table }">
+      <Checkbox
+        :model-value="
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && 'indeterminate')
+        "
+        aria-label="Select all"
+        @update:model-value="table.toggleAllPageRowsSelected($event === true)"
+      />
+    </template>
+    <template #select-cell="{ row }">
+      <Checkbox
+        :model-value="row.getIsSelected()"
+        :aria-label="`Select ${row.original.name}`"
+        @update:model-value="row.toggleSelected($event === true)"
+      />
+    </template>
+
+    <DataTableToolbarSection class="justify-between">
+      <DataTableSearchFilter placeholder="Search customers..." />
+      <DataTableViewMenu />
+    </DataTableToolbarSection>
+
+    <DataTableSelectionBar
+      :selected-count="selected.length"
+      @clear="rowSelection = {}"
+    >
+      <Button size="sm" variant="destructive" @click="deleteSelected">
+        <Trash2 class="mr-2 h-4 w-4" />
+        Delete Selected
+      </Button>
+    </DataTableSelectionBar>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>No customers found</DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+Use it with `<RowSelectionTable v-model:customers="customers" />`.
+
+## Row Selection Column
+
+The table detects the select column when you use `id: "select"`. You need no config flag:
+
+```ts
+const columns: DataTableColumns<Customer> = [
+  { id: "select", size: 40, enableSorting: false, enableHiding: false },
+  // ... other columns
+]
+```
+
+Draw its checkboxes in two slots of `DataTableRoot`. `'indeterminate'` shows that only some rows are selected:
+
+```vue-html
 <template #select-header="{ table }">
   <Checkbox
     :model-value="
@@ -40,40 +212,57 @@ A column with the id `select` turns row selection on: `{ id: "select", size: 40 
 </template>
 ```
 
-## Read the selection
+## Getting Selected Rows
+
+Outside the table, ask the root for them:
 
 - **The ids:** `v-model:row-selection="rowSelection"`, an object such as `{ "42": true }`. Set it to `{}` to clear it.
 - **The rows:** `@row-selection="rows => (selected = rows)"`.
 
-Ids come from each row's `id`. If yours is called something else, set `get-row-id` on the root.
+In a component of your own inside `DataTableRoot`, get them from the table:
 
-## Act on the selected rows
+```vue title="BulkActions.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Button } from "@/components/ui/button"
+import type { Customer } from "./columns"
 
-```ts
-const rowSelection = ref({})
-const selected = shallowRef<Customer[]>([])
+const emit = defineEmits<{ delete: [customers: Customer[]] }>()
 
-function deleteSelected() {
-  const ids = new Set(selected.value.map(({ id }) => id))
-  data.value = data.value.filter(({ id }) => !ids.has(id))
-  // The ids stay selected until you clear them.
-  rowSelection.value = {}
-}
+const { table } = useDataTable<Customer>()
+const selectedRows = computed(() => table.getFilteredSelectedRowModel().rows)
+</script>
+
+<template>
+  <div v-if="selectedRows.length" class="flex items-center gap-2">
+    <span>{{ selectedRows.length }} selected</span>
+    <Button
+      size="sm"
+      @click="
+        emit(
+          'delete',
+          selectedRows.map(row => row.original),
+        )
+      "
+    >
+      Delete Selected
+    </Button>
+  </div>
+</template>
 ```
 
-```vue
-<DataTableRoot
-  v-model:row-selection="rowSelection"
-  :data="data"
-  :columns="columns"
-  @row-selection="rows => (selected = rows)"
->
-```
+`getFilteredSelectedRowModel()` leaves out a selected row that the search or a filter hides. `@row-selection` has it.
 
-Put your buttons in the selection bar. It shows only while a row is selected:
+## Selection Bar
+
+Use `DataTableSelectionBar` to show a selection bar. It shows only while a row is selected:
 
 ```vue-html
-<DataTableSelectionBar :selected-count="selected.length" @clear="rowSelection = {}">
+<DataTableSelectionBar
+  :selected-count="selected.length"
+  @clear="rowSelection = {}"
+>
   <DataTableExportButton filename="customers" only-selected>
     Export Selected
   </DataTableExportButton>
@@ -85,14 +274,91 @@ Put your buttons in the selection bar. It shows only while a row is selected:
 
 [The export button](/vue/niko-table/overview/components#datatableexportbutton) writes a CSV file. With `only-selected`, only the selected rows are in it, also those on other pages.
 
-## Rows that cannot be selected
+## Controlled Selection State
 
-```vue
+Control row selection yourself with `v-model:row-selection`:
+
+```vue title="ControlledSelectionTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import type { RowSelectionState } from "@tanstack/vue-table"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { columns, type Customer } from "./columns"
+
+const props = defineProps<{ customers: Customer[] }>()
+
+// The first customer starts selected.
+const rowSelection = ref<RowSelectionState>({ "1": true })
+
+/** Every row, also those on other pages. */
+function selectAll() {
+  rowSelection.value = Object.fromEntries(
+    props.customers.map(({ id }) => [id, true]),
+  )
+}
+</script>
+
+<template>
+  <Button @click="selectAll">Select All</Button>
+  <Button @click="rowSelection = {}">Select None</Button>
+
+  <DataTableRoot
+    v-model:row-selection="rowSelection"
+    :data="customers"
+    :columns="columns"
+  >
+    <template #header>
+      <DataTableColumnHeader><DataTableColumnTitle /></DataTableColumnHeader>
+    </template>
+    <template #select-header><span class="sr-only">Selected</span></template>
+    <template #select-cell="{ row }">
+      <Checkbox
+        :model-value="row.getIsSelected()"
+        :aria-label="`Select ${row.original.name}`"
+        @update:model-value="row.toggleSelected($event === true)"
+      />
+    </template>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+To only listen, use the event alone: `@update:row-selection="save"`. It gives the new object.
+
+## Rows That Cannot Be Selected
+
+Pass `:enable-row-selection` a function to lock some rows. The function turns selection on by itself. A locked row is skipped by its own checkbox, by select all and by a Shift-click range.
+
+```vue-html
 <DataTableRoot
-  :data="data"
+  :data="customers"
   :columns="columns"
-  :enable-row-selection="row => !row.original.isLocked"
+  :enable-row-selection="row => row.original.status !== 'archived'"
 >
+```
+
+Turn off the row's checkbox too, so a locked row looks locked:
+
+```vue-html
+<template #select-cell="{ row }">
+  <Checkbox
+    :model-value="row.getIsSelected()"
+    :disabled="!row.getCanSelect()"
+    :aria-label="`Select ${row.original.name}`"
+    @update:model-value="row.toggleSelected($event === true)"
+  />
+</template>
 ```
 
 ## Select a range with Shift
@@ -101,8 +367,8 @@ Put your buttons in the selection bar. It shows only while a row is selected:
 
 ```vue title="SelectCell.vue"
 <script setup lang="ts">
-import { Checkbox } from "@/components/ui/checkbox"
 import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { Checkbox } from "@/components/ui/checkbox"
 
 defineProps<{ rowId: string; checked: boolean }>()
 const { toggleRowSelection } = useDataTable()
@@ -119,13 +385,29 @@ const { toggleRowSelection } = useDataTable()
 
 Put it in the column's slot:
 
-```vue
+```vue-html
 <template #select-cell="{ row }">
   <SelectCell :row-id="row.id" :checked="row.getIsSelected()" />
 </template>
 ```
 
-## Next steps
+## When to Use
 
-- [The selection bar](/vue/niko-table/overview/components#datatableselectionbar)
+**✅ Use Row Selection Table when:**
+
+- Users need bulk actions (delete, export, update)
+- You want to show a selection count
+- Several rows must be selected at once
+- You need to track which rows are selected
+
+**❌ Consider other options when:**
+
+- You don't need bulk actions (use [Basic Table](/vue/examples/basic-table))
+- Only one row can be selected (use [`@row-click`](/vue/niko-table/overview/core#datatablebody) on the body)
+
+## Next Steps
+
+- [Advanced Table](/vue/examples/advanced-table): combine selection with filters
+- [Tree Table](/vue/examples/tree-table): hierarchical selection
+- [The selection bar](/vue/niko-table/overview/components#datatableselectionbar): every prop
 - [All components](/vue/niko-table/overview/components)
