@@ -72,9 +72,12 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 
 `src/registry/svelte/` holds a Svelte 5 version for shadcn-svelte, laid out as the Vue one: items in `registry.svelte.json`, tests in `registry-svelte/__tests__/`, output in `public/r-svelte`, docs in `src/content/docs/svelte/`. It is outside the four-tree rule too, and `src/previews/svelte/ui/**` is read-only.
 
-- **What it still lacks** is in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts` (install items) and in `svelteNotYet` in `src/data/frameworks.ts` (pages). The lists only shrink.
-- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A new page leaves `svelteNotYet`, which puts it in the menu, the switch and llms.txt; its demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`. Each page also explains the sections of the Vue page, under the same titles; one that Svelte does another way, or does not have, goes in `notInSvelte` in `src/data/__tests__/frameworks.test.ts`, with the reason.
-- **Check** with `pnpm test:previews:svelte` (built site) and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
+- **What it lacks next to Vue** goes in `NOT_YET` in `registry-svelte/__tests__/parity.test.ts` (install items) and in `svelteNotYet` in `src/data/frameworks.ts` (pages). Both are empty: a new Vue item or page needs a Svelte one, or a line there.
+- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A page in `svelteNotYet` is in no menu, switch or llms.txt. A new page's demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`. Each page also explains the sections of the Vue page, under the same titles; one that Svelte does another way, or does not have, goes in `notInSvelte` in `src/data/__tests__/frameworks.test.ts`, with the reason.
+- **Written as Svelte 5.** Runes, one component per file, snippets for UI, `bind:` for state with an `on…Change(value)` callback. Files with runes end in `.svelte.ts`. Cells and headers are snippets of `DataTableRoot` (`[id]Cell`, `[id]Header`, `header`).
+- **A piece that draws something** takes `class` and merges it with `cn()`; the `DataTable*` wrapper passes it on.
+- **A piece that needs a feature** calls `useTableFeature()`.
+- **Check** with `pnpm test:previews:svelte` (built site), `pnpm test:drag:svelte` and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
 
 ## Design Rules
 
