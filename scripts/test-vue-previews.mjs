@@ -29,9 +29,9 @@
  *     [--browser firefox|webkit]
  */
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, realpathSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import { pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
@@ -1600,7 +1600,10 @@ async function main() {
 }
 
 // Run only as a script: `test-svelte-previews.mjs` imports these.
-if (import.meta.url === pathToFileURL(process.argv[1]).href)
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
   main().catch(error => {
     console.error(error)
     process.exit(1)

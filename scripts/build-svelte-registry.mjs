@@ -9,21 +9,21 @@
  * item that only brings other items. Deterministic: a second run writes the same
  * bytes.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join, posix, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const TREE = "src/registry/svelte"
 const LIVE = "https://niko-table.com/r-svelte"
-/** Packages that need a version, and `svelte`, which every app has. */
-const VERSIONS = {
-  "@dnd-kit/abstract": "@dnd-kit/abstract@^0.5",
-  "@dnd-kit/dom": "@dnd-kit/dom@^0.5",
-  "@dnd-kit/svelte": "@dnd-kit/svelte@^0.5",
-  "@tanstack/svelte-table": "@tanstack/svelte-table@^9",
-  svelte: null,
-}
+/** Packages that need a version: the one tested here, or a later one. */
+const WITH_VERSION = /^@(tanstack|dnd-kit)\//
 /**
  * The CLI puts the app's own aliases in place of these, so an app that says
  * `$lib` or `@` works too. The longest first: `#lib/` is in all of them.
@@ -62,6 +62,15 @@ const withPlaceholders = source =>
 
 const readJson = file => JSON.parse(readFileSync(join(repo, file), "utf8"))
 const readIndex = () => readJson("registry.svelte.json")
+
+const { dependencies, devDependencies } = readJson("package.json")
+/** How the CLI asks for a package. */
+function withVersion(pkg) {
+  if (!WITH_VERSION.test(pkg)) return pkg
+  const range = dependencies[pkg] ?? devDependencies[pkg]
+  if (!range) throw new Error(`package.json has no version of ${pkg}`)
+  return `${pkg}@${range}`
+}
 
 /**
  * Every item with its content and dependencies.
@@ -107,8 +116,8 @@ export function buildItems() {
             .split("/")
             .slice(0, path.startsWith("@") ? 2 : 1)
             .join("/")
-          const wanted = pkg in VERSIONS ? VERSIONS[pkg] : pkg
-          if (wanted) packages.add(wanted)
+          // Every app has Svelte.
+          if (pkg !== "svelte") packages.add(withVersion(pkg))
         }
       }
       return {
@@ -159,4 +168,9 @@ function main() {
   console.log(`✔ Built ${items.length} Svelte items in public/r-svelte.`)
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main()
+// Node gives this file's real path, also when it is started through a link.
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
+  main()

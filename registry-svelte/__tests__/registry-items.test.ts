@@ -9,6 +9,10 @@ const blocksTree = resolve(root, "src/registry/svelte/blocks")
 const items = buildItems()
 const files = items.flatMap(item => item.files)
 const byName = new Map(items.map(item => [item.name, item]))
+const { dependencies, devDependencies } = JSON.parse(
+  readFileSync(resolve(root, "package.json"), "utf8"),
+)
+const versions: Record<string, string> = { ...devDependencies, ...dependencies }
 const LIVE = "https://niko-table.com/r-svelte/"
 
 describe("the r-svelte registry", () => {
@@ -98,12 +102,35 @@ describe("the r-svelte registry", () => {
     expect(pagination.dependencies).toContain("@lucide/svelte")
     expect(byName.get("data-table")!.dependencies).toEqual([
       "@lucide/svelte",
-      "@tanstack/svelte-table@^9",
+      `@tanstack/svelte-table@${versions["@tanstack/svelte-table"]}`,
       "esm-env",
     ])
     expect(JSON.stringify(items)).not.toMatch(
       /from \\"(react|vue|@tanstack\/(react|vue)-table|lucide-react|@lucide\/vue)\\"/,
     )
+  })
+
+  it("asks for the versions tested here, and so does the page to copy by hand", () => {
+    const page = readFileSync(
+      resolve(
+        root,
+        "src/content/docs/svelte/getting-started/manual-installation.mdx",
+      ),
+      "utf8",
+    )
+    const [all = [], ...later] = [
+      ...page.matchAll(/action="install" command="([^"]+)"/g),
+    ].map(match => match[1]!.split(" ").sort())
+    const wanted = [...new Set(items.flatMap(item => item.dependencies))].sort()
+    // The model that runs in the browser is its own step.
+    expect(all).toEqual(wanted.filter(name => name !== "@mlc-ai/web-llm"))
+    expect(wanted).toEqual(expect.arrayContaining(later.flat()))
+    const withVersion = wanted.filter(name => name.lastIndexOf("@") > 0)
+    expect(withVersion).toHaveLength(5)
+    for (const name of withVersion) {
+      const at = name.lastIndexOf("@")
+      expect(name.slice(at + 1)).toBe(versions[name.slice(0, at)])
+    }
   })
 
   it("has no item that depends on itself, through others or not", () => {
