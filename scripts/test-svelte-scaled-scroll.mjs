@@ -141,11 +141,14 @@ async function checkTop(browser, url) {
 }
 
 /** Rows above get their real height on the way up: those in view stay. */
-async function checkUp(browser, url, from) {
+async function checkUp(browser, name, url, from) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   await page.goto(url)
   await page.locator("tr[data-row-id]").first().waitFor()
   const failures = []
+  // WebKit on Linux animates a wheel step, and a row that turns out taller cuts
+  // its last pixels off. Without the correction, rows move some 95px too far.
+  const slack = name === "webkit" && process.platform === "linux" ? 25 : 3
   const box = page.locator("[data-slot=table-container]")
   const places = () =>
     box.evaluate(el =>
@@ -168,7 +171,7 @@ async function checkUp(browser, url, from) {
       id => id in after && before[id] > 200 && before[id] < 500,
     )
     const moved = after[id] - before[id]
-    if (!(Math.abs(moved - 200) <= 3))
+    if (!(Math.abs(moved - 200) <= slack))
       failures.push(`wheel up ${i}: row ${id} moved ${moved}px, not 200px`)
   }
   await page.close()
@@ -332,6 +335,7 @@ try {
               ...(await checkTop(browser, `${url}?small&measured&uneven`)),
               ...(await checkUp(
                 browser,
+                name,
                 `${url}?small&measured&uneven`,
                 15_000,
               )),
@@ -339,7 +343,7 @@ try {
           ],
           [
             "uneven",
-            () => checkUp(browser, `${url}?measured&uneven`, 1_000_000),
+            () => checkUp(browser, name, `${url}?measured&uneven`, 1_000_000),
           ],
           ["3", () => checkFew(browser, url + "?few")],
         ]) {
