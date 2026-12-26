@@ -1,0 +1,72 @@
+---
+title: Column Resize Table for Vue
+description: "Resize columns in a shadcn-vue data table by dragging, with the keyboard or with a double-click, and save the widths. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Drag the edge of a header to change its width. Double-click it to fit the text. The Vue version is **experimental**.
+
+<VuePreview demo="column-resize" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-column-resize @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible dropdown-menu" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Turn it on
+
+Put `DataTableColumnResize` anywhere in the root:
+
+```vue
+<DataTableRoot :data="data" :columns="columns">
+  <DataTableColumnResize />
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+Set where each column starts, and its limits:
+
+```ts
+{ accessorKey: "customer", size: 160, minSize: 80, maxSize: 400 },
+{ id: "actions", size: 70, enableResizing: false },
+```
+
+A column never starts narrower than its title.
+
+## With the keyboard
+
+Tab to the edge of a header, then:
+
+- **Left and Right** change the width by 8 pixels, with **Shift** by 40.
+- **Enter** fits the column to its text.
+
+## Who gets the space left over
+
+The first column that can be resized fills the table. To pick another one, set `meta: { flex: true }` on it. Once someone resizes it, the next column fills.
+
+To share the space between all of them, add `DataTableColumnAutoFit`:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-auto-fit" />
+
+<VuePreview demo="column-resize-autofit" />
+
+## Save the widths
+
+`useColumnSizingPersistence` keeps them in this browser:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-column-sizing-persistence" />
+
+<VuePreview demo="column-resize-persisted" />
+
+Give each table its own key. To keep the widths on your server, bind `v-model:column-sizing` to a ref of your own.
+
+## Next steps
+
+- [Pin columns](/vue/examples/column-pinning-table)
+- [The resizing pieces](/vue/niko-table/overview/components#resizing)

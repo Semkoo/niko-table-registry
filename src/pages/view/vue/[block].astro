@@ -1,0 +1,23 @@
+---
+/** One Vue block and nothing else: the frame on its page shows this. */
+import BarePage from "@/components/blocks/bare-page.astro"
+import BuiltWith from "@/components/blocks/built-with.astro"
+import VueBlockView from "@/components/blocks/VueBlockView.vue"
+import PostHog from "@/components/posthog.astro"
+import { vueBlocks } from "@/data/vue-blocks"
+
+export function getStaticPaths() {
+  return vueBlocks.map(block => ({
+    params: { block: block.name },
+    props: block,
+  }))
+}
+
+const { name, title, component } = Astro.props
+---
+
+<BarePage title={`${title} for Vue`}>
+  <PostHog slot="head" />
+  <VueBlockView client:load file={`${name}/${component}.vue`} />
+  <BuiltWith href={`https://niko-table.com/vue/blocks/${name}`} />
+</BarePage>

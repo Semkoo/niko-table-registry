@@ -1,0 +1,153 @@
+---
+title: Cell Types for Vue
+description: "Text, number, currency, checkbox, date and list cells for an editable shadcn-vue grid, and how to write a cell of your own. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+The kinds of cell that come with the grid. Use one per column, or write your own. The Vue version is **experimental**.
+
+<VuePreview demo="grid-cell-types" />
+
+<CollapsiblePreview>
+  <VuePreview demo="grid-cell-types-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Pick a cell
+
+| For          | Use                            | Good to know                                    |
+| ------------ | ------------------------------ | ----------------------------------------------- |
+| Text         | `GridTextCell`                 | Saves on Enter, Tab, or a click elsewhere.      |
+| Numbers      | `GridNumberCell`               | On the right. A phone shows its number keys.    |
+| Money        | `GridNumberCell` with `format` | Shows `$25.00`. Editing shows `25`.             |
+| Yes or no    | `GridCheckboxCell`             | Saves `"true"` or `"false"`. No editor to open. |
+| Dates        | `GridDateCell`                 | Saves `YYYY-MM-DD`.                             |
+| A short list | `GridSelectCell`               | No search box.                                  |
+| A long list  | `GridComboboxCell`             | With a search box.                              |
+
+```vue
+<template #price-cell="{ row }">
+  <DataGridCell :row="row.original" column-id="price">
+    <GridNumberCell
+      :resolve-cell="resolveCell"
+      :format="raw => usd.format(Number(raw))"
+    />
+  </DataGridCell>
+</template>
+```
+
+## What a list saves
+
+A pick saves the option's label as `raw` and its value as `value`. The cell shows an option only when `value` is one of the list. So your `resolveCell` must do the same for pasted text and for your first rows:
+
+```ts
+const options = [
+  { label: "To do", value: "todo" },
+  { label: "Done", value: "done" },
+]
+
+function resolveStatus(raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  const option = options.find(o => o.label === text || o.value === text)
+  return option
+    ? { raw: option.label, value: option.value, status: "valid" }
+    : { raw, value: null, status: "invalid", error: "Not in the list" }
+}
+```
+
+## Say what is right
+
+Your `resolveCell` decides. A cell with `status: "invalid"` turns red and keeps its text, so people can fix it. `error` is the reason, in a tooltip:
+
+```ts
+function resolveCell(columnId: string, raw: string): CellState<string> {
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  if (columnId === "status") return resolveStatus(raw)
+  if (columnId === "price" && Number.isNaN(Number(text))) {
+    return { raw, value: null, status: "invalid", error: "Not a number" }
+  }
+  return { raw, value: text, status: "valid" }
+}
+```
+
+Give the same function to `DataGridClipboard`, so pasted text is checked too.
+
+## Write your own cell
+
+A cell is a small component. `useGridCell()` tells it everything about the cell it is in:
+
+```vue title="StarsCell.vue"
+<script setup lang="ts">
+import GridCellDisplay from "@/components/niko-table/grid/cells/GridCellDisplay.vue"
+import { useGridCell } from "@/components/niko-table/grid/lib/use-grid-cell"
+import StarsEditor from "./StarsEditor.vue"
+
+const { cell, isEditing } = useGridCell()
+</script>
+
+<template>
+  <StarsEditor v-if="isEditing" />
+  <GridCellDisplay v-else>{{ cell.raw }} of 5</GridCellDisplay>
+</template>
+```
+
+```vue title="StarsEditor.vue"
+<script setup lang="ts">
+import { Button } from "@/components/ui/button"
+import { useGridCell } from "@/components/niko-table/grid/lib/use-grid-cell"
+
+const { commit, stopEditing } = useGridCell()
+
+function save(stars: string) {
+  commit({ raw: stars, value: stars, status: "valid" })
+  stopEditing()
+}
+</script>
+
+<template>
+  <div class="flex h-9 items-center" @keydown.esc="stopEditing()">
+    <Button
+      v-for="n in 5"
+      :key="n"
+      variant="ghost"
+      size="icon-xs"
+      :aria-label="`${n} of 5`"
+      @click="save(String(n))"
+    >
+      {{ n }}
+    </Button>
+  </div>
+</template>
+```
+
+- **Show `GridCellDisplay`** while nobody edits. It is light, and it handles focus, colours and the tooltip.
+- **Draw the editor only while `isEditing`.** A grid shows hundreds of cells and edits one.
+- **In the editor,** call `commit({ raw, value, status })` to save and `stopEditing()` to close.
+
+## Editors that open a popup
+
+A popover is somewhere else on the page. Put `data-grid-cell-editor` on it, so the grid knows a click in it is not a click elsewhere:
+
+```vue
+<PopoverContent data-grid-cell-editor>…</PopoverContent>
+```
+
+This grid has a colour cell with its own popover:
+
+<VuePreview demo="grid-portaled-cell" />
+
+## Next steps
+
+- [Check cells with Zod](/vue/examples/validation-grid)
+- [Let people add columns](/vue/examples/dynamic-columns-grid)
+- [Every prop of every cell](/vue/data-grid/overview/components#cells)

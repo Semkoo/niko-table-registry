@@ -1,0 +1,15 @@
+---
+/** The theme's menu in the slot, whose links go to Vue pages on a Vue page. */
+import { isVuePage, pageFor } from "@/data/frameworks"
+import { pagePath } from "@/lib/page-path"
+
+const isVue = isVuePage(pagePath(Astro.url.pathname))
+const menu = await Astro.slots.render("default")
+---
+
+<Fragment
+  set:html={menu.replace(
+    /href="([^"]+)"/g,
+    (_, href: string) => `href="${pageFor(isVue, href)}"`,
+  )}
+/>

@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
-import { sidebar } from "@/data/sidebar"
+import { vueBlocks } from "@/data/vue-blocks"
+import { reactSidebar, vueSidebar } from "@/data/sidebar"
 import { type LlmsPage, pageLines, sidebarSections, slugPath } from "@/lib/llms"
 
 export const GET: APIRoute = async ({ site }) => {
@@ -14,7 +15,11 @@ export const GET: APIRoute = async ({ site }) => {
     ]),
   )
   const listed = new Set<string>()
-  const sections = sidebarSections(sidebar, pages, origin, listed)
+  const sections = [
+    ...sidebarSections(reactSidebar, pages, origin, listed),
+    "## Vue",
+    ...sidebarSections(vueSidebar, pages, origin, listed, 3),
+  ]
   const blockPages: LlmsPage[] = [
     {
       path: "/blocks",
@@ -24,6 +29,16 @@ export const GET: APIRoute = async ({ site }) => {
     ...blocks.map(({ name, title, description }) => ({
       path: `/blocks/${name}`,
       title,
+      description,
+    })),
+    {
+      path: "/vue/blocks",
+      title: "Blocks for Vue",
+      description: "Full, ready-to-copy screens for shadcn-vue.",
+    },
+    ...vueBlocks.map(({ name, title, description }) => ({
+      path: `/vue/blocks/${name}`,
+      title: `${title} for Vue`,
       description,
     })),
   ]
@@ -59,6 +74,8 @@ npx shadcn@latest add @niko-table/data-table-grid
 The CLI reads \`style\` in \`components.json\` and installs the matching build: Base UI (\`base-*\`, the default), Radix UI (\`new-york\`, \`radix-*\`), React Aria (\`aria-*\`) or UI SDK (\`ui-sdk-*\`, experimental). shadcn's old \`default\` style is not supported: set \`"style": "new-york"\` and re-add \`button\`, \`select\` and \`dropdown-menu\` with \`--overwrite\`.
 
 Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base.
+
+Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Every page here is for React, unless its address starts with /vue.
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 

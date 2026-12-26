@@ -1,0 +1,100 @@
+---
+title: Server-Side URL Table for Vue
+description: "Share a filtered page of a server-side shadcn-vue data table as a link: the state is in the address bar and the rows from your API. Live Vue example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+The server does the work, as in the [server-side table](/vue/examples/server-side-table), and the state is in the address bar. The Vue version is **experimental**.
+
+<VuePreview demo="server-side-url-table" />
+
+Open page 21 (`?page=20`) to see an error and "Retry".
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+The demo's own files are in its Code tab.
+
+## From the address to the rows
+
+The address is the only place that holds the state. The query is made from it, and the query fetches the rows:
+
+```ts
+const urlQuery = useUrlQuery()
+const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
+  urlQuery,
+  columnIds,
+)
+
+const query = computed<ProductQuery>(() => ({
+  page: pagination.value.pageIndex,
+  pageSize: pagination.value.pageSize,
+  sorting: sorting.value,
+  search: globalFilter.value,
+  columnFilters: columnFilters.value,
+}))
+const { data: page, error, isFetching, retry } = useLatest(
+  () => query.value,
+  fetchProducts,
+)
+```
+
+- [What each param holds, and `useUrlQuery` for Nuxt](/vue/examples/advanced-url-table#what-is-in-the-address)
+- [`useLatest`, and what the server gets](/vue/examples/server-side-table#never-show-an-old-answer)
+
+You do not need the `watch` that goes back to the first page: `useUrlTableState` does that.
+
+## An old link
+
+Rows get deleted, so a link can name a page that is gone. Go to the last one when the answer says so:
+
+```ts
+watch(page, () => {
+  if (pagination.value.pageIndex >= pageCount.value) {
+    pagination.value = { ...pagination.value, pageIndex: pageCount.value - 1 }
+  }
+})
+```
+
+## Filters in the address
+
+- **The filter menu gives each rule an id** to keep its place on the page. `useUrlTableState` leaves it out of the address, and makes it again when a link is opened.
+- **While you type,** the table keeps the rule itself and not a copy from the address. So the field keeps its focus.
+- **The other filters** are short lists and numbers, and go in as they are.
+
+## With server rendering
+
+In Nuxt, use the [`useUrlQuery` for Nuxt](/vue/examples/advanced-url-table#with-a-router-or-nuxt) and `useFetch`. The server then reads the link, and the first HTML has the right rows:
+
+```ts
+const { data: page, error, status, refresh } = await useFetch<ProductPage>(
+  "/api/products",
+  {
+    method: "POST",
+    body: refDebounced(query, 300), // from VueUse
+    transform: page => ({
+      ...page,
+      data: page.data.map(product => ({
+        ...product,
+        releaseDate: new Date(product.releaseDate), // JSON made it text
+      })),
+    }),
+  },
+)
+```
+
+## When to use it
+
+- **Use it** when the rows are on a server and people share, bookmark or reload a view.
+- **For a short address,** use the [server-side table](/vue/examples/server-side-table) without it.
+- **If all rows fit in the browser,** use the [advanced URL table](/vue/examples/advanced-url-table).
+
+## Next steps
+
+- [The server's side with Drizzle and Postgres](/vue/examples/drizzle-orm)
+- [Drizzle, with the state in the address](/vue/examples/drizzle-orm-url)

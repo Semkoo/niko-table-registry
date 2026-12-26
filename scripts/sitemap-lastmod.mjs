@@ -5,7 +5,7 @@
  * - A shallow clone (CI, Cloudflare Pages) is deepened first; without history
  *   every page would get the same (wrong) date, so on failure the map is empty
  *   and <lastmod> is left out.
- * - Docs pages map to src/content/docs, the blocks gallery to its page and
+ * - Docs pages map to src/content/docs, the blocks galleries to their page and
  *   data, each block page to its registry source.
  * - Commits that touch more than MASS_EDIT_PAGES pages are mechanical sweeps
  *   (a URL format change, a rename, a copy pass over every page). Counting them
@@ -25,6 +25,8 @@ const SOURCES = [
   "src/lib/docs-chat",
   "src/data/blocks.ts",
   "src/registry/bases/base/blocks",
+  "src/pages/vue/blocks.astro",
+  "src/registry/vue/blocks",
 ]
 
 /** The page path a source file renders, or null. */
@@ -41,6 +43,9 @@ export function pageForFile(file) {
     return "/ask"
   const block = /^src\/registry\/bases\/base\/blocks\/([^/]+)\//.exec(file)
   if (block) return `/blocks/${block[1]}`
+  if (file === "src/pages/vue/blocks.astro") return "/vue/blocks"
+  const vueBlock = /^src\/registry\/vue\/blocks\/([^/]+)\//.exec(file)
+  if (vueBlock) return `/vue/blocks/${vueBlock[1]}`
   return null
 }
 
@@ -78,8 +83,9 @@ export function readLastmod() {
       execFileSync("git", args, { encoding: "utf8" }).trim()
     if (git("rev-parse", "--is-shallow-repository") !== "false")
       git("fetch", "--unshallow", "--quiet")
+    // --cc: also files that only a merge commit added or changed.
     return lastmodFromLog(
-      git("log", "--format=@%cI", "--name-only", "--", ...SOURCES),
+      git("log", "--format=@%cI", "--name-only", "--cc", "--", ...SOURCES),
     )
   } catch {
     // No git (e.g. a tarball build) or no remote to deepen from.

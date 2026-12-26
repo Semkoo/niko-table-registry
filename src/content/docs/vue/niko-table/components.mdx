@@ -1,0 +1,253 @@
+---
+title: "Niko Table Components for Vue"
+description: "A map of every Niko Table component for Vue, grouped by folder (core, components, filters, lib), with a link to the section that explains each one."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Build your table by nesting small components. They also mix with other shadcn-vue components. This page names every one of them. The ones you use yourself link to their props and examples.
+
+**The code is yours. Change it whenever you need to.**
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table`} external>Source Code ↗</DocsLink>
+  <DocsLink href="https://tanstack.com/table/latest/docs/framework/vue/overview" external>TanStack Table docs ↗</DocsLink>
+</div>
+
+## Directory Structure
+
+The components live in folders under `components/niko-table`, the folder the shadcn-vue CLI copies into your project:
+
+- **`core/`**: the root, the table, its header and its bodies
+- **`components/`**: pieces that find the table by themselves, with `useDataTable`
+- **`filters/`**: the same controls with a `table` or `column` prop (used by `components/`)
+- **`lib/`**: composables, helper functions and constants
+- **`types.ts`**: the TypeScript types
+- **`config/`**: words, icons and feature detection
+- **`grid/`**: [Niko Grid](/vue/data-grid/introduction), if you install it. Its pieces have [their own page](/vue/data-grid/overview/components).
+
+Good to know:
+
+- **One component per file.** Import `DataTablePagination` from `components/niko-table/components/DataTablePagination.vue`.
+- **You only get what you add.** An item of the registry copies its own files and the ones they need. [Components](/vue/getting-started/components) lists the items.
+- **Copying by hand?** [Manual Installation](/vue/getting-started/manual-installation#all-components) lists every file.
+
+## Documentation Sections
+
+### [Core Components](/vue/niko-table/overview/core)
+
+The building blocks. They set up the table, share it, and draw it.
+
+**The table:**
+
+- [`DataTableRoot`](/vue/niko-table/overview/core#datatableroot): holds the TanStack table for everything inside it
+- [`DataTable`](/vue/niko-table/overview/core#datatable): the scroll box and the `<table>`
+- [`DataTableHeader`](/vue/niko-table/overview/core#datatableheader): the header, which stays in view
+- [`DataTableBody`](/vue/niko-table/overview/core#datatablebody): the rows
+- [`DataTableVirtualizedBody`](/vue/niko-table/overview/core#datatablevirtualizedbody): the rows of a long table, only the ones in view
+
+**While it loads, is empty or fails:**
+
+- [`DataTableSkeleton`](/vue/niko-table/overview/core#datatableskeleton): grey bars while rows load
+- [`DataTableLoading`](/vue/niko-table/overview/core#datatableloading): a spinner
+- [`DataTableLoadingMore`](/vue/niko-table/overview/core#datatableloadingmore): a "Loading more…" row for infinite scroll
+- [`DataTableEmptyBody`](/vue/niko-table/overview/core#datatableemptybody): what a table without rows says
+- [`DataTableErrorBoundary`](/vue/niko-table/overview/core#datatableerrorboundary): catches an error in the table
+
+**Drawn for you.** You do not nest these, but you will meet them in the source:
+
+- [`DataTableBodyRow`](/vue/niko-table/overview/core#internal): one row
+- [`DataTableExpandedRow`](/vue/niko-table/overview/core#internal): the row under an open one
+- [`DataTableGroupedRow`](/vue/niko-table/overview/core#internal), [`DataTableGroupedCell`](/vue/niko-table/overview/core#internal): the row of a group, and its value
+- [`DataTableGroupedRowCells`](/vue/niko-table/overview/core#datatablegroupedrowcells): the cells of a group row. Use it in a group row of your own
+- [`DataTableDraggableRow`](/vue/niko-table/overview/core#internal), [`DataTableDraggableHead`](/vue/niko-table/overview/core#internal): a row and a header that can be dragged
+- [`DataTableColumnResizeHandle`](/vue/niko-table/overview/core#internal), [`DataTableColumnResizeLine`](/vue/niko-table/overview/core#internal): the grip on a header's edge, and the line that shows a drag
+
+### [User-Facing Components](/vue/niko-table/overview/components)
+
+Components that find the table on their own. Start here for most tables.
+
+**Toolbar and pages:**
+
+- [`DataTableToolbarSection`](/vue/niko-table/overview/components#datatabletoolbarsection): a row for filters and buttons
+- [`DataTablePagination`](/vue/niko-table/overview/components#datatablepagination): page size, page number, next and previous
+- [`DataTableViewMenu`](/vue/niko-table/overview/components#datatableviewmenu): show and hide columns
+- [`DataTableViewDndMenu`](/vue/niko-table/overview/components#datatableviewdndmenu): the same menu, with a grip to reorder the columns
+- [`DataTableSortMenu`](/vue/niko-table/overview/components#datatablesortmenu): sort by several columns, and drag them into order
+- [`DataTableSortHint`](/vue/niko-table/overview/components#datatablesorthint): one line that explains sorting by several columns
+- [`DataTableExportButton`](/vue/niko-table/overview/components#datatableexportbutton): download a CSV file
+- [`DataTableSelectionBar`](/vue/niko-table/overview/components#datatableselectionbar): how many rows are selected, and your buttons
+
+**Search and filters:**
+
+- [`DataTableSearchFilter`](/vue/niko-table/overview/components#datatablesearchfilter): a search box over every column
+- [`DataTableFacetedFilter`](/vue/niko-table/overview/components#datatablefacetedfilter): pick one or several of a column's values
+- [`DataTableSliderFilter`](/vue/niko-table/overview/components#datatablesliderfilter): a slider for numbers
+- [`DataTableDateFilter`](/vue/niko-table/overview/components#datatabledatefilter): a calendar for dates
+- [`DataTableFilterMenu`](/vue/niko-table/overview/components#datatablefiltermenu): a menu of filter rules
+- [`DataTableInlineFilter`](/vue/niko-table/overview/components#datatableinlinefilter): filter rules as chips
+- [`DataTableFilterPrompt`](/vue/niko-table/overview/components#datatablefilterprompt): a text box that turns plain words into filters (experimental)
+- [`DataTableClearFilter`](/vue/niko-table/overview/components#datatableclearfilter): a reset button
+
+**Column headers.** A `*Menu` piece is a button in the header. An `*Options` piece is the same choice inside `DataTableColumnActions`:
+
+- [`DataTableColumnHeader`](/vue/niko-table/overview/components#datatablecolumnheader): holds the pieces of one column's header
+- [`DataTableColumnHeaderRoot`](/vue/niko-table/overview/components#datatablecolumnheaderroot): tells the pieces inside it which column they are for
+- [`DataTableColumnTitle`](/vue/niko-table/overview/components#datatablecolumntitle): the column's title
+- [`DataTableColumnActions`](/vue/niko-table/overview/components#datatablecolumnactions): one menu for several actions
+- [`DataTableColumnSortMenu`](/vue/niko-table/overview/components#datatablecolumnsortmenu), [`DataTableColumnSortOptions`](/vue/niko-table/overview/components#datatablecolumnsortoptions): sort
+- [`DataTableColumnPinMenu`](/vue/niko-table/overview/components#datatablecolumnpinmenu), [`DataTableColumnPinOptions`](/vue/niko-table/overview/components#datatablecolumnpinoptions): pin to a side
+- [`DataTableColumnHideMenu`](/vue/niko-table/overview/components#datatablecolumnhidemenu), [`DataTableColumnHideOptions`](/vue/niko-table/overview/components#datatablecolumnhideoptions): hide
+- [`DataTableColumnGroupMenu`](/vue/niko-table/overview/components#datatablecolumngroupmenu), [`DataTableColumnGroupOptions`](/vue/niko-table/overview/components#datatablecolumngroupoptions): group rows by the column
+- [`DataTableColumnFacetedFilterMenu`](/vue/niko-table/overview/components#datatablecolumnfacetedfiltermenu), [`DataTableColumnFacetedFilterOptions`](/vue/niko-table/overview/components#datatablecolumnfacetedfilteroptions): the faceted filter
+- [`DataTableColumnSliderFilterMenu`](/vue/niko-table/overview/components#datatablecolumnsliderfiltermenu), [`DataTableColumnSliderFilterOptions`](/vue/niko-table/overview/components#datatablecolumnsliderfilteroptions): the slider filter
+- [`DataTableColumnDateFilterMenu`](/vue/niko-table/overview/components#datatablecolumndatefiltermenu), [`DataTableColumnDateFilterOptions`](/vue/niko-table/overview/components#datatablecolumndatefilteroptions): the date filter
+- [`DataTableColumnFilter`](/vue/niko-table/overview/components#datatablecolumnfilter): holds a filter of your own in the menu
+- [`DataTableColumnFilterTrigger`](/vue/niko-table/overview/components#datatablecolumnfiltertrigger): a funnel button for a popover of your own
+- [`DataTableColumnResize`](/vue/niko-table/overview/components#datatablecolumnresize): drag a header's edge to change the width
+- [`DataTableColumnAutoFit`](/vue/niko-table/overview/components#datatablecolumnautofit): shares the leftover width between the columns
+
+**Row menus.** Write each action once, and show it behind a "…" button and on right-click:
+
+- [`DataTableRowMenuScope`](/vue/niko-table/overview/components#datatablerowmenuscope): gives a "…" menu its row
+- [`DataTableRowContextMenuSlot`](/vue/niko-table/overview/components#datatablerowcontextmenuslot): a right-click menu on every row
+- [`DataTableRowContextMenu`](/vue/niko-table/overview/components#datatablerowcontextmenu): the same menu on a card, outside a table
+- [`RowMenuItem`](/vue/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuLabel`](/vue/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuSeparator`](/vue/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel), [`RowMenuGroup`](/vue/niko-table/overview/components#rowmenuitem-rowmenuseparator-rowmenugroup-rowmenulabel): what a menu is made of
+- [`RowMenuSub`](/vue/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent), [`RowMenuSubTrigger`](/vue/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent), [`RowMenuSubContent`](/vue/niko-table/overview/components#rowmenusub-rowmenusubtrigger-rowmenusubcontent): a menu inside the menu
+
+**Groups and dragging:**
+
+- [`DataTableGroupedRows`](/vue/niko-table/overview/components#datatablegroupedrows): turns on row grouping for a body
+- [`DataTableRowDndProvider`](/vue/niko-table/overview/components#datatablerowdndprovider): lets people drag rows
+- [`DataTableRowDragHandle`](/vue/niko-table/overview/components#datatablerowdraghandle): the grip in a row
+- [`DataTableColumnDndProvider`](/vue/niko-table/overview/components#datatablecolumndndprovider): lets people drag columns
+
+**A panel beside the table:**
+
+- [`DataTableAside`](/vue/niko-table/overview/components#datatableaside): holds the panel and its button
+- [`DataTableAsideTrigger`](/vue/niko-table/overview/components#datatableasidetrigger-props): the button that opens it
+- [`DataTableAsideContent`](/vue/niko-table/overview/components#datatableasidecontent-props): what is in it
+- [`DataTableAsideHeader`](/vue/niko-table/overview/components#datatableaside), [`DataTableAsideTitle`](/vue/niko-table/overview/components#datatableaside), [`DataTableAsideDescription`](/vue/niko-table/overview/components#datatableaside), [`DataTableAsideClose`](/vue/niko-table/overview/components#datatableaside): its heading and its close button
+
+**An empty table.** These go inside `DataTableEmptyBody`:
+
+- [`DataTableEmptyIcon`](/vue/niko-table/overview/components#datatableemptyicon): a picture
+- [`DataTableEmptyTitle`](/vue/niko-table/overview/components#datatableemptytitle): a heading
+- [`DataTableEmptyMessage`](/vue/niko-table/overview/components#datatableemptymessage): what it says when there are no rows
+- [`DataTableEmptyFilteredMessage`](/vue/niko-table/overview/components#datatableemptyfilteredmessage): what it says when a search or filter matches nothing
+- [`DataTableEmptyDescription`](/vue/niko-table/overview/components#datatableemptydescription): a line of text under it
+- [`DataTableEmptyActions`](/vue/niko-table/overview/components#datatableemptyactions): buttons or links
+- [`DataTableEmptyState`](/vue/niko-table/overview/components#datatableemptystate): holds the same pieces outside a table
+
+### [Filter Components](/vue/niko-table/overview/filters)
+
+The same controls with a `table` or `column` prop. The user-facing components use them inside. Use them for [a table of your own](/vue/niko-table/overview/filters#with-a-table-of-your-own).
+
+**For a toolbar.** Some take the `table`, some a `column`, some both:
+
+- [`TableSearchFilter`](/vue/niko-table/overview/filters#tablesearchfilter): the search box
+- [`TablePagination`](/vue/niko-table/overview/filters#tablepagination): the pages
+- [`TableFacetedFilter`](/vue/niko-table/overview/filters#tablefacetedfilter): the faceted filter
+- [`TableSliderFilter`](/vue/niko-table/overview/filters#tablesliderfilter): the slider filter
+- [`TableDateFilter`](/vue/niko-table/overview/filters#tabledatefilter): the date filter
+- [`TableFilterMenu`](/vue/niko-table/overview/filters#tablefiltermenu): the filter menu
+- [`TableInlineFilter`](/vue/niko-table/overview/filters#tableinlinefilter): the inline filter
+- [`TableFilterPrompt`](/vue/niko-table/overview/filters#tablefilterprompt): the filter prompt
+- [`TableClearFilter`](/vue/niko-table/overview/filters#tableclearfilter): the reset button
+- [`TableSortMenu`](/vue/niko-table/overview/filters#tablesortmenu): the sort menu
+- [`TableViewMenu`](/vue/niko-table/overview/filters#tableviewmenu), [`TableViewDndMenu`](/vue/niko-table/overview/filters#tableviewdndmenu): the view menu, without and with grips
+- [`TableExportButton`](/vue/niko-table/overview/filters#tableexportbutton): the CSV button
+
+**For a column's header.** `TableColumnActions` holds the others, which take the `column`:
+
+- [`TableColumnTitle`](/vue/niko-table/overview/filters#tablecolumntitle): the title
+- [`TableColumnActions`](/vue/niko-table/overview/filters#tablecolumnactions): the menu for several actions
+- [`TableColumnSortMenu`](/vue/niko-table/overview/filters#tablecolumnsortoptions--tablecolumnsortmenu), [`TableColumnSortOptions`](/vue/niko-table/overview/filters#tablecolumnsortoptions--tablecolumnsortmenu): sort
+- [`TableColumnPinMenu`](/vue/niko-table/overview/filters#tablecolumnpinoptions--tablecolumnpinmenu), [`TableColumnPinOptions`](/vue/niko-table/overview/filters#tablecolumnpinoptions--tablecolumnpinmenu): pin
+- [`TableColumnHideMenu`](/vue/niko-table/overview/filters#tablecolumnhideoptions--tablecolumnhidemenu), [`TableColumnHideOptions`](/vue/niko-table/overview/filters#tablecolumnhideoptions--tablecolumnhidemenu): hide
+- [`TableColumnGroupMenu`](/vue/niko-table/overview/filters#tablecolumngroupoptions--tablecolumngroupmenu), [`TableColumnGroupOptions`](/vue/niko-table/overview/filters#tablecolumngroupoptions--tablecolumngroupmenu): group
+- [`TableColumnFacetedFilterMenu`](/vue/niko-table/overview/filters#tablecolumnfacetedfilteroptions--tablecolumnfacetedfiltermenu), [`TableColumnFacetedFilterOptions`](/vue/niko-table/overview/filters#tablecolumnfacetedfilteroptions--tablecolumnfacetedfiltermenu): the faceted filter
+- [`TableColumnSliderFilterMenu`](/vue/niko-table/overview/filters#tablecolumnsliderfilteroptions--tablecolumnsliderfiltermenu), [`TableColumnSliderFilterOptions`](/vue/niko-table/overview/filters#tablecolumnsliderfilteroptions--tablecolumnsliderfiltermenu): the slider filter
+- [`TableColumnDateFilterMenu`](/vue/niko-table/overview/filters#tablecolumndatefilteroptions--tablecolumndatefiltermenu), [`TableColumnDateFilterOptions`](/vue/niko-table/overview/filters#tablecolumndatefilteroptions--tablecolumndatefiltermenu): the date filter
+- [`TableColumnFilterTrigger`](/vue/niko-table/overview/filters#tablecolumnfiltertrigger): the funnel button
+
+**Smaller pieces.** They take neither, so you can use them in a control of your own:
+
+- [`TableFacetedFilterContent`](/vue/niko-table/overview/filters#tablefacetedfiltercontent): the list of a faceted filter, without its button
+- [`TableRangeFilter`](/vue/niko-table/overview/filters#tablerangefilter): two number boxes for a filter rule, from and to
+- [`TableDndList`](/vue/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle), [`TableDndListItem`](/vue/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle), [`TableDndListHandle`](/vue/niko-table/overview/filters#tabledndlist--tabledndlistitem--tabledndlisthandle): a list people drag into order, a row of it, and its grip
+
+**Parts of the controls above.** You do not nest these. Open the file when you want to change that part:
+
+| File                                                                          | What it draws                                                                          |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `TableRuleField`, `TableRuleOperator`, `TableRuleValue`, `TableRuleJoin`      | A filter rule: its column, how it compares, its value, and the "and" or "or" before it |
+| `TableRuleDate`, `TableRuleOptions`                                           | The value of a rule on a date column, and on a column with options                     |
+| `TableInlineFilterAdd`                                                        | The list behind "Add filter"                                                           |
+| `TableFieldList`                                                              | A list of columns with a search box, to pick one                                       |
+| `TableFilterButton`                                                           | The toolbar button of the faceted, slider and date filters                             |
+| `TableDateCalendar`                                                           | The calendar of the date filters                                                       |
+| `TableSliderFilterFields`                                                     | The number boxes, the slider and the Clear button                                      |
+| `TableFilterPromptInput`, `TableFilterPromptSetup`, `TableFilterPromptStatus` | The filter prompt: its text box, getting its model ready, and what it changed          |
+| `TableSortMenuItem`, `TableViewMenuItem`                                      | One line of the sort menu, and of the view menu                                        |
+| `TableColumnOptionsLabel`                                                     | The heading of a group of column options                                               |
+
+### [Composables](/vue/niko-table/overview/composables)
+
+Vue's word for hooks. They are in `lib/`.
+
+**Composables:**
+
+- [`useDataTable`](/vue/niko-table/overview/composables#usedatatable): the table, in a component of yours
+- [`useColumnHeader`](/vue/niko-table/overview/composables#usecolumnheader): the column a header piece is in
+- [`useDataTableRow`](/vue/niko-table/overview/composables#usedatatablerow): the row a menu is for
+- [`useDataTableGroupRow`](/vue/niko-table/overview/composables#usedatatablegrouprow): the group a group row is for
+- [`useDataTableFlash`](/vue/niko-table/overview/composables#usedatatableflash): light up a row or a cell
+- [`useDataTableScroll`](/vue/niko-table/overview/composables#usedatatablescroll): bring a row into view
+- [`useDataTableAside`](/vue/niko-table/overview/composables#usedatatableaside): open and close the panel beside the table
+- [`useColumnSizingPersistence`](/vue/niko-table/overview/composables#usecolumnsizingpersistence): remember the widths people set
+- [`useFilterRules`](/vue/niko-table/overview/composables#usefilterrules): the rules of the filter menu
+- [`useTableFacetedFilter`](/vue/niko-table/overview/composables#usetablefacetedfilter): the options of a faceted filter, for a list of your own
+- [`useFilterPromptContext`](/vue/niko-table/overview/composables#usefilterpromptcontext): the filter prompt, for a piece of your own
+- [`useKeyboardShortcuts`](/vue/niko-table/overview/composables#usekeyboardshortcuts): open a menu with a key
+- [`useTableFeature`](/vue/niko-table/overview/composables#usetablefeature): turn on a table feature your piece needs
+
+Looking for a React hook by name? The [Composables page](/vue/niko-table/overview/composables) lists them all, with what to use in Vue.
+
+## Credits and Inspirations
+
+Niko Table builds on open-source projects and ideas from other developers.
+
+### Core Dependencies
+
+- **[TanStack Table](https://tanstack.com/table)** by Tanner Linsley: the headless table library under everything. It does the sorting, filtering and paging.
+
+- **[shadcn-vue](https://www.shadcn-vue.com)** on [Reka UI](https://reka-ui.com): the components it is made of. Its approach comes from [Shadcn UI](https://ui.shadcn.com) by Shadcn.
+
+### Major Inspirations
+
+- **[sadmann7's work](https://github.com/sadmann7)**, the main inspiration for the filters:
+  - **[TableCN](https://github.com/sadmann7/tablecn)** inspired the filter menu, inline filter, faceted filter and slider filter.
+  - **[DiceUI Sortable](https://www.diceui.com/docs/components/sortable)** inspired the sort menu.
+
+- **[Web Dev Simplified Registry](https://github.com/WebDevSimplified/wds-shadcn-registry)** by Kyle Cook: its registry pattern shaped how this project is organized.
+
+### Philosophy
+
+Following the shadcn philosophy: **"Nobody's table, everyone's solution."**
+
+- Copy the code into your project
+- Own the code: change it as you need
+- Few packages: TanStack Table, VueUse, shadcn-vue and Lucide icons
+- Change the look with your own theme
+- Written in TypeScript
+
+## License
+
+MIT License. Use it freely in your projects.

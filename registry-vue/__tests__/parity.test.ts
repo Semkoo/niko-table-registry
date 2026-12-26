@@ -1,0 +1,41 @@
+/**
+ * What React has that Vue does not. `NOT_YET` is the work left: a name in it
+ * that Vue has by now fails, so the list only shrinks. `NEVER` says why.
+ */
+import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { resolve } from "node:path"
+import { expect, it } from "vitest"
+import { vuePages } from "@/data/frameworks"
+
+const root = resolve(import.meta.dirname, "../..")
+const itemsOf = (file: string): string[] =>
+  JSON.parse(readFileSync(resolve(root, file), "utf8")).items.map(
+    (item: { name: string }) => item.name,
+  )
+
+const NEVER: Record<string, string> = {
+  "data-table-ui": "DataTable renders its own scroll box and table",
+}
+const NOT_YET = {
+  items: [],
+  examples: [],
+}
+
+it("has every install item React has", () => {
+  const vue = new Set(itemsOf("registry.vue.json"))
+  const missing = itemsOf("registry.json").filter(
+    name => !vue.has(name) && !(name in NEVER),
+  )
+  expect(missing.sort()).toEqual(NOT_YET.items)
+})
+
+it("has every example page React has", () => {
+  const missing = readdirSync(resolve(root, "src/content/docs/examples"))
+    .map(file => file.replace(".mdx", ""))
+    .filter(name => name !== "index")
+    .filter(name => {
+      const page = vuePages[`/examples/${name}`]
+      return !page || !existsSync(resolve(root, `src/content/docs${page}.mdx`))
+    })
+  expect(missing.sort()).toEqual(NOT_YET.examples)
+})

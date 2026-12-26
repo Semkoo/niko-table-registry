@@ -1,0 +1,38 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-pin",
+  "type": "registry:block",
+  "title": "Data Table Column Pin",
+  "description": "Pin a column to the left or right from its header.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "button",
+    "dropdown-menu"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnPinMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A button in the header that pins its column. */\nimport type { HTMLAttributes } from \"vue\"\nimport TableColumnPinMenu from \"../filters/TableColumnPinMenu.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnPinMenu v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnPinOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The pin choices, for `DataTableColumnActions`. */\nimport TableColumnPinOptions from \"../filters/TableColumnPinOptions.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\n\nconst props = withDefaults(defineProps<{ withSeparator?: boolean }>(), {\n  withSeparator: true,\n})\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnPinOptions v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnPinMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A button that pins its column to a side. Shows on hover, focus and while pinned. */\nimport type { HTMLAttributes } from \"vue\"\nimport { Pin } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { cn } from \"@/lib/utils\"\nimport type { DataTableColumn } from \"../types\"\nimport TableColumnPinOptions from \"./TableColumnPinOptions.vue\"\n\nconst props = defineProps<{\n  class?: HTMLAttributes[\"class\"]\n  column: DataTableColumn<TData, TValue>\n}>()\n</script>\n\n<template>\n  <DropdownMenu v-if=\"column.getCanPin()\">\n    <DropdownMenuTrigger as-child>\n      <Button\n        type=\"button\"\n        variant=\"ghost\"\n        size=\"icon\"\n        :class=\"\n          cn(\n            'size-7 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100',\n            column.getIsPinned()\n              ? 'text-primary opacity-100'\n              : 'opacity-0 dark:text-muted-foreground',\n            props.class,\n          )\n        \"\n      >\n        <Pin class=\"size-4\" />\n        <span class=\"sr-only\">Pin column</span>\n      </Button>\n    </DropdownMenuTrigger>\n    <DropdownMenuContent align=\"end\" class=\"w-48\">\n      <TableColumnPinOptions :column=\"column\" :with-separator=\"false\" />\n    </DropdownMenuContent>\n  </DropdownMenu>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnPinOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** The pin choices for a column's menu. */\nimport { Check, Pin, PinOff } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport {\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuSeparator,\n} from \"@/components/ui/dropdown-menu\"\nimport type { DataTableColumn } from \"../types\"\nimport TableColumnOptionsLabel from \"./TableColumnOptionsLabel.vue\"\n\nwithDefaults(\n  defineProps<{\n    column: DataTableColumn<TData, TValue>\n    withSeparator?: boolean\n  }>(),\n  { withSeparator: true },\n)\n\nconst sides = [\n  { side: \"start\", label: \"Pin to Left\", tilt: \"-rotate-45\" },\n  { side: \"end\", label: \"Pin to Right\", tilt: \"rotate-45\" },\n] as const\n</script>\n\n<template>\n  <template v-if=\"column.getCanPin()\">\n    <DropdownMenuSeparator v-if=\"withSeparator\" />\n    <DropdownMenuGroup>\n      <TableColumnOptionsLabel>\n        <span>Column Pin</span>\n        <template #help>Pin column to left or right side</template>\n      </TableColumnOptionsLabel>\n      <DropdownMenuItem\n        v-for=\"{ side, label, tilt } in sides\"\n        :key=\"side\"\n        :class=\"\n          column.getIsPinned() === side && 'bg-accent text-accent-foreground'\n        \"\n        @click=\"column.pin(side)\"\n      >\n        <Pin :class=\"['mr-2 size-4 text-muted-foreground/70', tilt]\" />\n        <span class=\"flex-1\">{{ label }}</span>\n        <Check v-if=\"column.getIsPinned() === side\" class=\"ml-2 size-4\" />\n      </DropdownMenuItem>\n      <DropdownMenuItem v-if=\"column.getIsPinned()\" @click=\"column.pin(false)\">\n        <PinOff class=\"mr-2 size-4 text-muted-foreground/70\" />\n        Unpin\n      </DropdownMenuItem>\n    </DropdownMenuGroup>\n  </template>\n</template>\n"
+    }
+  ]
+}

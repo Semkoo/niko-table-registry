@@ -1,0 +1,268 @@
+---
+title: "Configuration for Vue"
+description: "Niko Table config for Vue: table options, column settings, the comparisons each filter offers, sort words, how features turn on, and a smaller bundle."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+The `config/` folder holds the words and icons of the menus, and the code that detects which features you use. What you can set for [one table](#table-config) and for [one column](#column-settings) comes after that.
+
+## Data Table Configuration
+
+Constants for filter operators, sort icons, and labels. The file is yours: change them there for every table, for example to translate them.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/config/data-table.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### Filter Operators Configuration
+
+Each filter variant allows these operators:
+
+- **Text Operators**: `ilike`, `not.ilike`, `eq`, `neq`, `empty`, `not.empty`
+- **Numeric Operators**: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `between`, `empty`, `not.empty`
+- **Date Operators**: `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `between`, `empty`, `not.empty` (`relative` is defined in the constants but not in the menus)
+- **Boolean Operators**: `eq`, `neq`
+- **Select Operators**: `eq`, `neq`, `empty`, `not.empty`
+- **Multi-Select Operators**: `in`, `not.in`, `empty`, `not.empty`
+
+They are in `dataTableConfig`, as `textOperators`, `numericOperators`, `dateOperators`, `booleanOperators`, `selectOperators` and `multiSelectOperators`. The first of each list is the one a new rule starts with. [Comparisons and sort words](#comparisons-and-sort-words) has the words people see.
+
+### Sort Icons Configuration
+
+Each data type has its own sort icons, in `SORT_ICONS`:
+
+- **Text**: `ArrowDownAZ` (asc), `ArrowDownZA` (desc), `ArrowUpDown` (unsorted)
+- **Number**: `ArrowDown01` (asc), `ArrowDown10` (desc), `ArrowUpDown` (unsorted)
+- **Date**: `CalendarArrowUp` (asc), `CalendarArrowDown` (desc), `ArrowUpDown` (unsorted)
+- **Boolean**: `X` (asc, false first), `Check` (desc, true first), `ArrowUpDown` (unsorted)
+
+The icons come from `@lucide/vue`. `range` uses the number icons, and `select` and `multiSelect` use the text ones.
+
+### Sort Labels
+
+Labels shown for each sort direction, in `SORT_LABELS`:
+
+- **Ascending**: "Asc" (text), "Low to High" (number), "Oldest First" (date), "False First" (boolean)
+- **Descending**: "Desc" (text), "High to Low" (number), "Newest First" (date), "True First" (boolean)
+
+## Feature Detection
+
+`DataTableRoot` looks at the pieces you nest in it, and turns on what they need. So a table with `DataTablePagination` has pages, also in the server's HTML.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/config/feature-detection.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+### detectFeatures
+
+Walks what you nested in the root and collects the features it needs. For example, a pagination bar turns pagination on. `DataTableRoot` calls it. You never need to.
+
+```ts
+import { detectFeatures } from "@/components/niko-table/config/feature-detection"
+
+const requirements = detectFeatures(slots.default?.(), columns)
+// Returns: { enableFilters: true, enablePagination: true, … }
+```
+
+#### Parameters
+
+| Name      | Type                                                                | Description                                                                                                |
+| --------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `nodes`   | `unknown`                                                           | What a slot returned (required).                                                                           |
+| `columns` | `{ header?: unknown; enableColumnFilter?: boolean; columns?: … }[]` | Optional column definitions. It looks at their headers, and `enableColumnFilter: true` turns filtering on. |
+
+#### Returns
+
+`FeatureRequirements` - Object indicating which table features to enable:
+
+```ts
+interface FeatureRequirements {
+  enableFilters?: boolean
+  enablePagination?: boolean
+  enableRowSelection?: boolean
+  enableSorting?: boolean
+  enableMultiSort?: boolean
+  enableGrouping?: boolean
+  enableExpanding?: boolean
+  enableColumnResizing?: boolean
+}
+```
+
+#### Pieces inside your own component
+
+Detection reads what is nested directly in `DataTableRoot`. A piece inside your own component turns its feature on a moment later, when it is set up, so the table works without any setting. Only the first render, and so the server's HTML, can miss it. Set the feature yourself to have it there too:
+
+```vue
+<!-- MyToolbar draws a DataTableSearchFilter. -->
+<DataTableRoot :data="data" :columns="columns" :config="{ enableFilters: true }">
+  <MyToolbar />
+</DataTableRoot>
+```
+
+**Your `config` wins.** Set `enableSorting: false`, and no piece turns it on.
+
+### registerComponentFeatures
+
+In Vue, a component says itself which features it needs, with `defineOptions`. There is no list to add it to.
+
+```vue title="MyPager.vue"
+<script setup lang="ts">
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
+
+defineOptions({ tableFeatures: { enablePagination: true } })
+useTableFeature()
+</script>
+```
+
+`defineOptions` is what detection reads. [`useTableFeature()`](/vue/niko-table/overview/composables#usetablefeature) covers the times it cannot see the component.
+
+## Registered Components
+
+These components turn a feature on by themselves:
+
+### Pagination Components
+
+- `DataTablePagination`, `TablePagination` - `{ enablePagination: true }`
+
+### Filtering Components
+
+All of them - `{ enableFilters: true }`:
+
+- `DataTableSearchFilter`, `TableSearchFilter`
+- `DataTableFacetedFilter`, `TableFacetedFilter`
+- `DataTableSliderFilter`, `TableSliderFilter`
+- `DataTableDateFilter`, `TableDateFilter`
+- `DataTableFilterMenu`, `TableFilterMenu`
+- `DataTableInlineFilter`, `TableInlineFilter`
+- `DataTableFilterPrompt`, `TableFilterPrompt`
+- `DataTableClearFilter`, `TableClearFilter`
+
+### Column-Level Filter Components
+
+All of them - `{ enableFilters: true }`:
+
+- `DataTableColumnFacetedFilterMenu`, `TableColumnFacetedFilterMenu`
+- `DataTableColumnFacetedFilterOptions`, `TableColumnFacetedFilterOptions`
+- `DataTableColumnSliderFilterMenu`, `TableColumnSliderFilterMenu`
+- `DataTableColumnSliderFilterOptions`, `TableColumnSliderFilterOptions`
+- `DataTableColumnDateFilterMenu`, `TableColumnDateFilterMenu`
+- `DataTableColumnDateFilterOptions`, `TableColumnDateFilterOptions`
+
+### Sorting Components
+
+All of them - `{ enableSorting: true }`. Sorting by several columns is on unless you set `enableMultiSort: false`:
+
+- `DataTableSortMenu`, `TableSortMenu`
+- `DataTableColumnHeader`
+- `DataTableColumnSortMenu`, `TableColumnSortMenu`
+- `DataTableColumnSortOptions`, `TableColumnSortOptions`
+
+### Grouping Components
+
+All of them - `{ enableGrouping: true, enableExpanding: true }`. Their `Table*` twins do not turn it on:
+
+- `DataTableGroupedRows`
+- `DataTableColumnGroupOptions`
+- `DataTableColumnGroupMenu`
+
+### Column Resize Components
+
+- `DataTableColumnResize` - `{ enableColumnResizing: true }`
+
+### Selection Components
+
+- `DataTableSelectionBar` - `{ enableRowSelection: true }`
+
+## Table config
+
+The root's `config`. Pieces turn their feature on by themselves, so you need the first group only for controls of your own.
+
+| Option                                                                     | What it does                                                                                                                                                                |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection` | Turn a feature on, or off with `false`.                                                                                                                                     |
+| `enableExpanding`, `enableGrouping`, `enableColumnResizing`                | The same, for [rows that open](/vue/examples/row-expansion-table), [groups](/vue/examples/grouping-table) and [column widths](/vue/examples/column-resize-table).           |
+| `groupedColumnMode`                                                        | Where a grouped column goes: `"reorder"` puts it first (the default), `"remove"` hides it, `false` leaves it.                                                               |
+| `autoResetExpanded`                                                        | Close every row when the rows change. Off by default.                                                                                                                       |
+| `enableMultiSort`                                                          | Sort by several columns. On by default.                                                                                                                                     |
+| `manualSorting`, `manualFiltering`, `manualPagination`                     | Your server does it. The table only holds the state.                                                                                                                        |
+| `pageCount`                                                                | How many pages your server has.                                                                                                                                             |
+| `initialPageSize`, `initialPageIndex`                                      | Where paging starts, also in the server's HTML.                                                                                                                             |
+| `autoResetPageIndex`                                                       | Go to the first page when a filter, the sort or the rows change, so also after an edit. Off by default: the table then stays on its page, or goes to the last one there is. |
+
+## Column settings
+
+Every [TanStack column option](https://tanstack.com/table/latest/docs/guide/column-defs) works. Niko Table reads these extra ones from a column's `meta`:
+
+```ts
+const columns: DataTableColumns<Product> = [
+  {
+    accessorKey: "price",
+    header: "Price",
+    meta: { label: "Price", variant: "number", unit: "$" },
+  },
+]
+```
+
+| Setting             | What it does                                                                                                                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`             | The column's name in menus and filters. Left out, it is the id in words.                                                                                                                  |
+| `placeholder`       | Placeholder text for the column's filter input.                                                                                                                                           |
+| `description`       | Help text inside the column's slider filter.                                                                                                                                              |
+| `icon`              | An icon component for the column, in lists of columns and in the inline filter.                                                                                                           |
+| `unit`              | Shown with numbers in filters, such as `"$"`.                                                                                                                                             |
+| `variant`           | The kind of value: `text`, `number`, `range`, `date`, `dateRange`, `boolean`, `select` or `multiSelect`. Sets the wording of sort menus and which filter fits.                            |
+| `range`             | The lowest and highest number a slider offers. Left out, it comes from the rows.                                                                                                          |
+| `options`           | The values to pick from in a filter, as [`Option`](/vue/niko-table/overview/types#types)s.                                                                                                |
+| `autoOptions`       | `false` stops filters from reading values from the rows.                                                                                                                                  |
+| `autoOptionsFormat` | `false` shows those values as they are, not in words.                                                                                                                                     |
+| `formatOptionLabel` | Words one value yourself. Wins over `autoOptionsFormat`.                                                                                                                                  |
+| `mergeStrategy`     | What to do with your `options` and the rows' values: `"preserve"`, `"augment"` or `"replace"`. See [Faceted filters](/vue/niko-table/overview/filters#faceted-filters).                   |
+| `showCounts`        | Counts beside each value. On by default.                                                                                                                                                  |
+| `dynamicCounts`     | Counts follow the other filters. On by default.                                                                                                                                           |
+| `flex`              | With [column resizing](/vue/examples/column-resize-table): `true` lets this column fill the space left over, `false` keeps it from doing so. Left out, the first column that can does it. |
+
+Turn off that filling for the whole table with `:options="{ meta: { disableFlexFill: true } }"` on the root.
+
+## Make your bundle smaller
+
+`lib/data-table-features.ts` registers every TanStack feature. The file is yours: take out the groups your tables never use.
+
+```ts title="components/niko-table/lib/data-table-features.ts"
+// Tables that only sort.
+export const features = tableFeatures({
+  ...coreFeatures,
+  ...sortingFeatures,
+}) as DataTableFeatures
+```
+
+Keep `coreFeatures`. TypeScript does not warn you when a piece needs a group you removed, so try your tables afterwards.
+
+## Comparisons and sort words
+
+What people see in the filter and sort menus, for each kind of column:
+
+| `meta.variant`      | Comparisons in a filter rule                                                                       | Sort words                 |
+| ------------------- | -------------------------------------------------------------------------------------------------- | -------------------------- |
+| `text`              | Contains, Does not contain, Is, Is not, Is empty, Is not empty                                     | Asc, Desc                  |
+| `number`, `range`   | Is, Is not, Is less than, Is greater than, and the same "or equal to", Is between, Is empty or not | Low to High, High to Low   |
+| `date`, `dateRange` | Is, Is not, Is before, Is after, Is on or before, Is on or after, Is between, Is empty or not      | Oldest First, Newest First |
+| `boolean`           | Is, Is not                                                                                         | False First, True First    |
+| `select`            | Is, Is not, Is empty, Is not empty                                                                 | Asc, Desc                  |
+| `multiSelect`       | Has any of, Has none of, Is empty, Is not empty                                                    | Asc, Desc                  |
+
+## How features turn on
+
+In short:
+
+- **`DataTableRoot` looks at the pieces you nest in it,** and at your columns, and turns on what they need.
+- **A piece says what it needs** with `defineOptions({ tableFeatures: { … } })`.
+- **Your `config` wins** over both.
+
+[Feature Detection](#feature-detection) has the details.

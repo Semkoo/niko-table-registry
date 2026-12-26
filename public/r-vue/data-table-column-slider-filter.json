@@ -1,0 +1,39 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-slider-filter",
+  "type": "registry:block",
+  "title": "Data Table Column Slider Filter",
+  "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "https://niko-table.com/r-vue/data-table-slider-filter.json",
+    "dropdown-menu",
+    "popover"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnSliderFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A button in the header that opens a slider for the column's range. */\nimport TableColumnSliderFilterMenu from \"../filters/TableColumnSliderFilterMenu.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport type { SliderFilterEmits, SliderFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = defineProps<SliderFilterProps>()\nconst emit = defineEmits<SliderFilterEmits>()\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnSliderFilterMenu\n    v-bind=\"props\"\n    :column=\"header.column\"\n    @value-change=\"emit('valueChange', $event)\"\n  />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnSliderFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A slider for the column's range, for `DataTableColumnActions`. */\nimport TableColumnSliderFilterOptions from \"../filters/TableColumnSliderFilterOptions.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\nimport type { SliderFilterEmits, SliderFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<SliderFilterProps & { withSeparator?: boolean }>(),\n  { withSeparator: true },\n)\nconst emit = defineEmits<SliderFilterEmits>()\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnSliderFilterOptions\n    v-bind=\"props\"\n    :column=\"header.column\"\n    @value-change=\"emit('valueChange', $event)\"\n  />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnSliderFilterMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A button in a column's header that opens a slider for its range. */\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { SlidersHorizontal } from \"@lucide/vue\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\nimport type {\n  DataTableColumn,\n  SliderFilterEmits,\n  SliderFilterProps,\n} from \"../types\"\nimport { useTableFeature } from \"../lib/use-table-feature\"\nimport TableColumnFilterTrigger from \"./TableColumnFilterTrigger.vue\"\nimport TableColumnSliderFilterOptions from \"./TableColumnSliderFilterOptions.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\nuseTableFeature()\n\nconst props = defineProps<\n  SliderFilterProps & { column: DataTableColumn<TData, TValue> }\n>()\nconst emit = defineEmits<SliderFilterEmits>()\n</script>\n\n<template>\n  <Popover>\n    <PopoverTrigger as-child>\n      <TableColumnFilterTrigger :column=\"column\">\n        <SlidersHorizontal class=\"size-3.5\" />\n        <span class=\"sr-only\">Filter by range</span>\n      </TableColumnFilterTrigger>\n    </PopoverTrigger>\n    <PopoverContent align=\"end\" class=\"w-56 p-0\">\n      <TableColumnSliderFilterOptions\n        v-bind=\"props\"\n        :with-separator=\"false\"\n        @value-change=\"emit('valueChange', $event)\"\n      />\n    </PopoverContent>\n  </Popover>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnSliderFilterOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A slider for a column's range, for the column actions menu. */\nimport { computed } from \"vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport {\n  DropdownMenuGroup,\n  DropdownMenuSeparator,\n} from \"@/components/ui/dropdown-menu\"\nimport { columnTitle } from \"../lib/column-title\"\nimport { useTableFeature } from \"../lib/use-table-feature\"\nimport type {\n  DataTableColumn,\n  SliderFilterEmits,\n  SliderFilterProps,\n} from \"../types\"\nimport TableColumnOptionsLabel from \"./TableColumnOptionsLabel.vue\"\nimport TableSliderFilterFields from \"./TableSliderFilterFields.vue\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst { withSeparator = true, ...fieldProps } = defineProps<\n  SliderFilterProps & {\n    column: DataTableColumn<TData, TValue>\n    withSeparator?: boolean\n  }\n>()\nconst emit = defineEmits<SliderFilterEmits>()\n\nuseTableFeature()\n\nconst title = computed(() =>\n  columnTitle(fieldProps.column, fieldProps.column.id, fieldProps.title),\n)\n</script>\n\n<template>\n  <DropdownMenuSeparator v-if=\"withSeparator\" />\n  <DropdownMenuGroup>\n    <TableColumnOptionsLabel>\n      <span>Range Filter</span>\n      <template #help>Set a range to filter values - {{ title }}</template>\n    </TableColumnOptionsLabel>\n    <!-- The fields handle their own keys. Escape still closes the menu. -->\n    <TableSliderFilterFields\n      v-bind=\"fieldProps\"\n      class=\"p-2\"\n      @keydown=\"$event.key === 'Escape' || $event.stopPropagation()\"\n      @value-change=\"emit('valueChange', $event)\"\n    />\n  </DropdownMenuGroup>\n</template>\n"
+    }
+  ]
+}

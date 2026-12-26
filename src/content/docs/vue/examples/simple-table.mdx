@@ -1,0 +1,51 @@
+---
+title: Simple Table for Vue
+description: "The smallest shadcn-vue data table on TanStack Table: columns and rows, with no pages or filters. For short lists in Vue and Nuxt apps."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+The smallest table: columns and rows, nothing else. Use it for short lists. The Vue version is **experimental**.
+
+<VuePreview demo="simple" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Format a cell
+
+Add a slot to `DataTableRoot`, named after the column's id:
+
+```vue
+<DataTableRoot :data="data" :columns="columns">
+  <template #status-cell="{ row }">
+    <span class="font-medium">{{ row.original.status }}</span>
+  </template>
+  <!-- … -->
+</DataTableRoot>
+```
+
+`row.original` is your row, with its own type. See [Cells and headers](/vue/niko-table/overview/core#cells-and-headers).
+
+## Loading and empty states
+
+Put a piece for each in the body. It shows only when it is its turn:
+
+```vue
+<DataTableBody>
+  <DataTableSkeleton />
+  <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+</DataTableBody>
+```
+
+- **Loading:** `DataTableSkeleton` shows while `DataTableRoot` has `is-loading`.
+- **Empty:** `DataTableEmptyBody` shows when there are no rows.
+
+## Next steps
+
+- [Basic Table](/vue/examples/basic-table) adds sorting and pages.
+- [All components](/vue/niko-table/overview/components)

@@ -5,13 +5,22 @@ import {
 } from "@/lib/manual-installation-files"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { BASES } from "@/components/markdown/base-switch/bases"
-import { ManualInstallationCodeInternal } from "./_manual-installation-code-internal"
+import {
+  ManualInstallationCodeInternal,
+  VueManualInstallationCode,
+} from "./_manual-installation-code-internal"
+
+type Props = { framework?: "vue" }
+const isVue = Astro.props.framework === "vue"
 
 // Only the file manifest is serialized into the island. Source and highlighted
 // markup are fetched per file from /manual-install/<base>/<path>.json on expand.
+const vueFiles = isVue
+  ? groupFilesByDirectory(await getManualInstallationFiles("vue"))
+  : undefined
 const filesByBase = Object.fromEntries(
   await Promise.all(
-    BASES.map(async ({ value }) => [
+    (isVue ? [] : BASES).map(async ({ value }) => [
       value,
       groupFilesByDirectory(await getManualInstallationFiles(value)),
     ]),
@@ -19,7 +28,13 @@ const filesByBase = Object.fromEntries(
 )
 ---
 
-<div class="not-content flex justify-end">
-  <BaseSwitch client:load />
-</div>
-<ManualInstallationCodeInternal filesByBase={filesByBase} client:load />
+{vueFiles ? (
+  <VueManualInstallationCode files={vueFiles} client:load />
+) : (
+  <>
+    <div class="not-content flex justify-end">
+      <BaseSwitch client:load />
+    </div>
+    <ManualInstallationCodeInternal filesByBase={filesByBase} client:load />
+  </>
+)}

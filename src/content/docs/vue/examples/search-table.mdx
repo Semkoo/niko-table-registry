@@ -1,0 +1,61 @@
+---
+title: Search Table for Vue
+description: "A shadcn-vue data table with a search box over every column, a loading skeleton and empty states, built on TanStack Table. Live Vue example and code."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+One box that searches every column, with loading and empty states. The Vue version is **experimental**.
+
+<VuePreview demo="search" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort button card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Search on your server
+
+Bind the search, tell the root that your server does the filtering, and wait a moment after the last letter:
+
+```vue
+<script setup lang="ts">
+const search = ref("")
+const { data, status } = await useFetch("/api/customers", {
+  query: { search },
+})
+</script>
+
+<template>
+  <DataTableRoot
+    :data="data ?? []"
+    :columns="columns"
+    :config="{ manualFiltering: true }"
+  >
+    <DataTableSearchFilter
+      v-model="search"
+      :debounce-ms="300"
+      :is-searching="status === 'pending'"
+    />
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+`useFetch` is Nuxt's. In a Vite app, use your own.
+
+## Leave a column out
+
+Set `enableGlobalFilter: false` on it.
+
+`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
+
+## Next steps
+
+- [Faceted Filter](/vue/examples/faceted-filter-table) adds filters per column.
+- [The search box](/vue/niko-table/overview/filters#datatablesearchfilter): every prop.

@@ -668,11 +668,25 @@ async function main() {
   }
 }
 
-// Run only as a script: `test-a11y.mjs` imports the helpers.
+// Run only as a script: the other browser checks import the helpers.
 if (import.meta.url === pathToFileURL(process.argv[1]).href)
   main().catch(error => {
     console.error(error)
     process.exit(1)
   })
 
-export { BASES, TIMEOUT, arg, check, pick, startPreview, waitForSwitch }
+export {
+  BASES,
+  DESKTOP,
+  PHONE,
+  POPUP,
+  TIMEOUT,
+  arg,
+  check,
+  checkAnchored,
+  checkPhoneWidth,
+  checkSidebar,
+  pick,
+  startPreview,
+  waitForSwitch,
+}

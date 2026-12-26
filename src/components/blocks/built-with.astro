@@ -1,0 +1,22 @@
+---
+/** A link back to the site, in the corner of a bare block view. */
+import LogoMark from "@/components/brand/logo-mark.astro"
+
+const { href } = Astro.props as { href: string }
+---
+
+{/* Only on the full page: hidden until the script below sees no parent frame. */}
+<a
+  id="built-with"
+  href={href}
+  hidden
+  class="fixed right-4 bottom-4 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+>
+  <LogoMark size="0.875rem" />
+  Built with Niko Table
+</a>
+<script is:inline>
+  if (window.self === window.top) {
+    document.getElementById("built-with").hidden = false
+  }
+</script>

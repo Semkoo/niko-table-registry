@@ -1,0 +1,19 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-sizing-persistence",
+  "type": "registry:block",
+  "title": "Data Table Column Sizing Persistence",
+  "description": "Remembers column widths in the browser, in step with other tabs.",
+  "dependencies": [
+    "@tanstack/vue-table@^9",
+    "@vueuse/core"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "components/niko-table/lib/use-column-sizing-persistence.ts",
+      "type": "registry:component",
+      "content": "import type { MaybeRefOrGetter, Ref } from \"vue\"\nimport { useStorage } from \"@vueuse/core\"\nimport type { ColumnSizingState } from \"@tanstack/vue-table\"\n\n/** Only real widths: someone may have edited the storage by hand. */\nfunction readSizes(raw: string): ColumnSizingState {\n  let stored: unknown\n  try {\n    stored = JSON.parse(raw)\n  } catch {\n    return {}\n  }\n  if (!stored || typeof stored !== \"object\" || Array.isArray(stored)) return {}\n  return Object.fromEntries(\n    Object.entries(stored).filter(\n      ([, size]) =>\n        typeof size === \"number\" && Number.isFinite(size) && size > 0,\n    ),\n  )\n}\n\n/**\n * Column widths that this browser remembers. Other tabs with the same table\n * follow. Give each table its own key, and each person if they share a browser.\n *\n * The widths are read once the page is mounted, so the server's HTML and the\n * first render agree.\n *\n * @example\n * const { columnSizing, resetColumnSizing } =\n *   useColumnSizingPersistence(\"orders-table\")\n * // <DataTableRoot v-model:column-sizing=\"columnSizing\" …>\n */\nexport function useColumnSizingPersistence(\n  storageKey: MaybeRefOrGetter<string>,\n): { columnSizing: Ref<ColumnSizingState>; resetColumnSizing: () => void } {\n  const columnSizing = useStorage<ColumnSizingState>(\n    storageKey,\n    {},\n    undefined,\n    {\n      initOnMounted: true,\n      writeDefaults: false,\n      // At once: a width saved a moment later is lost by a quick reload.\n      flush: \"sync\",\n      serializer: { read: readSizes, write: JSON.stringify },\n      // Private mode, or no room left: the widths last until the page closes.\n      onError: () => {},\n    },\n  )\n  return {\n    columnSizing,\n    resetColumnSizing: () => {\n      columnSizing.value = {}\n    },\n  }\n}\n"
+    }
+  ]
+}

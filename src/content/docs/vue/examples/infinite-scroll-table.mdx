@@ -1,0 +1,75 @@
+---
+title: Infinite Scroll Table for Vue
+description: "Load more rows while people scroll a shadcn-vue data table, with a loading row and one request at a time. Live Vue example and code to copy."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+More rows load when you scroll near the end. The Vue version is **experimental**.
+
+<VuePreview demo="infinite-scroll-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-faceted-filter @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Load more at the end
+
+```vue
+<DataTable :height="500">
+  <DataTableHeader />
+  <DataTableBody :scroll-threshold="200" @scrolled-bottom="loadMore">
+    <DataTableSkeleton :rows="10" />
+    <DataTableLoadingMore :is-fetching="isFetching" />
+  </DataTableBody>
+</DataTable>
+```
+
+- **`height`** is needed. Without it, there is nothing to scroll and nothing loads.
+- **`scroll-threshold`** is how near the end it starts, in pixels.
+- **`DataTableSkeleton`** shows while the root has `is-loading`, so for the first page only.
+
+## One request at a time
+
+`@scrolled-bottom` can come many times. Ignore it while a page is on its way:
+
+```ts
+const products = ref<Product[]>([])
+const isFetching = ref(false)
+const hasMore = ref(true)
+
+async function loadMore() {
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
+  try {
+    const page = await $fetch<Product[]>("/api/products", {
+      query: { offset: products.value.length },
+    })
+    products.value.push(...page)
+    hasMore.value = page.length > 0
+  } finally {
+    isFetching.value = false
+  }
+}
+onMounted(loadMore)
+```
+
+`$fetch` comes with Nuxt. In a Vite app, use `fetch`.
+
+## Open a row
+
+An `expand` column and the `#expanded` slot, as in [row expansion](/vue/examples/row-expansion-table). Open rows stay open while more load.
+
+## Good to know
+
+- **Leave out the pagination bar.** With it, the table shows one page of what is loaded.
+- **Search and filters see loaded rows only.** To search all of them, [leave it to your server](/vue/examples/server-side-table).
+- **Every loaded row is in the page.** After some thousands, scrolling gets slower.
+
+## Next steps
+
+- [All body events](/vue/niko-table/overview/core#table)
+- [Loading states](/vue/niko-table/overview/core#loading-and-empty-states)

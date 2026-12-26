@@ -1,0 +1,183 @@
+---
+title: AI Filter Prompt Table for Vue
+description: "Type what you want in plain language and get real filters on a shadcn-vue data table. Uses the browser's built-in AI, a downloaded model or your own."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Type "electronics under $1,500, in stock" and the table filters itself. An AI model turns the words into ordinary filters, so the column headers show them too. The Vue version is **experimental**.
+
+<VuePreview demo="filter-prompt" />
+
+- **Requests build on each other.** Follow up with "also clothing", and only that part changes. Filters set by hand stay on.
+- **The model never sees your rows.** It gets the column names, the choices of select columns, the filters that are on and what was typed.
+- **Models get things wrong.** Keep `TableFilterPromptStatus` on the page: it says what changed and offers Undo.
+
+## Which model runs
+
+You give a list of models. The first one that is ready runs. If none is, the first one that can be downloaded is offered. **Nothing downloads until someone presses the button.**
+
+| Model            | Where it runs               | Download                       | Works in                                                                  |
+| ---------------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
+| `builtInModel()` | The user's device           | None, or about 4 GB once       | Chrome 148 and later, on computers                                        |
+| `webLlmModel()`  | The user's device           | About 2.2 GB, once per website | Computers with WebGPU and 8 GB of memory or more; never phones or tablets |
+| `chatApiModel()` | Ollama, or a server you run | None                           | Every browser                                                             |
+
+See [how often each one was right](/examples/filter-prompt-table#accuracy). The Vue and React versions ask the models the same way.
+
+## Installation
+
+This is an add-on. No other item brings it:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt" />
+
+To let people download a model too, add this. It brings the `@mlc-ai/web-llm` package:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table-filter-prompt-web-llm" />
+
+Everything the example uses:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-filter-prompt @niko-table/data-table-filter-prompt-web-llm @niko-table/data-table-search-filter @niko-table/data-table-clear-filter @niko-table/data-table-view-menu @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu badge" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Add the prompt
+
+Put it anywhere inside `DataTableRoot`, with the pieces you want:
+
+```vue
+<script setup lang="ts">
+import DataTableFilterPrompt from "@/components/niko-table/components/DataTableFilterPrompt.vue"
+import TableFilterPromptInput from "@/components/niko-table/filters/TableFilterPromptInput.vue"
+import TableFilterPromptSetup from "@/components/niko-table/filters/TableFilterPromptSetup.vue"
+import TableFilterPromptStatus from "@/components/niko-table/filters/TableFilterPromptStatus.vue"
+import { builtInModel } from "@/components/niko-table/lib/filter-prompt-models"
+import { webLlmModel } from "@/components/niko-table/lib/filter-prompt-web-llm"
+
+const models = [builtInModel(), webLlmModel()]
+</script>
+
+<template>
+  <DataTableFilterPrompt :models="models">
+    <TableFilterPromptInput />
+    <TableFilterPromptSetup />
+    <TableFilterPromptStatus />
+  </DataTableFilterPrompt>
+</template>
+```
+
+`TableFilterPromptSetup` shows only while no model is ready. Its slot shows with it, so it is the place to say what else works.
+
+## Describe your columns
+
+The model knows a column by its `meta`:
+
+```ts
+{
+  accessorKey: "category",
+  meta: {
+    label: "Category",
+    variant: "select",
+    options: categoryOptions, // left out: read from the rows
+  },
+}
+```
+
+- **`label`** is the name people will type.
+- **`variant`** says what filters make sense: `text`, `number`, `date`, `boolean` or `select`.
+- **`options`** are the only values a select column takes.
+- **`enableColumnFilter: false`** on the column hides it from the model.
+
+## Use your own model
+
+A larger model understands more, and works in every browser. `chatApiModel` speaks the OpenAI chat format:
+
+```ts
+import { chatApiModel } from "@/components/niko-table/lib/filter-prompt-models"
+
+const models = [
+  chatApiModel({
+    url: "http://localhost:11434/v1/chat/completions",
+    model: "qwen3:8b", // any model you have in Ollama
+  }),
+]
+```
+
+This reaches Ollama on the computer of whoever opens the page, so it suits local tools.
+
+**For a hosted AI,** point `url` at your own server, and add the key there. A key in browser code is visible to every visitor. In Nuxt:
+
+```ts title="server/api/filter-prompt.post.ts"
+export default defineEventHandler(async event => {
+  // Check who asks, and limit how often they can.
+  const { messages } = await readBody(event)
+  const { aiBaseUrl, aiApiKey, aiModel } = useRuntimeConfig()
+  return $fetch(`${aiBaseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${aiApiKey}` },
+    body: { model: aiModel, messages, temperature: 0 },
+  })
+})
+```
+
+```ts
+const models = [chatApiModel({ url: "/api/filter-prompt", name: "AI" })]
+```
+
+**For anything else,** a model is an object with a name and two functions:
+
+```ts
+import type { FilterPromptModel } from "@/components/niko-table/lib/filter-prompt-models"
+
+const myModel: FilterPromptModel = {
+  name: "My model",
+  availability: async () => "ready",
+  generate: async (messages, { signal }) => askMyModel(messages, signal),
+}
+```
+
+## Hold the filters yourself
+
+Filters joined with "or" go to `globalFilter`, the others to `columnFilters`. To save them, bind both on the root:
+
+```vue
+<DataTableRoot
+  v-model:column-filters="columnFilters"
+  v-model:global-filter="globalFilter"
+  :data="data"
+  :columns="columns"
+>
+```
+
+To see or change what the prompt does before the table gets it, bind the prompt's own `filters`. It then changes only those, and the table is up to you:
+
+```vue title="Prompt.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import {
+  filtersFromTable,
+  setTableFilters,
+} from "@/components/niko-table/lib/use-filter-rules"
+
+const { table } = useDataTable<Product>()
+const filters = computed({
+  get: () => filtersFromTable(table),
+  // Only the prompt calls this, never a column header.
+  set: next => setTableFilters(table, next),
+})
+</script>
+
+<template>
+  <DataTableFilterPrompt v-model:filters="filters" :models="models">
+    <TableFilterPromptInput />
+    <TableFilterPromptStatus />
+  </DataTableFilterPrompt>
+</template>
+```
+
+## Next steps
+
+- [The prompt's pieces](/vue/niko-table/overview/filters#datatablefilterprompt)
+- [Faceted filters](/vue/examples/faceted-filter-table), for picking from known values

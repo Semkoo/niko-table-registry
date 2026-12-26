@@ -18,6 +18,13 @@ it("maps the /ask page and its sources to /ask for lastmod", () => {
   expect(pageForFile("src/components/docs-chat/docs-chat.tsx")).toBe("/ask")
 })
 
+it("maps a Vue block's files to its page for lastmod", () => {
+  expect(pageForFile("src/pages/vue/blocks.astro")).toBe("/vue/blocks")
+  expect(pageForFile("src/registry/vue/blocks/a-table/ATable.vue")).toBe(
+    "/vue/blocks/a-table",
+  )
+})
+
 describe("mdxToMarkdown", () => {
   it("drops imports, exports and tags but keeps their text", () => {
     const body = [

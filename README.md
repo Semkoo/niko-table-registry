@@ -2,7 +2,7 @@
 
 **Nobody's table, everyone's solution.**
 
-A shadcn-compatible React data table registry built on [TanStack Table](https://tanstack.com/table/latest) and [shadcn/ui](https://ui.shadcn.com). Not an opaque npm package: you copy the source into your project and own it.
+A shadcn-compatible data table registry for React and Vue, built on [TanStack Table](https://tanstack.com/table/latest) and [shadcn/ui](https://ui.shadcn.com). Not an opaque npm package: you copy the source into your project and own it.
 
 > Open code you can read, change, and ship. Same model as shadcn/ui.
 
@@ -14,6 +14,7 @@ A shadcn-compatible React data table registry built on [TanStack Table](https://
 - **Niko Grid**: optional editable spreadsheet layer (`useDataGrid` + `<DataGrid>`) with clipboard, fill, undo/redo, typed editors, and persistence helpers
 - **Registry install**: add `@niko-table` once, then install only the blocks you need via the shadcn CLI
 - **Works with Base UI, Radix UI, React Aria, plus UI SDK (experimental)**: like shadcn/ui, the CLI installs the version that matches your project's style
+- **Vue (experimental)**: the same table and editable grid for [shadcn-vue](https://www.shadcn-vue.com), written as Vue: slots, `v-model` and events. See the [Vue docs](https://niko-table.com/vue)
 
 ## Principles
 

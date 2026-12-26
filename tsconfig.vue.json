@@ -1,0 +1,29 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/registry/vue",
+    "src/previews/vue",
+    "src/components/markdown/vue-preview",
+    "src/components/blocks/*.vue",
+    "registry-vue"
+  ],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "jsx": "preserve",
+    "jsxImportSource": "vue",
+    "types": ["vite/client", "vitest/globals", "node"],
+    "paths": {
+      "@/components/ui/*": ["./src/previews/vue/ui/*"],
+      "@/components/niko-table/*": ["./src/registry/vue/niko-table/*"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

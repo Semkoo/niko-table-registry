@@ -6,10 +6,12 @@
     "scripts/fixtures",
     "registry-aria",
     "registry-radix",
+    "registry-vue",
     "src/previews",
     "src/registry/bases/aria",
     "src/registry/bases/radix",
-    "src/registry/bases/ui-sdk"
+    "src/registry/bases/ui-sdk",
+    "src/registry/vue"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",

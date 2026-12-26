@@ -39,14 +39,17 @@ const nodeOfType = (graph: Node[], type: string) =>
   graph.find(node => [node["@type"]].flat().includes(type))
 
 describe("buildGraph", () => {
-  it.each(["/", "/examples/basic-table", "/examples", "/blocks"])(
-    "resolves every @id inside the graph on %s",
-    path => {
-      const graph = build(path)
-      const ids = new Set(graph.map(node => node["@id"]))
-      for (const ref of refs(graph)) expect(ids).toContain(ref)
-    },
-  )
+  it.each([
+    "/",
+    "/examples/basic-table",
+    "/examples",
+    "/blocks",
+    "/vue/blocks",
+  ])("resolves every @id inside the graph on %s", path => {
+    const graph = build(path)
+    const ids = new Set(graph.map(node => node["@id"]))
+    for (const ref of refs(graph)) expect(ids).toContain(ref)
+  })
 
   it("defines the shared entities with stable ids", () => {
     const ids = build("/").map(node => node["@id"])

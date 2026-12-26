@@ -1,0 +1,59 @@
+---
+title: Drizzle ORM and URL State for Vue
+description: "Share a filtered view of Postgres rows as a link: a shadcn-vue data table with Drizzle ORM on the server and state in the address bar. Live Vue example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+The [Drizzle table](/vue/examples/drizzle-orm), with its state in the address bar. A link opens the same rows. The Vue version is **experimental**.
+
+<VuePreview demo="drizzle-orm-url" />
+
+As in the guide, a stand-in for Drizzle runs on 500 rows in your browser.
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## What is different from the Drizzle guide
+
+Only where the state lives. The database, `buildWhere`, `buildOrderBy`, the counts and the route stay as they are.
+
+```ts
+const urlQuery = useUrlQuery()
+const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
+  urlQuery,
+  columnIds,
+)
+```
+
+- **Bind them with `v-model`,** and make the request from them, as in the [server-side URL table](/vue/examples/server-side-url-table#from-the-address-to-the-rows).
+- **Rules joined by "and"** are in the `filters` param. With an "or", they move to `global`.
+- **In Nuxt,** use the [`useUrlQuery` for Nuxt](/vue/examples/advanced-url-table#with-a-router-or-nuxt).
+
+**A link is a request too.** What is in the address reaches your database, so the checks in [the route](/vue/examples/drizzle-orm#6-the-route) matter here as well.
+
+## Filters in the toolbar
+
+Category and Brand are also in the toolbar:
+
+```vue
+<DataTableFacetedFilter accessor-key="category" multiple />
+<DataTableFacetedFilter accessor-key="brand" multiple />
+```
+
+They need no more than that. `serverColumns` gives the columns the server's choices and counts, with `autoOptions: false`, so nothing is counted from the 10 rows in the browser. A choice that the other filters leave without rows shows 0.
+
+## When to use it
+
+- **Use it** when you follow the Drizzle guide and people share, bookmark or reload a view.
+- **For a short address,** follow the [guide](/vue/examples/drizzle-orm) without it.
+- **With another database layer,** the [server-side URL table](/vue/examples/server-side-url-table) has the same address part.
+
+## Next steps
+
+- [The SQL side, step by step](/vue/examples/drizzle-orm)
+- [What each param in the address holds](/vue/examples/advanced-url-table#what-is-in-the-address)

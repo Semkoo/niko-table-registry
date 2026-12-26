@@ -1,10 +1,15 @@
-import type { StarlightUserConfig } from "@astrojs/starlight/types"
+import { vuePages } from "./frameworks"
+
+type Link = { label: string; slug: string } | { label: string; link: string }
+type Entry = Link | Group
+type Group = { label: string; collapsed?: boolean; items: Entry[] }
 
 /**
  * The docs sidebar. Read by Starlight (astro.config.mts), by the generated
  * llms.txt (src/pages/llms.txt.ts) and by scripts/check-sidebar-slugs.mjs.
+ * A page shows its own framework's groups only (src/route-data.ts).
  */
-export const sidebar = [
+export const reactSidebar = [
   {
     label: "Getting Started",
     items: [
@@ -228,4 +233,34 @@ export const sidebar = [
       },
     ],
   },
-] satisfies NonNullable<StarlightUserConfig["sidebar"]>
+] satisfies Group[]
+
+/** React's group with the Vue pages, so both list the same ones in one order. */
+function forVue({ items, ...group }: Group): Group {
+  return {
+    ...group,
+    items: items.map<Entry>(entry => {
+      if ("items" in entry) return forVue(entry)
+      const page = "slug" in entry && vuePages[`/${entry.slug}`]
+      // The changelog is for both.
+      if (!page) return entry
+      const label = entry.label.replace("Nuqs", "URL")
+      return {
+        label: label === "Hooks" ? "Composables" : label,
+        slug: page.slice(1),
+      }
+    }),
+  }
+}
+
+/** The pages for both frameworks: every page lists them last. */
+const isShared = ({ label }: Group) => label === "Contributing"
+export const vueSidebar = reactSidebar
+  .filter(group => !isShared(group))
+  .map(forVue)
+
+export const sidebar: Group[] = [
+  ...reactSidebar.filter(group => !isShared(group)),
+  ...vueSidebar,
+  ...reactSidebar.filter(isShared),
+]

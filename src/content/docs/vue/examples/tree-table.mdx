@@ -1,0 +1,102 @@
+---
+title: Tree Table for Vue
+description: "Show rows inside rows in a shadcn-vue data table: folders, projects and tasks that open and close, with selection and search. Live Vue example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Rows inside rows, such as projects with tasks. Picking a project picks all that is in it. The Vue version is **experimental**.
+
+<VuePreview demo="tree-table" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-selection-bar @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card checkbox collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Make a tree
+
+Tell the root where a row keeps its own rows:
+
+```vue
+<DataTableRoot
+  :data="projects"
+  :columns="columns"
+  :get-sub-rows="project => project.subRows"
+  :config="{ enableExpanding: true }"
+>
+```
+
+In the cell, `row.depth` is how deep the row is (0 at the top):
+
+```vue
+<template #name-cell="{ row }">
+  <div
+    class="flex items-center gap-2"
+    :style="{ paddingLeft: `${row.depth * 24}px` }"
+  >
+    <Button
+      v-if="row.getCanExpand()"
+      variant="ghost"
+      size="icon-xs"
+      :aria-expanded="row.getIsExpanded()"
+      :aria-label="`Open ${row.original.name}`"
+      @click="row.toggleExpanded()"
+    >
+      <ChevronDown v-if="row.getIsExpanded()" />
+      <ChevronRight v-else />
+    </Button>
+    {{ row.original.name }}
+  </div>
+</template>
+```
+
+The example also draws lines from a row to the rows in it: two thin `<span>`s for each level, in the same cell.
+
+## Open or close all
+
+```vue
+<Button @click="expanded = true">Expand All</Button>
+<Button @click="expanded = {}">Collapse All</Button>
+```
+
+`expanded` is a ref, bound with `v-model:expanded`.
+
+## Select a whole branch
+
+The example keeps a project selected while all that is in it is. It works this out in `select`, and writes the ids to `v-model:row-selection`. Copy that part if you need it. For a plain checkbox, `row.toggleSelected()` also picks the rows inside.
+
+## Delete a branch
+
+"Delete Selected" takes the picked rows out at every level:
+
+```ts
+const remaining = (projects: Project[]): Project[] =>
+  projects
+    .filter(({ id }) => !rowSelection.value[id])
+    .map(project => ({
+      ...project,
+      subRows: project.subRows && remaining(project.subRows),
+    }))
+
+function deleteSelected() {
+  data.value = remaining(data.value)
+  rowSelection.value = {}
+}
+```
+
+## Search in a tree
+
+A plain search hides a project that does not match, with everything in it. The example's `:global-filter-fn` keeps a project while something in it matches, and opens it.
+
+## Tree or groups?
+
+- **Tree:** your data already has rows inside rows.
+- **[Groups](/vue/examples/grouping-table):** your data is flat, and rows share a value, such as a region.
+
+## Next steps
+
+- [Rows in groups](/vue/examples/grouping-table)
+- [Row selection](/vue/examples/row-selection-table)

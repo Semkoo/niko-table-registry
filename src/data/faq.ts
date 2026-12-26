@@ -61,6 +61,78 @@ export const faq = [
   },
 ] as const
 
+/** The same for the Vue docs, on /vue/getting-started/faq. */
+export const vueFaq = [
+  {
+    question: "Is Niko Table free?",
+    answer:
+      "Yes. Niko Table is MIT licensed, so you can use it in personal and commercial projects.",
+  },
+  {
+    question: "Is Niko Table for Vue an npm package?",
+    answer:
+      'No. The shadcn-vue CLI copies the source into your project, so you own the code and can change it. It also installs what the code needs, such as <code>@tanstack/vue-table</code>. See <a href="/vue/getting-started/installation">Installation</a>.',
+  },
+  {
+    question: "Is the Vue version ready to use?",
+    answer:
+      'It is experimental: it has the same table, grid and blocks as the React version and passes its own tests, but its parts may still change. See <a href="/vue/getting-started/testing">How it is tested</a>.',
+  },
+  {
+    question: "Which component library does it use?",
+    answer:
+      'Your own <a href="https://www.shadcn-vue.com">shadcn-vue</a> components, on Reka UI and Tailwind CSS 4. The table follows your theme.',
+  },
+  {
+    question: "How many rows can it handle?",
+    answer:
+      'The <a href="/vue/examples/composed-grid">Composed Grid</a> example loads up to 1,000,000 rows in the browser. With virtual scrolling only the rows in view are drawn. For more rows, load them page by page from your server. See <a href="/vue/getting-started/performance">Performance</a>.',
+  },
+  {
+    question: "Does it support server-side pagination, sorting and filtering?",
+    answer:
+      'Yes, with any API or database. See the <a href="/vue/examples/server-side-table">Server-Side Table</a> and <a href="/vue/examples/drizzle-orm">Drizzle ORM</a> examples.',
+  },
+  {
+    question: "Can I keep filters and sorting in the URL?",
+    answer:
+      'Yes. See <a href="/vue/examples/advanced-url-table">Advanced Filter + URL</a> and <a href="/vue/examples/server-side-url-table">Server-Side + URL</a>.',
+  },
+  {
+    question: "Should I use Niko Table or Niko Grid?",
+    answer:
+      'Use Niko Table when people read, filter and act on rows. Use Niko Grid when people type into cells like a spreadsheet. See <a href="/vue/getting-started/table-or-grid">Table or Grid?</a>.',
+  },
+  {
+    question: "Does it work with Nuxt?",
+    answer:
+      "Yes, in Nuxt and in Vite. In Nuxt the server sends the right rows in the first HTML.",
+  },
+  {
+    question: "Which TanStack Table version does it use?",
+    answer:
+      "TanStack Table v9. You choose which features to keep in <code>lib/data-table-features.ts</code>.",
+  },
+  {
+    question: "Is it accessible?",
+    answer:
+      'It uses the accessible components of Reka UI and gives every control a name, and a browser test uses them with the keyboard only. There is no third-party WCAG certification, so test complex tables in your own app. See <a href="/vue/getting-started/testing">How it is tested</a>.',
+  },
+  {
+    question: "What is different from the React version?",
+    answer:
+      'The names and the nesting are the same. Cells are slots, state is <code>v-model</code>, and callbacks are events. See <a href="/vue#if-you-know-the-react-version">the list</a>.',
+  },
+] as const
+
+type Faq = ReadonlyArray<{ question: string; answer: string }>
+
+/** The FAQ pages by address, for their contents list and structured data. */
+export const faqPages: Record<string, Faq | undefined> = {
+  "/getting-started/faq": faq,
+  "/vue/getting-started/faq": vueFaq,
+}
+
 /** The heading id of a question, shared by the page and its "On this page" list. */
 export const faqSlug = (question: string) =>
   question

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-dnd-list",
+  "type": "registry:block",
+  "title": "Data Table Drag List",
+  "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+  "dependencies": [
+    "@dnd-kit/abstract@^0.5",
+    "@dnd-kit/dom@^0.5",
+    "@dnd-kit/vue@^0.5",
+    "@lucide/vue"
+  ],
+  "registryDependencies": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/filters/TableDndList.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TItem\">\n/**\n * A list whose rows can be put in another order: by mouse, by touch, or by\n * keyboard (Space on a handle, the arrow keys, Space again).\n *\n * @example\n * <TableDndList v-model=\"items\">\n *   <TableDndListItem v-for=\"(item, i) in items\" :key=\"item.id\" :row-id=\"item.id\" :index=\"i\">\n *     {{ item.name }} <TableDndListHandle />\n *   </TableDndListItem>\n * </TableDndList>\n */\nimport {\n  DragDropProvider,\n  type BeforeDragStartEvent,\n  type DragEndEvent,\n  type DragMoveEvent,\n} from \"@dnd-kit/vue\"\nimport { isSortable } from \"@dnd-kit/vue/sortable\"\nimport { dndListPlugins } from \"../lib/dnd-list\"\n\nconst items = defineModel<TItem[]>({ required: true })\n\n// By key, dnd-kit scrolls the page to the row. In a popover it gets the place\n// wrong: the page jumps, and the popover with it. Put it back.\nlet pageTop = 0\nconst keepPageTop = () => {\n  pageTop = document.documentElement.scrollTop\n}\nfunction restorePageTop({ operation }: BeforeDragStartEvent | DragMoveEvent) {\n  if (operation.activatorEvent instanceof KeyboardEvent) {\n    document.documentElement.scrollTop = pageTop\n  }\n}\n\nfunction onDragEnd({ operation: { source }, canceled }: DragEndEvent) {\n  if (canceled || !isSortable(source)) return\n  const { initialIndex, index } = source\n  if (initialIndex === index) return\n  const next = [...items.value]\n  next.splice(index, 0, ...next.splice(initialIndex, 1))\n  items.value = next\n}\n</script>\n\n<template>\n  <div role=\"list\" @keydown.capture=\"keepPageTop\">\n    <DragDropProvider\n      :plugins=\"dndListPlugins\"\n      @before-drag-start=\"restorePageTop\"\n      @drag-move=\"restorePageTop\"\n      @drag-end=\"onDragEnd\"\n    >\n      <slot />\n    </DragDropProvider>\n  </div>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableDndListHandle.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The button a row of `TableDndList` is dragged by. */\nimport { inject } from \"vue\"\nimport { Grip } from \"@lucide/vue\"\nimport { Button } from \"@/components/ui/button\"\nimport { dndHandleKey } from \"../lib/dnd-list\"\n\nconst setHandle = inject(dndHandleKey)\n</script>\n\n<template>\n  <!-- `touch-none`: a finger on the handle drags the row, not the page. -->\n  <Button\n    :ref=\"setHandle\"\n    type=\"button\"\n    aria-label=\"Reorder\"\n    variant=\"outline\"\n    size=\"icon\"\n    class=\"size-8 shrink-0 cursor-grab touch-none rounded\"\n  >\n    <slot><Grip /></slot>\n  </Button>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableDndListItem.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A row of `TableDndList`. Put a `TableDndListHandle` in it to drag it by. */\nimport { provide, shallowRef, type ComponentPublicInstance } from \"vue\"\nimport { useSortable } from \"@dnd-kit/vue/sortable\"\nimport { dndHandleKey } from \"../lib/dnd-list\"\n\nconst props = defineProps<{\n  /** Names the row in its list. It has to be the row's `key` too. */\n  rowId: string\n  /** Its place in the list, from 0. */\n  index: number\n}>()\n\nconst row = shallowRef<HTMLElement | null>(null)\nconst handle = shallowRef<HTMLElement | null>(null)\nprovide(dndHandleKey, el => {\n  handle.value = ((el as ComponentPublicInstance | null)?.$el ??\n    el) as HTMLElement | null\n})\nuseSortable({\n  id: () => props.rowId,\n  index: () => props.index,\n  element: row,\n  handle,\n})\n</script>\n\n<template>\n  <div ref=\"row\" role=\"listitem\" tabindex=\"-1\"><slot /></div>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/lib/dnd-collision.ts",
+      "type": "registry:component",
+      "content": "import {\n  CollisionPriority,\n  CollisionType,\n  type CollisionDetector,\n} from \"@dnd-kit/abstract\"\nimport type { Draggable, Droppable } from \"@dnd-kit/dom\"\nimport { isSortable } from \"@dnd-kit/dom/sortable\"\n\n/**\n * A row or column takes a place once its front edge is past the middle of the\n * one there. With dnd-kit's own rule, a narrow column over a wide one would jump\n * back and forth: after the swap, the pointer is still over the wide one.\n */\nexport const pastTheMiddle =\n  (axis: \"x\" | \"y\"): CollisionDetector =>\n  ({ dragOperation: { shape, source }, droppable }) => {\n    const [dragged, other] = [\n      source as unknown as Draggable | null,\n      droppable as unknown as Droppable,\n    ]\n    if (!shape || !droppable.shape) return null\n    if (!isSortable(dragged) || !isSortable(other)) return null\n    // By place and not by pixels: the place it left may be out of view.\n    const distance = other.index - dragged.index\n    if (!distance) return null\n    const middle = droppable.shape.center[axis]\n    const { left, right, top, bottom } = shape.current.boundingRectangle\n    const [start, end] = axis === \"x\" ? [left, right] : [top, bottom]\n    if (distance > 0 ? end <= middle : start >= middle) return null\n    return {\n      id: droppable.id,\n      type: CollisionType.Collision,\n      priority: CollisionPriority.Normal,\n      // The furthest one it is past.\n      value: Math.abs(distance),\n    }\n  }\n"
+    },
+    {
+      "path": "components/niko-table/lib/dnd-list.ts",
+      "type": "registry:component",
+      "content": "/** What the pieces of a list with rows to drag share. */\nimport type { ComponentPublicInstance, InjectionKey } from \"vue\"\nimport { Accessibility, type DragDropManagerInput } from \"@dnd-kit/dom\"\nimport { isSortable } from \"@dnd-kit/dom/sortable\"\n\n/** A row's handle hands its button to the row with this. */\nexport const dndHandleKey: InjectionKey<\n  (handle: Element | ComponentPublicInstance | null) => void\n> = Symbol(\"niko-table-dnd-handle\")\n\ntype Plugins = DragDropManagerInput[\"plugins\"]\ntype Source = Parameters<typeof isSortable>[0]\ntype DragEvent = { operation: { source: Source }; canceled?: boolean }\nconst place = ({ operation: { source } }: DragEvent) =>\n  isSortable(source) ? source.index + 1 : 0\n\n/** Says places (\"position 2\"), where dnd-kit reads out the rows' ids. */\nexport const dndListPlugins: Plugins = defaults =>\n  defaults.map(plugin =>\n    plugin === Accessibility\n      ? Accessibility.configure({\n          announcements: {\n            dragstart: (event: DragEvent) =>\n              `Picked up the item at position ${place(event)}.`,\n            dragover: (event: DragEvent) =>\n              `Moved to position ${place(event)}.`,\n            dragend: (event: DragEvent) =>\n              event.canceled\n                ? \"Move cancelled.\"\n                : `Dropped at position ${place(event)}.`,\n          },\n        })\n      : plugin,\n  )\n"
+    }
+  ]
+}

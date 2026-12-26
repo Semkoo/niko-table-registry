@@ -1,0 +1,27 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-clear-filter",
+  "type": "registry:block",
+  "title": "Data Table Clear Filter",
+  "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "button"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableClearFilter.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/**\n * Resets the search, the filters and the sort. Hidden when there is nothing\n * to reset.\n *\n * @example\n * <DataTableClearFilter :enable-reset-sorting=\"false\">Clear all</DataTableClearFilter>\n */\nimport type { HTMLAttributes } from \"vue\"\nimport TableClearFilter from \"../filters/TableClearFilter.vue\"\nimport { useDataTable } from \"../lib/use-data-table\"\nimport type { TableClearFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<TableClearFilterProps & { class?: HTMLAttributes[\"class\"] }>(),\n  {\n    variant: undefined,\n    size: undefined,\n    showIcon: true,\n    enableResetColumnFilters: true,\n    enableResetGlobalFilter: true,\n    enableResetSorting: true,\n    excludeColumnIds: undefined,\n  },\n)\nconst { table } = useDataTable()\n</script>\n\n<template>\n  <TableClearFilter v-bind=\"props\" :table=\"table\">\n    <template v-if=\"$slots.default\" #default><slot /></template>\n  </TableClearFilter>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableClearFilter.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData\">\n/** A reset button that shows only while there is something to reset. */\nimport { computed, type HTMLAttributes } from \"vue\"\nimport { X } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { Button } from \"@/components/ui/button\"\nimport { cn } from \"@/lib/utils\"\nimport { useTableFeature } from \"../lib/use-table-feature\"\nimport type { DataTableInstance, TableClearFilterProps } from \"../types\"\n\ndefineOptions({ tableFeatures: { enableFilters: true } })\n\nconst props = withDefaults(\n  defineProps<\n    TableClearFilterProps & {\n      class?: HTMLAttributes[\"class\"]\n      table: DataTableInstance<TData>\n    }\n  >(),\n  {\n    variant: \"outline\",\n    size: \"sm\",\n    showIcon: true,\n    enableResetColumnFilters: true,\n    enableResetGlobalFilter: true,\n    enableResetSorting: true,\n    excludeColumnIds: () => [],\n  },\n)\n\nuseTableFeature()\n\n/** Whether the table left the sort or the filters it started with. */\nconst differs = (now: unknown[] = [], start: unknown[] = []) =>\n  JSON.stringify(now) !== JSON.stringify(start)\n\nconst hasAnythingToReset = computed(() => {\n  const { columnFilters, globalFilter, sorting } = props.table.atoms\n  const start = props.table.initialState\n  const search = globalFilter?.get()\n  return (\n    (props.enableResetColumnFilters &&\n      (props.excludeColumnIds.length > 0\n        ? columnFilters\n            ?.get()\n            .some(filter => !props.excludeColumnIds.includes(filter.id))\n        : differs(columnFilters?.get(), start.columnFilters))) ||\n    // Spaces alone cannot be seen in the box, so they do not count.\n    (props.enableResetGlobalFilter &&\n      !!(typeof search === \"string\" ? search.trim() : search)) ||\n    (props.enableResetSorting && differs(sorting?.get(), start.sorting))\n  )\n})\n\nfunction reset() {\n  if (props.enableResetColumnFilters) {\n    if (props.excludeColumnIds.length > 0) {\n      props.table.setColumnFilters?.(filters =>\n        filters.filter(filter => props.excludeColumnIds.includes(filter.id)),\n      )\n    } else {\n      props.table.resetColumnFilters?.()\n    }\n  }\n  if (props.enableResetGlobalFilter) props.table.setGlobalFilter?.(\"\")\n  if (props.enableResetSorting) props.table.resetSorting?.()\n}\n</script>\n\n<template>\n  <Button\n    v-if=\"hasAnythingToReset\"\n    type=\"button\"\n    :variant=\"variant\"\n    :size=\"size\"\n    :class=\"cn('h-8', props.class)\"\n    @click=\"reset\"\n  >\n    <X v-if=\"showIcon\" class=\"mr-2 h-4 w-4\" />\n    <slot>Reset</slot>\n  </Button>\n</template>\n"
+    }
+  ]
+}

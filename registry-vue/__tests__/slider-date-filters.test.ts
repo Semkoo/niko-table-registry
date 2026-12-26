@@ -1,0 +1,431 @@
+/** The slider and date filters, in the toolbar and in a column's header. */
+import { h, nextTick, ref } from "vue"
+import { describe, expect, it, vi } from "vitest"
+import { screen, waitFor, within } from "@testing-library/vue"
+import userEvent from "@testing-library/user-event"
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
+import DataTableColumnDateFilterMenu from "@/components/niko-table/components/DataTableColumnDateFilterMenu.vue"
+import DataTableColumnDateFilterOptions from "@/components/niko-table/components/DataTableColumnDateFilterOptions.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSliderFilterMenu from "@/components/niko-table/components/DataTableColumnSliderFilterMenu.vue"
+import DataTableColumnSliderFilterOptions from "@/components/niko-table/components/DataTableColumnSliderFilterOptions.vue"
+import DataTableDateFilter from "@/components/niko-table/components/DataTableDateFilter.vue"
+import DataTableSliderFilter from "@/components/niko-table/components/DataTableSliderFilter.vue"
+import { captured, firstCells, mountTemplate } from "./helpers"
+
+type Filters = { id: string; value: unknown }[]
+const DAY = 86_400_000
+const day = new Date(2026, 6, 10).getTime()
+const data = [
+  { id: "dated", price: 10, day: day + DAY / 2 },
+  { id: "later", price: 50, day: day + 5 * DAY },
+  { id: "tba", price: 90, day: "tba" },
+  { id: "none", price: 90, day: null },
+]
+const options = [
+  { label: "To be announced", value: "tba" },
+  { label: "No date set", value: "empty" },
+]
+
+/** A table with `piece` in the toolbar, or in the headers of price and day. */
+function setup(
+  piece: string,
+  filters: Filters = [],
+  {
+    headers = {} as Record<string, () => unknown>,
+    rows = data as unknown[],
+  } = {},
+) {
+  const columnFilters = ref<Filters>(filters)
+  const onValueChange = vi.fn()
+  const header = (id: string) =>
+    headers[id]
+      ? () => h(DataTableColumnHeader, null, { default: headers[id] })
+      : id
+  const { container } = mountTemplate(
+    `<DataTableRoot v-model:column-filters="columnFilters" :data="rows" :columns="columns">
+       <Capture />${piece}
+       <DataTable><DataTableHeader /><DataTableBody /></DataTable>
+     </DataTableRoot>`,
+    () => ({
+      columnFilters,
+      onValueChange,
+      options,
+      rows,
+      columns: [
+        { accessorKey: "id", header: "Id" },
+        {
+          accessorKey: "price",
+          header: header("price"),
+          meta: {
+            label: "Price",
+            variant: "range",
+            range: [0, 100],
+            description: "From your data",
+          },
+        },
+        {
+          accessorKey: "day",
+          header: header("day"),
+          meta: { label: "Day", variant: "dateRange" },
+        },
+      ],
+    }),
+    { DataTableDateFilter, DataTableSliderFilter },
+  )
+  return {
+    user: userEvent.setup(),
+    columnFilters,
+    onValueChange,
+    shown: () => firstCells(container).join(),
+  }
+}
+const button = (name: string | RegExp) => screen.getByRole("button", { name })
+
+describe.each(["toolbar", "header menu", "actions menu"])(
+  "slider filter in the %s",
+  place => {
+    async function open(filters: Filters = []) {
+      const pieces: Record<string, () => unknown> = {
+        "header menu": () => h(DataTableColumnSliderFilterMenu),
+        "actions menu": () =>
+          h(DataTableColumnActions, null, {
+            default: () => h(DataTableColumnSliderFilterOptions),
+          }),
+      }
+      const piece = pieces[place]
+      const table = setup(
+        piece
+          ? ""
+          : `<DataTableSliderFilter accessor-key="price" @value-change="onValueChange" />`,
+        filters,
+        { headers: piece ? { price: piece } : {} },
+      )
+      await table.user.click(document.querySelector("button[aria-haspopup]")!)
+      const field = (end: string) =>
+        screen.getByLabelText<HTMLInputElement>(`Price ${end} value`)
+      await screen.findByLabelText("Price minimum value")
+      return {
+        ...table,
+        min: () => field("minimum"),
+        max: () => field("maximum"),
+      }
+    }
+
+    it("keeps focus and every digit while typing", async () => {
+      const { user, columnFilters, min, max } = await open()
+      const field = min()
+      await user.tripleClick(field)
+      await user.keyboard("50")
+      expect(min()).toBe(field)
+      expect(document.activeElement).toBe(field)
+      expect(field.value).toBe("50")
+      expect(columnFilters.value).toEqual([{ id: "price", value: [50, 100] }])
+      await user.tripleClick(max())
+      await user.keyboard("75")
+      expect(columnFilters.value).toEqual([{ id: "price", value: [50, 75] }])
+    })
+
+    it("follows a range set elsewhere, and its clear", async () => {
+      const { columnFilters, min, max } = await open()
+      columnFilters.value = [{ id: "price", value: [20, 80] }]
+      await waitFor(() => expect(min().value).toBe("20"))
+      expect(max().value).toBe("80")
+      columnFilters.value = []
+      await waitFor(() => expect(min().value).toBe("0"))
+      expect(max().value).toBe("100")
+    })
+
+    it("keeps what is typed in one field when the other changes", async () => {
+      const { user, columnFilters, min, max } = await open([
+        { id: "price", value: [20, 40] },
+      ])
+      // "5" is applied on the way; 50 is above the maximum, so it is not.
+      await user.tripleClick(min())
+      await user.keyboard("50")
+      await user.tripleClick(max())
+      await user.keyboard("60")
+      expect(columnFilters.value).toEqual([{ id: "price", value: [5, 60] }])
+      expect(min().value).toBe("50")
+    })
+
+    it("Clear drops text that never became a value", async () => {
+      const { user, min } = await open()
+      await user.tripleClick(min())
+      await user.paste("150")
+      expect(min().value).toBe("150")
+      await user.click(
+        screen.getAllByRole("button", { name: "Clear Price filter" }).at(-1)!,
+      )
+      await waitFor(() => expect(min().value).toBe("0"))
+    })
+
+    it("a full range cleared elsewhere drops unfinished text", async () => {
+      const { user, columnFilters, min } = await open([
+        { id: "price", value: [0, 100] },
+      ])
+      await user.tripleClick(min())
+      await user.paste("150")
+      columnFilters.value = []
+      await waitFor(() => expect(min().value).toBe("0"))
+    })
+
+    it("moves by keyboard, and names its thumbs and fields", async () => {
+      const { user, shown, min } = await open()
+      expect(screen.getByRole("group", { name: "Price slider" })).toBeTruthy()
+      const [low] = screen.getAllByRole("slider")
+      expect(low!.getAttribute("aria-label")).toBeTruthy()
+      low!.focus()
+      await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}")
+      await waitFor(() => expect(min().value).toBe("15"))
+      expect(shown()).toBe("later,tba,none")
+      const described = min().getAttribute("aria-describedby")!
+      expect(document.getElementById(described)?.textContent).toBe(
+        "From your data",
+      )
+    })
+  },
+)
+
+describe("toolbar slider filter", () => {
+  it("counts the rows in the range, without blank cells", async () => {
+    const { user } = setup(
+      `<DataTableSliderFilter accessor-key="price" />`,
+      [],
+      {
+        rows: [0, "0", "  ", "", null, 5].map((price, id) => ({ id, price })),
+      },
+    )
+    await user.click(button("Price"))
+    const dialog = await screen.findByRole("dialog")
+    expect(dialog.querySelector("p + span")?.textContent).toBe("3")
+  })
+
+  it("shows the range with its unit, and reports changes", async () => {
+    const { user, onValueChange } = setup(
+      `<DataTableSliderFilter accessor-key="price" title="Cost" unit="$" :min="0" :max="50" @value-change="onValueChange" />`,
+      [{ id: "price", value: ["10", "40"] }],
+    )
+    expect(button(/^Cost/).textContent).toContain("10 - 40 $")
+    await user.click(button("Clear Cost filter"))
+    expect(onValueChange).toHaveBeenLastCalledWith(undefined)
+    await user.click(button("Cost"))
+    const max =
+      await screen.findByLabelText<HTMLInputElement>("Cost maximum value")
+    expect(max.value).toBe("50")
+  })
+
+  it("takes its bounds from the rows, widened to whole steps", async () => {
+    const { user } = setup(`<DataTableSliderFilter accessor-key="id" />`, [], {
+      rows: [35, 2499].map(id => ({ id })),
+    })
+    await user.click(button("Id"))
+    await screen.findByRole("dialog")
+    const field = (end: string) =>
+      screen.getByLabelText<HTMLInputElement>(`Id ${end} value`).value
+    expect([field("minimum"), field("maximum")]).toEqual(["0", "2500"])
+  })
+})
+
+describe.each([
+  ["Price", `<DataTableSliderFilter accessor-key="price" />`, [5, 50]],
+  ["Day", `<DataTableDateFilter accessor-key="day" />`, day],
+])("the clear icon of the %s button", (title, piece, value) => {
+  it.each(["{Enter}", " "])("clears on %j without opening", async key => {
+    const id = title.toLowerCase()
+    const { user, columnFilters } = setup(piece, [{ id, value }])
+    button(`Clear ${title} filter`).focus()
+    await user.keyboard(key)
+    await waitFor(() => expect(columnFilters.value).toEqual([]))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(button(title))
+  })
+})
+
+describe("date filter", () => {
+  const opener = () => document.querySelector('button[aria-haspopup="dialog"]')!
+  /** The button of a day in the calendar that is open. */
+  const dayButton = (date: number) =>
+    waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        `[data-value="2026-07-${String(date).padStart(2, "0")}"]:not([data-outside-view])`,
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+  const choice = async (name: string) =>
+    within(await screen.findByRole("group", { name: "Day choices" })).getByRole(
+      "button",
+      { name },
+    )
+
+  it("picks one day as local midnight, and the same day turns it off", async () => {
+    const { user, columnFilters, shown } = setup(
+      `<DataTableDateFilter accessor-key="day" />`,
+      [{ id: "day", value: day }],
+    )
+    expect(button(/^Day|July/).textContent).toContain("July 10, 2026")
+    expect(shown()).toBe("dated")
+    await user.click(opener())
+    await user.click(await dayButton(15))
+    expect(columnFilters.value).toEqual([
+      { id: "day", value: new Date(2026, 6, 15).getTime() },
+    ])
+    expect(shown()).toBe("later")
+    await user.click(await dayButton(15))
+    expect(columnFilters.value).toEqual([])
+  })
+
+  it("picks a range: one day at once, then up to the second", async () => {
+    const { user, columnFilters, shown } = setup(
+      `<DataTableDateFilter accessor-key="day" multiple />`,
+      [{ id: "day", value: [day, day] }],
+    )
+    const at = (date: number) => new Date(2026, 6, date).getTime()
+    await user.click(opener())
+    await user.click(await dayButton(9))
+    expect(columnFilters.value).toEqual([{ id: "day", value: [at(9), at(9)] }])
+    await user.click(await dayButton(20))
+    expect(columnFilters.value).toEqual([{ id: "day", value: [at(9), at(20)] }])
+    expect(shown()).toBe("dated,later")
+    expect(screen.getByText(/July 9, 2026 - July 20, 2026/)).toBeTruthy()
+  })
+
+  it("a range put in backwards comes out in order", async () => {
+    const { user, columnFilters } = setup(
+      `<DataTableDateFilter accessor-key="day" multiple />`,
+      [{ id: "day", value: [day, day] }],
+    )
+    await user.click(opener())
+    await user.click(await dayButton(20))
+    await user.click(await dayButton(9))
+    expect(columnFilters.value).toEqual([
+      {
+        id: "day",
+        value: [9, 20].map(date => new Date(2026, 6, date).getTime()),
+      },
+    ])
+  })
+
+  it("choices add up, next to the dates", async () => {
+    const { user, columnFilters, shown } = setup(
+      `<DataTableDateFilter accessor-key="day" multiple :options="options" />`,
+      [{ id: "day", value: [day, day] }],
+    )
+    await user.click(opener())
+    await user.click(await choice("To be announced"))
+    expect(shown()).toBe("dated,tba")
+    await user.click(await choice("No date set"))
+    expect(shown()).toBe("dated,tba,none")
+    expect(columnFilters.value).toEqual([
+      { id: "day", value: [day, day, "tba", "empty"] },
+    ])
+    expect((await choice("No date set")).getAttribute("aria-pressed")).toBe(
+      "true",
+    )
+    // The days change, and the choices stay.
+    await user.click(await dayButton(15))
+    expect(shown()).toBe("later,tba,none")
+    await user.click(await choice("To be announced"))
+    expect(shown()).toBe("later,none")
+  })
+
+  it("without `multiple`, a choice replaces the day and turns off again", async () => {
+    const { user, shown } = setup(
+      `<DataTableDateFilter accessor-key="day" :options="options" />`,
+      [{ id: "day", value: day }],
+    )
+    await user.click(opener())
+    await user.click(await choice("No date set"))
+    expect(shown()).toBe("none")
+    await user.click(await choice("No date set"))
+    expect(shown()).toBe("dated,later,tba,none")
+  })
+
+  it("jumps to a month and a year", async () => {
+    const { user } = setup(`<DataTableDateFilter accessor-key="day" />`, [
+      { id: "day", value: day },
+    ])
+    await user.click(opener())
+    await dayButton(10)
+    const pick = async (name: string, option: string) => {
+      ;(await screen.findByRole("combobox", { name })).focus()
+      await user.keyboard("{Enter}")
+      ;(await screen.findByRole("option", { name: option })).focus()
+      await user.keyboard("{Enter}")
+    }
+    await pick("Year", "2019")
+    await pick("Month", "Feb")
+    await waitFor(() =>
+      expect(document.querySelector('[data-value="2019-02-14"]')).toBeTruthy(),
+    )
+  })
+
+  it("takes your own button in the trigger slot", async () => {
+    const { user } = setup(
+      `<DataTableDateFilter accessor-key="day"><template #trigger><button>When</button></template></DataTableDateFilter>`,
+    )
+    await user.click(button("When"))
+    expect(await screen.findByRole("dialog")).toBeTruthy()
+  })
+
+  it.each([
+    ["menu", true, "Filter by date"],
+    ["menu", false, "Filter by date"],
+    ["actions", true, "Column Actions"],
+  ])("in the header %s, several days: %s", async (kind, multiple, name) => {
+    const { user, columnFilters } = setup(
+      "",
+      [{ id: "day", value: multiple ? [day, day] : [day] }],
+      {
+        headers: {
+          day: () =>
+            kind === "menu"
+              ? h(DataTableColumnDateFilterMenu, { multiple })
+              : h(DataTableColumnActions, null, {
+                  default: () => h(DataTableColumnDateFilterOptions),
+                }),
+        },
+      },
+    )
+    await user.click(button(name))
+    const at = new Date(2026, 6, 15).getTime()
+    expect(
+      screen.getByText(multiple ? "Date Range Filter" : "Date Filter"),
+    ).toBeTruthy()
+    await user.click(await dayButton(15))
+    expect(columnFilters.value).toEqual([
+      { id: "day", value: multiple ? [at, at] : [at] },
+    ])
+    await user.click(button("Clear Day filter"))
+    expect(columnFilters.value).toEqual([])
+  })
+})
+
+it("warns about a column that is not there", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+  setup(
+    `<DataTableSliderFilter accessor-key="nope" /><DataTableDateFilter accessor-key="nope" />`,
+  )
+  await nextTick()
+  expect(
+    warn.mock.calls.filter(([text]) => String(text).includes('"nope"')),
+  ).not.toHaveLength(0)
+  expect(captured.table.getColumn("price")).toBeTruthy()
+  warn.mockRestore()
+})
+
+it.each([
+  ["price", DataTableColumnSliderFilterMenu, [40, 60]],
+  ["day", DataTableColumnDateFilterMenu, [day + 4 * DAY, day + 6 * DAY]],
+])(
+  "%s filters before its menu opens, also in a header of your own",
+  async (id, menu, value) => {
+    const Mine = { render: () => h(menu) }
+    const { shown } = setup("", [{ id, value }], {
+      headers: { [id]: () => h(Mine) },
+    })
+    await nextTick()
+    expect(shown()).toBe("later")
+  },
+)

@@ -1,0 +1,2493 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry.json",
+  "name": "niko-table-vue",
+  "homepage": "https://niko-table.com/vue",
+  "items": [
+    {
+      "name": "data-table-core",
+      "type": "registry:block",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Vue piece shares: context, header, body, empty and loading states, types and table logic.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "button",
+        "context-menu",
+        "dropdown-menu",
+        "skeleton",
+        "table",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnHeaderRoot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyActions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyDescription.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyFilteredMessage.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyIcon.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyMessage.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyState.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableEmptyTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableGroupedRows.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowContextMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowContextMenuSlot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowMenuScope.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuGroup.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuLabel.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSeparator.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSubContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/RowMenuSubTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/config/data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/config/feature-detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableBodyRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableColumnResizeHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableEmptyBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableExpandedRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableGroupedRowCells.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableLoading.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableLoadingMore.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableSkeleton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/data-table-cell.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFilterTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnOptionsLabel.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/autosize-column.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/body-cell.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/build-faceted-options.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/column-title.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/constants.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/create-scroll-handler.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/data-table-features.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/drag.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-functions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-rows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/flex-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/format.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/grouped-rows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/measure-row-with-expansion.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-click.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-menu.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/row-models.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/slider-range.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/stable-list.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-body-rows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-body-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-header.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-layout.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-data-table.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-empty-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-filter-rules.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-flash-and-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-header-min-widths.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-keyboard-shortcuts.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-column.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-feature.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/types.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "alert",
+        "button",
+        "dropdown-menu",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnActions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableToolbarSection.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableColumnResizeLine.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableErrorBoundary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableRoot.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnActions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/column-slots.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "type": "registry:block",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "select",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTablePagination.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TablePagination.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "type": "registry:block",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu",
+        "kbd",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnSortOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableSortHint.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSortOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "type": "registry:block",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnHideMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnHideOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnHideMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnHideOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "type": "registry:block",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSearchFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSearchFilter.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "type": "registry:block",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableClearFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableClearFilter.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "command",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableViewMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewMenuItem.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "badge",
+        "command",
+        "popover",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFacetedFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFacetedFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFacetedFilterContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/faceted-options.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-table-faceted-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "dependencies": [
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnFacetedFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnFacetedFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnFilterTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFacetedFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnFacetedFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "progress"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFilterPrompt.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPrompt.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptInput.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptSetup.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterPromptStatus.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt-models.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-filter-prompt.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "dependencies": [
+        "@mlc-ai/web-llm"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-filter-prompt.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/lib/filter-prompt-web-llm.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/filter-prompt-web-llm.worker.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "type": "registry:block",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableExportButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/export-csv.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/vue",
+        "reka-ui"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableAside.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideClose.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideContent.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideDescription.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTitle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableAsideTrigger.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-data-table-aside.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "type": "registry:block",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "badge",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSelectionBar.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-pin",
+      "type": "registry:block",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnPinMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnPinOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnPinMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnPinOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "type": "registry:block",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnGroupMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnGroupOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnGroupMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnGroupOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "type": "registry:block",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnResize.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "type": "registry:block",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnAutoFit.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-column-auto-fit.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "type": "registry:block",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/niko-table/lib/use-column-sizing-persistence.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "dependencies": [
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "input",
+        "popover",
+        "separator",
+        "slider"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSliderFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSliderFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSliderFilterFields.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-slider-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-slider-filter.json",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnSliderFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnSliderFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSliderFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnSliderFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "calendar",
+        "popover",
+        "range-calendar",
+        "select",
+        "separator"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableDateFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDateCalendar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDateFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/date-filter.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "button",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnDateFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableColumnDateFilterOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnDateFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableColumnDateFilterOptions.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "type": "registry:block",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "dependencies": [
+        "@tanstack/vue-table@^9",
+        "@tanstack/vue-virtual",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/core/DataTableVirtualizedBody.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/scaled-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-row-virtualizer.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "type": "registry:block",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5",
+        "@lucide/vue"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableDndList.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDndListHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableDndListItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/dnd-collision.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/dnd-list.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "type": "registry:block",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "command"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableFieldList.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "type": "registry:block",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "badge",
+        "button",
+        "popover",
+        "select",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSortMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableSortMenuItem.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "type": "registry:block",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "badge",
+        "button",
+        "input",
+        "popover",
+        "select"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/filters/TableRangeFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleDate.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleField.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleJoin.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleOperator.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableRuleValue.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/lib/use-rule-editor.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "type": "registry:block",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-filter-rules.json",
+        "badge",
+        "button",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableFilterMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableFilterMenu.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "type": "registry:block",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-field-list.json",
+        "https://niko-table.com/r-vue/data-table-filter-rules.json",
+        "button",
+        "input",
+        "popover"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableInlineFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableInlineFilter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableInlineFilterAdd.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid",
+      "type": "registry:block",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "button",
+        "calendar",
+        "checkbox",
+        "command",
+        "dialog",
+        "dropdown-menu",
+        "input",
+        "kbd",
+        "popover",
+        "separator",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/grid/cells/GridCellButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridCellDisplay.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridCheckboxCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridComboboxCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridComboboxEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridDateCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridDateEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridMarchingAnts.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridNumberCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridSelectCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridTextCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/GridTextEditor.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/cell-styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/cells/grid-option.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridAddColumnButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridAddRows.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridClearAll.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridClipboard.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridCrossHighlight.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridFillHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridMove.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridPasteHint.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridRedo.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridRowReorder.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridShortcutsButton.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridStatusBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridToolbar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/DataGridUndo.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridColumnMenuOptions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridRowMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/components/GridShortcutsList.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/config/grid-shortcuts.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGrid.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGridCell.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/DataGridColumns.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/core/GridColumnRename.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/grid-clipboard.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid-context.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-data-grid.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-cell.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-drag.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-keyboard.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-navigation.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-scroll.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/lib/use-grid-selection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/grid/types/grid-cell.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "type": "registry:block",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-grid.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/grid/lib/use-grid-changes.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5",
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "button"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableRowDndProvider.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/components/DataTableRowDragHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableDraggableRow.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5",
+        "@dnd-kit/dom@^0.5",
+        "@dnd-kit/vue@^0.5"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "table"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableColumnDndProvider.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/core/DataTableDraggableHead.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-row-dnd.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-column-dnd.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-dnd-list.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json"
+      ],
+      "files": [
+        {
+          "path": "components/niko-table/components/DataTableViewDndMenu.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/niko-table/filters/TableViewDndMenu.vue",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "customers-table",
+      "type": "registry:block",
+      "title": "Customers Table for Vue",
+      "description": "A customers screen for shadcn-vue: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-export-button.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "field",
+        "input",
+        "progress",
+        "select",
+        "sheet"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/customers-table/CustomersTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomersHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomersSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/row-actions/CancelSubscriptionItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/row-actions/CopyEmailItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/row-actions/ViewCustomerItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomerSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/CustomerDetail.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/AddCustomerSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/customers-table/customers-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "orders-table",
+      "type": "registry:block",
+      "title": "Orders Table for Vue",
+      "description": "An orders screen for shadcn-vue: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-export-button.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-slider-filter.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/orders-table/OrdersTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/OrdersSummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/OrdersSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/row-actions/CopyOrderIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/row-actions/RefundOrderItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/row-actions/ShipOrderItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/OrderDetails.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/orders-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/orders-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/orders-table/orders-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "invoices-table",
+      "type": "registry:block",
+      "title": "Invoices Table for Vue",
+      "description": "An invoices screen for shadcn-vue: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-group.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-date-filter.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "table"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/invoices-table/InvoicesTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/InvoicesSummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/InvoicesGroupToggle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/InvoicesSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/InvoiceGroupRow.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/CopyInvoiceLinkItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/MarkInvoicePaidItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/SendReminderItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/row-actions/VoidInvoiceItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/invoices-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/invoices-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/invoices-table/invoices-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "shipments-table",
+      "type": "registry:block",
+      "title": "Shipments Table for Vue",
+      "description": "A shipments screen for shadcn-vue whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-hide.json",
+        "https://niko-table.com/r-vue/data-table-column-pin.json",
+        "https://niko-table.com/r-vue/data-table-column-resize.json",
+        "https://niko-table.com/r-vue/data-table-column-sizing-persistence.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/shipments-table/ShipmentsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/ShipmentsHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/row-actions/CopyTrackingIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/row-actions/FlagExceptionItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/row-actions/MarkDeliveredItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/use-shipments-layout.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/shipments-table/shipments-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "team-table",
+      "type": "registry:block",
+      "title": "Team Table for Vue",
+      "description": "A team members screen for shadcn-vue: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dialog",
+        "dropdown-menu",
+        "field",
+        "input",
+        "select"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/team-table/TeamTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/TeamHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/TeamSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/MemberRoleSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/RemoveMemberItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/ResendInviteItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/row-actions/ToggleSuspendedItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/InviteMemberDialog.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/team-table/team-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "tickets-table",
+      "type": "registry:block",
+      "title": "Tickets Table for Vue",
+      "description": "A support inbox for shadcn-vue: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-pagination.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-selection-bar.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "button-group",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/tickets-table/TicketsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketsHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketViews.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketsSelectionBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/row-actions/AssignToMeItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/row-actions/SolveTicketItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/row-actions/TicketPrioritySub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/TicketPerson.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/tickets-table/tickets-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "request-logs-table",
+      "type": "registry:block",
+      "title": "Request Logs Table for Vue",
+      "description": "An API request log for shadcn-vue: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-sort.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-slider-filter.json",
+        "https://niko-table.com/r-vue/data-table-view-menu.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/request-logs-table/RequestLogsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/LogsSummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/row-actions/CopyRequestIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/row-actions/FilterByPathItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/row-actions/ViewLogItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/LogSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/LogDetail.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/logs-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/logs-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/request-logs-table/logs-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "transactions-table",
+      "type": "registry:block",
+      "title": "Transactions Table for Vue",
+      "description": "A bank ledger for shadcn-vue: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
+      "dependencies": [
+        "@lucide/vue",
+        "@tanstack/vue-table@^9",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/transactions-table/TransactionsTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/TransactionsSummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/row-actions/CopyTransactionIdItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/row-actions/ShowOnlyCategoryItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/row-actions/ViewTransactionItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/TransactionSheet.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/TransactionDetail.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/transactions-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/use-transactions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/transactions-filters.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/transactions-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/transactions-table/transactions-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "backlog-table",
+      "type": "registry:block",
+      "title": "Backlog Table for Vue",
+      "description": "A sprint backlog for shadcn-vue: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-row-dnd.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-view-dnd-menu.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "progress"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/backlog-table/BacklogTable.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/BacklogHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/IssueDragHandle.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/IssueStatusSub.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/MoveToBottomItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/MoveToTopItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/row-actions/RemoveIssueItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/backlog-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/backlog-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/backlog-table/backlog-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "type": "registry:block",
+      "title": "Inventory Grid for Vue",
+      "description": "A stock sheet for shadcn-vue: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "dependencies": [
+        "@lucide/vue",
+        "@vueuse/core"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-vue/data-table-clear-filter.json",
+        "https://niko-table.com/r-vue/data-table-column-resize.json",
+        "https://niko-table.com/r-vue/data-table-core.json",
+        "https://niko-table.com/r-vue/data-table-faceted-filter.json",
+        "https://niko-table.com/r-vue/data-table-grid-changes.json",
+        "https://niko-table.com/r-vue/data-table-grid.json",
+        "https://niko-table.com/r-vue/data-table-search-filter.json",
+        "https://niko-table.com/r-vue/data-table-virtualized.json",
+        "https://niko-table.com/r-vue/data-table.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      },
+      "files": [
+        {
+          "path": "components/inventory-grid/InventoryGrid.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/InventorySummary.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/InventorySaveBar.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/row-actions/DeleteProductItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/row-actions/DuplicateProductItem.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-columns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/save-products.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "components/inventory-grid/inventory-format.ts",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

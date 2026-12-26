@@ -1,0 +1,679 @@
+{
+  "name": "niko-table-vue",
+  "homepage": "https://niko-table.com/vue",
+  "items": [
+    {
+      "name": "data-table-core",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Vue piece shares: context, header, body, empty and loading states, types and table logic.",
+      "files": [
+        "components/DataTableColumnHeader.vue",
+        "components/DataTableColumnHeaderRoot.vue",
+        "components/DataTableEmptyActions.vue",
+        "components/DataTableEmptyDescription.vue",
+        "components/DataTableEmptyFilteredMessage.vue",
+        "components/DataTableEmptyIcon.vue",
+        "components/DataTableEmptyMessage.vue",
+        "components/DataTableEmptyState.vue",
+        "components/DataTableEmptyTitle.vue",
+        "components/DataTableGroupedRows.vue",
+        "components/DataTableRowContextMenu.vue",
+        "components/DataTableRowContextMenuSlot.vue",
+        "components/DataTableRowMenuScope.vue",
+        "components/RowMenuGroup.vue",
+        "components/RowMenuItem.vue",
+        "components/RowMenuLabel.vue",
+        "components/RowMenuSeparator.vue",
+        "components/RowMenuSub.vue",
+        "components/RowMenuSubContent.vue",
+        "components/RowMenuSubTrigger.vue",
+        "config/data-table.ts",
+        "config/feature-detection.ts",
+        "core/DataTableBody.vue",
+        "core/DataTableBodyRow.vue",
+        "core/DataTableColumnResizeHandle.vue",
+        "core/DataTableEmptyBody.vue",
+        "core/DataTableExpandedRow.vue",
+        "core/DataTableGroupedCell.vue",
+        "core/DataTableGroupedRow.vue",
+        "core/DataTableGroupedRowCells.vue",
+        "core/DataTableHeader.vue",
+        "core/DataTableLoading.vue",
+        "core/DataTableLoadingMore.vue",
+        "core/DataTableSkeleton.vue",
+        "core/data-table-cell.ts",
+        "filters/TableColumnFilterTrigger.vue",
+        "filters/TableColumnOptionsLabel.vue",
+        "filters/TableFilterButton.vue",
+        "lib/autosize-column.ts",
+        "lib/body-cell.ts",
+        "lib/build-faceted-options.ts",
+        "lib/column-title.ts",
+        "lib/constants.ts",
+        "lib/create-scroll-handler.ts",
+        "lib/data-table-features.ts",
+        "lib/data-table.ts",
+        "lib/drag.ts",
+        "lib/filter-functions.ts",
+        "lib/filter-rows.ts",
+        "lib/flex-columns.ts",
+        "lib/format.ts",
+        "lib/grouped-rows.ts",
+        "lib/measure-row-with-expansion.ts",
+        "lib/row-click.ts",
+        "lib/row-menu.ts",
+        "lib/row-models.ts",
+        "lib/slider-range.ts",
+        "lib/stable-list.ts",
+        "lib/styles.ts",
+        "lib/use-body-rows.ts",
+        "lib/use-body-scroll.ts",
+        "lib/use-column-header.ts",
+        "lib/use-column-layout.ts",
+        "lib/use-data-table.ts",
+        "lib/use-empty-state.ts",
+        "lib/use-filter-rules.ts",
+        "lib/use-flash-and-scroll.ts",
+        "lib/use-header-min-widths.ts",
+        "lib/use-keyboard-shortcuts.ts",
+        "lib/use-table-column.ts",
+        "lib/use-table-feature.ts",
+        "lib/use-table-state.ts",
+        "types.ts"
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "files": [
+        "components/DataTableColumnActions.vue",
+        "components/DataTableColumnFilter.vue",
+        "components/DataTableColumnTitle.vue",
+        "components/DataTableToolbarSection.vue",
+        "core/DataTable.vue",
+        "core/DataTableColumnResizeLine.vue",
+        "core/DataTableErrorBoundary.vue",
+        "core/DataTableRoot.vue",
+        "filters/TableColumnActions.vue",
+        "filters/TableColumnTitle.vue",
+        "lib/column-slots.ts"
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "files": [
+        "components/DataTablePagination.vue",
+        "filters/TablePagination.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "files": [
+        "components/DataTableColumnSortMenu.vue",
+        "components/DataTableColumnSortOptions.vue",
+        "components/DataTableSortHint.vue",
+        "filters/TableColumnSortMenu.vue",
+        "filters/TableColumnSortOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "files": [
+        "components/DataTableColumnHideMenu.vue",
+        "components/DataTableColumnHideOptions.vue",
+        "filters/TableColumnHideMenu.vue",
+        "filters/TableColumnHideOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "files": [
+        "components/DataTableSearchFilter.vue",
+        "filters/TableSearchFilter.vue"
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "files": [
+        "components/DataTableClearFilter.vue",
+        "filters/TableClearFilter.vue"
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "files": [
+        "components/DataTableViewMenu.vue",
+        "filters/TableViewMenu.vue",
+        "filters/TableViewMenuItem.vue"
+      ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "files": [
+        "components/DataTableFacetedFilter.vue",
+        "filters/TableFacetedFilter.vue",
+        "filters/TableFacetedFilterContent.vue",
+        "lib/faceted-options.ts",
+        "lib/use-table-faceted-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "files": [
+        "components/DataTableColumnFacetedFilterMenu.vue",
+        "components/DataTableColumnFacetedFilterOptions.vue",
+        "components/DataTableColumnFilterTrigger.vue",
+        "filters/TableColumnFacetedFilterMenu.vue",
+        "filters/TableColumnFacetedFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "files": [
+        "components/DataTableFilterPrompt.vue",
+        "filters/TableFilterPrompt.vue",
+        "filters/TableFilterPromptInput.vue",
+        "filters/TableFilterPromptSetup.vue",
+        "filters/TableFilterPromptStatus.vue",
+        "lib/filter-prompt-models.ts",
+        "lib/filter-prompt.ts",
+        "lib/use-filter-prompt.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "files": [
+        "lib/filter-prompt-web-llm.ts",
+        "lib/filter-prompt-web-llm.worker.ts"
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "files": [
+        "components/DataTableExportButton.vue",
+        "filters/TableExportButton.vue",
+        "lib/export-csv.ts"
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "files": [
+        "components/DataTableAside.vue",
+        "components/DataTableAsideClose.vue",
+        "components/DataTableAsideContent.vue",
+        "components/DataTableAsideDescription.vue",
+        "components/DataTableAsideHeader.vue",
+        "components/DataTableAsideTitle.vue",
+        "components/DataTableAsideTrigger.vue",
+        "lib/use-data-table-aside.ts"
+      ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "files": ["components/DataTableSelectionBar.vue"]
+    },
+    {
+      "name": "data-table-column-pin",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "files": [
+        "components/DataTableColumnPinMenu.vue",
+        "components/DataTableColumnPinOptions.vue",
+        "filters/TableColumnPinMenu.vue",
+        "filters/TableColumnPinOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "files": [
+        "components/DataTableColumnGroupMenu.vue",
+        "components/DataTableColumnGroupOptions.vue",
+        "filters/TableColumnGroupMenu.vue",
+        "filters/TableColumnGroupOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "files": ["components/DataTableColumnResize.vue"]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "files": [
+        "components/DataTableColumnAutoFit.vue",
+        "lib/use-column-auto-fit.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "files": ["lib/use-column-sizing-persistence.ts"]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "files": [
+        "components/DataTableSliderFilter.vue",
+        "filters/TableSliderFilter.vue",
+        "filters/TableSliderFilterFields.vue",
+        "lib/use-slider-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnSliderFilterMenu.vue",
+        "components/DataTableColumnSliderFilterOptions.vue",
+        "filters/TableColumnSliderFilterMenu.vue",
+        "filters/TableColumnSliderFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "files": [
+        "components/DataTableDateFilter.vue",
+        "filters/TableDateCalendar.vue",
+        "filters/TableDateFilter.vue",
+        "lib/date-filter.ts"
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "files": [
+        "components/DataTableColumnDateFilterMenu.vue",
+        "components/DataTableColumnDateFilterOptions.vue",
+        "filters/TableColumnDateFilterMenu.vue",
+        "filters/TableColumnDateFilterOptions.vue"
+      ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "title": "Data Table Virtualized",
+      "description": "A table body that draws only the rows in view, for hundreds of thousands of rows.",
+      "files": [
+        "core/DataTableVirtualizedBody.vue",
+        "lib/scaled-scroll.ts",
+        "lib/use-row-virtualizer.ts"
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "files": [
+        "filters/TableDndList.vue",
+        "filters/TableDndListHandle.vue",
+        "filters/TableDndListItem.vue",
+        "lib/dnd-collision.ts",
+        "lib/dnd-list.ts"
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "files": ["filters/TableFieldList.vue"]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "files": [
+        "components/DataTableSortMenu.vue",
+        "filters/TableSortMenu.vue",
+        "filters/TableSortMenuItem.vue"
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "files": [
+        "filters/TableRangeFilter.vue",
+        "filters/TableRuleDate.vue",
+        "filters/TableRuleField.vue",
+        "filters/TableRuleJoin.vue",
+        "filters/TableRuleOperator.vue",
+        "filters/TableRuleOptions.vue",
+        "filters/TableRuleValue.vue",
+        "lib/use-rule-editor.ts"
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "files": [
+        "components/DataTableFilterMenu.vue",
+        "filters/TableFilterMenu.vue"
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "files": [
+        "components/DataTableInlineFilter.vue",
+        "filters/TableInlineFilter.vue",
+        "filters/TableInlineFilterAdd.vue"
+      ]
+    },
+    {
+      "name": "data-table-grid",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "files": [
+        "grid/cells/GridCellButton.vue",
+        "grid/cells/GridCellDisplay.vue",
+        "grid/cells/GridCheckboxCell.vue",
+        "grid/cells/GridComboboxCell.vue",
+        "grid/cells/GridComboboxEditor.vue",
+        "grid/cells/GridDateCell.vue",
+        "grid/cells/GridDateEditor.vue",
+        "grid/cells/GridMarchingAnts.vue",
+        "grid/cells/GridNumberCell.vue",
+        "grid/cells/GridSelectCell.vue",
+        "grid/cells/GridTextCell.vue",
+        "grid/cells/GridTextEditor.vue",
+        "grid/cells/cell-styles.ts",
+        "grid/cells/grid-option.ts",
+        "grid/components/DataGridAddColumnButton.vue",
+        "grid/components/DataGridAddRows.vue",
+        "grid/components/DataGridClearAll.vue",
+        "grid/components/DataGridClipboard.vue",
+        "grid/components/DataGridCrossHighlight.vue",
+        "grid/components/DataGridFillHandle.vue",
+        "grid/components/DataGridMove.vue",
+        "grid/components/DataGridPasteHint.vue",
+        "grid/components/DataGridRedo.vue",
+        "grid/components/DataGridRowReorder.vue",
+        "grid/components/DataGridShortcutsButton.vue",
+        "grid/components/DataGridStatusBar.vue",
+        "grid/components/DataGridToolbar.vue",
+        "grid/components/DataGridUndo.vue",
+        "grid/components/GridColumnMenuOptions.vue",
+        "grid/components/GridRowMenu.vue",
+        "grid/components/GridShortcutsList.vue",
+        "grid/config/grid-shortcuts.ts",
+        "grid/core/DataGrid.vue",
+        "grid/core/DataGridCell.vue",
+        "grid/core/DataGridColumns.vue",
+        "grid/core/GridColumnRename.vue",
+        "grid/lib/grid-clipboard.ts",
+        "grid/lib/use-data-grid-columns.ts",
+        "grid/lib/use-data-grid-context.ts",
+        "grid/lib/use-data-grid.ts",
+        "grid/lib/use-grid-cell.ts",
+        "grid/lib/use-grid-columns.ts",
+        "grid/lib/use-grid-drag.ts",
+        "grid/lib/use-grid-keyboard.ts",
+        "grid/lib/use-grid-navigation.ts",
+        "grid/lib/use-grid-scroll.ts",
+        "grid/lib/use-grid-selection.ts",
+        "grid/types/grid-cell.ts"
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "files": ["grid/lib/use-grid-changes.ts"]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "files": [
+        "components/DataTableRowDndProvider.vue",
+        "components/DataTableRowDragHandle.vue",
+        "core/DataTableDraggableRow.vue"
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "files": [
+        "components/DataTableColumnDndProvider.vue",
+        "core/DataTableDraggableHead.vue"
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "needs": ["data-table-row-dnd", "data-table-virtualized"]
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "needs": ["data-table-column-dnd", "data-table-virtualized"]
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "files": [
+        "components/DataTableViewDndMenu.vue",
+        "filters/TableViewDndMenu.vue"
+      ]
+    },
+    {
+      "name": "customers-table",
+      "title": "Customers Table for Vue",
+      "description": "A customers screen for shadcn-vue: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "files": [
+        "blocks/customers-table/CustomersTable.vue",
+        "blocks/customers-table/CustomersHeader.vue",
+        "blocks/customers-table/CustomersSelectionBar.vue",
+        "blocks/customers-table/row-actions/CancelSubscriptionItem.vue",
+        "blocks/customers-table/row-actions/CopyEmailItem.vue",
+        "blocks/customers-table/row-actions/ViewCustomerItem.vue",
+        "blocks/customers-table/CustomerSheet.vue",
+        "blocks/customers-table/CustomerDetail.vue",
+        "blocks/customers-table/AddCustomerSheet.vue",
+        "blocks/customers-table/customers-columns.ts",
+        "blocks/customers-table/customers-data.ts",
+        "blocks/customers-table/customers-format.ts"
+      ]
+    },
+    {
+      "name": "orders-table",
+      "title": "Orders Table for Vue",
+      "description": "An orders screen for shadcn-vue: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "files": [
+        "blocks/orders-table/OrdersTable.vue",
+        "blocks/orders-table/OrdersSummary.vue",
+        "blocks/orders-table/OrdersSelectionBar.vue",
+        "blocks/orders-table/row-actions/CopyOrderIdItem.vue",
+        "blocks/orders-table/row-actions/RefundOrderItem.vue",
+        "blocks/orders-table/row-actions/ShipOrderItem.vue",
+        "blocks/orders-table/OrderDetails.vue",
+        "blocks/orders-table/orders-columns.ts",
+        "blocks/orders-table/orders-data.ts",
+        "blocks/orders-table/orders-format.ts"
+      ]
+    },
+    {
+      "name": "invoices-table",
+      "title": "Invoices Table for Vue",
+      "description": "An invoices screen for shadcn-vue: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "files": [
+        "blocks/invoices-table/InvoicesTable.vue",
+        "blocks/invoices-table/InvoicesSummary.vue",
+        "blocks/invoices-table/InvoicesGroupToggle.vue",
+        "blocks/invoices-table/InvoicesSelectionBar.vue",
+        "blocks/invoices-table/InvoiceGroupRow.vue",
+        "blocks/invoices-table/row-actions/CopyInvoiceLinkItem.vue",
+        "blocks/invoices-table/row-actions/MarkInvoicePaidItem.vue",
+        "blocks/invoices-table/row-actions/SendReminderItem.vue",
+        "blocks/invoices-table/row-actions/VoidInvoiceItem.vue",
+        "blocks/invoices-table/invoices-columns.ts",
+        "blocks/invoices-table/invoices-data.ts",
+        "blocks/invoices-table/invoices-format.ts"
+      ]
+    },
+    {
+      "name": "shipments-table",
+      "title": "Shipments Table for Vue",
+      "description": "A shipments screen for shadcn-vue whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "files": [
+        "blocks/shipments-table/ShipmentsTable.vue",
+        "blocks/shipments-table/ShipmentsHeader.vue",
+        "blocks/shipments-table/row-actions/CopyTrackingIdItem.vue",
+        "blocks/shipments-table/row-actions/FlagExceptionItem.vue",
+        "blocks/shipments-table/row-actions/MarkDeliveredItem.vue",
+        "blocks/shipments-table/shipments-columns.ts",
+        "blocks/shipments-table/use-shipments-layout.ts",
+        "blocks/shipments-table/shipments-data.ts",
+        "blocks/shipments-table/shipments-format.ts"
+      ]
+    },
+    {
+      "name": "team-table",
+      "title": "Team Table for Vue",
+      "description": "A team members screen for shadcn-vue: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "files": [
+        "blocks/team-table/TeamTable.vue",
+        "blocks/team-table/TeamHeader.vue",
+        "blocks/team-table/TeamSelectionBar.vue",
+        "blocks/team-table/row-actions/MemberRoleSub.vue",
+        "blocks/team-table/row-actions/RemoveMemberItem.vue",
+        "blocks/team-table/row-actions/ResendInviteItem.vue",
+        "blocks/team-table/row-actions/ToggleSuspendedItem.vue",
+        "blocks/team-table/InviteMemberDialog.vue",
+        "blocks/team-table/team-columns.ts",
+        "blocks/team-table/team-data.ts",
+        "blocks/team-table/team-format.ts"
+      ]
+    },
+    {
+      "name": "tickets-table",
+      "title": "Tickets Table for Vue",
+      "description": "A support inbox for shadcn-vue: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "files": [
+        "blocks/tickets-table/TicketsTable.vue",
+        "blocks/tickets-table/TicketsHeader.vue",
+        "blocks/tickets-table/TicketViews.vue",
+        "blocks/tickets-table/TicketsSelectionBar.vue",
+        "blocks/tickets-table/row-actions/AssignToMeItem.vue",
+        "blocks/tickets-table/row-actions/SolveTicketItem.vue",
+        "blocks/tickets-table/row-actions/TicketPrioritySub.vue",
+        "blocks/tickets-table/TicketPerson.vue",
+        "blocks/tickets-table/tickets-columns.ts",
+        "blocks/tickets-table/tickets-data.ts",
+        "blocks/tickets-table/tickets-format.ts"
+      ]
+    },
+    {
+      "name": "request-logs-table",
+      "title": "Request Logs Table for Vue",
+      "description": "An API request log for shadcn-vue: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
+      "files": [
+        "blocks/request-logs-table/RequestLogsTable.vue",
+        "blocks/request-logs-table/LogsSummary.vue",
+        "blocks/request-logs-table/row-actions/CopyRequestIdItem.vue",
+        "blocks/request-logs-table/row-actions/FilterByPathItem.vue",
+        "blocks/request-logs-table/row-actions/ViewLogItem.vue",
+        "blocks/request-logs-table/LogSheet.vue",
+        "blocks/request-logs-table/LogDetail.vue",
+        "blocks/request-logs-table/logs-columns.ts",
+        "blocks/request-logs-table/logs-data.ts",
+        "blocks/request-logs-table/logs-format.ts"
+      ]
+    },
+    {
+      "name": "transactions-table",
+      "title": "Transactions Table for Vue",
+      "description": "A bank ledger for shadcn-vue: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
+      "files": [
+        "blocks/transactions-table/TransactionsTable.vue",
+        "blocks/transactions-table/TransactionsSummary.vue",
+        "blocks/transactions-table/row-actions/CopyTransactionIdItem.vue",
+        "blocks/transactions-table/row-actions/ShowOnlyCategoryItem.vue",
+        "blocks/transactions-table/row-actions/ViewTransactionItem.vue",
+        "blocks/transactions-table/TransactionSheet.vue",
+        "blocks/transactions-table/TransactionDetail.vue",
+        "blocks/transactions-table/transactions-columns.ts",
+        "blocks/transactions-table/use-transactions.ts",
+        "blocks/transactions-table/transactions-filters.ts",
+        "blocks/transactions-table/transactions-data.ts",
+        "blocks/transactions-table/transactions-format.ts"
+      ]
+    },
+    {
+      "name": "backlog-table",
+      "title": "Backlog Table for Vue",
+      "description": "A sprint backlog for shadcn-vue: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "files": [
+        "blocks/backlog-table/BacklogTable.vue",
+        "blocks/backlog-table/BacklogHeader.vue",
+        "blocks/backlog-table/IssueDragHandle.vue",
+        "blocks/backlog-table/row-actions/IssueStatusSub.vue",
+        "blocks/backlog-table/row-actions/MoveToBottomItem.vue",
+        "blocks/backlog-table/row-actions/MoveToTopItem.vue",
+        "blocks/backlog-table/row-actions/RemoveIssueItem.vue",
+        "blocks/backlog-table/backlog-columns.ts",
+        "blocks/backlog-table/backlog-data.ts",
+        "blocks/backlog-table/backlog-format.ts"
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "title": "Inventory Grid for Vue",
+      "description": "A stock sheet for shadcn-vue: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "files": [
+        "blocks/inventory-grid/InventoryGrid.vue",
+        "blocks/inventory-grid/InventorySummary.vue",
+        "blocks/inventory-grid/InventorySaveBar.vue",
+        "blocks/inventory-grid/row-actions/DeleteProductItem.vue",
+        "blocks/inventory-grid/row-actions/DuplicateProductItem.vue",
+        "blocks/inventory-grid/inventory-columns.ts",
+        "blocks/inventory-grid/save-products.ts",
+        "blocks/inventory-grid/inventory-data.ts",
+        "blocks/inventory-grid/inventory-format.ts"
+      ]
+    }
+  ]
+}

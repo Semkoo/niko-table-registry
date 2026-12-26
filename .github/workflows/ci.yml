@@ -8,7 +8,9 @@ on:
 
 # Cancel superseded runs on the same ref — saves minutes on force-push / rebase.
 concurrency:
-  group: ci-${{ github.ref }}
+  # A new push to a pull request stops the old run. On main each merge finishes
+  # its own run, because a run only tests what its merge changed.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 # Two jobs at the same time: neither needs the other's result.
@@ -83,14 +85,24 @@ jobs:
       - name: Committed registry output matches a fresh build
         # pnpm build ran registry:build; fail if public/r or a variant build drifted.
         run: |
-          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk
-          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk)"
+          git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue
+          test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue)"
+
+      - name: Which browser tests this change needs
+        # Vue's files do not run React's browser tests, or the other way round.
+        # Shared files run both. The lists are in the script.
+        id: parts
+        run: node scripts/changed-parts.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
       - name: Playwright version
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
         id: playwright-cache
         uses: actions/cache@v6
         with:
@@ -98,10 +110,11 @@ jobs:
           key: playwright-3-browsers-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        if: (steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false') && steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
+        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false'
         # The cache holds the browsers only; their system libraries come from
         # apt, which sometimes hangs: stop it after 3 minutes and try once more.
         # Under sudo, so that timeout can stop apt too.
@@ -113,22 +126,35 @@ jobs:
           install || { sudo dpkg --configure -a; install; }
 
       - name: Live previews run on every base
+        if: steps.parts.outputs.react != 'false'
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
         # each preview's View menu and column-header popups (~1-2 min).
         run: pnpm test:previews
 
       - name: Live previews pass keyboard, focus and ARIA checks
+        if: steps.parts.outputs.react != 'false'
         # checkPattern (@ui-sdk/core/testing) on the View menu, a column
         # menu, a faceted filter, the price slider and a row checkbox, on
         # every base; known issues are listed in scripts/test-a11y.mjs.
         run: pnpm test:a11y
 
+      - name: Vue pages work by mouse, keyboard and at phone width
+        if: steps.parts.outputs.vue != 'false'
+        # Every page with a Vue preview, at 1280px and 390px, with the same
+        # ARIA checks; and React pages load no Vue code (~20 s).
+        run: |
+          pnpm test:previews:vue
+          pnpm test:previews:vue --only dnd --browser firefox
+          pnpm test:previews:vue --only dnd --browser webkit
+
       - name: The live benchmark finishes on every base
+        if: steps.parts.outputs.react != 'false'
         # Niko Grid on each base and Niko Table on Base UI, at 390px: every
         # step gives a result (~30 s). The numbers are not checked.
         run: pnpm test:benchmark
 
       - name: 1M-row tables scroll in Chromium, Firefox and WebKit
+        if: steps.parts.outputs.react != 'false'
         # Scaled virtual scrolling: last row reachable and editable, scrollbar
         # jumps, slow and fast wheel steps (~1 min).
         run: pnpm test:scaled-scroll

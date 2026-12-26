@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
+import vue from "@vitejs/plugin-vue"
 import { transformAsync } from "@babel/core"
 import path from "node:path"
 import { rewriteForBasePlugin } from "./scripts/vite-base-variants.mjs"
@@ -148,6 +149,31 @@ export default defineConfig({
             {
               find: /^@\/components\/ui\/(.*)$/,
               replacement: `${src}/previews/ui-sdk/ui/$1.tsx`,
+            },
+            { find: "@", replacement: src },
+          ],
+        },
+      },
+      {
+        // The Vue tree on stock shadcn-vue components (src/previews/vue/ui).
+        // Its own root config: the React plugin and setup stay out.
+        plugins: [vue()],
+        test: {
+          name: "vue",
+          environment: "jsdom",
+          globals: true,
+          setupFiles: ["./registry-vue/__tests__/setup.ts"],
+          include: ["registry-vue/__tests__/**/*.test.ts"],
+        },
+        resolve: {
+          alias: [
+            {
+              find: /^@\/components\/niko-table\/(.*)$/,
+              replacement: `${src}/registry/vue/niko-table/$1`,
+            },
+            {
+              find: /^@\/components\/ui\/(.*)$/,
+              replacement: `${src}/previews/vue/ui/$1`,
             },
             { find: "@", replacement: src },
           ],

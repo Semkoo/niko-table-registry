@@ -8,6 +8,7 @@ export type LlmsPage = { path: string; title: string; description?: string }
 
 export type SidebarEntry =
   | { label: string; slug: string }
+  | { label: string; link: string }
   | { label: string; items: readonly SidebarEntry[] }
 
 /** "examples/basic-table" -> "/examples/basic-table"; "index" -> "/". */
@@ -22,7 +23,8 @@ function line(origin: string, page: LlmsPage) {
 
 /**
  * Markdown sections for the sidebar: a top-level group is "##", a nested one
- * "###". Every listed path is added to `listed`.
+ * "###". Every listed path is added to `listed`. A `link` is to a page with no
+ * docs file (the blocks), which /llms.txt lists by itself.
  */
 export function sidebarSections(
   sidebar: readonly SidebarEntry[],
@@ -39,7 +41,7 @@ export function sidebarSections(
       if (!page) throw new Error(`llms.txt: no page for slug ${entry.slug}`)
       links.push(line(origin, page))
       listed.add(page.path)
-    } else {
+    } else if ("items" in entry) {
       if (links.length) out.push(links.splice(0).join("\n"))
       out.push(`${"#".repeat(depth)} ${entry.label}`)
       out.push(
@@ -166,6 +168,8 @@ Every docs page as markdown. Index: ${origin}/llms.txt
 Imports: import shadcn components from \`@/components/ui/\`, on every base. No install has an \`adapters/\` folder.
 
 The code below is the Base UI version. On Radix UI, React Aria or UI SDK, use the docs pages linked under each title and pick your base there: each example's Code tab shows your base's code. On React Aria, and on UI SDK where its code differs, short snippets inside a page are Base UI only.
+
+Pages whose URL starts with ${origin}/vue are for Vue and shadcn-vue. All others are for React.
 
 ---
 

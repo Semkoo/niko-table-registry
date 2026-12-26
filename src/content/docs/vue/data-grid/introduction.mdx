@@ -1,0 +1,306 @@
+---
+title: "Niko Grid for Vue"
+description: "An editable data grid for Vue and shadcn-vue: type, paste from Excel, fill, undo and scroll a million rows. The files are in your project, yours to change."
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+
+<Aside type="caution" title="Experimental">
+  The Vue version is new, and its parts may still change.
+</Aside>
+
+Niko Grid is an editable data grid for shadcn-vue, built on TanStack Table. People click a cell to type, move with the keyboard, paste from Excel, fill down and undo. It has cells for text, numbers, money, checkboxes, dates and lists, a check for each cell with Zod or any code of yours, and it draws only the rows in view. The [Composed Grid](/vue/examples/composed-grid) loads up to 1,000,000 rows ([measured numbers](/vue/getting-started/performance)). You install it with the shadcn-vue CLI and own the code.
+
+Use Niko Grid when people enter or fix data like in a spreadsheet. Use [Niko Table](/vue/niko-table/introduction) when they mostly read, filter and act on rows. See [Table or Grid?](/vue/getting-started/table-or-grid)
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/vue/niko-table/grid`} external>Source Code ↗</DocsLink>
+  <DocsLink href="/vue/data-grid/overview/components">Components ↗</DocsLink>
+  <DocsLink href="/vue/data-grid/api">API Reference ↗</DocsLink>
+</div>
+
+<VuePreview demo="grid-all-features" />
+
+Niko Grid is part of Niko Table, not a separate library.
+
+- **From the table:** long lists, sorting, search, filters, pinning, column widths and the row menu.
+- **From the grid:** the active cell, the selection, undo and redo, copy and paste.
+
+Why it works well:
+
+- **Composable:** add only the pieces you need, inside `DataGrid`.
+- **Found by id:** the active cell and edits use the row's id, so sorting and filtering do not break them.
+- **Fast:** only the rows in view are drawn, and an edit redraws only its own cells. A piece you leave out adds no listeners. See the [measured numbers](/vue/getting-started/performance).
+- **Your code:** the files are in your project. Nothing is hidden.
+
+## Installation
+
+<Steps>
+
+1. **Add the registry** under `registries` in `components.json`, next to what is there:
+
+   ```json title="components.json"
+   {
+     "registries": {
+       "@niko-table": "https://niko-table.com/r-vue/{name}.json"
+     }
+   }
+   ```
+
+2. **Install the table, the body for long lists, and the grid:**
+
+   <CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-grid" />
+
+</Steps>
+
+A short grid works with `DataTableBody` too. Then you can leave `data-table-virtualized` out. For column widths, add `data-table-column-resize`.
+
+To copy the files by hand, see [Manual Installation](/vue/getting-started/manual-installation).
+
+## Anatomy
+
+The grid has two kinds of pieces:
+
+- **Pieces of the table** (they use `useDataTable`): search, filters, sort menu, view menu, CSV file, pagination.
+  - Put them anywhere in `DataTableRoot`, beside `DataGrid` or inside it.
+- **Pieces of the grid** (they use `useDataGridContext`): undo, add rows, copy and paste, fill, move, row dragging.
+  - These **must** be inside `DataGrid`.
+
+```
+DataTableRoot                                    ← :data="grid.rows"
+├─ #task-cell slot: DataGridCell > GridTextCell  ← one slot for each column
+├─ Search / Faceted / Sort / Clear / View / …    ← pieces of the table
+└─ DataGrid                                      ← keyboard, selection, scrolling
+   ├─ DataGridToolbar (Undo, Add rows, …)        ← pieces of the grid
+   ├─ DataGridClipboard / Fill / Move / Reorder  ← what the grid can do
+   └─ DataTable
+      ├─ DataTableHeader
+      └─ DataTableVirtualizedBody
+```
+
+| Layer               | Where                              | What it does                                          |
+| ------------------- | ---------------------------------- | ----------------------------------------------------- |
+| `useDataGrid`       | Your script                        | Holds the rows, the active cell, the editor and undo  |
+| Pieces of the table | In `DataTableRoot`                 | Filters, sorting, view menu, pagination               |
+| `DataGrid`          | In `DataTableRoot`                 | Moving and selecting, in the order shown              |
+| Pieces of the grid  | In `DataGrid`                      | Undo, add rows, copy and paste, fill, move            |
+| Cells               | A column's slot, in `DataGridCell` | Shows the text. The editor mounts only while you edit |
+
+## Usage
+
+The smallest useful grid has text cells, copy and paste, and fill.
+
+<VuePreview demo="grid-basic" />
+
+<Steps>
+
+1. **Say what a cell's text means**
+
+   A cell is three things: `raw` is the text, `value` is what it means, and `status` says if it is `valid`, `invalid` or `empty`. So a wrong value stays on screen, and people can fix it.
+
+   ```ts
+   const resolveCell = (_columnId: string, raw: string): CellState<string> => ({
+     raw,
+     value: raw || null,
+     status: raw ? "valid" : "empty",
+   })
+   ```
+
+2. **Create the grid**
+
+   ```ts
+   const COLUMN_IDS = ["task", "assignee", "status"]
+
+   const grid = useDataGrid<GridRow>({
+     columnIds: COLUMN_IDS,
+     createEmptyRow: id => ({ id }),
+     initialRows: [{ id: "1", task: resolveCell("task", "Ship it") }],
+   })
+   ```
+
+3. **Write the columns.** `accessorFn` gives a cell's text, so sorting, filters and the CSV file work:
+
+   ```ts
+   const columns: DataTableColumns<GridRow> = COLUMN_IDS.map(id => ({
+     id,
+     accessorFn: row => (row[id] as CellState<string> | undefined)?.raw ?? "",
+     header: id,
+   }))
+   ```
+
+4. **Compose**
+
+   Each column gets a slot with a `DataGridCell` in it. Here one loop makes them all:
+
+   ```vue
+   <DataTableRoot :data="grid.rows" :columns="columns">
+     <template v-for="id in COLUMN_IDS" :key="id" #[`${id}-cell`]="{ row }">
+       <DataGridCell :row="row.original" :column-id="id">
+         <GridTextCell :resolve-cell="resolveCell" />
+       </DataGridCell>
+     </template>
+
+     <DataGrid :grid="grid">
+       <DataGridClipboard :resolve-cell="resolveCell" />
+       <DataGridFillHandle />
+       <DataTable :max-height="360">
+         <DataTableHeader />
+         <DataTableVirtualizedBody
+           :estimate-size="37"
+           fixed-row-height
+           :cell-class="() => 'border-r p-0 last:border-r-0'"
+         >
+           <DataTableRowContextMenuSlot>
+             <GridRowMenu />
+           </DataTableRowContextMenuSlot>
+         </DataTableVirtualizedBody>
+       </DataTable>
+     </DataGrid>
+   </DataTableRoot>
+   ```
+
+</Steps>
+
+### The whole file
+
+One column, with every import:
+
+```vue title="TasksGrid.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import GridTextCell from "@/components/niko-table/grid/cells/GridTextCell.vue"
+import DataGridClipboard from "@/components/niko-table/grid/components/DataGridClipboard.vue"
+import DataGridFillHandle from "@/components/niko-table/grid/components/DataGridFillHandle.vue"
+import DataGrid from "@/components/niko-table/grid/core/DataGrid.vue"
+import DataGridCell from "@/components/niko-table/grid/core/DataGridCell.vue"
+import { useDataGrid } from "@/components/niko-table/grid/lib/use-data-grid"
+import type {
+  CellState,
+  GridRow,
+} from "@/components/niko-table/grid/types/grid-cell"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+const resolveCell = (_columnId: string, raw: string): CellState<string> => ({
+  raw,
+  value: raw || null,
+  status: raw ? "valid" : "empty",
+})
+
+const grid = useDataGrid<GridRow>({
+  columnIds: ["task"],
+  createEmptyRow: id => ({ id }),
+  initialRows: [{ id: "1", task: resolveCell("task", "Ship it") }],
+})
+
+const columns: DataTableColumns<GridRow> = [
+  {
+    id: "task",
+    accessorFn: row => (row.task as CellState<string> | undefined)?.raw ?? "",
+    header: "Task",
+  },
+]
+</script>
+
+<template>
+  <DataTableRoot :data="grid.rows" :columns="columns">
+    <template #task-cell="{ row }">
+      <DataGridCell :row="row.original" column-id="task">
+        <GridTextCell :resolve-cell="resolveCell" placeholder="Task" />
+      </DataGridCell>
+    </template>
+
+    <DataGrid :grid="grid">
+      <DataGridClipboard :resolve-cell="resolveCell" />
+      <DataGridFillHandle />
+      <DataTable :max-height="360">
+        <DataTableHeader />
+        <DataTableVirtualizedBody
+          :estimate-size="37"
+          fixed-row-height
+          :cell-class="() => 'border-r p-0 last:border-r-0'"
+        />
+      </DataTable>
+    </DataGrid>
+  </DataTableRoot>
+</template>
+```
+
+## Features
+
+Put any of these in `DataGrid`. A piece you leave out costs nothing.
+
+| Component                      | What it does                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `DataGridClipboard`            | Copy, cut and paste, also from and to Excel and Google Sheets                  |
+| `DataGridFillHandle`           | Drag a corner to repeat cells. `Ctrl/Cmd+Enter` fills the selection without it |
+| `DataGridMove`                 | Drag the border of the selection to move it. With Ctrl or Cmd, copy it         |
+| `DataGridRowReorder`           | Drag rows by a grip. Not together with sorting                                 |
+| `DataGridCrossHighlight`       | Marks the row and the column of the selection                                  |
+| `DataGridStatusBar`            | Count, sum, average, minimum and maximum                                       |
+| `DataTableColumnResize`        | Drag to change a column's width. Double-click fits it to its content           |
+| `DataGridUndo`, `DataGridRedo` | Undo and redo every change                                                     |
+
+Filters, sorting, pinning and the view menu are normal Niko Table components. Put them in `DataTableRoot`, beside or inside `DataGrid`.
+
+Do **not** put `DataGridUndo`, `DataGridAddRows` or `DataGridClipboard` outside `DataGrid`.
+
+There is more you can add: [checks](/vue/examples/validation-grid) that turn a wrong cell red, [columns](/vue/examples/dynamic-columns-grid) people can change, and [cells of your own](/vue/examples/cell-types-grid#write-your-own-cell).
+
+By layer: [Components](/vue/data-grid/overview/components), [Core](/vue/data-grid/overview/core), [Composables](/vue/data-grid/overview/composables). On one page: [API Reference](/vue/data-grid/api).
+
+## Keyboard
+
+| Keys                                 | What they do                                           |
+| ------------------------------------ | ------------------------------------------------------ |
+| Arrows, Tab, Home, End, Page Up/Down | Move. With Cmd or Ctrl: to the edge.                   |
+| Shift with arrows                    | Stretch the selection.                                 |
+| Enter, or any letter                 | Edit the cell. Enter again saves and moves down.       |
+| Escape                               | Close the editor without saving. Cancel the copy.      |
+| Delete                               | Empty the selected cells.                              |
+| Cmd/Ctrl + A                         | Select all.                                            |
+| Cmd/Ctrl + C, X, V                   | Copy, cut and paste.                                   |
+| Cmd/Ctrl + Enter                     | Put the value in every selected cell.                  |
+| Cmd/Ctrl + Z, and with Shift         | Undo and redo.                                         |
+| ?                                    | Open the list of keys, with `DataGridShortcutsButton`. |
+
+On a phone, tap a cell to select it and double-tap to edit.
+
+`DataGridShortcutsButton` shows this list in a dialog.
+
+## State
+
+`useDataGrid` holds the rows. You read them from `grid.rows`.
+
+To save your data:
+
+- **With a button:** read `grid.rows`, or what changed from `useGridChanges().getChangeSet()`.
+- **On each edit:** wait a moment before you send, not before you show.
+
+To keep the rows yourself, pass a `shallowRef` or a `defineModel` as `rows`. The grid writes edits to it.
+
+See [Persistence](/vue/examples/persistence-grid).
+
+## If you know the React version
+
+- **Cells are slots** of `DataTableRoot`, and take one `resolve-cell` for the whole grid: `(columnId, raw)`.
+- **A cell takes no state.** Your own cell calls `useGridCell()` in place of reading props.
+- **Your own rows:** pass a `shallowRef` or a `defineModel` as `rows`. The grid writes edits to it.
+- **`columnIds` may be a function,** so the grid follows columns people add.
+- **There is one context,** `useDataGridContext()`. The state is on its `grid`.
+- **`DataGridColumns` takes `columns`,** not `value`.
+- **`isDateDisabled`** gets a `DateValue` of `@internationalized/date`, as shadcn-vue's calendar does.
+
+## Next
+
+- [Components](/vue/data-grid/overview/components), [Core](/vue/data-grid/overview/core), [Composables](/vue/data-grid/overview/composables): the API by layer
+- [Basic Grid](/vue/examples/basic-grid) and [Composed Grid](/vue/examples/composed-grid): the smallest one, and every piece at once
+- [Cell Types Grid](/vue/examples/cell-types-grid) and [Validation Grid](/vue/examples/validation-grid)
+- [Dynamic Columns Grid](/vue/examples/dynamic-columns-grid) and [Persistence Grid](/vue/examples/persistence-grid)
+- [API Reference](/vue/data-grid/api)

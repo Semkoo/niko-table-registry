@@ -1,0 +1,55 @@
+---
+title: Basic Table for Vue
+description: "A shadcn-vue data table with sorting, pages and a menu to show and hide columns, built on TanStack Table. Live example and code for Vue and Nuxt."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Sorting, pages and a menu to show and hide columns. A good start for most tables. The Vue version is **experimental**.
+
+<VuePreview demo="basic" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort button card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Sorting
+
+Put the sort menu in the headers. One slot serves every column:
+
+```vue
+<DataTableRoot :data="data" :columns="columns">
+  <template #header>
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  </template>
+  <!-- … -->
+</DataTableRoot>
+```
+
+- Hold **Shift** while choosing to sort by several columns.
+- `meta: { variant: "number" }` on a column words the choices: "Low to High".
+- For one header that differs, add a slot with the column's id: `#price-header`.
+
+## Keep the page and the sort
+
+Bind them, to save them or put them in the address:
+
+```vue
+<DataTableRoot
+  v-model:sorting="sorting"
+  v-model:pagination="pagination"
+  :data="data"
+  :columns="columns"
+>
+```
+
+## Next steps
+
+- [Search Table](/vue/examples/search-table) adds a search box.
+- [Pagination](/vue/niko-table/overview/components#datatablepagination): every prop and event.

@@ -1,0 +1,126 @@
+---
+title: Dynamic Columns for Vue
+description: "Let people add, rename, move, delete and change the type of columns in an editable shadcn-vue grid. Live Vue example and code to copy into your app."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
+
+People change the columns themselves, as in a spreadsheet. The Vue version is **experimental**.
+
+<VuePreview demo="grid-dynamic-columns" />
+
+<CollapsiblePreview>
+  <VuePreview demo="grid-dynamic-columns-state" />
+</CollapsiblePreview>
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-virtualized @niko-table/data-table-column-resize @niko-table/data-table-grid @niko-table/data-table-column-hide @niko-table/data-table-view-dnd-menu card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## Hold the columns
+
+`useGridColumns()` has the list. Give the grid a function for `columnIds`, so it follows:
+
+```ts
+const gridColumns = useGridColumns({
+  initialColumns: [
+    { id: "task", label: "Task", type: "text" },
+    { id: "status", label: "Status", type: "text" },
+  ],
+})
+const grid = useDataGrid<GridRow>({
+  columnIds: () => gridColumns.columnIds,
+  createEmptyRow: id => ({ id }),
+})
+```
+
+Make the table's columns from it in a `computed`:
+
+```ts
+const columns = computed<DataTableColumns<GridRow>>(() =>
+  gridColumns.columns.map(({ id, label }) => ({
+    id,
+    accessorFn: row => (row[id] as CellState<string> | undefined)?.raw ?? "",
+    header: label,
+  })),
+)
+```
+
+A new column needs no change to the rows. A missing cell is empty.
+
+## Draw the cells
+
+One `v-for` over the columns makes a slot for each:
+
+```vue
+<template
+  v-for="{ id, label } in gridColumns.columns"
+  :key="id"
+  #[`${id}-cell`]="{ row }"
+>
+  <DataGridCell :row="row.original" :column-id="id">
+    <GridTextCell :resolve-cell="resolveCell" :placeholder="label" />
+  </DataGridCell>
+</template>
+```
+
+## Add the menu and the button
+
+Put `DataGridColumns` around the toolbar and the table. The button and the menu find the columns through it:
+
+```vue
+<DataTableRoot :data="grid.rows" :columns="columns">
+  <template #header>
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnActions><GridColumnMenuOptions /></DataTableColumnActions>
+    </DataTableColumnHeader>
+  </template>
+
+  <DataGrid :grid="grid">
+    <DataGridColumns :columns="gridColumns">
+      <DataGridAddColumnButton />
+      <DataTable :max-height="360">…</DataTable>
+    </DataGridColumns>
+  </DataGrid>
+</DataTableRoot>
+```
+
+## Drag columns in the view menu
+
+`DataTableViewDndMenu` shows, hides and moves columns. Give the table the order, and hand a new one back:
+
+```vue
+<DataTableRoot
+  :data="grid.rows"
+  :columns="columns"
+  :column-order="gridColumns.columnIds"
+  @update:column-order="gridColumns.reorderColumns"
+>
+```
+
+## Change a column's type
+
+Say which types there are, and the menu gets "Column type":
+
+```vue
+<DataGridColumns
+  :columns="gridColumns"
+  :column-types="[
+    { value: 'text', label: 'Text' },
+    { value: 'select', label: 'Select', options: ['Todo', 'Done'] },
+  ]"
+  :resolve-cell="resolveCell"
+>
+```
+
+With `resolve-cell` the cells are checked again for the new type. One that does not fit turns red and keeps its text.
+
+## Next steps
+
+- [A cell for each type](/vue/examples/cell-types-grid)
+- [Everything `useGridColumns` gives you](/vue/data-grid/overview/composables#usegridcolumns)

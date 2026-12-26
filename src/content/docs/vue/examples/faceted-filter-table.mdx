@@ -1,0 +1,91 @@
+---
+title: Faceted Filter Table for Vue
+description: "Filter a shadcn-vue data table by picking values with live counts, by a price slider or by dates, in the toolbar or the column header. Live Vue example."
+---
+
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
+
+Filter by picking from a column's values, with a count beside each. Numbers get a slider, and dates a calendar. The Vue version is **experimental**.
+
+<VuePreview demo="faceted" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-faceted-filter @niko-table/data-table-column-faceted-filter @niko-table/data-table-slider-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-date-filter @niko-table/data-table-column-date-filter @niko-table/data-table-clear-filter @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort badge button card collapsible" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+## In the toolbar
+
+```vue
+<DataTableToolbarSection>
+  <DataTableFacetedFilter accessor-key="category" multiple />
+  <DataTableFacetedFilter accessor-key="brand" />
+  <DataTableClearFilter />
+</DataTableToolbarSection>
+```
+
+- **`multiple`** lets people pick several values. The list stays open.
+- **Without `multiple`**, it closes after one pick.
+
+## In a column's header
+
+```vue
+<template #category-header>
+  <DataTableColumnHeader>
+    <DataTableColumnTitle />
+    <DataTableColumnFacetedFilterMenu multiple />
+  </DataTableColumnHeader>
+</template>
+```
+
+The toolbar and the header show the same filter. Use one or both.
+
+## Your own options
+
+Without `options`, the values come from the rows. To word them yourself, add icons or set the order, put them on the column:
+
+```ts
+meta: {
+  options: [
+    { label: "Electronics", value: "electronics" },
+    { label: "Home & Garden", value: "home-garden" },
+  ],
+  mergeStrategy: "augment", // your labels, with counts from the rows
+}
+```
+
+## Numbers and dates
+
+```vue
+<DataTableSliderFilter accessor-key="price" />
+<DataTableDateFilter
+  accessor-key="releaseDate"
+  multiple
+  :options="[{ label: 'No date set', value: 'empty' }]"
+/>
+```
+
+- **The slider's ends** come from the rows. Set them with `:min` and `:max`.
+- **`multiple`** on the date filter picks a first and a last day.
+- **`options`** adds other choices, such as rows with no date.
+
+Both need the column's `meta.variant`:
+
+```ts
+{ accessorKey: "price", meta: { unit: "$", variant: "range" } },
+{ accessorKey: "releaseDate", meta: { variant: "dateRange" } },
+```
+
+In a header, use `DataTableColumnSliderFilterMenu` and `DataTableColumnDateFilterMenu`.
+
+## Filter on your server
+
+Set `:config="{ manualFiltering: true }"` on the root, and pass `options` with a `count` for each. Your counts are shown as they are.
+
+## Next steps
+
+- [Faceted filters](/vue/niko-table/overview/filters#faceted-filters): every prop and column setting.
+- [Slider filter](/vue/niko-table/overview/filters#slider-filter) and [date filter](/vue/niko-table/overview/filters#date-filter)
+- [Advanced Filter Table](/vue/examples/advanced-table): rules with "and" and "or".

@@ -3,7 +3,7 @@ import fs from "node:fs/promises"
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
 import { Code } from "@astrojs/starlight/components"
 import InstallBar from "@/components/markdown/install-bar.astro"
-import { BlockToolbar } from "@/components/blocks/block-toolbar"
+import BlockPreview from "@/components/blocks/block-preview.astro"
 import { BaseSwitch } from "@/components/markdown/base-switch/base-switch"
 import { urlInstallCommands } from "@/components/markdown/base-switch/bases"
 import CliInstallSteps from "@/components/markdown/installation-tabs/cli-install-steps.astro"
@@ -19,7 +19,6 @@ export function getStaticPaths() {
 }
 
 const { name, title, description, files } = Astro.props
-const viewHref = `/view/${name}`
 const componentName = title.replace(/\s+/g, "")
 const dataFile = files.find(file => file.endsWith("-data.ts")) ?? files[0]
 const usage = `import ${componentName} from "@/components/${name}/${name}"
@@ -67,65 +66,25 @@ const sources = await Promise.all(
 
   <h2 id="preview">Preview</h2>
 
-  <div
-    class="block-preview not-content mt-4 flex flex-col gap-3"
-    data-block-preview
-    data-state="preview"
-    data-viewport="desktop"
-  >
-    <BlockToolbar viewHref={viewHref} client:load />
-    <div class="block-preview-panel nt-frame" data-preview-frame>
-      <InstallBar
-        command={urlInstallCommands([name], "npx")}
-        label={title}
-        previewBase
-      />
-      <div class="block-preview-stage relative mx-auto" data-block-stage>
-        <iframe
-          class="block block-preview-iframe w-full bg-background"
-          src={viewHref}
-          title={`${title} preview`}
-          loading="lazy"
-          style="height: 640px"
-        ></iframe>
-        {/*
-          Placeholder in the iframe's own box until the block has rendered
-          inside it (script below); crawlers and readers without JavaScript
-          keep it. Made by scripts/screenshot-blocks.mjs, one per theme:
-          light-only / dark-only (global.css) hide the other one, and a lazy
-          image that is display: none is not downloaded.
-        */}
-        {(["light", "dark"] as const).map(theme => (
-          <img
-            src={`/screenshots/blocks/${name}${theme === "dark" ? "-dark" : ""}.webp`}
-            alt={`Screenshot of the ${title} block${theme === "dark" ? " in dark mode" : ""}. ${description}`}
-            width="1280"
-            height="800"
-            loading="lazy"
-            decoding="async"
-            class:list={[
-              "block-preview-placeholder absolute inset-0 size-full bg-background object-contain object-top",
-              `${theme}-only`,
-            ]}
-            data-block-placeholder
+  <BlockPreview {name} {title} {description} viewHref={`/view/${name}`}>
+    <InstallBar
+      slot="bar"
+      command={urlInstallCommands([name], "npx")}
+      label={title}
+      previewBase
+    />
+    {sources.map(({ file, groups }) =>
+      groups.map(({ bases, code }) => (
+        <div data-bases={bases.join(" ")}>
+          <Code
+            code={code}
+            lang={file.endsWith(".ts") ? "ts" : "tsx"}
+            title={file}
           />
-        ))}
-      </div>
-    </div>
-    <div class="block-code-panel flex flex-col gap-4">
-      {sources.map(({ file, groups }) =>
-        groups.map(({ bases, code }) => (
-          <div data-bases={bases.join(" ")}>
-            <Code
-              code={code}
-              lang={file.endsWith(".ts") ? "ts" : "tsx"}
-              title={file}
-            />
-          </div>
-        )),
-      )}
-    </div>
-  </div>
+        </div>
+      )),
+    )}
+  </BlockPreview>
 
   <h2 id="usage">Usage</h2>
 
@@ -141,50 +100,3 @@ const sources = await Promise.all(
     data, or load it from your API and pass it in.
   </p>
 </StarlightPage>
-
-<style>
-  [data-block-preview][data-state="preview"] .block-code-panel,
-  [data-block-preview][data-state="code"] .block-preview-panel {
-    display: none;
-  }
-  [data-viewport="tablet"] .block-preview-stage {
-    width: 768px;
-    max-width: 100%;
-    border-inline: 1px solid var(--border);
-  }
-  [data-viewport="mobile"] .block-preview-stage {
-    width: 390px;
-    max-width: 100%;
-    border-inline: 1px solid var(--border);
-  }
-  [data-block-stage][data-ready] .block-preview-placeholder {
-    display: none;
-  }
-</style>
-
-<script>
-  // Drop the screenshot once the block has drawn its table inside the iframe
-  // (same origin). The iframe already holds the final box, so nothing moves.
-  for (const stage of document.querySelectorAll<HTMLElement>(
-    "[data-block-stage]",
-  )) {
-    const iframe = stage.querySelector("iframe")
-    const watch = () => {
-      const doc = iframe?.contentDocument
-      if (!doc) return
-      const ready = () => {
-        if (!doc.querySelector("table, [role=grid]")) return false
-        stage.dataset.ready = ""
-        return true
-      }
-      if (ready()) return
-      const observer = new MutationObserver(() => {
-        if (ready()) observer.disconnect()
-      })
-      observer.observe(doc, { childList: true, subtree: true })
-    }
-    iframe?.addEventListener("load", watch)
-    // The iframe may have loaded before this script ran.
-    if (iframe?.contentDocument?.readyState === "complete") watch()
-  }
-</script>

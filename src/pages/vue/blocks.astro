@@ -1,0 +1,28 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro"
+import BlockGallery from "@/components/blocks/block-gallery.astro"
+import { vueBlocks } from "@/data/vue-blocks"
+import { blockGroups } from "@/lib/block-groups"
+
+const groups = blockGroups(vueBlocks)
+---
+
+<StarlightPage
+  frontmatter={{
+    title: "Blocks for Vue",
+    description:
+      "Full, ready-to-copy screens for Vue and Nuxt, built from Niko Table and Niko Grid for shadcn-vue: customers, orders, invoices, logs, inventory and more.",
+  }}
+  headings={groups.map(group => ({
+    depth: 2,
+    slug: group.id,
+    text: group.category,
+  }))}
+>
+  <p>
+    Each block is a complete screen you install with one command and own the
+    code, like everything else in Niko Table. The previews below are the real
+    blocks running live. The Vue version is <strong>experimental</strong>.
+  </p>
+  <BlockGallery {groups} base="/vue" />
+</StarlightPage>

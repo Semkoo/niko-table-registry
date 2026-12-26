@@ -1,0 +1,38 @@
+{
+  "$schema": "https://shadcn-vue.com/schema/registry-item.json",
+  "name": "data-table-column-hide",
+  "type": "registry:block",
+  "title": "Data Table Column Hide",
+  "description": "Hide a column from its header.",
+  "dependencies": [
+    "@lucide/vue",
+    "@tanstack/vue-table@^9"
+  ],
+  "registryDependencies": [
+    "https://niko-table.com/r-vue/data-table-core.json",
+    "button",
+    "dropdown-menu"
+  ],
+  "files": [
+    {
+      "path": "components/niko-table/components/DataTableColumnHideMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** A button in the header that hides its column. */\nimport type { HTMLAttributes } from \"vue\"\nimport TableColumnHideMenu from \"../filters/TableColumnHideMenu.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\n\nconst props = defineProps<{ class?: HTMLAttributes[\"class\"] }>()\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnHideMenu v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/components/DataTableColumnHideOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\">\n/** The \"Hide Column\" choice, for `DataTableColumnActions`. */\nimport TableColumnHideOptions from \"../filters/TableColumnHideOptions.vue\"\nimport { useColumnHeader } from \"../lib/use-column-header\"\n\nconst props = withDefaults(defineProps<{ withSeparator?: boolean }>(), {\n  withSeparator: true,\n})\nconst header = useColumnHeader()\n</script>\n\n<template>\n  <TableColumnHideOptions v-bind=\"props\" :column=\"header.column\" />\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnHideMenu.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** A button that hides its column. Shows on hover and focus. */\nimport type { HTMLAttributes } from \"vue\"\nimport { EyeOff } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { cn } from \"@/lib/utils\"\nimport type { DataTableColumn } from \"../types\"\nimport TableColumnHideOptions from \"./TableColumnHideOptions.vue\"\n\nconst props = defineProps<{\n  class?: HTMLAttributes[\"class\"]\n  column: DataTableColumn<TData, TValue>\n}>()\n</script>\n\n<template>\n  <DropdownMenu v-if=\"column.getCanHide()\">\n    <DropdownMenuTrigger as-child>\n      <Button\n        type=\"button\"\n        variant=\"ghost\"\n        size=\"icon\"\n        :class=\"\n          cn(\n            'size-7 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 dark:text-muted-foreground',\n            props.class,\n          )\n        \"\n      >\n        <EyeOff class=\"size-4\" />\n        <span class=\"sr-only\">Hide column</span>\n      </Button>\n    </DropdownMenuTrigger>\n    <DropdownMenuContent align=\"end\" class=\"w-48\">\n      <TableColumnHideOptions :column=\"column\" :with-separator=\"false\" />\n    </DropdownMenuContent>\n  </DropdownMenu>\n</template>\n"
+    },
+    {
+      "path": "components/niko-table/filters/TableColumnHideOptions.vue",
+      "type": "registry:component",
+      "content": "<script setup lang=\"ts\" generic=\"TData extends RowData, TValue\">\n/** The \"Hide Column\" choice for a column's menu. */\nimport { EyeOff } from \"@lucide/vue\"\nimport type { RowData } from \"@tanstack/vue-table\"\nimport {\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuSeparator,\n} from \"@/components/ui/dropdown-menu\"\nimport type { DataTableColumn } from \"../types\"\nimport TableColumnOptionsLabel from \"./TableColumnOptionsLabel.vue\"\n\nwithDefaults(\n  defineProps<{\n    column: DataTableColumn<TData, TValue>\n    withSeparator?: boolean\n  }>(),\n  { withSeparator: true },\n)\n</script>\n\n<template>\n  <template v-if=\"column.getCanHide()\">\n    <DropdownMenuSeparator v-if=\"withSeparator\" />\n    <DropdownMenuGroup>\n      <TableColumnOptionsLabel>\n        <span>Column Hide</span>\n        <template #help>Hide this column from view</template>\n      </TableColumnOptionsLabel>\n      <DropdownMenuItem @click=\"column.toggleVisibility(false)\">\n        <EyeOff class=\"mr-2 size-4 text-muted-foreground/70\" />\n        Hide Column\n      </DropdownMenuItem>\n    </DropdownMenuGroup>\n  </template>\n</template>\n"
+    }
+  ]
+}
