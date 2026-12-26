@@ -1456,19 +1456,29 @@ async function checkBlockPage(browser, url, name) {
   }
 }
 
-/** The switches around the demo of the Vue home page. */
-async function checkShowcase(browser, url, viewport) {
+/**
+ * The switches around the demo of a home page, by mouse or by keyboard. Svelte's
+ * page has the same demo.
+ */
+export async function checkShowcase(
+  browser,
+  url,
+  viewport,
+  { path = "/vue", isReady = isInteractive, byKeyboard = false } = {},
+) {
   const page = await browser.newPage({ viewport })
   const errors = []
   page.on("pageerror", error => errors.push(error.message))
   try {
-    await page.goto(`${url}/vue`, { timeout: TIMEOUT })
+    await page.goto(url + path, { timeout: TIMEOUT })
     const demo = page.locator(".home-showcase")
+    const activate = control =>
+      byKeyboard ? control.press("Enter") : control.click()
     const press = name =>
-      demo.getByRole("button", { name, exact: true }).click()
+      activate(demo.getByRole("button", { name, exact: true }))
     const shows = text =>
       expect(demo.getByText(text)).toBeVisible({ timeout: TIMEOUT })
-    await isInteractive(page)
+    await isReady(page)
     await shows("1-10 of 500 items")
 
     // The filters of one style are on in the next one.
@@ -1485,7 +1495,7 @@ async function checkShowcase(browser, url, viewport) {
       await press(source)
       await press("1M rows")
       await shows("1-10 of 1000000 items")
-      await demo.getByRole("button", { name: /next page/i }).click()
+      await activate(demo.getByRole("button", { name: /next page/i }))
       await shows("11-20 of 1000000 items")
       await press("500 rows")
       await shows("1-10 of 500 items")
@@ -1496,7 +1506,7 @@ async function checkShowcase(browser, url, viewport) {
     await rowsOf(grid).first().waitFor({ timeout: TIMEOUT })
     assert.match(page.url(), /[?]demo=grid/)
     await grid.getByText("data-table-grid").waitFor()
-    await grid.getByRole("button", { name: "Faceted" }).click()
+    await activate(grid.getByRole("button", { name: "Faceted" }))
     await expect(
       grid.locator("button", { hasText: "Home Team" }).first(),
     ).toBeVisible()
@@ -1505,7 +1515,9 @@ async function checkShowcase(browser, url, viewport) {
     await checkPhoneWidth(page)
 
     // Back to a clean table.
-    await demo.getByRole("tab", { name: "Table" }).click()
+    if (byKeyboard)
+      await demo.getByRole("tab", { name: "Grid" }).press("ArrowLeft")
+    else await demo.getByRole("tab", { name: "Table" }).click()
     await shows("1-10 of 500 items")
     assert.deepEqual(errors, [])
     return "table and grid"
