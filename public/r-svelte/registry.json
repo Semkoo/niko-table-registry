@@ -1,0 +1,2500 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "niko-table-svelte",
+  "homepage": "https://niko-table.com/svelte",
+  "items": [
+    {
+      "name": "data-table-core",
+      "type": "registry:block",
+      "title": "Data Table Core",
+      "description": "What every Niko Table for Svelte piece shares: context, header, body, empty and loading states, types and table logic.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "button",
+        "context-menu",
+        "dropdown-menu",
+        "skeleton",
+        "table",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-header-root.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-actions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-description.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-filtered-message.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-icon.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-message.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-state.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-empty-title.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-grouped-rows.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-row-context-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-row-context-menu-slot.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-row-menu-scope.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-group.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-label.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-separator.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-sub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-sub-content.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/row-menu-sub-trigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/config/data-table.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/config/feature-detection.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-body.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-body-row.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-cell-content.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-column-resize-handle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-empty-body.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-expanded-row.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-grouped-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-grouped-row.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-grouped-row-cells.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-loading.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-loading-more.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-skeleton.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-filter-trigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-options-label.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/build-faceted-options.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/autosize-column.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/column-title.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/constants.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/create-scroll-handler.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/data-table-features.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/drag.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/data-table.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-functions.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-rows.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/focus-trigger.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/format.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/matches-search.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/flex-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/grouped-rows.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-click.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/row-menu.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/row-models.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/slider-range.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/styles.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/unique.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-body-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-column-header.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-column-layout.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-data-table.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-empty-state.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-filter-rules.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-table-column.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-flash-and-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-header-min-widths.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-keyboard-shortcuts.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-table-feature.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-table-state.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:block",
+      "title": "Data Table",
+      "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7",
+        "esm-env"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "alert",
+        "button",
+        "dropdown-menu",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-actions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-title.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-toolbar-section.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-column-resize-line.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-error-boundary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-ready.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-root.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-actions.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-title.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/column-snippets.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-pagination",
+      "type": "registry:block",
+      "title": "Data Table Pagination",
+      "description": "Page size, page number and next/previous buttons.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "select",
+        "skeleton"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-pagination.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-pagination.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sort",
+      "type": "registry:block",
+      "title": "Data Table Column Sort",
+      "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu",
+        "kbd",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-sort-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-sort-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-sort-hint.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-sort-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-sort-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-search-filter",
+      "type": "registry:block",
+      "title": "Data Table Search Filter",
+      "description": "A search box over every column.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-search-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-search-filter.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-view-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu",
+      "description": "A searchable menu to show and hide columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "command",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-view-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-view-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-view-menu-item.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-clear-filter",
+      "type": "registry:block",
+      "title": "Data Table Clear Filter",
+      "description": "A reset button that shows only while there is a search, filter or sort to clear.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-clear-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-clear-filter.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Faceted Filter",
+      "description": "Filter a column by picking from its values, with counts.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "badge",
+        "command",
+        "popover",
+        "separator"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-faceted-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-faceted-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-faceted-filter-content.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/faceted-options.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-table-faceted-filter.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-faceted-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Faceted Filter",
+      "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-faceted-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-faceted-filter-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-filter-trigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-faceted-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-faceted-filter-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-hide",
+      "type": "registry:block",
+      "title": "Data Table Column Hide",
+      "description": "Hide a column from its header.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-hide-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-hide-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-hide-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-hide-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-pin",
+      "type": "registry:block",
+      "title": "Data Table Column Pin",
+      "description": "Pin a column to the left or right from its header.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-pin-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-pin-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-pin-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-pin-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-group",
+      "type": "registry:block",
+      "title": "Data Table Column Group",
+      "description": "Group the rows by a column from its header.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-group-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-group-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-group-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-group-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-resize",
+      "type": "registry:block",
+      "title": "Data Table Column Resize",
+      "description": "Resize columns by dragging, with the keyboard, or with a double-click that fits the text.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-resize.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-auto-fit",
+      "type": "registry:block",
+      "title": "Data Table Column Auto-fit",
+      "description": "Shares the width that is left over between the columns that can be resized.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-auto-fit.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-column-auto-fit.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-sizing-persistence",
+      "type": "registry:block",
+      "title": "Data Table Column Sizing Persistence",
+      "description": "Remembers column widths in the browser, in step with other tabs.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-column-sizing-persistence.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-selection-bar",
+      "type": "registry:block",
+      "title": "Data Table Selection Bar",
+      "description": "Says how many rows are selected, with a Clear button and room for your actions.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "badge",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-selection-bar.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-export-button",
+      "type": "registry:block",
+      "title": "Data Table Export Button",
+      "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-export-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-export-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/export-csv.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-aside",
+      "type": "registry:block",
+      "title": "Data Table Aside",
+      "description": "A panel beside the table, for filters or a row's details.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-close.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-content.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-description.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-title.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-aside-trigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-data-table-aside.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Slider Filter",
+      "description": "A slider to filter a column of numbers by a range.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "popover",
+        "separator",
+        "slider"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-slider-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-slider-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-slider-filter-fields.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-slider-filter.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-slider-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Slider Filter",
+      "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-slider-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-slider-filter-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-slider-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-slider-filter-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Date Filter",
+      "description": "A calendar to filter a column by a day, or by a first and a last day.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "calendar",
+        "popover",
+        "range-calendar",
+        "select",
+        "separator"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-date-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-date-calendar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-date-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/date-filter.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-date-filter",
+      "type": "registry:block",
+      "title": "Data Table Column Date Filter",
+      "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "button",
+        "dropdown-menu",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-date-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-date-filter-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-date-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-column-date-filter-options.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-dnd-list",
+      "type": "registry:block",
+      "title": "Data Table Drag List",
+      "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4",
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-dnd-list.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-dnd-list-handle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-dnd-list-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/dnd-collision.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/dnd-list.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/drag-sensors.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/keep-raised.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-field-list",
+      "type": "registry:block",
+      "title": "Data Table Field List",
+      "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "command"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-field-list.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-sort-menu",
+      "type": "registry:block",
+      "title": "Data Table Sort Menu",
+      "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "badge",
+        "button",
+        "popover",
+        "select",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-sort-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-sort-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-sort-menu-item.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-rules",
+      "type": "registry:block",
+      "title": "Data Table Filter Rules",
+      "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "badge",
+        "button",
+        "input",
+        "popover",
+        "select"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-range-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-date.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-field.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-join.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-operator.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-rule-value.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-rule-editor.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-menu",
+      "type": "registry:block",
+      "title": "Data Table Filter Menu",
+      "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-filter-rules.json",
+        "badge",
+        "button",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-filter-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-menu.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-inline-filter",
+      "type": "registry:block",
+      "title": "Data Table Inline Filter",
+      "description": "The filter rules as chips in the toolbar, each one edited in place.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-field-list.json",
+        "https://niko-table.com/r-svelte/data-table-filter-rules.json",
+        "button",
+        "input",
+        "popover"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-inline-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-inline-filter.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-inline-filter-add.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized",
+      "type": "registry:block",
+      "title": "Data Table Virtualized",
+      "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
+      "dependencies": [
+        "@tanstack/svelte-table@^9.3.7",
+        "@tanstack/svelte-virtual@^3.14.4"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-virtualized-body.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/measure-row-with-expansion.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/scaled-scroll.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-row-virtualizer.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid",
+      "type": "registry:block",
+      "title": "Data Grid (editable)",
+      "description": "A table people edit like a spreadsheet: cells of text, numbers, dates, checkboxes and lists, keyboard, copy and paste with Excel and Google Sheets, fill, undo and columns they can change.",
+      "dependencies": [
+        "@internationalized/date",
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "calendar",
+        "checkbox",
+        "command",
+        "dialog",
+        "dropdown-menu",
+        "input",
+        "kbd",
+        "popover",
+        "separator",
+        "tooltip"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-cell-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-cell-display.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-checkbox-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-combobox-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-combobox-editor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-date-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-date-editor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-editor-trigger.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-marching-ants.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-number-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-select-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-text-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-text-editor.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/cell-styles.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/cells/grid-option.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-add-column-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-add-rows.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-clear-all.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-clipboard.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-cross-highlight.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-fill-handle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-move.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-paste-hint.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-redo.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-row-reorder.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-shortcuts-button.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-status-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-toolbar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/data-grid-undo.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/grid-column-menu-options.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/grid-row-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/components/grid-shortcuts-list.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/config/grid-shortcuts.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/data-grid.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/data-grid-cell.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/data-grid-columns.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/core/grid-column-rename.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/lib/grid-clipboard.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-data-grid-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-data-grid-context.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-data-grid.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-cell.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-columns.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-drag.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-keyboard.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-navigation.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-scroll.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-selection.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/types/grid-cell.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-grid-changes",
+      "type": "registry:block",
+      "title": "Data Grid Changes",
+      "description": "Says which rows of a grid still have to be created, updated or deleted on your server.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-grid.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/grid/hooks/use-grid-changes.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt",
+      "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "button",
+        "input",
+        "progress"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-filter-prompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-prompt.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-prompt-input.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-prompt-setup.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-filter-prompt-status.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-models.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/hooks/use-filter-prompt.svelte.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-filter-prompt-web-llm",
+      "type": "registry:block",
+      "title": "Data Table Filter Prompt: downloadable model",
+      "description": "Experimental. A model for the filter prompt that downloads once and runs in the browser on WebGPU.",
+      "dependencies": [
+        "@mlc-ai/web-llm"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-filter-prompt.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/lib/filter-prompt-web-llm.worker.ts"
+        }
+      ]
+    },
+    {
+      "name": "data-table-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Row Drag and Drop",
+      "description": "Put the rows in another order by mouse, touch or keyboard.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4",
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7",
+        "esm-env"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "button"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-row-dnd-provider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-row-drag-handle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-draggable-row.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Column Drag and Drop",
+      "description": "Drag a header to put the columns in another order.",
+      "dependencies": [
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-column-dnd-provider.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/core/data-table-draggable-head.svelte"
+        }
+      ]
+    },
+    {
+      "name": "data-table-virtualized-row-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Row Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its rows.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-row-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-virtualized-column-dnd",
+      "type": "registry:block",
+      "title": "Data Table Virtualized Column Drag and Drop",
+      "description": "The virtualized body and the pieces to drag its columns.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-column-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json"
+      ],
+      "files": []
+    },
+    {
+      "name": "data-table-view-dnd-menu",
+      "type": "registry:block",
+      "title": "Data Table View Menu with Reordering",
+      "description": "A searchable menu to show, hide and reorder columns.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-dnd-list.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "niko-table/components/data-table-view-dnd-menu.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "niko-table/filters/table-view-dnd-menu.svelte"
+        }
+      ]
+    },
+    {
+      "name": "customers-table",
+      "type": "registry:block",
+      "title": "Customers Table for Svelte",
+      "description": "A customers screen for shadcn-svelte: search, status and plan filters, sorting, bulk selection, CSV export, a details panel and an add-customer form.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-export-button.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "field",
+        "input",
+        "progress",
+        "select",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-selection-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/cancel-subscription-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/copy-email-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/row-actions/view-customer-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customer-sheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customer-detail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/add-customer-sheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "customers-table/customers-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "orders-table",
+      "type": "registry:block",
+      "title": "Orders Table for Svelte",
+      "description": "An orders screen for shadcn-svelte: totals, payment and fulfillment filters, amount and date ranges, rows that open to line items, and bulk shipping.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-export-button.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-summary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-selection-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/copy-order-id-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/refund-order-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/row-actions/ship-order-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/order-details.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "orders-table/orders-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "invoices-table",
+      "type": "registry:block",
+      "title": "Invoices Table for Svelte",
+      "description": "An invoices screen for shadcn-svelte: rows grouped by status with a total for each group, due dates, reminders, bulk payment and a due date filter.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-group.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-date-filter.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "checkbox",
+        "dropdown-menu",
+        "table"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-summary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-group-toggle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-selection-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoice-group-row.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/copy-invoice-link-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/mark-invoice-paid-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/send-reminder-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/row-actions/void-invoice-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "invoices-table/invoices-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "shipments-table",
+      "type": "registry:block",
+      "title": "Shipments Table for Svelte",
+      "description": "A shipments screen for shadcn-svelte whose columns you can pin, resize and hide, with a layout the browser remembers, late deliveries and row actions.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-hide.json",
+        "https://niko-table.com/r-svelte/data-table-column-pin.json",
+        "https://niko-table.com/r-svelte/data-table-column-resize.json",
+        "https://niko-table.com/r-svelte/data-table-column-sizing-persistence.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/copy-tracking-id-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/flag-exception-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/row-actions/mark-delivered-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/use-shipments-layout.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "shipments-table/shipments-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "team-table",
+      "type": "registry:block",
+      "title": "Team Table for Svelte",
+      "description": "A team members screen for shadcn-svelte: roles, status, invites and two-factor sign-in, with an invite dialog, a role submenu and pinned columns.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "checkbox",
+        "dialog",
+        "dropdown-menu",
+        "field",
+        "input",
+        "select"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "team-table/team-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-selection-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/member-role-sub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/remove-member-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/resend-invite-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/row-actions/toggle-suspended-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/invite-member-dialog.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "team-table/team-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "tickets-table",
+      "type": "registry:block",
+      "title": "Tickets Table for Svelte",
+      "description": "A support inbox for shadcn-svelte: quick views, priority and response deadlines, bulk assign and solve, and filters for agent, status and priority.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-pagination.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-selection-bar.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "button-group",
+        "checkbox",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/ticket-views.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-selection-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/assign-to-me-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/solve-ticket-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/row-actions/ticket-priority-sub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/ticket-person.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "tickets-table/tickets-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "request-logs-table",
+      "type": "registry:block",
+      "title": "Request Logs Table for Svelte",
+      "description": "An API request log for shadcn-svelte: 5,000 virtualized rows with status, latency and region filters, live totals and a details panel for each one.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-sort.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-slider-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-menu.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/request-logs-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-summary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/copy-request-id-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/filter-by-path-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/row-actions/view-log-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/log-sheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/log-detail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "request-logs-table/logs-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "transactions-table",
+      "type": "registry:block",
+      "title": "Transactions Table for Svelte",
+      "description": "A bank ledger for shadcn-svelte: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
+      "dependencies": [
+        "@lucide/svelte",
+        "@tanstack/svelte-table@^9.3.7"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "sheet"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-summary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/copy-transaction-id-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/show-only-category-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/row-actions/view-transaction-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transaction-sheet.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transaction-detail.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/use-transactions.svelte.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-filters.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "transactions-table/transactions-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "backlog-table",
+      "type": "registry:block",
+      "title": "Backlog Table for Svelte",
+      "description": "A sprint backlog for shadcn-svelte: drag issues into priority order by mouse, touch or keyboard, and see which ones no longer fit in the sprint.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-row-dnd.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-view-dnd-menu.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "avatar",
+        "badge",
+        "button",
+        "dropdown-menu",
+        "progress"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-table.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-header.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/issue-drag-handle.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/issue-status-sub.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/move-to-bottom-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/move-to-top-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/row-actions/remove-issue-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "backlog-table/backlog-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    },
+    {
+      "name": "inventory-grid",
+      "type": "registry:block",
+      "title": "Inventory Grid for Svelte",
+      "description": "A stock sheet for shadcn-svelte: type, paste and fill prices and stock like in Excel, see what is wrong or running low, undo, and save the changes.",
+      "dependencies": [
+        "@lucide/svelte"
+      ],
+      "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-clear-filter.json",
+        "https://niko-table.com/r-svelte/data-table-column-resize.json",
+        "https://niko-table.com/r-svelte/data-table-core.json",
+        "https://niko-table.com/r-svelte/data-table-faceted-filter.json",
+        "https://niko-table.com/r-svelte/data-table-grid-changes.json",
+        "https://niko-table.com/r-svelte/data-table-grid.json",
+        "https://niko-table.com/r-svelte/data-table-search-filter.json",
+        "https://niko-table.com/r-svelte/data-table-virtualized.json",
+        "https://niko-table.com/r-svelte/data-table.json",
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-grid.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-summary.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-save-bar.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/row-actions/delete-product-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/row-actions/duplicate-product-item.svelte"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-columns.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/save-products.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-data.ts"
+        },
+        {
+          "type": "registry:component",
+          "target": "inventory-grid/inventory-format.ts"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "color-success": "var(--success)",
+          "color-warning": "var(--warning)"
+        },
+        "light": {
+          "success": "oklch(0.596 0.145 163.225)",
+          "warning": "oklch(0.666 0.179 58.318)"
+        },
+        "dark": {
+          "success": "oklch(0.696 0.17 162.48)",
+          "warning": "oklch(0.769 0.188 70.08)"
+        }
+      }
+    }
+  ]
+}

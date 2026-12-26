@@ -11,8 +11,8 @@ interface Props {
       description: string
     }>
   >
-  /** What the addresses start with: nothing for React, `/vue` for Vue. */
-  base?: "" | "/vue"
+  /** What the addresses start with: nothing for React. */
+  base?: "" | "/vue" | "/svelte"
 }
 const { groups, base = "" } = Astro.props
 ---

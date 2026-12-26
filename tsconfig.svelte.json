@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/registry/svelte", "src/previews/svelte", "registry-svelte"],
+  "exclude": ["registry-svelte/__tests__/fixtures/async"],
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "types": ["vite/client", "vitest/globals", "node", "svelte"],
+    "paths": {
+      "#lib/components/ui/*": ["./src/previews/svelte/ui/*"],
+      "#lib/components/niko-table/*": ["./src/registry/svelte/niko-table/*"],
+      "#lib/utils.js": ["./src/previews/svelte/utils.ts"],
+      "@/*": ["./src/*"]
+    }
+  }
+}

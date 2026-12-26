@@ -1,4 +1,4 @@
-import { vuePages } from "./frameworks"
+import { sveltePages, vuePages } from "./frameworks"
 
 type Link = { label: string; slug: string } | { label: string; link: string }
 type Entry = Link | Group
@@ -235,32 +235,47 @@ export const reactSidebar = [
   },
 ] satisfies Group[]
 
-/** React's group with the Vue pages, so both list the same ones in one order. */
-function forVue({ items, ...group }: Group): Group {
-  return {
+/** The pages for all frameworks: every page lists them last. */
+const isShared = ({ label }: Group) => label === "Contributing"
+
+/**
+ * React's menu with another framework's pages, so all list the same ones in
+ * one order. A page it does not have yet is left out.
+ */
+function menuFor(
+  pages: Record<string, string>,
+  rename: (label: string) => string,
+) {
+  const own = ({ items, ...group }: Group): Group => ({
     ...group,
-    items: items.map<Entry>(entry => {
-      if ("items" in entry) return forVue(entry)
-      const page = "slug" in entry && vuePages[`/${entry.slug}`]
-      // The changelog is for both.
-      if (!page) return entry
-      const label = entry.label.replace("Nuqs", "URL")
-      return {
-        label: label === "Hooks" ? "Composables" : label,
-        slug: page.slice(1),
+    items: items.flatMap<Entry>(entry => {
+      if ("items" in entry) {
+        const inner = own(entry)
+        return inner.items.length ? [inner] : []
       }
+      if (!("slug" in entry)) return [entry]
+      // One changelog for all.
+      if (entry.slug === "changelog") return [entry]
+      const page = pages[`/${entry.slug}`]
+      return page ? [{ label: rename(entry.label), slug: page.slice(1) }] : []
     }),
-  }
+  })
+  return reactSidebar
+    .filter(group => !isShared(group))
+    .map(own)
+    .filter(group => group.items.length > 0)
 }
 
-/** The pages for both frameworks: every page lists them last. */
-const isShared = ({ label }: Group) => label === "Contributing"
-export const vueSidebar = reactSidebar
-  .filter(group => !isShared(group))
-  .map(forVue)
+export const vueSidebar = menuFor(vuePages, label =>
+  label.replace("Nuqs", "URL").replace(/^Hooks$/, "Composables"),
+)
+export const svelteSidebar = menuFor(sveltePages, label =>
+  label.replace("Nuqs", "URL"),
+)
 
 export const sidebar: Group[] = [
   ...reactSidebar.filter(group => !isShared(group)),
   ...vueSidebar,
+  ...svelteSidebar,
   ...reactSidebar.filter(isShared),
 ]

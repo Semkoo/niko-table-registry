@@ -27,6 +27,8 @@ const SOURCES = [
   "src/registry/bases/base/blocks",
   "src/pages/vue/blocks.astro",
   "src/registry/vue/blocks",
+  "src/pages/svelte/blocks.astro",
+  "src/registry/svelte/blocks",
 ]
 
 /** The page path a source file renders, or null. */
@@ -43,9 +45,10 @@ export function pageForFile(file) {
     return "/ask"
   const block = /^src\/registry\/bases\/base\/blocks\/([^/]+)\//.exec(file)
   if (block) return `/blocks/${block[1]}`
-  if (file === "src/pages/vue/blocks.astro") return "/vue/blocks"
-  const vueBlock = /^src\/registry\/vue\/blocks\/([^/]+)\//.exec(file)
-  if (vueBlock) return `/vue/blocks/${vueBlock[1]}`
+  const gallery = /^src\/pages\/(vue|svelte)\/blocks\.astro$/.exec(file)
+  if (gallery) return `/${gallery[1]}/blocks`
+  const other = /^src\/registry\/(vue|svelte)\/blocks\/([^/]+)\//.exec(file)
+  if (other) return `/${other[1]}/blocks/${other[2]}`
   return null
 }
 

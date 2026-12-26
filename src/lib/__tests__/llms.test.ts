@@ -18,10 +18,14 @@ it("maps the /ask page and its sources to /ask for lastmod", () => {
   expect(pageForFile("src/components/docs-chat/docs-chat.tsx")).toBe("/ask")
 })
 
-it("maps a Vue block's files to its page for lastmod", () => {
+it("maps a Vue or Svelte block's files to its page for lastmod", () => {
   expect(pageForFile("src/pages/vue/blocks.astro")).toBe("/vue/blocks")
   expect(pageForFile("src/registry/vue/blocks/a-table/ATable.vue")).toBe(
     "/vue/blocks/a-table",
+  )
+  expect(pageForFile("src/pages/svelte/blocks.astro")).toBe("/svelte/blocks")
+  expect(pageForFile("src/registry/svelte/blocks/a-table/a-table.svelte")).toBe(
+    "/svelte/blocks/a-table",
   )
 })
 
@@ -146,6 +150,9 @@ describe("llmsFullText", () => {
         body: readFileSync(join(dir, file), "utf8"),
       }))
     const text = await llmsFullText(docs, "https://niko-table.com")
+    expect(text).toContain(
+      "start with https://niko-table.com/svelte are for Svelte",
+    )
 
     let fence = ""
     let blocks = 0

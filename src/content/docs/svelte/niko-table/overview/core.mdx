@@ -1,0 +1,744 @@
+---
+title: "Core Components for Svelte"
+description: "The core of every Niko Table for Svelte: DataTableRoot, DataTable, header, body, long tables, drag and drop, row menus, and loading and empty states."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+import { GITHUB_REPO_URL } from "@/data/env"
+import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+The base of every table: it holds the state, shares it with the pieces inside, and draws the table. Import each piece from its own file in `core/` or `components/`.
+
+Every piece that draws something takes `class`, so the tables below leave it out.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/tree/main/src/registry/svelte/niko-table/core`} external>Source Code ↗</DocsLink>
+</div>
+
+## DataTableRoot
+
+Gives every piece inside it the table. Always put your table in one.
+
+- **It makes the table,** a TanStack Table with the features in `lib/data-table-features.ts`.
+- **It holds the state:** sorting, filters, pages, selection and so on. Bind the parts you want to follow.
+- **It turns features on:** a piece inside, such as `DataTablePagination`, turns on what it needs.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-root.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  let { data }: { data: User[] } = $props()
+
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name" },
+    { accessorKey: "email" },
+  ]
+</script>
+
+<DataTableRoot {data} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+#### Props
+
+| Prop                 | What it does                                                                                                                                                                                                     | Type                                                                  | Default                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------- |
+| `data`               | The rows. See [Change your data](/svelte#change-your-data).                                                                                                                                                      | `TData[]`                                                             | -                                |
+| `columns`            | TanStack column definitions.                                                                                                                                                                                     | `DataTableColumns<TData>`                                             | -                                |
+| `table`              | A table you made yourself, in place of `data` and `columns`. See [your own table](#your-own-table).                                                                                                              | `DataTableInstance<TData>`                                            | -                                |
+| `isLoading`          | Shows `DataTableSkeleton` or `DataTableLoading` in place of rows.                                                                                                                                                | `boolean`                                                             | `false`                          |
+| `getRowId`           | A row's id.                                                                                                                                                                                                      | `(row: TData, index: number, parent?: DataTableRow<TData>) => string` | The row's `id`, else its place   |
+| `getSubRows`         | The rows inside a row, for a tree. To open them, set `config={{ enableExpanding: true }}` too.                                                                                                                   | `(row: TData, index: number) => TData[] \| undefined`                 | -                                |
+| `getRowCanExpand`    | Which rows can open.                                                                                                                                                                                             | `(row: DataTableRow<TData>) => boolean`                               | Every row with something to show |
+| `enableRowSelection` | Which rows people can select: `false` for none, or a function per row, which also turns selection on. `true` alone does not: nest `DataTableSelectionBar`, give a column the id `select`, or set it in `config`. | `boolean \| (row: DataTableRow<TData>) => boolean`                    | -                                |
+| `initialState`       | Where sorting, filters, pages and so on start.                                                                                                                                                                   | `DataTableInitialState`                                               | -                                |
+| `config`             | Turns features on or off, or leaves work to your server. See [below](#config-object).                                                                                                                            | `DataTableConfig`                                                     | `{}`                             |
+| `globalFilterFn`     | Your own search function.                                                                                                                                                                                        | `DataTableFilterFn`                                                   | Looks in every column            |
+| `options`            | Any other TanStack Table option.                                                                                                                                                                                 | `Partial<TableOptions>`                                               | -                                |
+
+In `getRowCanExpand` and `enableRowSelection`, `row` is TanStack's row: your data is `row.original`. `config` and the other props win over `options`.
+
+#### State and events
+
+**State.** Bind each part you want to follow or change. Leave it out, and the table keeps it.
+
+```svelte
+<DataTableRoot
+  bind:sorting
+  bind:pagination
+  bind:columnFilters
+  bind:globalFilter={search}
+  bind:rowSelection
+  bind:columnVisibility
+  bind:columnOrder
+  bind:columnPinning
+  bind:columnSizing
+  bind:expanded
+  bind:grouping
+  {data}
+  {columns}
+>
+```
+
+Type them with TanStack's own types:
+
+```ts
+import type { RowSelectionState, SortingState } from "@tanstack/svelte-table"
+
+let sorting = $state<SortingState>([{ id: "name", desc: false }])
+let rowSelection = $state<RowSelectionState>({})
+```
+
+| Bind               | What it holds                                                        | Type                    |
+| ------------------ | -------------------------------------------------------------------- | ----------------------- |
+| `sorting`          | The sorts, the first one first.                                      | `SortingState`          |
+| `pagination`       | `{ pageIndex: 0, pageSize: 10 }`                                     | `PaginationState`       |
+| `columnFilters`    | The filters, each `{ id, value }`.                                   | `ColumnFiltersState`    |
+| `globalFilter`     | The search text. An object when filter rules sit next to it.         | `GlobalFilter`          |
+| `rowSelection`     | The selected rows, `{ "42": true }`.                                 | `RowSelectionState`     |
+| `columnVisibility` | The hidden columns, `{ email: false }`.                              | `ColumnVisibilityState` |
+| `columnOrder`      | Column ids, in order.                                                | `ColumnOrderState`      |
+| `columnPinning`    | The ids on each side, `{ start: ["id"], end: ["actions"] }`.         | `ColumnPinningState`    |
+| `columnSizing`     | Widths in pixels, `{ name: 240 }`. Only the columns someone resized. | `ColumnSizingState`     |
+| `expanded`         | The open rows, `{ "42": true }`, or `true` for all.                  | `ExpandedState`         |
+| `grouping`         | Column ids, `["region", "status"]` for groups in groups.             | `GroupingState`         |
+
+`GlobalFilter` comes from `types.js`, the others from `@tanstack/svelte-table`.
+
+**To clear a bound part,** give it an empty value, such as `[]`, `{}` or `""`. `undefined` right after the table itself changed it does nothing.
+
+**Your own controls.** A bound page does nothing until pages are on. With your own page buttons in place of `DataTablePagination`, set `config={{ enablePagination: true }}`. A bound sort or search works by itself.
+
+**Callbacks.** Each gets the new value, never an updater function:
+
+- `onSortingChange`, `onPaginationChange`, `onColumnFiltersChange`, `onGlobalFilterChange`
+- `onRowSelectionChange`, `onExpandedChange`, `onGroupingChange`
+- `onColumnVisibilityChange`, `onColumnOrderChange`, `onColumnPinningChange`, `onColumnSizingChange`
+- **`onRowSelection`** gives the selected rows themselves, each time the selection changes.
+
+A callback cannot refuse a change. For that, bind a getter and a setter: `bind:sorting={() => sorting, next => (sorting = next.slice(0, 1))}`.
+
+#### Config Object
+
+Pieces turn their own feature on, so you need `config` for controls of your own, or to leave work to your server:
+
+```svelte
+<DataTableRoot
+  {data}
+  {columns}
+  config={{ enableMultiSort: false, initialPageSize: 25 }}
+>
+```
+
+It takes `enableSorting`, `enableFilters`, `enablePagination`, `enableRowSelection`, `enableExpanding`, `enableGrouping`, `enableColumnResizing`, `enableMultiSort`, `manualSorting`, `manualFiltering`, `manualPagination`, `pageCount`, `initialPageSize`, `initialPageIndex`, `autoResetPageIndex`, `autoResetExpanded` and `groupedColumnMode`. [What each one does](/svelte/niko-table/overview/config#table-config).
+
+### Leave the work to your server
+
+Tell the root what the server does, and fetch when the state changes:
+
+```svelte
+<script lang="ts">
+  import type { PaginationState } from "@tanstack/svelte-table"
+
+  let pagination = $state<PaginationState>({ pageIndex: 0, pageSize: 10 })
+  let page = $state.raw<{ rows: User[]; total: number; pageCount: number }>()
+  let isLoading = $state(true)
+  let failed = $state(false)
+
+  async function load(
+    { pageIndex, pageSize }: PaginationState,
+    signal: AbortSignal,
+  ) {
+    isLoading = true
+    failed = false
+    try {
+      const response = await fetch(
+        `/api/users?pageIndex=${pageIndex}&pageSize=${pageSize}`,
+        { signal },
+      )
+      if (!response.ok) throw new Error(response.statusText)
+      page = await response.json()
+    } catch {
+      if (signal.aborted) return
+      failed = true
+      page = undefined
+    }
+    isLoading = false
+  }
+
+  $effect(() => {
+    // Stops this request when a newer one starts.
+    const request = new AbortController()
+    load({ ...pagination }, request.signal)
+    return () => request.abort()
+  })
+</script>
+
+<DataTableRoot
+  bind:pagination
+  data={page?.rows ?? []}
+  {columns}
+  isLoading={isLoading && !page}
+  config={{ manualPagination: true, pageCount: page?.pageCount }}
+>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody><DataTableSkeleton rows={10} /></DataTableBody>
+  </DataTable>
+  <DataTablePagination totalCount={page?.total} isFetching={isLoading} />
+</DataTableRoot>
+```
+
+The grey rows show for the first page only. After that, the old page stays until the new one is here. `isFetching` makes the page buttons wait for it, and they keep the keyboard focus. `manualSorting` and `manualFiltering` work the same way. To say that it failed, see [loading and empty states](#loading-and-empty-states). For a table whose sorting, filters and search all run on the server, see the [Server-Side Table](/svelte/examples/server-side-table).
+
+### Your own table
+
+Made a table with TanStack's `createTable`? Give it to the root as `table`, and leave `data` and `columns` out:
+
+```svelte
+<script lang="ts">
+  import { createTable } from "@tanstack/svelte-table"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import { features } from "#lib/components/niko-table/lib/data-table-features.js"
+
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return users
+    },
+    defaultColumn: { filterFn: "extended" },
+  })
+</script>
+
+<DataTableRoot {table}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+- **`get data()`** makes the table follow your rows. A plain `data: users` keeps the first ones.
+- **It shows 10 rows a page,** TanStack's own default. Nest `DataTablePagination` to reach the rest, or set `manualPagination: true` on your table to show all rows.
+- **For Niko Table's search and filters,** your table needs [a few more settings](/svelte/niko-table/overview/filters#with-a-table-of-your-own).
+- **Set everything on your table.** The root's `config`, `initialState` and `bind:` do nothing here.
+- **Draw cells with `cell` and `header` functions** in the columns. The root's snippets need its `columns`.
+- **To switch to another table,** put the root in `{#key table}`.
+
+## DataTableContext
+
+What the root shares with every piece inside it: the table, its columns, whether it is loading, and more. Read it with `useDataTable()`:
+
+```ts
+import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+
+const context = useDataTable<User>()
+```
+
+It throws outside a `DataTableRoot`. For a component that also works without a table, read the same key yourself:
+
+```ts
+import { getContext } from "svelte"
+import {
+  dataTableKey,
+  type DataTableContext,
+} from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
+
+// undefined outside a DataTableRoot
+const context = getContext<DataTableContext<User> | undefined>(dataTableKey)
+```
+
+See [`useDataTable`](/svelte/niko-table/overview/hooks#usedatatable) for all of it.
+
+## Read values that change
+
+There is no hook for this in Svelte. Read the table, a column or a row in the markup, a `$derived` or an `$effect`, and Svelte draws again when it changes:
+
+```svelte
+<script lang="ts">
+  import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
+
+  const header = useColumnHeader()
+  const isFiltered = $derived(header.column.getIsFiltered())
+</script>
+
+{#if isFiltered}<span>Filtered</span>{/if}
+```
+
+- **Do not read it once in the script.** `const isFiltered = header.column.getIsFiltered()` keeps its first value.
+- **Call a method on its object:** `column.getIsSorted()`. Taken off the column, it stops working.
+- **For one part of the state,** use `table.atoms.sorting.get()`.
+
+## Table
+
+`DataTable` is the scroll box, and the header and body go inside it.
+
+### DataTable
+
+The scroll box and the `<table>` in it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTable class="rounded-md border" height={600}>
+  <DataTableHeader />
+  <DataTableBody />
+</DataTable>
+```
+
+#### Props
+
+| Prop        | What it does                                                                   | Type               | Default  |
+| ----------- | ------------------------------------------------------------------------------ | ------------------ | -------- |
+| `height`    | The box's height, in pixels or any CSS length. The rows then scroll inside it. | `number \| string` | -        |
+| `maxHeight` | The most it may grow to.                                                       | `number \| string` | `height` |
+
+A height class with a fixed value, such as `h-[600px]` or `max-h-[400px]`, works too. The props win over it.
+
+### DataTableHeader
+
+The header rows. They stay in view while the rows scroll.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-header.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableHeader sticky={false} />
+```
+
+#### Props
+
+| Prop     | What it does                         | Type      | Default |
+| -------- | ------------------------------------ | --------- | ------- |
+| `sticky` | Stays in view while the rows scroll. | `boolean` | `true`  |
+
+What a header shows is up to you: see [cells and headers](#cells-and-headers).
+
+### DataTableBody
+
+Draws the rows. The loading and empty pieces go inside it.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-body.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody
+  onRowClick={(user: User) => openUser(user)}
+  rowClass={(user: User) => (user.status === "off" ? "opacity-60" : "")}
+>
+  <DataTableSkeleton rows={10} />
+  <DataTableEmptyBody>No users yet</DataTableEmptyBody>
+</DataTableBody>
+```
+
+#### Props
+
+| Prop               | What it does                                            | Type                                       | Default |
+| ------------------ | ------------------------------------------------------- | ------------------------------------------ | ------- |
+| `onRowClick`       | A click on a row, not on a button, link or field in it. | `(row: TData, event: MouseEvent) => void`  | -       |
+| `rowClass`         | A class for each row.                                   | `(row: TData) => string`                   | -       |
+| `cellClass`        | A class for each cell.                                  | `(row: TData, columnId: string) => string` | -       |
+| `onScroll`         | The rows scroll.                                        | `(event: ScrollEvent) => void`             | -       |
+| `onScrolledTop`    | The top is reached.                                     | `() => void`                               | -       |
+| `onScrolledBottom` | The bottom is near.                                     | `() => void`                               | -       |
+| `scrollThreshold`  | How near the bottom, in pixels.                         | `number`                                   | `50`    |
+
+The body cannot know your row type, so write it in the function: `(user: User) => …`. The same goes for `enabledFor` on the pieces below.
+
+#### ScrollEvent Type
+
+```ts
+interface ScrollEvent {
+  scrollTop: number
+  scrollHeight: number
+  clientHeight: number
+  isTop: boolean
+  isBottom: boolean
+  percentage: number // 0 to 100
+}
+```
+
+It is in `lib/create-scroll-handler.ts`.
+
+### Toolbar
+
+[`DataTableToolbarSection`](/svelte/niko-table/overview/components#datatabletoolbarsection) is a row for the controls above a table. It comes with `data-table`.
+
+### Loading and empty states
+
+These go inside `DataTableBody` or `DataTableVirtualizedBody`, and show only when it is their turn. All of them take `colSpan`, how many columns to cover. Left out, it is every visible one.
+
+**When a request fails,** say so in the same place. The empty state shows when there are no rows, so empty `data` when a request fails:
+
+```svelte
+<DataTableEmptyBody>
+  <DataTableEmptyMessage>
+    {#if failed}
+      <DataTableEmptyTitle>Could not load the users</DataTableEmptyTitle>
+      <DataTableEmptyActions>
+        <Button type="button" onclick={tryAgain}>Try again</Button>
+      </DataTableEmptyActions>
+    {:else}
+      <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
+    {/if}
+  </DataTableEmptyMessage>
+</DataTableEmptyBody>
+```
+
+### DataTableSkeleton
+
+Grey rows in place of the real ones. Shows while the root has `isLoading`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-skeleton.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody>
+  <DataTableSkeleton rows={10} />
+</DataTableBody>
+```
+
+#### Props
+
+| Prop            | What it does                                                   | Type         | Default           |
+| --------------- | -------------------------------------------------------------- | ------------ | ----------------- |
+| `rows`          | How many rows. Use your page size, so the table does not jump. | `number`     | `5`               |
+| `cellClass`     | A class for each cell.                                         | `ClassValue` | -                 |
+| `skeletonClass` | A class for each grey bar.                                     | `ClassValue` | -                 |
+| `colSpan`       | The columns that content of your own covers.                   | `number`     | Every visible one |
+
+Put content inside it, and it draws one row with that in place of the bars.
+
+### DataTableEmptyBody
+
+Shows when there are no rows and nothing is loading.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-empty-body.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableEmptyBody>
+  <DataTableEmptyMessage>
+    <DataTableEmptyIcon><Inbox class="size-12" /></DataTableEmptyIcon>
+    <DataTableEmptyTitle>No users yet</DataTableEmptyTitle>
+    <DataTableEmptyDescription>Add your first one.</DataTableEmptyDescription>
+  </DataTableEmptyMessage>
+  <DataTableEmptyFilteredMessage>
+    <DataTableEmptyTitle>No matches found</DataTableEmptyTitle>
+  </DataTableEmptyFilteredMessage>
+</DataTableEmptyBody>
+```
+
+`DataTableEmptyFilteredMessage` shows when a search or filter is why it is empty, `DataTableEmptyMessage` when there is no data at all. [What each piece does](/svelte/niko-table/overview/components#datatableemptystate-components).
+
+#### Props
+
+| Prop      | What it does           | Type     | Default           |
+| --------- | ---------------------- | -------- | ----------------- |
+| `colSpan` | The columns it covers. | `number` | Every visible one |
+
+### DataTableLoading
+
+One row with a spinner and "Loading...", in place of the skeleton. Shows while the root has `isLoading`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-loading.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody>
+  <DataTableLoading>Getting your orders...</DataTableLoading>
+</DataTableBody>
+```
+
+#### Props
+
+| Prop      | What it does           | Type     | Default           |
+| --------- | ---------------------- | -------- | ----------------- |
+| `colSpan` | The columns it covers. | `number` | Every visible one |
+
+What you put inside it replaces the spinner and the text.
+
+### DataTableLoadingMore
+
+A row at the end that says more is on its way, for [infinite scroll](/svelte/examples/infinite-scroll-table).
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-loading-more.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody onScrolledBottom={loadMore}>
+  <DataTableLoadingMore {isFetching}>Loading more users...</DataTableLoadingMore>
+</DataTableBody>
+```
+
+#### Props
+
+| Prop         | What it does           | Type      | Default           |
+| ------------ | ---------------------- | --------- | ----------------- |
+| `isFetching` | Shows the row.         | `boolean` | Required          |
+| `colSpan`    | The columns it covers. | `number`  | Every visible one |
+
+### DataTableErrorBoundary
+
+Goes around a table, and shows a message if the table cannot be drawn, or if an `$effect` in it throws.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-error-boundary.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableErrorBoundary onError={error => report(error)}>
+  <DataTableRoot {data} {columns}>…</DataTableRoot>
+  {#snippet fallback({ error, reset })}
+    <p>{error.message}</p>
+    <Button type="button" onclick={reset}>Try again</Button>
+  {/snippet}
+</DataTableErrorBoundary>
+```
+
+#### Props
+
+| Prop              | What it does                                       | Type                                             | Default          |
+| ----------------- | -------------------------------------------------- | ------------------------------------------------ | ---------------- |
+| `showResetButton` | A button in the built-in message that tries again. | `boolean`                                        | `true`           |
+| `resetButtonText` | The text on it.                                    | `string`                                         | `"Try Again"`    |
+| `onError`         | Gives you the error, to log it.                    | `(error: Error) => void`                         | -                |
+| `fallback`        | A message of your own.                             | `Snippet<[{ error: Error; reset: () => void }]>` | The built-in one |
+
+An error in a click or another event, or in a promise, such as a request that failed, goes to your app as usual.
+
+## Virtualized Components
+
+They draw only the rows in view, so a table with 100,000 rows scrolls like a short one.
+
+### Long tables
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized.json" />
+
+Put `DataTableVirtualizedBody` where `DataTableBody` was, and give `DataTable` a `height`:
+
+```svelte
+<DataTable height={600}>
+  <DataTableHeader />
+  <DataTableVirtualizedBody onNearEnd={loadMore}>
+    <DataTableSkeleton />
+    <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+  </DataTableVirtualizedBody>
+</DataTable>
+```
+
+The header, and everything you nest in a `DataTableBody`, stays the same. See the [example with 100,000 rows](/svelte/examples/virtualization-table).
+
+### DataTableVirtualizedBody
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-virtualized-body.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+#### Props
+
+Every prop of [`DataTableBody`](#datatablebody), and these:
+
+| Prop                | What it does                                                                                                                                         | Type         | Default |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------- |
+| `estimateSize`      | About how tall a row is, in pixels. Rows are measured once drawn, so a rough number is fine.                                                         | `number`     | `34`    |
+| `fixedRowHeight`    | Every row is exactly `estimateSize` tall, so none is measured. The smoothest scroll, but not for rows that open, group rows or text that wraps.      | `boolean`    | `false` |
+| `overscan`          | How many rows to draw past each edge of the view. More makes scrolling heavier, fewer can show a blank edge.                                         | `number`     | `10`    |
+| `onNearEnd`         | The last rows are near, so load more. Comes once for each number of rows. See [infinite scroll](/svelte/examples/infinite-scroll-virtualized-table). | `() => void` | -       |
+| `prefetchThreshold` | How many rows before the last one `onNearEnd` comes.                                                                                                 | `number`     | `10`    |
+
+## DnD Components
+
+People drag rows or columns into another order. A provider goes around `DataTable`, and the header and body stay the same.
+
+Use one of the two around a table. With both, the inner one takes every drag. To move columns in a table with draggable rows, add the [drag menu](/svelte/niko-table/overview/components#datatableviewdndmenu).
+
+### Dragging rows
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json" />
+
+```svelte
+<DataTableRoot data={tasks} {columns}>
+  {#snippet dragCell()}<DataTableRowDragHandle />{/snippet}
+  <DataTableRowDndProvider bind:data={tasks}>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRowDndProvider>
+</DataTableRoot>
+```
+
+- **`DataTableRowDndProvider`** has the same array in `bind:data` as the root in `data`. See [every prop](/svelte/niko-table/overview/components#datatablerowdndprovider).
+- **`DataTableRowDragHandle`** goes in a cell. A row without one stays where it is.
+- **Do not combine it with sorting.** The table would put the rows back.
+
+See the [example](/svelte/examples/row-dnd-table).
+
+### Dragging columns
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-dnd.json" />
+
+```svelte
+<DataTableRoot bind:columnOrder {data} {columns}>
+  <DataTableColumnDndProvider>
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableColumnDndProvider>
+</DataTableRoot>
+```
+
+People drag the headers. Pinned columns stay where they are. See [every prop](/svelte/niko-table/overview/components#datatablecolumndndprovider) and the [example](/svelte/examples/column-dnd-table).
+
+## Virtualized DnD Components
+
+The same providers go around a table with `DataTableVirtualizedBody`. These items install both parts:
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized-row-dnd.json" />
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized-column-dnd.json" />
+
+```svelte
+<DataTableRowDndProvider bind:data={tasks}>
+  <DataTable height={500}>
+    <DataTableHeader />
+    <DataTableVirtualizedBody estimateSize={40}>
+      <DataTableEmptyBody />
+    </DataTableVirtualizedBody>
+  </DataTable>
+</DataTableRowDndProvider>
+```
+
+The dragged row stays on the page, also when you scroll far from where it was. For columns, put `DataTableColumnDndProvider` in its place. The props are those of [`DataTableVirtualizedBody`](#datatablevirtualizedbody).
+
+## Rows that open
+
+The root's `expandedRow` snippet lets a row open and show more under itself. You make the button that opens it, with `row.toggleExpanded()`:
+
+```svelte
+{#snippet expandedRow({ row })}
+  <p class="p-4">{row.original.notes}</p>
+{/snippet}
+```
+
+See the [row expansion example](/svelte/examples/row-expansion-table).
+
+For rows inside rows, such as files in folders, give the root `getSubRows` and `config={{ enableExpanding: true }}`. See the [tree example](/svelte/examples/tree-table).
+
+## Grouped Rows
+
+### Groups
+
+- **`DataTableGroupedRows`**, inside the body, turns grouping on and draws a row for each group: a button that opens it, the value, how many rows, and each column's total. Draw a total in the root's `[id]Aggregated` snippet.
+- **Your own group row** goes in its `children` snippet, which gets `row`, `groupValue`, `groupLabel`, `count`, `isExpanded`, `displayIndex` and `toggle`.
+
+See the [grouping example](/svelte/examples/grouping-table) and [every prop](/svelte/niko-table/overview/components#datatablegroupedrows).
+
+### DataTableGroupedRowCells
+
+The cells of the built-in group row: a button that opens it, the group's value, how many rows, and each column's total. Use it inside your own group row, for the groups you do not change. It has no props.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/core/data-table-grouped-row-cells.svelte`} external>Source Code ↗</DocsLink>
+</div>
+
+```svelte
+<DataTableBody>
+  <DataTableGroupedRows>
+    {#snippet children({ groupLabel })}
+      {#if groupLabel === "EU"}
+        <TableCell colspan={4}>Europe</TableCell>
+      {:else}
+        <DataTableGroupedRowCells />
+      {/if}
+    {/snippet}
+  </DataTableGroupedRows>
+</DataTableBody>
+```
+
+## Row menus
+
+Write each action as a small component, and [put them together once](/svelte/examples/row-context-menu-table#anatomy). The same menu then works behind a "…" button and on right-click. The pieces are in [Components](/svelte/niko-table/overview/components#row-menus), and there is a [row menu example](/svelte/examples/row-context-menu-table).
+
+## Cells and headers
+
+Draw them in snippets of `DataTableRoot`, named after the column's id:
+
+```svelte
+<script lang="ts">
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", meta: { label: "Full name" } },
+    { accessorKey: "status" },
+  ]
+</script>
+
+<DataTableRoot data={users} {columns}>
+  {#snippet header()}
+    <DataTableColumnHeader>
+      <DataTableColumnTitle />
+      <DataTableColumnSortMenu />
+    </DataTableColumnHeader>
+  {/snippet}
+  {#snippet statusCell({ row })}
+    <Badge>{row.original.status}</Badge>
+  {/snippet}
+
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+| Snippet          | What it draws                                                                      | What it gets                                 |
+| ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- |
+| `[id]Cell`       | The cells of one column, such as `statusCell`                                      | `row`, `getValue`, `column`, `table`, `cell` |
+| `[id]Header`     | The header of one column, such as `statusHeader`                                   | `column`, `header`, `table`                  |
+| `header`         | Every other header, but not group headers or a column whose `header` is a function | `column`, `header`, `table`                  |
+| `[id]Aggregated` | The column's cell in a group's row, such as a sum. See [groups](#groups)           | `getValue`, `row`, `column`, `table`         |
+| `expandedRow`    | What an open row shows under itself. See [rows that open](#rows-that-open)         | `row`                                        |
+
+- **`row` has your own type.** A wrong field name is a type error.
+- **For `accessorKey: "user.city"`** the id is `user_city`, so the snippet is `user_cityCell`.
+- **To show something only sometimes,** put the `{#if}` inside the snippet, not around it.
+- **`header` and `cell` functions** in a column work too, as in TanStack's docs. A snippet wins over them.
+- **With your own `table`** on the root, use those functions. The snippets need `columns`.
+
+## Internal
+
+Drawn by the pieces above. You do not nest them, but you will meet them when you change the source.
+
+- **`DataTableBodyRow`** is one row. **`DataTableCellContent`** draws what goes in a cell.
+- **`DataTableGroupedRow`** is the row of a group, and **`DataTableGroupedCell`** the group's value in a body without `DataTableGroupedRows`.
+- **`DataTableExpandedRow`** is the row under an open one, with your `expandedRow` snippet.
+- **`DataTableDraggableRow`** and **`DataTableDraggableHead`** are the row and the header that can be dragged. The providers hand them to the body and the header.
+- **`DataTableColumnResizeHandle`** and **`DataTableColumnResizeLine`** are the grip on a header's edge, and the line that shows a drag.
+- **`DataTableReady`** tells the root that every piece has said which features it needs.

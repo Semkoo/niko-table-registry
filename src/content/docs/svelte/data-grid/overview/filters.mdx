@@ -1,0 +1,56 @@
+---
+title: "Niko Grid Filters for Svelte"
+description: "Niko Grid for Svelte uses the search, filters and sorting of Niko Table. Edits stay right with them, because a cell is found by its row id."
+---
+
+import { Aside } from "@astrojs/starlight/components"
+import DocsLink from "@/components/markdown/docs-link.astro"
+
+<Aside type="caution" title="Experimental">
+  The Svelte version is new, and its parts may still change.
+</Aside>
+
+Niko Grid has no filters of its own: use those of Niko Table. Edits stay right while rows are sorted or filtered, because a cell is found by its **row id**, not by its place on screen.
+
+<div class="not-content mb-6 flex flex-wrap items-center gap-2">
+  <DocsLink href="/svelte/niko-table/overview/filters">Table Filters ↗</DocsLink>
+  <DocsLink href="/svelte/niko-table/overview/components">Table Components ↗</DocsLink>
+</div>
+
+## How filtering works with the grid
+
+1. Add search and filters to `DataTableRoot`, as in any table.
+2. Give the root `grid.rows` as its `data`.
+3. Put `DataGrid` around `DataTable`. The arrow keys and the selection follow the rows **as shown**, after filters and sorting.
+4. Rows that a filter hides keep their values.
+
+```svelte
+<DataTableRoot data={grid.rows} {columns}>
+  <DataTableToolbarSection>
+    <DataTableSearchFilter />
+    <DataTableFacetedFilter accessorKey="status" multiple />
+  </DataTableToolbarSection>
+  <DataGrid {grid}>
+    <DataTable>…</DataTable>
+  </DataGrid>
+</DataTableRoot>
+```
+
+Give each column an `accessorFn` that returns the cell's text, so filters see that and not the whole cell:
+
+```ts
+{
+  id: "status",
+  accessorFn: row => (row.status as CellState<string> | undefined)?.raw ?? "",
+}
+```
+
+## Related docs
+
+| Topic                               | Link                                                          |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Every filter and its props          | [Filters](/svelte/niko-table/overview/filters)                |
+| Sort menu, view menu and pagination | [Components](/svelte/niko-table/overview/components)          |
+| Faceted filters                     | [Faceted Filter Table](/svelte/examples/faceted-filter-table) |
+| Filter rules                        | [Advanced Table](/svelte/examples/advanced-table)             |
+| A full grid with filters            | [Composed Grid](/svelte/examples/composed-grid)               |

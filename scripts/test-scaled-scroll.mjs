@@ -19,6 +19,7 @@
  */
 import { spawn, spawnSync } from "node:child_process"
 import { dirname, join, resolve } from "node:path"
+import { realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import * as playwright from "playwright"
 
@@ -71,7 +72,7 @@ function startPreview() {
  * Overscan rows are rendered but out of view, so a row counts only when its
  * middle is inside the scroll box, below the sticky header.
  */
-const visibleRows = page =>
+export const visibleRows = page =>
   page.evaluate(() => {
     const scroller = [...document.querySelectorAll("*")].find(
       el => el.scrollHeight > 1e6 && el.clientHeight < 2000,
@@ -90,7 +91,7 @@ const visibleRows = page =>
   })
 
 /** Runs `fn(scroller, arg)` in the page on the grid's scroll element. */
-const onScroller = (page, fn, value) =>
+export const onScroller = (page, fn, value) =>
   page.evaluate(
     ([source, v]) => {
       const scroller = [...document.querySelectorAll("*")].find(
@@ -105,7 +106,7 @@ const onScroller = (page, fn, value) =>
     [fn.toString(), value],
   )
 
-async function wheelCheck(page, gap) {
+export async function wheelCheck(page, gap) {
   const center = await onScroller(page, scroller => {
     scroller.scrollIntoView({ block: "center" })
     scroller.scrollTop = (scroller.scrollHeight - scroller.clientHeight) * 0.37
@@ -220,7 +221,12 @@ async function main() {
   process.exit(failed ? 1 : 0)
 }
 
-main().catch(error => {
-  console.error(error)
-  process.exit(1)
-})
+// Not when another test takes its checks (test-svelte-scaled-scroll.mjs).
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
+  main().catch(error => {
+    console.error(error)
+    process.exit(1)
+  })

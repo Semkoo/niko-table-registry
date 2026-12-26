@@ -1,0 +1,63 @@
+---
+import { Code } from "@astrojs/starlight/components"
+import fs from "node:fs/promises"
+import { posix } from "node:path"
+import LogoMark from "@/components/brand/logo-mark.astro"
+import { CodePreviewTabBar } from "@/components/markdown/code-preview/_code-preview-internal"
+import SvelteDemo from "./svelte-demo.astro"
+
+/** A live Svelte example and its code: `<SveltePreview demo="basic" />`. */
+type Props = { demo: string }
+
+const { demo } = Astro.props
+const folder = "./src/registry/svelte/examples/niko-table"
+// The demo, then the files of its own that it imports: `./shared/products.js`.
+const files: { name: string; code: string }[] = []
+async function addFile(name: string) {
+  if (files.some(file => file.name === name)) return
+  const code = await fs.readFile(`${folder}/${name}`, "utf-8")
+  files.push({ name, code })
+  for (const [path] of code.matchAll(/(?<= from ")\.[^"]+/g))
+    await addFile(posix.join(posix.dirname(name), path.replace(/\.js$/, ".ts")))
+}
+await addFile(`${demo}.svelte`)
+---
+
+{/* `Code` stays outside client islands: see code-preview.astro. */}
+<div
+  class="not-content flex flex-col gap-3"
+  data-code-preview
+  data-svelte-preview={demo}
+  data-state="preview"
+>
+  <CodePreviewTabBar client:load />
+  <div
+    class="nt-frame no-scrollbar min-h-[450px] overflow-y-auto text-card-foreground"
+    data-preview-frame
+  >
+    <div class="nt-bar">
+      <LogoMark class="nt-bar-logo" />
+      <span class="nt-bar-text">{demo}.svelte</span>
+      <span class="nt-bar-base">Svelte</span>
+    </div>
+    <div
+      data-code-preview-panel="preview"
+      class="nt-stage flex min-h-[450px] items-center justify-center p-5 max-sm:p-3 [[data-code-preview][data-state=code]_&]:hidden"
+    >
+      <SvelteDemo demo={demo} />
+    </div>
+    <div
+      data-code-preview-panel="code"
+      class="hidden h-full [[data-code-preview][data-state=code]_&]:block"
+    >
+      {files.map(({ name, code }) => (
+        <Code
+          code={code}
+          lang={name.endsWith(".ts") ? "ts" : "svelte"}
+          title={files.length > 1 ? name : undefined}
+          class="h-full rounded-none [&>figure.frame]:h-full [&>figure.frame>pre]:h-full"
+        />
+      ))}
+    </div>
+  </div>
+</div>

@@ -1,8 +1,9 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { blocks } from "@/data/blocks"
+import { svelteBlocks } from "@/data/svelte-blocks"
 import { vueBlocks } from "@/data/vue-blocks"
-import { reactSidebar, vueSidebar } from "@/data/sidebar"
+import { reactSidebar, svelteSidebar, vueSidebar } from "@/data/sidebar"
 import { type LlmsPage, pageLines, sidebarSections, slugPath } from "@/lib/llms"
 
 export const GET: APIRoute = async ({ site }) => {
@@ -19,6 +20,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...sidebarSections(reactSidebar, pages, origin, listed),
     "## Vue",
     ...sidebarSections(vueSidebar, pages, origin, listed, 3),
+    "## Svelte",
+    ...sidebarSections(svelteSidebar, pages, origin, listed, 3),
   ]
   const blockPages: LlmsPage[] = [
     {
@@ -39,6 +42,16 @@ export const GET: APIRoute = async ({ site }) => {
     ...vueBlocks.map(({ name, title, description }) => ({
       path: `/vue/blocks/${name}`,
       title: `${title} for Vue`,
+      description,
+    })),
+    {
+      path: "/svelte/blocks",
+      title: "Blocks for Svelte",
+      description: "Full, ready-to-copy screens for shadcn-svelte.",
+    },
+    ...svelteBlocks.map(({ name, title, description }) => ({
+      path: `/svelte/blocks/${name}`,
+      title: `${title} for Svelte`,
       description,
     })),
   ]
@@ -75,7 +88,7 @@ The CLI reads \`style\` in \`components.json\` and installs the matching build: 
 
 Which \`Button\` do I import? Your own, from \`@/components/ui/\`, on every base.
 
-Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Every page here is for React, unless its address starts with /vue.
+Using Vue? The same table and grid are available for shadcn-vue (experimental): start at ${origin}/vue. Using Svelte? The same table and grid are available for shadcn-svelte (experimental): start at ${origin}/svelte. Every page here is for React, unless its address starts with /vue or /svelte.
 
 Every page below is also in one file: [llms-full.txt](${origin}/llms-full.txt).
 

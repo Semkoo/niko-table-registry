@@ -11,7 +11,7 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 - `pnpm dev` — Start dev server (http://localhost:4321)
 - `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `vue-tsc -p tsconfig.vue.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
 - `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree, and `scripts/build-artifact-skill.mjs` writes the components the `niko-table-artifacts` skill ships
-- `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`)
+- `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`, `svelte`)
 - `pnpm lint` — ESLint with auto-fix
 - `pnpm format` — Prettier formatting
 
@@ -65,8 +65,19 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - **`registry.vue.json` lists files only.** `scripts/build-vue-registry.mjs` works out the dependencies.
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
-- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files are Vue only and React only; a file in neither list runs both. Put a new framework-only folder or script in its list.
-- **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue menu from React's). Each page also explains the same sections, under the same titles; one that Vue does another way goes in that test's `reactOnly`, with the reason. `src/data/__tests__/frameworks.test.ts` guards it.
+- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
+- **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `SAME` in `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue and Svelte menus from React's). Each page also explains the same sections, under the same titles; one that Vue does another way goes in that test's `reactOnly`, with the reason. `src/data/__tests__/frameworks.test.ts` guards it.
+
+## Svelte (Experimental)
+
+`src/registry/svelte/` holds a Svelte 5 version for shadcn-svelte, laid out as the Vue one: items in `registry.svelte.json`, tests in `registry-svelte/__tests__/`, output in `public/r-svelte`, docs in `src/content/docs/svelte/`. It is outside the four-tree rule too, and `src/previews/svelte/ui/**` is read-only.
+
+- **What it lacks next to Vue** goes in `registry-svelte/__tests__/parity.test.ts` (files: `ONLY_VUE` and `ONLY_SVELTE`, each with the reason) and in `svelteNotYet` in `src/data/frameworks.ts` (pages; empty). A new Vue component, block, example or page needs a Svelte one, or a line there. The install items are the same, with no exceptions.
+- **The Svelte docs have the same pages as React's** too, under `/svelte/`. A page in `svelteNotYet` is in no menu, switch or llms.txt. A new page's demo goes in `FEATURES` in `scripts/test-svelte-previews.mjs`. Each page also explains the sections of the Vue page, under the same titles; one that Svelte does another way, or does not have, goes in `notInSvelte` in `src/data/__tests__/frameworks.test.ts`, with the reason.
+- **Written as Svelte 5.** Runes, one component per file with a kebab-case name as in shadcn-svelte (`DataTableRoot` is in `data-table-root.svelte`), snippets for UI, `bind:` for state with an `on…Change(value)` callback. Files with runes end in `.svelte.ts`. A file that exports a `use…` hook lives in `hooks/` (or `grid/hooks/`), a plain helper in `lib/`. The docs say "hooks", as shadcn-svelte does. They install as `registry:component`: the CLI would put a `registry:hook` in the app's `$lib/hooks`, away from the table. Cells and headers are snippets of `DataTableRoot` (`[id]Cell`, `[id]Header`, `header`).
+- **A piece that draws something** takes `class` and merges it with `cn()`; the `DataTable*` wrapper passes it on.
+- **A piece that needs a feature** calls `useTableFeature()`.
+- **Check** with `pnpm test:previews:svelte` (built site), `pnpm test:drag:svelte` and `pnpm test:install:svelte` (fresh SvelteKit and Vite apps).
 
 ## Design Rules
 
@@ -123,7 +134,7 @@ Built on `@dnd-kit`. Three tiers of components:
 - **Virtualized tables need a height**: the `<DataTable>` around `DataTableVirtualizedBody` must have a fixed height (`height={600}` or `className="max-h-[600px]"`).
 - **Infinite scroll**: on virtualized tables use `onNearEnd` (index-driven), not `onScrolledBottom`, and guard loaders with an `isFetching` state against double fetches.
 - **Commits**: never add an AI co-author trailer (`Co-authored-by: Cursor`, `Co-Authored-By: Claude`) or a "Generated with" line. Strip one a tool added before pushing.
-- **Skills**: the `niko-table-best-practices` skill lives once, in `.agents/skills/`; `.claude/skills/` links to it. Edit only that copy. When you rename a skill, add the old name to `redirects` in `skills.sh.json`, so skills.sh keeps its installs, and point every older name straight at the newest one (it ignores chains). `niko-table-vue` is the only Vue skill, and the others are for React: a change to a Vue component's name, prop or slot goes in it too. `claude-plugin/` is the Claude plugin: `scripts/build-claude-plugin.mjs` copies the text-only React skills into `claude-plugin/skills/` (never edit those), where the user runs every install command and linked examples become `references/*.md` files; its `CHANGES` list holds the wording that differs, and a new or renamed skill also goes in the table in `claude-plugin/README.md`. Never run `npx skills add` for this repo's own skills here: it replaces the links with copies and writes a `skills-lock.json`, which hides the listed skills from users.
+- **Skills**: the `niko-table-best-practices` skill lives once, in `.agents/skills/`; `.claude/skills/` links to it. Edit only that copy. When you rename a skill, add the old name to `redirects` in `skills.sh.json`, so skills.sh keeps its installs, and point every older name straight at the newest one (it ignores chains). `niko-table-vue` is the only Vue skill and `niko-table-svelte` the only Svelte one, and the others are for React: a change to a Vue or Svelte component's name, prop, slot or snippet goes in its skill too. `claude-plugin/` is the Claude plugin: `scripts/build-claude-plugin.mjs` copies the text-only React skills into `claude-plugin/skills/` (never edit those), where the user runs every install command and linked examples become `references/*.md` files; its `CHANGES` list holds the wording that differs, and a new or renamed skill also goes in the table in `claude-plugin/README.md`. Never run `npx skills add` for this repo's own skills here: it replaces the links with copies and writes a `skills-lock.json`, which hides the listed skills from users.
 
 ## Changelog Rules
 
