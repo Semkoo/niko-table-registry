@@ -398,7 +398,14 @@ export default function GridServerSideExample() {
     const { deleted } = changeSet
     setSave({ phase: "saving" })
 
-    const result = await saveEmployees({ created, updated, deleted })
+    // No answer at all (offline, a server error): every change stays unsaved.
+    const result = await saveEmployees({ created, updated, deleted }).catch(
+      (): EmployeeSaveResult => ({
+        succeededIds: [],
+        failedIds: [...[...created, ...updated].map(e => e.id), ...deleted],
+        failReason: "The server did not answer. Your changes are still here.",
+      }),
+    )
 
     // Failed rows stay dirty and get highlighted; succeeded rows are clean
     // `sent`: edits typed while the save was in flight stay unsaved
@@ -408,16 +415,17 @@ export default function GridServerSideExample() {
     // app could refetch instead) — the sync effect re-baselines from it
     const failed = new Set(result.failedIds)
     const createdOk = created.filter(e => !failed.has(e.id))
+    const deletedOk = new Set(deleted.filter(id => !failed.has(id)))
     setLoaded(prev => {
       const updatedOk = new Map(
         updated.filter(e => !failed.has(e.id)).map(e => [e.id, e]),
       )
       const next = prev
-        .filter(e => !deleted.includes(e.id))
+        .filter(e => !deletedOk.has(e.id))
         .map(e => updatedOk.get(e.id) ?? e)
       return [...next, ...createdOk]
     })
-    setTotal(t => t + createdOk.length - deleted.length)
+    setTotal(t => t + createdOk.length - deletedOk.size)
 
     setSave({
       phase: "saved",

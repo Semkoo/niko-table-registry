@@ -132,12 +132,16 @@ The short version of each release. For every technical detail, see the [full cha
   - [Group rows](/examples/grouping-table) count their rows, not their sub-groups.
   - The pager leaves a page that no longer exists, and keeps a page size from the URL.
 - **[Row selection](/examples/row-selection-table).** A function in `enableRowSelection` keeps those rows out, and `onRowSelection` fires only on real changes.
+- **Tables inside rows.** A click on a row of the inner table no longer also counts as a click on a row of the outer one.
 - **Phones, keyboard and screen readers.**
   - The View button shows at every width.
   - Header buttons show on keyboard focus.
+  - After "Hide Column", focus stays in the table. Before, it jumped to the top of the page.
   - Sliders, selects and search boxes have names.
 - **React Aria and UI SDK.** Menus, date and slider filters, and grid focus work as they do on Base UI.
 - **Server examples.** Copied the [server-side grid](/examples/server-side-grid) or [Drizzle](/examples/drizzle-orm) example? Copy its row sync code or its `contains` helper again.
+  - Server-side grid: when a save gets no answer, Save works again and your changes stay. Copy `onSave` again.
+  - Drizzle: a filter in an edited link that does not fit its column is left out, not a server error. Copy `build-where.ts` and `column-map.ts` again.
 
 ### Faster
 

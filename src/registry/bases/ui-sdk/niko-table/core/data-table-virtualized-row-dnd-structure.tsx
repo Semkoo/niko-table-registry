@@ -533,7 +533,11 @@ export function DataTableVirtualizedDndBody<TData extends RowData>({
   const handleRowClick = React.useCallback(
     (event: React.MouseEvent<HTMLTableSectionElement>) => {
       if (!onRowClick) return
-      const row = resolveRowFromClick(event.target as HTMLElement, table)
+      const row = resolveRowFromClick(
+        event.target as HTMLElement,
+        table,
+        event.currentTarget,
+      )
       if (!row) return
       onRowClick(row.original as TData, event)
     },

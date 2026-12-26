@@ -143,6 +143,18 @@ describe.each([
   }, 10_000)
 })
 
+it("drizzle-nuqs-state leaves out filters Postgres would refuse", async () => {
+  await renderAt(DrizzleNuqsTableExample, {
+    filters: [
+      { id: "constructor", value: "x" },
+      { id: "price", value: { id: "price", operator: "gt", value: "abc" } },
+    ],
+  })
+  expect(
+    await screen.findByText("iPhone 15 Pro", {}, { timeout: 4000 }),
+  ).toBeTruthy()
+}, 10_000)
+
 describe("drizzle-nuqs-state date filters", () => {
   // The browser sends its time zone; the server finds the user's calendar
   // days in it. Tokyo has no DST and is unlikely to be the test machine's

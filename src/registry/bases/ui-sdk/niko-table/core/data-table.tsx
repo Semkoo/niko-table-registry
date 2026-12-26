@@ -171,7 +171,19 @@ export function DataTable({
 
   // Register the scroll container so opt-in features (e.g.
   // `<DataTableColumnAutoFit />`) can measure/observe the viewport width.
-  const { registerScrollContainer, table, headerMinWidths } = useDataTable()
+  const { registerScrollContainer, scrollContainer, table, headerMinWidths } =
+    useDataTable()
+
+  // Hiding a column removes the menu button that had focus, and the browser
+  // then starts from the top of the page. Keep the keyboard in the table.
+  const hadFocusRef = React.useRef(false)
+  const { columnVisibility } = table.state
+  React.useEffect(() => {
+    if (!hadFocusRef.current || document.activeElement !== document.body) return
+    if (!scrollContainer) return
+    scrollContainer.tabIndex = -1
+    scrollContainer.focus({ preventScroll: true })
+  }, [columnVisibility, scrollContainer])
 
   // Column resizing lays the table out fixed: the sizes are a floor and a flex
   // column fills the rest. Render it, so the server HTML paints the widths
@@ -201,6 +213,13 @@ export function DataTable({
     <div
       ref={registerScrollContainer}
       data-slot="table-container"
+      // React sends these up from a column's menu too, which is in a portal.
+      onFocus={() => {
+        hadFocusRef.current = true
+      }}
+      onBlur={() => {
+        hadFocusRef.current = false
+      }}
       className={cn(
         "relative w-full overflow-auto rounded-lg border",
         // Custom scrollbar styling to match ScrollArea aesthetic
