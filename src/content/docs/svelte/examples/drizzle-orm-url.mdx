@@ -43,7 +43,7 @@ const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
 
 - **Bind them,** as in `bind:sorting={sorting.current}`.
 - **Get the rows in a `load`.** The [server-side URL table](/svelte/examples/server-side-url-table#with-sveltekit) has the whole page and its `+page.server.ts`, and they work with the guide's files as they are. A shared link then has its rows in the first HTML.
-- **Or keep the route** from the guide, and [make the request from the state](/svelte/examples/server-side-url-table#from-the-address-to-the-rows).
+- **Or keep the route** from the guide, and [make the request from the state](/svelte/examples/server-side-url-table#fetching).
 - **Rules joined by "and"** are in the `filters` param. With an "or", they move to `global`.
 - **The menu's `filterId` is not in the address.** It is left out to keep links short, and made again when a link is opened.
 
