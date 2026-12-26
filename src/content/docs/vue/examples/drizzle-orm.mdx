@@ -9,23 +9,16 @@ import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
 The [server-side table](/vue/examples/server-side-table) sends one object to your API. This page answers it with [Drizzle ORM](https://orm.drizzle.team/) and Postgres, in a Nuxt server route. The Vue version is **experimental**.
 
-<VuePreview demo="drizzle-orm" />
+These become SQL:
 
-No database runs here: a small stand-in for Drizzle runs this page's `buildWhere` and `buildOrderBy` on 500 rows in your browser. **Generated SQL** shows what Postgres would get.
+- Every filter in the toolbar and in the headers
+- The filter menu, also with "or"
+- Sorting and pages
+- The counts of the filters, each without its own column's filter
 
-## Installation
+The table does not change. You take the mock server out of the example, and ask the route that you build here.
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
-
-> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
-
-On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzle-kit`:
-
-<CliCommandCode action="install" command="drizzle-orm pg" />
-
-<CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
-
-The code below is for Nuxt 4. Any other server works too: only the route in step 6 is Nuxt's.
+The same steps work for Drizzle with MySQL and SQLite. The structure also fits Prisma or plain SQL.
 
 <Aside type="caution" title="Using MySQL or SQLite?">
 
@@ -41,7 +34,29 @@ SQLite's `LIKE` ignores case only for A to Z: searching `æ` does not find `Æ`.
 
 </Aside>
 
-## 1. The table in the database
+## Live demo (mocked)
+
+No database runs here: a small stand-in for Drizzle runs this page's `buildWhere` and `buildOrderBy` on 500 rows in your browser. **Generated SQL** shows what Postgres would get. Filter, search and sort to see it change:
+
+<VuePreview demo="drizzle-orm" />
+
+## Installation
+
+Install the Niko Table core and the add-ons for this example. The last four names are from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-view-menu @niko-table/data-table-sort-menu @niko-table/data-table-filter-menu @niko-table/data-table-faceted-filter @niko-table/data-table-pagination @niko-table/data-table-column-sort @niko-table/data-table-column-faceted-filter @niko-table/data-table-column-slider-filter @niko-table/data-table-column-date-filter alert badge button card" />
+
+> First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzle-kit`:
+
+<CliCommandCode action="install" command="drizzle-orm pg" />
+
+<CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
+
+The code below is for Nuxt 4. Any other server works too: only the route in step 6 is Nuxt's.
+
+## 1. Schema
 
 ```ts title="server/db/schema.ts"
 import {
@@ -78,7 +93,7 @@ Then make the table in your database:
 npx drizzle-kit push --dialect=postgresql --schema=./server/db/schema.ts --url="$DATABASE_URL"
 ```
 
-## 2. Which column is which
+## 2. Column mapping
 
 The table's column ids, and the columns in the database. The rest of the code works with any table:
 
@@ -111,7 +126,7 @@ export const searchableColumns: AnyPgColumn[] = [
 ]
 ```
 
-## 3. The request
+## 3. The request: same wire contract as the examples
 
 The same as for any server, and the user's time zone:
 
@@ -143,7 +158,7 @@ export type MenuFilter = {
 }
 ```
 
-## 4. Filters to `WHERE`
+## 4. Filters → WHERE
 
 `columnFilters` holds [plain values and rules](/vue/examples/server-side-table#what-arrives-in-columnfilters). This file reads both:
 
@@ -488,7 +503,7 @@ export function buildOrderBy(query: ProductQuery) {
 - **Dates arrive as timestamps** in milliseconds, since JSON has no dates. They become a `Date` here.
 - **A picked day is a day where the user is.** The server may be in another time zone, so the request says which one the user has. "Is March 8" is then all of March 8, also when the clocks change and the day has 23 hours.
 
-## 5. Counts for the filters
+## 5. Facets: grouped counts with the column's own filter excluded
 
 Each column is counted without its own filter, so the other choices keep their numbers:
 
@@ -528,7 +543,7 @@ export async function computeFacets(query: ProductQuery) {
 }
 ```
 
-## 6. The route
+## 6. The API route
 
 ```ts title="server/api/products.post.ts"
 import { asc } from "drizzle-orm"
@@ -570,7 +585,9 @@ export default defineEventHandler(async event => {
 - Check the shape of `sorting`, `search` and `columnFilters`. Unknown column ids, and values that do not fit their column, are left out already.
 - Check that `timeZone` is a real one. `Intl.DateTimeFormat` throws on others.
 
-## 7. Connect the table
+**Check who asks, too.** The route is open to everyone until you do. If your rows belong to an organization, take it from the session on your server, and filter the rows, the total and the counts by it.
+
+## 7. Point the example at it
 
 In the [example](/vue/examples/server-side-table), delete the mock server, and ask your route:
 
@@ -596,8 +613,10 @@ export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
 
 The columns, the toolbar and the counts work as they are. `useLatest` calls this in the browser, where the time zone is the user's. With `useFetch`, the first call runs on the server and sends the server's zone. Add `server: false`, or keep the user's zone in a cookie.
 
-## Next steps
+## Next
 
-- [The same, with the state in the address bar](/vue/examples/drizzle-orm-url)
-- [What the table sends, in full](/vue/examples/server-side-table#what-the-table-asks-and-the-answer)
+- [Drizzle ORM and URL State](/vue/examples/drizzle-orm-url): the same, with the state in the address bar
+- [Server-Side Table](/vue/examples/server-side-table#the-wire-contract): what the table sends, in full
+- [Server-Side URL Table](/vue/examples/server-side-url-table): the same request, with the state in the address
+- [Server-Side Grid](/vue/examples/server-side-grid): load and save the rows of an editable grid
 - [Drizzle's documentation](https://orm.drizzle.team/)
