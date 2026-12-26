@@ -7,7 +7,11 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-People change the columns themselves, as in a spreadsheet. The Vue version is **experimental**.
+Use this when people should change the columns themselves, as in a spreadsheet. The Vue version is **experimental**.
+
+- `useGridColumns()` holds the list of columns.
+- `DataGridColumns` connects it to the menu in the headers and to the "Add column" button.
+- A new column shows empty cells. The rows need no change.
 
 <VuePreview demo="grid-dynamic-columns" />
 
@@ -21,26 +25,75 @@ People change the columns themselves, as in a spreadsheet. The Vue version is **
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Hold the columns
+## Usage
 
-`useGridColumns()` has the list. Give the grid a function for `columnIds`, so it follows:
+`useGridColumns()` has the list. Give the grid a function for `columnIds`, so it follows. Make the table's columns from the list in a `computed`:
 
-```ts
+```vue title="DynamicColumnsGrid.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import DataTableColumnActions from "@/components/niko-table/components/DataTableColumnActions.vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnHideOptions from "@/components/niko-table/components/DataTableColumnHideOptions.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableViewDndMenu from "@/components/niko-table/components/DataTableViewDndMenu.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import GridSelectCell from "@/components/niko-table/grid/cells/GridSelectCell.vue"
+import GridTextCell from "@/components/niko-table/grid/cells/GridTextCell.vue"
+import DataGridAddColumnButton from "@/components/niko-table/grid/components/DataGridAddColumnButton.vue"
+import DataGridToolbar from "@/components/niko-table/grid/components/DataGridToolbar.vue"
+import GridColumnMenuOptions from "@/components/niko-table/grid/components/GridColumnMenuOptions.vue"
+import DataGrid from "@/components/niko-table/grid/core/DataGrid.vue"
+import DataGridCell from "@/components/niko-table/grid/core/DataGridCell.vue"
+import DataGridColumns from "@/components/niko-table/grid/core/DataGridColumns.vue"
+import { useDataGrid } from "@/components/niko-table/grid/lib/use-data-grid"
+import { useGridColumns } from "@/components/niko-table/grid/lib/use-grid-columns"
+import type {
+  CellState,
+  GridRow,
+} from "@/components/niko-table/grid/types/grid-cell"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+const STATUSES = ["Todo", "Done"]
+const TYPES = [
+  { value: "text", label: "Text" },
+  { value: "select", label: "Select", options: STATUSES },
+]
+
 const gridColumns = useGridColumns({
   initialColumns: [
     { id: "task", label: "Task", type: "text" },
-    { id: "status", label: "Status", type: "text" },
+    { id: "status", label: "Status", type: "select", options: STATUSES },
   ],
 })
+
+/** What fits depends on the type the column has now. */
+function resolveCell(columnId: string, raw: string): CellState<string> {
+  const column = gridColumns.columns.find(({ id }) => id === columnId)
+  const text = raw.trim()
+  if (!text) return { raw, value: null, status: "empty" }
+  if (column?.type === "select" && !column.options?.includes(text)) {
+    return { raw, value: null, status: "invalid", error: "Not in the list" }
+  }
+  return { raw, value: text, status: "valid" }
+}
+
 const grid = useDataGrid<GridRow>({
+  // A function, so the grid follows the columns.
   columnIds: () => gridColumns.columnIds,
   createEmptyRow: id => ({ id }),
+  initialRows: [
+    {
+      id: "r1",
+      task: resolveCell("task", "Ship it"),
+      status: resolveCell("status", "Todo"),
+    },
+  ],
 })
-```
 
-Make the table's columns from it in a `computed`:
-
-```ts
 const columns = computed<DataTableColumns<GridRow>>(() =>
   gridColumns.columns.map(({ id, label }) => ({
     id,
@@ -48,64 +101,76 @@ const columns = computed<DataTableColumns<GridRow>>(() =>
     header: label,
   })),
 )
-```
 
-A new column needs no change to the rows. A missing cell is empty.
+const toOptions = (names: readonly string[] = []) =>
+  names.map(name => ({ label: name, value: name }))
+</script>
 
-## Draw the cells
+<template>
+  <DataTableRoot
+    :data="grid.rows"
+    :columns="columns"
+    :column-order="gridColumns.columnIds"
+    @update:column-order="gridColumns.reorderColumns"
+  >
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnActions>
+          <DataTableColumnHideOptions />
+          <GridColumnMenuOptions />
+        </DataTableColumnActions>
+      </DataTableColumnHeader>
+    </template>
+    <template
+      v-for="{ id, label, type, options } in gridColumns.columns"
+      :key="id"
+      #[`${id}-cell`]="{ row }"
+    >
+      <DataGridCell :row="row.original" :column-id="id">
+        <GridSelectCell
+          v-if="type === 'select'"
+          :options="toOptions(options)"
+          placeholder="Select…"
+        />
+        <GridTextCell v-else :resolve-cell="resolveCell" :placeholder="label" />
+      </DataGridCell>
+    </template>
 
-One `v-for` over the columns makes a slot for each:
-
-```vue
-<template
-  v-for="{ id, label } in gridColumns.columns"
-  :key="id"
-  #[`${id}-cell`]="{ row }"
->
-  <DataGridCell :row="row.original" :column-id="id">
-    <GridTextCell :resolve-cell="resolveCell" :placeholder="label" />
-  </DataGridCell>
+    <DataGrid :grid="grid">
+      <DataGridColumns
+        :columns="gridColumns"
+        :column-types="TYPES"
+        :resolve-cell="resolveCell"
+      >
+        <DataGridToolbar>
+          <DataGridAddColumnButton />
+          <DataTableViewDndMenu />
+        </DataGridToolbar>
+        <DataTable :max-height="360">
+          <DataTableHeader />
+          <DataTableVirtualizedBody
+            :estimate-size="37"
+            fixed-row-height
+            :cell-class="() => 'border-r p-0 last:border-r-0'"
+          />
+        </DataTable>
+      </DataGridColumns>
+    </DataGrid>
+  </DataTableRoot>
 </template>
 ```
 
-## Add the menu and the button
+- **One `v-for` over the columns** makes a slot for the cells of each.
+- **The rows need no change** for a new column. A missing cell is empty.
+- **Put `DataGridColumns` around the toolbar and the table.** The button and the header menu, `GridColumnMenuOptions`, find the columns through it.
+- **`DataTableViewDndMenu`** shows, hides and moves columns. `:column-order` gives the table the order, and `@update:column-order` hands a new one back to `reorderColumns`.
 
-Put `DataGridColumns` around the toolbar and the table. The button and the menu find the columns through it:
+`useGridColumns()` gives you `columns`, `columnIds`, `addColumn`, `renameColumn`, `moveColumn`, `removeColumn`, `reorderColumns` and `setColumnType`. Read `columns` and `columnIds` off it, as in `gridColumns.columns`: taken out, they would never change.
 
-```vue-html
-<DataTableRoot :data="grid.rows" :columns="columns">
-  <template #header>
-    <DataTableColumnHeader>
-      <DataTableColumnTitle />
-      <DataTableColumnActions><GridColumnMenuOptions /></DataTableColumnActions>
-    </DataTableColumnHeader>
-  </template>
+## Retype
 
-  <DataGrid :grid="grid">
-    <DataGridColumns :columns="gridColumns">
-      <DataGridAddColumnButton />
-      <DataTable :max-height="360">…</DataTable>
-    </DataGridColumns>
-  </DataGrid>
-</DataTableRoot>
-```
-
-## Drag columns in the view menu
-
-`DataTableViewDndMenu` shows, hides and moves columns. Give the table the order, and hand a new one back:
-
-```vue
-<DataTableRoot
-  :data="grid.rows"
-  :columns="columns"
-  :column-order="gridColumns.columnIds"
-  @update:column-order="gridColumns.reorderColumns"
->
-```
-
-## Change a column's type
-
-Say which types there are, and the menu gets "Column type":
+Say which types there are, and the header menu gets "Column type":
 
 ```vue
 <DataGridColumns
@@ -118,9 +183,10 @@ Say which types there are, and the menu gets "Column type":
 >
 ```
 
-With `resolve-cell` the cells are checked again for the new type. One that does not fit turns red and keeps its text.
+With `resolve-cell` the cells are checked again for the new type. One that does not fit turns red and keeps its text. Without it, they stay as they are until someone edits them.
 
-## Next steps
+## Next
 
-- [A cell for each type](/vue/examples/cell-types-grid)
+- [Cell Types](/vue/examples/cell-types-grid): a cell for each type
 - [Everything `useGridColumns` gives you](/vue/data-grid/overview/composables#usegridcolumns)
+- [API Reference](/vue/data-grid/api)

@@ -7,7 +7,7 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-Know which rows changed, and send only those to your server. The Vue version is **experimental**.
+The grid does not know what is saved. Add `useGridChanges()`, and you get exactly the rows to create, update and delete. Send only those to your server. It is an item of its own, so a grid that saves nothing does not have it. The Vue version is **experimental**.
 
 <VuePreview demo="grid-save" />
 
@@ -21,7 +21,7 @@ Know which rows changed, and send only those to your server. The Vue version is 
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Follow the changes
+## Usage
 
 Give `useGridChanges()` the same rows you gave the grid. Those are the ones your server has. A row with another id is new:
 
@@ -29,6 +29,18 @@ Give `useGridChanges()` the same rows you gave the grid. Those are the ones your
 const grid = useDataGrid<GridRow>({ columnIds, createEmptyRow, initialRows })
 const changes = useGridChanges(grid, { initialRows })
 ```
+
+**A row with a wrong cell is in the changes too,** and the `value` of that cell is `null`. If you send it, you lose what your server had there. So keep the Save button off until [all cells are right](/vue/examples/validation-grid#count-what-needs-fixing), or leave those rows out and add their ids to `failedIds`.
+
+| Member                                         | What it is                                             |
+| ---------------------------------------------- | ------------------------------------------------------ |
+| `dirtyRowIds` and `isDirty`                    | The ids of the rows to save, and whether there are any |
+| `getChangeSet()`                               | What to send: `{ created, updated, deleted }`          |
+| `reconcile({ succeededIds, failedIds, sent })` | Say how a save went                                    |
+| `failedRowIds`                                 | The rows the last save could not store                 |
+| `reset(rows?)`                                 | Everything is saved: after you load other rows         |
+
+Read values off `changes`, as in `changes.isDirty`. Taken out, they would never change.
 
 Show it in your template:
 
@@ -38,30 +50,9 @@ Show it in your template:
 
 New rows that are still blank do not count, so an empty line is never sent.
 
-## From your data to grid rows, and back
+## Staging save
 
-A grid row holds a cell for each column: the text, the value, and whether it is fine. Your server wants plain values, so write one function for each way:
-
-```ts
-type Task = { id: string; name: string | null }
-
-const toRow = (task: Task): GridRow => ({
-  id: task.id,
-  name: resolveCell("name", task.name ?? ""),
-})
-const toTask = (row: GridRow): Task => ({
-  id: row.id,
-  name: (row.name as CellState<string> | undefined)?.value ?? null,
-})
-
-const initialRows = tasks.map(toRow)
-```
-
-`resolveCell` is the function [your cells use](/vue/examples/basic-grid#make-a-cell).
-
-## Save with a button
-
-`api.save` stands for your own request. Here it answers with the ids it saved and the ids it refused:
+Let people edit, and save all of it with a button. `api.save` stands for your own request. Here it answers with the ids it saved and the ids it refused. `toTask` makes [plain values of a row](#from-your-data-to-grid-rows-and-back):
 
 ```ts
 const isSaving = ref(false)
@@ -90,23 +81,69 @@ async function save() {
 - **`reconcile()`** tells the grid which rows were saved. The ones that failed stay unsaved.
 - **`sent`** matters: what people type while the save runs stays unsaved.
 
-## Save on each edit
+```vue-html
+<Button :disabled="!changes.isDirty || isSaving" @click="save">Save</Button>
+<p v-if="saveError" role="alert">{{ saveError }}</p>
+```
 
-`dirtyRowIds` is a new set after each edit. Watch it, and wait for a pause with VueUse's `watchDebounced`:
+## Autosave
+
+Save on each edit, with no button. `dirtyRowIds` is a new set after each edit. Watch it, and wait for a pause with VueUse's `watchDebounced`. `save` is the function from [Staging save](#staging-save):
 
 ```ts
 import { watchDebounced } from "@vueuse/core"
 
+let lastSave = Promise.resolve()
+
+async function saveNext() {
+  if (changes.isDirty) await save()
+}
+
 watchDebounced(
   () => changes.dirtyRowIds,
   () => {
-    if (changes.isDirty) void save()
+    lastSave = lastSave.then(saveNext)
   },
   { debounce: 800 },
 )
 ```
 
-A save that fails does not start another one. The next edit does.
+- **One save at a time.** `lastSave` makes the next one wait. Two at once would create a new row twice.
+- **No endless retries.** When the server cannot be reached, the page waits for the next edit.
+
+## Signal
+
+`grid.lastCommit` says what the last change did: `{ kind, ids?, seq }`. `seq` goes up each time the rows change: an edit, an undo, but also a check in a watcher or a page of rows that you load. Not when people only move or select. `useGridChanges` does not need it. Read it yourself, in the template or a watcher, for a badge or for statistics:
+
+```ts
+watch(
+  () => grid.lastCommit,
+  commit => {
+    if (commit) console.log(commit.kind, commit.seq)
+  },
+)
+```
+
+## From your data to grid rows, and back
+
+A grid row holds a cell for each column: the text, the value, and whether it is fine. Your server wants plain values, so write one function for each way:
+
+```ts
+type Task = { id: string; name: string | null }
+
+const toRow = (task: Task): GridRow => ({
+  id: task.id,
+  name: resolveCell("name", task.name ?? ""),
+})
+const toTask = (row: GridRow): Task => ({
+  id: row.id,
+  name: (row.name as CellState<string> | undefined)?.value ?? null,
+})
+
+const initialRows = tasks.map(toRow)
+```
+
+`resolveCell` is the function [your cells use](/vue/examples/basic-grid#make-a-cell).
 
 ## Mark the rows that failed
 
@@ -124,6 +161,9 @@ A save that fails does not start another one. The next edit does.
 By default, an edited row counts as changed. With `isEqual` it does not when its values are the saved ones again:
 
 ```ts
+const rawOf = (row: GridRow, id: string) =>
+  (row[id] as CellState<string> | undefined)?.raw ?? ""
+
 const changes = useGridChanges(grid, {
   initialRows,
   isEqual: (now, saved) => rawOf(now, "name") === rawOf(saved, "name"),
@@ -139,8 +179,9 @@ const rows = defineModel<GridRow[]>({ required: true })
 const grid = useDataGrid<GridRow>({ columnIds, createEmptyRow, rows })
 ```
 
-## Next steps
+## Next
 
-- [Load rows from a server too](/vue/examples/server-side-grid)
-- [Check cells before you save](/vue/examples/validation-grid)
+- [Server-Side Grid](/vue/examples/server-side-grid): load rows from a server too
+- [Validation](/vue/examples/validation-grid): check cells before you save
 - [Everything `useGridChanges` gives you](/vue/data-grid/overview/composables#usegridchanges)
+- [API Reference](/vue/data-grid/api)
