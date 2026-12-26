@@ -341,6 +341,7 @@ const {
   isLoading,
   isError,
   isFetchNextPageError,
+  isFetching,
   isFetchingNextPage,
   hasNextPage,
   fetchNextPage,
@@ -356,7 +357,8 @@ const products = computed(
 )
 
 function loadMore() {
-  if (hasNextPage.value && !isFetchingNextPage.value) void fetchNextPage()
+  // Not during a refresh either: the next page would stop it.
+  if (hasNextPage.value && !isFetching.value) void fetchNextPage()
 }
 /** What did not load: the next page, or the ones before. */
 function tryAgain() {
