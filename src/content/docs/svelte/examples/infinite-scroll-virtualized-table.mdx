@@ -331,12 +331,20 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
   }))
   const products = $derived(query.data?.pages.flatMap(page => page.rows) ?? [])
 
+  /** The end came near during a refresh. */
+  let isWaiting = $state(false)
   function loadMore() {
-    // Not during a refresh either: the next page would stop it.
-    if (query.hasNextPage && !query.isFetching) {
-      void query.fetchNextPage()
-    }
+    if (!query.hasNextPage || query.isFetchingNextPage) return
+    // Not during a refresh: the next page would stop it.
+    if (query.isFetching) isWaiting = true
+    else void query.fetchNextPage()
   }
+  $effect(() => {
+    // This first: Query only keeps up to date what an effect or the page reads.
+    if (query.isFetching || !isWaiting) return
+    isWaiting = false
+    loadMore()
+  })
   /** What did not load: the next page, or the ones before. */
   function tryAgain() {
     void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())
