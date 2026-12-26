@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest"
 import Held from "./fixtures/Held.svelte"
 import Listens from "./fixtures/Listens.svelte"
 import Paged from "./fixtures/Paged.svelte"
+import SlowPages, { server } from "./fixtures/SlowPages.svelte"
 import TwoPaged from "./fixtures/TwoPaged.svelte"
 import { captured, columns, firstCells, people } from "./helpers"
 import { box } from "./state.svelte"
@@ -32,6 +33,9 @@ describe("DataTablePagination", () => {
     expect(getByText("21-25 of 25 items")).toBeTruthy()
     expect(firstCells(container)).toHaveLength(5)
     expect(button(/next page/).disabled).toBe(true)
+    // There is no page 4 to name.
+    expect(button(/^Go to next page$/)).toBeTruthy()
+    expect(button(/^Go to previous page, page 2$/)).toBeTruthy()
 
     await fireEvent.click(button(/previous page/))
     expect(getByText("11-20 of 25 items")).toBeTruthy()
@@ -142,9 +146,7 @@ describe("DataTablePagination", () => {
     })
     expect(getByText("1-10 of 95 items")).toBeTruthy()
     for (const name of [/previous page/, /next page/]) {
-      expect(
-        (getByRole("button", { name }) as HTMLButtonElement).disabled,
-      ).toBe(true)
+      expect(getByRole("button", { name }).ariaDisabled).toBe("true")
     }
   })
 
@@ -190,5 +192,130 @@ describe("DataTablePagination", () => {
         label.parentElement!.querySelector("input"),
       )
     }
+  })
+})
+
+// jsdom leaves the focus on a disabled button, and a browser does not. So these
+// look at `disabled` too.
+describe("DataTablePagination, while a page is on its way", () => {
+  async function open(start = 0) {
+    const user = userEvent.setup()
+    const view = render(SlowPages, { start })
+    const next = view.getByRole("button", { name: /next page/ })
+    const previous = view.getByRole("button", { name: /previous page/ })
+    const pages = () => server.asked.map(({ pageIndex }) => pageIndex)
+    const answer = async () => {
+      server.answer()
+      await tick()
+    }
+    await tick()
+    await answer()
+    return { ...view, user, next, previous, pages, answer }
+  }
+  const hasFocus = (element: HTMLElement) =>
+    document.activeElement === element && !element.matches(":disabled")
+
+  it.each(["click", "Enter"])("keeps the focus on Next after %s", async by => {
+    const { user, next, pages, answer, getByText } = await open()
+    const press = async () => {
+      if (by === "click") return user.click(next)
+      next.focus()
+      await user.keyboard("{Enter}")
+    }
+    await press()
+    expect(hasFocus(next)).toBe(true)
+    expect(next.ariaDisabled).toBe("true")
+
+    // Not here yet: a second press asks nothing.
+    await press()
+    expect(pages()).toEqual([0, 1])
+
+    await answer()
+    expect(hasFocus(next)).toBe(true)
+    expect(next.ariaDisabled).not.toBe("true")
+    await press()
+    expect(pages()).toEqual([0, 1, 2])
+
+    // The last page: nothing to go to, and the focus stays until one leaves.
+    await answer()
+    expect(getByText("21-25 of 25 items")).toBeTruthy()
+    expect(hasFocus(next)).toBe(true)
+    expect(next.ariaDisabled).toBe("true")
+    await press()
+    expect(pages()).toEqual([0, 1, 2])
+    await user.tab({ shift: true })
+    expect(next.matches(":disabled")).toBe(true)
+  })
+
+  it.each(["click", "Enter"])(
+    "keeps the focus on Previous after %s, also on the first page",
+    async by => {
+      const { user, previous, pages, answer } = await open(1)
+      const press = async () => {
+        if (by === "click") return user.click(previous)
+        previous.focus()
+        await user.keyboard("{Enter}")
+      }
+      await press()
+      await press()
+      expect(hasFocus(previous)).toBe(true)
+      await answer()
+      expect(hasFocus(previous)).toBe(true)
+      expect(previous.ariaDisabled).toBe("true")
+      await press()
+      expect(pages()).toEqual([1, 0])
+      await user.tab({ shift: true })
+      expect(previous.matches(":disabled")).toBe(true)
+    },
+  )
+
+  it("holds the focus while the window is in the background", async () => {
+    const { user, next } = await open(1)
+    await user.click(next)
+    // The browser keeps the active element then, and only says `blur`.
+    await fireEvent.blur(next)
+    expect(hasFocus(next)).toBe(true)
+  })
+
+  it("keeps the focus in the page number, and waits with the next one", async () => {
+    const { user, pages, answer, getByRole } = await open()
+    const input = getByRole("spinbutton") as HTMLInputElement
+    await user.clear(input)
+    await user.type(input, "3{Enter}")
+    expect(pages()).toEqual([0, 2])
+    expect(hasFocus(input)).toBe(true)
+    expect(input.ariaDisabled).toBe("true")
+
+    await user.type(input, "1{Enter}")
+    expect(pages()).toEqual([0, 2])
+    expect(input.value).toBe("3")
+
+    await answer()
+    expect(hasFocus(input)).toBe(true)
+    await user.clear(input)
+    await user.type(input, "1{Enter}")
+    expect(pages()).toEqual([0, 2, 0])
+  })
+
+  it("does not open the page sizes, and keeps their focus", async () => {
+    const { user, next, pages, answer, getByRole, queryByRole } = await open()
+    const size = getByRole("combobox")
+    await user.click(next)
+    size.focus()
+    expect(size.ariaDisabled).toBe("true")
+    await user.keyboard("{Enter}")
+    expect(queryByRole("listbox")).toBeNull()
+    await user.click(size)
+    expect(queryByRole("listbox")).toBeNull()
+    // Bits UI picks the size one types, without opening the list.
+    await user.keyboard("25")
+    expect(pages()).toEqual([0, 1])
+    expect(hasFocus(size)).toBe(true)
+
+    await answer()
+    await user.keyboard("{Enter}")
+    await user.keyboard("{ArrowDown}{Enter}")
+    expect(server.asked.at(-1)).toEqual({ pageIndex: 0, pageSize: 25 })
+    expect(hasFocus(size)).toBe(true)
   })
 })

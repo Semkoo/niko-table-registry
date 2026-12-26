@@ -13,11 +13,13 @@
     SelectTrigger,
   } from "#lib/components/ui/select/index.js"
   import { Skeleton } from "#lib/components/ui/skeleton/index.js"
+  import { cn } from "#lib/utils.js"
   import { focusTrigger } from "../lib/focus-trigger.js"
   import { useTableFeature } from "../lib/use-table-feature.svelte.js"
   import type { DataTableInstance, TablePaginationProps } from "../types.js"
 
   let {
+    class: className,
     table,
     pageSizeOptions = [10, 25, 50, 100],
     defaultPageSize,
@@ -63,6 +65,20 @@
     !disablePreviousPage && !isBusy && table.getCanPreviousPage(),
   )
 
+  // A disabled control loses the focus, so the one that has it says
+  // `aria-disabled` in its place, and does nothing, until the focus leaves.
+  let focused = $state<HTMLElement>()
+  let previousButton = $state<HTMLElement | null>(null)
+  let nextButton = $state<HTMLElement | null>(null)
+
+  function leave(event: FocusEvent) {
+    // Still the active one: only the window went to the background.
+    if (document.activeElement !== event.target) focused = undefined
+  }
+
+  const LOOKS_DISABLED =
+    "aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:active:not-aria-[haspopup]:translate-y-0 dark:aria-disabled:hover:bg-transparent"
+
   onMount(() => {
     // A given `defaultPageSize` wins. Without one, keep the size the table has
     // (it may come from the URL) if it is an option, so the select can show it.
@@ -90,7 +106,10 @@
     untrack(() => table.setPageIndex(Math.max(0, totalPages - 1)))
   })
 
+  let isSizeOpen = $state(false)
+
   function changePageSize(value: string) {
+    if (isBusy) return
     const size = Number(value)
     const index = Math.floor((pageIndex * pageSize) / size)
     table.setPageSize(size)
@@ -100,9 +119,9 @@
   /** What is being typed, until it is left. */
   let typed = $state<string>()
 
-  function leavePageInput() {
+  function goToTyped() {
     const page = Number.parseInt(typed ?? "", 10)
-    if (page >= 1 && page <= totalPages) {
+    if (!isBusy && page >= 1 && page <= totalPages) {
       table.setPageIndex(page - 1)
       onPageChange?.(page - 1)
     }
@@ -110,12 +129,14 @@
   }
 
   function goPrevious() {
+    if (!canGoPrevious) return
     const index = pageIndex - 1
     table.previousPage()
     onPreviousPage?.(index)
   }
 
   function goNext() {
+    if (!canGoNext) return
     const index = pageIndex + 1
     table.nextPage()
     onNextPage?.(index)
@@ -123,7 +144,12 @@
 </script>
 
 {#if isLoading}
-  <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-2">
+  <div
+    class={cn(
+      "flex flex-wrap items-center justify-between gap-4 px-4 py-2",
+      className,
+    )}
+  >
     <div class="flex items-center space-x-2">
       <Skeleton class="h-8 w-24" />
       <Skeleton class="h-8 w-16" />
@@ -142,8 +168,13 @@
   </div>
 {:else}
   <nav
-    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2"
+    class={cn(
+      "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2",
+      className,
+    )}
     aria-label="Table pagination"
+    onfocusin={event => (focused = event.target as HTMLElement)}
+    onfocusout={leave}
   >
     <div class="flex items-center space-x-2">
       <span
@@ -152,10 +183,15 @@
       >
         Items per page
       </span>
-      <Select type="single" bind:value={() => String(pageSize), changePageSize}>
+      <Select
+        type="single"
+        bind:value={() => String(pageSize), changePageSize}
+        bind:open={() => isSizeOpen, open => (isSizeOpen = open && !isBusy)}
+      >
         <SelectTrigger
           size="sm"
-          class="w-auto min-w-16 focus:ring-0"
+          class="w-auto min-w-16 focus:ring-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          aria-disabled={isBusy || undefined}
           aria-labelledby={pageSizeLabelId}
           onmousedown={focusTrigger}
         >
@@ -189,13 +225,15 @@
           bind:value={
             () => typed ?? String(page), value => (typed = String(value ?? ""))
           }
-          class="h-8 min-w-12 text-center"
+          class="h-8 min-w-12 text-center aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           style={`width:${Math.max(String(totalPages).length, 2) + 1}ch`}
-          disabled={totalPages === 0 || isBusy}
+          disabled={totalPages === 0}
+          readonly={isBusy}
+          aria-disabled={isBusy || undefined}
           aria-label={`Page ${page} of ${Math.max(1, totalPages)}`}
-          onblur={leavePageInput}
+          onblur={goToTyped}
           onkeydown={event => {
-            if (event.key === "Enter") event.currentTarget.blur()
+            if (event.key === "Enter") goToTyped()
           }}
         />
         <span class="whitespace-nowrap" aria-hidden="true">
@@ -208,9 +246,11 @@
           type="button"
           variant="ghost"
           size="sm"
-          class="h-8 w-8 p-0"
-          disabled={!canGoPrevious}
-          aria-label={`Go to previous page, page ${pageIndex}`}
+          bind:ref={previousButton}
+          class={cn("h-8 w-8 p-0", LOOKS_DISABLED)}
+          disabled={!canGoPrevious && !isBusy && focused !== previousButton}
+          aria-disabled={!canGoPrevious || undefined}
+          aria-label={`Go to previous page${table.getCanPreviousPage() ? `, page ${pageIndex}` : ""}`}
           title="Go to previous page"
           onclick={goPrevious}
         >
@@ -220,9 +260,11 @@
           type="button"
           variant="ghost"
           size="sm"
-          class="h-8 w-8 p-0"
-          disabled={!canGoNext}
-          aria-label={`Go to next page, page ${pageIndex + 2}`}
+          bind:ref={nextButton}
+          class={cn("h-8 w-8 p-0", LOOKS_DISABLED)}
+          disabled={!canGoNext && !isBusy && focused !== nextButton}
+          aria-disabled={!canGoNext || undefined}
+          aria-label={`Go to next page${table.getCanNextPage() ? `, page ${pageIndex + 2}` : ""}`}
           title="Go to next page"
           onclick={goNext}
         >

@@ -9,6 +9,7 @@
   import TableSliderFilterFields from "./TableSliderFilterFields.svelte"
 
   let {
+    class: className,
     withSeparator = true,
     ...props
   }: SliderFilterProps & {
@@ -25,7 +26,7 @@
 
 {#if withSeparator}<DropdownMenuSeparator />{/if}
 <!-- Not `DropdownMenuGroup`: in a popover, there is no menu around this. -->
-<div role="group" aria-label="Range Filter">
+<div role="group" aria-label="Range Filter" class={className}>
   <TableColumnOptionsLabel>
     <span>Range Filter</span>
     {#snippet help()}Set a range to filter values - {title}{/snippet}

@@ -10,79 +10,136 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
   The Svelte version is new, and its parts may still change.
 </Aside>
 
-A list of everything you can install. First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+<span id="all-items"></span>
 
-## All items
+A list of every item you can install. Browse by group, or search this page.
 
-Put an item's name in this command. Every item that needs `data-table-core` brings it.
+- **Put an item's name in the address:** `https://niko-table.com/r-svelte/<name>.json`.
+- **Every add-on brings `data-table-core`,** if it needs it: the header, the body, the types and `lib/data-table-features.ts`. It does not have `DataTableRoot` or `DataTable`.
+- **Want the usual setup?** Add `data-table`. It brings `data-table-core`.
+- **Smaller bundles.** After you install, take out the table features you do not use. See [Make your bundle smaller](/svelte/niko-table/overview/config#make-your-bundle-smaller).
+
+First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+## Core
+
+The shared base and the full table. Your own shadcn-svelte `table` stays as it is.
+
+- **`data-table`**: `DataTableRoot`, `DataTable`, the toolbar, the error boundary, and the column title and actions. **Start here.**
+- **`data-table-core`**: header, body, empty and loading states, open rows, row menus, types and config. No `DataTableRoot`.
 
 <CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json" />
 
-### The table
+With a table of your own, install the controls only. They bring `data-table-core`, not `DataTableRoot`. Use the [`Table*` pieces](/svelte/niko-table/overview/filters#with-a-table-of-your-own) with your table:
 
-- **`data-table`**: `DataTableRoot`, `DataTable`, toolbar and error boundary. Start here.
-- **`data-table-core`**: header, body, empty and loading states, types. Comes with the tables.
-- **`data-table-pagination`**: page size, page number, next and previous.
-- **`data-table-virtualized`**: a body for long tables. It draws only the rows in view.
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-faceted-filter.json" />
 
-### Toolbar
+## Virtualization
 
-- **`data-table-search-filter`**: a search box over every column.
-- **`data-table-faceted-filter`**: filter a column by picking from its values.
-- **`data-table-slider-filter`**: filter a column of numbers with a slider.
-- **`data-table-date-filter`**: filter a column of dates with a calendar.
-- **`data-table-filter-menu`**: a menu of rules, joined by "and" and "or".
-- **`data-table-inline-filter`**: the same rules, as chips.
+For long tables (100,000 rows and more).
+
+- **`data-table-virtualized`**: `DataTableVirtualizedBody`, a body that draws only the rows in view, with TanStack Virtual. It uses the normal `DataTableHeader`.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-virtualized.json" />
+
+## Toolbar Filters
+
+Controls above and below the table. Each one installs by itself.
+
+- **`data-table-search-filter`**: a search box over every column. Can wait until people stop typing.
+- **`data-table-pagination`**: page size, page number, next and previous, and the row count.
+- **`data-table-sort-menu`**: a menu to sort by several columns, and drag them into order.
+- **`data-table-view-menu`**: a menu to show and hide columns. Can lock some, and offer a reset.
+- **`data-table-view-dnd-menu`**: the view menu, with a grip to reorder the columns. Use it in place of `data-table-view-menu`.
+- **`data-table-filter-menu`**: a menu of filter rules, joined by "and" and "or".
+- **`data-table-inline-filter`**: the same rules, as chips in the toolbar.
+- **`data-table-faceted-filter`**: filter by picking one or several of a column's values, with counts and search.
+- **`data-table-slider-filter`**: filter numbers with a slider.
+- **`data-table-date-filter`**: filter dates with a calendar: one day, or a first and a last day.
 - **`data-table-clear-filter`**: a reset button that shows only when there is something to reset.
-- **`data-table-sort-menu`**: a menu to sort by several columns.
-- **`data-table-view-menu`**: a menu to show and hide columns.
-- **`data-table-export-button`**: download the rows as a CSV file.
 
-### Column headers
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-view-menu.json" />
 
-- **`data-table-column-sort`**: sort from a column's header.
-- **`data-table-column-hide`**: hide a column from its header.
-- **`data-table-column-pin`**: pin a column to the left or right.
-- **`data-table-column-group`**: group the rows by a column.
-- **`data-table-column-faceted-filter`**: the faceted filter, in a header.
-- **`data-table-column-slider-filter`**: the slider filter, in a header.
-- **`data-table-column-date-filter`**: the date filter, in a header.
-- **`data-table-column-resize`**: change column widths by dragging or with the keyboard.
-- **`data-table-column-auto-fit`**: shares the width left over between the columns.
-- **`data-table-column-sizing-persistence`**: remembers column widths in the browser.
+## Column-Header Controls
 
-### Drag and drop
+Controls in a column's header.
 
-- **`data-table-row-dnd`**: drag rows into another order.
-- **`data-table-column-dnd`**: drag headers to put the columns in another order.
-- **`data-table-view-dnd-menu`**: the view menu, with a grip to reorder the columns.
+- **`data-table-column-sort`**: sort up, sort down or clear.
+- **`data-table-column-hide`**: hide the column.
+- **`data-table-column-pin`**: pin the column to the left or right.
+- **`data-table-column-group`**: group the rows by the column, or stop it. Puts flat rows in groups, with totals. Not for a tree with rows in rows.
+- **`data-table-column-resize`**: change column widths by dragging or with the keyboard. A double-click fits the column to its content.
+- **`data-table-column-auto-fit`**: `DataTableColumnAutoFit` shares the width left over between the columns, in place of giving it to one.
+- **`data-table-column-sizing-persistence`**: `useColumnSizingPersistence` remembers the widths in the browser.
+- **`data-table-column-faceted-filter`**: the faceted filter, in the header.
+- **`data-table-column-slider-filter`**: the slider filter, in the header.
+- **`data-table-column-date-filter`**: the date filter, in the header.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-hide.json https://niko-table.com/r-svelte/data-table-column-pin.json" />
+
+## Drag and Drop
+
+Reorder rows and columns. Brings the `@dnd-kit` packages for Svelte.
+
+- **`data-table-row-dnd`**: drag rows, with `DataTableRowDndProvider` and `DataTableRowDragHandle`. Works around either body.
+- **`data-table-column-dnd`**: drag headers, with `DataTableColumnDndProvider`. Works around either body.
 - **`data-table-virtualized-row-dnd`**: `data-table-virtualized` and `data-table-row-dnd` in one.
 - **`data-table-virtualized-column-dnd`**: `data-table-virtualized` and `data-table-column-dnd` in one.
 
-### Around the table
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-row-dnd.json https://niko-table.com/r-svelte/data-table-column-dnd.json" />
 
-- **`data-table-selection-bar`**: says how many rows are selected.
-- **`data-table-aside`**: a panel beside the table.
-- **`data-table-filter-prompt`**: filters from plain language, by an AI model. An add-on.
-- **`data-table-filter-prompt-web-llm`**: a model for it that people can download.
+> Do not combine dragging rows with sorting or filters: both set the order of the rows. Dragging columns goes with everything.
 
-### Niko Grid
+## Auxiliary
 
-- **`data-table-grid`**: [Niko Grid](/svelte/data-grid/introduction), to edit like a spreadsheet. Add `data-table` for `DataTableRoot`, and `data-table-virtualized` for many rows.
+More pieces that go with a table.
+
+- **`data-table-export-button`**: download the rows as a CSV file. You choose the columns.
+- **`data-table-aside`**: a panel beside the table, for a row's details or filters.
+- **`data-table-selection-bar`**: says how many rows are selected, with room for your buttons.
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-export-button.json https://niko-table.com/r-svelte/data-table-aside.json https://niko-table.com/r-svelte/data-table-selection-bar.json" />
+
+## Niko Grid
+
+Edit cells like a spreadsheet. See the [Niko Grid docs](/svelte/data-grid/introduction).
+
+- **`data-table-grid`**: moving by keyboard, copy and paste, fill, and a cell for each kind of value. Add `data-table` for `DataTableRoot`, and `data-table-virtualized` for many rows.
 - **`data-table-grid-changes`**: `useGridChanges`, which finds the rows of a grid to save.
 
-### Installed automatically
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-virtualized.json https://niko-table.com/r-svelte/data-table-grid.json" />
 
-`data-table-filter-rules`, `data-table-field-list` and `data-table-dnd-list` hold what the sort menu, filter menu, inline filter and dragging share.
+## Experimental
 
-## Where to start
+Add-ons that may change more than the rest. No other item installs them.
 
-Pick the example closest to what you are building, and copy its install line:
+- **`data-table-filter-prompt`**: a text box that turns plain language into filters, with an AI model. See [the example](/svelte/examples/filter-prompt-table).
+- **`data-table-filter-prompt-web-llm`**: a model for it that downloads once and runs in the browser. Brings `@mlc-ai/web-llm`.
 
-- [Basic Table](/svelte/examples/basic-table): sorting, pages and a view menu
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table-filter-prompt.json" />
+
+## Installed for you
+
+You never add these three yourself. They hold what the sort menu, the filter menu, the inline filter and dragging share.
+
+- **`data-table-filter-rules`**: the rows of a filter rule: its column, comparison and value.
+- **`data-table-field-list`**: the list to pick a column from.
+- **`data-table-dnd-list`**: a [list people drag into order](/svelte/niko-table/overview/components#tabledndlist).
+
+## Picking a starting point
+
+Not sure where to start? Pick the example closest to what you are building, and copy its install line:
+
+- [Basic Table](/svelte/examples/basic-table): pages, sorting and a view menu
 - [Faceted Filter Table](/svelte/examples/faceted-filter-table): faceted, slider and date filters
-- [Advanced Filter Table](/svelte/examples/advanced-table): filter rules and a sort menu
+- [Advanced Table](/svelte/examples/advanced-table): filter rules and a sort menu
 - [Virtualization Table](/svelte/examples/virtualization-table): 100,000 rows
 - [Basic Grid](/svelte/examples/basic-grid): edit like a spreadsheet
+- [Column DnD Table](/svelte/examples/column-dnd-table): reorder columns, also from the view menu
+- [Row DnD Table](/svelte/examples/row-dnd-table): reorder rows
+- [Tree Table](/svelte/examples/tree-table): rows inside rows
+- [Grouping Table](/svelte/examples/grouping-table): group flat rows by a column
+- [Row Expansion Table](/svelte/examples/row-expansion-table): details under a row
+- [Inline Edit Table](/svelte/examples/inline-edit-table): edit one row at a time
 
-Row dragging does not go with sorting or filters, because both set the order of the rows. Column dragging goes with everything.
+To install every item except the experimental ones in one command, see [Install Everything](/svelte/getting-started/installation#install-everything).

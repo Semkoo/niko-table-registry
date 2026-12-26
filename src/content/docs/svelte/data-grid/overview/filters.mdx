@@ -17,20 +17,26 @@ Niko Grid has no filters of its own: use those of Niko Table. Edits stay right w
   <DocsLink href="/svelte/niko-table/overview/components">Table Components ↗</DocsLink>
 </div>
 
-## Add a filter
+## How filtering works with the grid
 
-Put it in `DataTableRoot`, as in any table. The arrow keys and the selection follow the rows as shown.
+1. Add search and filters to `DataTableRoot`, as in any table.
+2. Give the root `grid.rows` as its `data`.
+3. Put `DataGrid` around `DataTable`. The arrow keys and the selection follow the rows **as shown**, after filters and sorting.
+4. Rows that a filter hides keep their values.
 
 ```svelte
 <DataTableRoot data={grid.rows} {columns}>
-  <DataTableSearchFilter />
+  <DataTableToolbarSection>
+    <DataTableSearchFilter />
+    <DataTableFacetedFilter accessorKey="status" multiple />
+  </DataTableToolbarSection>
   <DataGrid {grid}>
-    <DataTable maxHeight={360}>…</DataTable>
+    <DataTable>…</DataTable>
   </DataGrid>
 </DataTableRoot>
 ```
 
-Give each column an `accessorFn` that returns the cell's text. Search and filters then see that, and not the whole cell:
+Give each column an `accessorFn` that returns the cell's text, so filters see that and not the whole cell:
 
 ```ts
 {
@@ -39,4 +45,12 @@ Give each column an `accessorFn` that returns the cell's text. Search and filter
 }
 ```
 
-See search, a faceted filter, filter rules and sorting together in the [Composed Grid](/svelte/examples/composed-grid).
+## Related docs
+
+| Topic                               | Link                                                          |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Every filter and its props          | [Filters](/svelte/niko-table/overview/filters)                |
+| Sort menu, view menu and pagination | [Components](/svelte/niko-table/overview/components)          |
+| Faceted filters                     | [Faceted Filter Table](/svelte/examples/faceted-filter-table) |
+| Filter rules                        | [Advanced Table](/svelte/examples/advanced-table)             |
+| A full grid with filters            | [Composed Grid](/svelte/examples/composed-grid)               |

@@ -262,7 +262,7 @@ describe("the Svelte docs", () => {
     const variants = [
       ...block.slice(0, block.indexOf("}")).matchAll(/: "(\w+)"/g),
     ].map(match => match[1]!)
-    const row = sections.join("\n").match(/^\| `variant` .*$/m)![0]
+    const row = sections.join("\n").match(/^\| `variant` .*`text`.*$/m)![0]
     expect(variants.filter(name => !row.includes(`\`${name}\``))).toEqual([])
   })
 
@@ -274,6 +274,43 @@ describe("the Svelte docs", () => {
     )
     expect(names.length).toBeGreaterThan(5)
     expect(names.filter(name => about(name) === "")).toEqual([])
+  })
+
+  it("link only to sections that exist", () => {
+    const pages = list(docs).filter(file => file.endsWith(".mdx"))
+    const textOf = (file: string) => read(resolve(docs, file))
+    /** Section ids as the site makes them; a second "Props" is `props-1`. */
+    const ids = new Map(
+      pages.map(file => [
+        `/svelte/${file.replace(/(^|\/)index\.mdx$|\.mdx$/, "")}`.replace(
+          /\/$/,
+          "",
+        ),
+        [
+          ...textOf(file)
+            .replace(/^\s*```[\s\S]*?^\s*```/gm, "")
+            .matchAll(/^#{2,6} (.+)$/gm),
+        ].map(([, title]) =>
+          title!
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}\-_ ]/gu, "")
+            .replaceAll(" ", "-"),
+        ),
+      ]),
+    )
+    const links = pages.flatMap(file =>
+      [...textOf(file).matchAll(/\]\((\/svelte[^)#]*)#([^)]+)\)/g)].map(
+        ([, page, id]) => ({ file, page: page!, id: id! }),
+      ),
+    )
+    expect(links.length).toBeGreaterThan(200)
+    expect(
+      links.filter(
+        ({ page, id }) =>
+          !ids.get(page)?.includes(id.replace(/-\d+$/, "")) &&
+          !ids.get(page)?.includes(id),
+      ),
+    ).toEqual([])
   })
 
   it("use no em dashes", () => {

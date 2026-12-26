@@ -18,6 +18,7 @@
   import TableFacetedFilterContent from "./TableFacetedFilterContent.svelte"
 
   let {
+    class: className,
     column,
     table,
     title: ownTitle,
@@ -58,7 +59,7 @@
 </script>
 
 {#if withSeparator}<DropdownMenuSeparator />{/if}
-<DropdownMenuGroup>
+<DropdownMenuGroup class={className}>
   <TableColumnOptionsLabel>
     <span>{multiple ? "Column Multi Select" : "Column Select"}</span>
     {#snippet help()}

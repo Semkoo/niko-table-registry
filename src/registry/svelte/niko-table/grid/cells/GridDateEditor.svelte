@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The open calendar of `GridDateCell`. */
   import { tick, untrack } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import { parseDate, type DateValue } from "@internationalized/date"
   import { Calendar } from "#lib/components/ui/calendar/index.js"
   import { Popover, PopoverContent } from "#lib/components/ui/popover/index.js"
@@ -8,9 +9,11 @@
   import GridEditorTrigger from "./GridEditorTrigger.svelte"
 
   let {
+    class: className,
     placeholder,
     isDateDisabled,
   }: {
+    class?: ClassValue
     placeholder?: string
     isDateDisabled?: (date: DateValue) => boolean
   } = $props()
@@ -40,7 +43,9 @@
 </script>
 
 <Popover bind:open={() => true, open => open || grid.stopEditing()}>
-  <GridEditorTrigger>{grid.cell.raw || placeholder}</GridEditorTrigger>
+  <GridEditorTrigger class={className}>
+    {grid.cell.raw || placeholder}
+  </GridEditorTrigger>
   <PopoverContent
     bind:ref={content}
     data-grid-cell-editor

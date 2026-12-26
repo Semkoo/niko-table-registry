@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData, TValue">
   /** The "Hide Column" choice for a column's menu. */
+  import type { ClassValue } from "svelte/elements"
   import EyeOff from "@lucide/svelte/icons/eye-off"
   import type { RowData } from "@tanstack/svelte-table"
   import {
@@ -11,15 +12,19 @@
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
 
   let {
+    class: className,
     column,
     withSeparator = true,
-  }: { column: DataTableColumn<TData, TValue>; withSeparator?: boolean } =
-    $props()
+  }: {
+    class?: ClassValue
+    column: DataTableColumn<TData, TValue>
+    withSeparator?: boolean
+  } = $props()
 </script>
 
 {#if column.getCanHide()}
   {#if withSeparator}<DropdownMenuSeparator />{/if}
-  <DropdownMenuGroup>
+  <DropdownMenuGroup class={className}>
     <TableColumnOptionsLabel>
       <span>Column Hide</span>
       {#snippet help()}Hide this column from view{/snippet}

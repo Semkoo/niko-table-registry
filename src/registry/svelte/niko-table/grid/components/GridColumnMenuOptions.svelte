@@ -3,6 +3,7 @@
    * Rename, change, insert, move and delete a column. Put it in
    * `DataTableColumnActions`, inside `DataGridColumns`.
    */
+  import type { ClassValue } from "svelte/elements"
   import ArrowLeft from "@lucide/svelte/icons/arrow-left"
   import ArrowLeftToLine from "@lucide/svelte/icons/arrow-left-to-line"
   import ArrowRight from "@lucide/svelte/icons/arrow-right"
@@ -24,7 +25,10 @@
   import { useColumnHeader } from "../../lib/use-column-header.svelte.js"
   import { useDataGridColumns } from "../lib/use-data-grid-columns.js"
 
-  let { withSeparator = true }: { withSeparator?: boolean } = $props()
+  let {
+    class: className,
+    withSeparator = true,
+  }: { class?: ClassValue; withSeparator?: boolean } = $props()
 
   const header = useColumnHeader()
   const context = useDataGridColumns()
@@ -35,7 +39,7 @@
 </script>
 
 {#if withSeparator}<DropdownMenuSeparator />{/if}
-<DropdownMenuGroup>
+<DropdownMenuGroup class={className}>
   <DropdownMenuLabel class="text-xs font-normal text-muted-foreground">
     Column
   </DropdownMenuLabel>

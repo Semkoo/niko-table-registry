@@ -1,14 +1,17 @@
 <script lang="ts">
   /** A date cell with a calendar. It saves `YYYY-MM-DD`. */
+  import type { ClassValue } from "svelte/elements"
   import type { DateValue } from "@internationalized/date"
   import { useGridCell } from "../lib/use-grid-cell.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridDateEditor from "./GridDateEditor.svelte"
 
   let {
+    class: className,
     placeholder,
     isDateDisabled,
   }: {
+    class?: ClassValue
     placeholder?: string
     /**
      * Days one cannot pick, such as the ones outside a season. Only the calendar
@@ -21,7 +24,9 @@
 </script>
 
 {#if grid.isEditing}
-  <GridDateEditor {placeholder} {isDateDisabled} />
+  <GridDateEditor class={className} {placeholder} {isDateDisabled} />
 {:else}
-  <GridCellDisplay>{grid.cell.raw || placeholder}</GridCellDisplay>
+  <GridCellDisplay class={className}>
+    {grid.cell.raw || placeholder}
+  </GridCellDisplay>
 {/if}

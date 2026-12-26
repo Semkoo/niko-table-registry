@@ -1,9 +1,10 @@
 <script lang="ts">
   /** The "Group by" choice, for `DataTableColumnActions`. */
+  import type { ClassValue } from "svelte/elements"
   import TableColumnGroupOptions from "../filters/TableColumnGroupOptions.svelte"
   import { useColumnHeader } from "../lib/use-column-header.svelte.js"
 
-  let props: { withSeparator?: boolean } = $props()
+  let props: { class?: ClassValue; withSeparator?: boolean } = $props()
 
   const header = useColumnHeader()
 </script>

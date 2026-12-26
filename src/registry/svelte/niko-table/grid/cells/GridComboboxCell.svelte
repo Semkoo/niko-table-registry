@@ -3,18 +3,21 @@
    * A cell with a list to pick from, with a search box. A pasted text that is not
    * in the list stays, in red.
    */
+  import type { ClassValue } from "svelte/elements"
   import { useGridCell } from "../lib/use-grid-cell.js"
   import { useOptionText, type GridOption } from "./grid-option.svelte.js"
   import GridCellDisplay from "./GridCellDisplay.svelte"
   import GridComboboxEditor from "./GridComboboxEditor.svelte"
 
   let {
+    class: className,
     options,
     placeholder,
     searchPlaceholder = "Search…",
     displayLabel,
     searchable = true,
   }: {
+    class?: ClassValue
     options: readonly GridOption[]
     placeholder: string
     searchPlaceholder?: string
@@ -30,11 +33,12 @@
 
 {#if grid.isEditing}
   <GridComboboxEditor
+    class={className}
     {options}
     text={text.current}
     {searchPlaceholder}
     {searchable}
   />
 {:else}
-  <GridCellDisplay>{text.current}</GridCellDisplay>
+  <GridCellDisplay class={className}>{text.current}</GridCellDisplay>
 {/if}

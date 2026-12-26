@@ -1,6 +1,7 @@
 <script lang="ts">
   /** The open list of `GridComboboxCell` and `GridSelectCell`. */
   import { untrack } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import {
     Command,
     CommandEmpty,
@@ -17,11 +18,13 @@
   import GridEditorTrigger from "./GridEditorTrigger.svelte"
 
   let {
+    class: className,
     options,
     text,
     searchPlaceholder,
     searchable,
   }: {
+    class?: ClassValue
     options: readonly GridOption[]
     text: string
     searchPlaceholder: string
@@ -61,7 +64,7 @@
 </script>
 
 <Popover bind:open={() => true, open => open || grid.stopEditing()}>
-  <GridEditorTrigger>{text}</GridEditorTrigger>
+  <GridEditorTrigger class={className}>{text}</GridEditorTrigger>
   <PopoverContent
     data-grid-cell-editor
     align="start"

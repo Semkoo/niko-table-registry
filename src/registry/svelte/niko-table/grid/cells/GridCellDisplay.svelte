@@ -5,6 +5,7 @@
    * edits one. A wrong cell says why in a tooltip.
    */
   import type { Snippet } from "svelte"
+  import type { ClassValue } from "svelte/elements"
   import {
     Tooltip,
     TooltipContent,
@@ -14,9 +15,11 @@
   import GridCellButton from "./GridCellButton.svelte"
 
   let {
+    class: className,
     align,
     children,
   }: {
+    class?: ClassValue
     /** `right` for numbers. */
     align?: "left" | "right"
     children?: Snippet
@@ -29,11 +32,11 @@
   <Tooltip>
     <TooltipTrigger>
       {#snippet child({ props })}
-        <GridCellButton {...props} {align} {children} />
+        <GridCellButton {...props} class={className} {align} {children} />
       {/snippet}
     </TooltipTrigger>
     <TooltipContent>{grid.cell.error}</TooltipContent>
   </Tooltip>
 {:else}
-  <GridCellButton {align} {children} />
+  <GridCellButton class={className} {align} {children} />
 {/if}

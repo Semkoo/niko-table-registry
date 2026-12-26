@@ -22,13 +22,24 @@ Import each from its own file in the `grid/` folder, such as `#lib/components/ni
 
 The state of one grid: rows, active cell, selection, editor and undo. From `lib/use-data-grid.svelte`.
 
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-data-grid.svelte.ts`} external>Source Code ↗</DocsLink>
+</div>
+
 ```ts
+import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+
 const grid = useDataGrid<GridRow>({
   columnIds: ["name", "email"],
   createEmptyRow: id => ({ id }),
   initialRows,
 })
 ```
+
+- **Blank rows at the start** get fixed ids, such as `row-0`, so the server and the browser agree.
+- **Rows added later** by `addRows`, `insertRows` and `clearAll` get their id from `makeId`.
+
+### Config
 
 | Option            | What it is                                                                 |
 | ----------------- | -------------------------------------------------------------------------- |
@@ -41,7 +52,9 @@ const grid = useDataGrid<GridRow>({
 | `maxRows`         | The grid does not grow past this. 200 by default. Rows already there stay. |
 | `makeId`          | The id of a new row. `crypto.randomUUID()` by default.                     |
 
-**Your own rows** have the last word. Change them in `onRowsChange`, for a total for example, and the grid shows what you made of them. Leave them as they were, and the edit is taken back.
+### Your own rows
+
+Pass `rows` and `onRowsChange` to keep the rows yourself. Yours have the last word. Change them in `onRowsChange`, for a total for example, and the grid shows what you made of them. Leave them as they were, and the edit is taken back.
 
 Set your rows at once, and save after. If you wait for the server first, the edit jumps back until it answers, and the next edit starts from the old rows.
 
@@ -58,8 +71,10 @@ const grid = useDataGrid<GridRow>({
 })
 ```
 
-- `let rows = $state([…])` works, also with `rows.push(row)`. For thousands of rows, use `$state.raw` and set a new array: an edit in 10,000 rows takes about 1 ms with it, and 50 to 150 ms with `$state`.
+- `let rows = $state([…])` works, also with `rows.push(row)`. For thousands of rows, use `$state.raw` and set a new array: edits are much faster with it.
 - To show another record, put the component that calls `useDataGrid` in `{#key record.id}`. What someone is still typing then does not end up in the new record. A `{#key}` around only `<DataGrid>` is not enough.
+
+### Return values
 
 What you get (`DataGridState`). Read the values where you use them. Do not take them out: `grid.rows`, not `const { rows } = grid`.
 
@@ -87,14 +102,25 @@ What you get (`DataGridState`). Read the values where you use them. Do not take 
 | `clearAll()`                             | Remove every row and start with blank ones. With `useGridChanges`, the next save then deletes them on your server. |
 | `undo()`, `redo()`                       | Up to 100 steps, fewer above 100,000 rows.                                                                         |
 
+`updateRows(fn, { history: false })` is for values that follow from others, such as [checks across cells](/svelte/examples/validation-grid). It adds no undo step. Rows it adds, like a loaded page, stay when you undo: `fn` also runs on the undo history. So the same rows in must give the same rows out, with no side effects.
+
 A cell is named by its row and column: `{ rowId, columnId }`. So sorting and filtering do not matter.
 
 ## useGridChanges
 
 Which rows still have to go to your server. From `lib/use-grid-changes.svelte`, in the item `data-table-grid-changes`. See [Persistence](/svelte/examples/persistence-grid).
 
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-grid-changes.svelte.ts`} external>Source Code ↗</DocsLink>
+</div>
+
 ```ts
+import { useGridChanges } from "#lib/components/niko-table/grid/lib/use-grid-changes.svelte.js"
+
 const changes = useGridChanges(grid, { initialRows })
+changes.isDirty
+const sent = changes.getChangeSet() // { created, updated, deleted }
+changes.reconcile({ succeededIds, failedIds, sent }) // after your server answered
 ```
 
 | Option        | What it is                                                                                        |
@@ -115,6 +141,23 @@ const changes = useGridChanges(grid, { initialRows })
 
 Columns people can change. From `lib/use-grid-columns.svelte`. See [Dynamic Columns](/svelte/examples/dynamic-columns-grid).
 
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-grid-columns.svelte.ts`} external>Source Code ↗</DocsLink>
+</div>
+
+```ts
+import { useGridColumns } from "#lib/components/niko-table/grid/lib/use-grid-columns.svelte.js"
+
+const columns = useGridColumns({ initialColumns })
+```
+
+| Option           | Type               | What it is                                                          |
+| ---------------- | ------------------ | ------------------------------------------------------------------- |
+| `initialColumns` | `GridColumnSpec[]` | The columns to start with.                                          |
+| `makeColumnId`   | `() => string`     | The id of a new column. Left out: `newcol_0`, `newcol_1` and so on. |
+
+Give the result to [`DataGridColumns`](/svelte/data-grid/overview/core#datagridcolumns).
+
 | What you get                       | What it does                                |
 | ---------------------------------- | ------------------------------------------- |
 | `columns`, `columnIds`             | The columns in order, and their ids.        |
@@ -125,13 +168,15 @@ Columns people can change. From `lib/use-grid-columns.svelte`. See [Dynamic Colu
 | `moveColumn(id, 1)`                | One place to the right. `-1` is left.       |
 | `reorderColumns(ids)`              | Put all of them in this order.              |
 
-It takes `initialColumns`, and `makeColumnId` for the ids of new ones.
-
 `useDataGridColumns()`, from `lib/use-data-grid-columns`, gives a component inside `DataGridColumns` the same `columns`. It also has `columnTypes`, `changeColumnType(id, type)` and `renameTarget`: set that to a column's id to open the "Rename column" dialog.
 
 ## useGridCell
 
 The cell around your component. Call it in a cell of your own, inside `DataGridCell`. From `lib/use-grid-cell`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-grid-cell.ts`} external>Source Code ↗</DocsLink>
+</div>
 
 | What you get                                   | What it is                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------- |
@@ -146,6 +191,10 @@ The cell around your component. Call it in a cell of your own, inside `DataGridC
 ## useDataGridContext
 
 The grid around your component: a button, a row number, a status line. Call it inside `DataGrid`. From `lib/use-data-grid-context`.
+
+<div class="not-content mb-4 flex flex-wrap items-center gap-2">
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/grid/lib/use-data-grid-context.ts`} external>Source Code ↗</DocsLink>
+</div>
 
 ```ts
 const { grid, selectRow, selectColumn, fillSelectionWith } = useDataGridContext()
@@ -167,6 +216,16 @@ Take `grid` and the functions out as above. Read `rows`, `columnIds`, `selection
 
 `useDataGridRowReorder()` gives a grip the drag of [`DataGridRowReorder`](/svelte/data-grid/overview/components#datagridrowreorder) in `current`, which is `undefined` without that piece. `provideGridFeature(name, feature)` is what these pieces call to add theirs.
 
-## Used inside the pieces
+## Internal functions
 
-You only need these to change how the grid works: `useGridNavigation`, `useGridSelection`, `useGridKeyboard`, `useGridScroll`, `useGridDrag` and `useOptionText`.
+`DataGrid` and its pieces use these. You only need them to change how the grid works.
+
+| Name                             | What it does                                                             |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `useGridKeyboard`                | What each key does                                                       |
+| `useGridNavigation`              | Arrows, Tab, Home, End and the page keys                                 |
+| `useGridSelection`               | The selected rectangle, and what is done to it                           |
+| `useGridScroll`                  | Keeps the active cell in view                                            |
+| `useGridDrag`                    | A drag with the mouse, which scrolls the table near its edge             |
+| `useOptionText`                  | The text a list cell shows. In `cells/grid-option.svelte`                |
+| `parseTsv`, `serializeSelection` | Plain functions that read and write copied text. In `lib/grid-clipboard` |

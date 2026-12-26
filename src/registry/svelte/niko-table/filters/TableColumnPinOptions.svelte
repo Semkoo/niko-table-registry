@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData, TValue">
   /** The pin choices for a column's menu. */
+  import type { ClassValue } from "svelte/elements"
   import Check from "@lucide/svelte/icons/check"
   import Pin from "@lucide/svelte/icons/pin"
   import PinOff from "@lucide/svelte/icons/pin-off"
@@ -14,10 +15,14 @@
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
 
   let {
+    class: className,
     column,
     withSeparator = true,
-  }: { column: DataTableColumn<TData, TValue>; withSeparator?: boolean } =
-    $props()
+  }: {
+    class?: ClassValue
+    column: DataTableColumn<TData, TValue>
+    withSeparator?: boolean
+  } = $props()
 
   const sides = [
     { side: "start", label: "Pin to Left", tilt: "-rotate-45" },
@@ -28,7 +33,7 @@
 
 {#if column.getCanPin()}
   {#if withSeparator}<DropdownMenuSeparator />{/if}
-  <DropdownMenuGroup>
+  <DropdownMenuGroup class={className}>
     <TableColumnOptionsLabel>
       <span>Column Pin</span>
       {#snippet help()}Pin column to left or right side{/snippet}

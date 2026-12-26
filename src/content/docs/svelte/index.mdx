@@ -4,9 +4,8 @@ description: "Data table components for Svelte 5 and shadcn-svelte, built on Tan
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import { GITHUB_REPO_URL } from "@/data/env"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
-
-Niko Table for Svelte is a set of data table components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line.
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change. It has the
@@ -16,41 +15,101 @@ Niko Table for Svelte is a set of data table components for [shadcn-svelte](http
 
 <SveltePreview demo="basic" />
 
-## What it has
+## What is Niko Table?
 
-- [Sorting](/svelte/examples/basic-table#sorting), also by several columns
-- [Pages](/svelte/examples/basic-table#pages), with a page size people can pick
-- [Search](/svelte/examples/search-table) over every column
-- [Faceted filters](/svelte/examples/faceted-filter-table), in the toolbar or a column's header
-- [Number and date filters](/svelte/examples/faceted-filter-table#numbers-and-dates), and [filter rules](/svelte/examples/advanced-table) people write themselves
-- [Filters from plain language](/svelte/examples/filter-prompt-table), with an AI model
-- [Row selection](/svelte/examples/row-selection-table), with a bar for actions and CSV export
-- [A panel beside the table](/svelte/examples/aside-table)
+Niko Table for Svelte is a free, MIT-licensed set of data table and data grid components for [shadcn-svelte](https://www.shadcn-svelte.com), built on TanStack Table. The shadcn-svelte CLI copies the source into your project, so there is no package to update and you can change any line. It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
+
+_Nobody's table, everyone's solution._
+
+Like shadcn-svelte, this is **not a component library**. It is a registry of **`DataTable*` components** that you copy and own, plus [Niko Grid](/svelte/data-grid/introduction) for spreadsheet-style editing. Not sure which one you need? See [Table or Grid?](/svelte/getting-started/table-or-grid)
+
+- **Built with:** Svelte 5, TanStack Table and shadcn-svelte, on Bits UI. Every component uses the shadcn-svelte components in your project, so it matches your theme.
+- **Where it is:** `https://niko-table.com/r-svelte/<name>.json`. You give this address to the shadcn-svelte CLI.
+- **What you use:** `DataTable`, `DataTableRoot` and related components.
+
+## Why Use Niko Table?
+
+### Production-Ready
+
+Features for real apps:
+
+- [Sorting](/svelte/niko-table/overview/components#sorting), also by several columns
+- [Search](/svelte/niko-table/overview/filters#datatablesearchfilter) over every column
+- [Faceted filters](/svelte/niko-table/overview/filters#faceted-filters) with counts, in the toolbar or in a column's header
+- [Slider](/svelte/niko-table/overview/filters#slider-filter) and [date](/svelte/niko-table/overview/filters#date-filter) filters
+- [A sort menu](/svelte/niko-table/overview/components#datatablesortmenu) and [filter rules](/svelte/niko-table/overview/filters#filter-rules) with "and" and "or"
+- [Pagination](/svelte/niko-table/overview/components#datatablepagination), with a page size people can pick
+- [Show and hide columns](/svelte/niko-table/overview/components#datatableviewmenu)
 - [Your own cells and headers](/svelte/examples/simple-table#format-a-cell), as snippets
-- Rows that [open to show more](/svelte/examples/row-expansion-table), [a tree](/svelte/examples/tree-table) and [groups with totals](/svelte/examples/grouping-table)
-- [One menu for each row](/svelte/examples/row-context-menu-table), behind a button and on right-click
-- Columns you can [pin](/svelte/examples/column-pinning-table) and [resize](/svelte/examples/column-resize-table), with saved widths
-- Rows and columns people can [drag](/svelte/examples/row-dnd-table) into [their own order](/svelte/examples/column-dnd-table)
-- [Editing in place](/svelte/examples/inline-edit-table) and [loading more on scroll](/svelte/examples/infinite-scroll-table)
-- [Very long tables](/svelte/examples/virtualization-table), up to a million rows, and [loading more](/svelte/examples/infinite-scroll-virtualized-table) into them
-- [A server that sorts, filters and pages](/svelte/examples/server-side-table), with [SQL from Drizzle](/svelte/examples/drizzle-orm)
-- [The state in the address bar](/svelte/examples/advanced-url-table), so people can share a view as a link
+- [Rows that open](/svelte/examples/row-expansion-table), [trees](/svelte/examples/tree-table) and [groups with totals](/svelte/examples/grouping-table)
+- [One row menu](/svelte/examples/row-context-menu-table) for the "…" button and for right-click
+- [Pinned](/svelte/examples/column-pinning-table) and [resizable](/svelte/examples/column-resize-table) columns, with saved widths
+- [Row selection](/svelte/examples/row-selection-table) with a bar for actions, and [CSV export](/svelte/niko-table/overview/components#datatableexportbutton)
+- [Very long tables](/svelte/examples/virtualization-table), drawing only the rows in view, and [loading more](/svelte/examples/infinite-scroll-virtualized-table) into them
+- [Rows](/svelte/examples/row-dnd-table) and [columns](/svelte/examples/column-dnd-table) people drag into their own order
+- [Editing a row in place](/svelte/examples/inline-edit-table)
+- [Rows from your server](/svelte/examples/server-side-table), [state in the address bar](/svelte/examples/advanced-url-table), and [Drizzle ORM](/svelte/examples/drizzle-orm)
 - [Niko Grid](/svelte/data-grid/introduction), to edit the rows as in a spreadsheet
-- [Loading and empty states](/svelte/examples/simple-table#loading-and-empty-states)
+- [Side panels](/svelte/examples/aside-table)
+- [Filters from plain language](/svelte/examples/filter-prompt-table), with an AI model
+- [Loading, empty and error states](/svelte/niko-table/overview/core#loading-and-empty-states)
 
-It works in Vite and in SvelteKit, where the server sends the right rows in the first HTML.
+### Progressive Complexity
+
+Start simple. Add features when you need them:
+
+1. **[Simple Table](/svelte/examples/simple-table):** just show the rows
+2. **[Basic Table](/svelte/examples/basic-table):** add pages and sorting
+3. **[Search Table](/svelte/examples/search-table):** add a search box
+4. **[Faceted Filter Table](/svelte/examples/faceted-filter-table):** add column filters
+5. **[Advanced Table](/svelte/examples/advanced-table):** add filter rules and a sort menu
+
+### Fully Customizable
+
+You own the code, so you can:
+
+- Change any component
+- Add your own features
+- Change the styling
+- Connect it to your backend
+- Update when you want to, or never
+
+### Accessible by Default
+
+It is built on Bits UI, the base of shadcn-svelte, with real table elements:
+
+- Menus, filters and the toolbar work with the keyboard alone
+- Filter buttons, sliders and clear buttons have names for screen readers
+- The scroll box takes focus, so the arrow keys can scroll it
+- A browser test [uses the examples with the keyboard](/svelte/getting-started/testing)
+
+We do not claim WCAG certification from a third party. Long tables, dragging and pinned columns are custom UI, so check them against your own accessibility list.
+
+### Responsive layout
+
+- **`DataTable`** is a full-width box with its own scrollbars, so a wide table scrolls inside itself on a small screen.
+- **`DataTableToolbarSection`** wraps its controls onto a new line. Hide some on a phone with your own classes.
+- **`DataTableAside`** (optional) adds a panel beside the table. See [Aside Table](/svelte/examples/aside-table).
 
 ## What is missing
 
 - Blocks are not here yet.
 - The [agent skills](/svelte/getting-started/skills) and [Ask AI](/ask) know the React version only.
 
-## How it works
+## How It Works
 
-You nest small pieces inside `DataTableRoot`. Each one finds the table by itself:
+Niko Table has **two layers**:
+
+**Components** (`DataTable*.svelte`, in `core/` and `components/`): they find the table of the `DataTableRoot` around them, so you do not pass it down. This is the recommended layer.
+
+**Filters** (`Table*.svelte`, in `filters/`): the same controls with a `table` prop, for a TanStack table you made yourself.
+
+**Why two layers?** Start with the `DataTable*` components: they work with no setup. Use the `Table*` pieces to build your own components, or when you manage the table yourself. Both read and change the same TanStack Table.
 
 ```svelte
+<!-- Recommended: each piece finds the table by itself. -->
 <DataTableRoot data={products} {columns}>
+  <DataTableSearchFilter />
   <DataTable>
     <DataTableHeader />
     <DataTableBody />
@@ -59,7 +118,15 @@ You nest small pieces inside `DataTableRoot`. Each one finds the table by itself
 </DataTableRoot>
 ```
 
-Adding a piece turns its feature on. With `DataTablePagination` the table has pages. Without it, it shows every row. Your own component around a piece works too.
+```svelte
+<!-- With a table of your own: pass it to each piece. -->
+<TableSearchFilter {table} />
+<TablePagination {table} />
+```
+
+See [With a table of your own](/svelte/niko-table/overview/filters#with-a-table-of-your-own).
+
+**Adding a piece turns its feature on.** With `DataTablePagination` the table has pages. Without it, it shows every row. Your own component around a piece works too, also on the server.
 
 ## Change your data
 
@@ -78,6 +145,156 @@ Adding a piece turns its feature on. With `DataTablePagination` the table has pa
 
 - **A piece inside a cell** is not seen either. Use `config` for it too.
 
+## Composability map
+
+The table is **mix-and-match**:
+
+- Install only the registry items you need.
+- Nest only the pieces you want.
+- Swap the body without rewriting your columns.
+
+TanStack Table v9 works the same way. It has each feature on its own, and `lib/data-table-features.ts` lists the ones you use. [Trim that file](/svelte/niko-table/overview/config#make-your-bundle-smaller) after you install.
+
+| Layer              | What you choose                                                                               | Notes                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Root**           | `DataTableRoot`                                                                               | Needed. You can add `bind:` for its state, `config`, and `getRowId` for selection, dragging and open rows |
+| **Cells, headers** | The root's snippets: `[id]Cell`, `[id]Header`, `header`                                       | Left out, a cell shows its text                                                                           |
+| **Toolbar**        | `DataTableToolbarSection` and any of search, faceted filters, filter menu, view menu, clear   | Leave it out for a small table                                                                            |
+| **Table shell**    | `DataTable`, with a `height` or `maxHeight` for a long table                                  | A long table needs a box to scroll in                                                                     |
+| **Header, body**   | Usual: `DataTableHeader` and `DataTableBody`                                                  | Start here                                                                                                |
+|                    | Long tables: `DataTableHeader` and `DataTableVirtualizedBody`                                 | [100,000 rows](/svelte/examples/virtualization-table). The header is the same one                         |
+|                    | Dragging rows: `DataTableRowDndProvider` around `DataTable`                                   | Either body. Do **not** combine it with sorting or filters                                                |
+|                    | Dragging columns: `DataTableColumnDndProvider` around `DataTable`                             | Either body. Goes with everything else                                                                    |
+| **Loading, empty** | `DataTableSkeleton`, `DataTableEmptyBody` and its message pieces                              | They go inside the body                                                                                   |
+| **Footer**         | `DataTablePagination`, `DataTableSelectionBar`                                                | Optional                                                                                                  |
+| **Row actions**    | One menu of `RowMenu*` pieces, behind the "…" button **and** in `DataTableRowContextMenuSlot` | [Row menu](/svelte/examples/row-context-menu-table)                                                       |
+| **Escape hatch**   | `Table*` pieces with a `table` of your own                                                    | For a layout without `DataTableRoot`                                                                      |
+
+`DataTableRoot` **detects features** from the pieces nested in it, so you rarely need `config`. See [How features turn on](/svelte/niko-table/overview/config#how-features-turn-on).
+
+## What's Included
+
+You get:
+
+- **TanStack Table**, the headless table library underneath
+- **Composable components**, to build a big screen from small pieces
+- **State** that the pieces share, that you can hold yourself with `bind:`
+- **Speed**: only the rows in view are drawn in a long table, and an edit redraws only what changed ([how](/svelte/getting-started/performance))
+- **Accessibility**: Bits UI components, and filters and menus you can use with the keyboard. Test it in your own app too
+- **TypeScript**: a snippet knows the type of its row
+
+## Philosophy
+
+This project follows the shadcn approach:
+
+### Copy, Don't Install
+
+You copy the Niko Table code into your project. It is not a package. You still install what it needs, and the CLI does that for you.
+
+**What the CLI installs:**
+
+- `@tanstack/svelte-table` version 9, `@lucide/svelte` and `esm-env`
+- The shadcn-svelte components each piece uses
+- With the items that need them: `@tanstack/svelte-virtual` for long tables, `@dnd-kit/svelte` for dragging, and `@internationalized/date` for calendars
+
+**What you copy:** the files of each item you pick, into `src/lib/components/niko-table/`.
+
+**Benefits:**
+
+- No black box: see how it works
+- Full control: change any component
+- No version lock-in: you choose when to update
+- Learn by reading the real code
+
+### Composition Over Configuration
+
+Build a complex table from small components:
+
+```svelte
+<!-- Start simple. -->
+<DataTableRoot data={products} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+```svelte
+<!-- Add search and pages. No config needed. -->
+<DataTableRoot data={products} {columns}>
+  <DataTableToolbarSection>
+    <DataTableSearchFilter />
+  </DataTableToolbarSection>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+```svelte
+<!-- Go further: menus, a loading state and an empty state. -->
+<DataTableRoot data={products} {columns} {isLoading}>
+  <DataTableToolbarSection class="justify-between">
+    <div class="flex gap-2">
+      <DataTableSearchFilter />
+      <DataTableFilterMenu />
+    </div>
+    <div class="flex gap-2">
+      <DataTableViewMenu />
+      <DataTableSortMenu />
+    </div>
+  </DataTableToolbarSection>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody>
+      <DataTableSkeleton />
+      <DataTableEmptyBody>No products found</DataTableEmptyBody>
+    </DataTableBody>
+  </DataTable>
+  <DataTablePagination />
+</DataTableRoot>
+```
+
+### Type-Safe by Default
+
+Give the columns your row type, and the snippets know it too:
+
+```svelte
+<script lang="ts">
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type User = { id: string; name: string; email: string }
+
+  let { users }: { users: User[] } = $props()
+
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", header: "Name" }, // a wrong key is a type error
+  ]
+</script>
+
+<DataTableRoot data={users} {columns}>
+  <!-- `row.original` is a User: your editor completes `email`. -->
+  {#snippet nameCell({ row })}{row.original.email}{/snippet}
+  …
+</DataTableRoot>
+```
+
+## At a glance
+
+| Question                     | Answer                                                                                                                                                                                |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| How do I install it?         | With the shadcn-svelte CLI, or by copying the files by hand ([Manual Installation](/svelte/getting-started/manual-installation))                                                      |
+| Where does the code live?    | In your project, in `src/lib/components/niko-table/`                                                                                                                                  |
+| What does it depend on?      | `@tanstack/svelte-table` v9, `@lucide/svelte`, `esm-env` and your shadcn-svelte components. With some items: `@tanstack/svelte-virtual`, `@dnd-kit/svelte`, `@internationalized/date` |
+| Which frameworks?            | Svelte 5 in Vite, and SvelteKit with server rendering                                                                                                                                 |
+| License                      | MIT                                                                                                                                                                                   |
+| Server-side data?            | Yes: pages, sorting and filters through one request to your API ([Server-Side Table](/svelte/examples/server-side-table))                                                             |
+| How many rows?               | The [Composed Grid](/svelte/examples/composed-grid) loads up to 1,000,000 rows in the browser ([Performance](/svelte/getting-started/performance))                                    |
+| Who decides when it updates? | You. The code in your project only changes when you change it                                                                                                                         |
+
 ## If you know the React version
 
 The names and the nesting are the same. These parts are different:
@@ -88,15 +305,50 @@ The names and the nesting are the same. These parts are different:
 - **Clear state with `[]` or `{}`.** Setting a bound value to `undefined` keeps what the table had.
 - **Other TanStack options** go in one `options` prop.
 - **`onRowClick` needs the type of the row:** `onRowClick={(user: User) => open(user)}`.
+- **What an open row shows** is the `expandedRow` snippet, in place of `meta.expandedContent`. A total is `[id]Aggregated`, in place of `aggregatedCell`.
+- **A menu's row** is read as `row.current`, from [`useDataTableRow()`](/svelte/niko-table/overview/functions#usedatatablerow).
+- **Dragging has no bodies or headers of its own.** Nest the usual ones in `DataTableRowDndProvider` or `DataTableColumnDndProvider`.
+- **There is no `getRowMemoKey`.** Svelte tracks what each cell reads.
 
 ## If you know the Vue version
 
 - **Slots are snippets,** and their names have no dash: `priceCell` for `#price-cell`.
 - **`bind:sorting` is `v-model:sorting`,** and events are `on…` props.
 
-## Next steps
+## Next Steps
 
-- [Install it](/svelte/getting-started/installation)
-- [Build your first table](/svelte/niko-table/introduction), step by step
-- [See the examples](/svelte/examples), also [of the grid](/svelte/data-grid/examples)
-- [See every component](/svelte/getting-started/components)
+Ready to start?
+
+1. **[Installation](/svelte/getting-started/installation):** set up your project
+2. **[Your first table](/svelte/niko-table/introduction#your-first-table):** step by step
+3. **[Simple Table](/svelte/examples/simple-table):** a small table, live
+4. **[Basic Table](/svelte/examples/basic-table):** add pages and sorting
+5. **[Advanced Table](/svelte/examples/advanced-table):** filter rules and a sort menu
+
+Questions first? Read the [FAQ](/svelte/getting-started/faq) and [Table or Grid?](/svelte/getting-started/table-or-grid), or see [every component](/svelte/getting-started/components).
+
+## Community
+
+Questions, ideas or fixes?
+
+- <a href={GITHUB_REPO_URL}>GitHub Repository</a>: give it a star
+- [Contributing Guide](/contributing): how to help
+- [Feature Requests](/contributing/feature-request): ask for a feature
+- [Component Requests](/contributing/component-request): ask for a component
+
+## Credits
+
+Built on top of:
+
+- [TanStack Table](https://tanstack.com/table) by Tanner Linsley, the headless table library behind it all
+- [shadcn-svelte](https://www.shadcn-svelte.com) and [Bits UI](https://bits-ui.com), the components it is made of
+- [Shadcn UI](https://ui.shadcn.com) by Shadcn, where the approach comes from
+- [dnd-kit](https://dndkit.com), for dragging rows and columns
+- [sadmann7's work](https://github.com/sadmann7), the main inspiration for the filters:
+  - [TableCN](https://github.com/sadmann7/tablecn): the filter menu, inline filter, faceted filter and slider filter
+  - [DiceUI Sortable](https://www.diceui.com/docs/components/sortable): dragging in the sort menu
+- [Web Dev Simplified Registry](https://github.com/WebDevSimplified/wds-shadcn-registry) by Kyle Cook, for the registry pattern
+
+## License
+
+MIT License. Use it in your projects.

@@ -1,5 +1,6 @@
 <script lang="ts" generics="TData extends RowData, TValue">
   /** The "Group by" choice for a column's menu. */
+  import type { ClassValue } from "svelte/elements"
   import Group from "@lucide/svelte/icons/group"
   import Ungroup from "@lucide/svelte/icons/ungroup"
   import type { RowData } from "@tanstack/svelte-table"
@@ -13,10 +14,14 @@
   import TableColumnOptionsLabel from "./TableColumnOptionsLabel.svelte"
 
   let {
+    class: className,
     column,
     withSeparator = true,
-  }: { column: DataTableColumn<TData, TValue>; withSeparator?: boolean } =
-    $props()
+  }: {
+    class?: ClassValue
+    column: DataTableColumn<TData, TValue>
+    withSeparator?: boolean
+  } = $props()
 
   useTableFeature({ enableGrouping: true, enableExpanding: true })
 
@@ -26,7 +31,7 @@
 
 {#if column.getCanGroup()}
   {#if withSeparator}<DropdownMenuSeparator />{/if}
-  <DropdownMenuGroup>
+  <DropdownMenuGroup class={className}>
     <TableColumnOptionsLabel>
       <span>Column Group</span>
       {#snippet help()}
