@@ -9,25 +9,14 @@ import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.a
 
 The [server-side table](/svelte/examples/server-side-table) sends one object to your API. This page answers it with [Drizzle ORM](https://orm.drizzle.team/) and Postgres, in SvelteKit. The Svelte version is **experimental**.
 
-<SveltePreview demo="drizzle-orm" />
+These become SQL:
 
-No database runs here: a small stand-in for Drizzle runs this page's `buildWhere` and `buildOrderBy` on 500 rows in your browser. **Generated SQL** shows what Postgres would get.
+- Every filter in the toolbar and in the headers
+- The filter menu, also with "or"
+- Sorting and pages
+- The counts of the filters, each without its own column's filter
 
-## Installation
-
-<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card" />
-
-> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
-
-On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzle-kit`:
-
-<CliCommandCode action="install" command="drizzle-orm pg" />
-
-<CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
-
-The code below is for SvelteKit 3. Any other server works too: only steps 6 and 8 are SvelteKit's.
-
-Everything from the database on is in `src/lib/server`. SvelteKit does not let a page in the browser import from there, so your database code stays on the server.
+The table does not change. You take the mock server out of the example, and ask the route that you build here.
 
 <Aside type="caution" title="Using MySQL or SQLite?">
 
@@ -43,7 +32,29 @@ SQLite's `LIKE` ignores case only for A to Z: searching `æ` does not find `Æ`.
 
 </Aside>
 
-## 1. The table in the database
+## Live demo (mocked)
+
+No database runs here: a small stand-in for Drizzle runs this page's `buildWhere` and `buildOrderBy` on 500 rows in your browser. **Generated SQL** shows what Postgres would get. Filter, search and sort to see it change:
+
+<SveltePreview demo="drizzle-orm" />
+
+## Installation
+
+<CliCommandCode action="run" command="shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json https://niko-table.com/r-svelte/data-table-search-filter.json https://niko-table.com/r-svelte/data-table-view-menu.json https://niko-table.com/r-svelte/data-table-sort-menu.json https://niko-table.com/r-svelte/data-table-filter-menu.json https://niko-table.com/r-svelte/data-table-faceted-filter.json https://niko-table.com/r-svelte/data-table-pagination.json https://niko-table.com/r-svelte/data-table-column-sort.json https://niko-table.com/r-svelte/data-table-column-faceted-filter.json https://niko-table.com/r-svelte/data-table-column-slider-filter.json https://niko-table.com/r-svelte/data-table-column-date-filter.json alert badge button card" />
+
+> First time? [See what you need](/svelte/getting-started/installation#prerequisites).
+
+On your server, add `drizzle-orm` and `pg`. To make the tables, also add `drizzle-kit`:
+
+<CliCommandCode action="install" command="drizzle-orm pg" />
+
+<CliCommandCode action="install" command="-D drizzle-kit @types/pg" />
+
+The code below is for SvelteKit 3. Any other server works too: only steps 6 and 7 are SvelteKit's.
+
+Everything from the database on is in `src/lib/server`. SvelteKit does not let a page in the browser import from there, so your database code stays on the server.
+
+## 1. Schema
 
 ```ts title="src/lib/server/db/schema.ts"
 import {
@@ -99,7 +110,7 @@ Then make the table in your database:
 npx drizzle-kit push --dialect=postgresql --schema=./src/lib/server/db/schema.ts --url="$DATABASE_URL"
 ```
 
-## 2. Which column is which
+## 2. Column mapping
 
 The table's column ids, and the columns in the database. The rest of the code works with any table:
 
@@ -132,7 +143,7 @@ export const searchableColumns: AnyPgColumn[] = [
 ]
 ```
 
-## 3. The request
+## 3. The request: same wire contract as the examples
 
 The same as for any server, and the user's time zone:
 
@@ -253,7 +264,7 @@ export function readQuery(body: unknown): ProductQuery {
 }
 ```
 
-## 4. Filters to `WHERE`
+## 4. Filters → WHERE
 
 `columnFilters` holds [plain values and rules](/svelte/examples/server-side-table#what-arrives-in-columnfilters). This file reads both:
 
@@ -609,7 +620,7 @@ The demo runs the same file, without the organization.
 - **Only columns in the map** can be sorted or filtered. An unknown id is left out.
 - **Values never become part of the SQL text.** Drizzle sends them next to it, as `$1`. And `%` and `_` in a search are plain characters.
 
-## 5. Counts for the filters
+## 5. Facets: grouped counts with the column's own filter excluded
 
 Each column is counted without its own filter, so the other choices keep their numbers:
 
@@ -652,7 +663,9 @@ export async function computeFacets(
 }
 ```
 
-## 6. Whose rows
+## 6. The API route
+
+### Whose rows
 
 **Without this step, everyone can read the whole table.** Tell SvelteKit what a user is:
 
@@ -673,7 +686,7 @@ Set `event.locals.user` in `src/hooks.server.ts`, from the session of your sign-
 
 `buildWhere` takes that organization, and the rows, the total and the counts all go through `buildWhere`. If some members may not see products, check that too, in the route and in `load`.
 
-## 7. The rows
+### The rows
 
 ```ts title="src/lib/server/products/find-products.ts"
 import { asc } from "drizzle-orm"
@@ -720,11 +733,9 @@ export async function findProducts(
 
 `ProductPage` is the type from the [server-side table](/svelte/examples/server-side-table#what-the-table-asks-and-the-answer).
 
-## 8. Connect the table
+### The route
 
-There are two ways. Take the first for the example on this page.
-
-**A route that the browser asks:**
+It checks who asks, then the request, and answers with the rows of that organization:
 
 ```ts title="src/routes/api/products/+server.ts"
 import { error, json } from "@sveltejs/kit"
@@ -739,7 +750,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 }
 ```
 
-In the [example](/svelte/examples/server-side-table), delete the mock server, and ask your route:
+You need no route when [a `load` gets the rows](#7-point-the-example-at-it). Then `load` must check who asks.
+
+## 7. Point the example at it
+
+There are two ways. Take the first for the example on this page.
+
+**The browser asks the route.** In the [example](/svelte/examples/server-side-table), delete the mock server, and ask your route:
 
 ```ts title="products-api.ts"
 export async function fetchProducts(query: ProductQuery, signal: AbortSignal) {
@@ -791,8 +808,10 @@ The columns, the toolbar and the counts work as they are.
 
 The very first visit has no cookie yet, and `readQuery` then uses UTC. `invalidate` runs `load` once more with the right zone, because `load` says `depends("app:time-zone")`.
 
-## Next steps
+## Next
 
-- [The same, with the state in the address bar](/svelte/examples/drizzle-orm-url)
-- [What the table sends, in full](/svelte/examples/server-side-table#what-the-table-asks-and-the-answer)
+- [Drizzle ORM and URL State](/svelte/examples/drizzle-orm-url): the same, with the state in the address bar
+- [Server-Side Table](/svelte/examples/server-side-table): what the table sends, in full
+- [Server-Side URL Table](/svelte/examples/server-side-url-table): a `load`, with the state in the address
+- [Server-Side Grid](/svelte/examples/server-side-grid): load and save the rows of an editable grid
 - [Drizzle's documentation](https://orm.drizzle.team/)

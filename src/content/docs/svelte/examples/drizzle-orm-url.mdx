@@ -6,11 +6,21 @@ description: "Share a filtered view of Postgres rows as a link: a shadcn-svelte 
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import SveltePreview from "@/components/markdown/svelte-preview/svelte-preview.astro"
 
-The [Drizzle table](/svelte/examples/drizzle-orm), with its state in the address bar. A link opens the same rows. The Svelte version is **experimental**.
+The [Drizzle table](/svelte/examples/drizzle-orm), with its state in the address bar. A link opens the same rows. Use it when people should share, bookmark or reload a view. The Svelte version is **experimental**.
+
+- **The same server.** `buildWhere`, `buildOrderBy` and the counts do not change.
+- **Another place for the state.** `useUrlTableState` takes the place of the `$state` in your page.
+
+For the details, read the [Drizzle guide](/svelte/examples/drizzle-orm) (the SQL) and the [Server-Side URL Table](/svelte/examples/server-side-url-table) (the address). This page only shows how they go together.
+
+## Live demo (mocked)
+
+As in the guide, a stand-in for Drizzle runs on 500 rows in your browser. **Generated SQL** shows what Postgres would get.
+
+- Filter or sort, then reload the page. The address brings the view back.
+- **Category** and **Brand** in the toolbar show the server's counts.
 
 <SveltePreview demo="drizzle-orm-url" />
-
-As in the guide, a stand-in for Drizzle runs on 500 rows in your browser.
 
 ## Installation
 
@@ -18,7 +28,9 @@ As in the guide, a stand-in for Drizzle runs on 500 rows in your browser.
 
 > First time? [See what you need](/svelte/getting-started/installation#prerequisites).
 
-## What is different from the Drizzle guide
+nuqs is for React only, so there is nothing to install for the address. Copy `use-url-query.svelte.ts` and `use-url-table-state.svelte.ts` from the demo's Code tab. In SvelteKit, take [its own `useUrlQuery`](/svelte/examples/advanced-url-table#with-sveltekit) in place of the first.
+
+## What changes vs the Drizzle guide
 
 Only where the state lives. The database, `buildWhere`, `buildOrderBy`, the counts and `findProducts` stay as they are.
 
@@ -33,10 +45,11 @@ const { pagination, sorting, columnFilters, globalFilter } = useUrlTableState(
 - **Get the rows in a `load`.** The [server-side URL table](/svelte/examples/server-side-url-table#with-sveltekit) has the whole page and its `+page.server.ts`, and they work with the guide's files as they are. A shared link then has its rows in the first HTML.
 - **Or keep the route** from the guide, and [make the request from the state](/svelte/examples/server-side-url-table#from-the-address-to-the-rows).
 - **Rules joined by "and"** are in the `filters` param. With an "or", they move to `global`.
+- **The menu's `filterId` is not in the address.** It is left out to keep links short, and made again when a link is opened.
 
-**A link is a request too.** What is in the address reaches your database, so the checks in [`readQuery`](/svelte/examples/drizzle-orm#3-the-request) matter here as well.
+**A link is a request too.** What is in the address reaches your database, so the checks in [`readQuery`](/svelte/examples/drizzle-orm#3-the-request-same-wire-contract-as-the-examples) matter here as well.
 
-## Filters in the toolbar
+## Toolbar facets on a server-side table
 
 Category and Brand are also in the toolbar:
 
@@ -45,15 +58,33 @@ Category and Brand are also in the toolbar:
 <DataTableFacetedFilter accessorKey="brand" multiple />
 ```
 
-They need no more than that. `serverColumns` gives the columns the server's choices and counts, with `autoOptions: false`, so nothing is counted from the 10 rows in the browser. A choice that the other filters leave without rows shows 0.
+They need no more than that. The browser has one page of the rows, so it cannot count, and must not try. `serverColumns`, from `server-columns.ts` in the demo, gives the columns the server's choices and counts, with `autoOptions: false`, so nothing is counted from the 10 rows in the browser. A choice that the other filters leave without rows shows 0.
 
-## When to use it
+Give it to the table, with the counts of the last answer:
 
-- **Use it** when you follow the Drizzle guide and people share, bookmark or reload a view.
-- **For a short address,** follow the [guide](/svelte/examples/drizzle-orm) without it.
-- **With another database layer,** the [server-side URL table](/svelte/examples/server-side-url-table) has the same address part.
+```svelte
+<DataTableRoot
+  data={answer.data?.data ?? []}
+  columns={serverColumns(answer.data?.facets)}
+  …
+>
+```
 
-## Next steps
+## When to Use
 
-- [The SQL side, step by step](/svelte/examples/drizzle-orm)
-- [What each param in the address holds](/svelte/examples/advanced-url-table#what-is-in-the-address)
+**✅ Use Drizzle ORM with the state in the URL when:**
+
+- You follow the [Drizzle guide](/svelte/examples/drizzle-orm)
+- People share, bookmark or reload a view
+- The first HTML should have the rows of a shared link
+
+**❌ Consider other options when:**
+
+- You want a short address: follow the [guide](/svelte/examples/drizzle-orm) without it
+- You use another database layer: the [server-side URL table](/svelte/examples/server-side-url-table) has the same address part
+
+## Next Steps
+
+- [Drizzle ORM](/svelte/examples/drizzle-orm): the SQL side, step by step
+- [Server-Side URL Table](/svelte/examples/server-side-url-table): the address side, step by step
+- [Advanced URL Table](/svelte/examples/advanced-url-table): what each param in the address holds
