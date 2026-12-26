@@ -59,9 +59,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import GutterCell from "./GutterCell.vue"
 import SelectableTitle from "./SelectableTitle.vue"
 import SelectedRowsBar from "./SelectedRowsBar.vue"
-import TableStateCard from "./TableStateCard.vue"
-
-defineEmits<{ reset: [] }>()
 
 // ---- Sample data: the same each time, so the server and browser agree ----
 const FIRST = ["Bailey", "Olivia", "Noah", "Mia", "Liam", "Emma", "Ava", "Kai"]
@@ -360,26 +357,29 @@ function regenerate(count: number) {
       <DataTableColumnResize />
       <DataGridColumns :columns="gridColumns">
         <div class="space-y-3">
-          <DataTableToolbarSection class="px-0">
-            <DataTableSearchFilter placeholder="Search rows..." />
-          </DataTableToolbarSection>
-          <DataTableToolbarSection class="flex-wrap px-0">
-            <DataTableFacetedFilter
-              accessor-key="homeTeam"
-              title="Home Team"
-              :options="toOptions(TEAMS)"
-              multiple
-            />
-            <DataTableFacetedFilter
-              accessor-key="status"
-              title="Status"
-              :options="toOptions(STATUSES)"
-              multiple
-            />
-            <DataTableSortMenu />
-            <DataTableFilterMenu />
-            <DataTableClearFilter />
-          </DataTableToolbarSection>
+          <!-- Search and filters. Pass your own, or keep these. -->
+          <slot name="toolbar">
+            <DataTableToolbarSection class="px-0">
+              <DataTableSearchFilter placeholder="Search rows..." />
+            </DataTableToolbarSection>
+            <DataTableToolbarSection class="flex-wrap px-0">
+              <DataTableFacetedFilter
+                accessor-key="homeTeam"
+                title="Home Team"
+                :options="toOptions(TEAMS)"
+                multiple
+              />
+              <DataTableFacetedFilter
+                accessor-key="status"
+                title="Status"
+                :options="toOptions(STATUSES)"
+                multiple
+              />
+              <DataTableSortMenu />
+              <DataTableFilterMenu />
+              <DataTableClearFilter />
+            </DataTableToolbarSection>
+          </slot>
           <DataGridToolbar class="justify-between gap-y-3">
             <DataGridToolbar>
               <DataGridUndo />
@@ -427,10 +427,6 @@ function regenerate(count: number) {
         </div>
       </DataGridColumns>
     </DataGrid>
-    <TableStateCard
-      :grid="grid"
-      :column-count="gridColumns.columnIds.length"
-      @reset="$emit('reset')"
-    />
+    <slot :grid="grid" :column-count="gridColumns.columnIds.length" />
   </DataTableRoot>
 </template>

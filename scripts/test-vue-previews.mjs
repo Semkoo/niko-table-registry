@@ -20,6 +20,8 @@
  * checks, plus its own from test-vue-blocks.mjs. On its page the preview, the
  * code, the install command and the React | Vue switch work.
  *
+ * The demo of the Vue home page also changes its rows, filters and tab.
+ *
  * And React pages load no Vue code.
  *
  * Usage: pnpm build, then `node scripts/test-vue-previews.mjs`, or with
@@ -63,6 +65,14 @@ const popupOf = page => page.locator(POPUP).filter({ visible: true })
 
 /** What each demo has, so a check that finds nothing fails. */
 const FEATURES = {
+  "table-showcase": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+  ],
   simple: [],
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
@@ -179,7 +189,9 @@ function fakeModel() {
 /** A server's table is not waiting for an answer. */
 async function isLoaded(root) {
   await root.page().waitForTimeout(50)
-  await expect(root.getByText(/^(Fetching|Executing)\.\.\.$/)).toHaveCount(0)
+  await expect(
+    root.getByText(/^(Fetching\.\.\.|Executing\.\.\.|Searching)$/),
+  ).toHaveCount(0)
 }
 
 /** Every button that opens something. */
@@ -1408,6 +1420,64 @@ async function checkBlockPage(browser, url, name) {
   }
 }
 
+/** The switches around the demo of the Vue home page. */
+async function checkShowcase(browser, url, viewport) {
+  const page = await browser.newPage({ viewport })
+  const errors = []
+  page.on("pageerror", error => errors.push(error.message))
+  try {
+    await page.goto(`${url}/vue`, { timeout: TIMEOUT })
+    const demo = page.locator(".home-showcase")
+    const press = name =>
+      demo.getByRole("button", { name, exact: true }).click()
+    const shows = text =>
+      expect(demo.getByText(text)).toBeVisible({ timeout: TIMEOUT })
+    await isInteractive(page)
+    await shows("1-10 of 500 items")
+
+    // The filters of one style are on in the next one.
+    await demo.getByPlaceholder("Search products...").fill("iphone")
+    await shows("1-10 of 34 items")
+    await press("Faceted")
+    await shows("1-10 of 34 items")
+    await checkPhoneWidth(page)
+    await press("Inline")
+    await shows("1-10 of 34 items")
+    await checkPhoneWidth(page)
+
+    for (const source of ["Client-side", "Server-side"]) {
+      await press(source)
+      await press("1M rows")
+      await shows("1-10 of 1000000 items")
+      await demo.getByRole("button", { name: /next page/i }).click()
+      await shows("11-20 of 1000000 items")
+      await press("500 rows")
+      await shows("1-10 of 500 items")
+    }
+
+    await demo.getByRole("tab", { name: "Table" }).press("ArrowRight")
+    const grid = demo.locator("#showcase-panel-grid")
+    await rowsOf(grid).first().waitFor({ timeout: TIMEOUT })
+    assert.match(page.url(), /[?]demo=grid/)
+    await grid.getByText("data-table-grid").waitFor()
+    await grid.getByRole("button", { name: "Faceted" }).click()
+    await expect(
+      grid.locator("button", { hasText: "Home Team" }).first(),
+    ).toBeVisible()
+    await grid.getByPlaceholder("Search rows...").fill("kohler")
+    await expect(rowsOf(grid).first()).toContainText("Kohler")
+    await checkPhoneWidth(page)
+
+    // Back to a clean table.
+    await demo.getByRole("tab", { name: "Table" }).click()
+    await shows("1-10 of 500 items")
+    assert.deepEqual(errors, [])
+    return "table and grid"
+  } finally {
+    await page.close()
+  }
+}
+
 /** A React page, with everything it loads. */
 async function checkNoVue(browser, url) {
   const page = await browser.newPage()
@@ -1450,6 +1520,10 @@ async function main() {
     }
     const jobs = [
       ["/examples/basic-table", () => checkNoVue(browser, server.url)],
+      ...[DESKTOP, PHONE].map(viewport => [
+        `/vue home demo at ${viewport.width}px`,
+        () => checkShowcase(browser, server.url, viewport),
+      ]),
       ...blocks.map(name => [
         `/vue/blocks/${name}`,
         () => checkBlockPage(browser, server.url, name),
