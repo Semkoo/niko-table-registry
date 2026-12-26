@@ -7,7 +7,11 @@ import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-c
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 import CollapsiblePreview from "@/components/markdown/collapsible-preview.astro"
 
-The kinds of cell that come with the grid. Use one per column, or write your own. The Vue version is **experimental**.
+The kinds of cell that come with the grid. Pick one per column, or write your own. The Vue version is **experimental**.
+
+- **Light while nobody edits.** Every cell in view draws only its text.
+- **One editor.** It is there only while you edit its cell.
+- **You say what is right.** Your `resolveCell` decides. The grid knows nothing about types.
 
 <VuePreview demo="grid-cell-types" />
 
@@ -21,7 +25,9 @@ The kinds of cell that come with the grid. Use one per column, or write your own
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
 
-## Pick a cell
+The list, date and checkbox cells use your `popover`, `command`, `calendar` and `checkbox`. The grid's item brings them.
+
+## Editors
 
 | For          | Use                            | Good to know                                    |
 | ------------ | ------------------------------ | ----------------------------------------------- |
@@ -32,6 +38,8 @@ The kinds of cell that come with the grid. Use one per column, or write your own
 | Dates        | `GridDateCell`                 | Saves `YYYY-MM-DD`.                             |
 | A short list | `GridSelectCell`               | No search box.                                  |
 | A long list  | `GridComboboxCell`             | With a search box.                              |
+
+A price, for example:
 
 ```vue
 <template #price-cell="{ row }">
@@ -44,45 +52,181 @@ The kinds of cell that come with the grid. Use one per column, or write your own
 </template>
 ```
 
-## What a list saves
+## Dispatch by column
 
-A pick saves the option's label as `raw` and its value as `value`. The cell shows an option only when `value` is one of the list. So your `resolveCell` must do the same for pasted text and for your first rows:
+With a few columns, write a slot for each, such as `#price-cell` above. The demo does that. When a list says which type a column has, one `v-for` makes the slots, and `v-if` picks the cell:
 
-```ts
-const options = [
-  { label: "To do", value: "todo" },
-  { label: "Done", value: "done" },
-]
+```vue title="TypedGrid.vue"
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
+import GridCheckboxCell from "@/components/niko-table/grid/cells/GridCheckboxCell.vue"
+import GridDateCell from "@/components/niko-table/grid/cells/GridDateCell.vue"
+import GridNumberCell from "@/components/niko-table/grid/cells/GridNumberCell.vue"
+import GridSelectCell from "@/components/niko-table/grid/cells/GridSelectCell.vue"
+import GridTextCell from "@/components/niko-table/grid/cells/GridTextCell.vue"
+import DataGridClipboard from "@/components/niko-table/grid/components/DataGridClipboard.vue"
+import DataGrid from "@/components/niko-table/grid/core/DataGrid.vue"
+import DataGridCell from "@/components/niko-table/grid/core/DataGridCell.vue"
+import { useDataGrid } from "@/components/niko-table/grid/lib/use-data-grid"
+import type {
+  CellState,
+  GridRow,
+} from "@/components/niko-table/grid/types/grid-cell"
+import type { DataTableColumns } from "@/components/niko-table/types"
+import { resolveCell, specs } from "./columns"
 
-function resolveStatus(raw: string): CellState<string> {
-  const text = raw.trim()
-  if (!text) return { raw, value: null, status: "empty" }
-  const option = options.find(o => o.label === text || o.value === text)
-  return option
-    ? { raw: option.label, value: option.value, status: "valid" }
-    : { raw, value: null, status: "invalid", error: "Not in the list" }
-}
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
+const entry = (id: string, texts: Record<string, string>): GridRow => ({
+  id,
+  ...Object.fromEntries(
+    specs.map(spec => [spec.id, resolveCell(spec.id, texts[spec.id] ?? "")]),
+  ),
+})
+
+const grid = useDataGrid<GridRow>({
+  columnIds: specs.map(spec => spec.id),
+  createEmptyRow: id => ({ id }),
+  initialRows: [
+    entry("r1", {
+      name: "Design review",
+      hours: "3",
+      price: "120",
+      billable: "true",
+      due: "2026-02-14",
+      status: "todo",
+    }),
+  ],
+})
+
+const columns: DataTableColumns<GridRow> = specs.map(({ id, label }) => ({
+  id,
+  accessorFn: row => (row[id] as CellState<string> | undefined)?.raw ?? "",
+  header: label,
+  size: 150,
+}))
+</script>
+
+<template>
+  <DataTableRoot :data="grid.rows" :columns="columns">
+    <template
+      v-for="{ id, label, type, options } in specs"
+      :key="id"
+      #[`${id}-cell`]="{ row }"
+    >
+      <DataGridCell :row="row.original" :column-id="id">
+        <GridNumberCell v-if="type === 'number'" :resolve-cell="resolveCell" />
+        <GridNumberCell
+          v-else-if="type === 'currency'"
+          :resolve-cell="resolveCell"
+          :format="raw => usd.format(Number(raw))"
+        />
+        <GridCheckboxCell v-else-if="type === 'checkbox'" :label="label" />
+        <GridDateCell v-else-if="type === 'date'" :placeholder="label" />
+        <GridSelectCell
+          v-else-if="type === 'select'"
+          :options="options ?? []"
+          placeholder="Select…"
+        />
+        <GridTextCell v-else :resolve-cell="resolveCell" />
+      </DataGridCell>
+    </template>
+
+    <DataGrid :grid="grid">
+      <DataGridClipboard :resolve-cell="resolveCell" />
+      <DataTable :max-height="360">
+        <DataTableHeader />
+        <DataTableVirtualizedBody
+          :estimate-size="37"
+          fixed-row-height
+          :cell-class="() => 'border-r p-0 last:border-r-0'"
+        />
+      </DataTable>
+    </DataGrid>
+  </DataTableRoot>
+</template>
 ```
 
-## Say what is right
+`columns.ts` is in the next section. A cell finds its row, its column and whether it is edited by itself, from the `DataGridCell` around it. So you hand it nothing but its own props.
+
+## Validity via `resolveCell`
 
 Your `resolveCell` decides. A cell with `status: "invalid"` turns red and keeps its text, so people can fix it. `error` is the reason, in a tooltip:
 
-```ts
-function resolveCell(columnId: string, raw: string): CellState<string> {
+```ts title="columns.ts"
+import type { GridOption } from "@/components/niko-table/grid/cells/grid-option"
+import type { CellState } from "@/components/niko-table/grid/types/grid-cell"
+
+export type ColumnSpec = {
+  id: string
+  label: string
+  type: "text" | "number" | "currency" | "checkbox" | "date" | "select"
+  options?: GridOption[]
+}
+
+export const specs: ColumnSpec[] = [
+  { id: "name", label: "Name", type: "text" },
+  { id: "hours", label: "Hours", type: "number" },
+  { id: "price", label: "Price", type: "currency" },
+  { id: "billable", label: "Billable", type: "checkbox" },
+  { id: "due", label: "Due", type: "date" },
+  {
+    id: "status",
+    label: "Status",
+    type: "select",
+    options: [
+      { label: "To do", value: "todo" },
+      { label: "Done", value: "done" },
+    ],
+  },
+]
+
+export function resolveCell(columnId: string, raw: string): CellState<string> {
+  const spec = specs.find(({ id }) => id === columnId)
   const text = raw.trim()
+  const wrong = (error: string): CellState<string> => ({
+    raw,
+    value: null,
+    status: "invalid",
+    error,
+  })
+
+  if (spec?.type === "checkbox") {
+    const isTicked = ["true", "1", "yes"].includes(text.toLowerCase())
+    return { raw: `${isTicked}`, value: `${isTicked}`, status: "valid" }
+  }
   if (!text) return { raw, value: null, status: "empty" }
-  if (columnId === "status") return resolveStatus(raw)
-  if (columnId === "price" && Number.isNaN(Number(text))) {
-    return { raw, value: null, status: "invalid", error: "Not a number" }
+
+  switch (spec?.type) {
+    case "number":
+    case "currency":
+      if (!Number.isFinite(Number(text))) return wrong("Not a number")
+      break
+    case "date":
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return wrong("Use YYYY-MM-DD")
+      break
+    case "select": {
+      const option = spec.options?.find(
+        ({ label, value }) => label === text || value === text,
+      )
+      return option
+        ? { raw: option.label, value: option.value, status: "valid" }
+        : wrong("Not in the list")
+    }
   }
   return { raw, value: text, status: "valid" }
 }
 ```
 
-Give the same function to `DataGridClipboard`, so pasted text is checked too.
+Give the same function to `DataGridClipboard`, so pasted text is checked too. A wrong one then stays, in red, and is not dropped.
 
-## Write your own cell
+## Custom cells
 
 A cell is a small component. `useGridCell()` tells it everything about the cell it is in:
 
@@ -103,8 +247,9 @@ const { cell, isEditing } = useGridCell()
 
 ```vue title="StarsEditor.vue"
 <script setup lang="ts">
-import { Button } from "@/components/ui/button"
+import { useEventListener } from "@vueuse/core"
 import { useGridCell } from "@/components/niko-table/grid/lib/use-grid-cell"
+import { Button } from "@/components/ui/button"
 
 const { commit, stopEditing } = useGridCell()
 
@@ -112,13 +257,18 @@ function save(stars: string) {
   commit({ raw: stars, value: stars, status: "valid" })
   stopEditing()
 }
+
+useEventListener("keydown", event => {
+  if (event.key === "Escape") stopEditing()
+})
 </script>
 
 <template>
-  <div class="flex h-9 items-center" @keydown.esc="stopEditing()">
+  <div class="flex h-9 items-center">
     <Button
       v-for="n in 5"
       :key="n"
+      type="button"
       variant="ghost"
       size="icon-xs"
       :aria-label="`${n} of 5`"
@@ -134,20 +284,25 @@ function save(stars: string) {
 - **Draw the editor only while `isEditing`.** A grid shows hundreds of cells and edits one.
 - **In the editor,** call `commit({ raw, value, status })` to save and `stopEditing()` to close.
 
-## Editors that open a popup
+### Portaled editors
 
-A popover is somewhere else on the page. Put `data-grid-cell-editor` on it, so the grid knows a click in it is not a click elsewhere:
+A popover is somewhere else on the page. Put `data-grid-cell-editor` on it, so the grid knows a click in it is not a click elsewhere. Without it, a click in the popover can close the editor before anything is saved:
 
 ```vue
 <PopoverContent data-grid-cell-editor>…</PopoverContent>
 ```
 
-This grid has a colour cell with its own popover:
+The date and list cells already do this. This grid has a colour cell with its own popover:
 
 <VuePreview demo="grid-portaled-cell" />
 
-## Next steps
+## What a list saves
 
-- [Check cells with Zod](/vue/examples/validation-grid)
-- [Let people add columns](/vue/examples/dynamic-columns-grid)
-- [Every prop of every cell](/vue/data-grid/overview/components#cells)
+A pick saves the option's label as `raw` and its value as `value`. The cell shows an option only when `value` is one of the list. So your `resolveCell` must do the same for pasted text and for your first rows, as the `select` case [above](#validity-via-resolvecell) does.
+
+## Next
+
+- [Validation](/vue/examples/validation-grid): check cells with Zod
+- [Dynamic Columns](/vue/examples/dynamic-columns-grid): let people add columns
+- [Every prop of every cell](/vue/data-grid/overview/components#cell-editors)
+- [API Reference](/vue/data-grid/api)
