@@ -33,9 +33,8 @@ const OWN = {
     /^src\/registry\/(bases|__tests__)\//,
     /^src\/previews\/(radix|aria|ui-sdk)\//,
     /^src\/content\/docs\/(examples|data-grid|niko-table|getting-started)\//,
-    /^src\/components\/benchmark\//,
     /^(registry|tsconfig\.(radix|aria|ui-sdk))\.json$/,
-    /^scripts\/(build-registry-variants|test-benchmark|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
+    /^scripts\/(build-registry-variants|test-grid-perf|test-install-local|test-install-e2e|rewrite-for-base|vite-base-variants)\.mjs$/,
   ],
   vue: [
     /^(registry-vue|public\/r-vue)\//,

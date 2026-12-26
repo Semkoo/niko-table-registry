@@ -4,6 +4,7 @@ description: "What keeps a Niko Table for Svelte fast with many rows in the brow
 ---
 
 import { Aside } from "@astrojs/starlight/components"
+import { FrameworkBenchmarkPage } from "@/components/benchmark/benchmark-page"
 
 <Aside type="caution" title="Experimental">
   The Svelte version is new, and its parts may still change.
@@ -13,24 +14,29 @@ A table or grid for Svelte can hold up to a million rows in the browser, because
 
 ## Test your own device
 
-Open the [Composed Grid](/svelte/examples/composed-grid), pick **1M rows** under "Stress test", and use it: scroll, sort, search and type. For a table people only read, open the [Virtualization Table](/svelte/examples/virtualization-table) with its 100,000 rows.
+Pick a table or a grid, pick how many rows, and press Run. It scrolls, sorts, filters, searches and edits for you, and shows how fast each step was. To compare, pick another row count and run it again: your runs show side by side.
 
-The [benchmark that runs by itself](/getting-started/performance#test-your-own-device) tests the React version only, for now.
+<div class="not-content">
+  <FrameworkBenchmarkPage client:load framework="svelte" />
+</div>
+
+Both run the same rows, columns and steps as the [React benchmark](/getting-started/performance#test-your-own-device), on the Svelte code you install. Niko Grid also edits a cell, pastes 1,000 cells and undoes it. Each action runs three times, and the middle time counts.
 
 ### How to read the results
 
-Judge by eye, or with your browser's own tools:
-
-- **Scrolling** is smooth when you see no jumps and no empty rows.
-- **A click, an edit or a sort** should show at once. Up to 200 ms is good and past 500 ms is poor, the limits of [Interaction to Next Paint](https://web.dev/articles/inp).
-- **For a number,** open the Performance panel of Chrome's DevTools and use the table. It lists each interaction with its time.
+- **Speed.** Scrolling shows frames per second: the closer to your screen's own rate, the better. Everything else shows the time to the next paint: lower is better.
+- **Every frame.** Each bar is one moment of the step. A taller bar is a slower frame, and an amber bar means your screen missed at least one.
+- **Slowest frame.** The longest wait in that step.
+- **Feels.** One word for the row:
+  - Scrolling is **Smooth** when at most 5% of frames were missed, and **Choppy** past 25%.
+  - Actions are **Fast** up to 200 ms and **Slow** past 500 ms, the limits of [Interaction to Next Paint](https://web.dev/articles/inp).
 
 ### For fair numbers
 
 1. Close other heavy tabs and apps.
-2. Plug in a laptop. Battery saving slows the screen down.
-3. Measure a production build. The development build of Svelte does more work.
-4. Compare numbers from the same device and browser only.
+2. Keep this tab in view. Browsers pause a tab in the background, so the test stops.
+3. Plug in a laptop. Battery saving slows the screen down.
+4. Compare runs from the same device and browser only.
 
 ## How Niko Grid scrolls past 1,000,000 rows
 

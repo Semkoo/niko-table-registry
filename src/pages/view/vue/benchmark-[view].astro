@@ -1,0 +1,23 @@
+---
+/** The benchmark's Vue table or grid, alone on a bare page (see BenchmarkStage). */
+import { VIEWS, type View } from "@/components/benchmark/steps"
+import BarePage from "@/components/blocks/bare-page.astro"
+import BenchmarkGrid from "@/registry/vue/examples/niko-table/benchmark/BenchmarkGrid.vue"
+import BenchmarkTable from "@/registry/vue/examples/niko-table/benchmark/BenchmarkTable.vue"
+
+export function getStaticPaths() {
+  return (Object.keys(VIEWS) as View[]).map(view => ({ params: { view } }))
+}
+
+const view = Astro.params.view as View
+---
+
+<BarePage title={`${VIEWS[view].label} for Vue benchmark`}>
+  <div data-preview-base="vue">
+    {view === "grid" ? (
+      <BenchmarkGrid client:only="vue" />
+    ) : (
+      <BenchmarkTable client:only="vue" />
+    )}
+  </div>
+</BarePage>
