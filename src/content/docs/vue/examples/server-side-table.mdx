@@ -79,13 +79,13 @@ JSON has no dates: `releaseDate` arrives as text. Make it a `Date` again if your
 
 Each entry is `{ id, value }`. Look at the value to see which filter sent it:
 
-| Filter                        | Value                                                           |
-| ----------------------------- | --------------------------------------------------------------- |
-| Faceted filter                | A list: `["apple", "sony"]`, or `[true]` for a yes or no column |
-| Slider, or a range of dates   | `[min, max]`, as numbers or timestamps. `null` is an open end   |
-| One date                      | A timestamp                                                     |
-| Text                          | A string                                                        |
-| Filter menu, rules with "and" | A rule: `{ id, operator, value, joinOperator }`                 |
+| Filter                        | Value                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Faceted filter                | A rule: `{ id, operator: "in", value: ["apple", "sony"], joinOperator }`. Without `multiple`: `"eq"` and one value |
+| Slider, or a range of dates   | `[min, max]`, as numbers or timestamps. `null` is an open end                                                      |
+| One date                      | A timestamp                                                                                                        |
+| Text                          | A string                                                                                                           |
+| Filter menu, rules with "and" | A rule: `{ id, operator, value, joinOperator }`                                                                    |
 
 The operators in SQL:
 
@@ -100,7 +100,7 @@ empty / not.empty    brand IS NULL OR brand = ''
 
 ### Rules joined with "or" are in `search`
 
-TanStack Table joins `columnFilters` with "and" only. So when the filter menu has an "or", its rules go to `globalFilter`, and `query.search` is one of these:
+TanStack Table joins `columnFilters` with "and" only, and holds one filter for each column. So when the filter menu has an "or", or two rules on the same column, its rules go to `globalFilter`, and `query.search` is one of these:
 
 - **Only a search:** the text, such as `"sony"`.
 - **Rules:** `{ filters, joinOperator: "or" | "mixed" }`.
