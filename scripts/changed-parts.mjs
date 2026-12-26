@@ -11,7 +11,8 @@
  * `react=true|false`, and the same for `vue` and `svelte`, for $GITHUB_OUTPUT.
  */
 import { execFileSync } from "node:child_process"
-import { pathToFileURL } from "node:url"
+import { realpathSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 
 /** Text, and lists that the unit tests and the build check. */
 const NO_BROWSER = [
@@ -87,7 +88,11 @@ export function partsSince(base) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node gives this file's real path, also when it is started through a link.
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+) {
   for (const [part, isNeeded] of Object.entries(partsSince(process.argv[2])))
     console.log(`${part}=${isNeeded}`)
 }

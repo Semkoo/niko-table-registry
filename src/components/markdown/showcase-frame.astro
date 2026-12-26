@@ -1,0 +1,167 @@
+---
+import InstallBar from "@/components/markdown/install-bar.astro"
+
+/**
+ * A live demo with a tab for the table and one for the grid. The frame's header
+ * has the install command of what is on screen. Slots: `table` and `grid` are
+ * the demos, `switch` goes beside the tabs, `badge` in the header and `note`
+ * after the caption.
+ */
+type View = {
+  id: "table" | "grid"
+  label: string
+  command: string
+  caption: string
+  link: { href: string; text: string }
+}
+type Props = {
+  views: readonly View[]
+  /** The header says which base the preview runs on. */
+  previewBase?: boolean
+}
+
+const { views, previewBase } = Astro.props
+---
+
+<section class="home-showcase not-content" aria-label="Live demo">
+  <div class="showcase-row">
+    <div class="nt-switch" role="tablist" aria-label="Choose a demo">
+      {views.map((view, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`showcase-tab-${view.id}`}
+          aria-controls={`showcase-panel-${view.id}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-view={view.id}
+        >
+          {view.label}
+        </button>
+      ))}
+    </div>
+    <slot name="switch" />
+  </div>
+
+  {views.map((view, i) => (
+    <div
+      class="showcase-frame nt-frame"
+      data-preview-frame
+      role="tabpanel"
+      id={`showcase-panel-${view.id}`}
+      aria-labelledby={`showcase-tab-${view.id}`}
+      hidden={i !== 0}
+    >
+      <InstallBar
+        command={view.command}
+        label={view.label}
+        previewBase={previewBase}
+      >
+        <slot name="badge" />
+      </InstallBar>
+
+      <div class="showcase-stage nt-stage">
+        {view.id === "table" ? <slot name="table" /> : <slot name="grid" />}
+      </div>
+
+      <div class="showcase-foot">
+        <p>
+          {view.caption}
+          <slot name="note" />
+        </p>
+        <a href={view.link.href}>{view.link.text}</a>
+      </div>
+    </div>
+  ))}
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(".home-showcase")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")]
+
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab
+        t.setAttribute("aria-selected", String(on))
+        t.tabIndex = on ? 0 : -1
+        const panel = root.querySelector<HTMLElement>(
+          `#${t.getAttribute("aria-controls")}`,
+        )
+        if (panel) panel.hidden = !on
+      }
+      // Keep the choice in the URL (?demo=grid) so a refresh stays on it.
+      const url = new URL(location.href)
+      if (tab === tabs[0]) url.searchParams.delete("demo")
+      else url.searchParams.set("demo", tab.dataset.view ?? "")
+      history.replaceState(history.state, "", url)
+    }
+
+    const saved = tabs.find(
+      t => t.dataset.view === new URLSearchParams(location.search).get("demo"),
+    )
+    if (saved) select(saved)
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(tab))
+      tab.addEventListener("keydown", event => {
+        const step =
+          event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
+        if (!step) return
+        event.preventDefault()
+        const next = tabs[(i + step + tabs.length) % tabs.length]
+        select(next)
+        next.focus()
+      })
+    })
+  }
+</script>
+
+<style>
+  .home-showcase {
+    margin-block: 0.5rem 3rem;
+  }
+
+  /* Table | Grid and the base picker share one row (the picker is a dropdown on a phone). */
+  .showcase-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .showcase-foot a:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .showcase-stage {
+    padding: 1.25rem;
+  }
+
+  .showcase-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+  }
+  .showcase-foot p {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+  .showcase-foot a {
+    color: var(--foreground);
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 40rem) {
+    .showcase-stage {
+      padding: 0.75rem;
+    }
+  }
+</style>

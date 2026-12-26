@@ -32,7 +32,7 @@ const SHARED = [
   "../grid/cells/cell-styles",
 ]
 
-/** The server of the server-side examples: what the table asks, and the SQL. */
+/** Rows and mock servers of the examples: what the table asks, and the SQL. */
 const SHARED_EXAMPLES = [
   "mock-server",
   "products-api",
@@ -43,6 +43,8 @@ const SHARED_EXAMPLES = [
   "drizzle/column-map",
   "drizzle/mock-drizzle",
   "drizzle/types",
+  "../showcase/products",
+  "../showcase/query-products",
 ]
 
 /**

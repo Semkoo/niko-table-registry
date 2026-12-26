@@ -297,6 +297,18 @@ describe("DataTablePagination, while a page is on its way", () => {
     expect(pages()).toEqual([0, 2, 0])
   })
 
+  it("does not go to a page on the Enter that confirms its digits", async () => {
+    const { user, pages, getByRole } = await open()
+    const input = getByRole("spinbutton")
+    await user.clear(input)
+    await user.type(input, "3")
+    await fireEvent.keyDown(input, { key: "Enter", isComposing: true })
+    await fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })
+    expect(pages()).toEqual([0])
+    await user.type(input, "{Enter}")
+    expect(pages()).toEqual([0, 2])
+  })
+
   it("does not open the page sizes, and keeps their focus", async () => {
     const { user, next, pages, answer, getByRole, queryByRole } = await open()
     const size = getByRole("combobox")

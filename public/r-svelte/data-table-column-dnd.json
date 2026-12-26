@@ -5,9 +5,9 @@
   "title": "Data Table Column Drag and Drop",
   "description": "Drag a header to put the columns in another order.",
   "dependencies": [
-    "@dnd-kit/abstract@^0.5",
-    "@dnd-kit/dom@^0.5",
-    "@dnd-kit/svelte@^0.5"
+    "@dnd-kit/abstract@^0.5.4",
+    "@dnd-kit/dom@^0.5.4",
+    "@dnd-kit/svelte@^0.5.4"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

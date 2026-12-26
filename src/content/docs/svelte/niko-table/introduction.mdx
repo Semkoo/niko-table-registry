@@ -392,6 +392,8 @@ When your server makes the pages, say so in `config`, and fetch when the state c
 </DataTableRoot>
 ```
 
+**`isLoading` is for the first load only,** and `isFetching` for every page after it. The skeleton that `isLoading` shows takes the keyboard focus away from the page buttons.
+
 `manualSorting` and `manualFiltering` work the same way. [Core](/svelte/niko-table/overview/core#leave-the-work-to-your-server) shows it with no library. The [Server-Side Table](/svelte/examples/server-side-table) does all three.
 
 ## Data Fetching

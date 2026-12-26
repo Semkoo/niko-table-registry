@@ -134,6 +134,9 @@
   }
 
   function handleKeydown(event: KeyboardEvent) {
+    // The keys that confirm Japanese or Chinese text are not ours. Safari sends
+    // that Enter after the composition ends, as keyCode 229.
+    if (event.isComposing || event.keyCode === 229) return
     if (event.key === "Enter") {
       // Else the same key press also clicks the Edit button it goes back to.
       event.preventDefault()

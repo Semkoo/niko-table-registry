@@ -1,0 +1,44 @@
+---
+/** The Svelte home page's demo, in the frame of the React one. */
+import ShowcaseFrame from "@/components/markdown/showcase-frame.astro"
+import SvelteDemo from "./svelte-demo.astro"
+
+const url = "https://niko-table.com/r-svelte"
+const views = [
+  {
+    id: "table",
+    label: "Table",
+    command: `npx shadcn-svelte@latest add ${url}/data-table.json`,
+    caption:
+      "Search, column filters, sorting, a column view menu and pagination, composed from small pieces.",
+    link: { href: "/svelte/examples", text: "All table examples" },
+  },
+  {
+    id: "grid",
+    label: "Grid",
+    command: `npx shadcn-svelte@latest add ${url}/data-table.json ${url}/data-table-virtualized.json ${url}/data-table-grid.json`,
+    caption:
+      "Click a cell to edit. Move with the keyboard, paste from a spreadsheet, undo and redo.",
+    link: { href: "/svelte/data-grid/examples", text: "All grid examples" },
+  },
+] as const
+---
+
+<div class="not-content mt-6">
+  <ShowcaseFrame views={views}>
+    <span slot="badge" class="nt-bar-base">
+      Svelte
+    </span>
+    {/* The names test-svelte-previews.mjs finds a demo by. */}
+    <div slot="table" data-svelte-preview="table-showcase">
+      <div data-code-preview-panel="preview">
+        <SvelteDemo demo="table-showcase" whenVisible />
+      </div>
+    </div>
+    <div slot="grid" data-svelte-preview="grid-showcase">
+      <div data-code-preview-panel="preview">
+        <SvelteDemo demo="grid-showcase" whenVisible />
+      </div>
+    </div>
+  </ShowcaseFrame>
+</div>

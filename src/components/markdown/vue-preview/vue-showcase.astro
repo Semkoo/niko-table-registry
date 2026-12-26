@@ -1,0 +1,40 @@
+---
+/** The Vue home page's demo, in the frame of the React one. */
+import ShowcaseFrame from "@/components/markdown/showcase-frame.astro"
+import VueShowcaseDemo from "./VueShowcaseDemo.vue"
+
+const views = [
+  {
+    id: "table",
+    label: "Table",
+    command: "npx shadcn-vue@latest add @niko-table/data-table",
+    caption:
+      "Search, column filters, sorting, a column view menu and pagination, composed from small pieces.",
+    link: { href: "/vue/examples", text: "All table examples" },
+  },
+  {
+    id: "grid",
+    label: "Grid",
+    command:
+      "npx shadcn-vue@latest add @niko-table/data-table-grid @niko-table/data-table-virtualized",
+    caption:
+      "Click a cell to edit. Move with the keyboard, paste from a spreadsheet, undo and redo.",
+    link: { href: "/vue/data-grid/examples", text: "All grid examples" },
+  },
+] as const
+---
+
+<div class="not-content mt-6">
+  <ShowcaseFrame views={views}>
+    <span slot="badge" class="nt-bar-base">
+      Vue
+    </span>
+    <VueShowcaseDemo slot="table" demo="table-showcase" client:visible />
+    <VueShowcaseDemo slot="grid" demo="grid-showcase" client:visible />
+    <Fragment slot="note">
+      Add the niko-table{" "}
+      <a href="/vue/getting-started/installation">registry</a> to{" "}
+      <code>components.json</code> once first.
+    </Fragment>
+  </ShowcaseFrame>
+</div>

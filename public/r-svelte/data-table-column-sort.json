@@ -6,7 +6,7 @@
   "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
   "dependencies": [
     "@lucide/svelte",
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

@@ -14,7 +14,8 @@
  * - the page does not scroll sideways and logs no error or warning;
  * - the filter prompt loads no AI code before someone asks for it.
  *
- * Every block gets the same by itself, see test-svelte-blocks.mjs.
+ * The demo of the home page also changes its rows, filters and tab, by mouse and
+ * by keyboard. Every block gets the same by itself, see test-svelte-blocks.mjs.
  *
  * The header's controls lie apart at every width, and a tap opens the phone's
  * menu. And a page loads the code of its own framework only.
@@ -45,6 +46,7 @@ import {
 } from "./test-svelte-blocks.mjs"
 import {
   MODEL_HOSTS,
+  checkShowcase,
   exerciseFeatures,
   exerciseFilters,
   exercisePopups,
@@ -62,6 +64,14 @@ const paths = [
 
 /** What each demo has, in the words of test-vue-previews.mjs. */
 const FEATURES = {
+  "table-showcase": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+  ],
   simple: [],
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
@@ -156,6 +166,7 @@ const FEATURES = {
 
 /** Pages that load their rows in the browser: the server sends a skeleton. */
 const LOADS_ROWS = new Set([
+  "/svelte",
   "/svelte/examples/search-table",
   "/svelte/examples/infinite-scroll-table",
   "/svelte/examples/infinite-scroll-virtualized-table",
@@ -303,7 +314,7 @@ async function visit(browser, url, path, viewport, script) {
     await root.locator("[data-svelte-demo][data-ready]").waitFor()
     if (LOADS_ROWS.has(path)) {
       assert.equal(
-        rowsIn(html),
+        rowsIn(html.split("data-svelte-preview=")[1]),
         0,
         "no rows in the HTML of a page that loads them",
       )
@@ -340,7 +351,11 @@ async function visit(browser, url, path, viewport, script) {
     const demo = await root.getAttribute("data-svelte-preview")
     assert.ok(FEATURES[demo], `say what "${demo}" has in FEATURES`)
     if (FEATURES[demo].includes("paging"))
-      await checkPagingKeys(page, stage, /server-side|drizzle/.test(path))
+      await checkPagingKeys(
+        page,
+        stage,
+        /server-side|drizzle|^\/svelte$/.test(path),
+      )
     await exerciseFeatures(page, stage, FEATURES[demo], script)
     if (FEATURES[demo].includes("reset"))
       await stage.getByRole("button", { name: "Reset All State" }).click()
@@ -606,14 +621,31 @@ async function main() {
       }
     }
     const jobs = [
-      ...Object.entries({
-        react: "/examples/basic-table",
-        vue: "/vue/examples/basic-table",
-        svelte: "/svelte/examples/basic-table",
-      }).map(([own, path]) => [
+      ...[
+        ["react", "/"],
+        ["vue", "/vue"],
+        ["svelte", "/svelte"],
+        ["react", "/examples/basic-table"],
+        ["vue", "/vue/examples/basic-table"],
+        ["svelte", "/svelte/examples/basic-table"],
+      ].map(([own, path]) => [
         `code of ${path}`,
         () => checkCode(browser, server.url, path, own),
       ]),
+      ...[DESKTOP, PHONE].flatMap(viewport =>
+        [false, true].map(byKeyboard => [
+          `/svelte home demo at ${viewport.width}px${byKeyboard ? " by keyboard" : ""}`,
+          () =>
+            checkShowcase(browser, server.url, viewport, {
+              path: "/svelte",
+              byKeyboard,
+              isReady: page =>
+                page
+                  .locator("[data-svelte-demo][data-ready]")
+                  .waitFor({ timeout: TIMEOUT }),
+            }),
+        ]),
+      ),
       ...["/getting-started/installation", "/vue", "/svelte"].map(path => [
         `header of ${path}`,
         () => checkHeader(browser, server.url, path),

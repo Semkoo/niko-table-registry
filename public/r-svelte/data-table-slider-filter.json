@@ -5,7 +5,7 @@
   "title": "Data Table Slider Filter",
   "description": "A slider to filter a column of numbers by a range.",
   "dependencies": [
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

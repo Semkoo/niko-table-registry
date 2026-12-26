@@ -1,9 +1,9 @@
 /**
- * Svelte has the install items and the docs pages that Vue has, but for the
- * pages in `svelteNotYet`. One that is there by now fails, so that list only
- * shrinks.
+ * Svelte has the install items, files and docs pages that Vue has, but for the
+ * files listed here and the pages in `svelteNotYet`. One that is in both by now
+ * fails, so the lists only hold what differs.
  */
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { expect, it } from "vitest"
 import { svelteNotYet, vuePages } from "@/data/frameworks"
@@ -32,4 +32,55 @@ it("has every page Vue has", () => {
     })
     .map(([react]) => react)
   expect(missing.sort()).toEqual([...svelteNotYet].sort())
+})
+
+/** Vue's own helpers, and where Svelte has the same. */
+const ONLY_VUE = {
+  "niko-table/core/data-table-cell": "Svelte's is DataTableCellContent",
+  "niko-table/lib/body-cell": "Svelte's <td> is in DataTableBodyRow only",
+  "niko-table/lib/column-slots": "Svelte's is column-snippets",
+  "niko-table/lib/stable-list":
+    "only Reka UI starts a list over for a new array",
+  "niko-table/lib/use-body-rows": "Svelte's bodies read the rows themselves",
+}
+/** Svelte's own helpers, and why Vue does without. */
+const ONLY_SVELTE = {
+  "niko-table/core/DataTableCellContent": "Vue's is data-table-cell",
+  "niko-table/core/DataTableReady": "tells the root that every piece is there",
+  "niko-table/grid/cells/GridEditorTrigger":
+    "Vue's editors each have their own",
+  "niko-table/lib/column-snippets": "Vue's is column-slots",
+  "niko-table/lib/drag-sensors": "Vue's tables keep dnd-kit's own settings",
+  "niko-table/lib/focus-trigger":
+    "for Safari with Bits UI, which does not focus it",
+  "niko-table/lib/keep-raised": "a dragged item that Svelte moves would close",
+  "niko-table/lib/matches-search": "Reka UI's lists search without accents",
+  "niko-table/lib/unique": "Svelte stops at two equal keys in an {#each}",
+  "examples/niko-table/column-pinning/ResetPinning":
+    "Vue's example has no reset button",
+}
+
+/** Every file, without what comes after its name. */
+const filesOf = (tree: string) =>
+  ["niko-table", "blocks", "examples"].flatMap(folder =>
+    readdirSync(resolve(root, `src/registry/${tree}/${folder}`), {
+      recursive: true,
+      withFileTypes: true,
+    })
+      .filter(entry => entry.isFile())
+      .map(({ parentPath, name }) =>
+        `${parentPath}/${name}`
+          .slice(resolve(root, `src/registry/${tree}`).length + 1)
+          .replace(/(\.svelte)?\.(vue|svelte|ts)$/, ""),
+      ),
+  )
+
+it("has a file for each of Vue's, and no other", () => {
+  const vue = filesOf("vue")
+  const svelte = filesOf("svelte")
+  expect(vue.length).toBeGreaterThan(300)
+  const without = (all: string[], others: string[]) =>
+    all.filter(name => !others.includes(name)).sort()
+  expect(without(vue, svelte)).toEqual(Object.keys(ONLY_VUE).sort())
+  expect(without(svelte, vue)).toEqual(Object.keys(ONLY_SVELTE).sort())
 })

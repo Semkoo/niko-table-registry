@@ -6,7 +6,7 @@
   "description": "The filter rules as chips in the toolbar, each one edited in place.",
   "dependencies": [
     "@lucide/svelte",
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

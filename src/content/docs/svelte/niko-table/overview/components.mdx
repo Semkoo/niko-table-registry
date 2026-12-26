@@ -69,6 +69,8 @@ Page size, page number, and the buttons for the next and previous page. Adding i
 
 To follow every move, use `bind:pagination` on the root.
 
+**Rows from a server:** use `isLoading` for the first load only, and `isFetching` for every page after it. `isLoading` swaps the bar for a skeleton, so someone on "next" with the keyboard loses their place. `isFetching` keeps the buttons and the focus.
+
 ## Filters stay in sync
 
 Every filter piece reads and changes the same table. Pick a value in a column's header, and the toolbar filter and the filter menu show it too. You can mix them freely:

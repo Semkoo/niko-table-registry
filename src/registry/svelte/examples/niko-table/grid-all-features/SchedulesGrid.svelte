@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte"
   import { renderSnippet } from "@tanstack/svelte-table"
   import Plus from "@lucide/svelte/icons/plus"
   import DataTableClearFilter from "#lib/components/niko-table/components/DataTableClearFilter.svelte"
@@ -44,7 +45,10 @@
   import DataGrid from "#lib/components/niko-table/grid/core/DataGrid.svelte"
   import DataGridCell from "#lib/components/niko-table/grid/core/DataGridCell.svelte"
   import DataGridColumns from "#lib/components/niko-table/grid/core/DataGridColumns.svelte"
-  import { useDataGrid } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
+  import {
+    useDataGrid,
+    type DataGridState,
+  } from "#lib/components/niko-table/grid/lib/use-data-grid.svelte.js"
   import {
     useGridColumns,
     type GridColumnSpec,
@@ -62,9 +66,16 @@
   import GutterCell from "./GutterCell.svelte"
   import SelectableTitle from "./SelectableTitle.svelte"
   import SelectedRowsBar from "./SelectedRowsBar.svelte"
-  import TableStateCard from "./TableStateCard.svelte"
 
-  let { onReset }: { onReset: () => void } = $props()
+  let {
+    toolbar,
+    children,
+  }: {
+    /** Search and filters of your own. Leave it out to keep these. */
+    toolbar?: Snippet
+    /** What goes below the grid. */
+    children?: Snippet<[{ grid: DataGridState<GridRow>; columnCount: number }]>
+  } = $props()
 
   // ---- Sample data: the same each time, so the server and browser agree ----
   const FIRST = [
@@ -390,26 +401,30 @@
     <DataTableColumnResize />
     <DataGridColumns columns={gridColumns}>
       <div class="space-y-3">
-        <DataTableToolbarSection class="px-0">
-          <DataTableSearchFilter placeholder="Search rows..." />
-        </DataTableToolbarSection>
-        <DataTableToolbarSection class="flex-wrap px-0">
-          <DataTableFacetedFilter
-            accessorKey="homeTeam"
-            title="Home Team"
-            options={toOptions(TEAMS)}
-            multiple
-          />
-          <DataTableFacetedFilter
-            accessorKey="status"
-            title="Status"
-            options={toOptions(STATUSES)}
-            multiple
-          />
-          <DataTableSortMenu />
-          <DataTableFilterMenu />
-          <DataTableClearFilter />
-        </DataTableToolbarSection>
+        {#if toolbar}
+          {@render toolbar()}
+        {:else}
+          <DataTableToolbarSection class="px-0">
+            <DataTableSearchFilter placeholder="Search rows..." />
+          </DataTableToolbarSection>
+          <DataTableToolbarSection class="flex-wrap px-0">
+            <DataTableFacetedFilter
+              accessorKey="homeTeam"
+              title="Home Team"
+              options={toOptions(TEAMS)}
+              multiple
+            />
+            <DataTableFacetedFilter
+              accessorKey="status"
+              title="Status"
+              options={toOptions(STATUSES)}
+              multiple
+            />
+            <DataTableSortMenu />
+            <DataTableFilterMenu />
+            <DataTableClearFilter />
+          </DataTableToolbarSection>
+        {/if}
         <DataGridToolbar class="justify-between gap-y-3">
           <DataGridToolbar>
             <DataGridUndo />
@@ -458,5 +473,5 @@
       </div>
     </DataGridColumns>
   </DataGrid>
-  <TableStateCard {grid} columnCount={gridColumns.columnIds.length} {onReset} />
+  {@render children?.({ grid, columnCount: gridColumns.columnIds.length })}
 </DataTableRoot>

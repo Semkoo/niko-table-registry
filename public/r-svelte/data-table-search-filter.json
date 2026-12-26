@@ -6,7 +6,7 @@
   "description": "A search box over every column.",
   "dependencies": [
     "@lucide/svelte",
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

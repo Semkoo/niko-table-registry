@@ -20,6 +20,8 @@
  * checks, plus its own from test-vue-blocks.mjs. On its page the preview, the
  * code, the install command and the React | Vue switch work.
  *
+ * The demo of the Vue home page also changes its rows, filters and tab.
+ *
  * And React pages load no Vue code.
  *
  * Usage: pnpm build, then `node scripts/test-vue-previews.mjs`, or with
@@ -27,9 +29,9 @@
  *     [--browser firefox|webkit]
  */
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
+import { readdirSync, realpathSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import { pathToFileURL } from "node:url"
+import { fileURLToPath } from "node:url"
 import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
 import { bundle, commandInPopover } from "./test-a11y.mjs"
@@ -64,6 +66,14 @@ const popupOf = page => page.locator(POPUP).filter({ visible: true })
 
 /** What each demo has, so a check that finds nothing fails. */
 const FEATURES = {
+  "table-showcase": [
+    "paging",
+    "sort",
+    "search",
+    "slider",
+    "sort-menu",
+    "filter-menu",
+  ],
   simple: [],
   basic: ["paging", "sort"],
   search: ["paging", "sort", "search"],
@@ -180,7 +190,9 @@ export function fakeModel() {
 /** A server's table is not waiting for an answer. */
 async function isLoaded(root) {
   await root.page().waitForTimeout(50)
-  await expect(root.getByText(/^(Fetching|Executing)\.\.\.$/)).toHaveCount(0)
+  await expect(
+    root.getByText(/^(Fetching\.\.\.|Executing\.\.\.|Searching)$/),
+  ).toHaveCount(0)
 }
 
 /** Scrolls to the end for the next page. Returns how many rows are loaded then. */
@@ -1444,6 +1456,76 @@ async function checkBlockPage(browser, url, name) {
   }
 }
 
+/**
+ * The switches around the demo of a home page, by mouse or by keyboard. Svelte's
+ * page has the same demo.
+ */
+export async function checkShowcase(
+  browser,
+  url,
+  viewport,
+  { path = "/vue", isReady = isInteractive, byKeyboard = false } = {},
+) {
+  const page = await browser.newPage({ viewport })
+  const errors = []
+  page.on("pageerror", error => errors.push(error.message))
+  try {
+    await page.goto(url + path, { timeout: TIMEOUT })
+    const demo = page.locator(".home-showcase")
+    const activate = control =>
+      byKeyboard ? control.press("Enter") : control.click()
+    const press = name =>
+      activate(demo.getByRole("button", { name, exact: true }))
+    const shows = text =>
+      expect(demo.getByText(text)).toBeVisible({ timeout: TIMEOUT })
+    await isReady(page)
+    await shows("1-10 of 500 items")
+
+    // The filters of one style are on in the next one.
+    await demo.getByPlaceholder("Search products...").fill("iphone")
+    await shows("1-10 of 34 items")
+    await press("Faceted")
+    await shows("1-10 of 34 items")
+    await checkPhoneWidth(page)
+    await press("Inline")
+    await shows("1-10 of 34 items")
+    await checkPhoneWidth(page)
+
+    for (const source of ["Client-side", "Server-side"]) {
+      await press(source)
+      await press("1M rows")
+      await shows("1-10 of 1000000 items")
+      await activate(demo.getByRole("button", { name: /next page/i }))
+      await shows("11-20 of 1000000 items")
+      await press("500 rows")
+      await shows("1-10 of 500 items")
+    }
+
+    await demo.getByRole("tab", { name: "Table" }).press("ArrowRight")
+    const grid = demo.locator("#showcase-panel-grid")
+    await rowsOf(grid).first().waitFor({ timeout: TIMEOUT })
+    assert.match(page.url(), /[?]demo=grid/)
+    await grid.getByText("data-table-grid").waitFor()
+    await activate(grid.getByRole("button", { name: "Faceted" }))
+    await expect(
+      grid.locator("button", { hasText: "Home Team" }).first(),
+    ).toBeVisible()
+    await grid.getByPlaceholder("Search rows...").fill("kohler")
+    await expect(rowsOf(grid).first()).toContainText("Kohler")
+    await checkPhoneWidth(page)
+
+    // Back to a clean table.
+    if (byKeyboard)
+      await demo.getByRole("tab", { name: "Grid" }).press("ArrowLeft")
+    else await demo.getByRole("tab", { name: "Table" }).click()
+    await shows("1-10 of 500 items")
+    assert.deepEqual(errors, [])
+    return "table and grid"
+  } finally {
+    await page.close()
+  }
+}
+
 /** A React page, with everything it loads. */
 async function checkNoVue(browser, url) {
   const page = await browser.newPage()
@@ -1486,6 +1568,10 @@ async function main() {
     }
     const jobs = [
       ["/examples/basic-table", () => checkNoVue(browser, server.url)],
+      ...[DESKTOP, PHONE].map(viewport => [
+        `/vue home demo at ${viewport.width}px`,
+        () => checkShowcase(browser, server.url, viewport),
+      ]),
       ...blocks.map(name => [
         `/vue/blocks/${name}`,
         () => checkBlockPage(browser, server.url, name),
@@ -1514,7 +1600,10 @@ async function main() {
 }
 
 // Run only as a script: `test-svelte-previews.mjs` imports these.
-if (import.meta.url === pathToFileURL(process.argv[1]).href)
+if (
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === realpathSync(process.argv[1])
+)
   main().catch(error => {
     console.error(error)
     process.exit(1)

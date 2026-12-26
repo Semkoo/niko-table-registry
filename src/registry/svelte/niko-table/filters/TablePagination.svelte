@@ -233,6 +233,9 @@
           aria-label={`Page ${page} of ${Math.max(1, totalPages)}`}
           onblur={goToTyped}
           onkeydown={event => {
+            // Not the Enter that confirms Japanese or Chinese digits. Safari
+            // sends that one as keyCode 229.
+            if (event.isComposing || event.keyCode === 229) return
             if (event.key === "Enter") goToTyped()
           }}
         />

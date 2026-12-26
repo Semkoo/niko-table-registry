@@ -10,7 +10,7 @@
       "description": "What every Niko Table for Svelte piece shares: context, header, body, empty and loading states, types and table logic.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "button",
@@ -318,7 +318,7 @@
       "description": "The table itself: DataTableRoot, DataTable, toolbar and error boundary. Start here.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9",
+        "@tanstack/svelte-table@^9.3.7",
         "esm-env"
       ],
       "registryDependencies": [
@@ -386,7 +386,7 @@
       "description": "Page size, page number and next/previous buttons.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -413,7 +413,7 @@
       "description": "Sort a column from its header: a menu of its own, or choices in the column actions menu. Shift sorts by several columns.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -452,7 +452,7 @@
       "description": "A search box over every column.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -477,7 +477,7 @@
       "description": "A searchable menu to show and hide columns.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -507,7 +507,7 @@
       "description": "A reset button that shows only while there is a search, filter or sort to clear.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -531,7 +531,7 @@
       "description": "Filter a column by picking from its values, with counts.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -569,7 +569,7 @@
       "title": "Data Table Column Faceted Filter",
       "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
       "dependencies": [
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -607,7 +607,7 @@
       "description": "Hide a column from its header.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -640,7 +640,7 @@
       "description": "Pin a column to the left or right from its header.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -673,7 +673,7 @@
       "description": "Group the rows by a column from its header.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -721,7 +721,7 @@
       "title": "Data Table Column Auto-fit",
       "description": "Shares the width that is left over between the columns that can be resized.",
       "dependencies": [
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json"
@@ -743,7 +743,7 @@
       "title": "Data Table Column Sizing Persistence",
       "description": "Remembers column widths in the browser, in step with other tabs.",
       "dependencies": [
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [],
       "files": [
@@ -778,7 +778,7 @@
       "description": "Download the table as a CSV file: every filtered row, or the selected ones.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -851,7 +851,7 @@
       "title": "Data Table Slider Filter",
       "description": "A slider to filter a column of numbers by a range.",
       "dependencies": [
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -887,7 +887,7 @@
       "description": "The slider filter in a column's header: a button of its own, or part of the column actions menu.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -922,7 +922,7 @@
       "dependencies": [
         "@internationalized/date",
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -959,7 +959,7 @@
       "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -993,9 +993,9 @@
       "title": "Data Table Drag List",
       "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
       "dependencies": [
-        "@dnd-kit/abstract@^0.5",
-        "@dnd-kit/dom@^0.5",
-        "@dnd-kit/svelte@^0.5",
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4",
         "@lucide/svelte"
       ],
       "registryDependencies": [
@@ -1040,7 +1040,7 @@
       "description": "A searchable list of columns to pick one from. The sort and filter menus use it.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1060,7 +1060,7 @@
       "description": "A toolbar menu to sort by several columns and drag to set which one comes first.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1094,7 +1094,7 @@
       "description": "What the filter menu and the inline filter share: the fields to edit a filter rule.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1149,7 +1149,7 @@
       "description": "A toolbar menu of filter rules, joined by \"and\" and \"or\", that you can drag into another order.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1177,7 +1177,7 @@
       "description": "The filter rules as chips in the toolbar, each one edited in place.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1210,8 +1210,8 @@
       "title": "Data Table Virtualized",
       "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
       "dependencies": [
-        "@tanstack/svelte-table@^9",
-        "@tanstack/svelte-virtual"
+        "@tanstack/svelte-table@^9.3.7",
+        "@tanstack/svelte-virtual@^3.14.4"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1482,7 +1482,7 @@
       "description": "Experimental. A text box that turns plain language into table filters, with the browser's built-in AI, Ollama or any chat API.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1553,11 +1553,11 @@
       "title": "Data Table Row Drag and Drop",
       "description": "Put the rows in another order by mouse, touch or keyboard.",
       "dependencies": [
-        "@dnd-kit/abstract@^0.5",
-        "@dnd-kit/dom@^0.5",
-        "@dnd-kit/svelte@^0.5",
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4",
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9",
+        "@tanstack/svelte-table@^9.3.7",
         "esm-env"
       ],
       "registryDependencies": [
@@ -1586,9 +1586,9 @@
       "title": "Data Table Column Drag and Drop",
       "description": "Drag a header to put the columns in another order.",
       "dependencies": [
-        "@dnd-kit/abstract@^0.5",
-        "@dnd-kit/dom@^0.5",
-        "@dnd-kit/svelte@^0.5"
+        "@dnd-kit/abstract@^0.5.4",
+        "@dnd-kit/dom@^0.5.4",
+        "@dnd-kit/svelte@^0.5.4"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -1637,7 +1637,7 @@
       "description": "A searchable menu to show, hide and reorder columns.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-core.json",
@@ -2264,7 +2264,7 @@
       "description": "A bank ledger for shadcn-svelte: 20,000 rows filtered on the server and loaded as you scroll, with account totals, search and a details panel.",
       "dependencies": [
         "@lucide/svelte",
-        "@tanstack/svelte-table@^9"
+        "@tanstack/svelte-table@^9.3.7"
       ],
       "registryDependencies": [
         "https://niko-table.com/r-svelte/data-table-clear-filter.json",
