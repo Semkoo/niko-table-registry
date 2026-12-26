@@ -114,13 +114,14 @@ export async function fetchNextPage(offset: number): Promise<Product[]> {
 
 ### Pagination state + `loadMore` handler
 
-The same as in the plain example: `products`, `isLoading`, `isFetching` and `hasMore`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
+The same as in the plain example: `products`, `isLoading`, `isFetching`, `hasMore` and `hasFailed`, and one `loadMore` that does nothing while a page is on its way. A filter can bring the end near just then.
 
 ```ts
 let products = $state.raw<Product[]>([])
 let isLoading = $state(true)
 let isFetching = $state(false)
 let hasMore = $state(true)
+let hasFailed = $state(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -130,8 +131,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.length)
     products = [...products, ...page]
     hasMore = page.length > 0
-    isLoading = false
+    hasFailed = false
+  } catch {
+    hasFailed = true
   } finally {
+    isLoading = false
     isFetching = false
   }
 }
@@ -175,12 +179,14 @@ How it compares to `onScrolledBottom`:
   import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
   import DataTableVirtualizedBody from "#lib/components/niko-table/core/data-table-virtualized-body.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
   import { fetchNextPage, type Product } from "./products.js"
 
   let products = $state.raw<Product[]>([])
   let isLoading = $state(true)
   let isFetching = $state(false)
   let hasMore = $state(true)
+  let hasFailed = $state(false)
 
   async function loadMore() {
     // One request at a time, and none after the last page.
@@ -190,8 +196,11 @@ How it compares to `onScrolledBottom`:
       const page = await fetchNextPage(products.length)
       products = [...products, ...page]
       hasMore = page.length > 0
-      isLoading = false
+      hasFailed = false
+    } catch {
+      hasFailed = true
     } finally {
+      isLoading = false
       isFetching = false
     }
   }
@@ -224,6 +233,14 @@ How it compares to `onScrolledBottom`:
     <DataTableSearchFilter placeholder="Search products..." />
     <DataTableViewMenu />
   </DataTableToolbarSection>
+  {#if hasFailed}
+    <div role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" onclick={loadMore}>
+        Try again
+      </Button>
+    </div>
+  {/if}
   <DataTable height={600}>
     <DataTableHeader />
     <DataTableVirtualizedBody
@@ -233,7 +250,7 @@ How it compares to `onScrolledBottom`:
     >
       <DataTableSkeleton rows={15} />
       <DataTableEmptyBody>
-        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyMessage>{hasFailed ? "Nothing loaded" : "No products yet"}</DataTableEmptyMessage>
         <DataTableEmptyFilteredMessage>
           No matches
         </DataTableEmptyFilteredMessage>
@@ -299,7 +316,8 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
   type ProductPage = { rows: Product[]; nextCursor?: string }
 
   async function fetchPage(cursor: string): Promise<ProductPage> {
-    const response = await fetch(`/api/products?cursor=${cursor}`)
+    const query = new URLSearchParams({ cursor })
+    const response = await fetch(`/api/products?${query}`)
     if (!response.ok) throw new Error(`Products: ${response.status}`)
     return response.json()
   }

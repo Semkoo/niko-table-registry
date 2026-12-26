@@ -224,10 +224,14 @@ To add a param of your own, use `useUrlParam`. It holds one text:
 
 ```ts
 import { useUrlParam, useUrlQuery } from "./use-url-query.svelte.js"
+import { useUrlTableState } from "./use-url-table-state.svelte.js"
 
 const query = useUrlQuery()
+const { pagination, sorting } = useUrlTableState(query, columnIds)
 const mode = useUrlParam(query, "mode") // mode.current is "" when it is not there
 ```
+
+A second `useUrlQuery()` would not know what the first one changed, so give both the same `query`.
 
 The example keeps in `mode` which filter bar shows. For a value that is not text, check it where you read it:
 

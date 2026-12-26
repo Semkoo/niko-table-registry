@@ -35,6 +35,7 @@ type Customer = {
   email: string
   company: string
   phone: string
+  status: "active" | "archived"
 }
 
 const customers: Customer[] = [
@@ -44,6 +45,7 @@ const customers: Customer[] = [
     email: "john@example.com",
     company: "Acme Corp",
     phone: "555-0100",
+    status: "active",
   },
   // ...
 ]
@@ -68,6 +70,7 @@ export type Customer = {
   email: string
   company: string
   phone: string
+  status: "active" | "archived"
 }
 
 export const columns: DataTableColumns<Customer> = [

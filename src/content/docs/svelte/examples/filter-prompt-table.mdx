@@ -310,6 +310,7 @@ Hold the filters yourself to show them, save them or put them in the address. Th
   import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
   import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import TableFilterPromptInput from "#lib/components/niko-table/filters/table-filter-prompt-input.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/table-filter-prompt-setup.svelte"
   import TableFilterPromptStatus from "#lib/components/niko-table/filters/table-filter-prompt-status.svelte"
   import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
   import type { GlobalFilter } from "#lib/components/niko-table/types.js"
@@ -325,6 +326,7 @@ Hold the filters yourself to show them, save them or put them in the address. Th
 <DataTableRoot bind:columnFilters bind:globalFilter {data} {columns}>
   <DataTableFilterPrompt {models}>
     <TableFilterPromptInput />
+    <TableFilterPromptSetup />
     <TableFilterPromptStatus />
   </DataTableFilterPrompt>
   <DataTableFilterMenu />

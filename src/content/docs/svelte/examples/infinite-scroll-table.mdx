@@ -117,18 +117,20 @@ export async function fetchNextPage(offset: number): Promise<Product[]> {
 
 ### Pagination state + `loadMore` handler
 
-The component keeps four values:
+The component keeps five values:
 
 - `products`: the rows loaded so far.
 - `isLoading`: true until the first page is here. It shows `DataTableSkeleton`.
 - `isFetching`: true while any page is on its way. It shows `DataTableLoadingMore`.
 - `hasMore`: false after an empty page.
+- `hasFailed`: true after a page that did not load, until one does.
 
 ```ts
 let products = $state.raw<Product[]>([])
 let isLoading = $state(true)
 let isFetching = $state(false)
 let hasMore = $state(true)
+let hasFailed = $state(false)
 
 async function loadMore() {
   // One request at a time, and none after the last page.
@@ -138,8 +140,11 @@ async function loadMore() {
     const page = await fetchNextPage(products.length)
     products = [...products, ...page]
     hasMore = page.length > 0
-    isLoading = false
+    hasFailed = false
+  } catch {
+    hasFailed = true
   } finally {
+    isLoading = false
     isFetching = false
   }
 }
@@ -173,12 +178,14 @@ onMount(() => void loadMore())
   import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+  import { Button } from "#lib/components/ui/button/index.js"
   import { fetchNextPage, type Product } from "./products.js"
 
   let products = $state.raw<Product[]>([])
   let isLoading = $state(true)
   let isFetching = $state(false)
   let hasMore = $state(true)
+  let hasFailed = $state(false)
 
   async function loadMore() {
     // One request at a time, and none after the last page.
@@ -188,8 +195,11 @@ onMount(() => void loadMore())
       const page = await fetchNextPage(products.length)
       products = [...products, ...page]
       hasMore = page.length > 0
-      isLoading = false
+      hasFailed = false
+    } catch {
+      hasFailed = true
     } finally {
+      isLoading = false
       isFetching = false
     }
   }
@@ -222,12 +232,20 @@ onMount(() => void loadMore())
     <DataTableSearchFilter placeholder="Search products..." />
     <DataTableViewMenu />
   </DataTableToolbarSection>
+  {#if hasFailed}
+    <div role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" onclick={loadMore}>
+        Try again
+      </Button>
+    </div>
+  {/if}
   <DataTable height={500}>
     <DataTableHeader />
     <DataTableBody scrollThreshold={200} onScrolledBottom={loadMore}>
       <DataTableSkeleton rows={10} />
       <DataTableEmptyBody>
-        <DataTableEmptyMessage>No products yet</DataTableEmptyMessage>
+        <DataTableEmptyMessage>{hasFailed ? "Nothing loaded" : "No products yet"}</DataTableEmptyMessage>
         <DataTableEmptyFilteredMessage>
           No matches
         </DataTableEmptyFilteredMessage>
