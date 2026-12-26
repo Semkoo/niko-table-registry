@@ -6,38 +6,329 @@ description: "A shadcn-vue data table with a search box over every column, a loa
 import CliCommandCode from "@/components/markdown/cli-command-code/cli-command-code.astro"
 import VuePreview from "@/components/markdown/vue-preview/vue-preview.astro"
 
-One box that searches every column, with loading and empty states. The Vue version is **experimental**.
+`DataTableSearchFilter` is one box that searches every column, hidden ones too. Use it when people mostly want to "just find this thing" and do not need a filter per column. The example also has loading and empty states. The Vue version is **experimental**.
 
 <VuePreview demo="search" />
 
+## Introduction
+
+The Search Table adds one search box over all columns. People find what they want without complex filters.
+
 ## Installation
 
-<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort button card collapsible" />
+Install the Niko Table core and the add-ons for this example:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add @niko-table/data-table @niko-table/data-table-search-filter @niko-table/data-table-pagination @niko-table/data-table-view-menu @niko-table/data-table-column-sort" />
+
+The live example also uses these from shadcn-vue:
+
+<CliCommandCode action="run" command="shadcn-vue@latest add button card collapsible" />
 
 > First time? [Set up the registry](/vue/getting-started/installation#configure-the-registry).
+
+For other add-ons, or to copy the files by hand, see the [Installation Guide](/vue/getting-started/installation).
+
+## Prerequisites
+
+We are going to build a table of customers. This is the data:
+
+```ts
+type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+const data: Customer[] = [
+  {
+    id: "1",
+    name: "John Doe",
+    email: "john@example.com",
+    company: "Acme Corp",
+    phone: "+1 234-567-8900",
+  },
+  // ...
+]
+```
+
+## Basic Table with Search
+
+Start with a table that has one search box.
+
+### Column Definitions
+
+First, define the columns:
+
+```ts title="columns.ts"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+export type Customer = {
+  id: string
+  name: string
+  email: string
+  company: string
+  phone: string
+}
+
+export const columns: DataTableColumns<Customer> = [
+  { accessorKey: "name", meta: { label: "Name" } },
+  { accessorKey: "email", meta: { label: "Email" } },
+  { accessorKey: "company", meta: { label: "Company" } },
+  { accessorKey: "phone", meta: { label: "Phone" } },
+]
+```
+
+### `<DataTable />` component
+
+Next, add the search box. It turns the search on by itself, so there is no `config` to set:
+
+```vue title="SearchTable.vue"
+<script setup lang="ts">
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTableEmptyFilteredMessage from "@/components/niko-table/components/DataTableEmptyFilteredMessage.vue"
+import DataTableEmptyMessage from "@/components/niko-table/components/DataTableEmptyMessage.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableEmptyBody from "@/components/niko-table/core/DataTableEmptyBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Customer } from "./columns"
+
+defineProps<{ data: Customer[] }>()
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter placeholder="Search customers..." />
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody>
+        <DataTableEmptyBody>
+          <DataTableEmptyMessage>No customers yet</DataTableEmptyMessage>
+          <DataTableEmptyFilteredMessage>No matches</DataTableEmptyFilteredMessage>
+        </DataTableEmptyBody>
+      </DataTableBody>
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+## How Search Works
+
+The search works like this:
+
+1. It turns the value of each column into text. A date reads as its day, such as "Mon Jan 05 2026"
+2. It looks for what was typed in every column
+3. It shows the rows where at least one column matches
+4. Capitals make no difference, and neither do spaces before or after
+
+It searches the value in your data, not what a cell slot makes of it. A price of `999` that shows as "$999.00" is found by "999" and not by "$".
+
+### Controlling Searchable Columns
+
+All columns with data are searched. To leave one out:
+
+```ts
+{
+  accessorKey: "id",
+  enableGlobalFilter: false, // Not searched
+}
+```
+
+`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
+
+## Controlled Search State
+
+Use `v-model` to hold the text yourself:
+
+```vue title="ControlledSearchTable.vue"
+<script setup lang="ts">
+import { ref } from "vue"
+import DataTableColumnHeader from "@/components/niko-table/components/DataTableColumnHeader.vue"
+import DataTableColumnSortMenu from "@/components/niko-table/components/DataTableColumnSortMenu.vue"
+import DataTableColumnTitle from "@/components/niko-table/components/DataTableColumnTitle.vue"
+import DataTablePagination from "@/components/niko-table/components/DataTablePagination.vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTableToolbarSection from "@/components/niko-table/components/DataTableToolbarSection.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Customer } from "./columns"
+
+defineProps<{ data: Customer[] }>()
+
+const search = ref("")
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <template #header>
+      <DataTableColumnHeader>
+        <DataTableColumnTitle />
+        <DataTableColumnSortMenu />
+      </DataTableColumnHeader>
+    </template>
+
+    <DataTableToolbarSection>
+      <DataTableSearchFilter
+        v-model="search"
+        placeholder="Search customers..."
+      />
+    </DataTableToolbarSection>
+
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+
+    <DataTablePagination />
+  </DataTableRoot>
+</template>
+```
+
+- **To clear it,** set `search.value = ""`.
+- **To only hear about a change,** use `@update:model-value`. It gives the text.
+
+## Custom Search Input
+
+Build a search box of your own with `useDataTable`, and nest it in the root:
+
+```vue title="CustomSearchInput.vue"
+<script setup lang="ts">
+import { computed } from "vue"
+import { Search, X } from "@lucide/vue"
+import {
+  getSearchText,
+  withSearchText,
+} from "@/components/niko-table/lib/data-table"
+import { useDataTable } from "@/components/niko-table/lib/use-data-table"
+import { useTableFeature } from "@/components/niko-table/lib/use-table-feature"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+
+// Turns the search on in the table around this component.
+defineOptions({ tableFeatures: { enableFilters: true } })
+useTableFeature()
+
+const { table } = useDataTable()
+const search = computed({
+  get: () => getSearchText(table.atoms.globalFilter.get()),
+  set: text =>
+    table.setGlobalFilter(
+      withSearchText(table.atoms.globalFilter.get(), text),
+    ),
+})
+</script>
+
+<template>
+  <div class="relative">
+    <Search
+      class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+    />
+    <Input
+      v-model="search"
+      placeholder="Search..."
+      aria-label="Search"
+      class="px-9"
+    />
+    <Button
+      v-if="search"
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="absolute top-1/2 right-1 size-7 -translate-y-1/2 p-0"
+      aria-label="Clear search"
+      @click="search = ''"
+    >
+      <X class="size-4" />
+    </Button>
+  </div>
+</template>
+```
+
+`globalFilter` can also hold rules of the [filter menu](/vue/examples/advanced-table). `getSearchText` and `withSearchText` read and change the text, and leave the rules alone.
 
 ## Search on your server
 
 Bind the search, tell the root that your server does the filtering, and wait a moment after the last letter:
 
-```vue
+```vue title="ServerSearchTable.vue"
 <script setup lang="ts">
+import { onWatcherCleanup, ref, shallowRef, watch } from "vue"
+import DataTableSearchFilter from "@/components/niko-table/components/DataTableSearchFilter.vue"
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import { columns, type Customer } from "./columns"
+
 const search = ref("")
-const { data, status } = await useFetch("/api/customers", {
-  query: { search },
-})
+const customers = shallowRef<Customer[]>([])
+const isSearching = ref(false)
+const failed = ref(false)
+
+async function load(text: string, signal: AbortSignal) {
+  isSearching.value = true
+  failed.value = false
+  try {
+    const answer = await fetch(
+      `/api/customers?search=${encodeURIComponent(text)}`,
+      { signal },
+    )
+    if (!answer.ok) throw new Error(answer.statusText)
+    customers.value = await answer.json()
+  } catch {
+    // A newer search took over.
+    if (signal.aborted) return
+    failed.value = true
+    customers.value = []
+  }
+  isSearching.value = false
+}
+
+watch(
+  search,
+  text => {
+    // Stops this request when a newer one starts.
+    const request = new AbortController()
+    onWatcherCleanup(() => request.abort())
+    void load(text, request.signal)
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
+  <p v-if="failed" role="alert">The search did not work. Try again.</p>
   <DataTableRoot
-    :data="data ?? []"
+    :data="customers"
     :columns="columns"
     :config="{ manualFiltering: true }"
   >
     <DataTableSearchFilter
       v-model="search"
       :debounce-ms="300"
-      :is-searching="status === 'pending'"
+      :is-searching="isSearching"
     />
     <DataTable>
       <DataTableHeader />
@@ -47,15 +338,36 @@ const { data, status } = await useFetch("/api/customers", {
 </template>
 ```
 
-`useFetch` is Nuxt's. In a Vite app, use your own.
+**In Nuxt,** `useFetch` does all of the script's work. It asks again when `search` changes, and drops an old answer:
 
-## Leave a column out
+```ts
+const search = ref("")
+const { data, status, error } = await useFetch<Customer[]>("/api/customers", {
+  query: { search },
+})
+```
 
-Set `enableGlobalFilter: false` on it.
+Then the root takes `:data="data ?? []"`, and the search box `:is-searching="status === 'pending'"`.
 
-`enableColumnFilter: false` leaves a column out of the filters and the search. Add `enableGlobalFilter: true` to keep it in the search.
+For pages and filters from a server too, see the [Server-Side Table](/vue/examples/server-side-table). For what shows while rows load, see [loading and empty states](/vue/niko-table/overview/core#loading-and-empty-states).
 
-## Next steps
+## When to Use
 
-- [Faceted Filter](/vue/examples/faceted-filter-table) adds filters per column.
-- [The search box](/vue/niko-table/overview/filters#datatablesearchfilter): every prop.
+**✅ Use Search Table when:**
+
+- Users need quick, simple search
+- The data is mostly text (names, descriptions, and so on)
+- You want a clean, minimal look
+- The browser has all the rows
+
+**❌ Consider other options when:**
+
+- You need a filter per column (use [Faceted Filter Table](/vue/examples/faceted-filter-table) or [Advanced Table](/vue/examples/advanced-table))
+- Your server has the rows (use [Server-Side Table](/vue/examples/server-side-table))
+- Search is not the main use (use [Basic Table](/vue/examples/basic-table))
+
+## Next Steps
+
+- [Faceted Filter Table](/vue/examples/faceted-filter-table): add filters per column
+- [Advanced Table](/vue/examples/advanced-table): add filter rules and a sort menu
+- [The search box](/vue/niko-table/overview/filters#datatablesearchfilter): every prop
