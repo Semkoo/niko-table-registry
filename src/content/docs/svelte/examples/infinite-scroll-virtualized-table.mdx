@@ -332,7 +332,8 @@ With a real API, [TanStack Query](https://tanstack.com/query/latest/docs/framewo
   const products = $derived(query.data?.pages.flatMap(page => page.rows) ?? [])
 
   function loadMore() {
-    if (query.hasNextPage && !query.isFetchingNextPage) {
+    // Not during a refresh either: the next page would stop it.
+    if (query.hasNextPage && !query.isFetching) {
       void query.fetchNextPage()
     }
   }
