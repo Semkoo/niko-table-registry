@@ -30,6 +30,7 @@
   } = $props()
 
   let copied = $state(false)
+  let copiedTimer: ReturnType<typeof setTimeout>
   async function copyId({ id }: Customer) {
     try {
       await navigator.clipboard.writeText(id)
@@ -37,8 +38,17 @@
       return // The browser refused.
     }
     copied = true
-    setTimeout(() => (copied = false), 1500)
+    clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => (copied = false), 1500)
   }
+  // When the panel closes, or goes away with the page.
+  $effect(() => {
+    void open
+    return () => {
+      clearTimeout(copiedTimer)
+      copied = false
+    }
+  })
 
   /** On close, to the row's "…" button: the menu that opened this is gone. */
   function focusRow(event: Event) {

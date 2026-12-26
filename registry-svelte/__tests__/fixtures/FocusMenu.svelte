@@ -1,0 +1,11 @@
+<script lang="ts">
+  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import { useDataTableRow } from "#lib/components/niko-table/lib/row-menu.svelte.js"
+  import type { Person } from "../helpers"
+
+  let { drop }: { drop: (id: string) => void } = $props()
+
+  const person = useDataTableRow<Person>()
+</script>
+
+<RowMenuItem onSelect={() => drop(person.current.id)}>Delete</RowMenuItem>

@@ -245,6 +245,31 @@ it("keeps the focus at the table when a button goes away with its work", async (
   expect(document.activeElement).toBe(box)
 })
 
+it.each([
+  ["customers-table", "View customer", "Copy customer ID"],
+  ["request-logs-table", "View details", "Copy request ID"],
+])("%s says it copied for the last copy, and that sheet", async (...names) => {
+  const [name, item, copy] = names
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: () => Promise.resolve() },
+  })
+  await mount(name)
+  const isCopied = () => !!button(copy).querySelector(".lucide-check")
+  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+  await pick(rows()[0]!, item)
+  await click(copy)
+  await wait(1_000)
+  await click(copy)
+  await wait(800)
+  expect(isCopied()).toBe(true)
+
+  await userEvent.keyboard("{Escape}")
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  await pick(rows()[1]!, item)
+  expect(isCopied()).toBe(false)
+})
+
 describe("orders-table", () => {
   const toShip = () =>
     Number(screen.getByText("To ship").nextElementSibling!.textContent)

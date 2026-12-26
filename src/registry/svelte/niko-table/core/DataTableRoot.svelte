@@ -8,6 +8,14 @@
 
   /** Header tooltips open only on a considered hover, not while scanning. */
   const TABLE_TOOLTIP_DELAY_MS = 1000
+
+  const TABLE = "[data-niko-table]"
+  /** What opens over the page, and is not in the table that it belongs to. */
+  const LAYER =
+    ":is([role=menu], [role=dialog], [role=alertdialog], [data-slot=popover-content])"
+  const CLOSED_LAYER = `${LAYER}[data-state=closed]`
+  /** What had the focus before such a layer took it. */
+  let lastInPage: Element | null = null
 </script>
 
 <script lang="ts" generics="TData extends RowData">
@@ -266,12 +274,33 @@
     })
   }
 
-  /** What has the focus, or the button of the open menu that has it. */
-  function focusedControl() {
+  /**
+   * Where the focus can go when its control goes away, nearest first: the layer
+   * the control is in, what opened that layer, and the tables around it. None
+   * when it is in no table.
+   */
+  function focusHomes(): Element[] {
+    const homes: Element[] = []
     let element = document.activeElement
-    for (let menu; (menu = element?.closest("[role=menu]"));)
-      element = document.querySelector(`[aria-controls="${menu.id}"]`)
-    return element
+    let owner: Element | null | undefined
+    while (element) {
+      homes.push(element)
+      const near: Element | null = element.closest(`${LAYER}, ${TABLE}`)
+      if (!near?.matches(LAYER)) {
+        owner = near
+        break
+      }
+      homes.push(near)
+      element =
+        document.querySelector(`[aria-controls="${near.id}"]`) ??
+        // The right-click menu has no button. It marks its row.
+        (near.matches("[role=menu]")
+          ? document.querySelector("tr[data-context-menu-open]")
+          : lastInPage)
+    }
+    if (!owner) return []
+    for (; owner; owner = owner.parentElement?.closest(TABLE)) homes.push(owner)
+    return homes
   }
 
   // A change can take away the control that made it: a row's button, "Reset",
@@ -279,19 +308,43 @@
   // page: keep it at the table. A row that only moves loses it too: give it back.
   // Here, and not in a piece: it must run before any of them redraws.
   $effect.pre(() => {
-    const { rowSelection, columnFilters, globalFilter, sorting } = table.atoms
-    for (const atom of [rowSelection, columnFilters, globalFilter, sorting])
+    const { atoms } = table
+    for (const atom of [
+      atoms.rowSelection,
+      atoms.columnFilters,
+      atoms.globalFilter,
+      atoms.sorting,
+      atoms.columnVisibility,
+      atoms.columnPinning,
+      atoms.grouping,
+    ])
       atom?.get()
     void table.getRowModel().rows
-    void keepFocus(focusedControl())
+    void keepFocus(focusHomes())
   })
-  async function keepFocus(element: Element | null) {
-    if (!element || element === document.body) return
+  async function keepFocus(homes: Element[]) {
+    const [control] = homes
+    if (!control) return
     await tick()
-    if (document.activeElement !== document.body) return
-    if (!element.isConnected) scrollContainer?.focus({ preventScroll: true })
-    else if (scrollContainer?.contains(element))
-      (element as HTMLElement).focus({ preventScroll: true })
+    const isLost = () => document.activeElement === document.body
+    // Not when the page itself let go of a control that is still there.
+    const isStill =
+      control.isConnected &&
+      !control.closest(`${CLOSED_LAYER}, [data-slot=table-container]`)
+    if (!isLost() || isStill) return
+    for (const home of homes) {
+      if (!home.isConnected || home.closest(CLOSED_LAYER)) continue
+      const target = home.matches(TABLE)
+        ? home.querySelector<HTMLElement>("[data-slot=table-container]")
+        : (home as HTMLElement)
+      target?.focus({ preventScroll: true })
+      if (!isLost()) return
+    }
+  }
+  function rememberFocus({ target }: FocusEvent) {
+    if (!(target instanceof Element)) return
+    const near = target.closest(`${LAYER}, ${TABLE}`)
+    if (!near?.matches(LAYER)) lastInPage = target
   }
 
   // bits-ui moves the focus to the menu item under the mouse, also in a menu
@@ -871,6 +924,7 @@
 </script>
 
 <svelte:document
+  onfocusincapture={rememberFocus}
   onpointermovecapture={ignoreClosing}
   onpointerleavecapture={ignoreClosing}
 />
