@@ -1038,10 +1038,20 @@ async function exerciseDrag(page, handles, order, axis = "y") {
   }
   // To the middle: near an edge of the window the page scrolls during a drag, as
   // it should, and then the rows are not where these steps go.
-  await handles
-    .first()
-    .evaluate(el => el.scrollIntoView({ block: "center", inline: "nearest" }))
-  await page.waitForTimeout(100)
+  // Until it stays there: a menu can flip to the other side of its button.
+  await expect
+    .poll(
+      () =>
+        handles.first().evaluate(async el => {
+          el.scrollIntoView({ block: "center", inline: "nearest" })
+          const { y } = el.getBoundingClientRect()
+          await new Promise(done => setTimeout(done, 100))
+          await new Promise(requestAnimationFrame)
+          return Math.round(el.getBoundingClientRect().y - y)
+        }),
+      { timeout: WAIT },
+    )
+    .toBe(0)
   for (const [how, drag] of Object.entries(drags)) {
     const [first, second, ...rest] = await order()
     await drag()
