@@ -86,7 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **AI filter prompt: an odd answer no longer freezes the tab** — some patterns in `applyFilterPromptAnswer` (`lib/filter-prompt.ts`, every tree) took cubic time on a long run of spaces: 9 s for 4,000. Runs of 20 or more now count as one space, an unclosed `<think>` is cut off in one pass, and a list of options is read without its repeats and up to the first unknown one.
+- **AI filter prompt: an odd answer no longer freezes the tab** — some patterns in `applyFilterPromptAnswer` (`lib/filter-prompt.ts`, every tree) took cubic time on a long run of spaces: 9 s for 4,000. They now start at one space and take linear time, thoughts are cut only up to the last `</think>`, and a list of options is read without its repeats and up to the first unknown one.
 - **Vue: fixes for the mouse, the keyboard and drops**
   - `DataTableColumnDndProvider`: dnd-kit's pointer sensor began a drag on `pointerdown`, so buttons and inputs in a draggable header got no click. A drag now begins after 5px (250 ms on touch), and never in a text field.
   - `DataTableRowDndProvider` and `DataTableColumnDndProvider`: after an auto-scroll, a drop was up to three rows off. `useTableDndManager` (`lib/dnd-list.ts`) looks again at what is under the dragged row on every scroll and at the moment of the drop, as the Svelte version does.

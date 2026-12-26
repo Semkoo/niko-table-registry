@@ -655,7 +655,7 @@ function toCondition(
   if (!getFilterOperators(variant).some(o => o.value === plain)) return null
   const values =
     plain === BETWEEN
-      ? text.split(/\s+and\s+|\s*\|\s*|\s+to\s+/i).map(unquote)
+      ? text.split(/\sand\s|\||\sto\s/i).map(unquote)
       : [unquote(text)]
   if (plain === BETWEEN && values.length !== 2) return null
 
@@ -753,8 +753,9 @@ function readConditions(
   before: ParsedCondition | undefined,
 ): ParsedCondition[] | null {
   const conditions: ParsedCondition[] = []
-  for (const part of splitOutsideQuotes(text, /\s*\|\s*/)) {
-    const parsed = parse(part.trim())
+  for (const raw of splitOutsideQuotes(text, /\|/)) {
+    const part = raw.trim()
+    const parsed = parse(part)
     const last = conditions.at(-1)
     if (parsed && last?.column === parsed.column && isSameList(last, parsed))
       last.value += ` | ${parsed.value}`
@@ -763,7 +764,7 @@ function readConditions(
       const owner = last ?? before
       if (!owner || isUnknownCondition(owner, part)) return null
       if (last) last.value += ` | ${part}`
-      else conditions.push({ ...owner, value: part.trim() })
+      else conditions.push({ ...owner, value: part })
     }
   }
   return conditions
@@ -774,10 +775,13 @@ const isSameList = (a: ParsedCondition, b: ParsedCondition) =>
 
 /** Reads "<column> any": the column whose filter goes. */
 function readRemoval(line: string, columns: FilterPromptColumn[]) {
-  const [, name, link] = /^(.+?)\s*(=|:|\bis|\bin)?\s+any$/i.exec(line) ?? []
+  // From the end: one pattern for the whole line takes minutes on many spaces.
+  if (!/\sany$/i.test(line)) return undefined
+  const start = line.slice(0, -"any".length).trimEnd()
+  const link = /.(=|:|\bis|\bin)$/i.exec(start)?.[1]
+  const name = loose(link ? start.slice(0, -link.length) : start)
   const column = columns.find(
-    c =>
-      loose(c.id) === loose(name ?? "") || loose(c.label) === loose(name ?? ""),
+    c => loose(c.id) === name || loose(c.label) === name,
   )
   // A choice can be called "Any": "brand in Any" picks it, "brand any" does not.
   return link && column?.options?.some(o => loose(o.label) === "any")
@@ -844,7 +848,7 @@ function parseLines<TData>(
     const alternatives: Filter<TData>[] = []
     for (const part of splitOutsideQuotes(
       line.replace(/^or\s+/i, ""),
-      /\s+or\s+/i,
+      /\sor\s/i,
     )) {
       const same = known.get(part.trim().toLowerCase())
       if (same) {
@@ -973,11 +977,14 @@ export function applyFilterPromptAnswer<TData extends RowData>({
   today: Date
 }): FilterPromptResult<TData> {
   // Some models think out loud first, or wrap the answer in a code fence.
-  const text = answer
-    .replace(/<think>[^]*?(?:<\/think>|$)/g, "")
+  // Only up to the last end of a thought: the search for one is slow after it.
+  const end = answer.lastIndexOf("</think>")
+  const thoughts = end < 0 ? 0 : end + "</think>".length
+  const text = (
+    answer.slice(0, thoughts).replace(/<think>[^]*?<\/think>/g, "") +
+    answer.slice(thoughts)
+  )
     .replace(/```\w*/g, "")
-    // The patterns below take seconds on thousands of spaces in a row.
-    .replace(/[^\S\n]{20,}/g, " ")
     .trim()
   const active = current.filter(isValidFilter)
   const rejected = { status: "not-understood", filters: current } as const

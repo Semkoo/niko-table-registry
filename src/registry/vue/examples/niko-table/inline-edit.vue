@@ -261,7 +261,7 @@ const vFocus = { mounted: (el: HTMLElement) => el.focus() }
       </DataTableBody>
     </DataTable>
     <DataTablePagination />
-    <TableStateCard @reset="close">
+    <TableStateCard @reset="editingId = undefined">
       <dt>Editing row:</dt>
       <dd>{{ editingId ?? "None" }}</dd>
     </TableStateCard>

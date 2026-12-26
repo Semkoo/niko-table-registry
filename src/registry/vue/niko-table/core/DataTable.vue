@@ -58,11 +58,12 @@ watch(
     const control = getFocusedControl()
     if (!control) return
     await nextTick()
-    const isLost = document.activeElement === document.body
+    const active = document.activeElement
+    const isLost = active === document.body
     if (control.isConnected && isLost)
       (control as HTMLElement).focus({ preventScroll: true })
     // Also from a menu that is fading out: it has no button to go back to.
-    else if (!control.isConnected && (isLost || !getFocusedControl()))
+    else if (!control.isConnected && (isLost || active?.closest("[role=menu]")))
       scrollContainer.value?.focus({ preventScroll: true })
   },
 )

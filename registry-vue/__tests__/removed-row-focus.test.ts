@@ -1,5 +1,5 @@
 /** The keyboard stays in the table when the control it is on goes away. */
-import { nextTick, shallowRef } from "vue"
+import { nextTick, shallowRef, watch } from "vue"
 import { describe, expect, it } from "vitest"
 import { fireEvent, screen } from "@testing-library/vue"
 import { columns, mountTemplate, people } from "./helpers"
@@ -34,6 +34,20 @@ describe("the focus", () => {
     await fireEvent.click(button)
     await nextTick()
     expect(document.activeElement).toBe(box(container))
+  })
+
+  it("stays where the page put it when its row is removed", async () => {
+    const { data } = mount()
+    screen.getByRole("button", { name: "Delete p1" }).focus()
+    // In the same update, once the row is gone.
+    watch(data, () => screen.getByLabelText("Outside").focus(), {
+      flush: "post",
+      once: true,
+    })
+    data.value = data.value.filter(row => row.id !== "p1")
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(screen.getByLabelText("Outside"))
   })
 
   it("stays where it is when another row is removed", async () => {
