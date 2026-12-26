@@ -110,7 +110,7 @@ const CHANGES = {
   ],
   "niko-table-best-practices": [
     [
-      /niko-table-artifacts, tanstack-table-to-niko-table,\s+niko-table-vue in [^.]*?SvelteKit\s+project/,
+      /niko-table-artifacts, tanstack-table-to-niko-table,\s+niko-table-vue [^.]*?SvelteKit\)/,
       "or tanstack-table-to-niko-table",
     ],
     [/\*\*In a Vue or Nuxt project, use only .*/, REACT_ONLY],
