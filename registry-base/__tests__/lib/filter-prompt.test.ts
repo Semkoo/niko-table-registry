@@ -344,6 +344,28 @@ describe("follow-ups that reuse a filter", () => {
   })
 })
 
+describe("answers of a model that rambles", () => {
+  it("reads thousands of spaces and repeats at once", () => {
+    const start = performance.now()
+    expect(read(`name contains a${" ".repeat(9900)}b`)).toEqual([
+      "name ilike a b",
+    ])
+    expect(apply(`brand in x${" ".repeat(9900)}y`).status).toBe(
+      "not-understood",
+    )
+    expect(apply("<think>".repeat(60_000)).status).toBe("not-understood")
+    expect(read(`brand in ${"nIke | ".repeat(1400)}nike`)).toEqual([
+      "brand eq nike",
+    ])
+    // It took minutes.
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
+  it("keeps a few spaces in a value", () => {
+    expect(read("name contains a  b")).toEqual(["name ilike a  b"])
+  })
+})
+
 describe("diffFilters", () => {
   it("names what came and went, once each", () => {
     const before = apply("brand in Nike\nprice < 100").filters

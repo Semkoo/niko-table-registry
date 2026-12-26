@@ -622,11 +622,16 @@ function toCondition(
       options?.length ? findOption(options, unquote(label)) : unquote(label)
     const whole = options?.length ? pick(text) : undefined
     const parts = splitOutsideQuotes(text, /\|/)
-    const picked = whole
-      ? [whole]
-      : (parts.length > 1 ? parts : splitOutsideQuotes(text, /,/)).map(pick)
-    if (picked.some(value => !value)) return null
-    const value = [...new Set(picked as string[])]
+    const labels = parts.length > 1 ? parts : splitOutsideQuotes(text, /,/)
+    const picked = new Set(whole ? [whole] : [])
+    // Each label once, and not past a wrong one: a search through thousands of
+    // options is slow, and a rambling model repeats itself.
+    for (const label of whole ? [] : new Set(labels.map(l => l.trim()))) {
+      const found = pick(label)
+      if (!found) return null
+      picked.add(found)
+    }
+    const value = [...picked]
     // One pick on a single-select column is the menu's plain "is" / "is not".
     return variant === FILTER_VARIANTS.SELECT && value.length === 1
       ? { operator: isNot ? NEQ : EQ, value: value[0]!, variant }
@@ -961,8 +966,10 @@ export function applyFilterPromptAnswer<TData extends RowData>({
 }): FilterPromptResult<TData> {
   // Some models think out loud first, or wrap the answer in a code fence.
   const text = answer
-    .replace(/<think>[^]*?<\/think>/g, "")
+    .replace(/<think>[^]*?(?:<\/think>|$)/g, "")
     .replace(/```\w*/g, "")
+    // The patterns below take seconds on thousands of spaces in a row.
+    .replace(/[^\S\n]{20,}/g, " ")
     .trim()
   const active = current.filter(isValidFilter)
   const rejected = { status: "not-understood", filters: current } as const
