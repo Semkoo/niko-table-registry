@@ -238,7 +238,7 @@ You copy the Niko Table code into your project. It is not a package. You still i
 
 Build a complex table from small components:
 
-```vue
+```vue-html
 <!-- Start simple. -->
 <DataTableRoot :data="products" :columns="columns">
   <DataTable>
@@ -248,7 +248,7 @@ Build a complex table from small components:
 </DataTableRoot>
 ```
 
-```vue
+```vue-html
 <!-- Add search and pages. No config needed. -->
 <DataTableRoot :data="products" :columns="columns">
   <DataTableToolbarSection>
@@ -262,7 +262,7 @@ Build a complex table from small components:
 </DataTableRoot>
 ```
 
-```vue
+```vue-html
 <!-- Go further: menus, a loading state and an empty state. -->
 <DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
   <DataTableToolbarSection class="justify-between">

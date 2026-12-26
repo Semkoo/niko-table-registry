@@ -33,7 +33,7 @@ Every piece of the grid at once. Use it to see what there is, then keep the piec
 - **Pieces of the table** (search, filters, sort menu) go anywhere in `DataTableRoot`.
 - **Pieces of the grid** (undo, add rows, copy and paste) go in `DataGrid`.
 
-```vue
+```vue-html
 <DataTableRoot :data="grid.rows" :columns="columns">
   <DataTableSearchFilter />
   <DataGrid :grid="grid">

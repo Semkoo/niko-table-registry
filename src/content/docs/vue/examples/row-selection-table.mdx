@@ -72,7 +72,7 @@ function deleteSelected() {
 
 Put your buttons in the selection bar. It shows only while a row is selected:
 
-```vue
+```vue-html
 <DataTableSelectionBar :selected-count="selected.length" @clear="rowSelection = {}">
   <DataTableExportButton filename="customers" only-selected>
     Export Selected

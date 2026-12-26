@@ -61,7 +61,7 @@ Leave out an action that the person may not take, with `v-if`. It is then gone f
 
 ## On right-click
 
-```vue
+```vue-html
 <DataTableBody>
   <DataTableRowContextMenuSlot>
     <RowMenu />
@@ -108,7 +108,7 @@ The other rows get the browser's own menu.
 
 The same menu works outside a table:
 
-```vue
+```vue-html
 <DataTableRowContextMenu :row="player">
   <ContextMenuTrigger as-child><PlayerCard :player="player" /></ContextMenuTrigger>
   <ContextMenuContent><RowMenu /></ContextMenuContent>

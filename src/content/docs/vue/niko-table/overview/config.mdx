@@ -99,7 +99,7 @@ interface FeatureRequirements {
 
 Detection reads what is nested directly in `DataTableRoot`. A piece inside your own component turns its feature on a moment later, when it is set up, so the table works without any setting. Only the first render, and so the server's HTML, can miss it. Set the feature yourself to have it there too:
 
-```vue
+```vue-html
 <!-- MyToolbar draws a DataTableSearchFilter. -->
 <DataTableRoot :data="data" :columns="columns" :config="{ enableFilters: true }">
   <MyToolbar />

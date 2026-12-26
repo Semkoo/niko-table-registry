@@ -79,7 +79,7 @@ It works with server rendering, with nothing to set up. Two things to know:
 - **Nuxt can find components by itself.** The explicit imports above always work, whatever your auto-import settings are.
 - **A piece inside your own component** turns its feature on only when it mounts. The server cannot see it. Say so on the root, so the first HTML is right:
 
-  ```vue
+  ```vue-html
   <DataTableRoot
     :data="users"
     :columns="columns"

@@ -50,7 +50,7 @@ Put these anywhere in `DataGrid`. They have no buttons of their own.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/grid/components/DataGridClipboard.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataGrid :grid="grid">
   <DataGridClipboard :resolve-cell="resolveCell" />
   <DataTable>…</DataTable>
@@ -140,7 +140,7 @@ Above 20,000 cells it shows the count only.
 | `DataGridClearAll`  | Removes every row and starts with blank ones again. Undo brings them back.    |
 | `DataGridPasteHint` | A line that says people can paste a spreadsheet.                              |
 
-```vue
+```vue-html
 <DataGridToolbar>
   <DataGridUndo />
   <DataGridRedo />
@@ -155,7 +155,7 @@ Above 20,000 cells it shows the count only.
 
 Shows the grid's keys in a dialog. It opens by itself. Bind `v-model:open` to open it with the `?` key too:
 
-```vue
+```vue-html
 <DataGrid :grid="grid" @request-shortcuts="isHelpOpen = true">
   <DataGridShortcutsButton v-model:open="isHelpOpen" />
 </DataGrid>
@@ -182,7 +182,7 @@ Columns people can add, rename, move and delete. Both need [`DataGridColumns`](/
 
 `GridRowMenu` is the right-click menu for the selected cells: Cut, Copy, Paste, Clear contents, Insert rows above and below, and Delete rows. Cut and Copy show with `DataGridClipboard`, and Paste only when that has `resolve-cell`. It takes no props.
 
-```vue
+```vue-html
 <DataTableVirtualizedBody :estimate-size="37" fixed-row-height>
   <DataTableRowContextMenuSlot><GridRowMenu /></DataTableRowContextMenuSlot>
 </DataTableVirtualizedBody>

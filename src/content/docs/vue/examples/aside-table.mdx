@@ -18,7 +18,7 @@ Panels beside the table: filters on the left, a customer's details on the right.
 
 ## Put a panel beside the table
 
-```vue
+```vue-html
 <DataTableAside v-model:open="open" side="left">
   <DataTableAsideContent width="w-80" aria-label="Filters">
     <DataTableAsideHeader>
@@ -36,7 +36,7 @@ Panels beside the table: filters on the left, a customer's details on the right.
 
 The button and its panel often sit apart. Give each its own `DataTableAside`, with the same `v-model:open`:
 
-```vue
+```vue-html
 <DataTableToolbarSection>
   <DataTableAside v-model:open="open">
     <DataTableAsideTrigger as-child>
