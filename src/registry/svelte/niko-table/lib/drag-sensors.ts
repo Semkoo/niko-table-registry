@@ -50,7 +50,7 @@ export function sensorsWithKeys({
   class KeySensor extends KeyboardSensor {
     private frame = 0
     private isMoved = false
-    private shownAt = -Infinity
+    private stopHolding = () => {}
 
     protected override handleStart(
       event: KeyboardEvent,
@@ -63,10 +63,12 @@ export function sensorsWithKeys({
       const { id, element, handle = element } = source
       const from = element?.getBoundingClientRect()
       const { scrollX: left, scrollY: top } = window
+      this.stopHolding = holdScroll(element)
       super.handleStart(event, { id, element: handle } as Draggable, options)
       if (window.scrollX !== left || window.scrollY !== top)
         window.scrollTo({ left, top, behavior: "instant" })
-      if (!from || this.manager.dragOperation.status.idle) return
+      if (!from || this.manager.dragOperation.status.idle)
+        return this.stopHolding()
       // The order comes from the keys, not from what the element is over.
       this.manager.collisionObserver.disable()
       this.isMoved = false
@@ -88,6 +90,7 @@ export function sensorsWithKeys({
       // A server has none, and it cleans up too.
       if (this.frame) cancelAnimationFrame(this.frame)
       this.manager.collisionObserver.enable()
+      this.stopHolding()
       super.cleanup()
     }
 
@@ -117,11 +120,7 @@ export function sensorsWithKeys({
         if (!place || !dragOperation.status.dragging) return
         // Where it is, not where it slides from: people would see it go twice.
         place.getAnimations().forEach(animation => animation.finish())
-        if (this.isMoved) {
-          this.show(place)
-          this.shownAt = performance.now()
-          // WebKit on Linux scrolls back a bit by itself after it gets the focus.
-        } else if (performance.now() - this.shownAt < 500) showPlace(place)
+        if (this.isMoved) this.show(place)
         this.isMoved = false
         const { x, y } = place.getBoundingClientRect()
         if (`${x} ${y}` === last) return
@@ -135,6 +134,22 @@ export function sensorsWithKeys({
     }
   }
   return [pointerSensor, KeySensor]
+}
+
+/**
+ * Browsers scroll to keep what people look at in its place ("scroll anchoring").
+ * WebKit takes a row that slides for that, and the page slides along. Gives what
+ * turns it on again.
+ */
+function holdScroll(element: Element | undefined) {
+  const undo: (() => void)[] = []
+  for (let at = element?.parentElement; at; at = at.parentElement) {
+    const { style } = at
+    const { overflowAnchor } = style
+    style.overflowAnchor = "none"
+    undo.push(() => (style.overflowAnchor = overflowAnchor))
+  }
+  return () => undo.splice(0).forEach(back => back())
 }
 
 /**

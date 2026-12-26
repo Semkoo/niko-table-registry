@@ -325,6 +325,9 @@ const checks = {
       )
     await page.waitForTimeout(200)
     await scrolls("before")
+    // Two of them, and the row is out of view: the drag would scroll back to it.
+    await handle.evaluate(el => el.scrollIntoView({ block: "nearest" }))
+    await page.waitForTimeout(200)
     for (const gap of [0, 30, 300]) {
       const from = (await order()).indexOf(id)
       const before = await top()
