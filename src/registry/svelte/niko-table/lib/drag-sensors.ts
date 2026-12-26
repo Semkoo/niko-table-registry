@@ -50,6 +50,7 @@ export function sensorsWithKeys({
   class KeySensor extends KeyboardSensor {
     private frame = 0
     private isMoved = false
+    private shownAt = -Infinity
 
     protected override handleStart(
       event: KeyboardEvent,
@@ -116,7 +117,11 @@ export function sensorsWithKeys({
         if (!place || !dragOperation.status.dragging) return
         // Where it is, not where it slides from: people would see it go twice.
         place.getAnimations().forEach(animation => animation.finish())
-        if (this.isMoved) this.show(place)
+        if (this.isMoved) {
+          this.show(place)
+          this.shownAt = performance.now()
+          // WebKit on Linux scrolls back a bit by itself after it gets the focus.
+        } else if (performance.now() - this.shownAt < 500) showPlace(place)
         this.isMoved = false
         const { x, y } = place.getBoundingClientRect()
         if (`${x} ${y}` === last) return
