@@ -622,11 +622,16 @@ function toCondition(
       options?.length ? findOption(options, unquote(label)) : unquote(label)
     const whole = options?.length ? pick(text) : undefined
     const parts = splitOutsideQuotes(text, /\|/)
-    const picked = whole
-      ? [whole]
-      : (parts.length > 1 ? parts : splitOutsideQuotes(text, /,/)).map(pick)
-    if (picked.some(value => !value)) return null
-    const value = [...new Set(picked as string[])]
+    const labels = parts.length > 1 ? parts : splitOutsideQuotes(text, /,/)
+    const picked = new Set(whole ? [whole] : [])
+    // Each label once, and not past a wrong one: a search through thousands of
+    // options is slow, and a rambling model repeats itself.
+    for (const label of whole ? [] : new Set(labels.map(l => l.trim()))) {
+      const found = pick(label)
+      if (!found) return null
+      picked.add(found)
+    }
+    const value = [...picked]
     // One pick on a single-select column is the menu's plain "is" / "is not".
     return variant === FILTER_VARIANTS.SELECT && value.length === 1
       ? { operator: isNot ? NEQ : EQ, value: value[0]!, variant }
@@ -642,7 +647,7 @@ function toCondition(
   if (!getFilterOperators(variant).some(o => o.value === plain)) return null
   const values =
     plain === BETWEEN
-      ? text.split(/\s+and\s+|\s*\|\s*|\s+to\s+/i).map(unquote)
+      ? text.split(/\sand\s|\||\sto\s/i).map(unquote)
       : [unquote(text)]
   if (plain === BETWEEN && values.length !== 2) return null
 
@@ -740,8 +745,9 @@ function readConditions(
   before: ParsedCondition | undefined,
 ): ParsedCondition[] | null {
   const conditions: ParsedCondition[] = []
-  for (const part of splitOutsideQuotes(text, /\s*\|\s*/)) {
-    const parsed = parse(part.trim())
+  for (const raw of splitOutsideQuotes(text, /\|/)) {
+    const part = raw.trim()
+    const parsed = parse(part)
     const last = conditions.at(-1)
     if (parsed && last?.column === parsed.column && isSameList(last, parsed))
       last.value += ` | ${parsed.value}`
@@ -750,7 +756,7 @@ function readConditions(
       const owner = last ?? before
       if (!owner || isUnknownCondition(owner, part)) return null
       if (last) last.value += ` | ${part}`
-      else conditions.push({ ...owner, value: part.trim() })
+      else conditions.push({ ...owner, value: part })
     }
   }
   return conditions
@@ -761,10 +767,13 @@ const isSameList = (a: ParsedCondition, b: ParsedCondition) =>
 
 /** Reads "<column> any": the column whose filter goes. */
 function readRemoval(line: string, columns: FilterPromptColumn[]) {
-  const [, name, link] = /^(.+?)\s*(=|:|\bis|\bin)?\s+any$/i.exec(line) ?? []
+  // From the end: one pattern for the whole line takes minutes on many spaces.
+  if (!/\sany$/i.test(line)) return undefined
+  const start = line.slice(0, -"any".length).trimEnd()
+  const link = /.(=|:|\bis|\bin)$/i.exec(start)?.[1]
+  const name = loose(link ? start.slice(0, -link.length) : start)
   const column = columns.find(
-    c =>
-      loose(c.id) === loose(name ?? "") || loose(c.label) === loose(name ?? ""),
+    c => loose(c.id) === name || loose(c.label) === name,
   )
   // A choice can be called "Any": "brand in Any" picks it, "brand any" does not.
   return link && column?.options?.some(o => loose(o.label) === "any")
@@ -831,7 +840,7 @@ function parseLines<TData>(
     const alternatives: Filter<TData>[] = []
     for (const part of splitOutsideQuotes(
       line.replace(/^or\s+/i, ""),
-      /\s+or\s+/i,
+      /\sor\s/i,
     )) {
       const same = known.get(part.trim().toLowerCase())
       if (same) {
@@ -960,8 +969,13 @@ export function applyFilterPromptAnswer<TData extends RowData>({
   today: Date
 }): FilterPromptResult<TData> {
   // Some models think out loud first, or wrap the answer in a code fence.
-  const text = answer
-    .replace(/<think>[^]*?<\/think>/g, "")
+  // Only up to the last end of a thought: the search for one is slow after it.
+  const end = answer.lastIndexOf("</think>")
+  const thoughts = end < 0 ? 0 : end + "</think>".length
+  const text = (
+    answer.slice(0, thoughts).replace(/<think>[^]*?<\/think>/g, "") +
+    answer.slice(thoughts)
+  )
     .replace(/```\w*/g, "")
     .trim()
   const active = current.filter(isValidFilter)

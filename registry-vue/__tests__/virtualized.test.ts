@@ -368,6 +368,27 @@ describe("DataTableVirtualizedBody", () => {
   })
 })
 
+describe("the row with the focus", () => {
+  it("stays on the page out of view, until the focus leaves", async () => {
+    const { container, ids, scroll } = await mount(
+      { data: people(500), columns },
+      `<DataTableVirtualizedBody :estimate-size="40">
+         <button type="button">After</button>
+       </DataTableVirtualizedBody>`,
+    )
+    const row = container.querySelector<HTMLElement>("tr[data-row-id=p1]")!
+    row.tabIndex = 0
+    row.focus()
+    await scroll(8000)
+    expect(ids()).toContain("p200")
+    expect(document.activeElement).toBe(row)
+    row.blur()
+    await nextTick()
+    await nextTick()
+    expect(ids()).not.toContain("p1")
+  })
+})
+
 describe("column widths", () => {
   const widthOf = (box: HTMLElement) =>
     [...box.querySelectorAll<HTMLElement>("th")].map(th => th.style.width)

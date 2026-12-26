@@ -344,6 +344,40 @@ describe("follow-ups that reuse a filter", () => {
   })
 })
 
+describe("answers of a model that rambles", () => {
+  it("reads thousands of spaces and repeats at once", () => {
+    const start = performance.now()
+    const gap = " ".repeat(4900)
+    expect(read(`name contains a${gap}b`)).toEqual([`name ilike a${gap}b`])
+    expect(read(`price between 1${gap}and${gap}5`)).toEqual([
+      "price between 1|5",
+    ])
+    expect(read(`brand in Nike${gap}or${gap}price < 5`)).toEqual([
+      "brand eq nike",
+      "or price lt 5",
+    ])
+    expect(apply(`brand${gap}any`).status).toBe("not-understood")
+    expect(apply(`brand in x${" ".repeat(9900)}y`).status).toBe(
+      "not-understood",
+    )
+    expect(apply("<think>".repeat(60_000)).status).toBe("not-understood")
+    expect(read(`brand in ${"nIke | ".repeat(1400)}nike`)).toEqual([
+      "brand eq nike",
+    ])
+    // It took minutes.
+    expect(performance.now() - start).toBeLessThan(2000)
+  })
+
+  it("keeps a value as it is written", () => {
+    const value = `a${" ".repeat(20)}b`
+    expect(read(`name contains "${value}"`)).toEqual([`name ilike ${value}`])
+    expect(read(`name contains "<think>"`)).toEqual(["name ilike <think>"])
+    expect(read(`<think>hm</think>name contains "<think>"`)).toEqual([
+      "name ilike <think>",
+    ])
+  })
+})
+
 describe("diffFilters", () => {
   it("names what came and went, once each", () => {
     const before = apply("brand in Nike\nprice < 100").filters

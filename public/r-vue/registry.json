@@ -1097,7 +1097,8 @@
         "@dnd-kit/abstract@^0.5",
         "@dnd-kit/dom@^0.5",
         "@dnd-kit/vue@^0.5",
-        "@lucide/vue"
+        "@lucide/vue",
+        "@vueuse/core"
       ],
       "registryDependencies": [
         "button"

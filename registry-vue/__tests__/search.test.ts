@@ -146,6 +146,54 @@ describe("the search box", () => {
   })
 })
 
+describe("a search that its owner holds", () => {
+  const mountHeld = (late: number, take = (text: string) => text) => {
+    const search = ref("")
+    mountTemplate(
+      `<DataTableRoot :data="data" :columns="columns" :global-filter="search" @update:global-filter="hold">
+         <DataTableSearchFilter /><Rows />
+       </DataTableRoot>`,
+      () => ({
+        data,
+        columns,
+        search,
+        hold: (text: string) =>
+          setTimeout(() => (search.value = take(text)), late),
+      }),
+      { DataTableSearchFilter, Rows },
+    )
+    return search
+  }
+
+  it("loses no letter when it comes back late", async () => {
+    const search = mountHeld(80)
+    let text = ""
+    for (const letter of "ada") {
+      // As people type: after what the box shows.
+      expect(box().value).toBe(text)
+      await type((text = box().value + letter))
+      await wait(0)
+      await wait(45)
+    }
+    await wait(200)
+    expect(box().value).toBe("ada")
+    expect(rows()).toBe("Ada")
+
+    // Later its owner's word counts again.
+    search.value = ""
+    await wait(0)
+    expect(box().value).toBe("")
+  })
+
+  it("shows the owner's text when that never takes the search", async () => {
+    mountHeld(0, () => "")
+    await type("ada")
+    await wait(0)
+    await wait(2000)
+    expect(box().value).toBe("")
+  })
+})
+
 describe("v-model", () => {
   it("starts from its owner, follows it, and tells it", async () => {
     const search = ref("bob")
