@@ -3,11 +3,12 @@
  * once in a `rowMenu` snippet, which the "…" button and the right-click render.
  */
 import { readFileSync, globSync } from "node:fs"
-import { basename, dirname, resolve } from "node:path"
+import { dirname, resolve } from "node:path"
 import { fireEvent, render, waitFor, within } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import type { Component } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
+import { componentIn } from "../names"
 
 const registry = resolve(import.meta.dirname, "../../src/registry/svelte")
 const files = Object.fromEntries(
@@ -95,14 +96,14 @@ it.each(actions)("%s is one action, which finds its own row", file => {
   const users = Object.keys(files).filter(
     other =>
       dirname(file).startsWith(dirname(other)) &&
-      files[other]!.includes(`<${basename(file, ".svelte")}`),
+      files[other]!.includes(`<${componentIn(file)}`),
   )
   expect(users.length).toBeGreaterThan(0)
   for (const user of users) {
     const [menu] = /\{#snippet rowMenu\(\)\}[^]*?\{\/snippet\}/.exec(
       files[user]!,
     ) ?? [""]
-    const use = new RegExp(`<${basename(file, ".svelte")}\\b`, "g")
+    const use = new RegExp(`<${componentIn(file)}\\b`, "g")
     expect(count(menu, use), user).toBe(count(files[user]!, use))
   }
 })

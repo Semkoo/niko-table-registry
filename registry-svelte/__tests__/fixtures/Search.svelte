@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
   import { columns as allColumns, people, type Person } from "../helpers"
   import Table from "./Table.svelte"

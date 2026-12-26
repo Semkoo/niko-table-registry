@@ -1,7 +1,7 @@
 <script lang="ts">
   /** The two filter buttons, as they come and with a look of your own. */
-  import TableColumnFilterTrigger from "#lib/components/niko-table/filters/TableColumnFilterTrigger.svelte"
-  import TableFilterButton from "#lib/components/niko-table/filters/TableFilterButton.svelte"
+  import TableColumnFilterTrigger from "#lib/components/niko-table/filters/table-column-filter-trigger.svelte"
+  import TableFilterButton from "#lib/components/niko-table/filters/table-filter-button.svelte"
   import type {
     ButtonSize,
     ButtonVariant,

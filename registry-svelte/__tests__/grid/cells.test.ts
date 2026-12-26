@@ -11,13 +11,13 @@ import {
   valid,
   type MountGridOptions,
 } from "./grid-helpers"
-import GridCheckboxCell from "#lib/components/niko-table/grid/cells/GridCheckboxCell.svelte"
-import GridComboboxCell from "#lib/components/niko-table/grid/cells/GridComboboxCell.svelte"
-import GridDateCell from "#lib/components/niko-table/grid/cells/GridDateCell.svelte"
-import GridMarchingAnts from "#lib/components/niko-table/grid/cells/GridMarchingAnts.svelte"
-import GridNumberCell from "#lib/components/niko-table/grid/cells/GridNumberCell.svelte"
-import GridSelectCell from "#lib/components/niko-table/grid/cells/GridSelectCell.svelte"
-import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
+import GridCheckboxCell from "#lib/components/niko-table/grid/cells/grid-checkbox-cell.svelte"
+import GridComboboxCell from "#lib/components/niko-table/grid/cells/grid-combobox-cell.svelte"
+import GridDateCell from "#lib/components/niko-table/grid/cells/grid-date-cell.svelte"
+import GridMarchingAnts from "#lib/components/niko-table/grid/cells/grid-marching-ants.svelte"
+import GridNumberCell from "#lib/components/niko-table/grid/cells/grid-number-cell.svelte"
+import GridSelectCell from "#lib/components/niko-table/grid/cells/grid-select-cell.svelte"
+import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
 
 afterEach(() => void vi.restoreAllMocks())
 

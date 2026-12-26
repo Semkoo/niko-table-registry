@@ -1,17 +1,17 @@
 <script lang="ts">
   /** A table on an address that the server knows, as with a router. */
-  import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/DataTableColumnFacetedFilterMenu.svelte"
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
-  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTableFilterMenu from "#lib/components/niko-table/components/DataTableFilterMenu.svelte"
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-  import DataTableSortMenu from "#lib/components/niko-table/components/DataTableSortMenu.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnFacetedFilterMenu from "#lib/components/niko-table/components/data-table-column-faceted-filter-menu.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/data-table-filter-menu.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import {
     columnIds,
     columns,

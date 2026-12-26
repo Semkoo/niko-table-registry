@@ -2,7 +2,7 @@ import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 import { statusOptions, typeOptions, type Issue } from "./backlog-data.js"
 
 /**
- * In the order shown. BacklogTable.svelte draws the cells, in snippets by id. You
+ * In the order shown. backlog-table.svelte draws the cells, in snippets by id. You
  * set the order of the rows by hand, so nothing sorts.
  */
 export const columns: DataTableColumns<Issue> = [

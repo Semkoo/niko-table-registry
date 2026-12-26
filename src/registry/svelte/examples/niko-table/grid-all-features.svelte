@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SchedulesGrid from "./grid-all-features/SchedulesGrid.svelte"
-  import TableStateCard from "./grid-all-features/TableStateCard.svelte"
+  import SchedulesGrid from "./grid-all-features/schedules-grid.svelte"
+  import TableStateCard from "./grid-all-features/table-state-card.svelte"
 
   let version = $state(0)
 </script>

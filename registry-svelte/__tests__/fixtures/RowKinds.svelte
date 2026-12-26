@@ -1,8 +1,8 @@
 <script lang="ts">
   /** Open rows with state of their own, for a render on the server. */
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import { people } from "../helpers"
 
   let { kind }: { kind: "tree" | "expansion" } = $props()

@@ -1,10 +1,10 @@
 <script lang="ts">
   /** A page that decides itself which page of rows is shown. */
   import type { PaginationState } from "@tanstack/svelte-table"
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { DataTableInitialState } from "#lib/components/niko-table/types.js"
   import { columns, people } from "../helpers"
   import Capture from "./Capture.svelte"

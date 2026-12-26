@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
+import { componentIn, fileOf } from "../names"
 
 const root = resolve(import.meta.dirname, "../..")
 const docs = resolve(root, "src/content/docs/svelte")
@@ -38,11 +39,14 @@ const parsed = new Map(
     ts.createSourceFile(file, codeOf(file), ts.ScriptTarget.Latest, true),
   ]),
 )
+/** A component by its name in code, and any other file by its own. */
 const nameOf = (file: string) =>
-  file
-    .split("/")
-    .at(-1)!
-    .replace(/\.\w+$/, "")
+  file.endsWith(".svelte")
+    ? componentIn(file)
+    : file
+        .split("/")
+        .at(-1)!
+        .replace(/\.\w+$/, "")
 
 /** The types in the `.ts` files, by name. */
 const shared = new Map<string, ts.Node>()
@@ -75,7 +79,7 @@ function keysOf(node: ts.Node, local: Map<string, ts.Node>): string[] {
       return propsOf(
         [...parsed.keys()].find(file =>
           file.endsWith(
-            `/${first.getText().replace(/^typeof (\w+).*/s, "$1")}.svelte`,
+            `/${fileOf(first.getText().replace(/^typeof (\w+).*/s, "$1"))}.svelte`,
           ),
         ),
       )
@@ -119,9 +123,9 @@ function propsOf(file: string | undefined): string[] {
 const twins = new Set(files.map(nameOf))
 const components = files.filter(
   file =>
-    /\/DataTable\w*\.svelte$/.test(file) ||
+    /\/data-table[\w-]*\.svelte$/.test(file) ||
     /^grid\/.*\.svelte$/.test(file) ||
-    (/\/Table\w*\.svelte$/.test(file) && !twins.has(`Data${nameOf(file)}`)),
+    (/\/table-[\w-]*\.svelte$/.test(file) && !twins.has(`Data${nameOf(file)}`)),
 )
 
 /** Drawn by another piece, not nested by a user. Say by which. */
@@ -167,16 +171,16 @@ const isBlock = (name: string) =>
 
 describe("the Svelte docs", () => {
   it("read the props from the source", () => {
-    expect(propsOf("components/DataTableSearchFilter.svelte")).toEqual(
+    expect(propsOf("components/data-table-search-filter.svelte")).toEqual(
       expect.arrayContaining(["bind:value", "debounceMs", "onValueChange"]),
     )
-    expect(propsOf("components/DataTableColumnActions.svelte")).toContain(
+    expect(propsOf("components/data-table-column-actions.svelte")).toContain(
       "isActive",
     )
-    expect(propsOf("components/DataTableFacetedFilter.svelte")).toEqual(
+    expect(propsOf("components/data-table-faceted-filter.svelte")).toEqual(
       expect.arrayContaining(["accessorKey", "trigger", "title", "options"]),
     )
-    expect(propsOf("core/DataTableRoot.svelte")).toContain("bind:sorting")
+    expect(propsOf("core/data-table-root.svelte")).toContain("bind:sorting")
   })
 
   it.each(

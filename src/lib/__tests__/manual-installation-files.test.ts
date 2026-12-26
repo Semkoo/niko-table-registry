@@ -72,18 +72,14 @@ describe.each([
 })
 
 it.each([
-  ["vue", "lib/use-data-table.ts"],
-  ["svelte", "hooks/use-data-table.svelte.ts"],
+  ["vue", "core/DataTableRoot.vue", "lib/use-data-table.ts"],
+  ["svelte", "core/data-table-root.svelte", "hooks/use-data-table.svelte.ts"],
 ] as const)(
   "lists the %s files, highlighted",
-  async (framework, helper) => {
+  async (framework, component, helper) => {
     const files = await getManualInstallationFiles(framework)
-    const root = files.find(
-      ({ id }) => id === `core/DataTableRoot.${framework}`,
-    )
-    expect(root?.path).toBe(
-      `components/niko-table/core/DataTableRoot.${framework}`,
-    )
+    const root = files.find(({ id }) => id === component)
+    expect(root?.path).toBe(`components/niko-table/${component}`)
     expect(files.some(({ id }) => id === helper)).toBe(true)
     expect(files.some(({ id }) => id.endsWith(".tsx"))).toBe(false)
     expect(await highlightFile(root!)).toContain("dark-only")

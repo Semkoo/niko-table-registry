@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DataTableRowContextMenu from "#lib/components/niko-table/components/DataTableRowContextMenu.svelte"
+  import DataTableRowContextMenu from "#lib/components/niko-table/components/data-table-row-context-menu.svelte"
   import {
     ContextMenuContent,
     ContextMenuTrigger,

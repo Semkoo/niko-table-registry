@@ -3,7 +3,7 @@ import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 import { categoryOptions } from "./inventory-data.js"
 import { rawOf } from "./inventory-format.js"
 
-/** In the order shown. InventoryGrid.svelte draws the cells, in snippets by id. */
+/** In the order shown. inventory-grid.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<GridRow> = [
   {
     id: "sku",

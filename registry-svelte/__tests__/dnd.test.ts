@@ -7,7 +7,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte"
 import { tick, type ComponentProps } from "svelte"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import DataTableRowDragHandle from "#lib/components/niko-table/components/DataTableRowDragHandle.svelte"
+import DataTableRowDragHandle from "#lib/components/niko-table/components/data-table-row-drag-handle.svelte"
 import type { DataTableInstance } from "#lib/components/niko-table/types.js"
 import ColumnDrag, { four, type Row } from "./fixtures/ColumnDrag.svelte"
 import { drag } from "./fixtures/DragManager.svelte"

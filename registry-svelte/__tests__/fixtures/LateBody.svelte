@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import { columns, people, type Person } from "../helpers"
 
   let {

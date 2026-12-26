@@ -1,17 +1,17 @@
 <script lang="ts">
-  import DataTableColumnHeader from "#lib/components/niko-table/components/DataTableColumnHeader.svelte"
-  import DataTableColumnSortMenu from "#lib/components/niko-table/components/DataTableColumnSortMenu.svelte"
-  import DataTableColumnTitle from "#lib/components/niko-table/components/DataTableColumnTitle.svelte"
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
-  import DataTableViewMenu from "#lib/components/niko-table/components/DataTableViewMenu.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableColumnHeader from "#lib/components/niko-table/components/data-table-column-header.svelte"
+  import DataTableColumnSortMenu from "#lib/components/niko-table/components/data-table-column-sort-menu.svelte"
+  import DataTableColumnTitle from "#lib/components/niko-table/components/data-table-column-title.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTableViewMenu from "#lib/components/niko-table/components/data-table-view-menu.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import { FILTER_VARIANTS } from "#lib/components/niko-table/lib/constants.js"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
-  import TableStateCard from "./shared/TableStateCard.svelte"
+  import TableStateCard from "./shared/table-state-card.svelte"
 
   type Product = {
     id: string

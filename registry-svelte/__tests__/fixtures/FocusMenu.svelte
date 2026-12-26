@@ -1,5 +1,5 @@
 <script lang="ts">
-  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
   import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
   import type { Person } from "../helpers"
 

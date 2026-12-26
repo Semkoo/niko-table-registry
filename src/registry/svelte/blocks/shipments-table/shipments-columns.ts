@@ -7,7 +7,7 @@ import {
 } from "./shipments-data.js"
 
 /**
- * In the order shown. ShipmentsTable.svelte draws the cells, in snippets by id. The
+ * In the order shown. shipments-table.svelte draws the cells, in snippets by id. The
  * saved widths, pins and hidden columns use the ids too.
  */
 export const columns: DataTableColumns<Shipment> = [

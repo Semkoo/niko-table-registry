@@ -1,7 +1,7 @@
 <script lang="ts">
   /** A trigger and a panel that sit apart, and a page that may say no. */
-  import DataTableAside from "#lib/components/niko-table/components/DataTableAside.svelte"
-  import DataTableAsideTrigger from "#lib/components/niko-table/components/DataTableAsideTrigger.svelte"
+  import DataTableAside from "#lib/components/niko-table/components/data-table-aside.svelte"
+  import DataTableAsideTrigger from "#lib/components/niko-table/components/data-table-aside-trigger.svelte"
   import { Button } from "#lib/components/ui/button/index.js"
   import AsidePanel from "./AsidePanel.svelte"
 

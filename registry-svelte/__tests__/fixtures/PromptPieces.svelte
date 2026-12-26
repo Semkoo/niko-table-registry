@@ -1,9 +1,9 @@
 <script lang="ts" generics="TData extends RowData & { name: string }">
   import type { RowData } from "@tanstack/svelte-table"
-  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
-  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
-  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
-  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/data-table-filter-prompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/table-filter-prompt-input.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/table-filter-prompt-setup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/table-filter-prompt-status.svelte"
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import {
     filtersFromTable,

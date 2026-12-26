@@ -5,7 +5,7 @@
 import type { Component, ComponentProps } from "svelte"
 import type { RowData } from "@tanstack/svelte-table"
 import type { TableHead } from "#lib/components/ui/table/index.js"
-import type DataTableBodyRow from "../core/DataTableBodyRow.svelte"
+import type DataTableBodyRow from "../core/data-table-body-row.svelte"
 
 /** The dragged row, and the place it is over. */
 export type DraggedRow = { id: string; index: number }

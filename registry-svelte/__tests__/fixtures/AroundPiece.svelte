@@ -1,8 +1,8 @@
 <script lang="ts">
   /** The part of `Around.svelte` that reads the table. */
   import type { Component } from "svelte"
-  import DataTableColumnHeaderRoot from "#lib/components/niko-table/components/DataTableColumnHeaderRoot.svelte"
-  import TableFilterPrompt from "#lib/components/niko-table/filters/TableFilterPrompt.svelte"
+  import DataTableColumnHeaderRoot from "#lib/components/niko-table/components/data-table-column-header-root.svelte"
+  import TableFilterPrompt from "#lib/components/niko-table/filters/table-filter-prompt.svelte"
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { setEmptyState } from "#lib/components/niko-table/hooks/use-empty-state.svelte.js"
   import { provideRuleEditor } from "#lib/components/niko-table/hooks/use-rule-editor.svelte.js"

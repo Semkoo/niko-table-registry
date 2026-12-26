@@ -5,7 +5,7 @@ import {
   type Order,
 } from "./orders-data.js"
 
-/** In the order shown. OrdersTable.svelte draws the cells, in snippets by id. */
+/** In the order shown. orders-table.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<Order> = [
   { id: "select", size: 40, enableSorting: false, enableHiding: false },
   { id: "expand", size: 40, enableSorting: false, enableHiding: false },

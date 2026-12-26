@@ -1,14 +1,14 @@
 <script lang="ts">
   /** The grid of the Svelte home page, with a switch between the filter styles. */
-  import DataTableClearFilter from "#lib/components/niko-table/components/DataTableClearFilter.svelte"
-  import DataTableFacetedFilter from "#lib/components/niko-table/components/DataTableFacetedFilter.svelte"
-  import DataTableFilterMenu from "#lib/components/niko-table/components/DataTableFilterMenu.svelte"
-  import DataTableInlineFilter from "#lib/components/niko-table/components/DataTableInlineFilter.svelte"
-  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-  import DataTableSortMenu from "#lib/components/niko-table/components/DataTableSortMenu.svelte"
-  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
-  import SchedulesGrid from "./grid-all-features/SchedulesGrid.svelte"
-  import FilterModes from "./showcase/FilterModes.svelte"
+  import DataTableClearFilter from "#lib/components/niko-table/components/data-table-clear-filter.svelte"
+  import DataTableFacetedFilter from "#lib/components/niko-table/components/data-table-faceted-filter.svelte"
+  import DataTableFilterMenu from "#lib/components/niko-table/components/data-table-filter-menu.svelte"
+  import DataTableInlineFilter from "#lib/components/niko-table/components/data-table-inline-filter.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableSortMenu from "#lib/components/niko-table/components/data-table-sort-menu.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import SchedulesGrid from "./grid-all-features/schedules-grid.svelte"
+  import FilterModes from "./showcase/filter-modes.svelte"
   import type { FilterMode } from "./showcase/segmented.js"
 
   let filters = $state<FilterMode>("menu")

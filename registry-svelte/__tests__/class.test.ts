@@ -6,6 +6,7 @@
 import { fireEvent, render, waitFor } from "@testing-library/svelte"
 import { createRawSnippet, type Component, type ComponentProps } from "svelte"
 import { expect, it } from "vitest"
+import { componentIn } from "../names"
 import Around from "./fixtures/Around.svelte"
 import AroundGrid from "./fixtures/AroundGrid.svelte"
 import { resolveCell } from "./grid/values"
@@ -15,7 +16,7 @@ type Files = Record<string, { default: Component<Record<string, unknown>> }>
 const byName = (files: Files) =>
   Object.fromEntries(
     Object.entries(files).map(([path, { default: Piece }]) => [
-      path.split("/").at(-1)!.replace(".svelte", ""),
+      componentIn(path),
       Piece,
     ]),
   )

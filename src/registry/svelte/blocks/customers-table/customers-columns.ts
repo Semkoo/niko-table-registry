@@ -1,7 +1,7 @@
 import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 import { planOptions, statusOptions, type Customer } from "./customers-data.js"
 
-/** In the order shown. CustomersTable.svelte draws the cells, in snippets by id. */
+/** In the order shown. customers-table.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<Customer> = [
   { id: "select", size: 40, enableSorting: false, enableHiding: false },
   { accessorKey: "name", meta: { label: "Customer" } },

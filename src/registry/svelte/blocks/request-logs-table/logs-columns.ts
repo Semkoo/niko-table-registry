@@ -6,7 +6,7 @@ import {
   type RequestLog,
 } from "./logs-data.js"
 
-/** In the order shown. RequestLogsTable.svelte draws the cells, in snippets by id. */
+/** In the order shown. request-logs-table.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<RequestLog> = [
   {
     // Never shown: it lets the search box find request IDs too.

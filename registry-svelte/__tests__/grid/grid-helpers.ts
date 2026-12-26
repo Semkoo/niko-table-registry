@@ -1,6 +1,6 @@
 import type { Component, ComponentProps } from "svelte"
 import { fireEvent, render } from "@testing-library/svelte"
-import GridTextCell from "#lib/components/niko-table/grid/cells/GridTextCell.svelte"
+import GridTextCell from "#lib/components/niko-table/grid/cells/grid-text-cell.svelte"
 import {
   useDataGrid,
   type UseDataGridOptions,

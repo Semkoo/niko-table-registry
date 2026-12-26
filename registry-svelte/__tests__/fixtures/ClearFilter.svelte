@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableClearFilter from "#lib/components/niko-table/components/DataTableClearFilter.svelte"
+  import DataTableClearFilter from "#lib/components/niko-table/components/data-table-clear-filter.svelte"
   import type { DataTableInitialState } from "#lib/components/niko-table/types.js"
   import { columns, people } from "../helpers"
   import Table from "./Table.svelte"

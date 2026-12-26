@@ -21,7 +21,7 @@
 <script lang="ts" generics="TData extends RowData & { name: string }">
   /** The filter prompt with all its pieces, over a table. */
   import type { ColumnFiltersState } from "@tanstack/svelte-table"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import PromptPieces from "./PromptPieces.svelte"
 
   let {

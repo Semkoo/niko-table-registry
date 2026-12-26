@@ -2,6 +2,7 @@
 import { existsSync, globSync, readFileSync } from "node:fs"
 import { posix, resolve } from "node:path"
 import { expect, it } from "vitest"
+import { fileOf } from "../names"
 
 const tree = resolve(
   import.meta.dirname,
@@ -31,14 +32,14 @@ const menus = (entry: string) =>
 
 it.each(["DataTableRoot", "DataTable", "DataTableHeader", "DataTableBody"])(
   "%s loads no menu",
-  name => expect(menus(`core/${name}.svelte`)).toEqual([]),
+  name => expect(menus(`core/${fileOf(name)}.svelte`)).toEqual([]),
 )
 
 it.each([
   ["DataTableColumnActions", "dropdown-menu"],
   ["DataTableRowContextMenuSlot", "context-menu"],
 ])("finds the menu from %s", (name, menu) => {
-  expect(menus(`components/${name}.svelte`)).toContain(
+  expect(menus(`components/${fileOf(name)}.svelte`)).toContain(
     `#lib/components/ui/${menu}/index.js`,
   )
 })

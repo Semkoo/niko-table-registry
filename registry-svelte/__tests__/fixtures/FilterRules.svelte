@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import type { Person } from "../helpers"
   import Capture from "./Capture.svelte"
   import RulesProbe from "./RulesProbe.svelte"

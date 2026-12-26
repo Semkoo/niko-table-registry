@@ -1,7 +1,7 @@
 /**
  * Filters from plain language: picks a model, downloads it when the user
  * agrees, asks it, and writes the checked answer to the table. The UI is in
- * `filters/TableFilterPrompt*.svelte`.
+ * `filters/table-filter-prompt*.svelte`.
  */
 import { getContext, setContext, tick, untrack } from "svelte"
 import type { ColumnFilter, RowData } from "@tanstack/svelte-table"

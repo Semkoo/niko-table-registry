@@ -13,6 +13,7 @@ import {
   svelteSidebar,
   vueSidebar,
 } from "@/data/sidebar"
+import { componentIn } from "../../../registry-svelte/names"
 import { vueTarget } from "../../../scripts/vite-vue-tree.mjs"
 import { buildBundle } from "../../../scripts/build-ai-bundle.mjs"
 
@@ -137,7 +138,7 @@ it.each(["vue", "svelte"])(
     const pieces = ["core", "components", "filters"].flatMap(folder =>
       readdirSync(`src/registry/${name}/niko-table/${folder}`)
         .filter(file => file.endsWith(`.${name}`))
-        .map(file => file.replace(`.${name}`, "")),
+        .map(componentIn),
     )
     expect(pieces.length).toBeGreaterThan(100)
     expect(pieces.filter(piece => !map.includes(`\`${piece}\``))).toEqual([])

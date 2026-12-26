@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DataTableErrorBoundary from "#lib/components/niko-table/core/DataTableErrorBoundary.svelte"
+  import DataTableErrorBoundary from "#lib/components/niko-table/core/data-table-error-boundary.svelte"
   import Bomb from "./Bomb.svelte"
 
   let {

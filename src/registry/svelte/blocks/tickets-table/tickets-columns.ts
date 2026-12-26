@@ -21,7 +21,7 @@ const assigneeOptions = [...agents, "Unassigned"].map(name => ({
   value: name,
 }))
 
-/** In the order shown. TicketsTable.svelte draws the cells, in snippets by id. */
+/** In the order shown. tickets-table.svelte draws the cells, in snippets by id. */
 export const columns: DataTableColumns<Ticket> = [
   { id: "select", size: 40, enableSorting: false, enableHiding: false },
   { accessorKey: "subject", meta: { label: "Ticket" } },

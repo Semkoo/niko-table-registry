@@ -16,7 +16,7 @@ import {
   it,
   vi,
 } from "vitest"
-import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
+import TableFilterPromptInput from "#lib/components/niko-table/filters/table-filter-prompt-input.svelte"
 import {
   builtInModel,
   chatApiModel,

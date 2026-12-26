@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/svelte"
 import userEvent from "@testing-library/user-event"
 import { tick } from "svelte"
 import { expect, it, vi } from "vitest"
-import DataTableAsideClose from "#lib/components/niko-table/components/DataTableAsideClose.svelte"
+import DataTableAsideClose from "#lib/components/niko-table/components/data-table-aside-close.svelte"
 import Aside from "./fixtures/Aside.svelte"
 import AsideApart from "./fixtures/AsideApart.svelte"
 

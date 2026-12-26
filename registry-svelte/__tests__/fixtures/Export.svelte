@@ -10,8 +10,8 @@
 
 <script lang="ts">
   import type { ComponentProps } from "svelte"
-  import DataTableExportButton from "#lib/components/niko-table/components/DataTableExportButton.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+  import DataTableExportButton from "#lib/components/niko-table/components/data-table-export-button.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
   import Marker from "./Marker.svelte"
 
   let {

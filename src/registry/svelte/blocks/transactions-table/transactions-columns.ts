@@ -6,7 +6,7 @@ import {
 } from "./transactions-data.js"
 
 /**
- * In the order shown. TransactionsTable.svelte draws the cells, in snippets by id.
+ * In the order shown. transactions-table.svelte draws the cells, in snippets by id.
  * The server sends newest first, so nothing sorts.
  */
 export const columns: DataTableColumns<Transaction> = [
