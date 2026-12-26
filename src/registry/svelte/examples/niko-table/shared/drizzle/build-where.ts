@@ -27,19 +27,24 @@ function isText(column: AnyPgColumn): boolean {
   return column.dataType.startsWith("string")
 }
 
+/** Postgres text cannot hold the NUL character, and a link can carry one. */
+function withoutNul(value: unknown): string {
+  return String(value).replaceAll("\0", "")
+}
+
 /**
  * A value as its column holds it. `undefined` when the column cannot: Postgres
  * would refuse the whole query, and anyone can edit a link.
  */
 function toColumnValue(column: AnyPgColumn, value: unknown): unknown {
   if (value == null || typeof value === "object") return undefined
-  if (isText(column)) return String(value)
-  // Dates are compared by the day, in the two functions that know the zone.
-  if (column.dataType.includes("date")) return undefined
+  const text = withoutNul(value)
+  if (isText(column)) return text
   if (column.dataType.startsWith("boolean")) {
-    const text = String(value)
     return text === "true" ? true : text === "false" ? false : undefined
   }
+  // Dates are compared by the day, in the two functions that know the zone.
+  if (!column.dataType.startsWith("number")) return undefined
   const number =
     value === "" || typeof value === "boolean" ? NaN : Number(value)
   return Number.isFinite(number) ? number : undefined
@@ -54,7 +59,7 @@ function toColumnValues(column: AnyPgColumn, values: unknown): unknown[] {
 
 /** LIKE pattern for "contains". `%`, `_` and `\` in the text match themselves. */
 function contains(text: unknown): string {
-  return `%${String(text).replace(/[\\%_]/g, "\\$&")}%`
+  return `%${withoutNul(text).replace(/[\\%_]/g, "\\$&")}%`
 }
 
 /** A rule with no value yet is ignored ("is empty" / "is not empty" need none). */

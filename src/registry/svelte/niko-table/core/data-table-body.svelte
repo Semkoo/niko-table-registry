@@ -54,11 +54,11 @@
   const keys = $derived(uniqueKeys(rows.map(row => row.id)))
 
   function handleClick(event: MouseEvent) {
-    const target = event.target as HTMLElement
-    // Not a row of a table inside one of these rows.
-    const body = target.closest("tr[data-row-id]")?.closest("tbody")
-    if (body !== event.currentTarget) return
-    const row = resolveRowFromClick(target, table)
+    const row = resolveRowFromClick(
+      event.target as HTMLElement,
+      table,
+      event.currentTarget as HTMLElement,
+    )
     if (row) onRowClick?.(row.original, event)
   }
 </script>

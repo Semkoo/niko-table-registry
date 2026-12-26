@@ -127,3 +127,8 @@ it.each([
   expect(params[0]).toEqual(new Date(start))
   expect(+params[1] - +params[0]).toBe(hours * 3_600_000)
 })
+
+it("drops the NUL character, which Postgres text cannot hold", () => {
+  expect(where("name", "a\0b")?.params).toEqual(["%ab%"])
+  expect(rule("name", "eq", "a\0b")?.params).toEqual(["ab"])
+})

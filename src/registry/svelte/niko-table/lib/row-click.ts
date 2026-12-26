@@ -49,16 +49,18 @@ export function isInteractiveClickTarget(target: HTMLElement): boolean {
 }
 
 /**
- * For delegated `<tbody>` handlers. Returns the matched row, or `null`
- * if the click should be ignored (interactive target or no row found).
+ * For delegated `<tbody>` handlers; `body` is that element. Returns the
+ * matched row, or `null` if the click should be ignored (interactive target,
+ * no row found, or a row of a table inside one of these rows).
  */
 export function resolveRowFromClick<TData extends RowData>(
   target: HTMLElement,
   table: DataTableInstance<TData>,
+  body: Element,
 ) {
   if (isInteractiveClickTarget(target)) return null
   const rowEl = target.closest("tr[data-row-id]")
-  if (!rowEl) return null
+  if (!rowEl || rowEl.closest("tbody") !== body) return null
   const rowId = rowEl.getAttribute("data-row-id")
   if (rowId === null) return null
   return table.getRow(rowId) ?? null

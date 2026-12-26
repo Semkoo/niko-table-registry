@@ -57,10 +57,7 @@ const alike = (source: string) =>
   codeOf(
     source
       .replace("const DAY = 86_400_000\n", "")
-      .replace(/function startOfDay\([^]*?\n}\n/, "")
-      .replace(/ +if \(column\.dataType\.includes\("date"\)\).*\n/, "")
-      .replace(/ +const text = String\(value\)\n(?= +return text ===)/, "")
-      .replace(/ +return (\{ true: true|text === "true").*\n/, ""),
+      .replace(/function startOfDay\([^]*?\n}\n/, ""),
   )
 
 const root = resolve(import.meta.dirname, "../..")
