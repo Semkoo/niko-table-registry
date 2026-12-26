@@ -1,7 +1,7 @@
 {
   "name": "Niko Table",
   "short_name": "Niko Table",
-  "description": "Composable, accessible shadcn-compatible React data tables built on TanStack Table.",
+  "description": "Composable, accessible data tables for React, Vue and Svelte, built on TanStack Table and shadcn/ui.",
   "start_url": "/",
   "display": "browser",
   "theme_color": "#000000",

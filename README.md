@@ -83,6 +83,36 @@ URL fallback (no `components.json` change). Replace `<your-style>` with the `sty
 pnpm dlx shadcn@latest add https://niko-table.com/r/<your-style>/data-table.json
 ```
 
+#### Vue (experimental)
+
+In a Vue or Nuxt project with [shadcn-vue](https://www.shadcn-vue.com), the registry address has `r-vue` in it:
+
+```json
+{
+  "registries": {
+    "@niko-table": "https://niko-table.com/r-vue/{name}.json"
+  }
+}
+```
+
+```bash
+pnpm dlx shadcn-vue@latest add @niko-table/data-table
+```
+
+See [Installation for Vue](https://niko-table.com/vue/getting-started/installation).
+
+#### Svelte (experimental)
+
+In a SvelteKit or Vite project with [shadcn-svelte](https://www.shadcn-svelte.com), there is no registry to add. Give the CLI the address of a block:
+
+```bash
+pnpm dlx shadcn-svelte@latest add https://niko-table.com/r-svelte/data-table.json
+```
+
+See [Installation for Svelte](https://niko-table.com/svelte/getting-started/installation).
+
+#### More than one block
+
 The CLI does not support wildcards like `@niko-table/**`. List items explicitly or use [Install Everything](https://niko-table.com/getting-started/installation#install-everything).
 
 See [Installation](https://niko-table.com/getting-started/installation) and [Components](https://niko-table.com/getting-started/components) for the full catalog (pagination, filters, virtualization, DnD, Niko Grid, …).
@@ -99,9 +129,9 @@ One of them, `niko-table-artifacts`, puts data tables and data grids into AI art
 
 ### Manual installation
 
-Copy files from `src/registry/bases/<base>/niko-table/` (`base` for Base UI, or `radix`, `aria`, `ui-sdk`) into your app's `components/niko-table/`. Guide: [Manual Installation](https://niko-table.com/getting-started/manual-installation).
+For React, copy files from `src/registry/bases/<base>/niko-table/` (`base` for Base UI, or `radix`, `aria`, `ui-sdk`) into your app's `components/niko-table/`. For Vue, copy `src/registry/vue/niko-table/`, and for Svelte `src/registry/svelte/niko-table/`. Guides: [React](https://niko-table.com/getting-started/manual-installation), [Vue](https://niko-table.com/vue/getting-started/manual-installation), [Svelte](https://niko-table.com/svelte/getting-started/manual-installation).
 
-### Dependencies
+### Dependencies (React)
 
 ```bash
 npm install @tanstack/react-table
@@ -121,6 +151,8 @@ npm install @dnd-kit/core @dnd-kit/sortable @dnd-kit/modifiers @dnd-kit/utilitie
 ```
 
 ## Usage
+
+### React
 
 Import from **direct file paths** (no barrel `index` re-exports for UI components):
 
@@ -191,6 +223,68 @@ export function AdvancedTable({ data, columns }) {
 }
 ```
 
+### Vue
+
+Cells and headers are slots, and state is `v-model`:
+
+```vue
+<script setup lang="ts">
+import DataTable from "@/components/niko-table/core/DataTable.vue"
+import DataTableBody from "@/components/niko-table/core/DataTableBody.vue"
+import DataTableHeader from "@/components/niko-table/core/DataTableHeader.vue"
+import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
+import type { DataTableColumns } from "@/components/niko-table/types"
+
+type User = { name: string; email: string }
+
+const columns: DataTableColumns<User> = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+]
+const data: User[] = [{ name: "Jane Smith", email: "jane@example.com" }]
+</script>
+
+<template>
+  <DataTableRoot :data="data" :columns="columns">
+    <DataTable>
+      <DataTableHeader />
+      <DataTableBody />
+    </DataTable>
+  </DataTableRoot>
+</template>
+```
+
+### Svelte
+
+Cells and headers are snippets, and state is `bind:`:
+
+```svelte
+<script lang="ts">
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import type { DataTableColumns } from "#lib/components/niko-table/types.js"
+
+  type User = { name: string; email: string }
+
+  const columns: DataTableColumns<User> = [
+    { accessorKey: "name", header: "Name" },
+    { accessorKey: "email", header: "Email" },
+  ]
+  const data: User[] = [{ name: "Jane Smith", email: "jane@example.com" }]
+</script>
+
+<DataTableRoot {data} {columns}>
+  <DataTable>
+    <DataTableHeader />
+    <DataTableBody />
+  </DataTable>
+</DataTableRoot>
+```
+
+Older Svelte projects write `$lib` in place of `#lib`.
+
 Need an editable spreadsheet? Start with the [Niko Grid introduction](https://niko-table.com/data-grid/introduction).
 
 ## Architecture
@@ -230,6 +324,11 @@ Interactive docs and examples: **[niko-table.com](https://niko-table.com)**
 - [Introduction](https://niko-table.com/getting-started/introduction)
 - [Installation](https://niko-table.com/getting-started/installation)
 - [Components](https://niko-table.com/getting-started/components)
+
+**Vue and Svelte**
+
+- [Niko Table for Vue](https://niko-table.com/vue) and its [examples](https://niko-table.com/vue/examples)
+- [Niko Table for Svelte](https://niko-table.com/svelte) and its [examples](https://niko-table.com/svelte/examples)
 
 **Table examples**
 
@@ -278,7 +377,7 @@ npx shadcn@latest add http://localhost:4321/r/data-table.json
 
 ## Contributing
 
-The source has one tree per base, like shadcn: `src/registry/bases/<base>`, with `base` (Base UI, the default), `radix`, `aria` and `ui-sdk`. Apply a change to every tree, adjusting only what must differ for that base.
+The source has one tree per base, like shadcn: `src/registry/bases/<base>`, with `base` (Base UI, the default), `radix`, `aria` and `ui-sdk`. Apply a change to every tree, adjusting only what must differ for that base. The Vue and Svelte versions are in `src/registry/vue` and `src/registry/svelte`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and:
 

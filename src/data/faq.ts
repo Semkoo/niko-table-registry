@@ -45,6 +45,11 @@ export const faq = [
       "Yes. It works in any React project, including the Next.js App Router and Vite.",
   },
   {
+    question: "Does it work with Vue or Svelte?",
+    answer:
+      'Yes, as experimental versions with the same table and grid. See <a href="/vue">Niko Table for Vue</a> (shadcn-vue, Vite and Nuxt) and <a href="/svelte">Niko Table for Svelte</a> (shadcn-svelte and SvelteKit).',
+  },
+  {
     question: "Which TanStack Table version does it use?",
     answer:
       "TanStack Table v9. You register only the features you use in <code>lib/data-table-features.ts</code>.",
