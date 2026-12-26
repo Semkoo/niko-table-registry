@@ -5,7 +5,7 @@
   "title": "Data Table Column Faceted Filter",
   "description": "The faceted filter in a column's header: a funnel button, or choices in the column actions menu.",
   "dependencies": [
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

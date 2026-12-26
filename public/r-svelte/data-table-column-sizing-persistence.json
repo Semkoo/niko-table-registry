@@ -5,7 +5,7 @@
   "title": "Data Table Column Sizing Persistence",
   "description": "Remembers column widths in the browser, in step with other tabs.",
   "dependencies": [
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [],
   "files": [

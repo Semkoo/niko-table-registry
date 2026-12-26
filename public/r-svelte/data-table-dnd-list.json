@@ -5,9 +5,9 @@
   "title": "Data Table Drag List",
   "description": "A list with rows to drag into another order, by mouse, touch or keyboard. The sort and filter menus use it.",
   "dependencies": [
-    "@dnd-kit/abstract@^0.5",
-    "@dnd-kit/dom@^0.5",
-    "@dnd-kit/svelte@^0.5",
+    "@dnd-kit/abstract@^0.5.4",
+    "@dnd-kit/dom@^0.5.4",
+    "@dnd-kit/svelte@^0.5.4",
     "@lucide/svelte"
   ],
   "registryDependencies": [

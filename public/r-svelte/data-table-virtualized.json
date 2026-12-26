@@ -5,8 +5,8 @@
   "title": "Data Table Virtualized",
   "description": "A body that draws only the rows in view, for tables of thousands to a million rows.",
   "dependencies": [
-    "@tanstack/svelte-table@^9",
-    "@tanstack/svelte-virtual"
+    "@tanstack/svelte-table@^9.3.7",
+    "@tanstack/svelte-virtual@^3.14.4"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",

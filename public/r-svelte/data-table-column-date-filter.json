@@ -6,7 +6,7 @@
   "description": "The date filter in a column's header: a button of its own, or part of the column actions menu.",
   "dependencies": [
     "@lucide/svelte",
-    "@tanstack/svelte-table@^9"
+    "@tanstack/svelte-table@^9.3.7"
   ],
   "registryDependencies": [
     "https://niko-table.com/r-svelte/data-table-core.json",
