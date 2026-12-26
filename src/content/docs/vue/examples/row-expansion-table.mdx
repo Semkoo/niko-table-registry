@@ -20,7 +20,7 @@ Open a row to show more about it, right under the row. The Vue version is **expe
 
 Draw it in the `#expanded` slot of `DataTableRoot`. The slot turns row expansion on:
 
-```vue
+```vue-html
 <DataTableRoot :data="orders" :columns="columns">
   <template #expanded="{ row }">
     <ul class="space-y-2 bg-muted/30 p-6">

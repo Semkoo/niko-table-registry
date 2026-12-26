@@ -72,7 +72,7 @@ One `v-for` over the columns makes a slot for each:
 
 Put `DataGridColumns` around the toolbar and the table. The button and the menu find the columns through it:
 
-```vue
+```vue-html
 <DataTableRoot :data="grid.rows" :columns="columns">
   <template #header>
     <DataTableColumnHeader>

@@ -20,7 +20,7 @@ Rows that share a value go in one group, with its own row and totals. The Vue ve
 
 Nest `DataTableGroupedRows` in the body, and say which column to group by:
 
-```vue
+```vue-html
 <DataTableRoot
   :data="orders"
   :columns="columns"
@@ -82,7 +82,7 @@ Without that slot, the column's own cell draws the total. That cell must then us
 
 Fill the slot of `DataTableGroupedRows` with the row's cells. It gets the group:
 
-```vue
+```vue-html
 <DataTableGroupedRows v-slot="{ row, groupLabel, count, isExpanded, toggle }">
   <TableCell :colspan="row.getVisibleCells().length">
     <Button

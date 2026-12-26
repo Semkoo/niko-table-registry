@@ -271,7 +271,7 @@ const categories = [
 | `@value-change` | `string[] \| undefined` | The picked values, or `undefined` when nothing is picked any more. |
 | `#trigger`      | -                       | Your own button, in place of the default one.                      |
 
-```vue
+```vue-html
 <DataTableFacetedFilter accessor-key="brand" multiple>
   <template #trigger>
     <Button variant="outline" size="sm">Brand</Button>
@@ -429,7 +429,7 @@ const columnVisibility = ref<ColumnVisibilityState>({})
 | `@reset`                    | -                                        | The reset button was clicked. The button only shows when you listen. |
 | `#trigger`                  | -                                        | Your own button, in place of the default one.                        |
 
-```vue
+```vue-html
 <DataTableViewMenu>
   <template #trigger>
     <Button size="icon" variant="outline" aria-label="Columns">
@@ -908,7 +908,7 @@ For custom setups, you can use the column header context directly.
 
 Tells the header pieces inside it which column they are for. `DataTableHeader` uses it for you. You only need it when you draw the header yourself, or to put a header piece somewhere else, such as in a toolbar.
 
-```vue
+```vue-html
 <DataTableColumnHeaderRoot :column="column">
   <DataTableColumnHeader>
     <DataTableColumnTitle />
@@ -970,7 +970,7 @@ Holds a filter of your own, such as an input, as plain content inside `DataTable
 
 A funnel button that shows as on while the column is filtered. It opens nothing by itself: nest it in a popover of your own, with `as-child` on the popover's trigger. It also takes the attributes and events of a `Button`, such as `@click`.
 
-```vue
+```vue-html
 <Popover>
   <PopoverTrigger as-child>
     <DataTableColumnFilterTrigger />
@@ -1006,7 +1006,7 @@ A button in the header with the same choices. It shows nothing on a column that 
 
 A one-line hint for multi-sort: "Hold Shift and click a column's sort to sort by more than one column." Put it in a toolbar. It shows nothing when `enableMultiSort` is `false`. It comes with `data-table-column-sort`, and has no props besides `class`.
 
-```vue
+```vue-html
 <DataTableToolbarSection class="px-0">
   <DataTableSortHint class="max-sm:hidden" />
   <DataTableSortMenu class="ml-auto" />
@@ -1388,7 +1388,7 @@ Shares the leftover width between all columns, instead of giving it to one.
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/components/DataTableColumnAutoFit.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableRoot :data="data" :columns="columns">
   <DataTableColumnResize />
   <DataTableColumnAutoFit />
@@ -1624,7 +1624,7 @@ These render as shadcn-vue's `DropdownMenuItem`, `DropdownMenuSeparator`, `Dropd
 
 A submenu. Put a `RowMenuSubTrigger` first and a `RowMenuSubContent` second inside `RowMenuSub`. Items in the submenu can still call `useDataTableRow()`.
 
-```vue
+```vue-html
 <RowMenuSub>
   <RowMenuSubTrigger>Move to</RowMenuSubTrigger>
   <RowMenuSubContent>
@@ -1641,7 +1641,7 @@ Adds a right-click menu to every row of a body. On a touch screen, holding a fin
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/components/DataTableRowContextMenuSlot.vue`} external>Source Code ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <DataTableVirtualizedBody :estimate-size="44">
   <DataTableRowContextMenuSlot
     :enabled-for="(player: Player) => !player.isLocked"
@@ -1786,7 +1786,7 @@ A list whose rows people drag into another order. The sort menu, the filter menu
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/vue/niko-table/filters/TableDndListHandle.vue`} external>TableDndListHandle.vue ↗</DocsLink>
 </div>
 
-```vue
+```vue-html
 <TableDndList v-model="tasks">
   <TableDndListItem
     v-for="(task, index) in tasks"
