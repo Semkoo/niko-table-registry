@@ -324,6 +324,7 @@ import DataTableRoot from "@/components/niko-table/core/DataTableRoot.vue"
 import DataTableSkeleton from "@/components/niko-table/core/DataTableSkeleton.vue"
 import DataTableVirtualizedBody from "@/components/niko-table/core/DataTableVirtualizedBody.vue"
 import type { DataTableColumns } from "@/components/niko-table/types"
+import { Button } from "@/components/ui/button"
 import type { Product } from "./products"
 
 type ProductPage = { rows: Product[]; nextCursor?: string }
@@ -335,19 +336,30 @@ async function fetchPage(cursor: string): Promise<ProductPage> {
   return response.json()
 }
 
-const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-  useInfiniteQuery({
-    queryKey: ["products"],
-    queryFn: ({ pageParam }) => fetchPage(pageParam),
-    initialPageParam: "",
-    getNextPageParam: (page: ProductPage) => page.nextCursor,
-  })
+const {
+  data,
+  isLoading,
+  isError,
+  isFetchingNextPage,
+  hasNextPage,
+  fetchNextPage,
+  refetch,
+} = useInfiniteQuery({
+  queryKey: ["products"],
+  queryFn: ({ pageParam }) => fetchPage(pageParam),
+  initialPageParam: "",
+  getNextPageParam: (page: ProductPage) => page.nextCursor,
+})
 const products = computed(
   () => data.value?.pages.flatMap(page => page.rows) ?? [],
 )
 
 function loadMore() {
   if (hasNextPage.value && !isFetchingNextPage.value) void fetchNextPage()
+}
+/** The page that did not load: the first one, or the next. */
+function tryAgain() {
+  void (data.value ? fetchNextPage() : refetch())
 }
 
 const columns: DataTableColumns<Product> = [
@@ -359,11 +371,19 @@ const columns: DataTableColumns<Product> = [
 
 <template>
   <DataTableRoot :data="products" :columns="columns" :is-loading="isLoading">
+    <div v-if="isError" role="alert" class="flex items-center gap-2 text-sm">
+      Some products did not load.
+      <Button type="button" variant="outline" size="sm" @click="tryAgain">
+        Try again
+      </Button>
+    </div>
     <DataTable :height="600">
       <DataTableHeader />
       <DataTableVirtualizedBody :prefetch-threshold="15" @near-end="loadMore">
         <DataTableSkeleton :rows="15" />
-        <DataTableEmptyBody>No products yet</DataTableEmptyBody>
+        <DataTableEmptyBody>
+          {{ isError ? "Nothing loaded" : "No products yet" }}
+        </DataTableEmptyBody>
         <DataTableLoadingMore :is-fetching="isFetchingNextPage">
           Loading more products...
         </DataTableLoadingMore>
