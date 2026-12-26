@@ -49,10 +49,10 @@ Put it anywhere inside `DataTableRoot`, with the pieces you want:
 
 ```svelte
 <script lang="ts">
-  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
-  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
-  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
-  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/data-table-filter-prompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/table-filter-prompt-input.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/table-filter-prompt-setup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/table-filter-prompt-status.svelte"
   import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
   import { webLlmModel } from "#lib/components/niko-table/lib/filter-prompt-web-llm.js"
 
@@ -232,12 +232,12 @@ Filters joined with "or" go to `globalFilter`, the others to `columnFilters`. To
 
 To see or change what the prompt does before the table gets it, bind the prompt's own `filters`. It then changes only those, and the table is up to you:
 
-```svelte title="Prompt.svelte"
+```svelte title="prompt.svelte"
 <script lang="ts">
-  import DataTableFilterPrompt from "#lib/components/niko-table/components/DataTableFilterPrompt.svelte"
-  import TableFilterPromptInput from "#lib/components/niko-table/filters/TableFilterPromptInput.svelte"
-  import TableFilterPromptSetup from "#lib/components/niko-table/filters/TableFilterPromptSetup.svelte"
-  import TableFilterPromptStatus from "#lib/components/niko-table/filters/TableFilterPromptStatus.svelte"
+  import DataTableFilterPrompt from "#lib/components/niko-table/components/data-table-filter-prompt.svelte"
+  import TableFilterPromptInput from "#lib/components/niko-table/filters/table-filter-prompt-input.svelte"
+  import TableFilterPromptSetup from "#lib/components/niko-table/filters/table-filter-prompt-setup.svelte"
+  import TableFilterPromptStatus from "#lib/components/niko-table/filters/table-filter-prompt-status.svelte"
   import { builtInModel } from "#lib/components/niko-table/lib/filter-prompt-models.js"
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import {

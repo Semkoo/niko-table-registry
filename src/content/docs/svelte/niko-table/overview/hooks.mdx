@@ -27,7 +27,7 @@ The table, in any component of yours inside `DataTableRoot`. It throws outside o
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/hooks/use-data-table.svelte.ts`} external>Source Code ↗</DocsLink>
 </div>
 
-```svelte title="RowCount.svelte"
+```svelte title="row-count.svelte"
 <script lang="ts">
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
@@ -62,7 +62,7 @@ The style of one cell is `context.layout.columns.get("price")?.cellStyle`. Draw 
 
 A checkbox that selects a range with Shift, by mouse or with <kbd>Shift</kbd> <kbd>Space</kbd>:
 
-```svelte title="SelectRow.svelte"
+```svelte title="select-row.svelte"
 <script lang="ts">
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { Checkbox } from "#lib/components/ui/checkbox/index.js"
@@ -91,7 +91,7 @@ A checkbox that selects a range with Shift, by mouse or with <kbd>Shift</kbd> <k
 
 There is no hook of this name in Svelte. The columns and rows that light up are `activeCell` from `useDataTable()`. It is `null` until you set it:
 
-```svelte title="HeaderMark.svelte"
+```svelte title="header-mark.svelte"
 <script lang="ts">
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
@@ -186,7 +186,7 @@ Builds the options of a filter from your rows, with counts. In Svelte it is a pl
   <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/lib/faceted-options.ts`} external>Source Code ↗</DocsLink>
 </div>
 
-```svelte title="FilterPanel.svelte"
+```svelte title="filter-panel.svelte"
 <script lang="ts">
   import { facetedOptions } from "#lib/components/niko-table/lib/faceted-options.js"
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
@@ -245,7 +245,7 @@ These give a component the part of the table around it, or a job that a ready-ma
 
 The column a header piece is in. For your own piece in a header snippet:
 
-```svelte title="ClearSortButton.svelte"
+```svelte title="clear-sort-button.svelte"
 <script lang="ts">
   import { useColumnHeader } from "#lib/components/niko-table/hooks/use-column-header.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
@@ -273,9 +273,9 @@ The column a header piece is in. For your own piece in a header snippet:
 
 The row a row menu is for, as you gave it to the table:
 
-```svelte title="EditOrderItem.svelte"
+```svelte title="edit-order-item.svelte"
 <script lang="ts">
-  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
   import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
 
   let { onSelect }: { onSelect: (order: Order) => void } = $props()
@@ -364,7 +364,7 @@ It comes with `data-table-column-sizing-persistence`.
 
 Lets a component of yours turn a table feature on, as the pagination bar does:
 
-```svelte title="MyPager.svelte"
+```svelte title="my-pager.svelte"
 <script lang="ts">
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
   import { useTableFeature } from "#lib/components/niko-table/hooks/use-table-feature.svelte.js"
@@ -431,7 +431,7 @@ To set them from outside once, call `setTableFilters(table, rules)`. To read the
 
 The panel around a component of yours. It throws outside `DataTableAside`:
 
-```svelte title="DoneButton.svelte"
+```svelte title="done-button.svelte"
 <script lang="ts">
   import { useDataTableAside } from "#lib/components/niko-table/hooks/use-data-table-aside.svelte.js"
   import { Button } from "#lib/components/ui/button/index.js"
@@ -448,7 +448,7 @@ It has `open`, which you can set, and `side`.
 
 The state of the [filter prompt](/svelte/niko-table/overview/filters#datatablefilterprompt), for a piece of yours inside it. It throws outside one.
 
-```svelte title="PromptIdea.svelte"
+```svelte title="prompt-idea.svelte"
 <script lang="ts">
   import { Button } from "#lib/components/ui/button/index.js"
   import { useFilterPromptContext } from "#lib/components/niko-table/hooks/use-filter-prompt.svelte.js"

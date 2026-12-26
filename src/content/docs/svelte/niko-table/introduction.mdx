@@ -83,17 +83,17 @@ DataTableRoot
 
 ## Usage
 
-```svelte title="UsersTable.svelte"
+```svelte title="users-table.svelte"
 <script lang="ts">
-  import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-  import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-  import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
-  import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-  import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-  import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
-  import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-  import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-  import DataTableSkeleton from "#lib/components/niko-table/core/DataTableSkeleton.svelte"
+  import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+  import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+  import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
+  import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+  import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+  import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+  import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+  import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+  import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
   import type { DataTableColumns } from "#lib/components/niko-table/types.js"
 
   type User = { id: string; name: string; email: string }
@@ -149,12 +149,12 @@ Start with the simplest table: some data in rows.
 
 2. **Create your table component**
 
-   ```svelte title="UsersTable.svelte"
+   ```svelte title="users-table.svelte"
    <script lang="ts">
-     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
+     import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
      import { columns, type User } from "./columns.js"
 
      let { users }: { users: User[] } = $props()
@@ -172,14 +172,14 @@ Start with the simplest table: some data in rows.
 
    Import the two pieces from `core/`, take an `isLoading` prop, and nest the pieces in the body:
 
-   ```svelte title="UsersTable.svelte"
+   ```svelte title="users-table.svelte"
    <script lang="ts">
-     import DataTable from "#lib/components/niko-table/core/DataTable.svelte"
-     import DataTableBody from "#lib/components/niko-table/core/DataTableBody.svelte"
-     import DataTableEmptyBody from "#lib/components/niko-table/core/DataTableEmptyBody.svelte"
-     import DataTableHeader from "#lib/components/niko-table/core/DataTableHeader.svelte"
-     import DataTableRoot from "#lib/components/niko-table/core/DataTableRoot.svelte"
-     import DataTableSkeleton from "#lib/components/niko-table/core/DataTableSkeleton.svelte"
+     import DataTable from "#lib/components/niko-table/core/data-table.svelte"
+     import DataTableBody from "#lib/components/niko-table/core/data-table-body.svelte"
+     import DataTableEmptyBody from "#lib/components/niko-table/core/data-table-empty-body.svelte"
+     import DataTableHeader from "#lib/components/niko-table/core/data-table-header.svelte"
+     import DataTableRoot from "#lib/components/niko-table/core/data-table-root.svelte"
+     import DataTableSkeleton from "#lib/components/niko-table/core/data-table-skeleton.svelte"
      import { columns, type User } from "./columns.js"
 
      let { users, isLoading = false }: { users: User[]; isLoading?: boolean } =
@@ -201,15 +201,15 @@ Start with the simplest table: some data in rows.
 
    These come from `components/`. Add their imports to the script:
 
-   ```ts title="UsersTable.svelte"
-   import DataTablePagination from "#lib/components/niko-table/components/DataTablePagination.svelte"
-   import DataTableSearchFilter from "#lib/components/niko-table/components/DataTableSearchFilter.svelte"
-   import DataTableToolbarSection from "#lib/components/niko-table/components/DataTableToolbarSection.svelte"
+   ```ts title="users-table.svelte"
+   import DataTablePagination from "#lib/components/niko-table/components/data-table-pagination.svelte"
+   import DataTableSearchFilter from "#lib/components/niko-table/components/data-table-search-filter.svelte"
+   import DataTableToolbarSection from "#lib/components/niko-table/components/data-table-toolbar-section.svelte"
    ```
 
    Then nest them. That turns the features on:
 
-   ```svelte title="UsersTable.svelte"
+   ```svelte title="users-table.svelte"
    <DataTableRoot data={users} {columns} {isLoading}>
      <DataTableToolbarSection>
        <DataTableSearchFilter placeholder="Search users..." />
@@ -307,7 +307,7 @@ The `config` prop takes a `DataTableConfig` object:
 
 `useDataTable` gives the table to any component of yours inside the root. It throws outside one.
 
-```svelte title="RowCount.svelte"
+```svelte title="row-count.svelte"
 <script lang="ts">
   import { useDataTable } from "#lib/components/niko-table/hooks/use-data-table.svelte.js"
 
@@ -415,7 +415,7 @@ export const load: PageLoad = async ({ fetch }) => {
 
 ```svelte title="src/routes/users/+page.svelte"
 <script lang="ts">
-  import UsersTable from "./UsersTable.svelte"
+  import UsersTable from "./users-table.svelte"
   import type { PageProps } from "./$types"
 
   let { data }: PageProps = $props()
@@ -508,7 +508,7 @@ See [Cells and headers](/svelte/niko-table/overview/core#cells-and-headers), and
 
 ## Directory Structure
 
-The files go to `src/lib/components/niko-table`. Import each piece from its own file, such as `#lib/components/niko-table/core/DataTable.svelte`:
+The files go to `src/lib/components/niko-table`. Import each piece from its own file, such as `#lib/components/niko-table/core/data-table.svelte`:
 
 - **`core/`**: the root, the table, its header and its bodies
 - **`components/`**: pieces that find the table by themselves

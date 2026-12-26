@@ -91,7 +91,7 @@ Ask for something like _“Move our orders table from TanStack Table to Niko Tab
 | Topic                    | What to do                                                                                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Composition**          | `DataTableRoot`, toolbar, `DataTable`, header and body, then pagination. `DataTableVirtualizedBody` for long lists.                               |
-| **Imports**              | One file for each component (`#lib/components/niko-table/core/DataTable.svelte`). No index files.                                                 |
+| **Imports**              | One file for each component (`#lib/components/niko-table/core/data-table.svelte`). No index files.                                                |
 | **Layers**               | `DataTable*` finds the table by itself, `Table*` takes a `table` prop.                                                                            |
 | **Filters and dragging** | In the toolbar or in the headers. Dragging rows does not go with sorting or filters.                                                              |
 | **Server and address**   | `manualPagination`, `pageCount` and `totalCount`. Two files from [an example](/svelte/examples/advanced-url-table) keep the state in the address. |

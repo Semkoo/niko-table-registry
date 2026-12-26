@@ -99,9 +99,9 @@ We do not claim WCAG certification from a third party. Long tables, dragging and
 
 Niko Table has **two layers**:
 
-**Components** (`DataTable*.svelte`, in `core/` and `components/`): they find the table of the `DataTableRoot` around them, so you do not pass it down. This is the recommended layer.
+**Components** (`data-table*.svelte`, in `core/` and `components/`): they find the table of the `DataTableRoot` around them, so you do not pass it down. This is the recommended layer.
 
-**Filters** (`Table*.svelte`, in `filters/`): the same controls with a `table` prop, for a TanStack table you made yourself.
+**Filters** (`table-*.svelte`, in `filters/`): the same controls with a `table` prop, for a TanStack table you made yourself.
 
 **Why two layers?** Start with the `DataTable*` components: they work with no setup. Use the `Table*` pieces to build your own components, or when you manage the table yourself. Both read and change the same TanStack Table.
 

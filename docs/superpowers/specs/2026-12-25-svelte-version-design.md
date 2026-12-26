@@ -37,6 +37,7 @@ Tried on 2026-12-25 in a fresh SvelteKit app: svelte 5.63.0, kit 3.7.0, shadcn-s
 
 - All 30 shadcn-svelte components we use install, with no type errors. Files land in `src/lib/components/ui/<name>/`.
 - **Aliases:** new apps import from `#lib/…`; `$lib` is not set up in them. The CLI rewrites only the placeholders `$UI$ $COMPONENTS$ $UTILS$ $HOOKS$ $LIB$` in an item. Any other alias stays as written.
+- **File names (corrected 2026-12-25) [owner]:** every `.svelte` file has a kebab-case name, as in shadcn-svelte: `DataTableRoot` is in `core/data-table-root.svelte`. Where this document writes `DataTableRoot.svelte` and the like, read that.
 - **Hooks (corrected 2026-12-25) [owner]:** files that export a `use…` hook live in `niko-table/hooks/` and `grid/hooks/`, not in `lib/`, and the docs page is "Hooks", not "Functions". This is shadcn-svelte's word and folder.
 - **Install:** `shadcn-svelte add <url>` works, localhost included. Every file needs a `target`. `registry:component` with target `niko-table/core/X.svelte` lands in `src/lib/components/niko-table/core/`. A dependency may be a stock name or a full URL. Namespaces (`@niko-table/x`) do not work.
 - **If a stock component is already there,** `add -y` still asks, and without a terminal installs nothing. `-o` overwrites the user's own shadcn files.

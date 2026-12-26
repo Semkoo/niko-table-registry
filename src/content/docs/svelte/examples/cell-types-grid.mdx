@@ -83,11 +83,11 @@ Give the same function to `DataGridClipboard`, so pasted text is checked too.
 
 A cell is a small component. `useGridCell()` tells it everything about the cell it is in:
 
-```svelte title="StarsCell.svelte"
+```svelte title="stars-cell.svelte"
 <script lang="ts">
-  import GridCellDisplay from "#lib/components/niko-table/grid/cells/GridCellDisplay.svelte"
+  import GridCellDisplay from "#lib/components/niko-table/grid/cells/grid-cell-display.svelte"
   import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"
-  import StarsEditor from "./StarsEditor.svelte"
+  import StarsEditor from "./stars-editor.svelte"
 
   const grid = useGridCell()
 </script>
@@ -99,7 +99,7 @@ A cell is a small component. `useGridCell()` tells it everything about the cell 
 {/if}
 ```
 
-```svelte title="StarsEditor.svelte"
+```svelte title="stars-editor.svelte"
 <script lang="ts">
   import { Button } from "#lib/components/ui/button/index.js"
   import { useGridCell } from "#lib/components/niko-table/grid/hooks/use-grid-cell.js"

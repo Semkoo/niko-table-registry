@@ -20,9 +20,9 @@ Write the actions of a row once. The same menu opens from the "…" button and o
 
 `useDataTableRow()` gives the row, and the `RowMenu*` pieces become whichever menu they are in:
 
-```svelte title="ViewProfileItem.svelte"
+```svelte title="view-profile-item.svelte"
 <script lang="ts">
-  import RowMenuItem from "#lib/components/niko-table/components/RowMenuItem.svelte"
+  import RowMenuItem from "#lib/components/niko-table/components/row-menu-item.svelte"
   import { useDataTableRow } from "#lib/components/niko-table/hooks/row-menu.svelte.js"
   import type { Player } from "./players.js"
 
@@ -34,7 +34,7 @@ Write the actions of a row once. The same menu opens from the "…" button and o
 <RowMenuItem onSelect={() => onSelect?.(player.current)}>View profile</RowMenuItem>
 ```
 
-Read `player.current` where you use it: it follows new data. `RemovePlayerItem.svelte` is the same, with `variant="destructive"`.
+Read `player.current` where you use it: it follows new data. `remove-player-item.svelte` is the same, with `variant="destructive"`.
 
 ## Put them together once
 

@@ -25,8 +25,8 @@ A table you make yourself needs two settings that `DataTableRoot` makes for you:
 ```svelte
 <script lang="ts">
   import { createTable } from "@tanstack/svelte-table"
-  import TableFacetedFilter from "#lib/components/niko-table/filters/TableFacetedFilter.svelte"
-  import TableSearchFilter from "#lib/components/niko-table/filters/TableSearchFilter.svelte"
+  import TableFacetedFilter from "#lib/components/niko-table/filters/table-faceted-filter.svelte"
+  import TableSearchFilter from "#lib/components/niko-table/filters/table-search-filter.svelte"
   import { features } from "#lib/components/niko-table/lib/data-table-features.js"
   import { globalFilter } from "#lib/components/niko-table/lib/filter-functions.js"
   import type {
@@ -64,7 +64,7 @@ Every piece that draws something takes `class`, so the lists below leave it out.
 The search box.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableSearchFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-search-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -78,7 +78,7 @@ The search box.
 Page size, page number, and the next and previous buttons.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TablePagination.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-pagination.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -92,7 +92,7 @@ Page size, page number, and the next and previous buttons.
 A menu of rules, joined by "and" and "or".
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableFilterMenu.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-filter-menu.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -130,7 +130,7 @@ const restored = normalizeFiltersFromUrl<User>(short)
 A button that opens a list of a column's values. It counts them, so it takes the `table` and the `column`.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableFacetedFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-faceted-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -157,7 +157,7 @@ Reads and changes the picks of a column, for a faceted filter with your own look
 A button that opens a slider for a range of numbers.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableSliderFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-slider-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -171,7 +171,7 @@ A button that opens a slider for a range of numbers.
 A button that opens a calendar.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableDateFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-date-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -185,7 +185,7 @@ A button that opens a calendar.
 A menu with every sort in it.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableSortMenu.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-sort-menu.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -202,7 +202,7 @@ A menu with every sort in it.
 A menu to show and hide columns.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableViewMenu.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-view-menu.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -216,7 +216,7 @@ A menu to show and hide columns.
 `TableViewMenu` with a grip on each column, to put the columns in another order. With a table of your own, the order is in its `columnOrder` state.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableViewDndMenu.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-view-dnd-menu.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -230,7 +230,7 @@ A menu to show and hide columns.
 The filter rules as chips in a toolbar.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableInlineFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-inline-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -246,7 +246,7 @@ The filter rules as chips in a toolbar.
 Turns a sentence into filters, with an AI model.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableFilterPrompt.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-filter-prompt.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -264,7 +264,7 @@ Turns a sentence into filters, with an AI model.
 A reset button that shows only while there is something to reset.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableClearFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-clear-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -278,7 +278,7 @@ A reset button that shows only while there is something to reset.
 Downloads the table as a CSV file.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableExportButton.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-export-button.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
 ```svelte
@@ -298,12 +298,12 @@ The function behind that button, for a menu item or a shortcut. See [Library](/s
 The two number fields of an "is between" rule. The filter menu and the inline filter draw it for you. You need it only in a rule menu of your own, inside a component that calls `provideRuleEditor`. It throws outside one.
 
 <div class="not-content mb-4 flex flex-wrap items-center gap-2">
-  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/TableRangeFilter.svelte`} external>Source Code ↗</DocsLink>
+  <DocsLink href={`${GITHUB_REPO_URL}/blob/main/src/registry/svelte/niko-table/filters/table-range-filter.svelte`} external>Source Code ↗</DocsLink>
 </div>
 
-```svelte title="PriceRange.svelte"
+```svelte title="price-range.svelte"
 <script lang="ts">
-  import TableRangeFilter from "#lib/components/niko-table/filters/TableRangeFilter.svelte"
+  import TableRangeFilter from "#lib/components/niko-table/filters/table-range-filter.svelte"
   import { provideRuleEditor } from "#lib/components/niko-table/hooks/use-rule-editor.svelte.js"
   import type { DataTableInstance } from "#lib/components/niko-table/types.js"
   import { Button } from "#lib/components/ui/button/index.js"
