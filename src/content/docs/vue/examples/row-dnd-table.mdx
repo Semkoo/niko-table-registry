@@ -14,7 +14,7 @@ Lets users reorder rows by drag and drop, using `DataTableRowDndProvider` and a 
 
 ## Virtualized Row DnD
 
-For large datasets, put `DataTableVirtualizedBody` in place of `DataTableBody`. The provider, the handle and `DataTableHeader` stay the same. Only the rows in view are drawn. Hold a row near the edge, and the table scrolls. `<DataTableColumnResize />` works here too.
+For large datasets, put `DataTableVirtualizedBody` in place of `DataTableBody`. The provider, the handle and `DataTableHeader` stay the same. Only the rows in view are drawn, and the dragged row stays on the page when you scroll far. Hold a row near the edge, and the table scrolls. `<DataTableColumnResize />` works here too.
 
 <VuePreview demo="virtualized-row-dnd" />
 
