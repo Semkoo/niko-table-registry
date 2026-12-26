@@ -999,6 +999,7 @@
         "@lucide/svelte"
       ],
       "registryDependencies": [
+        "https://niko-table.com/r-svelte/data-table-core.json",
         "button"
       ],
       "files": [

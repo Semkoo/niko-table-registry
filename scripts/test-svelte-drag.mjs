@@ -11,7 +11,10 @@
  *   stays behind, no order is saved, and the page gets its keys back;
  * - what is dropped after a wheel scroll lands under the mouse, also when that has
  *   not moved since;
- * - the same in the view menu, and the page scrolls after it.
+ * - the same in the view menu, and the page scrolls after it;
+ * - an arrow key scrolls the page before and after a drag by key, and not during
+ *   one, also when the page has loaded its rows again, or keeps room free for a
+ *   header where a menu lies.
  *
  * Usage: pnpm test:drag:svelte [--browsers chromium,firefox,webkit]
  *   [--only <text>]
@@ -212,16 +215,133 @@ const checks = {
     const row = page.locator("tr[data-row-id='2']")
     const box = page.locator("[data-slot=table-container]")
     await press(page, row.getByRole("button", { name: /^Drag/ }), 400, "y")
-    // The table scrolls by itself, also with the mouse past its edge.
+    // The table scrolls by itself, also with the mouse past its edge. To its end:
+    // on a slow machine, a drop between two steps lands one step behind.
     await expect
-      .poll(() => box.evaluate(el => el.scrollTop))
-      .toBeGreaterThan(300)
+      .poll(() =>
+        box.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop),
+      )
+      .toBeLessThan(2)
+    await page.waitForTimeout(200)
     await page.mouse.up()
     await expect(dragged(page)).toHaveCount(0)
     await page.waitForTimeout(100)
-    const [place, view] = [await row.boundingBox(), await box.boundingBox()]
-    assert.ok(place && place.y > view.y, "it is in view")
-    assert.ok(place.y < view.y + view.height, "it is in view")
+    const last = page.locator("tbody tr[data-row-id]").last()
+    assert.equal(await last.getAttribute("data-row-id"), "2", "it is the last")
+  },
+
+  async "arrow keys"(page, query) {
+    const isList = query.includes("list")
+    const isMenu = query === "?menu"
+    const isColumns = query === ""
+    const [forth, back] = isColumns
+      ? ["ArrowRight", "ArrowLeft"]
+      : ["ArrowDown", "ArrowUp"]
+    await page.setViewportSize({ width: 390, height: 700 })
+    if (isMenu) {
+      await page.addStyleTag({
+        content:
+          "html { scroll-padding-top: 300px } body { padding-top: 900px }",
+      })
+      await page.getByRole("combobox", { name: "Toggle columns" }).click()
+    }
+    const handle = isMenu
+      ? page.getByRole("button", { name: "Reorder Name" })
+      : isList
+        ? page.getByRole("button", { name: "Move 2", exact: true })
+        : isColumns
+          ? head(page, "name")
+          : page
+              .locator("tr[data-row-id='2']")
+              .getByRole("button", { name: /^Drag/ })
+    const order = () =>
+      isMenu
+        ? page
+            .getByRole("button", { name: /^Reorder/ })
+            .evaluateAll(all => all.map(el => el.ariaLabel.slice(8)))
+        : isList
+          ? page
+              .getByRole("button", { name: /^Move/ })
+              .evaluateAll(all => all.map(el => el.ariaLabel.slice(5)))
+          : isColumns
+            ? heads(page)
+            : page
+                .locator("tr[data-row-id]")
+                .evaluateAll(all => all.map(el => el.dataset.rowId))
+    const id = isMenu ? "Name" : isColumns ? "name" : "2"
+    const top = () => page.evaluate(() => scrollY)
+    // The page's own scroll by key, where there is room for it.
+    const scrolls = async when => {
+      if (isColumns || isMenu || query.includes("scroll")) return
+      const before = await top()
+      // More than once: WebKit does nothing with one right after it has loaded.
+      await expect(async () => {
+        await page.keyboard.press("ArrowDown")
+        await page.waitForTimeout(300)
+        assert.ok((await top()) > before, `${when}: the page scrolls`)
+      }).toPass({ timeout: 5000 })
+    }
+    await handle.focus()
+    // The menu goes up, over what the page keeps free.
+    if (isMenu)
+      await handle.evaluate(el =>
+        scrollBy(0, el.getBoundingClientRect().top - 100),
+      )
+    await page.waitForTimeout(200)
+    await scrolls("before")
+    for (const gap of [0, 30, 300]) {
+      const from = (await order()).indexOf(id)
+      const before = await top()
+      const press = async key => {
+        await page.keyboard.press(key)
+        await page.waitForTimeout(gap)
+      }
+      await press("Space")
+      await press(forth)
+      await expect(dragged(page)).toHaveCount(1)
+      // The same rows and columns, as new ones: the drag goes on.
+      await page.evaluate(() => window.reload())
+      await press(forth)
+      await page.evaluate(() => window.reload())
+      await press(back)
+      await page.waitForTimeout(400)
+      assert.equal(await top(), before, `the page scrolled, ${gap}ms`)
+      await expect(dragged(page)).toHaveCount(1)
+      const box = await dragged(page).boundingBox()
+      assert.ok(box.y >= 0 && box.y < 700, "it is in view")
+      await page.keyboard.press("Space")
+      await expect(dragged(page)).toHaveCount(0)
+      assert.equal((await order()).indexOf(id), from + 1, `place, ${gap}ms`)
+      await page.waitForTimeout(400)
+      // Back, for the next one.
+      await page.keyboard.press("Space")
+      await expect(dragged(page)).toHaveCount(1)
+      await page.waitForTimeout(100)
+      await page.keyboard.press(back)
+      await page.waitForTimeout(400)
+      await page.keyboard.press("Space")
+      await expect(dragged(page)).toHaveCount(0)
+      assert.equal((await order()).indexOf(id), from, `back, ${gap}ms`)
+      await page.waitForTimeout(400)
+    }
+    if (query.includes("scroll")) {
+      await page.keyboard.press("Space")
+      for (let i = 0; i < 9; i++) {
+        await page.keyboard.press(forth)
+        await page.waitForTimeout(150)
+      }
+      await page.waitForTimeout(300)
+      const place = await dragged(page).boundingBox()
+      const view = await page.locator("[data-scroll]").boundingBox()
+      assert.ok(
+        place.y >= view.y - 1 &&
+          place.y + place.height <= view.y + view.height + 1,
+        "the box scrolls along",
+      )
+      await page.keyboard.press("Space")
+      await expect(dragged(page)).toHaveCount(0)
+    }
+    await scrolls("after")
   },
 
   async "a column goes away in the view menu"(page) {
@@ -284,8 +404,13 @@ try {
         ["a drop after the wheel", "?long"],
         ["a drop after the wheel", "?box"],
         ["a drop after the wheel", "?wide"],
-        ["a drop outside", "?long"],
-        ["a drop outside", "?box"],
+        ["a drop outside", "?long&count=20"],
+        ["a drop outside", "?box&count=20"],
+        ["arrow keys", "?list"],
+        ["arrow keys", "?list&scroll&count=20"],
+        ["arrow keys", "?menu"],
+        ["arrow keys", "?rows"],
+        ["arrow keys", ""],
         ["a column goes away in the view menu", ""],
       ]) {
         if (only && !what.includes(only)) continue
