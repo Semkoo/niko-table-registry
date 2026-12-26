@@ -212,22 +212,6 @@ const reactOnly: Record<string, Record<string, string>> = {
  * section, or add it here.
  */
 const notInSvelte: Record<string, Record<string, string>> = {
-  "/examples/advanced-nuqs-table": {
-    "With a router, or Nuxt": "With SvelteKit",
-  },
-  "/examples/drizzle-orm": {
-    "6. The route": "7. The rows",
-    "7. Connect the table": "8. Connect the table",
-  },
-  "/examples/inline-edit-table": {
-    "Keep the edit in refs": "Keep the edit in state",
-  },
-  "/examples/server-side-nuqs-table": {
-    "With server rendering": "With SvelteKit",
-  },
-  "/examples/virtualization-table": {
-    "Keep the data out of deep refs": "Keep the data in raw state",
-  },
   "/getting-started/installation": {
     Nuxt: "SvelteKit",
     "Install everything (via URLs)": "every Svelte install is by URL",
@@ -245,6 +229,21 @@ const notInSvelte: Record<string, Record<string, string>> = {
   "/niko-table/overview/config": {
     detectFeatures: "no such function: each piece turns its feature on",
     registerComponentFeatures: "no such hook: useTableFeature does it",
+  },
+}
+
+/** React's sections on an example page that have another title in Svelte. */
+const renamedInSvelte: Record<string, Record<string, string>> = {
+  "/examples/cell-types-grid": {
+    "Validity via `resolve`": "Validity via `resolveCell`",
+  },
+  "/examples/infinite-scroll-virtualized-table": {
+    "`<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableVirtualizedLoadingMore />`":
+      "`<DataTableVirtualizedBody />` with `onNearEnd` + `<DataTableLoadingMore />`",
+    "How `DataTableVirtualizedLoadingMore` works with the virtualizer":
+      "How `DataTableLoadingMore` works with the virtualizer",
+    "Pattern: wiring TanStack Query's `useInfiniteQuery`":
+      "Pattern: wiring TanStack Query's `createInfiniteQuery`",
   },
 }
 
@@ -275,7 +274,9 @@ it.each(
   expect(missing).toEqual(Object.keys(reactOnly[react] ?? {}))
 })
 
-it.each(Object.entries(sveltePages))(
+const isExample = ([react]: [string, string]) => react.startsWith("/examples/")
+
+it.each(Object.entries(sveltePages).filter(page => !isExample(page)))(
   "explains every Vue section of %s for Svelte too",
   (react, svelte) => {
     const has = new Set(sections(svelte).map(plain))
@@ -283,6 +284,16 @@ it.each(Object.entries(sveltePages))(
       title => !has.has(plain(title)),
     )
     expect(missing).toEqual(Object.keys(notInSvelte[react] ?? {}))
+  },
+)
+
+it.each(Object.entries(sveltePages).filter(isExample))(
+  "has every section of %s on Svelte's page, in the same order",
+  (react, svelte) => {
+    const renamed = renamedInSvelte[react] ?? {}
+    const wanted = sections(react).map(title => plain(renamed[title] ?? title))
+    const found = sections(svelte).map(plain)
+    expect(found.filter(title => wanted.includes(title))).toEqual(wanted)
   },
 )
 
