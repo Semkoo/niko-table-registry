@@ -49,6 +49,10 @@ export const holdsAnswer = (question: Question, text: string) =>
 export function scoreAnswers(answers: Answer[]) {
   const right = answers.filter(answer => !whyWrong(answer))
   const times = answers.map(answer => answer.firstWord).sort((a, b) => a - b)
+  // The two middle times, or the middle one twice when the count is odd.
+  const half = times.length / 2
+  const median =
+    ((times[Math.ceil(half) - 1] ?? 0) + (times[Math.floor(half)] ?? 0)) / 2
   const wrong: Record<string, number> = {}
   for (const answer of answers) {
     const why = whyWrong(answer)
@@ -58,7 +62,7 @@ export function scoreAnswers(answers: Answer[]) {
     answers: answers.length,
     right: right.length,
     freshRight: right.filter(answer => byQuestion.get(answer.q)?.fresh).length,
-    firstWord: `${((times[times.length >> 1] ?? 0) / 1000).toFixed(1)}s`,
+    firstWord: `${(median / 1000).toFixed(1)}s`,
     wrong,
   }
 }

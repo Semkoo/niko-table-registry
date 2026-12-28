@@ -18,6 +18,10 @@ it("has a score for the model /ask runs, so a new model is tested first", () => 
 it.each(scores.models)("shows what the saved answers of $name score", model => {
   const missed: string[] = result("missed-by-search")
   const answers: Answer[] = result(model.id).answers
+  // One answer per question and round: a copy cannot hide a missing one.
+  expect(new Set(answers.map(a => `${a.round} ${a.q}`)).size).toBe(
+    scores.answers,
+  )
   const all = scoreAnswers(answers)
   const withDocs = scoreAnswers(answers.filter(a => !missed.includes(a.q)))
   expect({

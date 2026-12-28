@@ -33,7 +33,7 @@ export const askAiScores = {
       download: "~0.5 GB",
       right: 50,
       rightWithDocs: 47,
-      firstWord: "1.4s",
+      firstWord: "1.3s",
     },
   ],
 } as const

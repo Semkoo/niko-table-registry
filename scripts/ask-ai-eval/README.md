@@ -10,7 +10,7 @@
 | ---------------------- | ---------- | ------------- | ------------- | -------- | ---------- |
 | Qwen3.5 4B             | 104 of 150 | 72 of 90      | 32 of 60      | ~2.4 GB  | 4.3s       |
 | Qwen3.5 2B (used here) | 91 of 150  | 71 of 90      | 20 of 60      | ~1.1 GB  | 2.0s       |
-| Qwen3.5 0.8B           | 50 of 150  | 39 of 90      | 11 of 60      | ~0.5 GB  | 1.4s       |
+| Qwen3.5 0.8B           | 50 of 150  | 39 of 90      | 11 of 60      | ~0.5 GB  | 1.3s       |
 
 We improved the docs search using the 30 old questions, so they are the easier ones. The 20 new questions were written for this test. They are the better guide to a question we have never seen.
 
