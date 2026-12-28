@@ -5,6 +5,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { askAiScores as scores } from "@/data/ask-ai-scores"
+import { GITHUB_REPO_URL } from "@/data/env"
 import { MODEL_ID } from "@/lib/docs-chat/engine"
 
 const percent = (right: number) =>
@@ -59,13 +60,38 @@ export function ModelScores() {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-muted-foreground">
-          {scores.questions} questions about building tables and grids, asked{" "}
-          {scores.rounds} times each, in English, on an M5 Pro Mac. An answer is
-          on target when it names the correct part of Niko Table and no made-up
-          ones; other details can still be wrong. The answer was always in the
-          docs the model read.
-        </p>
+        <div className="flex flex-col gap-2 text-xs text-muted-foreground">
+          <p className="font-medium text-foreground">What we learned</p>
+          <ul className="flex list-disc flex-col gap-1 pl-4">
+            <li>
+              Finding the right docs page matters most. With the answer in the
+              docs it read, {ours.name} was on target {ours.rightWithDocs} of{" "}
+              {scores.withDocs} times. Without it,{" "}
+              {ours.right - ours.rightWithDocs} of{" "}
+              {scores.answers - scores.withDocs}.
+            </li>
+            <li>
+              A bigger model helps less. Qwen3.5 4B is better, but it is twice
+              the download and takes twice as long to start, so we run the 2B.
+            </li>
+          </ul>
+          <p className="font-medium text-foreground">How we tested</p>
+          <p>
+            {scores.questions} questions about building tables and grids, asked{" "}
+            {scores.rounds} times each, in English, on an M5 Pro Mac. We fixed
+            the questions and rules before the models ran. An answer is on
+            target when it names the correct part of Niko Table and no made-up
+            ones; other details can still be wrong.
+          </p>
+          <p>
+            <a
+              className="underline underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              href={`${GITHUB_REPO_URL}/tree/main/scripts/ask-ai-eval`}
+            >
+              See every question and answer on GitHub
+            </a>
+          </p>
+        </div>
       </CollapsibleContent>
     </Collapsible>
   )

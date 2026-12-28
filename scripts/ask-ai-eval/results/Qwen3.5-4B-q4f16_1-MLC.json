@@ -1,0 +1,1224 @@
+{
+  "model": "Qwen3.5-4B-q4f16_1-MLC",
+  "date": "2026-12-28",
+  "commit": "6d27bc19",
+  "computer": "Apple M5 Pro",
+  "answers": [
+    {
+      "round": 1,
+      "q": "How do I add pagination to my table?",
+      "text": "To add pagination to your table, you just need the `TablePagination` component from the filters. It's straightforward: pass your `table` instance and optionally a total count if you're doing server-side rendering.\n\n```tsx\nimport { TablePagination } from \"@/components/niko-table/filters/table-pagination\"\n\n<TablePagination \n  table={table} \n  totalCount={500} // optional for manual pagination\n/>\n```\n\nIf you want custom page size options like `[10, 25, 50]`, just wrap it with those props too. Want me to show how this integrates with URL state or faceted filtering?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3950
+    },
+    {
+      "round": 1,
+      "q": "How do I add a search box to the table?",
+      "text": "Add a `DataTableSearchFilter` component to your toolbar section, passing the table instance and any state handlers you need. The example shows setting up controlled search with `value` and `onChange`, or using uncontrolled mode by omitting those props for automatic updates. Want me to help you set up the filter menu too?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4571
+    },
+    {
+      "round": 1,
+      "q": "Build a faceted filter table",
+      "text": "To build a faceted filter table, start by importing `DataTableFacetedFilter` and rendering it with your column's key. You'll set the `accessorKey`, title, and options to show live counts next to the search bar. Want me to help you configure which columns should limit their options based on current filters?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4789
+    },
+    {
+      "round": 1,
+      "q": "How do I let users hide and show columns?",
+      "text": "To let users hide and show columns, simply add the `data-table-view-menu` component to your toolbar section. This menu automatically respects column visibility settings without needing extra configuration. Want to try dragging columns into a new order instead?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3877
+    },
+    {
+      "round": 1,
+      "q": "How do I add row selection with bulk actions?",
+      "text": "To add row selection with bulk actions, wrap your table in `DataTableRoot` and pass the selected rows state to it. Then import `DataTableSelectionBar`, passing the count of checked rows and a clear callback so you can show buttons like \"Delete Selected\" only when needed. Want me to help you hook up those delete or export handlers?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3590
+    },
+    {
+      "round": 1,
+      "q": "How do I pin a column to the left?",
+      "text": "To pin a column to the left, just add its IDs in `columnPinning.start` inside your table's initial state. That one line tells Niko Table which columns stay fixed at the start while you scroll horizontally. Want me to show how to unpin them later?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3780
+    },
+    {
+      "round": 1,
+      "q": "How do I make columns resizable?",
+      "text": "To make columns resizable, simply add `<DataTableColumnResize />` inside your `DataTableRoot`. This tiny tag turns on the drag feature so users can grab headers to adjust widths. Want me to show you how to set a minimum width for specific columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4161
+    },
+    {
+      "round": 1,
+      "q": "How do I reorder rows with drag and drop?",
+      "text": "To reorder rows, wrap your table with `DataTableRowDndProvider` and add a drag handle column. The provider handles the reordering logic while you just pass in your data array for both state management and context wrapping. You can also disable sorting on that specific column to avoid conflicts between manual order and computed sort. What kind of tasks or items are you trying to organize?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4967
+    },
+    {
+      "round": 1,
+      "q": "How do I reorder columns with drag and drop?",
+      "text": "To reorder columns with drag and drop, wrap your table in `DataTableColumnDndProvider` while keeping the existing sorting or filtering features intact. The example shows this by nesting it around `<DataTable>` and passing a state array to track column order changes as you drag headers. Want me to help you set up the initial column order for your specific data?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4868
+    },
+    {
+      "round": 1,
+      "q": "How do I show 100000 rows without lag?",
+      "text": "To handle 100,000 rows without lag, you need to switch from the standard `DataTable` body to its virtualized counterpart. The key is that only visible rows get rendered in memory; everything else stays off-screen until scrolled into view.\n\nFirst, make sure your data source supports fetching large chunks (infinite scroll or server-side pagination), then wrap your table's body with `<DataTableVirtualizedBody>`. Set an accurate row height estimate so the virtualizer can calculate viewport positions correctly—34px works well for most UIs. If you're using a loading state while fetching big datasets, pair it with `<DataTableVirtualizedLoading>` inside the same wrapper to show a spinner instead of blank cells during fetches.\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/data-table-root\"\nimport { DataTableVirtualizedHeader, DataTableVirtualizedBody } from \"@/components/niko-table/core/data-table-virtualized-structure\"\n\n<DataTable data={grid.rows} getRowId={r => r.id}>\n  <DataTableVirtualizedHeader />\n  <DataTableVirtualizedBody \n    estimateSize={34} \n    overscan={25} // keep more rows cached near edges\n    prefetchThreshold={10} // trigger load earlier at end\n  >\n    {/* Your infinite-scroll logic here */}\n    {onNearEnd && onFetchMore()}  \n  </DataTableVirtualizedBody>\n</DataTable>\n```\n\nAre you already handling page size changes dynamically as users filter or sort? That often causes performance dips if not managed carefully by the virtualizer.",
+      "invented": ["@/components/niko-table/data-table-root"],
+      "looped": false,
+      "firstWord": 4950
+    },
+    {
+      "round": 1,
+      "q": "How do I build an infinite scroll table?",
+      "text": "To build an infinite scroll table, add a `DataTableLoadingMore` child to your body and wire its callback. You can also use the virtualized variant if you have many rows for better performance. Would you like me to show how to handle the loading state?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4518
+    },
+    {
+      "round": 1,
+      "q": "How do I add an export to CSV button?",
+      "text": "To add a CSV export button, you can either drop in the `DataTableExportButton` component for a quick setup or use the lower-level `TableExportButton` if you need more control. Both write all filtered rows across every page (not just the current view) and respect your sort order.\n\nHere's how to get started:\n\n1. Import the button from Niko Table\n2. Add it as a child inside your table layout\n3. Optionally pass props like filename, excluded columns, or headers\n\n```tsx\nimport { DataTableExportButton } from \"@/components/niko-table/components/data-table-export-button\"\n\n<DataTableExportButton \n  filename=\"my-data\" \n  onlySelected={true} // optional flag\n/>\n```\n\nWant me to show you how to exclude specific columns or switch between ID-based vs label-based headers?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4301
+    },
+    {
+      "round": 1,
+      "q": "How do I add a date range filter?",
+      "text": "To add a date range filter, you have two main options depending on where you want the control to live: in the column header or as a dedicated toolbar button.\n\nFor the **column header**, use `TableColumnDateFilterOptions` (or its menu variant). It automatically detects if your data is dates and provides a picker with operators like \"between\" or \"is\". Just pass your column instance and enable multiple selection for ranges.\n\n```tsx\nimport { TableColumnDateFilterOptions } from \"@/components/niko-table/filters/table-column-date-filter\"\n\n<header>\n  <DataTableColumnHeader accessorKey=\"createdAt\">\n    <DataTableColumnTitle />\n    {/* This mounts the date/range filter logic */}\n    <TableColumnDateFilterOptions \n      column={table.getColumn(\"createdAt\")} \n      multiple \n    />\n  </DataTableColumnHeader>\n</header>\n```\n\nIf you prefer a standalone **toolbar** component that handles both single values and ranges more explicitly, grab `TableRangeFilter`. You'll need to construct an `ExtendedColumnFilter` config manually since it expects numeric-like inputs even for dates, but it gives you full control over min/max operators.\n\nWhich approach feels better for your specific table layout?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3525
+    },
+    {
+      "round": 1,
+      "q": "How do I add a price slider filter?",
+      "text": "To add a price slider filter, you can use either the core `TableSliderFilter` component or the user-facing `DataTableSliderFilter`. The easiest way is to let Niko Table auto-detect your data range by passing just the column and title.\n\nIf you want more control over the step size (like 0.5) or manual limits, pass those props along with the accessor key for `DataTableSliderFilter`. Both components handle numeric ranges automatically once connected to a table column.\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/data-table\" // Adjust import path as needed\nimport { DataTableSliderFilter } from \"@/components/niko-table/components/data-table-slider-filter\"\n\n<DataTable>\n  <DataTableColumnDefinition header=\"Price\">\n    <DataTableHeaderCell />\n    <DataTableBodyCell />\n  </DataTableColumnDefinition>\n\n  {/* Auto-detected Price Slider Filter */}\n  <DataTableRowActions>\n    <DataTableActionItem>\n      <DataTableSliderFilter \n        accessorKey=\"price\" \n        unit=\"$\" \n      />\n    </DataTableActionItem>\n  </DataTableRowActions>\n\n</DataTable>\n```\n\nWould you like me to show how to set custom min/max values if your prices don't span enough range?",
+      "invented": [
+        "@/components/niko-table/data-table",
+        "DataTableColumnDefinition",
+        "DataTableHeaderCell",
+        "DataTableBodyCell",
+        "DataTableRowActions",
+        "DataTableActionItem"
+      ],
+      "looped": false,
+      "firstWord": 4819
+    },
+    {
+      "round": 1,
+      "q": "Set up server-side pagination with Nuqs",
+      "text": "To set up server-side pagination with Nuqs, install the required data table components and wrap your app in `NuqsAdapter` from nuqs. Then import `useQueryStates`, parse your state values like page index as an integer or filters as JSON, and pass them to `DataTableRoot`. Want me to show you how to hook that up?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4106
+    },
+    {
+      "round": 1,
+      "q": "Which option tells the table that the server does the pagination?",
+      "text": "You set that by enabling `manualPagination: true` in the table's config object. This tells Niko Table to stop handling pagination itself and instead pass just the current page index to your server for fetching data. The example shows this exact setting inside the configuration alongside other manual mode flags like sorting and filtering.\n\nWould you also need help wiring up the total count or page change handler?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4484
+    },
+    {
+      "round": 1,
+      "q": "How do I show a loading state while data loads?",
+      "text": "To show a loading state while data loads, you can use the `<DataTableLoading>` component inside your `DataTableBody`. It automatically detects when the table is in an initial load or refetching state based on context.\n\nHere's how to set it up:\n\n```tsx\n<DataTableBody>\n  <DataTableLoading>\n    <div>Loading products...</div>\n  </DataTableLoading>\n\n  {/* Your other body content like DataTableSkeleton and DataTableEmptyBody */}\n</DataTableBody>\n```\n\nIf you're using server-side fetching with TanStack Query (`useQuery`), just make sure your query key triggers a new fetch—Niko Table will pick that up and render the spinner automatically without extra props.\n\nWant to handle partial page loads differently? Let me know if you need custom logic for infinite scroll too!",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4058
+    },
+    {
+      "round": 1,
+      "q": "How do I show a message when the table is empty?",
+      "text": "To show a message when your table is empty, wrap the `DataTableBody` with `<DataTableEmptyBody>` and drop in the relevant components like `<DataTableEmptyTitle>`, `<DataTableEmptyDescription>`, or even an icon. Niko Table handles showing this automatically whenever there's no data to render—no extra logic needed on your part.\n\nHere’s how it looks in practice:\n\n```tsx\n<DataTableRoot columns={columns} data={data}>\n  <DataTableHeader />\n  <DataTableBody>\n    {rows.length === 0 && (\n      <DataTableEmptyBody colSpan={3}>\n        <DataTableEmptyIcon><PackageOpen className=\"size-12\" /></DataTableEmptyIcon>\n        <DataTableEmptyMessage>\n          <DataTableEmptyTitle>No products found</DataTableEmptyTitle>\n          <DataTableEmptyDescription>Get started by adding your first product</DataTableEmptyDescription>\n        </DataTableEmptyMessage>\n        <DataTableFilteredMessage>No results match your filters</DataTableFilteredMessage>\n        <DataTableActions><Button>Add Product</Button></DataTableActions>\n      </DataTableEmptyBody>\n    )}\n    {rows.map((row) => (/* ... */))} \n  </DataTableBody>\n</DataTableRoot>\n\n```\n\nWould you like help styling that empty state to fit your brand?",
+      "invented": ["DataTableFilteredMessage", "DataTableActions"],
+      "looped": false,
+      "firstWord": 4229
+    },
+    {
+      "round": 1,
+      "q": "How do I expand a row to show details?",
+      "text": "To expand a row, simply enable expanding in the table config and provide a function to decide which rows are eligible. You set `enableExpanding: true` inside your `config`, then use `getRowCanExpand={row => ...}` to control when details appear inline behind that chevron toggle. Want me to show you how to render those extra details once expanded?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3946
+    },
+    {
+      "round": 1,
+      "q": "How do I add a right click menu to rows?",
+      "text": "To add a right-click menu to rows, wrap your row actions in the `DataTableRowContextMenuSlot` component inside your table body. This slot automatically finds and renders its children for every row unless you pass an `enabledFor` function to hide it selectively. Just make sure that same action set lives inside a `DataTableRowMenuScope` with `surface=\"dropdown\"` so both menus stay consistent. Want me to show how to conditionally disable the menu on locked items?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4392
+    },
+    {
+      "round": 1,
+      "q": "How do I add a clear filters button?",
+      "text": "To add a clear filters button, you have two main options depending on where your table is set up.\n\nFirst, try the standard `TableClearFilter` component if you're using the core data structure:\n```tsx\nimport { TableClearFilter } from \"@/components/niko-table/filters/table-clear-filter\"\n\n<TableClearFilter \n  table={table} \n  variant=\"ghost\" \n/>\n```\n\nIf that doesn't work or you need more control (like excluding specific columns), use the user-facing wrapper `DataTableClearFilter`:\n```tsx\nimport { DataTableClearFilter } from \"@/components/niko-table/components/data-table-clear-filter\"\n\n<DataTableClearFilter />\n```\n\nBoth components handle resetting active column filters and global search automatically when clicked. Do you want to customize which states get reset by default?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4506
+    },
+    {
+      "round": 1,
+      "q": "How do I add a sort menu to the toolbar?",
+      "text": "To add a sort menu to your toolbar, you just need the `DataTableSortMenu` component. It reads from context automatically once it's inside the table structure, so no complex wiring is needed beyond importing and placing it in the right spot.\n\n```tsx\nimport { DataTableSortMenu } from \"@/components/niko-table/components/data-table-sort-menu\"\n\n<DataTableSortMenu className=\"ml-auto\" />\n```\n\nIf you want more control over performance or callbacks, I can show how to pass debounce/throttle props too—just let me know if that fits your use case!",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4044
+    },
+    {
+      "round": 1,
+      "q": "How do I install Niko Table?",
+      "text": "To install Niko Table, start by setting up your shadcn/ui project with Tailwind and TypeScript. Then add the registry to `components.json` so it knows where to pull from:\n\n```json\n{\n  \"registries\": {\n    \"@niko-table\": \"https://niko-table.com/r/{style}/{name}.json\"\n  }\n}\n```\n\nNext, run this command to get the core table components you'll need most of the time:\n\n```bash\nnpx shadcn@latest add @niko-table/data-table\n```\n\nIf you want editable cells or spreadsheet-like behavior (like typing directly in a cell), also add the grid variant:\n\n```bash\nnpx shadcn@latest add @niko-table/data-table-grid\n```\n\nYou can then grab individual features like pagination (`@niko-table/data-table-pagination`) or faceted filters only when needed—don't install everything at once unless you're building something huge. And remember, if you're using Next.js App Router, don’t forget `\"use client\"` at the top of your files!\n\nWhat kind of filtering do you plan on adding first?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3287
+    },
+    {
+      "round": 1,
+      "q": "How do I change the page size options?",
+      "text": "To change the page size options, you just pass a custom array to `pageSizeOptions` in your `<DataTablePagination>` component.\n\n```tsx\nimport { DataTablePagination } from \"@/components/niko-table/components/data-table-pagination\"\n\n<DataTablePagination\n  pageSizeOptions={[5, 10, 25]} // Your custom sizes here\n  totalCount={totalItems}\n/>\n```\n\nIf you're using filters instead of pagination components directly on the table root, wrap them with `TablePagination`:\n\n```tsx\nimport { TablePagination } from \"@/components/niko-table/filters/table-pagination\"\n\n<TablePagination \n  table={table} \n  pageSizeOptions={[5, 10, 25]} \n/>\n```\n\nDo you need dynamic sizing based on total rows?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4227
+    },
+    {
+      "round": 1,
+      "q": "Create an editable Niko Grid",
+      "text": "To create an editable Niko Grid, install the data-table and data-table-grid components. Then wrap your table with `DataGrid` passing in the grid instance from `useDataGrid`, while ensuring you set a fixed height like 360px on the main container. Want to add saving edits later?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4141
+    },
+    {
+      "round": 1,
+      "q": "How do I validate cells in the grid?",
+      "text": "To validate cells, wrap each editor in `DataGridCell` and write a `resolveCell` function that checks the input. This returns a status like \"valid\" or \"invalid\", which triggers tooltips for bad data as users type or paste. Want to handle pasted dates specifically?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4959
+    },
+    {
+      "round": 1,
+      "q": "How do I save only the edited rows from the grid?",
+      "text": "To save only the edited rows, you first need to track what's changed using `useGridChanges`. This hook reads from your grid and lets you inspect which cells or rows are dirty.\n\nOnce you have that, call `.getChangeSet()` on the changes instance to get a structured list of created, updated, and deleted items. That’s exactly what you send to your backend. When saving fails for some IDs (e.g., network error), pass those back in `reconcile` so they stay unsaved instead of being lost.\n\nHere’s how it looks in practice:\n\n```ts\nimport { useDataGrid } from \"@/components/niko-table/grid/hooks/use-data-grid\"\nimport { useGridChanges } from \"@niko-table/data-table-grid-changes\"\n\nconst grid = useDataGrid({ columnIds, createEmptyRow, initialRows })\nconst changes = useGridChanges(grid, { initialRows })\n\n// Save handler\nasync function onSave() {\n  const changeSet = changes.getChangeSet() // { created, updated, deleted }\n  \n  await fetch('/api/save', { method: 'POST', body: JSON.stringify(changeSet) })\n  \n  if (!changes.isDirty()) return\n  \n  await changes.reconcile({ succeededIds: [], failedIds: [] }) // update with server response\n}\n```\n\nDo you already have a way to handle partial saves when some requests fail?",
+      "invented": ["@niko-table/data-table-grid-changes"],
+      "looped": false,
+      "firstWord": 3610
+    },
+    {
+      "round": 1,
+      "q": "Can users paste from Excel into the grid?",
+      "text": "Yes, absolutely! Users can paste from Excel directly into the grid. You just need to wrap your `<DataTable>` inside a `<DataGridClipboard>` component and pass a `resolveCell` function that maps pasted text back into valid cell states (handling things like date ranges or required fields).\n\nHere's how it looks in practice:\n\n```tsx\n<DataGrid grid={grid}>\n  <DataGridClipboard resolveCell={(columnId, raw) => /* validation logic */ } />\n  <DataTable data={grid.rows} getRowId={r => r.id} maxHeight={360}>...</DataTable>\n</DataGrid>\n```\n\nWould you like help setting up the `resolveCell` validator for specific column types?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3555
+    },
+    {
+      "round": 1,
+      "q": "Does Niko Table work with Radix, or only Base UI?",
+      "text": "Yes, Niko Table works with Radix UI! It’s fully supported via the `new-york` and `radix-*` styles in your `components.json`. Just make sure you’re on a recent shadcn CLI so it picks up the right base automatically.\n\nWant to try switching from Base UI to Radix? I can show you how to do that quickly if you like.",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3799
+    },
+    {
+      "round": 1,
+      "q": "What is the difference between Niko Table and Niko Grid?",
+      "text": "Niko Table is for viewing and selecting rows with actions, while Niko Grid adds cell editing like a spreadsheet. The example shows `useDataGrid` initializing the editable grid state inside your `<DataTableRoot>` wrapper to handle typing and pasting directly in cells. Would you like help setting up that basic grid?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3844
+    },
+    {
+      "round": 1,
+      "q": "How do I stop one column from being sorted?",
+      "text": "To stop a column from being sorted, you just need to set `column.getIsSorted()` back to `false` when the user interacts with that specific header. Niko Table handles this automatically if you use its built-in sort controls (`data-table-column-sort`) or pass down the correct state via context.\n\nIf your custom button isn't working as expected, try adding an event listener like this:\n\n```tsx\nimport { DataTableColumnActions } from \"@/components/niko-table/filters/table-column-actions\"\nimport { useColumnHeaderContext } from \"@/components/niko-table/components/data-table-column-header\"\n\nfunction CustomSortButton() {\n  const { column } = useColumnHeaderContext(true)\n  \n  return (\n    <DataTableColumnActions isActive={column.getIsSorted() !== false}>\n      {/* Sort options */}\n    </DataTableColumnActions>\n  )\n}\n```\n\nDoes your table already have these filter pieces installed?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4184
+    },
+    {
+      "round": 1,
+      "q": "How do I make sure a column can never be hidden?",
+      "text": "To prevent a column from being hidden, you simply set `enableHiding: false` on that specific column when defining your data. This tells the table to skip adding it to the hide menu and lock its visibility state permanently. For example, if you're using Niko Grid for editing, this setting works seamlessly alongside cell editors without extra configuration. Would you like me to show how to apply this across multiple columns at once?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4973
+    },
+    {
+      "round": 1,
+      "q": "How do I make the table start sorted by date?",
+      "text": "To start the table sorted by date, you just need to set up a `TableSortMenu` on your column and configure it with an initial sort state.\n\nFirst, import the necessary components from Niko Table:\n\n```tsx\nimport { DataTableRoot } from \"@/components/niko-table/core/data-table-root\";\nimport { TableColumnDateFilterOptions } from \"@/components/niko-table/filters/table-column-date-filter-options\"; // or use filter menu if needed\nimport { TableSortMenu } from \"@/components/niko-table/sorters/table-sort-menu\";\n// Assuming you have your data model defined somewhere like 'useData' or local state\nconst columns = [ /* ... */ ]; \nconst rows = []; \n\n<DataTableRoot>\n  <table className=\"w-full\">...</table>\n\n  {/* Add Sort Menu to your Date Column */}\n  <ColumnDef header={col => (\n    <>\n      <th>{col.meta.label}</th>\n      <TableSortMenu column={col} /> \n    </>\n  )}>...</ColumnDef>\n\n  {/* Initialize sorting in your data source logic */}\n  const initialState = useMemo(() => ({ sort: { key: \"date\", direction: \"asc\" }, page: 1 }), []); \n  \n</DataTableRoot>;\n```\n\nMake sure that when initializing your table's internal state (whether via TanStack Table v8/v9 options or custom hooks), you pass `{ sort: { key: \"date\", direction: \"asc\" } }`. The `TableSortMenu` will handle rendering the dropdowns automatically once rendered.\n\nDoes this align with how you're currently setting up the column definitions?",
+      "invented": [
+        "@/components/niko-table/filters/table-column-date-filter-options",
+        "@/components/niko-table/sorters/table-sort-menu"
+      ],
+      "looped": false,
+      "firstWord": 3625
+    },
+    {
+      "round": 1,
+      "q": "How do I run my own code when someone clicks a row?",
+      "text": "To handle a row click, you wrap the `DataTableRow` inside your table body with `<DataTableRowContextMenuSlot enabledFor={...}>`. Inside that slot (or wherever the menu lives), use `{useDataTableRow()}` to get the current row data. Then attach an `onClick` handler to trigger your action when clicked.\n\n```tsx\nimport { DataTableRowContextMenuSlot } from \"@/components/niko-table/components/data-table-row-context-menu-slot\"\nimport { useDataTableRow } from \"@/components/niko-table/hooks/use-data-table-row\"\n\nfunction MyActionMenu({ onEdit }: { onEdit: (id: string) => void }) {\n  const row = useDataTableRow<{ id: string; name: string }>()! // must be wrapped in RowContext\n  return <div onClick={() => onEdit(row.original.id)}>Click me</div>\n}\n\n<DataTableBody>\n  {/* ... other cells ... */}\n  <DataTableRowContextMenuSlot enabledFor={(r) => r.name !== \"Disabled\"}>\n    <MyActionMenu onEdit={onEdit} />\n  </DataTableRowContextMenuSlot>\n</DataTableBody>\n```\n\nDoes this match how you're building your interaction?",
+      "invented": ["@/components/niko-table/hooks/use-data-table-row"],
+      "looped": false,
+      "firstWord": 3487
+    },
+    {
+      "round": 1,
+      "q": "How do I read the table inside my own component?",
+      "text": "You can read the table instance by passing your `DataTableRoot` to a filter component like `<TableFilterPrompt>`. Inside that wrapper, you’ll get access to the TanStack Table instance via the `table` prop.\n\n```tsx\nimport { DataTableInstance } from \"@/components/niko-table/data-table-core\"\n\n<TableFilterPrompt table={myDataTable} models={[builtInModel()]}>\n  {/* ... */}\n</TableFilterPrompt>\n```\n\nMake sure your data is up-to-date and use the latest Niko Grid version if performance feels off with large grids.\n\nWhat column do you want to start filtering on?",
+      "invented": ["@/components/niko-table/data-table-core"],
+      "looped": false,
+      "firstWord": 4252
+    },
+    {
+      "round": 1,
+      "q": "How do I show a different message when the filters match nothing?",
+      "text": "To show a different message when filters match nothing, you just need to add the `<DataTableEmptyFilteredMessage>` component inside your `<DataTableEmptyBody>`. It's specifically designed for that scenario and sits alongside `DataTableEmptyMessage` (which shows up when there are no rows at all).\n\nHere’s how it looks in practice:\n\n```tsx\n<DataTableBody colSpan={3}>\n  <DataTableEmptyBody>\n    <DataTableEmptyIcon><Box className=\"size-12\" /></DataTableEmptyIcon>\n    <DataTableEmptyTitle>No products found</DataTableEmptyTitle>\n    <DataTableEmptyDescription>Get started by adding your first product</DataTableEmptyDescription>\n    \n    {/* This changes based on whether data exists or not */}\n    {!hasData && !filteredCount ? (\n      <>No results match your filters</> // shown only if filtered but empty\n    ) : null}\n\n    <DataTableEmptyActions>\n      <Button onClick={() => handleResetFilters()}>Clear Filters</Button>\n      <Button onClick={() => handleAddProduct()}>Add Product</Button>\n    </DataTableEmptyActions>\n  </DataTableEmptyBody>\n</DataTableBody>\n```\n\nOr even simpler—just render both messages conditionally depending on context. The key is using `{!data.length && filteredCount === 0}` logic around them so they don’t overlap confusingly.\n\nWant me to help you tie this into conditional rendering with state?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4431
+    },
+    {
+      "round": 1,
+      "q": "How do I change the name of the CSV file?",
+      "text": "To change the CSV filename, just pass a `filename` option to your `exportTableToCSV` call. It defaults to `\"table\"`, so swapping that string gives you full control:\n\n```tsx\nimport { exportTableToCSV } from \"@/components/niko-table/filters/table-export-button\"\n\nconst handleExport = () => {\n  exportTableToCSV(table, { filename: \"my-custom-users.csv\", useHeaderLabels: true })\n}\n```\n\nWant me to show how to hook this into your existing download button?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4738
+    },
+    {
+      "round": 1,
+      "q": "Can I export only the rows I selected?",
+      "text": "Yes, you can! Just pass `onlySelected={true}` to your export button.\n\nIf you're using the main UI component:\n```tsx\n<DataTableExportButton filename=\"selected\" onlySelected />\n```\n\nOr if you need more control with custom columns or filenames:\n```tsx\nimport { TableExportButton } from \"@/components/niko-table/filters/table-export-button\"\n\n<TableExportButton \n  table={table} \n  filename=\"my-selection\" \n  excludeColumns={['id', 'actions']} // optional\n/>\n```\n\nDoes this cover what you had in mind for your current setup?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4774
+    },
+    {
+      "round": 1,
+      "q": "How do I let people change the column order from a menu?",
+      "text": "To let people reorder columns from a menu, you have two main options depending on whether you want drag-and-drop or just click-to-move.\n\nIf you prefer **drag-and-drop**, use `DataTableViewDndMenu` (or the internal `TableViewDndMenu`). It syncs with your table's `columnOrder` state automatically when rows are dropped. You'll need to hold that order in local state and pass it down as both the current list and the callback for changes:\n\n```tsx\nimport { DataTableViewDndMenu } from \"@/components/niko-table/components/data-table-view-dnd-menu\"\n\nconst [columnOrder, setColumnOrder] = React.useState<string[]>([])\n\n<DataTableViewDndMenu\n  columnOrder={columnOrder}\n  onColumnOrderChange={(newOrder) => setColumnOrder(newOrder)}\n  lockedColumnIds={[\"id\"]} // keep ID hidden if needed\n/>\n```\n\nPair this with [`TableColumnDndProvider`](https://niko-table.com/docs/api/table-column-dnd-provider) so drops actually update the table’s sort. For a simpler approach without dragging, stick with `DataTableViewMenu`, which lets users toggle visibility but not reordering—so only choose dnd if ordering is key.\n\nWant me to show how to wire up the provider alongside the menu?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4892
+    },
+    {
+      "round": 1,
+      "q": "How do I update Niko Table to the newest version?",
+      "text": "Hey! Updating Niko Table is pretty straightforward, but since your files are a local copy, they won't auto-update. The key thing to check first is whether you have the latest speed work installed—just look for `components/niko-table/lib/row-models.ts`. If that's missing or if you're still on TanStack Table v8, we'll need to bring it up to date.\n\nHere’s how I’d walk through it:\n\n1. **Commit and clean**  \n   Commit any current changes and make sure git status is clean so nothing gets lost during the update.\n   \n2. **Preview what will change**  \n   Run this dry-run command to list every Niko Table item you use and see which ones would be overwritten (it writes nothing):\n   ```bash\n   npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run\n   ```\n\n3. **Install again with overwrite**  \n   Once confirmed, run the same command with `--overwrite`:\n   ```bash\n   npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite\n   ```\n\n4. **Restore custom edits**  \n   Bring back your own UI components like `git restore components/ui/button.tsx`, keep the new table file intact, and reapply any tweaks you made previously using `git diff` as a guide.\n\n5. **Check changelog & test**  \n   Review [the changelog](https://niko-table.com/changelog) for renames or breaking changes, then try rendering your tables again.\n\nWould you like me to help review your project structure next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4831
+    },
+    {
+      "round": 1,
+      "q": "How do I see which files an install will change before it runs?",
+      "text": "To see exactly which files will change before running the install, just run a dry-run command with `--dry-run`. It lists every Niko Table item you use and writes nothing to your project.\n\n```bash\nnpx shadcn@latest add @niko-table/data-table --dry-run\n```\n\nIf that's not enough, try adding specific features like pagination or search filter to narrow down what gets touched:\n\n```bash\nnpx shadcn@latest add @niko-table/data-table-pagination --dry-run\n```\n\nWhat feature are you trying to add next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4088
+    },
+    {
+      "round": 1,
+      "q": "Is Niko Table free to use in a paid product?",
+      "text": "I only know Niko Table and Niko Grid, so I can't confirm licensing details for your paid product. Since the docs don’t cover this, you should check their official site or support channel instead. Would you like help setting up a basic table to test it out?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3816
+    },
+    {
+      "round": 1,
+      "q": "How do I drag a value down to fill more cells?",
+      "text": "To drag a value down to fill more cells, you need the `DataGridMove` component from Niko Grid. It handles dragging within the grid and automatically fills empty rows below with the dragged content when dropped.\n\nHere's how it works:\n\n1. Wrap your table in `<DataTable>`\n2. Add `<DataGridMove>` inside the body columns that support filling (like text or number)\n3. Ensure each column uses one of these editors: `GridTextCell`, `GridNumberCell`, etc., wrapped in `DataGridCell`\n\n```tsx\nimport { DataGridMove } from \"@/components/niko-table/data-table-grid\"\n\n<DataTable>\n  <DataGridBody>\n    {/* ... */}\n    <ColumnDef dataField=\"name\">\n      <DataGridCell editor={p => p.columnId === \"name\"}>\n        {(cellProps) => (\n          <>\n            <span>{cellProps.row.original.name}</span>\n            <div className=\"absolute inset-0 flex items-center justify-center opacity-50 pointer-events-none\">\n              <DataGridMove />\n            </div>\n          </>\n        )}\n      </DataGridCell>\n    </ColumnDef>\n\n    {/* Repeat for other editable columns */}\n\n    {/* Empty row handler if needed */}\n    <EmptyRow onDrop={(value) => handleFill(value)} /> \n  </DataGridBody>\n</DataTable>\n\nfunction handleFill(value: string | number) { /* save logic here */ }  \n```\n\nMake sure your grid is set up with proper cell validation via `resolveCell()` so filled values are checked against rules like date ranges or formats. Want me to show an example where pasted dates get validated too?",
+      "invented": ["@/components/niko-table/data-table-grid", "DataGridBody"],
+      "looped": false,
+      "firstWord": 4664
+    },
+    {
+      "round": 1,
+      "q": "How do I show the sum of the selected cells in the grid?",
+      "text": "To show the sum of selected cells, you need to add `DataGridStatusBar` at the bottom of your grid. It automatically calculates stats like Count, Sum, Avg, Min and Max for any selection range once it has enough cells (default is 2).\n\nJust wrap your `<DataGrid>` with a `<DataGridStatusBar>`. You can customize how many cells are needed before showing stats via the `minCells` prop:\n\n```tsx\n<DataGrid data={grid.rows} getRowId={r => r.id}>\n  {/* ... columns ... */}\n</DataGrid>\n<DataGridStatusBar minCells={3} /> // Show only when 3+ cells are selected\n```\n\nWould you like me to help you hook up this status bar to a specific column or style?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3666
+    },
+    {
+      "round": 1,
+      "q": "Which grid cell gives me a dropdown I can search in?",
+      "text": "Use `GridComboboxCell` for that searchable dropdown. You just pass it to the cell slot like you do with other editors, and add your search logic inside its props. Want me to show a quick example of how to wire up the search handler?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4784
+    },
+    {
+      "round": 1,
+      "q": "How do I add a new row to the grid from a button?",
+      "text": "To add a new row from a button, you'll need to create the `GridRow` and insert it into your grid's data array. Since Niko Grid doesn't have a built-in \"Add Row\" action like some libraries do out of the box, you can trigger this by calling a function that pushes an empty or default `GridRow` object onto your state when clicked.\n\nHere’s how:\n\n```tsx\nconst [rows, setRows] = useState<GridRow[]>([/* existing rows */])\n\nfunction handleAddRow() {\n  const newRow: GridRow = { id: crypto.randomUUID(), }; // fill with defaults if needed\n  setRows(prev => [...prev, newRow]);\n}\n\n<button onClick={handleAddRow}>+ Add New Row</button>\n```\n\nMake sure each column has its own editor (e.g., `<DataGridCell>`), so the new row renders correctly even without values yet.\n\nWould you like help setting up the initial shape for your first added row?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3008
+    },
+    {
+      "round": 1,
+      "q": "How do I delete a row from the grid in code?",
+      "text": "To delete a row, you don't need special \"delete\" buttons in the UI; Niko Grid handles it by removing the `id` from your local state. When you call `grid.updateRows`, just filter out any rows whose `id` matches one of the ones to remove (or set them as deleted). The grid will automatically handle the visual removal and update its internal index.\n\nHere's how you might do it:\n\n```ts\nconst idsToDelete = [\"row-1\", \"row-3\"]; // e.g., from selection or menu action\n\ngrid.updateRows(prev => {\n  return prev.filter(r => !idsToDelete.includes(r.id));\n}, { history: false }); // optional: skip saving if no changes needed\n```\n\nIf you're using `<GridRowMenu />`, make sure `DataGridClipboard` is mounted so that “Delete” actions work properly with clipboard integration.\n\nWould you like help wiring up the delete button inside `<DataTableRowContextMenuSlot>`?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3256
+    },
+    {
+      "round": 1,
+      "q": "What do you suggest for fetching and caching rows from my API?",
+      "text": "For fetching and caching rows, you have two main paths depending on your needs:\n\n1.  **Server-Side Grid**: If your dataset is large or complex (thousands of rows), use the server-side grid approach where data loads lazily as you scroll. You handle merging local edits with remote state by copying dirty IDs, resetting changes with fresh data, and updating the grid history-disabled to avoid conflicts.\n2.  **Nuqs + TanStack Query**: For a more lightweight setup that shares URL state (like filters/sorts) across devices, combine `TanStack Query` for background caching/fetching with `nuqs` for managing the query parameters in the URL itself. This keeps everything bookmarkable without manual sync logic.\n\nWhich direction fits better? Are you dealing with thousands of rows needing lazy loading, or do you just need simple filtering/state sharing via URL?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3405
+    },
+    {
+      "round": 1,
+      "q": "How do I use my database ids as the row ids?",
+      "text": "You can use your database IDs by passing them directly to the `makeId` function in `useDataGrid`. Since Niko Grid generates runtime inserts with this hook, just make sure it returns a valid ID from your DB for every row.\n\n```tsx\nconst grid = useDataGrid<TRow>({\n  columnIds: [\"id\", \"name\"], // or whatever columns you need\n  createEmptyRow: (dbId) => ({ id: dbId, name: \"\" }), // map DB ID into empty row shape\n  initialRows: data.map(row => ({ ...row })),         // seed with exact rows including their ids\n});\n```\n\nIf you're using Drizzle, remember to send `timeZone` on server requests so date filters work correctly. Do you have a specific schema or ORM setup I should tailor this example toward?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5010
+    },
+    {
+      "round": 1,
+      "q": "What do I wrap the search box and filters in, above the table?",
+      "text": "Wrap your search box and filters inside the `DataTableToolbarSection` component, which sits directly above the main table structure. This section automatically reads from the context to display all active filter pieces without needing extra triggers. Would you like me to show how to add a multi-column sort menu next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4906
+    },
+    {
+      "round": 2,
+      "q": "How do I add pagination to my table?",
+      "text": "To add pagination, you just need to enable it on your `DataTableRoot` and wrap the body in a `<TablePagination>` component.\n\nFirst, make sure `enablePagination: true` is set in your table config, then import and render the filter with either total count or server-side handling as needed. Here's a quick example for both setups:\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/data-table\"\nimport { TablePagination } from \"@/components/niko-table/filters/table-pagination\"\n\nconst columns = [/* ... */]\n\n<DataTable\n  data={data}\n  columnDefs={columns}\n  enablePagination={{ enabled: true }} // or manual if using server-side\n>\n  <TablePagination \n    table={table} \n    totalCount={500} \n    pageSizeOptions={[10, 25, 50]} \n    onPageChange={(pageIndex) => console.log(\"Page:\", pageIndex)} \n  />\n</DataTable>\n```\n\nIf you're doing server-side rendering, remember to pass `totalCount` down and handle page changes accordingly. Also consider adding `maxHeight` to your main container so resizing doesn't break layout when switching pages.\n\nAre you working with client-side or server-side data? That affects how we configure pagination!",
+      "invented": ["@/components/niko-table/data-table"],
+      "looped": false,
+      "firstWord": 3368
+    },
+    {
+      "round": 2,
+      "q": "How do I add a search box to the table?",
+      "text": "To add a search box, simply import `DataTableSearchFilter` and wrap it inside the toolbar section of your table. You'll pass the filter component to `<DataTableToolbarSection>` along with your data instance. It handles searching across all columns automatically! Would you like me to show how to make this controlled or uncontrolled?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4658
+    },
+    {
+      "round": 2,
+      "q": "Build a faceted filter table",
+      "text": "To build a faceted filter table, simply add the `DataTableFacetedFilter` component to your toolbar section. You just need to pass the column key and enable multiple selection with `limitToFilteredRows={false}` if you want all options visible upfront. Want me to help you set up the category or brand example next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4889
+    },
+    {
+      "round": 2,
+      "q": "How do I let users hide and show columns?",
+      "text": "To let users hide and show columns, wrap your column visibility menu with the `DataTableViewMenu` component. This handles toggling visibility while respecting which columns can be hidden via their configuration options. Would you like to add drag-and-drop reordering for these menus too?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3944
+    },
+    {
+      "round": 2,
+      "q": "How do I add row selection with bulk actions?",
+      "text": "To add row selection with bulk actions, wrap your table in `DataTableRoot` and attach a state for selected rows. You'll also need the `DataTableSelectionBar` component to show buttons like \"Delete Selected\" when some or all rows are checked. Just pass the count of selected rows into that bar so it knows when to display those options. Want me to help you hook up the delete handler next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3621
+    },
+    {
+      "round": 2,
+      "q": "How do I pin a column to the left?",
+      "text": "To pin a column to the left, just add its IDs in `columnPinning.start` inside your table's initial state. This tiny config line tells Niko Table which columns stay fixed on the start side while you scroll horizontally. Want me to help you set up that initial state for your specific data?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4175
+    },
+    {
+      "round": 2,
+      "q": "How do I make columns resizable?",
+      "text": "To make columns resizable, simply add `<DataTableColumnResize />` inside your `DataTableRoot`. This tiny component turns on the drag handle for every header and lets users stretch or shrink their data. Want to try it out with a live demo?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4534
+    },
+    {
+      "round": 2,
+      "q": "How do I reorder rows with drag and drop?",
+      "text": "To reorder rows, wrap your table with `DataTableRowDndProvider` and add a drag handle column. The provider tracks reorders via the `onReorder` callback while the drag handle lets users grab items to swap them around. Want me to show you how to set up that draggable column?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5342
+    },
+    {
+      "round": 2,
+      "q": "How do I reorder columns with drag and drop?",
+      "text": "To reorder columns with drag and drop, wrap your table in `DataTableColumnDndProvider` while keeping the column order state synced. This setup lets users rearrange headers safely alongside sorting or filtering features. Want to try adding a custom sort button next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5338
+    },
+    {
+      "round": 2,
+      "q": "How do I show 100000 rows without lag?",
+      "text": "To handle 100,000 rows without lag, you need to switch from the standard `DataTable` body to its virtualized counterpart. The key is that only visible rows get rendered in memory; everything else stays off-screen until scrolled into view.\n\nFirst, make sure your data source can stream or paginate efficiently if it's huge on a single page (though Niko Table handles large static arrays well via virtualization). Then wrap your table body with `<DataTableVirtualizedBody>` and set an accurate `estimateSize`. For even better performance with massive datasets, consider splitting your data across multiple pages using infinite scroll logic triggered by the `onNearEnd` prop—this lets you load chunks of data as the user approaches each end of the dataset rather than loading all at once.\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/core/data-table-root\"\nimport { DataTableVirtualizedHeader, DataTableVirtualizedBody } from \"@/components/niko-table/core/data-table-virtualized-structure\"\n\n<DataTable>\n  <DataTableVirtualizedHeader />\n  <DataTableVirtualizedBody estimateSize={34} overscan={10}>\n    {/* render thousands of rows here */}\n  </DataTableVirtualizedBody>\n</DataTable>\n```\n\nAre you planning to use server-side rendering for this volume?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5439
+    },
+    {
+      "round": 2,
+      "q": "How do I build an infinite scroll table?",
+      "text": "To build an infinite scroll table, add a `DataTableLoadingMore` child to your body and wire up the `onScrolledBottom` callback. This setup triggers loading more rows as users reach the bottom of the list. Would you like help setting up the mock data for this example?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5052
+    },
+    {
+      "round": 2,
+      "q": "How do I add an export to CSV button?",
+      "text": "To add a CSV export button, you can either use the `DataTableExportButton` component for declarative usage or call `exportTableToCSV` directly if you need more control.\n\nHere's how to set it up:\n\n```tsx\nimport { DataTableExportButton } from \"@/components/niko-table/components/data-table-export-button\"\n\n<DataTableExportButton filename=\"my-data\" />\n```\n\nIf you want human-readable headers (like column labels instead of IDs), just pass `{ useHeaderLabels }`. To only export selected rows, add `{ onlySelected }`, and to skip certain columns like internal notes, include them in `excludeColumns`.\n\nWant me to show an example with custom filenames and excluded columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4657
+    },
+    {
+      "round": 2,
+      "q": "How do I add a date range filter?",
+      "text": "To add a date range filter, you have two main options depending on where the user should select it.\n\nFirst, for a simple dropdown in the column header (the most common approach), use `TableColumnDateFilterOptions`. It automatically handles the date picker and operator logic when mounted inside your table structure:\n\n```tsx\nimport { TableColumnDateFilterOptions } from \"@/components/niko-table/filters/table-column-date-filter\"\n\nconst columns = [\n  {\n    accessorKey: \"date\", // or however you name your key\n    header: \"Date\",\n    cell: ({ row }) => formatDate(row.getValue(\"date\")),\n    enableSorting: true,\n    enableRowSelection: false,\n    header: () => (\n      <DataTableColumnHeader>\n        <DataTableColumnTitle />\n        {/* This mounts the date filter automatically */}\n        <TableColumnDateFilterOptions \n          column={table.getColumn(\"date\")} \n          multiple \n        />\n      </DataTableColumnHeader>\n    ),\n  },\n] as const;\n\n<DataTableRoot data={data} columns={columns}>...</DataTableRoot>\n```\n\nIf you need more control over how the inputs look or are configured programmatically, you can also wrap the input with `<TableRangeFilter>` if your data is numeric dates treated as ranges, but usually `TableColumnDateFilterOptions` covers standard ISO date strings perfectly out of the box without extra boilerplate.\n\nDoes this setup match how your current schema defines dates?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3356
+    },
+    {
+      "round": 2,
+      "q": "How do I add a price slider filter?",
+      "text": "To add a price slider filter, you can use either the core `TableSliderFilter` component for automatic range detection or the user-facing `DataTableSliderFilter` if you need more control over the column key.\n\nIf using **Niko Table** (the main library), import and configure it like this:\n\n```tsx\nimport { TableSliderFilter } from \"@/components/niko-table/filters/table-slider-filter\"\n\n<TableSliderFilter\n  column={table.getColumn(\"price\")}\n  title=\"Price Range\"\n/>\n```\n\nOr with custom settings including units:\n\n```tsx\n<TableSliderFilter\n  column={table.getColumn(\"price\")}\n  title=\"Price ($)\"\n  unit=\"$\"\n  onValueChange={(value) => console.log(value)} // handle your filtering logic here\n/>\n```\n\nMake sure your data has numeric values in the \"price\" column so Niko Table can auto-detect the min/max range automatically. If that doesn't work, try setting explicit bounds manually via props as shown above.\n\nWould you like help wiring up the server-side filtering to apply these selected ranges?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4342
+    },
+    {
+      "round": 2,
+      "q": "Set up server-side pagination with Nuqs",
+      "text": "To set up server-side pagination with Nuqs, install the required data table components and wrap your app in a `NuqsAdapter`. Then pass the parsed query states like page index or size to `useQueryStates` before feeding them into `DataTableRoot`. Would you like help mapping your specific backend response shape next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3932
+    },
+    {
+      "round": 2,
+      "q": "Which option tells the table that the server does the pagination?",
+      "text": "You set the server to handle pagination by enabling `manualPagination` in the table's config. The example shows this with a simple boolean flag and also passes the total count so the UI knows how many pages there are. Want me to help you connect that to your API?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4174
+    },
+    {
+      "round": 2,
+      "q": "How do I show a loading state while data loads?",
+      "text": "To show a loading state while data loads, you can wrap the body content with `<DataTableLoading>` or use `<DataTableSkeleton>` if you want to simulate rows.\n\nIf your table is using TanStack Query (via `niko-table-server-nuqs`), simply pass `isLoading={true}` to `<DataTablePagination>`, and it will automatically handle the loading indicator for you without extra markup. If you're building custom logic, just render:\n\n```tsx\n<DataTableBody isLoading={isFetching}>\n  <DataTableLoading />\n</DataTableBody>\n```\n\nOr combine both states like this:\n\n```tsx\n<DataTableBody onScrolledBottom={handleLoadMore} isLoading={isFetching}>\n  {isFetching ? (\n    <>\n      <DataTableLoading />\n      <DataTableEmptyBody />\n      <DataTableLoadingMore isFetching={isFetching}>Loading more...</DataTableLoadingMore>\n    </>\n  ) : (/* rest of your body */)}\n</DataTableBody>\n```\n\nAre you working with server-side pagination via NuQS yet?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3859
+    },
+    {
+      "round": 2,
+      "q": "How do I show a message when the table is empty?",
+      "text": "To show a message when your table is empty, wrap the `DataTableBody` with `<DataTableEmptyBody>` and drop in one of the user-facing components like `<DataTableEmptyMessage>`.\n\n```tsx\nimport { DataTableEmptyBody } from \"@/components/niko-table/core/data-table-empty-body\";\n\n<DataTableEmptyBody>\n  <DataTableEmptyTitle>No products found</DataTableEmptyTitle>\n  <DataTableEmptyDescription>Get started by adding your first product.</DataTableEmptyDescription>\n  <DataTableEmptyFilteredMessage>No results match your filters</DataTableEmptyFilteredMessage>\n</DataTableEmptyBody>\n```\n\nWould you also like to add an action button (like “Add Product”) inside that empty state?",
+      "invented": ["@/components/niko-table/core/data-table-empty-body"],
+      "looped": false,
+      "firstWord": 4340
+    },
+    {
+      "round": 2,
+      "q": "How do I expand a row to show details?",
+      "text": "To expand a row, just add `enableExpanding: true` in your table config and set up the expansion logic with `getRowCanExpand`. This tells Niko Table which rows can open their inline detail panel behind that chevron toggle. Want to show charts or key-value details inside those expanded areas?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3735
+    },
+    {
+      "round": 2,
+      "q": "How do I add a right click menu to rows?",
+      "text": "To add a right-click menu to rows, wrap your row actions in the `DataTableRowContextMenuSlot` component. You just need to pass the same action handler components inside that slot and optionally filter which rows get it with an `enabledFor` function. Want me to show you how to keep those actions consistent across both dropdowns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4033
+    },
+    {
+      "round": 2,
+      "q": "How do I add a clear filters button?",
+      "text": "To add a clear filters button, you can use either the `TableClearFilter` component for programmatic control or the user-facing `DataTableClearFilter`.\n\nIf you're using the registry components (like `data-table-clear-filter`), just import and render it inside your toolbar section. Here's how:\n\n```tsx\nimport { DataTableClearFilter } from \"@/components/niko-table/components/data-table-clear-filter\"\n\n<DataTableClearFilter />\n```\n\nOr if you need more customization like disabling sorting reset:\n\n```tsx\nimport { TableClearFilter } from \"@/components/niko-table/filters/table-clear-filter\"\n\n<TableClearFilter table={table} enableResetSorting={false} />\n```\n\nWhich setup are you currently using—registry components or custom-built pieces? That’ll help me tailor the integration further.",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4101
+    },
+    {
+      "round": 2,
+      "q": "How do I add a sort menu to the toolbar?",
+      "text": "To add a sort menu to your toolbar, you just need the `DataTableSortMenu` component. It reads its state from context automatically once it's inside the table structure.\n\nFirst, import and render it at the top of your toolbar:\n\n```tsx\nimport { DataTableSortMenu } from \"@/components/niko-table/components/data-table-sort-menu\"\n\n<DataTableSortMenu className=\"ml-auto\" />\n```\n\nIf you want more control over performance or callbacks, pass in props like `debounceMs`, `throttleMs`, or an `onSortingChange` handler. For example:\n\n```tsx\n<DataTableSortMenu \n  debounceMs={300} \n  onSortingChange={(sorting) => console.log(\"New sorts:\", sorting)} \n/>\n```\n\nDo you also need drag-to-reorder support for column sorts?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4325
+    },
+    {
+      "round": 2,
+      "q": "How do I install Niko Table?",
+      "text": "To install Niko Table, start by setting up your shadcn/ui project with Tailwind and TypeScript. Then add the registry to `components.json` so it knows where to pull from:\n\n```json\n{\n  \"registries\": {\n    \"@niko-table\": \"https://niko-table.com/r/{style}/{name}.json\"\n  }\n}\n```\n\nNext, run this command to get the base table components (and ask if you want me to keep or overwrite any existing files):\n\n```bash\nnpx shadcn@latest add @niko-table/data-table\n```\n\nAfter that, only import the pieces you actually use—like pagination or faceted filters—from their own files instead of a barrel export. For example:\n\n```tsx\nimport { DataTableRoot } from \"@/components/niko-table/core/data-table-root\";\nimport { DataTablePagination } from \"@/components/niko-table/core/data-table-pagination\";\n// ... other imports as needed\n```\n\nWould you like help picking which specific filter features fit your current table?",
+      "invented": ["@/components/niko-table/core/data-table-pagination"],
+      "looped": false,
+      "firstWord": 3490
+    },
+    {
+      "round": 2,
+      "q": "How do I change the page size options?",
+      "text": "To change the page size options, you just need to pass a custom array of numbers directly into your `<DataTablePagination>` component. It's that simple!\n\n```tsx\n<DataTablePagination\n  pageSizeOptions={[5, 10, 25, 50]} // Your custom sizes here\n  totalCount={totalItems}\n/>\n```\n\nIf you're using `TablePagination` instead (for filters), it takes the same props plus requires the `table` prop. Just swap in your new array and you're good to go.\n\nWhat other tweaks are we making to this table today?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3909
+    },
+    {
+      "round": 2,
+      "q": "Create an editable Niko Grid",
+      "text": "To create an editable Niko Grid, start by installing the data-table and data-table-grid components. Then wrap your table in a `DataGrid` component while using `useDataGrid` to manage its state with column IDs and initial rows. Would you like help setting up change tracking for saving edits?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4019
+    },
+    {
+      "round": 2,
+      "q": "How do I validate cells in the grid?",
+      "text": "To validate cells, wrap each editor in `DataGridCell` and provide a `resolve` function that checks the input. This returns a status like \"valid\" or \"invalid\", which triggers tooltips to show errors as users type or paste. Would you like help setting up your validation logic for specific columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5412
+    },
+    {
+      "round": 2,
+      "q": "How do I save only the edited rows from the grid?",
+      "text": "To save only the edited rows, you first need to track changes using `useGridChanges` from your separate grid-changes package. When you're ready to send data to your backend, call `.getChangeSet()` on that instance; it returns a structured object with just the created, updated, and deleted IDs—perfect for syncing without re-sending untouched rows.\n\n```ts\nimport { useDataGrid } from \"@/components/niko-table/grid/hooks/use-data-grid\"\nimport { useGridChanges } from \"@niko-table/data-table-grid-changes\"\n\nconst grid = useDataGrid({ columnIds: [\"name\", \"email\"], initialRows })\nconst changes = useGridChanges(grid, { initialRows })\n\n// Save step 1: get what changed\nconst sent = changes.getChangeSet() // { created: [...], updated: [...], deleted: [...] }\n\n// Send 'sent' to server (e.g., via API)\nawait fetch(\"/api/save-edits\", { method: \"POST\", body: JSON.stringify(sent) })\n\n// Optional but recommended next step: reconcile back if needed later\nchanges.reconcile({ succeededIds: [], failedIds: [] }) \n```\n\nDid you already handle how to merge unsaved edits after the round-trip?",
+      "invented": ["@niko-table/data-table-grid-changes"],
+      "looped": false,
+      "firstWord": 3797
+    },
+    {
+      "round": 2,
+      "q": "Can users paste from Excel into the grid?",
+      "text": "Yes, absolutely! Users can paste from Excel directly into the grid. That's one of Niko Grid's core strengths compared to a regular table.\n\nTo enable this, you need two things:\n1.  **Install** `@niko-table/data-table-grid-changes` (the docs mention it specifically for saving edits).\n2.  Wrap your `<DataTable>` inside `<DataGridClipboard>`, passing in your validation logic via the `resolveCell` prop so pasted data gets validated per cell as people type or immediately upon paste.\n\n```tsx\nimport { DataGridClipboard } from \"@/components/niko-table/grid/components\" // Adjust import path based on your setup\n\n<DataGrid grid={grid}>\n  <DataGridClipboard resolveCell={(columnId, raw) => /* ... */ }> {/* Your resolver here */}\n    <DataTable data={grid.rows} getRowId={r => r.id}>{/* columns... }</DataTable>\n</DataGrid>\n```\n\nDoes your current grid already have the `resolveCell` function set up?",
+      "invented": ["@/components/niko-table/grid/components"],
+      "looped": false,
+      "firstWord": 4068
+    },
+    {
+      "round": 2,
+      "q": "Does Niko Table work with Radix, or only Base UI?",
+      "text": "Yes, Niko Table works with Radix UI! It's fully supported alongside Base UI. You can choose either style by setting the `style` in your `components.json`, and then install the matching registry item like `@niko-table/data-table --base radix-new-york`.\n\nJust make sure to run:\n```bash\nnpx shadcn@latest add @niko-table/data-table --base radix-new-york\n```\n\nDo you want a quick example of how to set up the base for Radix?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4208
+    },
+    {
+      "round": 2,
+      "q": "What is the difference between Niko Table and Niko Grid?",
+      "text": "Niko Table is for viewing and selecting rows, while Niko Grid adds full spreadsheet editing like typing in cells or pasting data. You choose the grid by using `useDataGrid` to create your editable state instead of just passing static data. Want to try a basic grid example?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3922
+    },
+    {
+      "round": 2,
+      "q": "How do I stop one column from being sorted?",
+      "text": "To stop a specific column from being sorted, you just need to set `getIsSorted()` on that column's instance to `false`. When the dropdown is rendered via `<TableColumnActions isActive={column.getIsSorted() !== false}>`, it will automatically hide the active indicator and remove any sort icon for columns where sorting isn't enabled.\n\nHere’s how:\n1. Get your column instances (they’re available in the table context).\n2. Set `.getIsSorted(false)` on the column you want to disable sorting for.\n\n```tsx\nimport { useDataTable } from \"@/components/niko-table/core/data-table-root\"\n\nconst data = [/* ... */] as const; // Your data source\n\nexport default function MyTable() {\n  return <DataTableRoot data={data} />;\n}\n\n// Inside DataTableColumnHeader or custom header logic:\nfunction CustomHeader({ column }: { column: Column }) {\n  if (!column) throw new Error(\"No column provided\");\n\n  const shouldDisableSorting = ![\"name\", \"email\"].includes(column.meta.id); // Example: disable 'name' only\n  \n  if (shouldDisableSorting && !column.getIsSorted()) {\n    column.setIsSorted(false); // Explicitly ensure no sorting state exists\n  }\n\n  return (\n    <DataTableColumnTitle title=\"Name\">...</DataTableColumnTitle>\n  );\n}\n```\n\nIf you're using built-in features like faceted filters or date ranges, those often auto-disable sorting unless explicitly re-enabled—so check their docs too!  \nWhich columns do you plan to keep sortable?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3885
+    },
+    {
+      "round": 2,
+      "q": "How do I make sure a column can never be hidden?",
+      "text": "To prevent a column from ever being hidden, set `enableHiding: false` on that specific column in your data configuration. This flag tells the table to skip adding it to the hide menu and locking its visibility state permanently. Just like you'd use `DataTableColumnResize`, this setting lives inside your column definition within `<DataTableRoot>`. Would you like me to show how to apply this across all columns or just one?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4385
+    },
+    {
+      "round": 2,
+      "q": "How do I make the table start sorted by date?",
+      "text": "To get your table sorted by date on load, you need to configure the column's sorting state. Since Niko Table handles this automatically when a `TableSortMenu` is rendered for that column, just ensure your data model includes the correct meta and variant settings.\n\nIf you're using the default setup, add `meta: { label: 'Date', sortKey: (row) => row.date }` to your columns definition so it knows what field to use. Then render `<TableColumnDateFilterOptions>` with `multiple={false}` if you want single-value sorting or `true` for ranges—either way, once the menu appears in the UI, clicking \"A-Z\" will trigger the initial sort order based on that key.\n\n```tsx\nimport type { DataTableColumnMeta } from \"@/components/niko-table/types\";\n\nconst DateColumn = () => ({\n  header: 'Date',\n  accessorKey: 'date',\n  cell: (info) => info.row.date.toLocaleDateString(),\n  meta: {\n    label: 'Date',\n    sortKey: (row) => new Date(row.date), // Required for auto-sorting\n    variant: 'date' as const,\n  },\n});\n\nexport function DateColumn() { return <div>...</div>; } // Placeholder for actual usage context\n```\n\nOnce that’s set up, simply adding `<TableSortMenu />` anywhere above the grid should enable automatic sorting behavior per column—including initializing with date-sorted rows if no explicit filter has been applied yet.\n\nWould you like me to show how to initialize an empty filtered/sorted state via URL params too?",
+      "invented": ["DataTableColumnMeta"],
+      "looped": false,
+      "firstWord": 3198
+    },
+    {
+      "round": 2,
+      "q": "How do I run my own code when someone clicks a row?",
+      "text": "To run code when someone clicks a row, you just need to wire up the `RowMenuItem` inside your dropdown and context menu. First, write that action once as a component using `useDataTableRow()` to get the current row data. Then drop it into both places: wrap its content in `<DataTableRowMenuScope surface=\"dropdown\" ... />` inside your kebab (`⋯`) dropdown's `DropdownMenuContent`, and also put the same element inside `<DataTableRowContextMenuSlot>` for right-click handling.\n\n```tsx\nimport { RowMenuItem } from \"@/components/niko-table/components/data-table-row-menu\";\n\nfunction OnClickHandler({ onAction }: { onAction: (rowId: string) => void }) {\n  const row = useDataTableRow(); // reads the row automatically\n  return <div onClick={() => onAction(row.original.id)}>Run</div>;\n}\n// In actions column (kebab):\n<DropdownMenuContent align=\"end\">\n  <DataTableRowMenuScope row={row.original} surface=\"dropdown\">\n    <OnClickHandler onAction={(id) => console.log(\"Running\", id)} />\n  </DataTableRowMenuScope>\n</DropdownMenuContent>\n\n// For right-click body slot:\n<DataTableBody>\n  <DataTableRowContextMenuSlot enabledFor={{}} renderRowContextMenu={<OnClickHandler />} /> {/* or similar */}\n</DataTableBody>\n```\n\nWould you like me to show how to handle bulk actions instead?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4474
+    },
+    {
+      "round": 2,
+      "q": "How do I read the table inside my own component?",
+      "text": "You can read the table instance inside your component by passing it as a `table` prop to any of Niko Table's filter components. The easiest way is wrapping your grid with `<TableFilterPrompt>` and then accessing its internal state via those pieces like `<TableFilterStatus />`.\n\nIf you need direct access, make sure your main wrapper uses `DataTableRoot data={grid.rows} getRowId={r => r.id}` so that all child filters automatically receive the live `table` context without needing manual lifting.\n\nDo you want help wiring up a specific filter piece for your current use case?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4660
+    },
+    {
+      "round": 2,
+      "q": "How do I show a different message when the filters match nothing?",
+      "text": "To show a different message when filters match nothing, you just need to include `<DataTableEmptyFilteredMessage>` inside your empty state body. It automatically appears whenever the table has data but no rows pass all active filter rules—so it's distinct from `DataTableEmptyMessage`, which shows up only when there was never any data in the first place.\n\nWrap that component under `<DataTableBody> <DataTableEmptyBody> ... </DataTableEmptyBody> </DataTableBody>` alongside whatever other content (like an icon or title) you want for your custom look.\n\nWant me to sketch out how your full empty state would look with both messages and actions?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4217
+    },
+    {
+      "round": 2,
+      "q": "How do I change the name of the CSV file?",
+      "text": "To change the CSV filename, just pass a `filename` option to your `exportTableToCSV` call. It defaults to `\"table\"`, so swapping that string updates what users see when they download it.\n\n```tsx\nimport { exportTableToCSV } from \"@/components/niko-table/filters/table-export-button\"\n\n// Change \"users.csv\" -> \"my-custom-report.csv\"\nexportTableToCSV(table, { filename: \"my-custom-report\", useHeaderLabels: true })\n```\n\nWant me to show you how to dynamically generate that filename based on today's date?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5594
+    },
+    {
+      "round": 2,
+      "q": "Can I export only the rows I selected?",
+      "text": "Yes, you can! Just pass `onlySelected={true}` to your export button. It will grab only the rows marked as selected from all pages and apply them in their current sort order.\n\n```tsx\nimport { DataTableExportButton } from \"@/components/niko-table/components/data-table-export-button\"\n\n<DataTableExportButton filename=\"selected-rows\" onlySelected />\n```\n\nDo you want to exclude any specific columns (like IDs or internal notes) alongside just exporting selections?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4331
+    },
+    {
+      "round": 2,
+      "q": "How do I let people change the column order from a menu?",
+      "text": "To let users reorder columns from a menu, you have two main options depending on whether you want drag-and-drop or simple click-to-move.\n\nIf you prefer **drag-and-drop**, use `DataTableViewDndMenu` (or the internal `TableViewDndMenu`). It syncs with your table's `columnOrder` state automatically when rows are dropped. You just need to hold that order in React state and pass it down:\n\n```tsx\nimport { DataTableViewDndMenu } from \"@/components/niko-table/components/data-table-view-dnd-menu\"\n\nconst [columnOrder, setColumnOrder] = React.useState<string[]>([])\n\n<DataTableViewDndMenu\n  columnOrder={columnOrder}\n  onColumnOrderChange={setColumnOrder}\n  lockedColumnIds={[\"id\"]} // keep ID hidden if needed\n/>\n```\n\nIf you don't want dragging but still want reordering via clicks, stick with the standard `DataTableViewMenu`. It lets people toggle visibility and reset defaults, though full column swapping isn't its primary strength—use the DND version for true ordering control.\n\nWhich approach fits your UX better? Dragging feels more intuitive for power users; clicking works well if simplicity is priority.",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4498
+    },
+    {
+      "round": 2,
+      "q": "How do I update Niko Table to the newest version?",
+      "text": "To update Niko Table to the latest version, you need to reinstall all your table components using `npx shadcn@latest add`, since the files are a static copy and don't auto-update.\n\nFirst, commit any local changes so we can restore them later:\n```bash\ngit status && git diff --cached > /tmp/niko-changes.patch 2>/dev/null || true\n# (If you have custom edits in lib/ or components/, ensure they're staged)\n```\n\nThen run this command to see what will change without modifying anything:\n```bash\nnpx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run\n```\n\nReview the list of items marked as `overwrite`. If it looks right for your project, go ahead with the install:\n```bash\nnpx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite\n```\n\nAfter that, bring back your own UI files if needed (`git restore ...`) and reapply any trimmed features from `lib/*.ts` by reading `git diff` carefully. Finally, check [the changelog](https://niko-table.com/changelog) for renames and test your tables.\n\nDo you want me to walk through restoring specific edited `.ts` files once the overwrite finishes?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4516
+    },
+    {
+      "round": 2,
+      "q": "How do I see which files an install will change before it runs?",
+      "text": "To see what files will change before running an install, just run the same `npx shadcn@latest add` command you plan to use with the `--dry-run` flag. It lists every item and file that would be touched without making any changes at all—perfect for checking if your custom edits (like a trimmed `lib/data-table-features.ts`) are safe or need restoring afterward.\n\nWhat feature do you want to add next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3534
+    },
+    {
+      "round": 2,
+      "q": "Is Niko Table free to use in a paid product?",
+      "text": "I only know Niko Table and Niko Grid, so I can't confirm licensing details for commercial use. The example shows a simple table setup with `DataTableRoot` that you'd extend to your paid product's data structure. Would you like help setting up the tree view instead?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3487
+    },
+    {
+      "round": 2,
+      "q": "How do I drag a value down to fill more cells?",
+      "text": "To fill cells with a dragged value, you need to combine the drag-and-drop functionality of Niko Table (for reordering) with the spreadsheet-style \"fill\" feature from Niko Grid.\n\nFirst, wrap your table in `DataTableRowDndProvider` so rows can be reordered via dragging. Then, switch to using **Niko Grid** instead of standard data tables and enable its built-in fill capability by wrapping it in `<DataGridFillHandle>`. This allows users to paste or drop values that automatically propagate down a column.\n\nHere's how it looks:\n\n```tsx\nimport { DataTableRowDndProvider } from \"@/components/niko-table/components/data-table-row-dnd\"\nimport { DataGridFillHandle } from \"@niko-table/data-table-grid-fill-handle\" // hypothetical import path; check docs for exact name\n\n<DataTableRowDndProvider data={data} onReorder={setData}>\n  <DataGrid grid={grid} className=\"space-y-2\">\n    {/* ... other columns */}\n    <Column fillable /> \n  </DataGrid>\n</DataTableRowDndProvider>\n```\n\nIf you're pasting into an editor cell, make sure each one is wrapped in `DataGridCell`, like this:\n\n```tsx\n<DataGridCell row={ctx.row.original} columnId=\"name\">\n  {(p: CellEditorProps) => (\n    <Input {...p} placeholder=\"Type here...\" />\n  )}\n</DataGridCell>\n```\n\nWould you like help setting up validation rules alongside the auto-fill behavior?",
+      "invented": ["@niko-table/data-table-grid-fill-handle"],
+      "looped": false,
+      "firstWord": 4455
+    },
+    {
+      "round": 2,
+      "q": "How do I show the sum of the selected cells in the grid?",
+      "text": "To show the sum of selected cells, you need to add `DataGridStatusBar` at the bottom of your grid. It automatically calculates stats like Count, Sum, Avg, Min and Max for any selection range once it has enough cells (default is 2).\n\nJust wrap your `<DataGrid>` with a `<DataGridStatusBar minCells={1}>`:\n\n```tsx\n<DataGrid data={grid.rows} getRowId={r => r.id} className=\"space-y-2 outline-none\">\n  {/* columns... */}\n</DataGrid>\n<DataGridStatusBar />\n```\n\nWould you like me to help you customize which statistics appear or adjust when they start showing?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3545
+    },
+    {
+      "round": 2,
+      "q": "Which grid cell gives me a dropdown I can search in?",
+      "text": "Use `GridComboboxCell` for a searchable dropdown. You just pass it to the cell slot like you do with other editors, and wrap your resolve function in `DataGridClipboard`. Want me to show how that looks?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4203
+    },
+    {
+      "round": 2,
+      "q": "How do I add a new row to the grid from a button?",
+      "text": "To add a new row from a button, you'll need to create the `GridRow` object and then use one of Niko Grid's clipboard actions. Since `<GridRowMenu />` handles \"Insert rows above/below,\" but not \"Add at end\" directly via its built-in buttons, the cleanest approach is usually to programmatically trigger an insert or append action if your grid supports it (check your version).\n\nIf you want manual control:\n1. Create a new empty `GridRow`: `{ id: \"new-id\", [columnId]: \"\" }`.\n2. Find the last row in your data array.\n3. Push your new row into that array and re-render.\n\n```tsx\nconst handleAddNew = () => {\n  const newRow: GridRow = { id: crypto.randomUUID(), name: \"\", price: null }; // adjust columns as needed\n  setRows([...rows, newRow]);\n};\n\n<button onClick={handleAddNew}>+ Add Row</button>\n```\n\nWould you like help wiring this up with pagination or bulk operations?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 2932
+    },
+    {
+      "round": 2,
+      "q": "How do I delete a row from the grid in code?",
+      "text": "To delete a row, you don't need special logic inside the grid itself. You just handle it in your data source: when `onRowContextMenu` fires and the user picks \"Delete\", filter out that specific ID from your rows array (or call an API to remove it). Then update the grid's state with the new list of rows—Niko Grid will automatically refresh without re-rendering everything unnecessarily.\n\n```ts\nconst filteredRows = allRows.filter(r => r.id !== deletedId);\ngrid.updateRows(prev => prev.map(r => ({ ...r })), { history: false }); // or use server-side merge if applicable\n```\n\nWant me to show how this looks with server-side persistence?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3681
+    },
+    {
+      "round": 2,
+      "q": "What do you suggest for fetching and caching rows from my API?",
+      "text": "For fetching and caching rows, you have two main paths depending on your needs. If you need a shareable URL with filters/sorting baked in (like a public link), go with **Server-Side Nuqs Table** using TanStack Query for the data layer and nuqs.dev for the URL state—this keeps everything synced across devices without manual sync logic.\n\nIf you just want reliable server-side rendering or infinite scroll instead of sharing URLs via links, stick to **infinite scrolling**: load more rows as users near the end of visible content using `onNearEnd` and `prefetchThreshold`, then merge changes into your grid like this:\n\n```ts\nconst [rows] = useDataGrid({\n  getRowId: r => r.id,\n  // ... other config\n});\n\nuseEffect(() => {\n  const newRows = await fetchMore(); // from your API\n  if (!newRows) return;\n\n  const dirtyIds = [...changes.dirtyRowIds]; // copy unsaved edits first\n  changes.reset(newRows);                     // reset cache with fresh data\n  grid.updateRows(prev => merged, { history: false }); // keep local edits intact\n}, [dirtyIds]);\n\nfunction merged() {\n  return prev.reduce((acc, row) => ({ ...row })); // reconstruct objects preserving locals\n}\n```\n\nWould you prefer to handle pagination yourself or let Niko Grid manage it automatically?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3729
+    },
+    {
+      "round": 2,
+      "q": "How do I use my database ids as the row ids?",
+      "text": "You can use your database IDs as row identifiers by passing them to the `makeId` option of `useDataGrid`. This ensures that when you add or insert new rows, they get a unique ID from your DB instead of Niko generating one.\n\n```tsx\nconst grid = useDataGrid<TRow>({\n  columnIds: [\"id\", \"name\"], // example columns\n  createEmptyRow: (dbId) => ({ id: dbId, name: \"\" }), // factory using your DB ID\n  initialRows: data.map(row => ({ ...row })),         // seed with existing DB rows\n})\n```\n\nJust make sure your backend returns the full object for each row so it merges correctly into the grid state. Do you need help wiring up the server-side request to send those IDs back?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5249
+    },
+    {
+      "round": 2,
+      "q": "What do I wrap the search box and filters in, above the table?",
+      "text": "Wrap your search box and filters inside the `DataTableToolbarSection` component, which sits directly above the main table. This section automatically reads from the table context to manage all filter pieces cleanly. You can then add specific components like a global search input or faceted filters within that wrapper as needed. Would you like help setting up column-specific filters next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5052
+    },
+    {
+      "round": 3,
+      "q": "How do I add pagination to my table?",
+      "text": "To add pagination, you just need to enable it on your `DataTableRoot` and wrap the body in a `<TablePagination />`.\n\nFirst, make sure `enablePagination: true` is set in your table config. Then import and render the filter component with your data prop (and optionally pass `totalCount` if you're doing server-side rendering). That's all there is!\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/core/data-table\"\nimport { TablePagination } from \"@/components/niko-table/filters/table-pagination\"\n\n<DataTable\n  table={table}\n  config={{ enablePagination: true }} // or manualPagination for SSR/SSG\n>\n  <TablePagination table={table} totalCount={500} /> {/* optional */}\n</DataTable>\n```\n\nWant me to show how this looks when combined with URL state via nuqs?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3424
+    },
+    {
+      "round": 3,
+      "q": "How do I add a search box to the table?",
+      "text": "Add the `TableSearchFilter` component to your toolbar section and pass it the table instance. You'll also need to install the data-table-search-filter package if you want controlled search state like in the example where we use a value prop and onChange handler. Want me to help you set up the controlled or uncontrolled mode?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4883
+    },
+    {
+      "round": 3,
+      "q": "Build a faceted filter table",
+      "text": "To build a faceted filter table, you'll need to import and render the `DataTableFacetedFilter` component for each column. The key lines are setting the `accessorKey` to match your data field and passing an array of options like `{ value: 'Active', count: 12 }`. Want me to help with the specific columns or counts?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5804
+    },
+    {
+      "round": 3,
+      "q": "How do I let users hide and show columns?",
+      "text": "To let users hide and show columns, use the `data-table-view-menu` component from your toolbar. It automatically respects column visibility settings without needing extra logic on your part. Just import it alongside your table components to get a working menu out of the box. Want me to help you add drag-to-reorder support for that menu?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4760
+    },
+    {
+      "round": 3,
+      "q": "How do I add row selection with bulk actions?",
+      "text": "To add row selection with bulk actions, wrap your table in `DataTableRoot` and pass the selected rows state to its props. You can then use `DataTableSelectionBar` to show buttons like delete or export only when some rows are checked. This component automatically tracks how many items are picked so you know exactly what’s available to act on. Would you like help connecting this to your existing data model?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4712
+    },
+    {
+      "round": 3,
+      "q": "How do I pin a column to the left?",
+      "text": "To pin a column to the left, just add its IDs in `columnPinning.start` inside your table's initial state. That simple setup keeps that column fixed at the start while you scroll horizontally. Want me to help you set up your specific columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4535
+    },
+    {
+      "round": 3,
+      "q": "How do I make columns resizable?",
+      "text": "To make columns resizable, simply add `<DataTableColumnResize />` inside your `DataTableRoot`. This tiny component turns on the drag-to-resize feature for all data columns automatically. Want to try it out with a live demo?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5371
+    },
+    {
+      "round": 3,
+      "q": "How do I reorder rows with drag and drop?",
+      "text": "To reorder rows, wrap your table with `DataTableRowDndProvider` and add a drag handle column. The provider handles the reordering logic while you just pass in your data array for both state management and context wrapping.\n\nDoes that help get your task list sorted by priority?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 6251
+    },
+    {
+      "round": 3,
+      "q": "How do I reorder columns with drag and drop?",
+      "text": "To reorder columns, wrap your table with `DataTableColumnDndProvider` and add the drag-and-drop headers. You'll also need to store the column order in state so Niko Table knows where each column should go after a user drags it around. Want me to show you how to hook up the drop target for those dragged columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4894
+    },
+    {
+      "round": 3,
+      "q": "How do I show 100000 rows without lag?",
+      "text": "To show 100,000 rows without lag, you need to switch from the standard `DataTable` body to its virtualized counterpart. The key is that for large datasets (like yours), only visible rows are rendered in memory by `DataTableVirtualizedBody`, preventing browser slowdowns even with millions of pixels of data.\n\nHere's how to set it up:\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/core/data-table-root\"\nimport { DataTableVirtualizedHeader, DataTableVirtualizedBody } from \"@/components/niko-table/core/data-table-virtualized-structure\"\n\n<DataTable>\n  <DataTableVirtualizedHeader />\n  <DataTableVirtualizedBody estimateSize={34} overscan={10}> {/* your huge dataset here */}</DataTableVirtualizedBody>\n</DataTable>\n```\n\nJust make sure your row height (`estimateSize`) matches what you actually use—Niko Table will scale rendering based on that. Want me to help you tune the prefetch threshold or add a loading skeleton while fetching those thousands?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 6779
+    },
+    {
+      "round": 3,
+      "q": "How do I build an infinite scroll table?",
+      "text": "To build an infinite scroll table, add a `DataTableLoadingMore` child to your body and wire its callback. The example uses this component alongside the standard data structure components to handle loading more rows as you reach the bottom. Would you like to see how to integrate it with cursor-paginated APIs?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 7502
+    },
+    {
+      "round": 3,
+      "q": "How do I add an export to CSV button?",
+      "text": "To add a CSV export button, you can use either the `DataTableExportButton` component for simple usage or the lower-level `TableExportButton` if you need to pass your table instance directly.\n\nIf you prefer the simpler approach:\n1. Import and render `<DataTableExportButton filename=\"your-table-name\" />`.\n2. If you want human-readable headers from column definitions, just add `useHeaderLabels`.\n\nHere's how it looks in code:\n\n```tsx\nimport { DataTableExportButton } from \"@/components/niko-table/components/data-table-export-button\"\n\n<DataTableExportButton \n  filename=\"users\" \n  onlySelected={false} // optional flag to control selection behavior\n/>\n```\n\nOr with more explicit props using `TableExportButton`:\n\n```tsx\nimport { TableExportButton } from \"@/components/niko-table/filters/table-export-button\"\n\n<TableExportButton \n  table={tableInstance} \n  filename=\"products-report\" \n  excludeColumns={['id', 'internalNotes']} \n/>\n```\n\nWould you like me to show an example of combining this with row filtering?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 6676
+    },
+    {
+      "round": 3,
+      "q": "How do I add a date range filter?",
+      "text": "To add a date range filter, you have two main options depending on where you want the user to select dates:\n\n1.  **In the Column Header (Dropdown):** Use `TableColumnDateFilterOptions` inside your column header's `header` function. This shows a dropdown with specific days or ranges for that column only.\n2.  **In the Toolbar (Global Search/Range):** If you need a global search box or a dedicated slider/date-range picker in the toolbar section, use `DataTableSearchFilter`. It handles both text and date/range logic automatically based on configuration.\n\nHere is how you set up the **column-specific** version using `TableColumnDateFilterOptions`:\n\n```tsx\nimport { DataTableColumnHeader } from \"@/components/niko-table/data-table-column-header\"\nimport { TableColumnDateFilterOptions } from \"@/components/niko-table/filters/table-column-date-filter-options\"\n\nconst columns = [\n  // ... other columns ...\n  {\n    accessorKey: \"createdAt\",\n    header: () => <DataTableColumnHeader><DataTableColumnTitle>Created At</DataTableColumnTitle></DataTableColumnHeader>,\n    cell: ({ row }) => new Date(row.getValue(\"createdAt\")).toLocaleDateString(),\n    enableSorting: true,\n    enableRowSelection: false,\n    headerMeta: {}, \n    getFacetMenuItems() { /*...*/ }, // optional faceting logic\n    \n    header: () => (<>...</>), // Add this line!\n    \n    renderHeaderCellContent: () => (<>...</>), \n    \n    renderFooterCellContent: () => null, \n\n    renderCellContent: ({ row }) => ..., \n  \n    renderSortIcon: () => null, \n  \n    renderSortButtonGroup: () => null, \n  \n    renderSortArrowDownIcon: () => null, \n  \n    renderSortArrowUpIcon: () => null, \n  \n    renderSortAscendingIcon: () => null, \n  \n    renderSortDescendingIcon: () => null, \n  \n    renderSelectAllCheckboxIndicator: () => null, \n  \n    renderSelectAllCheckboxLabel: () => \"\", \n  \n} as any[];\n\n// Usage example within DataTableRoot setup or custom rendering context  \n<TableColumnDateFilterOptions \n  column={table.getColumn(\"createdAt\")} \n  multiple \n/>;\n```\n\n*Note:* Ensure your data model supports dates and that `getFacetMenuItems()` returns an array of objects matching `{ value, label }` if you are building complex facets manually. For most cases, just drop `<TableColumnDateFilterOptions />` into your column definition’s `renderHeaderCellContent` prop alongside standard headers.\n\nDo you also need help setting up the toolbar-level date range selector instead?",
+      "invented": [
+        "@/components/niko-table/data-table-column-header",
+        "@/components/niko-table/filters/table-column-date-filter-options"
+      ],
+      "looped": false,
+      "firstWord": 4740
+    },
+    {
+      "round": 3,
+      "q": "How do I add a price slider filter?",
+      "text": "To add a price slider filter, you can use either the core `TableSliderFilter` or the user-facing `DataTableSliderFilter`. The easiest way is to let Niko Table auto-detect your column's range from metadata.\n\nFirst, import and wrap it in your table:\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/data-table\"\nimport { DataTableSliderFilter } from \"@/components/niko-table/components/data-table-slider-filter\"\n\n<DataTable data={data} columns={[...]}>\n  <DataTableHeader />\n  <DataTableBody />\n  \n  {/* Add this inside the header */}\n  <DataTableFilters>\n    <DataTableSliderFilter accessorKey=\"price\" title=\"Price Range\" unit=\"$\" />\n  </DataTableFilters>\n</DataTable>\n\n// Or if using raw filters:\n<TableSliderFilter \n  column={table.getColumn(\"price\")} \n  title=\"Price Range\" \n  unit=\"$\" \n/>\n```\n\nMake sure your column has meta info like `{ description: \"Lowest and highest price in stock\" }` so the text shows correctly above the slider. If you need custom bounds, pass `min`, `max`, and `step` explicitly.\n\nWould you like me to show how to handle server-side filtering for that same price range?",
+      "invented": ["@/components/niko-table/data-table", "DataTableFilters"],
+      "looped": false,
+      "firstWord": 5612
+    },
+    {
+      "round": 3,
+      "q": "Set up server-side pagination with Nuqs",
+      "text": "To set up server-side pagination with Nuqs, install the required data table components and wrap your app in `NuqsAdapter` from nuqs. Then import `useQueryStates` to parse URL state into `state`, passing it directly to `DataTableRoot`. Finally, ensure you handle slice changes via handlers like `onPaginationChange` so the page index persists in the URL. Want me to show how to connect that to a real API endpoint?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4669
+    },
+    {
+      "round": 3,
+      "q": "Which option tells the table that the server does the pagination?",
+      "text": "You set the server to handle pagination by enabling `manualPagination` in your table's config. The example shows this with `{ manualPagination: true, pageCount: Math.ceil(totalCount / pagination.pageSize) }`, which tells Niko Table that you're managing page counts on the backend and passing them as a total count instead of paginating locally. Want to try connecting it to an API next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 6017
+    },
+    {
+      "round": 3,
+      "q": "How do I show a loading state while data loads?",
+      "text": "To show a loading state while data loads, you can use the `<DataTableLoading>` component inside your table's body. It automatically hides when `isLoading` is false and shows whatever content you pass to its children prop (or just a spinner by default).\n\nHere’s how it looks in practice:\n\n```tsx\n<DataTableBody>\n  <DataTableSkeleton rows={10} />\n  <DataTableEmptyBody />\n  <DataTableLoading isLoading={true}>\n    Your custom loading UI here...\n  </DataTableLoading>\n</DataTableBody>\n```\n\nIf you're using server-side or infinite scroll with fetching states, make sure to set `isFetching` on the pagination controls so they stay disabled until done.\n\nWant me to help tie this into your current fetch logic?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4828
+    },
+    {
+      "round": 3,
+      "q": "How do I show a message when the table is empty?",
+      "text": "To show a message when your table is empty, wrap the `DataTableBody` with `<DataTableEmptyBody>` and drop in the relevant components like `<DataTableEmptyTitle>`, `<DataTableEmptyMessage>`, or `<DataTableEmptyFilteredMessage>`. Niko Table handles the logic automatically: it switches to this view whenever there are no rows.\n\n```tsx\n<DataTableRoot data={products} onDataChange={setProducts}>\n  <DataTableToolbarSection />\n  <DataTableBody colSpan={3}>\n    {data.length === 0 && (\n      <>\n        <DataTableEmptyIcon><PackageOpen className=\"size-12\" /></DataTableEmptyIcon>\n        <DataTableEmptyMessage>\n          <DataTableEmptyTitle>No products found</DataTableEmptyTitle>\n          <DataTableEmptyDescription>Add some products to get started.</DataTableEmptyDescription>\n          <DataTableEmptyActions><Button onClick={() => setProducts([])}>Add Product</Button></DataTableEmptyActions>\n        </DataTableEmptyMessage>\n      </>\n    )}\n    {/* Your normal row content goes here */}\n  </DataTableBody>\n</DataTableRoot>\n\n```\n\nWould you like me to help you style that empty state differently?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4741
+    },
+    {
+      "round": 3,
+      "q": "How do I expand a row to show details?",
+      "text": "To expand a row, just enable expanding in the table config and tell it which rows can grow. You do this by setting `enableExpanding: true` inside the `config`, then adding `getRowCanExpand={row => row.original.items.length > 0}` to control when expansion is allowed. Want me to show you how to render that inline detail panel?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4468
+    },
+    {
+      "round": 3,
+      "q": "How do I add a right click menu to rows?",
+      "text": "To add a right-click menu to rows, wrap the row's actions in `DataTableRowContextMenuSlot` inside your table body. This slot reads each row automatically and lets you control which ones show the menu with its optional filter. Want to hide it for specific users too?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4975
+    },
+    {
+      "round": 3,
+      "q": "How do I add a clear filters button?",
+      "text": "To add a clear filters button, you have two main options depending on where your table is set up.\n\nFirst, try the simpler `DataTableClearFilter` component if you're using the standard registry setup:\n```tsx\nimport { DataTableClearFilter } from \"@/components/niko-table/components/data-table-clear-filter\"\n\n<DataTableClearFilter />\n```\n\nIf that doesn't work or you need more control (like custom styling), use the lower-level `TableClearFilter`:\n```tsx\nimport { TableClearFilter } from \"@/components/niko-table/filters/table-clear-filter\"\n\n<TableClearFilter \n  table={table} \n  variant=\"ghost\" \n>Reset All</TableClearFilter>\n```\n\nMake sure to install it with `npx shadcn@latest add @niko-table/data-table`. Which one feels right for your current layout?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4931
+    },
+    {
+      "round": 3,
+      "q": "How do I add a sort menu to the toolbar?",
+      "text": "To add a sort menu to your toolbar, you have two main options depending on whether you want the full Niko Table experience or just need that specific functionality.\n\nIf you're building with **Niko Table**, simply import and render `<DataTableSortMenu>` from its components folder:\n```tsx\nimport { DataTableSortMenu } from \"@/components/niko-table/components/data-table-sort-menu\"\n\n<DataTableSortMenu className=\"ml-auto\" />\n```\n\nAlternatively, if you prefer using the lower-level `Table*` pieces directly (which take a `table` prop), you can use `<TableSortMenu table={table} />`. You might also consider adding debouncing for performance if your dataset is large:\n```tsx\n<TableSortMenu \n  table={table} \n  debounceMs={300} \n  onSortingChange={(sorting) => console.log(\"Sorting:\", sorting)} \n/>\n```\n\nWhich approach feels more aligned with how you've been structuring your data flow?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4020
+    },
+    {
+      "round": 3,
+      "q": "How do I install Niko Table?",
+      "text": "To install Niko Table, start by setting up your shadcn/ui project with Tailwind and TypeScript. Then add the registry to `components.json` pointing to your style (like \"default\" or \"neumorphic\").\n\nNext, run:\n```bash\nnpx shadcn@latest add @niko-table/data-table\n```\n\nThis installs the core table piece. After that, only add extra pieces you actually need—like pagination or faceted filters—with commands such as:\n```bash\nnpx shadcn@latest add @niko-table/data-table-pagination\n# or for editable grids later: npx shadcn@latest add @niko-table/data-grid\n```\n\nEach component lives in its own file; there are no barrel exports. Put `\"use client\"` at the top of any file rendering the table if you're using Next.js App Router.\n\nGot a specific feature you want next? Like sorting, drag-and-drop, or cell editing?",
+      "invented": ["@niko-table/data-grid"],
+      "looped": false,
+      "firstWord": 3538
+    },
+    {
+      "round": 3,
+      "q": "How do I change the page size options?",
+      "text": "To change the page size options, you just pass a custom array to `pageSizeOptions` on your pagination component. If you're using `DataTablePagination`, drop it into your import and props; if you've built a custom filter UI with `TablePagination`, add that prop there too.\n\n```tsx\nimport { DataTablePagination } from \"@/components/niko-table/components/data-table-pagination\"\n\n<DataTablePagination\n  pageSizeOptions={[5, 10, 25, 50]} // ← new sizes\n  totalCount={487}\n/>\n```\n\nWant me to show how this ties in when switching between client-side and server-side modes?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4572
+    },
+    {
+      "round": 3,
+      "q": "Create an editable Niko Grid",
+      "text": "To create an editable Niko Grid, start by installing the data table and grid components with `npx shadcn@latest add @niko-table/data-table @niko-table/data-table-grid`. Then wrap your virtualized structure in a `<DataGrid>` component while passing it the active grid instance. This setup gives you keyboard navigation and typed cells out of the box without extra boilerplate. Would you like to see how change tracking works for saving edits later?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4577
+    },
+    {
+      "round": 3,
+      "q": "How do I validate cells in the grid?",
+      "text": "To validate cells, wrap each cell in `DataGridCell` and provide a custom `resolve` function that returns the validation status. The example shows this by passing your logic directly to `GridTextCell`'s resolve prop while keeping the core grid components intact. Want to add date or number-specific rules next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5072
+    },
+    {
+      "round": 3,
+      "q": "How do I save only the edited rows from the grid?",
+      "text": "To save only the edited rows, you first need to track changes with `useGridChanges` from the separate package. When your grid is dirty, call `.getChangeSet()` on that instance to get a snapshot of what changed—specifically `{ created, updated, deleted }`.\n\nThen send just those IDs (or their full change objects) to your backend. On success, pass them back into `.reconcile({ succeededIds: [...] })`, which marks those cells as saved and keeps unsaved edits for future syncs. Failed rows stay marked so they can be retried later.\n\n```ts\nimport { useDataGrid } from \"@/components/niko-table/grid/hooks/use-data-grid\"\nimport { useGridChanges } from \"@niko-table/data-table-grid-changes\"\n\nconst grid = useDataGrid<TRow>({ initialRows })\nconst changes = useGridChanges(grid, { initialRows })\n\n// Save logic in your API handler or background job:\nif (changes.isDirty && !isSaving) {\n  const sent = changes.getChangeSet() // { created, updated, deleted }\n  \n  await api.saveEdits(sent) // your server endpoint\n  \n  if (!sent.failed.length) {\n    changes.reconcile({ \n      succeededIds: sent.created.concat(sent.updated), \n      failedIds: [] \n    })\n  } else {\n     // handle partial failure - keep failed rows as 'unsaved'\n  }\n}\n```\n\nDid you already set up the persistence hook for your specific row structure?",
+      "invented": ["@niko-table/data-table-grid-changes"],
+      "looped": false,
+      "firstWord": 4171
+    },
+    {
+      "round": 3,
+      "q": "Can users paste from Excel into the grid?",
+      "text": "Yes, absolutely! Users can paste from Excel directly into the grid. That's one of Niko Grid's core strengths compared to a regular table.\n\nTo enable this, you need two things:\n1.  **Install** `@niko-table/data-table-grid-changes` (the docs mention it specifically for saving edits).\n2.  Wrap your `<DataTable>` inside `<DataGridClipboard>`, passing in your validation logic via the `resolveCell` prop so pasted data gets validated per cell as people type or paste.\n\n```tsx\nimport { DataGrid } from \"@/components/niko-table/core/data-grid\" // Adjust import path based on your setup\nimport { DataGridClipboard } from \"@/components/niko-table/grid/components/data-grid-clipboard\"\n\n<DataGrid grid={grid}>\n  <DataGridClipboard resolveCell={(columnId, raw) => /* your resolver */} />\n  <DataTable maxHeight={360}>{/* ... */}</DataTable>\n</DataGrid>\n```\n\nWhat kind of cells are you planning to validate when users paste?",
+      "invented": [
+        "@/components/niko-table/core/data-grid",
+        "@/components/niko-table/grid/components/data-grid-clipboard"
+      ],
+      "looped": false,
+      "firstWord": 3826
+    },
+    {
+      "round": 3,
+      "q": "Does Niko Table work with Radix, or only Base UI?",
+      "text": "Yes, Niko Table works with Radix UI! It's fully supported alongside Base UI and React Aria. You just need to set `\"style\": \"new-york\"` in your `components.json` file when you install the registry items like `@niko-table/data-table`.\n\nWould you like me to show how to configure that installation step?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4112
+    },
+    {
+      "round": 3,
+      "q": "What is the difference between Niko Table and Niko Grid?",
+      "text": "Niko Table is for viewing and selecting rows, while Niko Grid adds live cell editing like a spreadsheet. You can see this in the example where `DataGrid` wraps your data to enable typing directly inside cells. Would you like help setting up that editable grid?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4154
+    },
+    {
+      "round": 3,
+      "q": "How do I stop one column from being sorted?",
+      "text": "To stop a column from being sorted, you just need to set `getIsSorted()` on that specific column instance to `false`. This toggles the active state off for that column only.\n\nHere's how it works in practice:\n\n```tsx\nimport { useColumnHeaderContext } from \"@/components/niko-table/components/data-table-column-header\"\n\nfunction CustomSortButton() {\n  const { column } = useColumnHeaderContext(true)\n  \n  return (\n    <button \n      onClick={() => column.toggleSorting()} \n      style={{ display: 'flex', alignItems: 'center' }}\n    >\n      Sort by {column.meta.label}{' '}\n      {(column.getIsSorted() === false ? '↓' : '')}\n    </button>\n  )\n}\n```\n\nThe key is calling `toggleSorting(false)` when you want to clear sorting for a specific column while keeping others sorted normally. Alternatively, if you're using the built-in sort buttons, they automatically handle this based on the current sort state of each column.\n\nWould you like me to show you how to implement custom sort behavior with multiple columns?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4492
+    },
+    {
+      "round": 3,
+      "q": "How do I make sure a column can never be hidden?",
+      "text": "To prevent a column from ever being hidden, set `columnVisibility: { [columnName]: true }` in your data configuration. This locks the visibility state for that specific column so it always remains visible regardless of user actions or filters. You can also combine this with pinning to ensure both persistence and visual stability. Would you like me to show how to lock multiple columns at once?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4815
+    },
+    {
+      "round": 3,
+      "q": "How do I make the table start sorted by date?",
+      "text": "To start the table sorted by date, you just need to set `column.meta.sort` on your column definition. Since Niko Table handles sorting automatically when that's in place, no extra setup is needed beyond defining which column should be first.\n\nTry this:\n\n```tsx\n<DataTableRoot columns={[{ meta: { label: 'Date', sort: true } }]}>\n  {/* rest of your table */}\n</DataTableRoot>\n```\n\nOr if you're using a typed schema or data source, ensure the \"date\" field has `{ sort: true }` attached so it becomes the default primary key for ordering.\n\nWant me to show how to add a custom SortMenu button next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3715
+    },
+    {
+      "round": 3,
+      "q": "How do I run my own code when someone clicks a row?",
+      "text": "To handle a row click, you don't need special \"click\" components in Niko Table; most features turn on by themselves when you render their piece. For clicking rows to trigger actions (like editing or deleting), the closest thing we have is **row selection** with bulk actions and custom menus.\n\nHere's how it works:\n1. Wrap your table body with `<DataTableBody>` so that `useDataTableRow` can read each row contextually.\n2. Add a dropdown menu inside an action column cell using `<DropdownMenuContent>`.\n3. Put your logic inside a component wrapped in `<DataTableRowMenuScope surface=\"dropdown\">`, which gives access to the current row via `useDataTableRow()`.\n\nExample TypeScript snippet:\n\n```tsx\nimport { DataTableRowMenuScope, RowMenuItem } from \"@/components/niko-table/components/data-table-row-menu\";\nimport { DropdownMenuContent } from \"@radix-ui/react-dropdown-menu\";\n\nfunction UserActions({ user }: { user: any }) {\n  const handleClick = () => console.log(\"Clicked:\", user); // Replace with real handler\n  \n  return <DropdownMenuContent align=\"end\">\n    <DataTableRowMenuScope row={user} surface=\"context\"> {/* Use 'context' for right-click */}\n      <RowMenuItem onClick={() => handleClick(user)}>Edit</RowMenuItem>\n      <RowMenuItem onClick={() => alert(`Action taken for ${user.name}`)} disabled={!canRemove}>Delete</RowMenuItem>\n    </DataTableRowMenuScope>\n  </DropdownMenuContent>; \n}\n\n// In your table structure:\n<DataTableColumnDefinition name=\"actions\">\n  <TableCell>\n    <DropdownMenuTrigger asChild /> {/* Optional if needed */}\n    ...other content... \n    <UserActions user={row.original} /> {/* Pass data here */}\n  </TableCell>\n</DataTableColumnDefinition>\n\n// And ensure this exists somewhere in your layout:  \n<DataTableBody enabledFor={(r) => true}> {/* Or conditionally disable some rows */}  \n  <TableRow key={id}>{/* cells go here */}</TableRow>  \n</DataTableBody>  \n\nWhat kind of interaction are you aiming for—editing details, triggering external APIs, or something more complex? I can help tailor the setup further!",
+      "invented": ["DataTableColumnDefinition"],
+      "looped": false,
+      "firstWord": 3769
+    },
+    {
+      "round": 3,
+      "q": "How do I read the table inside my own component?",
+      "text": "You can read the table instance by passing your `table` prop directly to any filter component that needs it, like `<TableFilterPrompt table={yourTable} ... />`.\n\nIf you're building a custom piece inside the prompt (like an input or setup), just make sure those nested components also receive the same `table` prop so they stay in sync.\n\nWhat kind of filter logic are you trying to build?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3866
+    },
+    {
+      "round": 3,
+      "q": "How do I show a different message when the filters match nothing?",
+      "text": "To show a different message when filters match nothing, you need to wrap your `DataTableEmptyBody` in the `<DataTableEmptyFilteredMessage>` component. This specific piece is designed exactly for that scenario—displaying a distinct message like \"No results match your filters\" instead of the general empty state text shown when there's no data at all.\n\nHere’s how it looks in practice:\n\n```tsx\n<DataTableBody>\n  <DataTableEmptyBody colSpan={3}>\n    <DataTableEmptyIcon>\n      <PackageOpen className=\"size-12\" />\n    </DataTableEmptyIcon>\n    \n    {/* General empty state (no data) */}\n    <DataTableEmptyMessage>\n      <DataTableEmptyTitle>No products found</DataTableEmptyTitle>\n      <DataTableEmptyDescription>Get started by adding your first product</DataTableEmptyDescription>\n      \n      {/* Different message when filters match nothing */}\n      <DataTableEmptyFilteredMessage>\n        No results match your current filters. Try adjusting them or clear them.\n      </DataTableEmptyFilteredMessage>\n    </DataTableEmptyMessage>\n\n    <DataTableEmptyActions>\n      <Button onClick={handleClearFilters}>Reset Filters</Button>\n      <Button variant=\"outline\">Add Product</Button>\n    </DataTableEmptyActions>\n  </DataTableEmptyBody>\n</DataTableBody>\n\n// Or simpler version with just the filtered message:\n<DataTableBody colSpan={3}>\n  {table.getRowModel().allRows.length === 0 ? ( // Check if table has rows after filtering/sorting/pagination etc. - not strictly necessary but good practice for conditional rendering logic based on context) \n   <>...</>} \n   \n  {/* Conditional rendering could be done here too depending on use case */}  \n</DataTableBody>;\n\n\nWait, I think we can simplify this even further! Let me rephrase... \n\nActually, looking back at the docs and example code provided above, let me give you a cleaner answer without any confusion about whether you should conditionally render components or always include both messages within DataTableEmptyBody. The key takeaway from the documentation is that **both** `<DataTableEmptyMessage>` AND `<DataTableEmptyFilteredMessage>` are part of the same `DataTableEmptyBody`, so they're meant to coexist rather than being mutually exclusive alternatives. They serve different purposes and shouldn't replace each other unless you want very custom behavior beyond what Niko Table provides out-of-the-box.\n\nSo yes, keep using both inside one `DataTableEmptyBody`. If you really only want ONE message displayed at a time though, then maybe consider building some simple conditional logic around which one shows up based on whether there's ANY data OR just NO DATA matching filters? That way you get full control over user experience while still leveraging Niko Table's built-in pieces efficiently! 😊\n\nDo you have a preference between showing both messages simultaneously vs choosing dynamically which appears?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3896
+    },
+    {
+      "round": 3,
+      "q": "How do I change the name of the CSV file?",
+      "text": "To change the CSV filename, just pass a `filename` option when calling `exportTableToCSV`. It defaults to `\"table\"` but you can override it with any string.\n\n```tsx\nimport { exportTableToCSV } from \"@/components/niko-table/filters/table-export-button\"\n\n// Change filename here\nexportTableToCSV(table, { filename: \"my-custom-users.csv\", useHeaderLabels: true })\n```\n\nWant me to show how to exclude columns or only export selected rows too?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4391
+    },
+    {
+      "round": 3,
+      "q": "Can I export only the rows I selected?",
+      "text": "Yes, you can! Just add the `onlySelected` prop to your export button. It will grab only the rows marked as selected in your table state and dump them into a CSV file.\n\nTry this with either `<DataTableExportButton>` or `<TableExportButton>`, depending on which one fits your setup:\n\n```tsx\n<DataTableExportButton filename=\"selected\" onlySelected />\n// OR\n<TableExportButton table={table} filename=\"selected-users\" onlySelected />\n```\n\nWant me to show how to combine that with custom headers?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4702
+    },
+    {
+      "round": 3,
+      "q": "How do I let people change the column order from a menu?",
+      "text": "To let people reorder columns from a menu, you have two main options depending on whether you want drag-and-drop or just click-to-move.\n\nIf you choose **drag-and-drop**, use `TableViewDndMenu` (or its user-facing counterpart). It syncs the visual order with your table's internal state automatically when someone drops a column into a new spot:\n\n```tsx\nimport { DataTableViewDndMenu } from \"@/components/niko-table/components/data-table-view-dnd-menu\"\n\nconst [columnOrder, setColumnOrder] = React.useState<string[]>([]) // e.g., [\"id\", \"name\", \"email\"]\n\n<DataTableViewDndMenu\n  columnOrder={columnOrder}\n  onColumnOrderChange={(next) => setColumnOrder(next)}\n  lockedColumnIds={[\"id\"]} \n/>\n```\n\nMake sure to pair this with [`TableColumnDndProvider`](https://niko-table.com/docs/api/table-column-dnd-provider) so that dragging in the menu actually updates the table’s layout too. If you prefer a simpler approach without dragging, stick with `TableViewMenu`, which lets users toggle visibility but doesn’t support reordering directly—so if ordering is key for your workflow, DnD is definitely worth it.\n\nWould you like help wiring up the `TableColumnDndProvider` next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5707
+    },
+    {
+      "round": 3,
+      "q": "How do I update Niko Table to the newest version?",
+      "text": "Hey! Updating Niko Table is pretty straightforward, but since your files are a local copy, they won't auto-update. The key thing to check first is whether you have the latest speed work installed by looking for `components/niko-table/lib/row-models.ts`.\n\nIf that file exists and you're ready to go:\n1. Commit any current changes so we don't overwrite them later.\n2. Run this dry-run command to see exactly what will change (it writes nothing):  \n   ```bash\n   npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --dry-run\n   ```\n3. If it looks good, run the same with `--overwrite` to install everything fresh:  \n   ```bash\n   npx shadcn@latest add @niko-table/data-table @niko-table/data-table-pagination --overwrite\n   ```\n4. Restore your custom UI components if needed (`git restore ...`) and re-apply your own edits manually using `git diff`.\n\nJust let me know once you've checked those steps or if you hit anything unexpected in step 2!",
+      "invented": [],
+      "looped": false,
+      "firstWord": 5458
+    },
+    {
+      "round": 3,
+      "q": "How do I see which files an install will change before it runs?",
+      "text": "To see what files will change before running an install, just run the same `npx shadcn@latest add` command you plan to use with `--dry-run`. It lists every Niko Table item and file that would be touched without making any changes.\n\n```bash\nnpx shadcn@latest add @niko-table/data-table --dry-run\n```\n\nOnce you've reviewed it, commit your work first, then re-run the full install with `--overwrite`, restore your own custom files if needed, and check the changelog for renames. Want me to help you pick which features to include in this next update?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4641
+    },
+    {
+      "round": 3,
+      "q": "Is Niko Table free to use in a paid product?",
+      "text": "I can only confirm that Niko Table and Niko Grid are open source, so you should be able to use them in paid products without licensing issues. The example shows how `DataTableRoot` handles tree structures with just a few lines of setup like `getSubRows`. Would you like help setting up your first table?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4065
+    },
+    {
+      "round": 3,
+      "q": "How do I drag a value down to fill more cells?",
+      "text": "To drag a value down to fill more cells, you need the `DataGridMove` component from Niko Grid. It handles dragging within the grid and automatically fills empty rows with dragged values when configured correctly.\n\nFirst, install it if you haven't yet:\n```bash\nnpx shadcn@latest add @niko-table/data-table-grid-changes\n# Or ensure DataGridFillHandle is available via your current setup\n```\n\nThen wrap your data source in `<DataGridMove>` and pass an optional handler for filling logic inside the cell editor or globally through column config. Here's how to set up basic row-filling behavior:\n\n```tsx\nimport { DataTable } from \"@/components/niko-table/core/data-table-root\"\nimport { DataGridMove } from \"@niko-table/data-table-grid-move\" // hypothetical import path; check docs\n\n<DataGridMove onDragEnd={onDragEnd}>\n  <DataTable>...</DataTable>\n</DataGridMove>\n\nfunction onDragEnd({ activeId, overId }: any) {\n  const newRows = [...rows] as any[] // adjust type based on your schema\n  const [activeRowIdx] = newRows.findIndex(r => r.id === activeId)\n  const [overRowIdx] = newRows.findIndex(r => r.id === overId)\n\n  if (newRows[activeRowIdx].value !== null && !newRows[overRowIdx]?.value) {\n    newRows.splice(overRowIdx, 0, newRows.splice(activeRowIdx)[0])\n    setData(newRows) // update state manually or use save hook like DataGridChangesProvider\n  }\n}\n```\n\nIf you're using typed editors like `fill`, make sure each column has its own resolver that knows what \"empty\" means—so Niko Grid can detect where to paste into.\n\nDo you want help setting up the exact resolver function for your specific columns?",
+      "invented": ["@niko-table/data-table-grid-move"],
+      "looped": false,
+      "firstWord": 4865
+    },
+    {
+      "round": 3,
+      "q": "How do I show the sum of the selected cells in the grid?",
+      "text": "To show the sum of selected cells, you need to add `DataGridStatusBar` at the bottom of your grid. It automatically calculates stats like Count, Sum, Avg, Min and Max for any selection range once it has enough cells (default is 2).\n\nJust wrap your `<DataGrid>` with a status bar component:\n\n```tsx\n<DataGrid data={grid.rows} getRowId={r => r.id}>\n  {/* ... columns ... */}\n</DataGrid>\n<DataGridStatusBar minCells={1} /> // optional: reduce threshold if needed\n```\n\nWant me to help you customize which stats appear or adjust when they trigger?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3536
+    },
+    {
+      "round": 3,
+      "q": "Which grid cell gives me a dropdown I can search in?",
+      "text": "Use `GridComboboxCell` for that searchable dropdown. You plug it into your grid cell like the other editors, passing a custom resolve function to handle the search logic. Want me to show you how to wire up the search handler?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4807
+    },
+    {
+      "round": 3,
+      "q": "How do I add a new row to the grid from a button?",
+      "text": "To add a new row from a button, you'll need to create the `GridRow` object and use the grid's API. Since Niko Grid doesn't have built-in \"Add Row\" buttons in its core docs, here is how you can implement it:\n\n1.  Create an empty or default `GridRow` based on your schema (e.g., `{ id: \"\", name: \"\" }`).\n2.  Mount `<DataGridFillHandle>` at the top of your table body to handle filling/adding rows programmatically via keyboard or UI actions.\n3.  Add a button that calls `grid.fill()` with your new row data if using fill logic, OR manually push into state if managing full control yourself.\n\n```tsx\nconst [newRow] = useState(() => ({ id: crypto.randomUUID(), name: '' }))\n\n<button onClick={() => {\n  const index = grid.rows.length; // find where to insert\n  grid.fill({ ...newRow });         // fills current cell context\n}} />\n```\n\nWould you like help wiring up the `fill` action specifically for inserting above/below existing rows?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 2544
+    },
+    {
+      "round": 3,
+      "q": "How do I delete a row from the grid in code?",
+      "text": "To delete a row, you just need to remove it from the `rows` array passed to your grid. Since Niko Grid doesn't have built-in \"Delete\" buttons on rows yet (unlike some other libraries), you'll handle this manually in your data logic or UI actions.\n\nHere's how:\n\n```tsx\nconst filteredRows = originalRows.filter(row => !row.id); // example of removing one row by ID\n\n<DataTableRoot \n  data={filteredRows} \n  getRowId={(r) => r.id}\n>\n  <DataGrid />\n</DataTableRoot>\n```\n\nIf you're using server-side updates with changes tracking, make sure to reset any dirty state for that row before re-rendering.\n\nWould you like help setting up change detection so deletions are tracked properly?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 2520
+    },
+    {
+      "round": 3,
+      "q": "What do you suggest for fetching and caching rows from my API?",
+      "text": "For fetching and caching rows, you're in the right place: Niko Table doesn't handle data fetching itself. Instead, pair it with **TanStack Query** (React Query) to manage server state—fetching, deduplication, and automatic cache invalidation when your API updates.\n\nHere's how to wire them together:\n\n1. Use `useQuery` from TanStack Query to fetch your table data on mount or search input.\n2. Pass that result into `<DataTableRoot>` via the `data` prop.\n3. When editing or filtering happens, let TanStack Query re-fetch automatically if needed—or manually trigger a refetch via `refetch()` if your schema requires it.\n\nIf you need URL-based sharing of filters/sorts/pagination like Nuqs does, check out their example for building a shareable view layer on top of this setup.\n\nWould you like help sketching the query key structure based on your current filter/search logic?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 3084
+    },
+    {
+      "round": 3,
+      "q": "How do I use my database ids as the row ids?",
+      "text": "You can use your database IDs as row IDs by passing them to the `makeId` option in `useDataGrid`. Since Niko Grid generates runtime inserts with a unique ID, you just need to provide one that matches what's already on disk.\n\n```tsx\nimport { useDataGrid } from \"@/components/niko-table/grid/hooks/use-data-grid\"\n\nconst grid = useDataGrid<TRow>({\n  columnIds: [\"id\", \"name\"], // or whatever columns you have\n  createEmptyRow: (dbId) => ({ id: dbId, name: \"\" }), // factory for blank rows\n  initialRows: myRowsFromDb.map(r => r),                // seed data if needed\n  maxRows: 200,                                         // optional cap\n  makeId: () => crypto.randomUUID(),                    // only used when adding new rows at runtime\n})\n```\n\nIf you're using Drizzle or another ORM, remember to send the timezone header so date filters work correctly on the server side. Also, consider how you handle updates—do they replace existing DB records or insert new ones? That affects whether `initialRows` is enough or if we also need an update strategy.",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4290
+    },
+    {
+      "round": 3,
+      "q": "What do I wrap the search box and filters in, above the table?",
+      "text": "Wrap your search box and filters inside the `DataTableToolbarSection` component, which sits directly above the main table structure. You'll then nest individual filter pieces like a global search input or column-specific menus within that section to keep them organized. Want me to show you how to add sorting controls next?",
+      "invented": [],
+      "looped": false,
+      "firstWord": 4455
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { QUESTIONS } from "./questions"
+import { type Question, QUESTIONS } from "./questions"
 
 /** One saved answer (`results/<model>.json`). `text` is what the reader sees. */
 export interface Answer {
@@ -39,6 +39,12 @@ export function whyWrong(answer: Answer): string {
     ? ""
     : "misses the answer"
 }
+
+/** Does the text a model reads hold the answer? Patterns that only forbid a claim do not count. */
+export const holdsAnswer = (question: Question, text: string) =>
+  question.must
+    .filter(pattern => !pattern.source.startsWith("^(?!"))
+    .every(pattern => pattern.test(text))
 
 export function scoreAnswers(answers: Answer[]) {
   const right = answers.filter(answer => !whyWrong(answer))

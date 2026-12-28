@@ -1,34 +1,39 @@
 /**
  * How well each model answers questions about Niko Table through the /ask
- * pipeline (router, prompt and settings), measured in December 2026, before the
- * docs search learned to skip filler words. Every model gets the same questions
- * and rules; update every row together.
+ * pipeline (docs search, prompt and settings), measured on 28 December 2026.
+ * The questions, scoring rules, script and every answer are in
+ * scripts/ask-ai-eval. A test compares these numbers with the saved answers.
  */
 export const askAiScores = {
-  questions: 30,
+  questions: 50,
   rounds: 3,
-  answers: 90,
+  answers: 150,
+  /** Answers to the questions whose answer was in the text the model read. */
+  withDocs: 123,
   models: [
     {
       id: "Qwen3.5-4B-q4f16_1-MLC",
       name: "Qwen3.5 4B",
       download: "~2.4 GB",
-      right: 82,
-      firstWord: "3.6s",
+      right: 104,
+      rightWithDocs: 102,
+      firstWord: "4.3s",
     },
     {
       id: "Qwen3.5-2B-q4f16_1-MLC",
       name: "Qwen3.5 2B",
       download: "~1.1 GB",
-      right: 74,
-      firstWord: "1.9s",
+      right: 91,
+      rightWithDocs: 89,
+      firstWord: "2.0s",
     },
     {
       id: "Qwen3.5-0.8B-q4f16_1-MLC",
       name: "Qwen3.5 0.8B",
       download: "~0.5 GB",
-      right: 19,
-      firstWord: "1.3s",
+      right: 50,
+      rightWithDocs: 47,
+      firstWord: "1.4s",
     },
   ],
 } as const

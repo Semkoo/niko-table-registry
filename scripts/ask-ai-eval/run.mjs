@@ -7,7 +7,8 @@
  * Needs `pnpm build` first (dist/ai-bundle.json), a computer with WebGPU, and
  * about 4 GB of downloads the first time.
  *
- * Usage: node scripts/ask-ai-eval/run.mjs [--rounds 3] [model id ...]
+ * Usage: node scripts/ask-ai-eval/run.mjs [--rounds 3] [--search-only] [model id ...]
+ * --search-only checks what the docs search finds, without running a model.
  */
 import { execFileSync } from "node:child_process"
 import { writeFileSync } from "node:fs"
@@ -21,7 +22,10 @@ const here = import.meta.dirname
 const root = join(here, "../..")
 const cache = join(root, "node_modules/.cache/ask-ai-eval")
 const { values, positionals } = parseArgs({
-  options: { rounds: { type: "string", default: "3" } },
+  options: {
+    rounds: { type: "string", default: "3" },
+    "search-only": { type: "boolean", default: false },
+  },
   allowPositionals: true,
 })
 const models = positionals.length
@@ -54,9 +58,18 @@ try {
     last = text
   })
   page.on("pageerror", error => console.error(error.message))
-  for (const model of models) {
+  const open = async () => {
     await page.goto(`${server.resolvedUrls.local[0]}scripts/ask-ai-eval/`)
     await page.waitForFunction(() => window.askAll, null, { timeout: 60_000 })
+  }
+  await open()
+  const missed = await page.evaluate(() => window.missedBySearch())
+  writeFileSync(
+    join(here, "results", "missed-by-search.json"),
+    `${JSON.stringify(missed, null, 2)}\n`,
+  )
+  for (const model of values["search-only"] ? [] : models) {
+    await open()
     const answers = await page.evaluate(
       ([id, rounds]) => window.askAll(id, rounds),
       [model, Number(values.rounds)],

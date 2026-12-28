@@ -13,11 +13,24 @@ import {
   REFUSAL,
 } from "../../src/lib/docs-chat/router"
 import { QUESTIONS } from "./questions"
-import { type Answer, whyWrong } from "./score"
+import { type Answer, holdsAnswer, whyWrong } from "./score"
+
+const loadRouter = async () =>
+  createRouter(await (await fetch("/dist/ai-bundle.json")).json())
+
+/** The questions whose answer the docs search did not put in front of the model. */
+async function missedBySearch(): Promise<string[]> {
+  const router = await loadRouter()
+  return QUESTIONS.filter(question => {
+    const { system, user } = router.route(question.q)
+    // Without the fixed instructions and the question itself, which name features too.
+    const read = system.split("RULES (")[1] + user.split("QUESTION:")[0]
+    return !holdsAnswer(question, read)
+  }).map(question => question.q)
+}
 
 async function askAll(model: string, rounds: number): Promise<Answer[]> {
-  const bundle = await fetch("/dist/ai-bundle.json")
-  const router = createRouter(await bundle.json())
+  const router = await loadRouter()
   const mlc = await CreateMLCEngine(model, {
     initProgressCallback: r => console.log("load", r.progress.toFixed(1)),
   })
@@ -63,4 +76,4 @@ async function askAll(model: string, rounds: number): Promise<Answer[]> {
   return answers
 }
 
-Object.assign(window, { askAll })
+Object.assign(window, { askAll, missedBySearch })
