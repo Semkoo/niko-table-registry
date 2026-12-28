@@ -33,6 +33,7 @@ We improved the docs search using the 30 old questions, so they are the easier o
 - Every question goes through the same docs search, prompt and settings as the real page (`src/lib/docs-chat`).
 - An answer is **on target** when it names the correct part of Niko Table, makes no names up, does not get stuck repeating itself and does not say it is unsure. The rules are in `score.ts`, and what each answer has to name is in `questions.ts`.
 - The questions and rules were committed before the models ran, and no question or answer was left out.
+- We added the "answer was in the text" comparison after seeing the results. It uses the same answer keys and changes no score.
 
 ## What the scores do not tell you
 
