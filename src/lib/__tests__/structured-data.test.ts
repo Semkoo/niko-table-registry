@@ -94,12 +94,12 @@ describe("buildGraph", () => {
 
   it("lists a gallery's pages in an ItemList", () => {
     const page = nodeOfType(build("/blocks"), "CollectionPage")
-    const list = (page?.mainEntity as Node).itemListElement as Node[]
+    const list = (page!.mainEntity as Node).itemListElement as Node[]
     expect(list.map(item => item.url)).toEqual(
       blocks.map(block => `${SITE}blocks/${block.name}`),
     )
     const grid = nodeOfType(build("/data-grid/examples"), "CollectionPage")
-    const gridList = (grid?.mainEntity as Node).itemListElement as Node[]
+    const gridList = (grid!.mainEntity as Node).itemListElement as Node[]
     expect(gridList.length).toBeGreaterThan(0)
     expect(gridList.map(item => String(item.url))).toContain(
       `${SITE}examples/basic-grid`,

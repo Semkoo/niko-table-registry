@@ -89,16 +89,6 @@ const CHECKS = [
  * a problem. So a new problem, a partly fixed one or a listed check that
  * passes all fail the run, and this list stays true.
  */
-const commandInPopover = {
-  // Base UI, Radix UI, UI SDK and Vue: cmdk-style command list in a popover.
-  expect: ["Escape should close its popup", "focus stays here when Escape"],
-  reason:
-    "a command list inside a popover: the search input is a combobox whose " +
-    "listbox is always shown, and Escape closes the whole popover with " +
-    "focus back on its trigger (APG dialog), where the combobox check " +
-    "wants the listbox alone to close and focus to stay on the input. " +
-    "By design, not a bug.",
-}
 const ariaAutocomplete = {
   expect: ["has no element with role combobox"],
   reason:
@@ -107,13 +97,7 @@ const ariaAutocomplete = {
     "aria-activedescendant), not a combobox: upstream React Aria design.",
 }
 const KNOWN_ISSUES = new Map([
-  ["base View menu", commandInPopover],
-  ["radix View menu", commandInPopover],
-  ["ui-sdk View menu", commandInPopover],
   ["aria View menu", ariaAutocomplete],
-  ["base Faceted filter", commandInPopover],
-  ["radix Faceted filter", commandInPopover],
-  ["ui-sdk Faceted filter", commandInPopover],
   ["aria Faceted filter", ariaAutocomplete],
   [
     "ui-sdk Price range slider",
@@ -199,17 +183,20 @@ async function runCheck(page, baseUrl, script, item, base) {
   }
   let target = null
   if (item.target) {
-    target = (
-      await page.evaluateHandle(
+    // Waited for: on a slow machine the rows come after the switch.
+    const found = await page
+      .waitForFunction(
         sel =>
           [
             ...document
               .querySelector("[data-preview-base]")
               .querySelectorAll(sel),
-          ].find(e => e.closest("td")?.checkVisibility()) ?? null,
+          ].find(e => e.closest("td")?.checkVisibility()),
         item.target,
+        { timeout: POPUP_TIMEOUT },
       )
-    ).asElement()
+      .catch(() => null)
+    target = found?.asElement()
     if (!target) return `found nothing to check for "${item.name}"`
     // Hydrated, as for a trigger: before React attaches its handlers, Space
     // on the element does nothing.
@@ -344,4 +331,4 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href)
     process.exit(1)
   })
 
-export { bundle, commandInPopover }
+export { bundle }

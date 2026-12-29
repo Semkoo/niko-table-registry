@@ -34,7 +34,7 @@ import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 import { chromium, firefox, webkit } from "playwright"
 import { expect } from "playwright/test"
-import { bundle, commandInPopover } from "./test-a11y.mjs"
+import { bundle } from "./test-a11y.mjs"
 import { BLOCKS } from "./test-vue-blocks.mjs"
 import {
   DESKTOP,
@@ -320,7 +320,6 @@ async function checkAria(page, name) {
     }
   }, POPUP)
   const problems = problem?.split("\n").filter(line => line.startsWith("- "))
-  const { expect: allowed } = commandInPopover
   // A filter in a column's one menu, as in React: a list inside a menu.
   if (
     name === "Column Actions" &&
@@ -332,17 +331,12 @@ async function checkAria(page, name) {
     )
   )
     return
-  const isByDesign =
-    problem?.startsWith("combobox") &&
-    problems.length === allowed.length &&
-    allowed.every(want => problems.some(line => line.includes(want)))
   // An item that opens a panel gives it the focus, not the menu's button.
   const isPanelOpen =
     problems?.length === 1 &&
     problems[0].includes("focus should return here") &&
     (await page.locator("[data-slot=sheet-content]").count()) > 0
-  if (problem && !isByDesign && !isPanelOpen)
-    throw new Error(`"${name}" ${problem}`)
+  if (problem && !isPanelOpen) throw new Error(`"${name}" ${problem}`)
 }
 
 /** Use each feature the demo has, and look at the rows. */

@@ -38,11 +38,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint (eslint, non-fix)
-        # `pnpm lint` in this repo runs `eslint --fix`, which is the wrong
-        # shape for CI — CI should fail, not rewrite files. Invoke eslint
-        # directly without --fix so a lint regression breaks the build.
-        run: pnpm exec eslint .
+      - name: Lint (non-fix)
+        # `pnpm lint` in this repo runs both linters with `--fix`, which is the
+        # wrong shape for CI — CI should fail, not rewrite files. Oxlint takes
+        # JS and TS, ESLint the Vue, Svelte and Astro templates and JSON.
+        run: pnpm exec oxlint && pnpm exec eslint .
 
       - name: Test (vitest)
         run: pnpm test

@@ -12,7 +12,7 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 - `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `vue-tsc -p tsconfig.vue.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
 - `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree, and `scripts/build-artifact-skill.mjs` writes the components the `niko-table-artifacts` skill ships
 - `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`, `svelte`)
-- `pnpm lint` — ESLint with auto-fix
+- `pnpm lint` — Oxlint (JS, TS) then ESLint (Vue, Svelte and Astro templates, JSON), with auto-fix
 - `pnpm format` — Prettier formatting
 
 ## Project Structure
