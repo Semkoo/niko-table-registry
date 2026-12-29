@@ -30,6 +30,8 @@ export interface RowVirtualizerOptions {
   isFixedHeight: boolean
   /** The places of rows to draw also when they are out of view. */
   keep?: readonly number[]
+  /** A row is being dragged. */
+  isDragging?: boolean
 }
 
 export interface RowWindow {
@@ -119,6 +121,7 @@ export function useRowVirtualizer(
       overscan,
       isFixedHeight,
       keep = [],
+      isDragging,
     } = options()
     const element = listElement
     return {
@@ -136,6 +139,10 @@ export function useRowVirtualizer(
             if (entry) noteDelivery()
             return measureRowWithExpansion(row, entry)
           },
+      // A drag moves rows, and the first one drawn is 1px shorter: heights that
+      // change within that same round. Not without a drag: a frame late, rows
+      // jump on the way up.
+      useAnimationFrameWithResizeObserver: isDragging,
       scrollPaddingEnd: headerHeight(box()),
       getScrollElement: () => element,
     }
