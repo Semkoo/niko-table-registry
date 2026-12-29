@@ -66,7 +66,7 @@ import { DataTableRoot } from "@/components/niko-table/core"
 
 Shared types live in the single file `niko-table/types.ts` (type-only declarations, zero runtime cost).
 
-**Why:** the registry is copy-paste. Barrels defeat tree-shaking, hide circular imports, and make installed code look unlike every other shadcn component. ESLint enforces this via `no-restricted-imports` (configured in `eslint.config.ts`) — violations fail `pnpm lint` and CI.
+**Why:** the registry is copy-paste. Barrels defeat tree-shaking, hide circular imports, and make installed code look unlike every other shadcn component. Oxlint enforces this via `no-restricted-imports` (configured in `oxlint.config.ts`) — violations fail `pnpm lint` and CI.
 
 ## Development
 

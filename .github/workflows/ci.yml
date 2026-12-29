@@ -9,11 +9,12 @@ on:
 # Cancel superseded runs on the same ref — saves minutes on force-push / rebase.
 concurrency:
   # A new push to a pull request stops the old run. On main each merge finishes
-  # its own run, because a run only tests what its merge changed.
+  # its own full run.
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
-# Two jobs at the same time: neither needs the other's result.
+# Test and build run at the same time: neither needs the other's result. The
+# browser tests then share the built site, one job for each group.
 jobs:
   test:
     name: test · lint
@@ -38,19 +39,21 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint (eslint, non-fix)
-        # `pnpm lint` in this repo runs `eslint --fix`, which is the wrong
-        # shape for CI — CI should fail, not rewrite files. Invoke eslint
-        # directly without --fix so a lint regression breaks the build.
-        run: pnpm exec eslint .
+      - name: Lint (non-fix)
+        # `pnpm lint` in this repo runs both linters with `--fix`, which is the
+        # wrong shape for CI — CI should fail, not rewrite files. Oxlint takes
+        # JS and TS, ESLint the Vue, Svelte and Astro templates and JSON.
+        run: pnpm exec oxlint && pnpm exec eslint .
 
       - name: Test (vitest)
         run: pnpm test
 
   build:
-    name: build · browser checks
+    name: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
+    outputs:
+      suites: ${{ steps.suites.outputs.suites }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -89,20 +92,73 @@ jobs:
           test -z "$(git status --porcelain -- public/r public/r-radix public/r-aria public/r-ui-sdk public/r-vue public/r-svelte)"
 
       - name: Which browser tests this change needs
-        # One framework's files do not run another's browser tests. Shared
-        # files run all. The lists are in the script.
-        id: parts
-        run: node scripts/changed-parts.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
+        # In a pull request, one framework's files do not run another's browser
+        # tests, and shared files run all (the lists are in the script). On main
+        # there is no base, so all of them run.
+        id: suites
+        run: |
+          parts=$(node scripts/changed-parts.mjs "$BASE")
+          echo "$parts"
+          suites=()
+          grep -q react=false <<<"$parts" || suites+=(react)
+          grep -q vue=false <<<"$parts" || suites+=(vue)
+          grep -q svelte=false <<<"$parts" || suites+=(svelte svelte-scroll-drag)
+          jq -cn '"suites=" + ($ARGS.positional | tojson)' -r --args "${suites[@]}" | tee -a "$GITHUB_OUTPUT"
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+
+      - name: Pack the built site
+        if: steps.suites.outputs.suites != '[]'
+        run: tar -cf dist.tar dist
+
+      - name: Share the built site
+        if: steps.suites.outputs.suites != '[]'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist.tar
+          retention-days: 1
+
+  browser:
+    name: browser · ${{ matrix.suite }}
+    needs: build
+    if: needs.build.outputs.suites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # One failure does not hide another.
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.build.outputs.suites) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Get the built site
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+
+      - name: Unpack the built site
+        run: tar -xf dist.tar
 
       - name: Playwright version
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         id: playwright-cache
         uses: actions/cache@v6
         with:
@@ -110,11 +166,10 @@ jobs:
           key: playwright-3-browsers-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Playwright browsers
-        if: (steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false') && steps.playwright-cache.outputs.cache-hit != 'true'
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --only-shell chromium firefox webkit
 
       - name: Install Playwright system dependencies
-        if: steps.parts.outputs.react != 'false' || steps.parts.outputs.vue != 'false' || steps.parts.outputs.svelte != 'false'
         # The cache holds the browsers only; their system libraries come from
         # apt, which sometimes hangs: stop it after 3 minutes and try once more.
         # Under sudo, so that timeout can stop apt too.
@@ -126,20 +181,20 @@ jobs:
           install || { sudo dpkg --configure -a; install; }
 
       - name: Live previews run on every base
-        if: steps.parts.outputs.react != 'false'
+        if: matrix.suite == 'react'
         # Every preview page × Base UI, Radix UI, React Aria, UI SDK; opens
         # each preview's View menu and column-header popups (~1-2 min).
         run: pnpm test:previews
 
       - name: Live previews pass keyboard, focus and ARIA checks
-        if: steps.parts.outputs.react != 'false'
+        if: matrix.suite == 'react'
         # checkPattern (@ui-sdk/core/testing) on the View menu, a column
         # menu, a faceted filter, the price slider and a row checkbox, on
         # every base; known issues are listed in scripts/test-a11y.mjs.
         run: pnpm test:a11y
 
       - name: Vue pages work by mouse, keyboard and at phone width
-        if: steps.parts.outputs.vue != 'false'
+        if: matrix.suite == 'vue'
         # Every page with a Vue preview, at 1280px and 390px, with the same
         # ARIA checks; and React pages load no Vue code (~20 s).
         run: |
@@ -149,7 +204,7 @@ jobs:
           pnpm test:benchmark vue
 
       - name: Svelte pages work by mouse, keyboard and at phone width
-        if: steps.parts.outputs.svelte != 'false'
+        if: matrix.suite == 'svelte'
         # Every page with a Svelte preview, at 1280px and 390px, with the same
         # ARIA checks; and each framework's pages load only its own code (~15 s).
         run: |
@@ -159,25 +214,25 @@ jobs:
           pnpm test:benchmark svelte
 
       - name: The live benchmark finishes on every base
-        if: steps.parts.outputs.react != 'false'
+        if: matrix.suite == 'react'
         # Niko Grid on each base and Niko Table on Base UI, at 390px: every
         # step gives a result (~30 s). The numbers are not checked.
         run: pnpm test:benchmark react
 
       - name: 1M-row tables scroll in Chromium, Firefox and WebKit
-        if: steps.parts.outputs.react != 'false'
+        if: matrix.suite == 'react'
         # Scaled virtual scrolling: last row reachable and editable, scrollbar
         # jumps, slow and fast wheel steps (~1 min).
         run: pnpm test:scaled-scroll
 
       - name: A Svelte table of 1M rows scrolls in Chromium, Firefox and WebKit
-        if: steps.parts.outputs.svelte != 'false'
+        if: matrix.suite == 'svelte-scroll-drag'
         # Every row reachable by scrollbar, wheel, keyboard and from code, with
         # fixed and with measured rows (~1 min).
         run: pnpm test:scaled-scroll:svelte
 
       - name: Dragging in a Svelte table leaves the rest of the page alone
-        if: steps.parts.outputs.svelte != 'false'
+        if: matrix.suite == 'svelte-scroll-drag'
         # Buttons, inputs and grips in headers to drag, and rows and columns that
         # go away while dragged, and the wheel, in three browsers (~1 min).
         run: pnpm test:drag:svelte

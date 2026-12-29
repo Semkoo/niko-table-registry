@@ -12,7 +12,7 @@ Niko Table is a composable, shadcn-compatible data table component registry buil
 - `pnpm build` — Full build: `check-sidebar-slugs`, `astro check`, `tsc -p tsconfig.{radix,aria,ui-sdk}.json`, `vue-tsc -p tsconfig.vue.json`, `check-strict-index` (every `niko-table/` tree with `noUncheckedIndexedAccess` on), `pnpm run registry:build`, `astro build`
 - `pnpm registry:build` — `shadcn build` from `registry.json` (Base UI, `public/r`), then `scripts/build-registry-variants.mjs` writes `public/r-radix`, `public/r-aria` and `public/r-ui-sdk` from each base's tree, and `scripts/build-artifact-skill.mjs` writes the components the `niko-table-artifacts` skill ships
 - `pnpm test` — Vitest (projects `base`, `react-compiler`, `radix`, `aria`, `ui-sdk`, `vue`, `svelte`)
-- `pnpm lint` — ESLint with auto-fix
+- `pnpm lint` — Oxlint (JS, TS) then ESLint (Vue, Svelte and Astro templates, JSON), with auto-fix
 - `pnpm format` — Prettier formatting
 
 ## Project Structure
@@ -65,7 +65,7 @@ registry-<base>/__tests__/  # tests per base (registry-base, registry-aria, regi
 - **`registry.vue.json` lists files only.** `scripts/build-vue-registry.mjs` works out the dependencies.
 - `src/previews/vue/ui/**` is vendored shadcn-vue: read-only.
 - **Check** with `pnpm test:previews:vue` (built site) and `pnpm test:install:vue` (fresh Vite and Nuxt apps).
-- **CI runs only the browser tests a change needs.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
+- **CI on a pull request runs only the browser tests a change needs; on `main` it runs all.** `scripts/changed-parts.mjs` lists which files belong to one framework only; a file in no list runs all. Put a new framework-only folder or script in its list.
 - **The Vue docs have the same pages as React's,** in the same menu order, at the React address under `/vue/`. A new React page needs a Vue one: write it, and add its address to `SAME` in `src/data/frameworks.ts` (`src/data/sidebar.ts` makes the Vue and Svelte menus from React's). Each page also explains the same sections, under the same titles; one that Vue does another way goes in that test's `reactOnly`, with the reason. `src/data/__tests__/frameworks.test.ts` guards it.
 
 ## Svelte (Experimental)

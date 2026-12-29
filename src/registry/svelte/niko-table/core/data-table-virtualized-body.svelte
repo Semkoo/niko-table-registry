@@ -125,6 +125,7 @@
       overscan,
       isFixedHeight: fixedRowHeight,
       keep: [focusedIndex, draggedIndex].filter(index => index >= 0),
+      isDragging: draggedIndex >= 0,
     }),
   )
   // The list can be shorter than when these places were worked out.
